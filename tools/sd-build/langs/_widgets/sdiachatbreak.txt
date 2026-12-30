@@ -1,0 +1,78 @@
+//== java
+// phone of Asha
+@send while (!confirmed(message)) {
+@send     send(message);
+@send     sleep(Duration.ofSeconds(5));
+@send }
+// chat server
+void received(Message message) {
+@dup     if (log.contains(message.id())) {
+@dup         answerSender(numberOf(message.id()));
+@dup         return;
+@dup     }
+@store     long n = appendToLog(message);
+@ack     answerSender(n);
+@out     sendTo(ben, message, n);
+}
+// phone of Ben
+@save save(message, n);
+@save confirm(n);
+@again if (afterABreak) askForEverythingAfter(lastSaved);
+//== typescript
+// phone of Asha
+@send while (!confirmed(message)) {
+@send   send(message);
+@send   await sleep(5000);
+@send }
+// chat server
+function received(message: Message): void {
+@dup   if (log.has(message.id)) {
+@dup     return answerSender(numberOf(message.id));
+@dup   }
+@store   const n = appendToLog(message);
+@ack   answerSender(n);
+@out   sendTo(ben, message, n);
+}
+// phone of Ben
+@save save(message, n);
+@save confirm(n);
+@again if (afterABreak) askForEverythingAfter(lastSaved);
+//== go
+// phone of Asha
+@send for !confirmed(message) {
+@send 	send(message)
+@send 	time.Sleep(5 * time.Second)
+@send }
+// chat server
+func received(message Message) {
+@dup 	if n, ok := numberOf[message.ID]; ok {
+@dup 		answerSender(n)
+@dup 		return
+@dup 	}
+@store 	n := appendToLog(message)
+@ack 	answerSender(n)
+@out 	sendTo(ben, message, n)
+}
+// phone of Ben
+@save save(message, n)
+@save confirm(n)
+@again if afterABreak { askForEverythingAfter(lastSaved) }
+//== rust
+// phone of Asha
+@send while !confirmed(&message) {
+@send     send(&message);
+@send     sleep(Duration::from_secs(5));
+@send }
+// chat server
+fn received(&mut self, message: Message) {
+@dup     if let Some(&n) = self.number_of.get(&message.id) {
+@dup         return answer_sender(n);
+@dup     }
+@store     let n = self.append_to_log(&message);
+@ack     answer_sender(n);
+@out     send_to(&self.ben, &message, n);
+}
+// phone of Ben
+@save save(&message, n);
+@save confirm(n);
+@again if after_a_break { ask_for_everything_after(last_saved); }

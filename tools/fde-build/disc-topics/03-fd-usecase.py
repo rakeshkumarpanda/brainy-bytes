@@ -104,12 +104,18 @@ console.log("Tiny report pays back in", payback(tiny), "months");'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('pick', 'Why the first use case decides the engagement', f'''
-{talk('A family with a small budget does not renovate the whole house at once. They fix the leaking roof first, because it is urgent, it is cheap compared with the damage it causes, and they can do it now. Picking the first AI use case is the same. Discovery gives you a list of pains. You cannot fix them all, so you choose one that is worth a lot, can be built with the data you can reach, and can be shown working in weeks. A good first win earns trust and budget for the next one. A bad first pick can end the whole relationship.')}
+<h3>The first dish in the new restaurant</h3>
+<p>A cook opens a restaurant in a small town. On the first evening half of the town council is sitting there. The cook has a recipe that needs two days and in which eleven things can go wrong. It would be magnificent. And they have a roast that succeeds every time, that everyone likes and for which the ingredients are already in the fridge.</p>
+<p>They make the roast. The magnificent dish comes in the third month, when people already trust them. If it goes wrong then, people say: &ldquo;Interesting.&rdquo; On the first evening they would have said: &ldquo;Well then.&rdquo;</p>
+<p>The first use case is this first evening.</p>
 {wwh('The use case is the one job your work will do first, and the business case is the short argument, in money and time, that it is worth doing.',
      'Most company AI pilots never reach real value. Picking a use case with no data, no owner or no measurable result is the most common way to join them.',
      'List candidates from discovery, score value, feasibility and data readiness, gate on data, rank the rest, write the baseline and the business case, and agree kill criteria with the sponsor before you build.')}
 {story('Most pilots stall, and back office pays best', 'August 2025', '<p>MIT\u2019s NANDA project reported that only about 5 percent of company generative AI pilots reached fast revenue gains. It blamed a learning gap and poor integration, not model quality. It found the best return in back office work such as finance and operations, even though most budgets went to sales and marketing. Tools bought from or built with a partner succeeded about two thirds of the time, internal builds about a third as often.</p>', 'https://fortune.com/2025/08/18/mit-report-95-percent-generative-ai-pilots-at-companies-failing-cfo/')}
 {story('Critics of the 95 percent figure', 'September 2025', '<p>BigDATAwire reported that critics found the headline number too simple, for example in how narrowly the study defined success. Treat the 95 percent as a warning sign, not a precise rate. The lesson for an FDE still holds: a pilot without a baseline and a measured result cannot show value, whatever the true rate is.</p>', 'https://www.hpcwire.com/bigdatawire/2025/09/04/mit-report-flags-95-genai-failure-rate-but-critics-say-it-oversimplifies/')}
+<h3>The unglamorous corner</h3>
+<p>What is noticeable about the study is where it was worth it. Not with the advertising texts, for which there was the most money. It was with the invoices, the claims, the forms, so in the rooms at the back into which no visitor is ever taken.</p>
+<p>There are simple reasons for this. In the back rooms one has always counted: so many invoices per day, so many minutes. An improvement can be seen at once. And if the machine makes a mistake, a colleague sees it and not a customer.</p>
 {versus('Back office and front office use cases', ['', 'Back office', 'Front office'], [
     ['Examples', 'Invoice matching, claims intake, contract review, IT tickets', 'Sales emails, marketing copy, website chat'],
     ['Users', 'Staff inside the company', 'Customers or prospects'],
@@ -118,11 +124,19 @@ K.lesson('pick', 'Why the first use case decides the engagement', f'''
     ['Cost of a wrong answer', 'Caught by a staff member', 'Seen by a customer']],
     'Back office work is often the safer first use case: the baseline is countable and a person can catch mistakes.')}
 {note('At Palantir and Salesforce a deployment strategist works next to the FDEs. The strategist picks the use case, runs discovery and owns the business case. The FDE designs, builds and deploys. Salesforce describes pods of one strategist and two FDEs on one client for about three months. Where there is no strategist, the FDE does both halves.', 'tip')}
+<h3>The use case that nobody wants to give up</h3>
+<p>In many companies there is a favourite idea before you arrive. Somebody at the top has seen a demonstration. You do not have to talk them out of it. Put it into the same table as the others and let it be judged by the same questions. If it is good, it will come out on top. If not, they see for themselves why it is in third place, and you have not had to contradict anybody.</p>
 ''', kw=['use case', 'business case', 'MIT NANDA', 'back office', 'front office', 'deployment strategist'])
 
 K.lesson('matrix', 'Value, feasibility and the data gate', f'''
-{talk('Put every idea on a simple chart. Across the bottom is how easy it is to build now. Up the side is how much good it does. Ideas in the top right corner are quick wins: valuable and doable. Top left ideas are big bets: valuable but hard. Bottom right are fill ins, and bottom left you skip. One more rule comes before the chart. If the data for an idea is not ready, it is not a first use case yet, however valuable it looks. That rule is called the data gate.')}
+<h3>Which fruit first</h3>
+<p>You are standing under an apple tree with a basket. The reddest apples hang right at the top. Further down there are good ones that you can reach by hand. And some hang low and are small and sour. Nobody begins at the top without a ladder. Nobody fills the basket with the sour ones just because they are easy to get at.</p>
+<p>And then there are apples that are not ripe yet. No matter how large they are and how low they hang, these are not picked today.</p>
 {viz('fdusematrix')}
+<h3>Five ideas on one field</h3>
+<p>In the animation five ideas of an insurer are placed on a field. To the right how feasible they are now, upwards how much they bring. Fraud detection is right at the top with a value of 9, but only 4 for feasibility and 3 for the data. The claim forms have 8, 7 and 7.</p>
+<p>Then the data gate at 5 closes. Fraud detection and the portal of the brokers drop out, since their data is not ripe. The remaining three are multiplied: forms 8 times 7 is 56, sales emails 4 times 9 is 36, the question bot 6 times 6 is also 36.</p>
+<p>Lower &ldquo;Data gate&rdquo; to 3. Now fraud detection is back in, with 9 times 4, so 36. Even without the gate it would not be first. After that try the hospital with a gate of 7. Nothing gets through. This is an honest result as well: here the first project is putting the data in order.</p>
 {run('rank')}
 {table(['Score', 'What to ask', 'High score looks like'], [
     ['Value', 'How many hours, errors or money a year, from the discovery numbers?', 'Thousands of hours or a cost the board tracks'],
@@ -130,6 +144,9 @@ K.lesson('matrix', 'Value, feasibility and the data gate', f'''
     ['Data readiness', 'Access, freshness, quality, sensitivity and units, from the system map', 'A source that scores a go on all five'],
     ['Owner', 'Is there one person who wants this and can say yes?', 'A named sponsor and a team lead who will use it'],
     ['Risk', 'What does a wrong answer cost, and who sees it?', 'A staff member checks before anything leaves']])}
+<h3>Multiply and do not add</h3>
+<p>Why times and not plus? With plus an idea with a value of 10 and a feasibility of 1 would get 11 points, the same as one with 5 and 6. But something that cannot be done brings nothing at all, however valuable it would be. When you multiply, a small number pulls everything down. 10 times 1 is 10, 5 times 6 is 30.</p>
+<p>And do not take the numbers more seriously than they are. 56 against 36 is a clear difference. 38 against 36 is none. Then choose by asking where there is a person who wants it.</p>
 {field('choosing the first use case', [
     ['The sponsor\u2019s favourite idea has no data access', 'Park it with a date, start the access request, and pick a ready candidate first'],
     ['Every team wants its own use case first', 'Score them all on the same sheet in front of the sponsor and let the scores decide'],
@@ -139,12 +156,17 @@ K.lesson('matrix', 'Value, feasibility and the data gate', f'''
 ''', kw=['value vs feasibility', 'prioritisation matrix', 'quick win', 'big bet', 'data gate', 'data readiness'])
 
 K.lesson('baseline', 'The baseline and the metric hierarchy', f'''
-{talk('Before you start a diet you step on the scale, otherwise you never know if the diet worked. The baseline is that first reading. It is how the work goes today, measured in numbers: how long a claim takes, how many errors slip through, how many hours a week go on retyping. You measure it before you change anything, with the work sampling method from discovery or with the customer\u2019s own reports. Then you choose the numbers you will watch. One number is the main goal, called the north star. A few others must not get worse, called guardrails.')}
+<h3>The pencil mark on the door frame</h3>
+<p>In many families there are pencil marks on a door frame. Height, name, date. In spring everybody sees that the child has grown four centimetres. Without the mark from autumn one could only say: &ldquo;You have got big.&rdquo; That is what aunts always say.</p>
+<p>Make the mark before you begin. Afterwards it cannot be made up for. In half a year nobody will still know how it was before, and everybody will have a different memory of it.</p>
 {table(['Level', 'What it is', 'Claims example'], [
     ['North star', 'The one result the sponsor bought', 'Days from claim received to claim paid'],
     ['Driver metrics', 'Numbers your tool moves directly', 'Minutes of handling per claim, claims read without retyping'],
     ['Guardrails', 'Numbers that must not get worse', 'Wrong payments, complaints, staff overtime'],
     ['Health', 'Signs the tool is used and working', 'Weekly active users, error rate of the tool, cost per claim']])}
+<h3>One star and some fences</h3>
+<p>Choose one single number for the result. If there are three, in the end somebody always talks about the one that looks good.</p>
+<p>Then come a few that must not get worse. This is important, because every number can be improved in a stupid way. If only the days until payment count, somebody could simply pay everything without checking. The days fall, wonderful. That is why &ldquo;wrong payments, at most 2.0 percent&rdquo; is beside it. It is the fence next to the path.</p>
 {tmpl('metric sheet for the business case', """Use case: read claim forms (made up example)
 North star: days from claim received to claim paid. Baseline 9.0 days (customer report, last 3 months).
 Target: 6.0 days within 3 months of go live.
@@ -158,14 +180,27 @@ Wrong payments           2.0 percent           must stay at or below 2.0 percent
 Complaints a month       40                    must not rise by more than 10 percent
 
 Owner of the numbers: claims team lead. Reported: monthly value report.""")}
+<h3>Where does the number come from</h3>
+<p>In the sheet there is a place of origin beside each number: a report of the customer, a sample, the log of the tool. And a name of somebody at the customer who is responsible for it.</p>
+<p>If the improvement can only be seen in your own tool, it will be doubted, and rightly so. &ldquo;Our own software says that our software is great.&rdquo; If it is in the report that the claims team has been sending to the board for years, nobody asks.</p>
 {note('Agree with the customer who owns each number and where it comes from before the build. A number that only your tool reports will not be trusted at renewal.', 'warn')}
 {see('fde', 'fd-discover', 'Customer discovery and shadowing', 'Where the work sampling method for the baseline is taught.')}
 ''', kw=['baseline', 'north star metric', 'guardrail metrics', 'driver metrics', 'metric hierarchy'])
 
 K.lesson('roi', 'The business case and payback', f'''
-{talk('A business case answers one question a sponsor always has: if I spend this money, when do I get it back? You add up what the tool saves each month, take off what it costs to run each month, and divide the one off build cost by what is left. That gives the payback in months. Then you check how fragile the answer is. If one guess is 30 percent wrong, does the payback move from 8 months to 30? The input that moves it most is the one to measure first.')}
+<h3>The solar panels on the roof</h3>
+<p>Solar panels cost 9,000. Each month they save 85 in electricity, and 10 go into insurance and cleaning. 75 remain. 9,000 divided by 75 is 120 months, so ten years. Now one can decide. Whoever wants to move in three years leaves it.</p>
+<p>The calculation for a project is the same: what it costs once, divided by what is left over each month.</p>
 {viz('fduseroi')}
+<h3>Line by line</h3>
+<p>4,000 claims a month, 10 minutes saved for each. That is 40,000 minutes or 667 hours, at 40 each it is 26,667. With 2 percent a mistake is avoided that would cost 50 to correct: 80 times 50, so 4,000. Together 30,667. Running it costs 3,000. 27,667 are left.</p>
+<p>Building costs 120,000. Divided by 27,667 it is 4.3 months.</p>
+<p>Pull the minutes saved down to 3. The time then only brings 8,000, 9,000 remain, and out of 4.3 months it becomes 13.3. Then choose the tiny team. 1,000 is saved, and running it costs 3,000. Here the line never comes back up, no matter how cheap the building was.</p>
 {run('roi')}
+<h3>Which guess matters</h3>
+<p>All these numbers are guesses, and some are bad ones. So the program takes each one 30 percent down and up and looks at what happens.</p>
+<p>For the number of claims it swings between 3.3 and 6.5 months. With the avoided mistakes between 4.2 and 4.5. So it is worth asking exactly how many claims there really are, and with the mistakes a rough estimate will do.</p>
+<p>Most people do it the other way round. They discuss for an hour what a mistake costs, because it is interesting, and take the number of claims from an old presentation.</p>
 {ts('payback.ts', ROI_TS, {2: 'One type holds every input of the business case.', 5: 'Hours saved times the cost of an hour.', 6: 'Errors avoided times the cost to fix one.', 7: 'The run cost comes off every month.', 9: 'No net saving means it never pays back.', 15: 'A tiny team cannot carry the run cost, so this prints Infinity.'})}
 {steps('Writing the business case page', [
     '<b>Problem</b>: the pain in the customer\u2019s own numbers, from discovery.',
@@ -174,10 +209,14 @@ K.lesson('roi', 'The business case and payback', f'''
     '<b>Costs</b>: build, run, support and the customer\u2019s staff time.',
     '<b>Payback and sensitivity</b>: the months to pay back, and the one input that moves it most.',
     '<b>Kill criteria</b>: the dated conditions under which you stop or re-scope.'])}
+<h3>Saved minutes are not saved money</h3>
+<p>One thing must be said honestly. If 12 people each save an hour a day, nobody is dismissed, one hopes, and so the salary bill does not go down. The hours are free for something else. What for?</p>
+<p>If the answer is &ldquo;For the 600 claims that have been lying around since March&rdquo;, it is a real benefit. If nobody has an answer, the 26,667 are only on paper. So ask the head of department on the first day what they would do with the hours. Write the answer into the business case. It convinces more than the number.</p>
 ''', kw=['ROI', 'payback', 'sensitivity analysis', 'business case', 'net saving'])
 
 K.lesson('cost', 'Inference cost and total cost of ownership', f'''
-{talk('A car costs more than its price tag. There is fuel, insurance, repairs and your time at the garage. AI tools are the same. The build is only the first cost. Each time the tool runs it calls a model, and the model charges for every token it reads and writes. Someone hosts it, someone fixes it, and the customer\u2019s own staff spend hours testing and training. Total cost of ownership adds all of these up over one or two years, so nobody is surprised by the bill.')}
+<h3>The free kitten</h3>
+<p>A neighbour gives you a kitten. It costs nothing. Then come the vaccinations, the litter tray, the food, the scratching post, the broken vase, somebody who feeds it in the summer. After two years it is 1,600 euros. You would not give it back. But &ldquo;it was free&rdquo; was not the whole truth.</p>
 {table(['Cost line', 'How to estimate it', 'Who pays'], [
     ['Build', 'FDE weeks &times; weekly cost, plus any other engineers', 'Vendor, or the customer under the contract'],
     ['Tokens', 'tokens per task &times; price per token &times; tasks a month', 'Usually the customer'],
@@ -185,14 +224,25 @@ K.lesson('cost', 'Inference cost and total cost of ownership', f'''
     ['Support', 'Hours a month to fix, update prompts and answer questions', 'Vendor support or customer IT'],
     ['Customer staff time', 'Expert hours for labels, testing and training', 'The customer, often forgotten']])}
 {run('tco')}
+<h3>Two years on one page</h3>
+<p>The program adds up the whole of it for two years: 121,080. Building was 48,000, so 40 percent. The largest item after that is support, 36,000. The customer&rsquo;s own people cost 15,000 in time, and this is an item that hardly ever appears in an offer. When it comes up later, the mood is bad.</p>
+<p>And the tokens, about which people worry most, are 2,880, a bit more than two percent. 6,000 tokens per task at 5 per million is 0.03 each. With other tasks this can be quite different, for instance when a helper with many steps thinks about it for a quarter of an hour. So measure it on real cases, and do not trust your feeling in either direction.</p>
 {note('Measure tokens per task on the prototype with real inputs, not on a short demo prompt. Long documents, retries and agent loops can multiply the count. The chapter on model choice and cost shows how to cut it with caching, smaller models and routing.', 'warn')}
+<h3>Who pays which line</h3>
+<p>Write this beside it too. If the tokens are on the customer&rsquo;s bill and the customer finds out about it in the third month, it is a quarrel over 120 euros that costs more than 120 euros.</p>
 {see('fde', 'fd-models', 'Model choice, cost and model change', 'The full maths of tokens, price and latency, and how to pick a model for a budget.')}
 {see('agents', 'ag-cost', 'Cost and latency', 'How agent loops multiply calls, and how to cap them.')}
 ''', kw=['inference cost', 'tokens per task', 'total cost of ownership', 'TCO', 'run cost', 'hidden costs'])
 
 K.lesson('risk', 'Error cost, build or buy, and kill criteria', f'''
-{talk('Being wrong does not always cost the same. If an FAQ bot gives a slightly odd answer, someone asks again. If a refund bot approves a refund it should not, the company loses real money, and maybe breaks a rule. So two tools with the same accuracy can be worth very different amounts. You weigh each wrong answer by what it costs. Then you ask whether to build at all, or to buy a product, or to work with a partner. Finally you write down, before you start, when you would stop.')}
+<h3>Two referees</h3>
+<p>One referee whistles at a children&rsquo;s tournament and is wrong twice in ten decisions. The children go on playing. The other whistles a final and is also wrong twice in ten. It is in the newspapers for weeks.</p>
+<p>The same rate of mistakes, but a different price.</p>
 {run('riskvalue')}
+<h3>A good system that loses money</h3>
+<p>The program compares. Answering common questions: correct answers bring 14,250, mistakes cost 1,000, and 13,250 remain. Deciding on refunds: correct ones bring 11,400, but each mistake is expensive, together 15,000. Minus 3,600. The same accuracy, and one of the two burns money.</p>
+<p>The third line shows the way out. A person looks at the riskiest 20 percent. That costs something, so the benefit falls to 7,920. But the costs of mistakes fall from 15,000 to 3,000. 4,920 remain.</p>
+<p>So the question is not &ldquo;machine or person&rdquo;. It is where the person is worth most. With one fifth of the cases they took away four fifths of the damage.</p>
 {note('Risk adjusted value is value of correct answers minus error rate &times; volume &times; cost of one error. A human check on the riskiest cases often turns a loss into a gain, as the third line shows.', 'tip')}
 {versus('Build, buy or partner', ['', 'Build in house', 'Buy a product', 'Partner (vendor with FDEs)'], [
     ['Speed to first value', 'Slow', 'Fast if it fits', 'Medium to fast'],
@@ -200,6 +250,9 @@ K.lesson('risk', 'Error cost, build or buy, and kill criteria', f'''
     ['Who keeps it running', 'The customer\u2019s team', 'The vendor', 'Shared, then handed over'],
     ['Reported success (MIT NANDA)', 'About a third as often as partnered', 'Counted with partnered', 'About two thirds']],
     'Pick buy when a product fits most of the job, partner when the fit needs real engineering, and build when the job is the customer\u2019s edge.')}
+<h3>Build, buy or together</h3>
+<p>You are not neutral in this question, because you work for one of the three answers. All the more reason to say honestly when a finished product is enough. If somebody only wants to have meetings transcribed, nobody has to build anything for it.</p>
+<p>A rule of thumb: buy what everybody needs in the same way. Do together what has to be fitted into strange old systems. Build yourself what makes the company special. An insurer should not build its own email program. The way in which it judges risks it should not leave to anybody.</p>
 {tmpl('kill criteria', """Kill criteria for: read claim forms (made up example), agreed with the sponsor on day 5
 
 We stop or re-scope if any of these is true:
@@ -209,17 +262,25 @@ We stop or re-scope if any of these is true:
 4. Fewer than 5 of the 12 handlers use the tool weekly by week 8.
 
 If we stop, we hand over the test set, the profiler report and the lessons, and we write what would have to change.""")}
+<h3>Writing down the end at the beginning</h3>
+<p>Mountaineers agree on a time for turning back. &ldquo;At two o&rsquo;clock we turn round, wherever we are.&rdquo; It is agreed on at the bottom, with a cup of tea, since at the top, two hundred metres below the summit, nobody thinks clearly.</p>
+<p>Such a list belongs in the first week. Access by week three. 90 percent by week five. Five of twelve people by week eight. If one of them is not true, there is a conversation, and nobody has to feel guilty about beginning it. It was agreed.</p>
 {see('agents', 'ag-when', 'Workflow or agent: choosing the simplest design', 'Many use cases need a fixed workflow, not an agent. Simpler designs are cheaper and safer.')}
 ''', kw=['error cost', 'risk adjusted value', 'build vs buy', 'partner', 'kill criteria', 'human in the loop'])
 
 K.lesson('econ', 'Engagement economics and the value report', f'''
-{talk('An FDE is expensive. A shop would not send its best engineer to fix a till that earns a few pounds a week, and a software company should not send FDEs to small accounts either. Before you start, compare the cost of the FDE time with what the account is worth. After go live, keep proving value with a short report every month or quarter, in the customer\u2019s own numbers. At renewal time that report is the difference between a happy yes and an awkward silence.')}
+<h3>The plumber and the bathroom tap</h3>
+<p>A master plumber with a van does not drive 80 kilometres for a washer. Not out of arrogance. The journey costs more than the repair, and in the meantime somebody has a burst pipe. They explain over the phone how to do it, and everybody is better off.</p>
 {story('What an FDE really costs', '2025', '<p>Flybridge, a venture firm, puts the fully loaded cost of an FDE at about 220,000 to 400,000 US dollars a year, and argues that placing FDEs on low value accounts is a mistake. a16z warns that services heavy companies carry lower margins, citing gross margins at IPO of 63.2 percent for ServiceNow and 54.1 percent for Workday.</p>', 'https://www.flybridge.com/ideas/the-bow/why-95-of-startups-get-the-forward-deployed-engineer-role-completely-wrong')}
 {table(['Account signal', 'What it suggests'], [
     ['Contract value well above the FDE time it needs', 'A good fit for a full FDE engagement'],
     ['Contract value below the FDE time it needs', 'Offer a template, self serve setup or a partner instead'],
     ['Same use case seen at many customers', 'Build it into the product so the next one needs less FDE time'],
     ['One off request no one else will want', 'Price it as custom work or say no']])}
+<h3>Is it worth sending somebody</h3>
+<p>One FDE costs between 220,000 and 400,000 dollars a year, let us say 300,000. Over 46 weeks that is about 6,500 a week. A project of twelve weeks costs 78,000.</p>
+<p>If the customer pays 60,000 a year, this is not worth it, not even if everything goes well. If they pay 400,000, it is. And if the third customer in a row needs the same thing, it is worth it even with a small one, because then a part of the product comes out of it.</p>
+<p>It is not your job alone to decide this. But you should know the calculation. Otherwise you will be surprised that somebody calls you back when you are doing good work.</p>
 {tmpl('monthly value report', """Value report: claims reader, month 3 (made up example)
 
 North star: days to pay a claim        baseline 9.0   this month 6.4   target 6.0
@@ -232,14 +293,36 @@ Run cost this month: 3,100 (tokens 1,300, hosting 800, support 1,000)
 
 Top friction fixed: forms with two pages now read as one.
 Next month: add the renewal sync, measure again in week 2.""")}
+<h3>A page each month</h3>
+<p>The report has 13 lines. At the top the star: 9.0 days before, 6.4 now, target 6.0. Not quite there. This is in it, and it does no harm. A report in which every target has been met is read by nobody in the third month.</p>
+<p>Then the fence: wrong payments 1.8 percent, below the limit of 2.0. Then the hours, the costs, what was improved, what comes next.</p>
+<p>400 hours at 40 are 16,000, against 3,100 in costs. If the contract is up for renewal in September, there are eight of these pages, and the conversation takes ten minutes.</p>
 {field('proving value', [
     ['Nobody measured the baseline', 'Sample the work now on a team not yet using the tool, and say so in the report'],
     ['The sponsor changed jobs', 'Send the value report to the new sponsor with a short history of the decision'],
     ['Savings are real but nobody saw them', 'Send the report every month, in the customer\u2019s numbers, to the sponsor and the team'],
     ['Run cost grew faster than use', 'Report cost per task and agree a budget cap before renewal']])}
+<h3>A second example: the archive of Dubrovnik</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Nikola Kesovija was an FDE at a company that makes software for reading old documents. The customer was the state archive in Dubrovnik on the coast of Croatia, and the director had one great wish. In the vaults there are trade records from the 14th century, in a difficult handwriting. The software should read them, all seven thousand volumes. She had shown it to the minister in a presentation.</p>
+<p>Nikola asked for a morning with everybody who worked there, nine people. They collected ideas and gave them numbers. Reading the old records: value 9. Feasible now: 3, because there were no samples with solutions for this handwriting. Data: 2, as only 200 of the volumes had been photographed.</p>
+<p>Then the woman from the reading room said something. Every day about 40 emails come in from people who are looking for a birth certificate of their great-grandparents. It is about emigrants, mostly from Chile and the United States. To answer one takes 50 minutes, and three people do nothing else. The registers from 1870 to 1920 had long been photographed, in a tidy official handwriting. Value 6. Feasible 8. Data 9.</p>
+<p>48 points against 27, and the 27 did not even get through the gate. The director saw the table and said nothing for a while. &ldquo;And what do I tell the minister?&rdquo; Nikola suggested saying that the second step had been moved to the second place.</p>
+<p>First they measured. In two weeks 60 emails, 52 minutes each, 11 days until the answer. The star was the number of days. The fence was wrong certificates, because if you send somebody the wrong great-grandfather, they put him on the family tree.</p>
+<p>The machine looked for three suggestions in the registers for each request, and a person chose the right one. Building it cost 70,000 euros. It saved 38 minutes for each of about 800 requests a month, 507 hours, at 22 euros that is 11,150 a month. Running it was 1,150. It would have paid for itself after seven months.</p>
+<p>Before they started they agreed on when to stop. If after six weeks the right one was not among the three suggestions in at least 85 of 100 cases, they would stop. In the fifth week it was 79. They were tense. Then somebody noticed that the first names were in Italian in the older registers, Giovanni and not Ivan. With a list of 300 pairs of names it was 91.</p>
+<p>After four months the answer took two days. A woman from Punta Arenas sent a photo of her family in front of a cake with a certificate printed on it. The photo hung in the reading room.</p>
+<p>And with the hours that had become free the three people began to transcribe pages from the old trade records by hand, a hundred of them, then five hundred. These were the samples with solutions that had been missing at the beginning. In the following year the feasibility was no longer 3 but 6.</p>
+<h3>A wrong belief: the biggest idea is the best first one</h3>
+<p>The biggest idea has the greatest pull. It is in the presentation, people have been talking about it, and with it one could really make a difference.</p>
+<p>But at the beginning you do not know the customer, the customer does not know you, and nobody has the data. With the biggest idea you start on the day on which you can do the least. Nikola did not talk the director out of the old records. He took a path that led there.</p>
+<p>A first small win does not only bring in its own benefit. It brings access, trust, people who take part, and often the very data that was missing for the large one.</p>
 ''', kw=['engagement economics', 'FDE cost', 'contract value', 'services margin', 'value report', 'renewal'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Begin with something that is worth a lot, that can be done now, and whose data is ripe. Make the pencil mark before you start. One number for the result and some fences beside it. Calculate what is left over each month and check which guess matters most. Count all the costs, the customer&rsquo;s hours too. Ask what a mistake costs. And write down at the bottom when you will turn round.</p>
+<p>Something for today: take three things you would like to improve in your work or at home. Give each a mark from 0 to 10 for value, feasibility and whether you have what is needed for it. Multiply the first two. See whether the winner is the one you have been talking about all along.</p>
 {recap([
     '<b>First use case</b>: valuable, feasible now, with data you can reach and an owner who wants it.',
     '<b>Data gate</b>: data that is not ready parks an idea, however valuable.',

@@ -1,0 +1,25 @@
+//== java
+boolean ring(double[] errors, int now) {
+@long     double longRate = Arrays.stream(errors, now - 11, now + 1)
+@long         .sum() / 12;
+@short     double shortRate = errors[now];
+@both     return longRate >= 1.44 && shortRate >= 1.44;
+}
+//== typescript
+function ring(errors: number[], now: number): boolean {
+@long   const long = sum(errors.slice(now - 11, now + 1)) / 12;
+@short   const short = errors[now];
+@both   return long >= 1.44 && short >= 1.44;
+}
+//== go
+func ring(errors []float64, now int) bool {
+@long 	long := sum(errors[now-11:now+1]) / 12
+@short 	short := errors[now]
+@both 	return long >= 1.44 && short >= 1.44
+}
+//== rust
+fn ring(errors: &[f64], now: usize) -> bool {
+@long     let long = errors[now - 11..=now].iter().sum::<f64>() / 12.0;
+@short     let short = errors[now];
+@both     long >= 1.44 && short >= 1.44
+}

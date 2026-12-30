@@ -353,28 +353,44 @@ print(hasattr(good, "insert"))
 ''')
 
 K.lesson('idea', 'Inheritance: reuse a class', f'''
+<h3>Grandmother&rsquo;s bakery</h3>
+<p>A grandmother runs a bakery. Her daughter takes it over. She keeps the oven, the recipes and the opening hours. But the rye bread is made a little darker now, and there is something new, a cake with figs. Nobody would think of writing down the entire bakery again from the beginning. One writes down only what is different.</p>
+<p>In programs this is called inheritance. A new class says from which one it comes and then lists only the differences. Everything else it takes over.</p>
 {src('Python 3.14 tutorial section 9.5 "Inheritance", the built-in functions super, isinstance and issubclass, the abc module documentation, M. Simionato "The Python 2.3 Method Resolution Order", and PCAP-31-03 section 3.')}
 {wwh('<b>Inheritance</b> lets a new class (the <b>child</b>, subclass or derived class) take all the attributes and methods of an existing class (the <b>parent</b>, superclass or base class) and then add to them or change them.',
      'Many classes share most of their code: dogs and cats both have a name and can describe themselves. Writing that code again in each class means copies to keep in step. Inheritance writes it once in the parent, and each child only adds what is different.',
      'class Dog(Animal): makes Dog a child of Animal. When you use rex.describe(), Python looks for describe in Dog, does not find it, and moves on to Animal. A method the child defines with the same name <b>overrides</b> the parent one.')}
-{scene('a family recipe', '<p>A family has a basic dal recipe. One cousin uses it exactly as it is. Another follows it but adds more chilli. A third keeps every step but swaps the last one for a coconut finish. Nobody rewrites the whole recipe: they inherit it and change only what they need.</p>')}
 {run('basic')}
+<p><code>class Dog(Animal)</code> reads: a dog is an animal. In the brackets stands the parent. The dog replaces only <code>speak</code>. It has neither an <code>__init__</code> nor a <code>describe</code> and nevertheless can do both.</p>
+<p>Now the line that is easily overlooked. <code>describe</code> was written once, in Animal, and contains <code>self.speak()</code>. When Rex calls it, <code>self</code> is Rex, and so his own speak is taken: woof. The parent wrote a sentence with a gap in it, and each child fills it in its own way. The fish fills nothing in, and so the three dots of the parent appear.</p>
+{scene('a family recipe', '<p>A family has a basic dal recipe. One cousin uses it exactly as it is. Another follows it but adds more chilli. A third keeps every step but swaps the last one for a coconut finish. Nobody rewrites the whole recipe: they inherit it and change only what they need.</p>')}
 {note('The child is a special kind of the parent: a Dog is an Animal. If you cannot say "a Child is a Parent" in plain words, inheritance is probably the wrong tool (see composition below).', 'tip')}
+<h3>The sentence that decides</h3>
+<p>Before you write a pair of brackets with a parent in it, say aloud: &ldquo;A dog is an animal.&rdquo; Fine. &ldquo;A car is an engine.&rdquo; No. A car has an engine. This little test saves you from most of the trouble that one can have with inheritance. We come to the case with &ldquo;has&rdquo; at the end of the chapter.</p>
 ''', kw=['inheritance', 'subclass', 'superclass', 'parent class', 'child class', 'base class', 'derived class', 'is a'])
 
 K.lesson('override', 'Overriding methods', f'''
+<h3>Whoever is nearer answers</h3>
+<p>A child asks at home: &ldquo;How do we make pancakes?&rdquo; If mother has a way of her own, that applies. If not, she says: &ldquo;As grandmother does.&rdquo; The question goes up until somebody has an answer.</p>
 {run('override')}
+<p><code>print(rex)</code> finds a <code>__str__</code> with the dog and uses it. That of the animal is no longer asked. This replacing is called overriding. The old version is still there, only hidden from the dog&rsquo;s point of view.</p>
+<p>In the last line you can see what is really in the class Dog: speak yes, <code>__init__</code> no. It was not copied. When a dog is made, Python goes looking and finds it one floor up. If you change it in Animal tomorrow, it has changed for all children too.</p>
 {steps('How Python finds rex.speak()', [
     'Look in rex.__dict__ (the object itself).',
     'Look in Dog, the class of rex. speak is there, so use it.',
     'Only if Dog had no speak would Python look in Animal, then in object.',
     'Not found anywhere: AttributeError.'])}
 {note('An overriding method normally keeps the same parameters as the parent one, so code that works with an Animal also works with a Dog. This rule is called the Liskov substitution principle.', 'exam')}
+<p>The rule in the box deserves an example. If each animal has <code>speak()</code> without any information, then a parrot must not suddenly require <code>speak(sentence)</code>. A program that goes through a list of animals would stumble over it. A child may do more than its parent. It must not demand more.</p>
 ''', kw=['override', 'overriding', 'method lookup', 'Liskov substitution principle', '__str__ override'])
 
 K.lesson('super', 'super(): use the parent version', f'''
+<h3>First as always, then a bit extra</h3>
+<p>The daughter does not want to replace the rye bread but to refine it. &ldquo;Make it as always, and then sprinkle some caraway on it.&rdquo; For &ldquo;as always&rdquo; there is <code>super()</code>.</p>
 {run('super')}
+<p><code>super().__init__(name, salary)</code> says: parent, please fill in your part of the form. After that the manager adds her own field, the bonus. With the pay it is the same: 36,000 divided by 12 is 3,000, plus 500 is 3,500. If tomorrow the pay is calculated in 13 parts, one line in Employee will be changed, and the managers will be right automatically.</p>
 {run('nosuper')}
+<p>This is what happens if you forget it. The intern has written her own <code>__init__</code>, and with that the parent&rsquo;s has been replaced, completely. Nobody has filled in name and salary. The object exists, it even has a school, but the question about the name ends with an AttributeError. The treacherous thing about it is that the error does not appear at the place where something was forgotten but somewhere much later.</p>
 {versus('Two ways to call the parent', ['', 'super().method(...)', 'Parent.method(self, ...)'], [
     ['self', 'Passed for you', 'You pass it by hand'],
     ['If the parent class is renamed', 'Nothing to change', 'Every call must be edited'],
@@ -385,7 +401,11 @@ K.lesson('super', 'super(): use the parent version', f'''
 ''', kw=['super', 'super().__init__', 'extend method', 'constructor chaining', 'forgot super'])
 
 K.lesson('checks', 'isinstance, issubclass and __bases__', f'''
+<h3>Are you a member of the family</h3>
+<p>At the door of a wedding they ask: &ldquo;Do you belong to the family?&rdquo; The grandson says yes, although he is not called what the grandparents are called. Whoever only looks at the surname would send him away.</p>
 {run('checks')}
+<p><code>isinstance</code> asks about belonging. Rex is a dog, and an animal, and an object in the most general sense. <code>type(rex) == Animal</code> only looks at the surname and says False. That is why <code>isinstance</code> is right in almost every case.</p>
+<p>The last lines show a relationship that surprises many. True and False are a kind of whole number, and so True plus True is 2. This is why one can count hits with <code>sum(n &gt; 9 for n in ...)</code>.</p>
 {table(['Check', 'True when'], [
     ['isinstance(obj, C)', 'obj was made by C or by any child of C'],
     ['type(obj) is C', 'obj was made by exactly C (children do not count)'],
@@ -396,7 +416,12 @@ K.lesson('checks', 'isinstance, issubclass and __bases__', f'''
 ''', kw=['isinstance', 'issubclass', 'type', '__bases__', '__mro__', 'object', 'bool is int'])
 
 K.lesson('poly', 'Polymorphism and duck typing', f'''
+<h3>The socket in the wall</h3>
+<p>A socket does not ask what is being plugged into it. A lamp, a hoover, a toaster. Whatever has the right plug gets electricity. If you had to change the wiring in the house for each new device, nobody would buy any.</p>
 {run('poly')}
+<p><code>make_noise</code> is the socket. It calls <code>speak()</code> and does not care who answers. The duck and the robot are not related in any way, there is no common parent here. The only thing that counts is whether they have the right plug. In Python this is called duck typing, after the saying: if it walks like a duck and quacks like a duck, then it is a duck for our purposes.</p>
+<p>With the 42 it goes wrong. A number has no <code>speak</code>. You get this information only at the moment in which it happens and not beforehand.</p>
+<p>You have been using such sockets for a long time. <code>len</code> works with texts, lists and dictionaries, because all of them know how to answer the question about their length.</p>
 {wwh('<b>Polymorphism</b> means one piece of code works with many types: make_noise(thing) calls thing.speak() without caring what thing is.',
      'Without it you would write if type is Dog ... elif type is Cat ... everywhere, and add a branch for every new type.',
      'Python does not check the type. It only looks up the method by name when the code runs. If the object has speak, it works. This is <b>duck typing</b>: if it walks like a duck and quacks like a duck, treat it as a duck.')}
@@ -406,26 +431,46 @@ K.lesson('poly', 'Polymorphism and duck typing', f'''
     ['Error if a method is missing', 'NotImplementedError from the parent, or a TypeError from abc', 'AttributeError at the call'],
     ['Seen in', 'Frameworks: Django models, views', 'Everywhere: len, for loops, files, +']],
     'Python mostly relies on duck typing. Use a common parent when the classes really share code.')}
+<h3>What this saves you</h3>
+<p>Without this ability there would be a long chain in every function: if it is a dog, then this, if it is a cat, then that. With each new animal you would have to find and extend all these chains. With polymorphism you write a new class with a <code>speak</code>, and the rest of the program does not even notice that something has been added.</p>
 ''', kw=['polymorphism', 'duck typing', 'dynamic dispatch', 'operator overloading', 'len'])
 
 K.lesson('shapes', 'Abstract methods and a shape family', f'''
+<h3>The contract for tenants</h3>
+<p>A landlord lets rooms to craftsmen. In the contract it says: every tenant has to keep a fire extinguisher. The landlord does not say which one. But whoever has none does not get the key.</p>
 {run('shapes')}
+<p>The class Shape says: each shape must be able to calculate its area. It cannot do it itself, because what is the area of &ldquo;a shape&rdquo;? So it raises an exception. Circle, rectangle and triangle each bring their own formula along. In the last but one line the areas are simply added up, 12.57 plus 12 plus 6, and the line knows nothing about circles.</p>
+<p>In this version the landlord only notices the missing extinguisher when there is a fire. The mistake shows itself when <code>area()</code> is called, perhaps after weeks.</p>
 {run('abstract')}
+<p>Here it is checked when the keys are handed over. With <code>ABC</code> and <code>@abstractmethod</code> Python refuses to make the object at all as long as a method is missing. The message even names the one that is missing. The class Blob is allowed to exist as a plan. Only nobody can make a Blob.</p>
 {versus('Making children write a method', ['', 'raise NotImplementedError', 'abc.ABC with @abstractmethod'], [
     ['When the mistake shows', 'Only when the missing method is called', 'As soon as you try to make the object'],
     ['Parent can be made', 'Yes', 'No'],
     ['Import needed', 'No', 'from abc import ABC, abstractmethod']],
     'abc finds the mistake earlier. Advanced 1.3 covers abstract base classes in depth.')}
+<h3>What happens if somebody forgets something</h3>
+<p>Without the contract the mistake would only be noticed when somebody calls the missing method. That can be weeks later, in a rare case, at a customer&rsquo;s. With an abstract class it is noticed when the object is created, so usually in the first minute.</p>
+<p>It is the difference between two kinds of landlord. One gives you the keys, and in winter you notice that there is no heating. The other goes through the flat with a list beforehand and does not hand over the keys until everything on it is there. The second is more of a nuisance on the first day and much more pleasant for the rest of the year.</p>
+<p>But use it sparingly. For two small classes in a program of your own you do not need a contract. It is worthwhile when others are to write classes for you, or when there will be five or more of them and nobody can keep them all in their head.</p>
 ''', kw=['abstract method', 'NotImplementedError', 'abc', 'ABC', 'abstractmethod', 'shape area', 'Heron formula'])
 
 K.lesson('multi', 'Multiple inheritance and mixins', f'''
+<h3>The mother&rsquo;s nose and the father&rsquo;s laugh</h3>
+<p>A class may have two parents. That sounds natural and is delicate. If both parents have a different opinion on the same question, whom does the child listen to?</p>
+<p>The harmless form is a mixin. It is not a real parent but more like an evening class: a small class that teaches exactly one additional skill and does not know anything else.</p>
 {run('multi')}
+<p><code>JsonMixin</code> can turn an object into JSON text. It has no name, no age and no <code>__init__</code>. The employee is a person, and in addition she has attended the course. The order in the list at the bottom says where Python looks: first with the employee, then with the person, then in the course.</p>
 {note('A <b>mixin</b> is a small class that adds one ability (like to_json) and is not meant to be used alone. Django uses mixins a lot, for example LoginRequiredMixin on views. Put mixins first or last consistently and keep them free of __init__ when you can.', 'tip')}
 ''', kw=['multiple inheritance', 'mixin', 'JsonMixin', 'LoginRequiredMixin', '__bases__'])
 
 K.lesson('mro', 'The MRO and the diamond problem', f'''
+<h3>The family tree with the ring</h3>
+<p>Now the delicate case. Two sisters have the same grandmother, and somebody has both sisters as teachers. In the drawing this makes a diamond: A at the top, B and C in the middle, D at the bottom. If D asks something and nobody but the grandmother knows it, should she be asked twice?</p>
+<p>Python lays down an order in which the questions are asked, once and for all, for each class. It is called MRO, method resolution order. You can picture it as a queue in which everyone stands exactly once.</p>
 {viz('pymro')}
+<p>Step through the diamond. The result is D, B, C, A, object. The interesting place is after B. You would expect the search to go up to A. But C also has A as a parent, and a child must always have its turn before its parent. So A has to wait until C has been asked.</p>
 {run('diamond')}
+<p><code>D().hello()</code> gives DBCA. Each class says its letter and then calls <code>super()</code>. Look at B. In its code there is <code>super().hello()</code>, and with a D object this leads to C, although B does not know C at all. With an ordinary B object the very same line leads to A, and BA comes out. So super does not mean &ldquo;my parent&rdquo;. It means &ldquo;the next in the queue&rdquo;.</p>
 {fxs(fx('C3 linearisation', 'L[C] = C + merge(L[B<sub>1</sub>], ..., L[B<sub>n</sub>], [B<sub>1</sub>, ..., B<sub>n</sub>])', 'B<sub>1</sub> ... B<sub>n</sub> are the parents of C in the order written.', key=True),
      fx('The merge rule', 'take the first head that is not in the tail of any list, remove it everywhere, repeat', 'If every head is in some tail, there is no valid order and Python raises TypeError.'))}
 {steps('Rules every MRO keeps', [
@@ -433,12 +478,17 @@ K.lesson('mro', 'The MRO and the diamond problem', f'''
     'Parents keep the order you wrote them in: in D(B, C), B comes before C.',
     'Each class appears exactly once, so in the diamond A runs only once.',
     'object is always last.'])}
+<h3>When there is no order</h3>
 {run('mroerror')}
+<p>A says X comes before Y. B says Y comes before X. Whoever wants to have both as parents asks for something impossible. Python does not choose one of the two in secret but refuses to build the class. It is as if two witnesses gave opposite statements: better to interrupt the trial than to toss a coin.</p>
 {note('super() does not mean "my parent". It means "the next class in the MRO of the object I am working on". Inside B, super().hello() went to C for a D object but to A for a B object. That is what lets every class in a diamond run exactly once.', 'exam')}
 ''', kw=['MRO', 'method resolution order', 'C3 linearisation', 'diamond problem', '__mro__', 'cooperative super', 'inconsistent MRO'])
 
 K.lesson('compose', 'Composition compared with inheritance', f'''
+<h3>Having instead of being</h3>
+<p>Back to the sentence from the beginning. A car is not an engine. It has one. So the car gets a field with an engine in it and, when starting, it passes the order on.</p>
 {run('compose')}
+<p>Then come two stacks. A stack has one rule: only on top may something be put on or taken off, as with plates. <code>BadStack</code> is a list and inherits everything that a list can do, including <code>insert</code>. Somebody pushes a plate in at the very bottom, and the rule is broken without anybody saying anything. <code>GoodStack</code> has a list and shows only two buttons to the outside. There is no <code>insert</code>, so nobody can use it by mistake.</p>
 {versus('Two ways to reuse code', ['', 'inheritance (is a)', 'composition (has a)'], [
     ['Example', 'class Dog(Animal)', 'self.engine = Engine(...)'],
     ['Link', 'Fixed when the class is written', 'Can be swapped while running'],
@@ -446,9 +496,16 @@ K.lesson('compose', 'Composition compared with inheritance', f'''
     ['Risk', 'A change in the parent can break children', 'More small methods that pass work on'],
     ['Use when', 'The child really is a kind of the parent', 'The object uses another object to do a job']],
     'the well known rule is "favour composition over inheritance". Inherit for real "is a" families, compose for everything else.')}
+<h3>Which one to prefer</h3>
+<p>A piece of advice that is found in many books says: prefer having to being. The reason is practical. An engine can be exchanged while the car already exists. A parent can never be exchanged. And whoever inherits takes over everything, including what they never wanted. Take inheritance if the sentence with &ldquo;is a&rdquo; is really true and the child wants everything the parent offers.</p>
+<h3>The warning sign with the deep family tree</h3>
+<p>There is a simple measure of whether inheritance is still helping. Pick any method and find out where it is really written. If you need to open one file for this, everything is fine. If you go from the class to its mother, from there to the grandmother, back again because of a <code>super()</code> and then to an aunt, then the family tree has become a maze.</p>
+<p>Two levels are usual, three are still manageable, and from four onwards nearly everybody gets lost. In such a case it helps to turn relationships into possessions. The car no longer is a &ldquo;vehicle with an engine and a radio&rdquo;. It has an engine and a radio. The engine can then be tested on its own, and one can put a different one in without having to disturb the family.</p>
 ''', kw=['composition', 'has a', 'is a', 'delegation', 'favour composition over inheritance', 'subclass list'])
 
 K.lesson('maths', 'The maths: areas, MROs and lookup cost', f'''
+<h3>The painter&rsquo;s bill</h3>
+<p>A painter paints three signs: a round one, a rectangular one and a triangular one. He needs the total area for the paint. For the triangle with the sides 3, 4 and 5 there is a formula by Heron from ancient times that manages without the height. Half the way around it is 6. 6 times 3 times 2 times 1 is 36, and the root of that is 6.</p>
 {fxs(fx('Circle', 'A = &pi;r<sup>2</sup>', 'Circle(2): 3.14159 &times; 4 = 12.57.', key=True),
      fx('Heron for a triangle', 's = (a + b + c) / 2, A = &radic;(s(s &minus; a)(s &minus; b)(s &minus; c))', 'Triangle(3, 4, 5): s = 6, A = &radic;(6 &times; 3 &times; 2 &times; 1) = 6.', key=True),
      fx('Total area by polymorphism', 'total = sum of shape.area() for every shape', '12.57 + 12 + 6 = 30.57, one loop for every kind of shape.'),
@@ -460,9 +517,11 @@ K.lesson('maths', 'The maths: areas, MROs and lookup cost', f'''
     'Take B (in no tail). Next head A is in the tail of [C, A, object], so skip it and take C.',
     'Now A is free, then object.',
     eq('L[D] = [D, B, C, A, object]')])}
+<p>The second calculation, for the diamond, looks frightening and is a simple game. There are several lists. You always take the first element of a list, provided that it does not appear further back in any other list. If it does, somebody still has to come before it, and you look at the next list. Play it through once with your finger. After that no MRO can frighten you.</p>
 ''', kw=['circle area', 'Heron formula', 'MRO length', 'C3 merge worked example', 'lookup cost'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the bakery to C3</h3>
 {ladder(
     '<p>Write class Child(Parent): to reuse the parent, override a method by writing it again, and call super().__init__ in the child __init__.</p>',
     '<p>Use isinstance and issubclass, extend methods with super(), use polymorphism and duck typing, write abstract methods, and choose composition when "is a" does not fit.</p>',
@@ -471,6 +530,19 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Make a child class, override a method and call super().',
       'Use isinstance, polymorphism, abstract methods, mixins and composition.',
       'Work out an MRO with C3 by hand and explain cooperative super() in a diamond.')}
+<h3>A second example: the instrument workshop in Cremona</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Cremona in Italy Matteo looks after the lending of instruments at a music school. There are violins, cellos and pianos. All of them have an inventory number, a condition and a rent, and for all of them there is a lending slip. He writes a class <code>Instrument</code> and three children.</p>
+<p>The violins need a size as well, because children play small ones. Matteo writes an <code>__init__</code> with size in Violin and forgets <code>super()</code>. For three days everything runs. On the fourth he prints the inventory list, and it crashes with &ldquo;no attribute &rsquo;number&rsquo;&rdquo;. He searches in the list for an hour. The mistake was somewhere completely different, in the birth of the violin.</p>
+<p>The rent is calculated by the parent: the value divided by 60. For pianos the transport is added. <code>return super().rent() + 40</code>. When the school raises the rent in autumn, he changes one line, and all three kinds are right.</p>
+<p>Then there is a digital piano. It is a piano, but it also needs electricity and an annual safety check. The coffee machine in the staff room needs this check too. Matteo is tempted to make a class <code>ElectricalDevice</code> as a second parent. His colleague asks him the question with the sentence: &ldquo;Is the piano a safety check?&rdquo; No. It has a date for the next check. It becomes a field.</p>
+<p>At the end of the year he writes a loop that prints a slip for each instrument: <code>for item in stock: print(item.slip())</code>. A pupil brings an old accordion as a gift. Matteo writes a fourth class with eight lines and puts it on the list. He does not have to touch the loop. That is the moment in which inheritance pays for itself.</p>
+<h3>A wrong belief: inheritance is there to save typing</h3>
+<p>It does save typing, and that is what tempts people. Somebody has a class <code>Invoice</code> with a method for printing, and now wants to print a <code>Holiday request</code>. So they let the holiday request inherit from the invoice. It works. But now the holiday request has an amount, a tax rate and a reminder date, and somewhere a function that adds up all the invoices also counts holidays.</p>
+<p>Inheritance is a promise: wherever the mother is wanted, the daughter may come. If this sentence sounds wrong when you say it aloud, &ldquo;wherever an invoice is wanted, a holiday request may come&rdquo;, then do not inherit. If two things only have a method in common, put the method into a function or into a small class of its own, and let both use it.</p>
+<h3>What you should take with you</h3>
+<ul><li>Say the sentence &ldquo;a child is a parent&rdquo; aloud. If it sounds wrong, do not inherit.</li><li>The nearest one answers. If it has nothing, the search goes up.</li><li>Whoever writes their own <code>__init__</code> calls <code>super().__init__()</code> first.</li><li><code>isinstance</code> asks about the family, <code>type() ==</code> only about the surname.</li><li>Write functions like sockets: what counts is whether the plug fits.</li><li><code>super()</code> means the next in the queue and not simply the parent.</li><li>Having is often better than being.</li></ul>
+<p>Something for today: take three things from your kitchen, a kettle, a toaster and a mixer. What do all three have in common? That is the parent. What can only one of them do? And what do they have without being it?</p>
 ''', kw=['beginner', 'expert', 'monotonic', '__init_subclass__', 'virtual subclass', 'register'])
 
 lc(284, 'Peeking Iterator', 'peeking-iterator', 'm', 'Wrap an object and look one step ahead', 'Keep the next value in an attribute. peek returns it, next returns it and fetches a new one. This is composition: the class holds another object.', r'''
@@ -774,6 +846,7 @@ class UndergroundSystem:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>These design problems build classes that hold other objects: an iterator inside a wrapper, node objects inside a linked list or a trie, and queues and stacks inside counters. That is composition, the partner of inheritance.</p>'), kw=['LeetCode', 'design problems', 'iterator', 'linked list', 'trie', 'composition'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'class Child(Parent): gives Child every attribute and method of Parent. Every class inherits from object in the end.',
     'Writing a method again in the child <b>overrides</b> it. Python looks in the object, then the class, then the parents in MRO order.',

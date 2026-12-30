@@ -1,0 +1,41 @@
+//== java
+var node = root;
+for (char letter : typed.toCharArray()) {
+@walk     node = node.next.get(letter);
+@miss     if (node == null) return List.of();
+}
+@best return node.best;                // prepared before
+
+@visit visit(node, words);              // every node below, collect the words
+@sort return threeWithLargestCount(words);
+//== typescript
+let node: Node | undefined = root;
+for (const letter of typed) {
+@walk   node = node.next.get(letter);
+@miss   if (!node) return [];
+}
+@best return node.best;                // prepared before
+
+@visit visit(node, words);              // every node below, collect the words
+@sort return threeWithLargestCount(words);
+//== go
+node := root
+for _, letter := range typed {
+@walk 	node = node.Next[letter]
+@miss 	if node == nil { return nil }
+}
+@best return node.Best                 // prepared before
+
+@visit visit(node, &words)              // every node below, collect the words
+@sort return threeWithLargestCount(words)
+//== rust
+let mut node = &root;
+for letter in typed.chars() {
+@walk     let next = node.next.get(&letter);
+@miss     let Some(next) = next else { return vec![] };
+@walk     node = next;
+}
+@best return node.best.clone();        // prepared before
+
+@visit visit(node, &mut words);         // every node below, collect the words
+@sort return three_with_largest_count(words);

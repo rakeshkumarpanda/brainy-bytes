@@ -50,45 +50,84 @@ print(session.get_providers())
 '''
 
 K.lesson('what', 'The AI PC', f'''
-{talk('For years a PC had two engines for maths: the CPU for everything and the graphics card for games and heavy number crunching. New laptops add a third, the NPU, a neural processing unit built only for the multiply and add work of neural networks, at very low power. In May 2024 Microsoft defined Copilot+ PCs as laptops with an NPU of 40 trillion operations per second, 40 TOPS, or more. Qualcomm’s Snapdragon X Elite has a 45 TOPS NPU, Intel’s Core Ultra 200V up to 48, and AMD’s Ryzen AI 300 50. Apple’s M4 has a 38 TOPS Neural Engine. The NPU lets features like live captions, background blur and photo search run all day without draining the battery.')}
+<h3>The third engine</h3>
+<p>A hybrid car has a petrol engine for the motorway and an electric one for the town. Each could do everything somehow. But where it fits, it is much more economical.</p>
+<p>For a long time a computer had two engines for calculating. The CPU, the main processor, can do everything, one thing after another. The GPU, the graphics card, can do very many simple things at the same time and needs a lot of electricity for it. Since about 2024 a third one has been in many laptops, the NPU. It can only do what neural networks need, multiplying and adding. It does this with a few watts.</p>
 {wwh('An AI PC is a laptop or desktop with an NPU next to the CPU and GPU, plus software that sends AI work to the best of the three.',
      'AI features that run locally, privately and for a long time on battery.',
      'Use Windows ML or ONNX Runtime with NPU providers on Windows, Core ML or MLX on Macs, OpenVINO on Intel, and measure which unit is fastest and most efficient for your model.')}
+<h3>Why one needs it at all</h3>
+<p>Think of a video conference on a train. The background is being blurred, the voice freed from noise, and subtitles are running along. These are three networks that calculate without a break for an hour. On the CPU the fan would howl, and the battery would be empty after two hours. On the graphics card too. On the NPU it takes perhaps 2 watts, and you notice nothing.</p>
+<p>So this is its purpose: work that goes on for a long time and always looks the same. It is not there to be faster than everybody else at the one thing that you do for three seconds.</p>
 {budget([
     ['Copilot+ laptop', 'NPU 40 TOPS or more, plus CPU and GPU', '16 GB or more', 'NPU uses a few watts', 'Always on features, small language models'],
     ['Gaming laptop or desktop', 'Strong graphics card', '8 to 24 GB of GPU memory', '100 W and more', 'Bigger models, fast generation'],
     ['Mac with Apple silicon', 'Neural Engine, GPU, CPU', 'Unified memory up to hundreds of GB', 'Efficient', 'Large local models thanks to fast shared memory']])}
+<p>The abbreviation TOPS means a trillion operations per second. Microsoft says that a laptop may only be called Copilot+ PC if its NPU manages at least 40. The table shows three typical machines. Compare the last two. A computer for games has a lot of power and little of its own memory, 8 to 24 gigabytes. A Mac has less power and sometimes several times the memory. For large language models this is an important difference, as you will see in the last lesson.</p>
+<h3>What was there before, and why it was not enough</h3>
+<p>You may ask why the graphics card was not simply made more economical. The reason lies in what it was built for. A graphics card has to be able to do many things: triangles, light, shadows, films, and in addition any calculation that a programmer thinks up. For this it needs a lot of machinery that goes along each time, whether it is needed or not.</p>
+<p>A neural network, however, consists of nine tenths of the same step: multiply two numbers, add the result to a sum. If you build a chip that can do only this, you can leave out almost everything else. The numbers flow through a grid of small calculators, from one neighbour to the next, without going back to the memory in between. You know from the chapter on hardware that carrying is the expensive part. So the NPU does not save because it calculates more cleverly. It saves because it carries less.</p>
+<p>The price is its narrowness. If a step comes along that was not planned when the chip was designed, it can do nothing at all with it.</p>
 ''', kw=['AI PC', 'NPU', 'Copilot+ PC', '40 TOPS', 'Snapdragon X', 'Core Ultra', 'Ryzen AI', 'Apple M4', 'Neural Engine'])
 
 K.lesson('which', 'CPU, GPU or NPU?', f'''
-{talk('Each unit has a job. The CPU is flexible and fast to start, good for small models and odd operators. The GPU has the most raw speed and the most memory bandwidth on many machines, good for big models and big batches, but it uses a lot of power. The NPU is the most efficient for long running, steady work such as camera effects, but it supports fewer operators and data types, usually int8, int16 or float16. TOPS on the box is a peak number for ideal maths. Real models reach only part of it, because data must also move. So estimate, and then measure.')}
+<h3>Who gets the job</h3>
+<p>You have three helpers. One is a handyman who can do anything and starts at once. One is a large crew that is very strong but needs a quarter of an hour to set everything up. And one is a specialist who does one thing with very little effort.</p>
+<p>If you want to hang up a picture, call the handyman. If you want to dig a cellar, the crew. If you need the same hole drilled 10,000 times, the specialist.</p>
 {viz('eapc')}
+<p>The animation calculates with a model of 8 billion operations. The CPU could do 2 trillion per second and really reaches half of it: 8 milliseconds. The graphics card could do 20 and reaches 30 per cent: 1.33. The NPU could do 45 and reaches a quarter: 0.71.</p>
+<p>Now look at the energy. The CPU needs 15 watts for 8 milliseconds, that is 120 millijoules. The NPU needs 4 watts for 0.71 milliseconds, 2.8. That is 43 times less. For a function that runs all day long, this is the difference between a full and an empty battery.</p>
+<p>Then take the second suggestion: the NPU does not know 10 per cent of the steps. These go back to the CPU, 0.8 milliseconds, plus two trips of 1 millisecond each. From 0.71 it becomes about 3.4. Suddenly the graphics card is faster. So a tenth of the work has multiplied the time by almost five. With the third suggestion you see a large model that uses the NPU badly.</p>
 {run('where')}
+<p>The program does the same with numbers. Notice the last line of the output. The share of the peak that is really reached is an estimate. Nobody can tell you beforehand. It depends on your model.</p>
 {table(['Unit', 'Strong at', 'Weak at'], [
     ['CPU', 'Small models, any operator, low start up cost', 'Big models, power efficiency'],
     ['GPU', 'Big models, float16 and bigger batches, high bandwidth', 'Battery life, start up time'],
     ['NPU', 'Steady int8 or float16 work at very low power', 'Rare operators, dynamic shapes, float32']])}
+<h3>What the number on the box means</h3>
+<p>&ldquo;45 TOPS&rdquo; on the packaging is measured under ideal conditions, like the fuel consumption in a car advertisement. All the calculators have to be busy at all times, and all the numbers have to be there already. In reality they wait for data most of the time. 20 to 40 per cent is normal, and 10 is not rare.</p>
+<p>So do not compare two laptops by this number alone. A chip with 40 and a good program can overtake one with 50 and a bad one. And for language models it is, as you know, not the calculating but the memory that decides.</p>
+<h3>How to find out in an afternoon</h3>
+<p>You do not have to believe any table. Take your model and run it three times, once on each unit, for one minute each. Write down the median time. For the energy unplug the laptop and let each version run for 20 minutes, and note by how many per cent the battery has fallen. This is rough, but it is honest.</p>
+<p>Here is a result from such an afternoon, with a model for removing noise from speech. CPU: 6 milliseconds, 9 per cent of the battery. Graphics card: 4 milliseconds, 11 per cent. NPU: 3 milliseconds, 2 per cent. Each piece of sound is 10 milliseconds long. So all three are fast enough. The decision was therefore made by the battery alone.</p>
+<p>With another model, for improving a single photo, it was the other way round: the NPU did not know two of the layers and needed 900 milliseconds, the graphics card 70. For something that a user does ten times a day, nobody asks about the battery. The graphics card won.</p>
 ''', kw=['CPU', 'GPU', 'NPU', 'TOPS', 'utilisation', 'efficiency', 'TOPS per watt', 'operator support'])
 
 K.lesson('windows', 'Windows: Windows ML and ONNX Runtime', f'''
-{talk('On Windows, the standard path is Windows ML, generally available since 23 September 2025. It is ONNX Runtime shipped with Windows, and it downloads the right execution provider for the PC: Qualcomm QNN for Snapdragon, OpenVINO for Intel, Vitis AI for AMD, and others. Your app ships one ONNX model and lets Windows pick the hardware. In Python and C++, newer ONNX Runtime versions let you ask for devices by type, such as the NPU, instead of naming a provider. For local language models, Microsoft’s Foundry Local, announced at Build 2025, runs models on the PC behind an OpenAI style API.')}
+<h3>One file for all laptops</h3>
+<p>There are Windows laptops with chips from Qualcomm, Intel, AMD and NVIDIA. Each NPU needs a different connection. In the past you had to deliver all of them with your app and find out for yourself which one is in the computer. That was several hundred megabytes and a lot of annoyance.</p>
+<p>Windows ML takes this off your hands. It is the ONNX Runtime from the last section, as a part of Windows. When your app starts for the first time, Windows looks at what is built in and fetches the right connection. You only deliver your .onnx file.</p>
 {show('npu_session.py', WINML, {3: 'List the providers this PC has.', 4: 'Session options carry the device choice.', 5: 'Ask for every NPU device that ORT found.', 7: 'Unsupported nodes fall back to the CPU.', 8: 'Always check what you really got.'}, lang='python')}
+<p>Go through the lines. First you ask what there is. Then you say which devices you would like: all those of the type NPU. Then you create the session. And at the end you ask again who you have really been given. Do not leave out this last line. You remember that ONNX Runtime quietly falls back to the CPU if something does not fit.</p>
 {note('Instead of picking devices yourself, you can set a policy: so.set_provider_selection_policy(ort.OrtExecutionProviderDevicePolicy.PREFER_NPU), or MAX_EFFICIENCY, MAX_PERFORMANCE and others, all present in ONNX Runtime 1.32.', 'tip')}
 {note('The device selection API is newer than the providers list. On older ONNX Runtime versions, pass providers=["QNNExecutionProvider", "CPUExecutionProvider"] or the provider of your chip instead.', 'tip')}
+<h3>An example of how it goes in practice</h3>
+<p>You have an app that removes the background from photos. On your own laptop with a Snapdragon chip it takes 12 milliseconds. A customer writes that it takes 400. You ask for the last line of the output, and it says &ldquo;CPUExecutionProvider&rdquo;. Their laptop is from 2021 and does not have an NPU at all.</p>
+<p>Is this a mistake? No. The app works, only more slowly. But you could have thought of it: if there is only the CPU, take the smaller model. For this you put two files into the app, a good one and a quick one, and decide at the start. Two lines of code, and the customer waits for 60 milliseconds instead of 400.</p>
+<p>For language models there is something similar from Microsoft by the name of Foundry Local. It fetches a suitable model for the computer and offers it under a local address, exactly like llama-server from the last chapter but one.</p>
+<h3>If something does not work</h3>
+<p>There are three usual causes, and one can check them in five minutes. First, the driver of the NPU is old. The laptop maker offers a new one, and suddenly it is recognised. Second, the model has flexible sizes. NPUs want fixed ones, so export it once more with a fixed shape. Third, the model has floating point numbers with 32 bits. Many NPUs want int8 or 16 bits. Then nothing at all goes to the NPU, and you know the way from the section on quantising. In nine out of ten cases it is one of these three.</p>
 ''', kw=['Windows ML', 'ONNX Runtime', 'QNN', 'OpenVINO', 'Vitis AI', 'execution provider', 'device selection', 'Foundry Local'])
 
 K.lesson('mac', 'Macs and Linux machines', f'''
-{talk('Apple silicon Macs share one pool of fast memory between CPU, GPU and Neural Engine, called unified memory. A Mac with 64 GB can give most of it to a model, which a laptop graphics card with 8 GB cannot. That is why Macs are popular for local language models, with Apple’s MLX framework, llama.cpp’s Metal backend or Core ML. On Linux, Intel machines use OpenVINO for CPU, GPU and NPU, NVIDIA cards use CUDA and TensorRT, and AMD cards use ROCm. ONNX Runtime and llama.cpp work across all of these.')}
+<h3>One large table for everyone</h3>
+<p>In a normal computer the CPU and the graphics card each have a memory of their own, like two workshops with a street in between. If the graphics card is to calculate something, it first has to be carried across. And if its workshop has 8 square metres, then a machine with 10 does not fit into it, however large the other workshop is.</p>
+<p>In a Mac with an Apple chip everybody works at one large table. This is called unified memory. Nothing has to be carried. And a language model may use almost the entire table.</p>
 {run('unified')}
+<p>The program makes the comparison. A laptop with 16 gigabytes and a model of 4.9: it fits, up to 24.5 tokens per second. The same laptop with a model of 16 gigabytes: too large. The Mac with 64 gigabytes: 16 fits, with 25 tokens. Even one with 40 gigabytes fits, with 10 tokens per second. So this Mac can run a model with about 65 billion parameters at a slow reading speed. With an ordinary graphics card this would only be possible if you bought several.</p>
 {tradeoff([
     ['Unified memory (Apple silicon)', 'Big models fit, no copies between CPU and GPU', 'Bandwidth is shared, upgrades are not possible'],
     ['Separate GPU memory', 'Very high bandwidth on big cards', 'Model must fit in the card’s memory'],
     ['NPU', 'Lowest power for steady work', 'Fewer operators, tools still maturing']])}
+<p>But unified does not automatically mean fast. The large graphics cards from NVIDIA have a memory that is two to four times faster than that of most Macs. If the model fits into them, they win clearly. So the rule is: first ask whether it fits. Then ask how fast.</p>
+<h3>And Linux</h3>
+<p>On Linux you choose according to the chip: Intel with OpenVINO, NVIDIA with CUDA and TensorRT, AMD with ROCm. llama.cpp and ONNX Runtime run with all of them. If you want to have a small server at home, in the basement, Linux is the usual choice, since it runs for months without a restart.</p>
+<p>One piece of advice on buying, because this question always comes. The memory in a laptop with unified memory cannot be extended later. So for local language models spend your money on memory first, then on the speed of the memory, and only then on calculating power.</p>
 {see('edge-ai', 'ea-llmlocal', 'Local language models', 'Deploying on devices 1.2 explains the bandwidth limit used above.')}
 ''', kw=['unified memory', 'Apple silicon', 'MLX', 'Metal', 'OpenVINO', 'CUDA', 'ROCm', 'Linux'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner uses AI features that already run on their laptop. A student runs an ONNX model on the CPU, GPU and NPU and compares them. A professional ships one model that runs on every PC through Windows ML or ONNX Runtime, with fallbacks and measured choices. An expert writes NPU compilers and providers.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Know what an NPU is and where TOPS numbers come from.</p>',
     '<p>Run one model on CPU, GPU and NPU and compare time and power.</p>',
@@ -96,9 +135,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>NPU compilers, execution providers, kernel tuning.</p>')}
 {grow('Use AI PC features.', 'Ship PC apps that use the NPU.', 'Build the NPU software.')}
 {deep('why TOPS are not speed', '<p>TOPS counts ideal multiply adds per second. A real model also loads weights and moves activations, runs operators the NPU may not have, and waits for the CPU. A 45 TOPS NPU that reaches a quarter of its peak and needs no copies can still beat a bigger number that keeps falling back to the CPU.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;I have an AI PC, so all my AI programs run on the NPU.&rdquo; Only those that were written for it. Many popular programs for local models still use the graphics card or the processor, and the NPU sleeps. In the task manager of Windows there is a separate curve for the NPU. Look at it while your program is running. If it stays flat, you know.</p>
 ''', kw=['beginner', 'expert', 'TOPS'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a model with 20 billion operations. NPU: 45 trillion per second, 20 per cent use, 4 watts. Graphics card: 20 trillion, 30 per cent, 25 watts. Calculate time and energy. NPU: 2.2 milliseconds and 8.9 millijoules. Graphics card: 3.3 milliseconds and 83. Then set the animation to 20 and 0.2 and compare. And then the question for which there is no formula: at what point is it worth rebuilding a model for the NPU? If the function runs for hours, nearly always. If it runs three times a day, never.</p>
 {recap([
     '<b>AI PCs</b>: CPU, GPU and NPU. Copilot+ needs 40 TOPS or more. Snapdragon X Elite 45, Core Ultra 200V up to 48, Ryzen AI 300 50, Apple M4 38.',
     '<b>Which unit</b>: CPU for small and odd, GPU for big and fast, NPU for steady and efficient. Measure, since TOPS are peaks.',

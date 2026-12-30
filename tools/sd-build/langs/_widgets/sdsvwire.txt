@@ -1,0 +1,29 @@
+//== java
+Object get(Class<?> part) {
+@have     if (ready.containsKey(part)) return ready.get(part);
+@need     var tools = needs.get(part).stream().map(this::get).toList();
+@make     ready.put(part, make(part, tools));
+@have     return ready.get(part);
+}
+//== typescript
+function get(part: Part): object {
+@have   if (ready.has(part)) return ready.get(part)!;
+@need   const tools = needs.get(part)!.map(get);
+@make   ready.set(part, new part(...tools));
+@have   return ready.get(part)!;
+}
+//== go
+func get(part Part) any {
+@have 	if made, ok := ready[part]; ok { return made }
+@need 	var tools []any
+@need 	for _, n := range needs[part] { tools = append(tools, get(n)) }
+@make 	ready[part] = part.New(tools...)
+@have 	return ready[part]
+}
+//== rust
+fn get(&mut self, part: Part) -> Rc<dyn Any> {
+@have     if let Some(made) = self.ready.get(&part) { return made.clone(); }
+@need     let tools = needs(part).iter().map(|n| self.get(*n)).collect();
+@make     self.ready.insert(part, make(part, tools));
+@have     self.ready[&part].clone()
+}

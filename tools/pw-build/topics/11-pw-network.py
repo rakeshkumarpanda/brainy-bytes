@@ -470,52 +470,110 @@ DG = {
 }
 
 PARTS = [
-    part('watch', '👀', 'Watch the traffic', f'''
-<p>A page talks to its server all the time. Playwright lets a test listen to every request and response, or wait for one in particular. This is how you check that the right call was made, or read the data the page received.</p>
+    part('watch', '👀', 'Watch the traffic', '''
+<h3>The hatch between the kitchen and the dining room</h3>
+<p>In a restaurant there is often a hatch in the wall. The waiter puts a slip in, &ldquo;two soups, one fish&rdquo;, and a little later the plates come out. If the fish is missing at the table, there are two possibilities. Either the kitchen forgot it. Or the waiter never wrote it on the slip. From the table you can&rsquo;t tell which it was. But somebody who is standing by the hatch sees it at once.</p>
+<p>A website has a hatch like this as well. The page on your screen is the dining room. The server somewhere far away is the kitchen. All day long slips go in and plates come out. The slips are called requests, the plates are called responses.</p>
 [[watch]]
-{table(['To', 'Playwright Test', 'Python', 'Java'], [
+<p>This test stands beside the hatch and reads aloud. In the output there are two lines with arrows. &ldquo;>> GET /api/products&rdquo; is a slip going in: &ldquo;Please give me the products.&rdquo; &ldquo;<< 200&rdquo; is the plate coming back, and 200 is the word for &ldquo;all right&rdquo;. You will meet a few more of these numbers. 404 means there is no such thing. 500 means the kitchen is on fire.</p>
+<p>And then the test does something clever. It counts what is on the plate, five products, and checks whether exactly as many arrive at the table. Not &ldquo;five&rdquo; as a fixed number but &ldquo;as many as came through the hatch&rdquo;. If the shop has eight products tomorrow, the test is still right.</p>
+<p>Again there is the rule with the raised hands: first stand at the hatch, then open the page. If you do it the other way round, the plate may already have gone past.</p>
+''' + str(table(['To', 'Playwright Test', 'Python', 'Java'], [
     ['log every request', "page.on('request', ...)", 'page.on("request", ...)', 'page.onRequest(...)'],
     ['log every response', "page.on('response', ...)", 'page.on("response", ...)', 'page.onResponse(...)'],
     ['wait for one response', "page.waitForResponse('**/api/products')", 'with page.expect_response(...)', 'page.waitForResponse(..., () -> action)'],
     ['wait for one request', 'page.waitForRequest(...)', 'with page.expect_request(...)', 'page.waitForRequest(..., () -> action)'],
     ['see failed requests', "page.on('requestfailed', ...)", 'page.on("requestfailed", ...)', 'page.onRequestFailed(...)'],
-])}
+])) + '''
+<p>When do you need this? Imagine a button &ldquo;Save&rdquo;. You press it, and &ldquo;Saved&rdquo; appears. Is it saved? You only know that somebody has written the word on the screen. At the hatch you can see whether a slip really went in, and whether the right thing was on it. There have been pages that said &ldquo;Saved&rdquo; for weeks while nothing was being sent at all.</p>
+<p>There is something else that you can see at the hatch: things that never should have been sent. You open the page for the opening hours, and in the background eleven slips go out, four of them to advertising companies, with the email address of the customer in one of them. Nobody planned this. It happened when somebody pasted in a small counter. A test that writes down who the page talks to, and turns red as soon as a new name appears, is done in ten lines and has saved a few companies a lot of trouble.</p>
+<p class="key">The page sends requests and gets responses. A test can listen to them and so check that the right thing was really sent, and that what came back is really shown.</p>
 ''', easy=True, kw=['network', 'request', 'response', 'waitForResponse', 'expect_response', 'onRequest', 'events']),
 
-    part('mock', '🎭', 'Mock an API', f'''
-<p><b>Mocking</b> means answering a request with data you choose, instead of the real server. It lets you test pages whose data you cannot control: an empty list, a product that costs ₹0, a name with 200 letters.</p>
+    part('mock', '🎭', 'Mock an API', '''
+<h3>Playing shop with your brother</h3>
+<p>Two children are playing shop. One is the customer, the other stands behind the counter. &ldquo;Do you have any apples?&rdquo; &ldquo;No, sold out.&rdquo; There are no apples, there never were any. But the customer can practise what to say when something is sold out.</p>
+<p>In a test you can be the one behind the counter. The page asks for the products, and before the question reaches the real server, you answer yourself. The page doesn&rsquo;t notice. This is called mocking.</p>
 <div class="viz" data-viz="flow" data-k="route"></div>
+<p>Press Play and look at the four ways that lead out of the box in the middle. Answer it yourself. Break off, as if the line were dead. Let it through. Or ask the real server and change something in its answer. Each part of this chapter is about one of these ways.</p>
+<p><div class="viz" data-viz="pwnet"></div></p>
+<p>Here you can try it. The first button is the real server, and it takes a little more than half a second. Then choose &ldquo;with fake JSON&rdquo; and load the page. A teapot for 999 that has never existed. Now &ldquo;with an empty list&rdquo;. The page says &ldquo;No products match your search&rdquo;. And now choose <code>route.abort()</code>, and read what it says on the page. The word &ldquo;Loading&rdquo; stays, and nobody tells the customer anything. This is the kind of mistake that you find with it.</p>
 [[mock]]
-{tip('The pattern in page.route is a glob: ** matches any part of the address, including slashes, and * matches any part between two slashes. A regular expression works too. Routes added with context.route catch requests from every page of the context, including new tabs.', 'tip')}
+<p>This is the same as a test. A tea kettle for 899 and a pencil box that is sold out. Neither of them exists in the real shop. But the page shows both, and with the pencil box the button is grey, exactly as it should be. The two stars at the front of the address mean &ldquo;whatever stands in front&rdquo;.</p>
+<p>Think about which plates you would like to see for once. The empty list, so that you know whether the page says something friendly or stays white. A list with 500 entries, so that you can see whether it gets slow. A name with 60 letters, so that you notice whether the button slips down. A price of 0. A picture that is missing. In the real shop you would have to wait for years until all of these come by in one week. At your own counter you serve them all in two minutes.</p>
+<p>Why does one do that? For three reasons. The first: in the real shop nothing may be sold out at the moment, and you still want to know what it looks like. The second: it is quick, the kitchen doesn&rsquo;t have to cook. The third: it is always the same. If a colleague deletes the lamp on the shared test server, that doesn&rsquo;t bother you.</p>
+''' + str(tip('The pattern in page.route is a glob: ** matches any part of the address, including slashes, and * matches any part between two slashes. A regular expression works too. Routes added with context.route catch requests from every page of the context, including new tabs.', 'tip')) + '''
+<p>But remember what you have checked with it: the dining room. Not the kitchen. If the real server suddenly calls the price <code>cost</code> instead of <code>price</code>, then your test with the invented answer stays green, and in reality there is no price anywhere. So a few tests always have to eat from the real kitchen.</p>
+<p class="key">With a route you answer a request yourself, before it reaches the server. This lets you show the page any data you like, quickly and always the same. It checks the page and not the server.</p>
 ''', easy=True, kw=['mock', 'route', 'fulfill', 'json', 'glob', 'context.route']),
 
-    part('errors', '💥', 'Errors that are hard to cause', f'''
-<p>What does the shop do when the server answers 500, or the network drops? With a real server, that is hard to arrange. With route it is one line.</p>
+    part('errors', '💥', 'Errors that are hard to cause', '''
+<h3>The fire drill</h3>
+<p>Once a year in every school the bell rings, and everybody goes out onto the playground. There is no fire. That is the point. Nobody would say: &ldquo;We&rsquo;ll wait until it is burning, and then we&rsquo;ll see if the back door opens.&rdquo;</p>
+<p>What does your page do when the server doesn&rsquo;t answer? Most teams have no idea. Not because they are careless, but because it is so difficult to try out. You can&rsquo;t simply switch off the server, eleven other people are working with it. So you hope.</p>
+<p>With a route the drill is a single line.</p>
 [[errors]]
-{tip("Routes can also make tests faster. page.route('**/*.{png,jpg,jpeg}', route => route.abort()) stops images from loading in tests that do not need them.", 'pro')}
+<p>Two drills. In the first the server says 500, &ldquo;Database is down&rdquo;. In the second there is no answer at all, as if somebody had pulled the plug. Both times the page must say the same thing: &ldquo;Sorry, we could not load the products. Please try again.&rdquo; And it does.</p>
+<p>What makes a good answer for a customer? Three things. It says that something has gone wrong and doesn&rsquo;t pretend. It isn&rsquo;t the customer&rsquo;s fault. And it tells them what they can do. &ldquo;Error 0x80004005&rdquo; fulfils none of the three. An endlessly turning wheel is even worse, since people sit in front of it and believe that something is still coming.</p>
+<p>Think of the case in between as well: the server answers, but only after eight seconds. This is more frequent than a complete failure. A route can wait before it lets the request through. Does the page show that it is working? Can you press the button &ldquo;Pay&rdquo; a second time during this time? If you can, the customer will do so.</p>
+''' + str(tip("Routes can also make tests faster. page.route('**/*.{png,jpg,jpeg}', route => route.abort()) stops images from loading in tests that do not need them.", 'pro')) + '''
+<p class="key">Failures and slow answers are hard to arrange with a real server and take one line with a route. Check that the page says honestly what is wrong and what the customer can do now.</p>
 ''', kw=['error', '500', 'abort', 'offline', 'friendly message']),
 
-    part('edit', '✏️', 'Change a real response', f'''
-<p>Sometimes you want almost everything real, with one field changed. route.fetch sends the request to the real server and gives you its answer, which you change before the page sees it.</p>
+    part('edit', '✏️', 'Change a real response', '''
+<h3>The letter with one changed date</h3>
+<p>You have a letter from the school that is just right. Only the date has to be a different one. You wouldn&rsquo;t type the whole letter again. You make a copy, cover up the date and write a new one on it.</p>
+<p>Sometimes with a test almost everything should be real. The real products, the real prices, the real order. Only this one lamp should be sold out.</p>
 [[edit]]
-{tip('route.continue can change the request on its way out instead: a different header, method or body. For example, route.continue({ headers: { ...route.request().headers(), "x-test": "yes" } }).', 'tip')}
+<p>The route goes to the real server and fetches the answer. Then it looks for the lamp in it and sets the number in stock to 0. And then it passes everything on to the page. Four products are as they came. One is sold out. The test checks both: there are still five, and on the lamp it says &ldquo;Out of stock&rdquo;.</p>
+<p>Compare this with the invented answer from before. There you had to write down everything, each product with all its details. If the server adds a new detail tomorrow, for example the weight, then it is missing in your invention. Here it is included by itself, because the rest is real. In return the real server has to be running.</p>
+<p>So how do you choose? If the exact content matters, invent it. If you only need one difference, change the real one.</p>
+''' + str(tip('route.continue can change the request on its way out instead: a different header, method or body. For example, route.continue({ headers: { ...route.request().headers(), "x-test": "yes" } }).', 'tip')) + '''
+<p>You can also change the slip on its way in. For example, you can write a small note on it that tells the server that this is only a test. Or in the other direction, take something away: what happens if the login is missing?</p>
+<p class="key">With fetch you get the real answer, change one detail and pass it on. In this way nearly everything stays real, and you test just this one case.</p>
 ''', kw=['route.fetch', 'modify response', 'continue', 'headers']),
 
-    part('har', '📼', 'Record and replay with HAR', f'''
-<p>A <b>HAR</b> file (HTTP Archive) is a recording of network traffic. Playwright can record the answers of an API into a HAR file once, and replay them in later runs. Tests then get the same data every time, even when the real API changes or is down.</p>
+    part('har', '📼', 'Record and replay with HAR', '''
+<h3>The recorded radio programme</h3>
+<p>Once there were people who sat in front of the radio with a cassette recorder. When their programme came, they pressed the red button. After that they could listen to it whenever they wanted, even in the cellar where there was no reception. It was always the same programme. But it was also always the programme from that day. Whoever listened to the weather forecast on it in summer was wrong.</p>
+<p>Playwright can record what goes through the hatch and play it back later. The file with it is called HAR, the letters stand for &ldquo;HTTP Archive&rdquo;.</p>
 [[har]]
-{table(['Step', 'What you write'], [
+<p>The first test records. It talks to the real shop, and everything that comes back is put into a file. The second plays back. It needs no shop any more. And look at the times: the first took 1.1 seconds, the second 0.24. The tape has no kitchen that has to cook first.</p>
+<p>At the end two files are listed. One is the list of contents, the other with the long name is the plate itself. You can open that and change something in it. This is sometimes the quickest way to get a realistic answer with a small difference.</p>
+''' + str(table(['Step', 'What you write'], [
     ['record', 'routeFromHAR(file, { url, update: true }) and run the test once'],
     ['edit', 'change the JSON in the body file next to the HAR, if you want different data'],
     ['replay', 'routeFromHAR(file, { url }) without update'],
     ['refresh', 'run once more with update: true when the API changes'],
-])}
-{tip('Replay matches the address and the method exactly, and for POST also the body. A request that matches nothing in the file is aborted, unless you pass notFound: fallback.', 'warn')}
+])) + '''
+<p>This is good if an answer is large and complicated and nobody wants to invent 300 lines. It is good if the server belongs to somebody else and is down at weekends. It is dangerous if nobody ever records again. In two years the tests are still talking to a server that has long looked quite different. So write into the calendar when it is recorded anew, or let it happen on its own once a week and look at what has changed.</p>
+<p>And look inside before you hand the file to anybody. Whatever went through the hatch is on the tape, including the ticket with which you were signed in.</p>
+''' + str(tip('Replay matches the address and the method exactly, and for POST also the body. A request that matches nothing in the file is aborted, unless you pass notFound: fallback.', 'warn')) + '''
+<p class="key">A HAR file is a recording of real answers that can be played back without a server. It is quick and always the same, but it gets old. Record it anew regularly, and check that nothing secret is on it.</p>
 ''', kw=['HAR', 'routeFromHAR', 'record', 'replay', 'update', 'notFound']),
 
-    part('websocket', '🔌', 'WebSockets', f'''
-<p>A <b>WebSocket</b> is a connection that stays open, so the server can send messages at any time, like the live stock on the widgets page. routeWebSocket lets a test act as the server.</p>
+    part('websocket', '🔌', 'WebSockets', '''
+<h3>The telephone line that stays open</h3>
+<p>With a letter you write, wait, get an answer, finished. If you want to know something else, you write again. On the telephone it is different. The line is open, and the other person can say something at any time, even if you haven&rsquo;t asked. &ldquo;Oh, by the way, the train is late.&rdquo;</p>
+<p>Most of what goes through the hatch is letters. But some pages keep a line open. A chat. Share prices. The number of free seats while other people are booking. This is called a WebSocket.</p>
 [[ws]]
+<p>In the first test the real server says over the line: 8 lamps left. In the second you sit at the other end yourself. The page says &ldquo;subscribe&rdquo;, so: &ldquo;Please keep me informed.&rdquo; And you answer: 0. At once the page says &ldquo;sold out&rdquo;.</p>
+<p>How would you have tested this without it? You would have needed a second person who buys the last lamp at precisely the right moment. Here you decide yourself what comes over the line and when. You can also let three messages come quickly one after another, or one that makes no sense, or hang up in the middle of the sentence. The last one is the most interesting. People lose the line all the time, in tunnels, in lifts, on the way from the living room to the garden. Does the page notice? Does it call back?</p>
+<h3>A second example: the mountain railway of Kandersteg</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Kandersteg in Switzerland a cable car goes up to a lake. On the page of the operators you can see how many people are waiting, how the weather is up there and when the next one leaves. Rahel looks after it, together with Beat, who comes twice a week.</p>
+<p>In September a storm knocks out the weather station. On the page the small sun goes on shining, 21 degrees. Up there it is snowing. A family is standing at the top in sandals. That evening Rahel asks: &ldquo;What should it have shown?&rdquo; Beat finds the place in the program. If the weather doesn&rsquo;t answer, the page simply keeps the last value. Nobody had ever thought about it, because the station had always answered.</p>
+<p>They write a list of things that never happen. The weather is silent. The weather says minus 40. The next car is &ldquo;null&rdquo;. There are zero people waiting. There are 1,200 people waiting. For each Beat writes a route with an invented answer. It takes him one afternoon for eleven tests.</p>
+<p>Seven are red. With minus 40 the number is on top of the picture. With &ldquo;null&rdquo; it says: &ldquo;The next car leaves at null.&rdquo; With zero people the page says nothing at all, just a white patch, although &ldquo;No queue&rdquo; would be the best news of the day.</p>
+<p>The most stubborn is the line for the queue. If it breaks off, the number stands still. Rahel remembers: in August somebody had complained that it said &ldquo;5 people&rdquo;, and there were a hundred. She had thought the person was exaggerating.</p>
+<p>Then Beat wants to turn everything into invented answers. &ldquo;Then we&rsquo;d never have to wait for the server again.&rdquo; Rahel shakes her head. &ldquo;And who notices if the weather people change something?&rdquo; They leave three tests that talk to the real things. In November one of these is red. The station now sends the temperature as text, &ldquo;3.5&rdquo; in quotation marks. The other eleven had noticed nothing.</p>
+<h3>A wrong belief: with invented answers I&rsquo;m cheating</h3>
+<p>Some people have a bad feeling about it. &ldquo;That isn&rsquo;t a real test.&rdquo; It depends on what you want to know. If you want to know whether the page reacts sensibly to a failure, then an invented failure is the only sensible way, just like the fire drill. It would be cheating only if you said afterwards: &ldquo;The shop works.&rdquo; You have checked that the dining room works. For the kitchen there is the next chapter. And a few tests have to go all the way through, with everything real.</p>
+<h3>What you should take with you</h3>
+<p>Stand by the hatch and you will see whose fault it is. With a route you answer yourself, and the page doesn&rsquo;t notice. Practise failures and slowness, because there is hardly any other way to see them. If only one detail should be different, change the real answer. Recordings are quick and get old. Even an open line can be played by you. And always keep a few tests that eat from the real kitchen.</p>
+<p>Something for today: open a page that you like with F12 and look at the tab Network. Load it again. Find a slip whose name you understand, and look at what came back on the plate.</p>
+<p>Notice also that the page has to know what to do if the line drops, and that this is part of your job as a tester. A number that looks alive and is three hours old is worse than no number at all.</p>
+<p class="key">A WebSocket is a line that stays open so that the server can speak at any time. With routeWebSocket you sit at the other end yourself and decide what comes and when.</p>
 ''', kw=['WebSocket', 'routeWebSocket', 'onMessage', 'connectToServer', 'live']),
 ]
 

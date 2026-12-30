@@ -64,3 +64,4 @@
 .sp-log .cur{background:var(--cv-soft)}
 @media (max-width:760px){.sp-body{grid-template-columns:minmax(0,1fr)} .sp-left{border-right:0; border-bottom:1px solid var(--line)}}
 @media (max-width:520px){.se-bar .lbl{flex-basis:100%}}
+.sep .cv-lesson :not(pre) > code { overflow-wrap: anywhere; }

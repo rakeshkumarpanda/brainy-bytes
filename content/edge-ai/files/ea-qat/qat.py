@@ -7,23 +7,27 @@
 import numpy as np
 
 rng = np.random.default_rng(0)
-X = rng.normal(size=(500, 4))
-w_true = np.array([0.9, -0.4, 0.25, 0.6])
-y = X @ w_true + rng.normal(0, 0.05, 500)
+base = rng.normal(size=(500, 2))
+X = np.column_stack([base[:, 0], base[:, 0] + rng.normal(0, 0.1, 500), base[:, 1]])   # inputs 1 and 2 are almost the same
+w_true = np.array([0.14, 0.14, 0.3])
+y = X @ w_true + rng.normal(0, 0.02, 500)
 
-def q(w, s=0.3, bits=2):                       # 2 bits: only the levels -s, 0, +s
-    qmax = 2 ** (bits - 1) - 1
-    return np.clip(np.round(w / s), -qmax, qmax) * s
+def q(w, s=0.3):                               # 2 bits: only the levels -s, 0, +s
+    return np.clip(np.round(w / s), -1, 1) * s
+
+def loss(w):
+    return ((X @ w - y) ** 2).mean()
 
 def train(qat, steps=300, lr=0.05):
-    w = np.zeros(4)
+    w = np.zeros(3)
+    best = w
     for _ in range(steps):
-        wf = q(w) if qat else w                 # QAT: the forward pass uses the quantised weights
-        grad = X.T @ (X @ wf - y) / len(X)      # STE: use this gradient for the float weights
-        w -= lr * grad
-    return w
+        used = q(w) if qat else w              # QAT: the forward pass uses the rounded weights
+        w = w - lr * X.T @ (X @ used - y) / len(X)     # straight through: the gradient moves the hidden float weights
+        if loss(q(w)) < loss(q(best)):         # keep the hidden weights that work best after rounding
+            best = w
+    return best if qat else w
 
-for name, flag in [("float training, then quantise (PTQ)", False), ("quantisation aware training", True)]:
+for name, flag in [("float training, then round (PTQ)", False), ("quantisation aware training", True)]:
     w = train(flag)
-    mse = ((X @ q(w) - y) ** 2).mean()
-    print(f"{name:38s} 2 bit weights {q(w)}  error {mse:.4f}")
+    print(f"{name:34s} hidden {np.round(w, 3)}  used {q(w)}  error {loss(q(w)):.4f}")

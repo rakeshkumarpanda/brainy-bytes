@@ -3,7 +3,7 @@
 # It needs real servers: see the setup steps in the chapter. Postgres programs read SD_PG_DSN,
 # Redis programs read SD_REDIS_URL and socket programs read SD_HTTP_PORT, each with a local default.
 
-# Three small services on real sockets. Each one passes on the header traceparent and reports its own span.
+# Four small services on real sockets. Each one passes on the header traceparent and reports its own span.
 import http.client
 import json
 import os

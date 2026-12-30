@@ -1,0 +1,222 @@
+=== what-static
+## The recipe with no baking time
+
+On Saturday you want to bake a cake for a birthday. You could begin at once. But first you read the recipe through to the end, standing, with a cup of tea in your hand. It says "add salt" in two places. It says "then the eggs", but there are no eggs in the list at the top. And at the end it says "bake until done", without a time and without a temperature. You ring your aunt, she laughs and tells you: 45 minutes at 180 degrees, three eggs, salt only once. The call takes two minutes. No flour has been used up.
+
+If you had started at once, you would have noticed the same three things as well. Only you would have noticed them later, with dough on your hands, and the last one with a black cake.
+
+Reading before anything runs is called static testing. Nobody clicks, nobody types anything in. People read what has been written down, a requirement, a plan or the program itself, and look for mistakes. The other kind is called dynamic testing. There the program runs and you watch what it does. That is the tasting.
+
+[[viz]]
+
+Press Play and compare the two ways. In the upper one a person is looking at the document and puts a finger straight on the spot: this sentence has no limit. In the lower one a person sees that something strange is happening on the screen. That isn't the mistake itself but only its effect. Now somebody has to search for where it comes from, and that may take an afternoon. In the language of testing the thing in the document or the code is a defect, and what you see on the screen is a failure.
+
+[[table]]
+
+Look at the row about the start. Reading is possible on the very first day. For running you need something that runs, and that may take weeks. So whoever waits with testing until there is something to click on gives away the cheapest weeks of the project.
+
+There are also mistakes that you will never find by running the program. If a rule is missing in the requirement, nobody has built it, and nothing falls over. It is just not there. If two pages contradict each other, each of them looks fine when you look at it alone. And a piece of the program that can never be reached doesn't do anything wrong either. Only a person who reads will find these.
+
+[[rule]]
+
+KEY: Static testing reads, dynamic testing runs. Reading finds the mistake itself, early and cheaply, and it even finds what is missing altogether.
+
+=== what-review
+## The proofreader reads the menu too
+
+A small restaurant is having its new menu printed. The owner has read it four times. Then she gives it to her neighbour, who works at the post office. He finds in a minute what she has overlooked: the soup costs 4.50 on the front and 5.50 on the back. In the list of allergens the nuts are missing for the nut cake. And "homemade ice cream form the region" is there twice. The neighbour knows nothing about cooking. He can simply read, and he hasn't seen it four times already.
+
+You don't have to be a programmer to read something critically. And it isn't only requirements that can be read.
+
+[[grid2]]
+
+The fourth box surprises many people: our own work belongs in it too. A test case is written by a person, and people make mistakes. If a test case expects the wrong result, then a correct program will be reported as broken, or worse, a broken one as correct. So let somebody read your test cases before you carry them out for the first time.
+
+[[table]]
+
+Take two rows out of this table and imagine what would become of them without reading. "The design sends the amount in rupees, the payment service expects paise." One rupee is a hundred paise. If nobody notices it, a customer pays ₹5 instead of ₹500, and it all happens without any error message. In the document that is one word. Or the password that lies in a file in plain text. The program works perfectly with it. No test on the screen will ever turn red. Only somebody who opens the file sees it.
+
+[[tip]]
+
+This tip describes a second benefit that isn't on any invoice. If a developer and a tester have read the same page and argued about one sentence, afterwards both have the same picture in their heads. Many mistakes come about not because somebody can't do something but because two people were thinking of different things and neither of them knew.
+
+KEY: Everything that a person can read can be reviewed, including your own test cases. Someone who sees it for the first time finds more than the person who wrote it.
+
+=== verval
+## The suit for the wedding
+
+A tailor makes a suit. When it is finished, he takes the order slip and the tape measure. Sleeves 62 centimetres, as written. Trousers 104, as written. Navy blue, two buttons, all correct. Then the customer comes and puts it on. The sleeves end in the middle of his hands. On the day when he was measured somebody had written 62 instead of 59. The suit fits the slip perfectly. It just doesn't fit the customer.
+
+Both checks were necessary, and neither replaces the other. For this there are two words that sound alike and that come up in every interview. An American computer scientist, Barry Boehm, made two questions out of them which are easy to remember.
+
+[[grid2]]
+
+Verification is the tape measure and the slip: have we built it the way it is written? Validation is putting it on: is it what the person needs?
+
+[[viz]]
+
+Go through the picture step by step. At the beginning there is a need: somebody wants to pay a bill in less than a minute. This is written down. At this very point the first mistake can creep in, just like the 62. The team then builds what is written. Verification looks from the finished thing back to the paper. Validation goes one step further back, to the person.
+
+[[table]]
+
+If you mix the words up, take a look at the row "Compared with". If you are comparing with a document, you are verifying. If you are comparing with a person and their real life, you are validating.
+
+In everyday work this has a consequence. A tester who only compares with the document will report "everything passed" for a page on which nobody can find the button. Because the document doesn't say that anybody has to find it. So allow yourself a sentence such as: "It is as it was ordered, but I don't believe that anybody will be able to use it." This isn't grumbling. It is validation.
+
+[[exam]]
+
+KEY: Verification asks whether something was built as it was written down. Validation asks whether it helps the person. A product can pass the first and still fail the second.
+
+=== req-review
+## "Come round soon and bring something"
+
+A friend writes: "I'm having a party. Come round soon and bring something." You are pleased. Then you start thinking. Soon, is that on Friday or in an hour? Something, is that salad or chairs? If ten guests get this message, nine will bring crisps, and one will be standing at the door on Wednesday. The friend had a clear picture in his head. He only forgot to send it along.
+
+Requirements are often written like this message. The person who wrote it knows what is meant. The developer reads it and also has a picture straight away, but a different one. Neither asks, because neither notices that there is anything to ask.
+
+As a tester you have a question that helps immediately: "How would I prove that this is right?" If you can't think of any answer, the fault isn't yours. The sentence is unfinished.
+
+[[table]]
+
+Go down the right column and try to get annoyed at each one. "Show recent orders." Is an order from last Tuesday recent? "The screen should look modern." In whose eyes? "Works offline and always shows the live balance." This can't even be built, because without a connection there is no live balance.
+
+There is a small family of words that you should learn to hear, as you hear a wrong note in a song: fast, easy, user friendly, modern, flexible, robust, appropriate, some, many, usually, as needed, should, may, and above all "etc." Each of them feels clear. Each of them is a question that somebody hasn't asked.
+
+[[viz]]
+
+Now try it yourself. In the requirement about searching for products there are eight such places. Tap on every word that two people could understand differently. "Fast" is easy to find. But look at "sorted by price" as well. It sounds precise. Only, from the cheapest to the dearest or the other way round? And "may filter by brand": may the customer, or may the developer leave it out? When you have finished, press "Show all" and see what you have missed.
+
+[[m2-deep]]
+
+It matters how you ask. "This is unclear" helps nobody. "SRS 4.2: how many results at most are shown on one page?" can be answered in one word. A tester who sends round a list with twelve such questions in the first week has perhaps already done the most valuable thing in the whole project.
+
+KEY: Ask of every requirement how you would prove it. If there is no number, no message and no state to compare with, make a precise question out of it.
+
+=== process
+## The village plans its festival
+
+In a village the festival is being planned. In the first year they all meet in the evening, somebody reads the plan aloud, everybody talks at once, at eleven they go home, and on the day itself there is no electricity for the stage. In the second year they do it differently. The plan is sent round a week before. Everybody reads it at home, with a pencil. In the evening they talk only about the notes. That takes 40 minutes. The electrician had written down on Tuesday: "Where do you plug in the stage?"
+
+The second way is a review with a process. The ISTQB, the organisation behind the best known certificate for testers, describes it in five steps.
+
+[[viz]]
+
+Press Play and look closely at the third box. There each person sits alone. This seems almost unfriendly, but it is the heart of the matter. In a group people read only as well as the quickest talker lets them. Alone everybody stumbles over a different sentence. After this everything flows into one list, and only then do they meet.
+
+[[table]]
+
+It isn't that you always have to do all five steps in style. If you ask a colleague to look over one single test case, then planning is one sentence and reporting is a nod. But even then it helps to know which step you are leaving out.
+
+The fourth step has a trap. If you argue about how something is to be repaired, the whole hour is gone after three points. In the meeting only three things are decided for each point: is it a mistake, how bad is it, and who takes care of it. How it is solved the author works out later in peace.
+
+And don't forget the fifth step. A list with 14 mistakes that nobody corrects is worse than no list, because everybody now believes that it has been dealt with.
+
+[[tip]]
+
+KEY: The most important step is quiet reading alone, with a checklist. The meeting is there to decide, not to read, and at the end somebody checks that the corrections have really been made.
+
+=== roles
+## Rehearsal with a conductor
+
+When an amateur orchestra rehearses, the oboist doesn't decide on her own how loud the trumpets are. There is somebody who has booked the room. Somebody who beats time. Somebody who writes down in the score what was agreed. And of course those who play. If the person with the baton were to play the first violin at the same time, nobody would notice that the violins are too loud.
+
+In a review there are similar jobs. Tap on them in the picture and read what each one does.
+
+[[viz]]
+
+Two of them are easily underestimated. The moderator makes sure that the quiet person in the corner also gets a word in, for that is often where the best remark is sitting. The scribe writes down what was decided. Without them everybody has a different memory after a week.
+
+[[table]]
+
+In a small team one person does several of these jobs, and that is fine. Only one combination is awkward: if the author also leads the meeting. People explain what they have written themselves instead of looking at it. "What I meant there was..." But the document has to manage without this sentence, because later the author won't be sitting next to everybody who reads it.
+
+[[warn]]
+
+The difference in this warning is small and has a great effect. Say the two sentences to yourself once. In the first the maximum length is missing. In the second a person is to blame. After the second one people start to defend themselves, and somebody who is defending themselves no longer listens. A simple trick helps: begin the sentence with the number of the requirement and not with "you".
+
+KEY: Each role has its own task, and the author shouldn't be the one who leads a strict review. Talk about the sentence, never about the person who wrote it.
+
+=== types
+## From a glance over the shoulder to the general inspection
+
+Before a short trip by bicycle you press the tyre with your thumb. Before a holiday tour you look at the brakes and the chain together with somebody who knows about such things. Before a race a mechanic goes through a list. And an aeroplane is taken apart in a hangar at fixed intervals, with signatures for every screw. Nobody would send the bicycle into the hangar, and nobody would check the aeroplane with their thumb.
+
+Reviews are ordered in the same way. The more depends on it, the stricter and the more expensive it may be.
+
+[[table]]
+
+[[viz]]
+
+Go up the ladder step by step. At the bottom is the glance over the shoulder. Ten minutes, no minutes taken, and yet it finds an amazing amount. One step higher, the author walks the others through their document. This is good for explaining, and it is less good for finding, because everybody walks in the same direction. Higher up, experts discuss a technical question. At the very top there are rules, lists and numbers, and there it goes slowly on purpose.
+
+[[grid2]]
+
+The second box is worth knowing, because in many teams it is the most effective of all. Three people, called the three amigos, read a new wish together before anybody begins. One knows why the customer wants it. One knows how it can be built. And one asks what could go wrong with it. This takes fifteen minutes. At the end of it there is often only a list of questions, and that is enough.
+
+[[exam]]
+
+There is no best kind. For a new text on a button an inspection would be ridiculous. For the software in an infusion pump a glance over the shoulder would be careless. Ask what happens if a mistake is overlooked, and you have the answer.
+
+KEY: Choose the kind of review by what a missed mistake would cost. A quick look for small things, a strict inspection for things on which health or a lot of money depends.
+
+=== analysis
+## The spell checker and the wrong grandmother
+
+You write an invitation. The spell checker underlines "birtday" in red. Good. Then it says that everything is fine. But you have invited people for the 80th birthday of Grandma Ruth, and Grandma Ruth is turning 90. No program in the world would underline that. Your cousin sees it immediately.
+
+A tool that reads code or documents without running anything is called static analysis. It is the spell checker for programs. It is quick, it never gets tired, and in the evening it is as attentive as in the morning.
+
+[[table]]
+
+As a tester you don't have to operate all of these. But you should be able to read their reports. If the developers say "The scan is green", you now know what that means: no familiar pattern of mistakes was found. It doesn't mean that the program does the right thing.
+
+The last two rows are for you directly. A checker for links finds in a minute the page that no longer exists. And tools for accessibility such as axe or Lighthouse show where a picture has no description or where grey writing on a light grey background is hard to read. They find a part of such problems and not all of them, but they find that part in seconds.
+
+But no tool knows what is right for this particular bank. If the document says "senior citizens are people aged 60 and over" and the bank has decided on 65, both look equally fine to every program. For that you need somebody who knows the bank.
+
+[[tip]]
+
+In this way both have their place. Let the tool take over what is boring and always the same. Then people have the energy to think about the sentences in which something is wrong with the meaning.
+
+KEY: A tool finds what follows a pattern, and it does so quickly and every time. Whether the rule itself is right only a person can say.
+
+=== success
+## The jar with the plums
+
+In an allotment there is a custom. Before anybody boils down their plums, a neighbour tastes one spoonful from the pot. It isn't an exam. Nobody writes down marks. It just happens that one person can no longer taste after three hours at the stove whether sugar is missing. Whoever is given a tip says thank you and adds a spoonful. In an allotment in which people were laughed at for this, nobody would hold out a spoon to the neighbour any more.
+
+This is what decides whether reviews work. Not the checklist. If people are afraid, they show their work as late as possible, when nothing can be changed any more.
+
+[[grid2]]
+
+Three of these habits can be started tomorrow. Keep it small: ten to twenty pages and not a hundred and fifty. After about two hours nobody sees anything any more. Give people time to read, and say how much. "Please by Thursday, it will take you about an hour" is more honest than "Just have a quick look". And if a review finds many mistakes, be pleased about it out loud. The mistakes were there anyway. The only question was who would find them.
+
+[[m2-deep]]
+
+[[rule]]
+
+## A second example: the hiking office of Chefchaouen
+
+In the mountains of Morocco, in the blue town of Chefchaouen, Zineb runs a small office for hiking tours. She wants to have a page made on which people can book, with a bus down to the coast. Her nephew Ilyas has written down what the page is supposed to do. Four pages. A programmer in Tangier will begin on Monday.
+
+Ilyas gives the pages to his friend Hafsa, who teaches at the primary school. "Can you see whether everything is spelt correctly?" Hafsa takes a green pencil and reads on Friday evening. There is hardly anything wrong with the spelling. But on page 2 it says: "Groups get a discount." She writes next to it: "From how many people? How much?" On page 3: "The bus leaves early." In the margin: "When?" On page 4 a tour can be cancelled "in good time". And on page 1 it says that children under 12 pay half, on page 3 it is under 10.
+
+On Saturday the three of them sit on the roof. Ilyas is a bit hurt. "It's obvious that a group is six people." "To me it's four," says Zineb. They look at each other. For three years each of them has been telling customers something different.
+
+They need an hour and a quarter. Hafsa asks, Zineb decides, Ilyas writes. From "early" comes 7:15. From "in good time" comes "up to 48 hours before departure, after that half the price". For the children they take 12. In the end there are 19 changes, most of them only one word or one number long.
+
+On Monday the programmer in Tangier rings up. He has read the four pages and says that he has never before begun without having to ask. "Who wrote this for you?" Zineb looks at Hafsa's green pencil, which is still lying on the table. "A teacher," she says.
+
+In May the page is finished. Of course there are mistakes in it, a button is too small on the phone, and the price in euros is rounded wrongly. But no group stands at the bus with the wrong discount in its head. Those mistakes had already been rubbed out before the first line was written.
+
+## A wrong belief: testing begins when there is something to click on
+
+Many people think that a tester has nothing to do until a version is ready. So they wait for six weeks, and then everything comes at once. In these six weeks the most expensive mistakes come into being, and they are the ones that would be cheapest to remove. The classic estimate says that a mistake in a requirement can cost up to a hundred times as much after the release as at the time of reading. The exact number is disputed and is different in every project. The direction isn't. So ask for the document on the first day, even if nobody offers it to you.
+
+## What you should take with you
+
+You can test before anything runs, by reading. Reading finds the mistake itself and even what is missing. First compare with the paper, then with the person. Look for words that can be understood in two ways, and turn them into precise questions. Let everybody read alone first and meet only to decide. Choose the strictness by what depends on it. Leave the patterns to the tool and the meaning to people. And see to it that nobody has to be afraid of showing their work.
+
+Something for today: take a letter from an authority, instructions for a device or the terms of a competition. Underline every word that two people could understand differently. You will probably find five on the first page.
+
+KEY: Start testing on the first day by reading. A green pencil in the margin of a requirement is worth more than many hours of clicking later.

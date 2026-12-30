@@ -33,7 +33,10 @@
   <section class="cv-pane" data-pane="learn" role="tabpanel">
     <ol class="cv-stepper" aria-label="Lessons"><li><a href="#first" data-l="first"><span class="n">1</span><span class="t">Your first test</span></a></li><li><a href="#table" data-l="table"><span class="n">2</span><span class="t">Table driven tests and subtests</span></a></li><li><a href="#helpers" data-l="helpers"><span class="n">3</span><span class="t">Helpers, cleanup and test tools</span></a></li><li><a href="#bench" data-l="bench"><span class="n">4</span><span class="t">Benchmarks and examples</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
     <article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Your first test</h2>
-<div class="vt-talk" hidden>A test is a small program that checks your real program, the same way a shop checks a calculator before selling it: press 2 plus 2 and expect 4. In Go, testing is built in. Put tests in a file whose name ends with underscore test dot go, next to the code. Each test is a function whose name starts with Test and takes a pointer to testing dot T. Run go test, and Go finds and runs them all. No extra library is needed.</div>
+<h3>The scales at the market</h3>
+<p>Once a year an inspector goes across the market with a small case. In it there are weights, exactly 1 kilo, exactly 500 grams. He puts one on the scales of the cheese stall and looks. Does it say 1,000? Then there is a sticker on it. He does not take the scales apart. He puts in something of which he knows what has to come out.</p>
+<p>A test is precisely this. A small program that calls your program with something for which you know the answer. Add 2 and 2, it has to be 4. If something else comes out, it reports it.</p>
+<p>In Go this is built in. A file whose name ends in <code>_test.go</code>. In it there are functions that begin with <code>Test</code>. The command <code>go test</code>. No library, no settings.</p>
 <div class="go-run go-proj" data-k="first"><div class="pl-h"><span>A package with its tests: go test -v</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>calc.go
 calc_test.go
 go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
@@ -74,10 +77,25 @@ go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small
 --- PASS: TestAbs (0.00s)
 PASS
 ok  	example.com/calc	0.003s</pre></div></div>
+<h3>Reading the first test</h3>
+<p><code>TestAdd</code> calls <code>Add(2, 2)</code> and calls the result <code>got</code>. If it is not 4, it writes a message. Look at how it is written: <code>Add(2, 2) = %d, want 4</code>. What was called, what came, what was expected. In a year somebody will read this who has never seen the code. They should not have to open the file.</p>
+<p>There is no <code>assert</code>. For people from other languages this is unusual. In Go a test is ordinary code with an ordinary <code>if</code>. If it is quiet, all is well.</p>
+<p><code>Errorf</code> reports and goes on. <code>Fatalf</code> reports and stops this test. Take Fatalf if everything after it makes no sense any longer, when the file could not even be opened for instance. Otherwise Errorf, so that you see everything that is wrong at once and not only the first.</p>
+<p>In the output it says for each <code>--- PASS</code> and at the end <code>ok</code> with the time, 3 thousandths of a second. This is important. Tests that take half an hour are not run by anybody.</p>
 <div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>go test ./...</code></td><td>Test every package in the module</td></tr><tr><td><code>go test -v</code></td><td>Show each test name and result</td></tr><tr><td><code>go test -run Abs</code></td><td>Only tests whose name matches the pattern</td></tr><tr><td><code>go test -count=1</code></td><td>Ignore the cached result and run again</td></tr><tr><td><code>go test -cover</code></td><td>Show how much code the tests touched</td></tr><tr><td><code>go test -race</code></td><td>Run with the data race detector</td></tr></tbody></table></div>
+<h3>What a test is good for if everything works</h3>
+<p>People like to say, &ldquo;It works, I tried it out.&rdquo; And that is true, today. The test is for the day in half a year on which somebody changes <code>Abs</code> because it should also be able to do something else. Then nobody tries it out again with all the old cases. The test does. Each time, without getting bored.</p>
+<h3>The three steps that every test has</h3>
+<p>Look closely, and you will find the same thing in each one. Prepare: what has to be there? Do: one single call. Check: is it what I expected? With Add the preparation is missing, as nothing is needed. With a shopping basket one first has to put something in.</p>
+<p>If in a test the &ldquo;do&rdquo; occurs three times, then it is three tests. If the preparation takes up 40 lines, then the function that you are testing is too closely tied to everything else. The test is not the problem here. It is the first one that has noticed it.</p>
+<p>And a test must not depend on another one. Go may run them in any order, <code>go test -shuffle=on</code> does this on purpose. If one only works because another has left something behind, then you have two people who cannot leave the house without each other.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="table" data-l="table" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Table driven tests and subtests</h2>
-<div class="vt-talk" hidden>Real code needs many checks: positive numbers, zero, negative numbers, very big numbers. Instead of copying the same test again and again, Go programmers write a table: a slice of small structs, one row per case, and a single loop that checks each row. t dot Run gives each row its own name, so a failure tells you exactly which case broke. Try the animation: pick a buggy Abs and see which rows go red.</div>
+<h3>The checklist on the clipboard</h3>
+<p>A caretaker checks 40 fire extinguishers. He does not write a separate letter for each one. He has a list. Room, last check, pressure, in order yes or no. He goes along, and behind each there is a tick. If one is not right, he writes it down and goes on to the next. He does not stop after the first bad one and go home.</p>
 <div class="cvz" data-viz="gotable"></div>
+<h3>Rows and one loop</h3>
+<p>In the animation there are four rows, positive, zero, negative and big. The function that is being tested has forgotten the negative ones. Go goes through all of them. The first two are green, the two others red. And you see at once what they have in common.</p>
+<p>If there were only the first row, everything would be green, and the bug would be off to the customer. Then choose the version that is off by one, and then the right one. Add a row of your own, <code>minus one -1 1</code>.</p>
 <div class="go-run go-proj" data-k="table"><div class="pl-h"><span>A table driven test catches the bug (real go test output)</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>calc.go
 calc_test.go
 go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
@@ -128,11 +146,22 @@ go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small
     --- FAIL: TestAbs/negative (0.00s)
     --- FAIL: TestAbs/big (0.00s)
 FAIL
-FAIL	example.com/calc	0.002s
+FAIL	example.com/calc	0.003s
 FAIL</pre></div></div>
+<h3>What the report says</h3>
+<p><code>calc_test.go:19: Abs(-3) = 2, want 3</code>. And: <code>Abs(-1000) = 999, want 1000</code>. Two messages, and you have the answer without looking at the code. It is always one too few. So somewhere there is a &ldquo;minus one&rdquo; too many.</p>
+<p>Each row has a name, and it appears in the report: <code>TestAbs/negative</code>. This is what <code>t.Run</code> does. Give them names that say what is special. &ldquo;case 3&rdquo; helps nobody.</p>
+<h3>Which rows belong in it</h3>
+<p>Think of the edges. Zero. One. Minus one. Empty. Exactly the limit, one below it and one above. A very large one. Something with an umlaut. Mistakes do not sit in the middle of the field, they sit at the fence. If from 18 on something is allowed, then 17, 18 and 19 belong in it, and 35 can stay out.</p>
+<p>And whenever a mistake is found in real life, it becomes a row. First the row, then you see it go red, then you repair it, and then it is green. After a year your table is a diary of everything that ever went wrong. None of it will come back.</p>
 <div class="note note-tip"><b>Remember</b><div>Run one row with <code>go test -run TestAbs/negative</code>. The part after the slash matches the subtest name.</div></div>
+<h3>Comparing larger things</h3>
+<p>For numbers and texts there is <code>!=</code>. For slices there is <code>slices.Equal</code>, for maps <code>maps.Equal</code>. For large structs with structs in them people often take the package <code>go-cmp</code>. It says not only that two things are different but also where. &ldquo;Items[2].Price: got 45, want 54.&rdquo; With 40 fields this is worth a great deal.</p>
+<p>With errors, do not compare the text. Give your table a column <code>wantErr</code> with the named error and check it with <code>errors.Is</code>. You know why from the chapter on errors. The text gets improved at some time, and then 20 tests are red, although nothing is broken.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="helpers" data-l="helpers" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Helpers, cleanup and test tools</h2>
-<div class="vt-talk" hidden>As tests grow, a few tools keep them tidy. t dot Helper marks a function as a helper, so a failure points to the line in the test, not inside the helper. t dot Cleanup registers work to run after the test, like closing a database. t dot TempDir gives a fresh folder that is removed afterwards. t dot Context, added in Go 1.24, gives a context that is cancelled when the test ends. t dot Parallel lets slow independent tests run at the same time. And net slash http slash httptest lets you test web handlers with no real network.</div>
+<h3>The camping kitchen</h3>
+<p>Whoever cooks on a camping trip has a box. Matches, a pan, a cloth for wiping up at the end. Without the box one could cook as well, only that one would be running around looking for things every evening, and the meadow would look like it does after a festival.</p>
+<p>Go gives you such a box for tests.</p>
 <div class="go-run go-proj" data-k="helpers"><div class="pl-h"><span>httptest, Helper, TempDir, Cleanup and Context</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 greet.go
 greet_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
@@ -206,9 +235,23 @@ greet_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span
 --- PASS: TestHello (0.00s)
 PASS
 coverage: 100.0% of statements
-ok  	example.com/calc	0.005s	coverage: 100.0% of statements</pre></div></div>
+ok  	example.com/calc	0.006s	coverage: 100.0% of statements</pre></div></div>
+<h3>What is in the box</h3>
+<p><code>t.TempDir()</code> is a fresh folder for this one test. When it is over, the folder is gone. Two tests can never get into each other&rsquo;s way.</p>
+<p><code>t.Cleanup</code> is &ldquo;clear this away at the end&rdquo;, no matter whether the test went well. Similar to defer, but it also works from a helper function. In the output one sees it: &ldquo;cleanup runs after the test&rdquo;.</p>
+<p><code>t.Helper()</code> is for the reports. If <code>checkBody</code> is called from ten places and one goes wrong, then you want to know from which place, and not that it is in line 14 of the helper. This one line makes sure of it.</p>
+<p><code>httptest</code> puts up a stage for web handlers. A request made of cardboard, and a recorder that writes down what the handler answers. Nothing goes over the network. <code>/</code> has to give &ldquo;Hello, Gopher!&rdquo;, and <code>/?name=Asha</code> &ldquo;Hello, Asha!&rdquo;.</p>
+<p><code>t.Parallel()</code> says, &ldquo;This one may run beside others.&rdquo; In the output there is a <code>PAUSE</code> and later a <code>CONT</code>. The test steps aside, lets the others go first, and then the parallel ones run together.</p>
+<h3>100 percent of what</h3>
+<p>At the end it says <code>coverage: 100.0%</code>. Every line was carried out at least once. This is nice and says less than one thinks. A line that was carried out has not been checked. One can write a test that calls everything and compares nothing. It has 100 percent and finds no mistake at all. Use the number the other way round. Where it is 0, nobody has ever looked.</p>
+<h3>A stand in for the outside world</h3>
+<p>Your function sends an email. The test must not do this. So your function takes something that has a <code>Send</code> method, an interface. In the real program it is the mail server. In the test it is a small struct that only writes down what was sent.</p>
+<p>After this the test can ask, &ldquo;Was one sent? To whom? Did her name stand in it?&rdquo; And it can do something that would be hard with a real server: refuse. &ldquo;The mail server says no.&rdquo; What does your program do then? In real life this happens once a month at night. In the test it happens now, in a thousandth of a second, as often as you like.</p>
+<p>You do not need a library for this. Five lines, a struct with a slice in it. In Go most people write this by hand, and anybody can read it.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bench" data-l="bench" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Benchmarks and examples</h2>
-<div class="vt-talk" hidden>A benchmark answers the question of how fast something is. Its name starts with Benchmark and it takes testing dot B. Since Go 1.24, you write the loop as for b dot Loop, and Go runs the body enough times to get a steady number. Run them with go test minus bench. Adding minus benchmem also counts memory allocations, which are often the hidden cost. Example functions are a third kind: they show how to use your code, appear in the documentation, and are checked by go test against an Output comment.</div>
+<h3>Two routes to work</h3>
+<p>Two colleagues argue about which route is quicker. They argue for weeks. Then one of them drives each route twenty times and writes it down. After this nobody argues any more.</p>
+<p>A benchmark drives the route often enough that one gets a reliable number.</p>
 <div class="go-run go-proj" data-k="bench"><div class="pl-h"><span>Benchmarks with b.Loop and -benchmem (real numbers from one run)</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 join.go
 join_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
@@ -262,15 +305,45 @@ join_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span>
 goos: linux
 goarch: amd64
 pkg: example.com/calc
-cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
-BenchmarkJoinPlus-4      	   20000	       293.1 ns/op	     232 B/op	       9 allocs/op
-BenchmarkJoinBuilder-4   	   20000	       126.8 ns/op	     120 B/op	       4 allocs/op
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkJoinPlus-4      	   20000	       554.5 ns/op	     232 B/op	       9 allocs/op
+BenchmarkJoinBuilder-4   	   20000	       194.7 ns/op	     120 B/op	       4 allocs/op
 PASS
-ok  	example.com/calc	0.013s</pre></div></div>
+ok  	example.com/calc	0.021s</pre></div></div>
+<h3>Reading the four numbers</h3>
+<p><code>BenchmarkJoinPlus-4 20000 293.1 ns/op 232 B/op 9 allocs/op</code>. The 4 is the number of cores. It was run 20,000 times. Each time took 293 billionths of a second. Each time 232 bytes were fetched from the store, in 9 trips.</p>
+<p>The builder: 127 nanoseconds, 120 bytes, 4 trips. So a bit more than twice as fast with ten words. You know the reason from the chapter on strings. With plus everything is copied out again for each word.</p>
+<p>The trips to the store are often the more interesting number. Each one has to be cleared away later by the garbage collector. If you do not know why something is slow, look at the last column first.</p>
+<h3>Does it matter at all</h3>
+<p>166 nanoseconds are saved. If this is called 100 times a day, then in a hundred years you have saved less than one second. If it is called 10 million times per second, it is what decides. So before you make anything faster: how often does it happen?</p>
+<h3>The example that is also a test</h3>
+<p><code>ExampleJoinBuilder</code> prints something, and below it there is a comment <code>// Output: Gopher</code>. Go carries it out and compares. And at the same time it appears in the documentation of the package. So the example in the instructions can never be out of date, because otherwise the test is red. Everybody who has ever copied an example from the internet that did not work knows what this is worth.</p>
 <div class="note note-warn"><b>Common mistake</b><div>Benchmark numbers depend on the machine and on what else is running. Compare two versions on the same machine, run several times with <code>-count=10</code>, and use the benchstat tool to see if a change is real.</div></div>
+<h3>Making sure that it is not chance</h3>
+<p>A single run says little. On the computer something else is running, it gets warm, and it slows down. Say that the first run says 293 and the second 310. Did you make it worse, or did an update start?</p>
+<p>Do it ten times, <code>-count=10</code>, and save it in a file. Then change the code, ten more, into a second file. The tool <code>benchstat</code> puts both side by side and says, for example, &ldquo;-56%, p=0.000&rdquo;. The p is the important thing. It says how likely it is that it was only chance. If it says &ldquo;~&rdquo;, then there is no difference that one could trust, even if one number is a little smaller. Many celebrated improvements disappear at this point. It is better if this happens at your desk than in a meeting.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<h3>Where you stand</h3>
+<h3>What not to test</h3>
+<p>One can also overdo it. Whether Go can add up has been tested by others. A function that only passes on a value does not need a test of its own. If you test every small inner function separately, then each time you tidy up you have to rewrite 30 tests although nothing has changed on the outside.</p>
+<p>Test what somebody from outside notices. The answer to a request, the content of the file, the total on the invoice. If you can throw away the inside completely and write it anew and the tests stay green, then they are at the right place. A good question to end with is this: if this test went red, would anybody have to be told? If not, it can go.</p>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write TestXxx functions, run go test, read failures.</p></div><div class="ld-p" data-ld="college" hidden><p>Table driven tests with t.Run, helpers, TempDir, httptest, coverage.</p></div><div class="ld-p" data-ld="masters" hidden><p>Benchmarks with b.Loop and -benchmem, examples, parallel tests, the race detector in CI.</p></div><div class="ld-p" data-ld="research" hidden><p>Fuzzing, testing/synctest for time and concurrency, golden files, integration tests with containers, coverage of whole programs with go build -cover.</p></div></div>
 <div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Check one case.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Check a whole table.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Measure and harden code.</div></div></div>
+<h3>Planning the rows for a real function</h3>
+<p>A function calculates the postage. Up to 1 kilo it costs 5, up to 5 kilos 9, up to 20 kilos 17, above this it is an error. Which rows do you need?</p>
+<p>At the fences: 1.0 gives 5, 1.01 gives 9. 5.0 gives 9, 5.01 gives 17. 20.0 gives 17, 20.01 gives an error. Then 0 and a negative number: errors, or is an empty parcel allowed? You do not know. This is the most valuable moment when testing. You notice that nobody has decided it. Ask.</p>
+<p>Eight rows, ten minutes. If somebody later writes <code>&lt;</code> instead of <code>&lt;=</code>, three of them turn red at once, and the names say which fence it is.</p>
+<h3>A second example: the theatre fire inspection in Riga</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a small theatre in Riga Ilze Kalniņa is responsible for the evening running smoothly. Before each performance she goes through the house. In the beginning she did it from memory. &ldquo;I know this house.&rdquo; On one evening the emergency light on the left staircase did not work. She had looked at the right one, and thought, &ldquo;The left one will be the same.&rdquo;</p>
+<p>Now she has a board with 23 lines. For each one there is what she does and what has to happen. &ldquo;Press the red button in the cellar. Lamp 4 must light up.&rdquo; She does not write, &ldquo;Check lamp.&rdquo; When her deputy did it, there were simply 23 ticks. &ldquo;What did you do with number 9?&rdquo; &ldquo;Looked at it.&rdquo; &ldquo;And did it light up?&rdquo; &ldquo;Was it supposed to?&rdquo;</p>
+<p>If something does not work, she notes it down and goes on to line 23. Her predecessor had gone back to the office with each fault, and so on some evenings he only found out ten minutes before the performance that there was a second one.</p>
+<p>One day a lamp falls down at the edge of the stage. Nobody is hurt. The next morning there is a line 24, &ldquo;Shake lamp bracket at the front right&rdquo;. She shakes it before it has been repaired. It wobbles. Good, so the line finds what it is supposed to find. Then it is repaired. Then she shakes it again. &ldquo;Why did you shake it when you knew that it was loose?&rdquo; asks the technician. &ldquo;So that I know that my shaking is worth something,&rdquo; she says.</p>
+<p>For the rehearsal of a storm scene the technicians want to use real water. She says no. They take a hose with rice in it, which sounds the same, and the stage stays dry. When all is finished, the rice is swept up. This stands at the bottom of the board, no matter how the rehearsal went.</p>
+<p>The director asks whether one could shorten the round. It takes 40 minutes. She stops the time for each line for a week. Everybody had thought it was the stairs. It is the key. For seven doors she goes back to the porter each time to fetch the next one. Now they are on a ring. 22 minutes.</p>
+<p>A visitor from the authorities looks at the board with its 24 ticks. &ldquo;So everything is in order in your house.&rdquo; &ldquo;No,&rdquo; says Ilze. &ldquo;So everything is in order that I have thought of.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;First I write the program, and at the end, if there is time, the tests.&rdquo; There is never any time at the end. And something else goes missing. Whoever writes the test early notices that a function can hardly be tested, because it reads the clock, opens the database and prints something, all at once. This is a sign that it is doing too much. Tests written afterwards describe what the code does. Tests written early describe what it is supposed to do. When the two are different, one would like to know.</p>
 <div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Table check by hand</b></div><div class="go-task-t"><p>Run the table through <code>FizzBuzz</code> and print how many rows pass, as <code>passed 4 of 4</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>passed 4 of 4</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
@@ -332,6 +405,8 @@ ok  	example.com/calc	0.013s</pre></div></div>
 <span class="ln">}</span>
 </pre></div></details></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<p>Think of a machine in your home, the coffee machine or the lift. Write five rows for it: what do I do, and what has to happen? At least two of them have to be at the fence. Fill in no water at all. Press two buttons at the same time.</p>
+<p>Then answer: when do you take Errorf and when Fatalf? And what does 100 percent coverage not tell you?</p>
 <ol class="rc"><li><b>Tests</b> live in _test.go files. func TestXxx(t *testing.T). go test ./... runs them.</li><li><b>Errorf</b> keeps going, <b>Fatalf</b> stops the test.</li><li><b>Tables</b> plus t.Run give named subtests. Run one with -run TestAbs/negative.</li><li><b>Helpers</b>: t.Helper, t.Cleanup, t.TempDir, t.Parallel, t.Context (Go 1.24), httptest.</li><li><b>Benchmarks</b> use for b.Loop() (Go 1.24) with -bench and -benchmem. Examples check an Output comment.</li></ol><p class="rc-next"><b>Next:</b> Standard library 2.2: fuzzing.</p>
 <nav class="cv-lnav"></nav></article>
   </section>

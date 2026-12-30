@@ -403,12 +403,20 @@ If something looks wrong
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Releasing into someone else\u2019s world', f'''
-{talk('Think of a school play. You would never change the script on the night of the show without telling anyone, with no rehearsal, and with no way to go back to the old lines. Releasing software into a customer\u2019s company is the same. Their systems run real work all day: paying people, treating patients, answering customers. So every release needs three things. It should be written down as code, so it can be read and repeated. It should go out in small, watched steps, so a mistake only touches a few people. And it must have a way back, rehearsed before it is needed. This chapter teaches all three, inside the rules the customer already has.')}
+<h3>Swapping the engine while driving</h3>
+<p>A ferry runs every hour, day and night, all year round. Now it is to get a new engine. You cannot simply take it out of the water. There are people standing on the other bank who have to go to work. So everything is prepared on land first. Somebody chooses a night with little traffic. The old engine stays in the hall for three weeks. And the captain knows beforehand at which point he would say: &ldquo;We are putting the old one back in.&rdquo;</p>
+<p>You are not changing an engine in a workshop. You are changing it on a ship that is running.</p>
 {wwh('Delivery is how your code and infrastructure reach the customer\u2019s production: infrastructure as code, a pipeline the customer trusts, an approved change window, and a release that can be watched and undone.',
      'In your own company a bad deploy is a bad afternoon. At a customer it can stop their business, break a contract and end the account. Their change board also wants proof you can go back before they let you go forward.',
      'Write infrastructure as Terraform or OpenTofu, review every plan, deploy through a pipeline with an approval step, book the change window early, release behind flags in small canary steps, treat model and prompt versions as part of the release, and rehearse the rollback.')}
 {story('Knight Capital: one server missed the new code', '1 August 2012', '<p>Knight Capital deployed new trading code by hand. The SEC order says a technician did not copy the new code to one of the eight servers, and that no second technician reviewed the deployment and no written procedure required it. A reused flag woke up old, retired code on that server. In the first 45 minutes after the market opened, the system flooded the market with orders, and Knight lost more than 460 million dollars. The SEC later fined it 12 million dollars. An automated, repeatable deploy and a check that every server runs the same version would have caught it.</p>', 'https://www.sec.gov/news/press-release/2013-222')}
+<h3>Seven out of eight</h3>
+<p>In this story there is no villain and no clever attack. There were eight computers, and somebody had to copy something onto each. Seven times it worked. With the eighth nobody noticed that it was missing, since nobody was looking and nothing was written down.</p>
+<p>Do something eight times by hand and you will know how easily this happens. For this reason this chapter has a simple first rule: whatever has to be done more than once is not done by a person. And whatever a machine has done is counted afterwards by another.</p>
 {story('CrowdStrike: one update, everywhere at once', '19 July 2024', '<p>CrowdStrike released a content update for its Windows sensor at 04:09 UTC and reverted it at 05:27 UTC. A bug in its content validator let a faulty file through. Microsoft estimated that about 8.5 million Windows devices were affected, less than one percent of all Windows machines, and many had to be fixed by hand. CrowdStrike\u2019s review promised staged rollouts starting with a canary group, better monitoring during rollouts, and more control for customers over when updates arrive. Those are exactly the tools of this chapter.</p>', 'https://www.crowdstrike.com/blog/falcon-content-update-preliminary-post-incident-report/')}
+<h3>All at once</h3>
+<p>The second story is the other half. Here everything was automatic, and wonderfully fast. In just over an hour the faulty file was in millions of places. Automatic alone does not help. It only makes a mistake faster too.</p>
+<p>The three things that help are on every page of this chapter. Write it down, so that it can be repeated. Go in small steps, so that only a few are affected. And know the way back, and have walked it once.</p>
 {field('the first release at a bank', [
     ['Production changes only happen on Saturday nights after the change board meets on Tuesday', 'Book the window in week one, and plan the build backwards from that date'],
     ['Only the customer\u2019s pipeline may deploy to production', 'Ship your release as inputs to their pipeline: image digest, chart, plan file, notes'],
@@ -419,7 +427,9 @@ K.lesson('why', 'Releasing into someone else\u2019s world', f'''
 ''', kw=['delivery', 'release', 'Knight Capital', 'CrowdStrike', 'change window', 'rollback', 'infrastructure as code', 'deployment'])
 
 K.lesson('iac', 'Terraform and OpenTofu basics', f'''
-{talk('Infrastructure as code means you describe what you want, such as a bucket, a database or a queue, in a text file, and a tool makes the real world match it. It is like a recipe card instead of cooking from memory. Anyone can read it, it can be checked before you cook, and you can cook the same dish again at the next customer. Terraform is the best known tool. OpenTofu is an open source fork of it, started in 2023 after HashiCorp changed Terraform\u2019s licence, and it uses the same language. The language is called HCL. Your main moves are three commands: init gets ready, plan shows what would change, apply makes it so.')}
+<h3>The recipe on the card</h3>
+<p>Grandmother cooked without a recipe. &ldquo;You just notice when it is enough.&rdquo; It was the best goulash in the whole valley. And then she was no longer there, and three grandchildren argue to this day about whether there was marjoram in it.</p>
+<p>If somebody has clicked a server together in the browser, it is grandmother&rsquo;s goulash. It works. Nobody can make it a second time.</p>
 {setup('Terraform or OpenTofu', [
     ['Terraform on macOS', '<code>brew tap hashicorp/tap</code> then <code>brew install hashicorp/tap/terraform</code>'],
     ['Terraform on Linux and Windows', 'Download the binary for your system from <code>developer.hashicorp.com/terraform/install</code>, or use the HashiCorp apt or yum repository it lists.'],
@@ -427,9 +437,16 @@ K.lesson('iac', 'Terraform and OpenTofu basics', f'''
     ['Check it', '<code>terraform version</code> or <code>tofu version</code>. Use the same major version the customer\u2019s pipeline uses.'],
     ['At a locked down customer', 'Providers download from a registry. Ask for a provider mirror, or bring them in your offline bundle, and point <code>provider_installation</code> in the CLI config at it.']])}
 {cfg('main.tf', MAIN_TF, {3: 'Pin the tool version range, so a newer CLI on the customer\u2019s runner does not surprise you.', 5: 'local and null are tiny providers that work offline after init, good for practice.', 10: 'A variable makes one module work for many customers.', 20: 'A validation rule catches a bad value at plan time, before anything changes.', 28: 'Locals are names for values you use more than once. Here, the tags on every resource.', 31: 'A resource is one real thing to create. This one is a file, so you can try it on a laptop.', 36: 'This runs only when the config content changes. Newer Terraform also has a built in terraform_data resource for this.', 43: 'Outputs are what the next step or the next team needs to know.'}, 'hcl')}
+<h3>You write down the dish, not the movements</h3>
+<p>Look at the file. It does not say &ldquo;click here, then there&rdquo;. It says: there is to be this, with this name, in this region. The tool looks at what is already there and does only what is missing. If you run it a second time, nothing happens. Everything is already as it is written.</p>
+<p>And the rule in the middle, the one that checks the value, is worth its weight in gold. If somebody writes &ldquo;prodution&rdquo; with a missing letter, it says so before anything has been done.</p>
 {cfg('customers/acme.tfvars', TFVARS, {1: 'The differences between customers live in small variable files, not in copied code.'}, 'hcl')}
 {cfg('Modules and a guard on data', MODULE_TF, {2: 'Pin a module to a tag. A moving branch would change the customer\u2019s install without a review.', 9: 'A made up resource type, so the example stays provider neutral.', 12: 'prevent_destroy makes any plan that would delete this bucket fail.'}, 'hcl')}
 {viz('fddelplan')}
+<h3>The small word &ldquo;replace&rdquo;</h3>
+<p>In the animation somebody only wants to change the name of a bucket. A tidy-up. The plan answers: remove one, create one. Because a name cannot be changed. So the old one is thrown away with everything in it, and an empty one with a nice new name is put there.</p>
+<p>All of this is in the plan, in green and red, before anything happens. It is just that somebody has to read it. In most stories of this kind the plan was 200 lines long, it was half past five, and one line said &ldquo;destroy&rdquo;.</p>
+<p>Now tick the protection. Then the plan stops with an error, and that is the nicest error message you will see this year. Play through the others too: remove a block, and look at what happens to the thing behind it.</p>
 {table(['Plan symbol', 'Meaning', 'Risk'], [
     ['<code>+</code> create', 'A new resource', 'Low. Check cost and names'],
     ['<code>~</code> update in place', 'An attribute changes on the live resource', 'Low to medium. Read which attribute'],
@@ -438,6 +455,8 @@ K.lesson('iac', 'Terraform and OpenTofu basics', f'''
     ['<code>-</code> destroy', 'A resource leaves the code or the state', 'High. Deleting a block deletes the thing'],
     ['<code>&lt;=</code> read', 'A data source is read', 'None, it only reads']])}
 {cfg('The daily commands', TF_SH, {1: 'tofu takes the same commands, so swap the word if the customer uses OpenTofu.', 3: 'Save the plan to a file. That file is what gets reviewed.', 5: 'Apply the saved plan, so nothing changed between review and apply.', 7: 'Exit code 2 means there are changes. A nightly job can use it to find drift.', 9: 'Shows what changed outside Terraform without proposing to undo it.'}, 'bash')}
+<h3>Save it, read it, then do precisely this</h3>
+<p>The order in this file is not chance. The plan is saved in a file. Somebody reads this file. And then precisely this file is carried out, and not a new plan that perhaps looks different because somebody clicked on something in the meantime. It is the difference between &ldquo;Do what is on this sheet&rdquo; and &ldquo;Do something like what was on the sheet&rdquo;.</p>
 {story('OpenTofu joins the Linux Foundation', 'September 2023', '<p>After HashiCorp moved Terraform to the Business Source License in August 2023, a group of companies forked the last open source version. The Linux Foundation announced the fork as OpenTofu. For an FDE the practical point is simple: ask which one the customer runs and which version, because their pipeline and their policy checks are built around it.</p>', 'https://www.linuxfoundation.org/press/announcing-opentofu')}
 {stack([
     ['Terraform', 'The original IaC tool and the largest provider registry', 'The customer already uses it, or an enterprise licence is in place'],
@@ -447,8 +466,13 @@ K.lesson('iac', 'Terraform and OpenTofu basics', f'''
 ''', kw=['Terraform', 'OpenTofu', 'HCL', 'provider', 'resource', 'module', 'variable', 'tfvars', 'plan', 'apply', 'prevent_destroy', 'replace'])
 
 K.lesson('state', 'State, drift and the customer\u2019s hands', f'''
-{talk('Terraform keeps a notebook called the state file. In it, it writes down every real thing it made, with its id and settings. Next time, it compares three things: your code, the notebook and the real cloud. If someone at the customer changes a setting by hand in the web console, the real cloud no longer matches the notebook. That is called drift. Drift is not a crime, often it was a fix made in a hurry at night. But it must be found, talked about and either written into the code or undone, or the next apply will quietly put the old value back.')}
+<h3>The inventory in the holiday flat</h3>
+<p>In a holiday flat there is a list on the inside of the cupboard: six glasses, four pans, one tin opener. When guests leave, somebody checks it. If there are seven glasses there, then perhaps somebody bought one because they were missing one. That is no crime. But whoever simply throws the seventh away because it is not on the list is not doing anybody a favour.</p>
 {run('driftcheck')}
+<h3>Three views of the same thing</h3>
+<p>The program compares three things: what is written in your file, what is in the notebook from last time, and what is really there. The first finding: in the notebook it says that old versions of the documents are kept. In reality it is switched off. Somebody did this by hand.</p>
+<p>And below are two changes that you yourself want: a bucket goes, an alarm comes.</p>
+<p>What would happen if you now simply carried on? The tool would switch the thing on again. Perhaps this is right. Perhaps somebody switched it off at three in the morning because the disk was full, and tomorrow night it is full again. You cannot tell from the output. You can only call and ask.</p>
 {cfg('Remote state and adopting what exists', BACKEND_TF, {2: 'State lives in the customer\u2019s account, never on your laptop and never in git.', 7: 'A lock stops two people applying at the same time and corrupting the state.', 11: 'An import block brings an existing resource under Terraform without recreating it.'}, 'hcl')}
 {table(['State rule', 'Why'], [
     ['Store it remotely, in the customer\u2019s account, with versioning and encryption', 'They own the infrastructure, so they own its record. Versions let you recover a broken state'],
@@ -456,6 +480,8 @@ K.lesson('state', 'State, drift and the customer\u2019s hands', f'''
     ['Treat it as a secret', 'State holds attribute values in plain text, including generated passwords and connection strings'],
     ['One state per customer and per environment', 'A mistake in staging cannot touch production, and one customer never sees another'],
     ['Never edit it by hand', 'Use <code>state mv</code>, <code>state rm</code>, <code>import</code> blocks and <code>moved</code> blocks, after a backup']])}
+<h3>The notebook does not belong in your bag</h3>
+<p>If the notebook is on your laptop and you are on holiday, nobody can change anything. If two people each have one, there are two truths. It belongs to the customer, locked up, and only one person can write in it at a time. And it contains passwords in plain text, so treat it like a purse.</p>
 {field('drift at a customer', [
     ['The nightly plan exits with code 2 and shows versioning was turned off', 'Ask who changed it and why before touching it. Then put the agreed value into the code'],
     ['The customer\u2019s team made a database by hand last year', 'Adopt it with an import block, run plan and expect no changes before you manage it'],
@@ -466,7 +492,9 @@ K.lesson('state', 'State, drift and the customer\u2019s hands', f'''
 ''', kw=['state file', 'drift', 'remote state', 'state lock', 'import block', 'refresh-only', 'detailed-exitcode', 'secrets in state'])
 
 K.lesson('pipeline', 'CI/CD into the customer\u2019s pipeline', f'''
-{talk('A pipeline is a conveyor belt for releases. You put a tagged version on one end, and the belt builds it, tests it, shows it to a person for approval and puts it into production. At your own company you own the belt. At a customer, they usually do, and it sits behind their firewall. So you have three choices. Run a small worker inside their network that picks up jobs. Let a tool inside their cluster pull the new version from git, which needs no hole in the firewall. Or hand your release to their own belt as a neat package. In every case a person at the customer presses approve before production.')}
+<h3>The dumb waiter</h3>
+<p>In old houses there was a small lift between the kitchen in the cellar and the dining room at the top. The cook does not come up, and nobody goes down. The food goes in at the bottom, somebody rings, and at the top somebody opens the flap.</p>
+<p>As a supplier you are the kitchen. Many customers do not want the cook in the dining room.</p>
 {versus('Push or pull', ['', 'Push: the pipeline deploys', 'Pull, also called GitOps: an agent in the cluster syncs from git'], [
     ['Network', 'The runner needs a route and credentials into the cluster', 'Only outbound access from the cluster to git and the registry'],
     ['Who holds production credentials', 'The CI system', 'Nothing outside the cluster'],
@@ -474,6 +502,9 @@ K.lesson('pipeline', 'CI/CD into the customer\u2019s pipeline', f'''
     ['Approval', 'Environment approvals in CI', 'A reviewed merge into the release branch is the approval'],
     ['Tools', 'GitHub Actions, GitLab CI, Jenkins, Azure Pipelines', 'Argo CD, Flux']],
     'Behind a strict firewall, pull wins often, because the customer opens nothing inbound.')}
+<h3>Who opens the door</h3>
+<p>In the first way somebody from outside goes in and does it. For this they need a key, and the door has to be able to be opened from outside. In the second there is somebody inside who looks at the noticeboard every few minutes. If there is something new on it, they do it. From outside nobody needs to go in, and nobody needs a key.</p>
+<p>With banks and authorities the second way very often wins, not because it is more modern but because the security department only has to approve one thing: that somebody inside may read a noticeboard.</p>
 {cfg('.github/workflows/deploy-acme.yaml', GHA_YAML, {4: 'Releases start from a version tag, never from a random commit.', 7: 'Short lived cloud credentials through OIDC, no stored keys.', 8: 'Only one deploy for this customer runs at a time.', 11: 'A self-hosted runner inside the customer network. It connects out to GitHub, so nothing is opened inbound.', 15: 'The plan is saved and passed on, so production applies exactly what was reviewed.', 23: 'The staging environment, with the acceptance suite after the deploy.', 30: 'Required reviewers on this environment, set in the repository settings, make the job wait for a named person at the customer.', 36: 'Production starts as a canary at 5 percent.'})}
 {cfg('.gitlab-ci.yml', GITLAB_YAML, {7: 'The plan file is an artifact, handed to later jobs.', 18: 'Production is a named environment, so GitLab records each deploy.', 19: 'resource_group lets only one production job run at a time.', 22: 'when manual makes a person press play. Protected environments decide who may.'})}
 {cfg('argo-application.yaml', ARGO_YAML, {9: 'The customer\u2019s own git server holds the deploy repo.', 10: 'Promotion is a merge into this branch, reviewed like code.', 18: 'prune false: Argo CD will not delete things that leave git until a person agrees.', 19: 'selfHeal puts back hand changes, which turns drift into an event you see.'})}
@@ -483,29 +514,39 @@ K.lesson('pipeline', 'CI/CD into the customer\u2019s pipeline', f'''
     '<b>Approval</b>: a named person at the customer approves, with the plan, the notes and the test report in front of them.',
     '<b>Production</b>: deploy inside the window, canary first, watch the numbers.',
     '<b>Record</b>: tag the release, store the plan, the notes and who approved, for the auditor.'])}
+<h3>The same bytes everywhere</h3>
+<p>The first step is easily read over: build once. It is tempting to build anew for each environment. But then what ran in the test is not what runs in production. Perhaps in between one of the 200 libraries was updated. It would be as if somebody tastes one soup and serves another one that was cooked according to the same recipe.</p>
 {table(['Version part', 'Raise it when', 'Example'], [
     ['Major', 'Something breaks for the customer: an API, a config key or a behaviour they rely on', '1.5.0 to 2.0.0'],
     ['Minor', 'A new feature that is off by default or does not break anything', '1.4.3 to 1.5.0'],
     ['Patch', 'A fix with no new behaviour', '1.5.0 to 1.5.1']])}
+<h3>Three numbers that say something</h3>
+<p>1.5.1: you can put it in without thinking about it. 1.5.0: there is something new, but it does not bother you. 2.0.0: read before you do anything. If you stick to this, after a year the customer trusts your numbers. If you hide something that breaks in a 1.5.1 a single time, from then on they test everything for two weeks.</p>
 {tmpl('Release notes the customer can read', NOTES_TMPL)}
 {see('git', 'gha-concepts', 'GitHub Actions concepts', 'Workflows, jobs, runners, environments and secrets in GitHub Actions.')}
 {see('git', 'gitlab-concepts', 'GitLab CI concepts', 'Stages, jobs, artifacts, environments and manual jobs in GitLab CI.')}
 ''', kw=['CI/CD', 'pipeline', 'GitOps', 'Argo CD', 'Flux', 'push deploy', 'pull deploy', 'self-hosted runner', 'environment approval', 'promotion', 'semantic versioning', 'release notes'])
 
 K.lesson('window', 'Change windows, CAB and freezes', f'''
-{talk('Big companies protect production with a calendar and a committee. The calendar has change windows, short slots, often at night or at the weekend, when changes are allowed. It also has freezes, such as the last weeks of the year or a quarter end at a bank, when almost nothing may change. The committee is the change advisory board, or CAB, a group that reads each planned change and says yes, no or not yet. This can feel slow. But they have seen what happens without it, and a well written change request with a tested way back gets approved quickly.')}
+<h3>Moving the piano</h3>
+<p>In an apartment block somebody wants to move a grand piano. They can do that. But not on Sunday morning, not during the exam period of the student on the second floor, and the lift has to be reserved. The caretaker has a calendar for this. He is not a bureaucrat. He once spent four hours with a stuck piano between the third and fourth floors.</p>
 {table(['Change type', 'What it is', 'How it is approved'], [
     ['Standard', 'A low risk change done often the same way, such as adding a user to a group', 'Pre approved. Follow the recorded steps'],
     ['Normal', 'Most releases', 'A change request reviewed by the CAB before the window'],
     ['Emergency', 'A fix for a live incident that cannot wait', 'A small emergency board approves now, with a full review afterwards']])}
 {tmpl('A change request that passes the CAB', CHANGE_TMPL)}
 {run('windowfit')}
+<h3>The last moment</h3>
+<p>The window is from one to four. The program calculates backup, plan, deployment, tests, waiting at 5 percent, then everybody: finished at three. An hour in reserve! That is how most people see it.</p>
+<p>But the way back takes 40 minutes and the decision another 15. So the last moment at which one can still say &ldquo;back&rdquo; is 3:05. After that it is no longer possible in this night. The reserve is not an hour. It is five minutes.</p>
+<p>Write this time on a piece of paper and stick it to the screen. At three at night nobody calculates well, and everybody says: &ldquo;Just another ten minutes, we have almost got it.&rdquo;</p>
 {script('At the Tuesday change board', [
     ['CAB chair', 'Your request says the rollback takes 40 minutes. How do you know?'],
-    ['FDE', 'We rehearsed it in staging on Wednesday with your platform engineer. The log is attached. We will decide by 02:05 at the latest so a full rollback still ends inside the window.'],
+    ['FDE', 'We rehearsed it in staging on Wednesday with your platform engineer. The log is attached. We will decide by 03:05 at the latest so a full rollback still ends inside the window.'],
     ['CAB chair', 'And if the AI feature misbehaves after the window closes?'],
     ['FDE', 'It ships switched off. Your claims lead turns it on per team on Monday. Your on call can turn it off with one flag, no deploy needed, and the runbook says how.'],
     ['CAB chair', 'Approved for Saturday 01:00.']])}
+<p>Listen to the first question of the board. Not what is new, and not what it is good for. &ldquo;How do you know that?&rdquo; And the answer that convinces is a rehearsal, with a date and a name.</p>
 {field('windows and freezes', [
     ['The next window is in three weeks', 'Bundle changes into one well tested release. Do not ask for an emergency change to save time'],
     ['A freeze starts on 15 December', 'Work backwards: the last window before it is the real deadline, put it in the plan on day one'],
@@ -515,9 +556,16 @@ K.lesson('window', 'Change windows, CAB and freezes', f'''
 ''', kw=['change window', 'change advisory board', 'CAB', 'change freeze', 'change request', 'standard change', 'normal change', 'emergency change', 'rollback plan'])
 
 K.lesson('rollout', 'Feature flags, canary, blue green and rollback', f'''
-{talk('Deploying code and turning a feature on are two different moments, and keeping them apart is the safest trick in releases. A feature flag is a switch in the code. You deploy the new code with the switch off, then turn it on for one team, then for more, and if anything looks wrong you turn it off in seconds without a deploy. A canary release sends a small share of traffic to the new version first, like the canary miners once took underground as an early warning. Blue green keeps two full copies, the old blue one and the new green one, and switches all traffic at once with an instant way back. Whatever you pick, the rollback is planned and timed before the release.')}
+<h3>Tasting before you salt the whole pot</h3>
+<p>You have a pot for 40 people and a new spice. You do not tip it into the pot. You take one ladleful out, season it, taste it. If it is terrible, you have lost a ladleful.</p>
 {viz('fddelcanary')}
+<h3>Eight instead of 800</h3>
+<p>In the animation the new version is faulty: 8 out of 100 requests go wrong. First it gets one percent. A hundred requests, eight of them bad. The line is at three. Back. Finished.</p>
+<p>If all had got it at once, 800 would have been affected in the same ten minutes. The mistake was the same. Nobody was more careful or more clever. Somebody only started with a ladle.</p>
+<p>Then set the error rate to 2 and the line to 3. Now it gets through, all the way to 100. And ask yourself if a line of 3 was a good idea when it had been 1 before.</p>
 {run('canaryctl')}
+<h3>The price of caution</h3>
+<p>There is a line in this output that one should look at honestly. With a good version the careful way has 181 errors, and the bold one 100. So caution costs something! Because it takes longer, and everyday errors happen in this time as well. It is a small insurance premium. And in the other case it says 8 against 800.</p>
 {ts('canary.ts', CANARY_TS, {2: 'One record per traffic step, for the release log.', 6: 'The share of the made up 10,000 requests sent to the new version at this step.', 9: 'The decision: above the line means roll back now.', 11: 'Return how many requests failed before the rollback, the number a postmortem asks for.', 18: 'The big bang sends everything at once, so all failures land on users.'})}
 {versus('Three ways to release', ['', 'Rolling', 'Canary', 'Blue green'], [
     ['How', 'Replace pods a few at a time', 'Send a small share to the new version, then raise it', 'Run two full copies, switch traffic at once'],
@@ -526,6 +574,9 @@ K.lesson('rollout', 'Feature flags, canary, blue green and rollback', f'''
     ['Needs', 'Readiness probes', 'Traffic splitting and good metrics', 'A load balancer switch and shared data that both can use'],
     ['Good for', 'Small changes', 'Risky changes with real user traffic', 'A fast, clean switch in a short window']],
     'Canary plus a flag is the usual choice for an AI feature, because quality problems show up only on real traffic.')}
+<h3>Two switches that people confuse</h3>
+<p>To bring a new lamp into the house and to switch it on are two things. The electrician comes on Saturday, as that is when it suits everybody. You switch it on on Monday, when you are sitting under it and can see whether it flickers.</p>
+<p>This is what the flag is for. On Saturday night the new program is brought in, switched off, and nobody notices anything. On Monday at ten, with everybody awake, it is switched on for one team. If something is wrong, somebody presses the switch, and nobody has to get up at night.</p>
 {cfg('flags.json', FLAGS_JSON, {2: 'A release flag: on for the pilot team only, with an owner and a date to remove it.', 3: 'An ops flag, the kill switch. The customer\u2019s own IT owns it.', 4: 'An experiment flag: a new prompt for 10 percent of requests.'}, 'json')}
 {table(['Flag type', 'Lives for', 'Example'], [
     ['Release', 'Days to weeks, until the feature is on for all', 'ai_triage on for the pilot team'],
@@ -533,7 +584,11 @@ K.lesson('rollout', 'Feature flags, canary, blue green and rollback', f'''
     ['Permission', 'Long', 'Only licensed teams see the assistant'],
     ['Experiment', 'Until the test ends', 'New summary prompt for 10 percent']])}
 {deep('Expand and contract: database changes that can roll back', '<p>Code can roll back in a minute. A dropped column cannot. So database changes go in two or three releases. First expand: add the new column or table, which old code ignores. Then switch: new code writes both and reads the new one, and rolling back is still safe. Only later contract: remove the old column, in a later window, after a backup, once no old code runs. The program below runs all three steps on SQLite.</p>')}
+<h3>Building the new bridge next to the old one</h3>
+<p>You do not tear down the old bridge on the day on which the new one is supposed to be opened. First you build the new one alongside. Then for a while both are open. Only when nobody has driven over the old one for four weeks is it taken away.</p>
 {run('expandcontract')}
+<h3>Both see the same thing</h3>
+<p>In the output the old program reads the table after the change, and everything works. The new one has written a row, and the old one can read it: &ldquo;high&rdquo;. So at any time you can go back to the old one, with nothing missing. Only right at the end is the old column gone. This is the one step for which there is no way back, and this is why it comes weeks later, on a day of its own, with a backup.</p>
 {cfg('expand-contract.sql', EXPAND_SQL, {2: 'Expand. Adding a nullable column is safe for old code.', 5: 'Backfill in batches so a big table is not locked for minutes.', 7: 'During this release either version can run, so rollback is safe.', 10: 'Contract only in a later window. This is the one way door.'}, 'sql')}
 {field('rollbacks', [
     ['Errors rise at 5 percent canary', 'Send the canary to 0 first, then investigate. Do not debug on live traffic'],
@@ -543,9 +598,16 @@ K.lesson('rollout', 'Feature flags, canary, blue green and rollback', f'''
 ''', kw=['feature flag', 'kill switch', 'canary release', 'blue green', 'rolling update', 'rollback', 'expand and contract', 'migration', 'flag debt', 'OpenFeature'])
 
 K.lesson('models', 'Model and prompt versions are release artefacts', f'''
-{talk('An AI feature has hidden parts that change its behaviour as much as code does: the model, the prompt, the retrieval settings and the eval set that proves it works. If the model name in your config says latest, the provider can change the model under you and your tested system quietly becomes an untested one. So treat these parts like code. Pin the exact model version. Give every prompt a version and a fingerprint. Write them all into one release manifest. And when a provider announces that a model will be retired, the change to a new model is a normal release: re-run the acceptance suite on the candidate, fix what fails, tell the customer, and roll forward through the same window and canary.')}
+<h3>The new flour</h3>
+<p>A baker has been baking the same bread for ten years. One day it no longer rises. Same recipe, same oven, same hands. After three days he looks at the sack: the mill has changed something. It still says &ldquo;Type 550&rdquo; on the front.</p>
 {cfg('release-manifest.json', MANIFEST_JSON, {3: 'The image digest, not a tag, so the bytes are fixed.', 5: 'An exact dated model version, a fallback, and the retirement date from the provider.', 6: 'Each prompt has a version and a hash. Change one word and the hash changes.', 7: 'Which eval suite version passed, the agreed threshold and the score.', 9: 'Where to go back to.', 10: 'Says whether the database change is safe to roll back.'}, 'json')}
+<h3>Everything on one slip</h3>
+<p>In this file it says which program, which model with its exact date, which version of the prompt, which test it passed and with how many points, and where to go back to. If somebody asks in May why the answers were different in March, you put two slips next to each other.</p>
+<p>Never write &ldquo;the newest&rdquo; there. This is the sack that only has &ldquo;Type 550&rdquo; on it.</p>
 {run('releasegate')}
+<h3>It says the same and does not pass</h3>
+<p>The program tests two models with the same four tasks. The first: all right. The second: three of four. What did it do wrong? It answered &ldquo;Refund.&rdquo; instead of &ldquo;refund&rdquo;. For a person it is the same. The program behind it is waiting for the exact word and throws the answer away.</p>
+<p>No model has got worse here. On paper the new one may even be better. But this customer&rsquo;s system would have stopped without a sound on Monday. &ldquo;Hold&rdquo; is the right decision, and the repair is probably one line.</p>
 {steps('When the provider retires your model', [
     '<b>Calendar</b>: write the retirement date into the manifest and the customer\u2019s release plan the day it is announced.',
     '<b>Candidate</b>: pick the replacement and run the full acceptance suite on it with the current prompts.',
@@ -564,6 +626,26 @@ K.lesson('models', 'Model and prompt versions are release artefacts', f'''
 ''', kw=['model version', 'prompt version', 'release manifest', 'model deprecation', 'acceptance suite', 'pinning', 'prompt hash', 'roll forward'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What a rehearsal is worth</h3>
+<p>An example calculation. The rehearsal of the way back takes two people half a day: 800 euros. It shows that a step is missing which takes 50 minutes.</p>
+<p>Without the rehearsal one finds this out at 3:05. The window closes at four, and the way back is finished at 4:50. At a warehouse where the first lorries leave at four, 30 drivers wait for almost an hour, 60 deliveries arrive late, and next time you get your window in six weeks. Of all of these the six weeks are the most expensive.</p>
+<h3>A second example: the mussel farmers of Chiloé</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Chiloé in the south of Chile a cooperative of 55 mussel farmers sorts and packs in a hall by the harbour. The machine runs from four in the morning until ten at night. A new program was to recognise broken shells using a camera. Paulina Oyarzún was responsible for getting it in there without the belt standing still.</p>
+<p>In the first week she asked Ramiro, the head of the hall, when nothing was running. &ldquo;Never.&rdquo; After thinking about it: &ldquo;Between ten at night and four. But at two the lorry with the ice comes.&rdquo; So from ten until half past one.</p>
+<p>What had been installed there before nobody knew exactly. She wrote it down, piece by piece, until the plan no longer wanted to change anything. It took three days. A value for the light was different from what was in the manual. She was about to set it &ldquo;right&rdquo; and then asked. In winter, said the old mechanic, Don Eliseo, the hall is darker. He had turned it up in 2023.</p>
+<p>The first rehearsal of the way back, in her office in Castro, took 25 minutes. The second, on the real computer, took 70, as the network in the hall was slower. She moved the last moment from half past twelve to a quarter past eleven and cut the change into two nights.</p>
+<p>On the first night the program came in, switched off. At four the belt started. Nobody noticed anything, and Ramiro asked whether she had been there at all. On the following Tuesday at nine in the morning, with coffee, she switched it on: for one of the four lanes. The program sorted out twice as many as the women on the other three.</p>
+<p>She switched it off. It took four seconds. After that they went through the shells it had thrown out. Many were not broken but wet, with a streak of light that looked like a crack. It would have been two tonnes a day.</p>
+<p>She made a lamp the subject of the next version, and not the model. Three weeks later, again one lane, then two, for four days, then all of them. In the meantime the supplier of the model had announced a newer version, &ldquo;even better&rdquo;. She had it tested with 200 photos of shells. It was better with 190 of them, and with ten it called a mussel an oyster. She stayed with the old one.</p>
+<p>In the hall there is a red button with a label in Don Eliseo&rsquo;s handwriting: &ldquo;Camera off. You may.&rdquo;</p>
+<h3>A wrong belief: whoever releases rarely is careful</h3>
+<p>&ldquo;We only change something twice a year, for safety&rsquo;s sake.&rdquo; It sounds sensible. Fewer changes, fewer mistakes.</p>
+<p>But in these six months 300 changes gather. All of them come on one night. If something goes wrong afterwards, it is one of 300. Nobody remembers what the thing from February was. The way back would mean giving up all 300. And since it was so awful last time, next time one waits even longer.</p>
+<p>Whoever changes something small every week knows what it was if something goes wrong, for it was only the one thing. They go back, and nine minutes later everything is as it was. It feels like more risk. It is less, a great deal less.</p>
+<h3>What you should take with you</h3>
+<p>Write it down instead of clicking it together. Read the plan, above all the word &ldquo;replace&rdquo;. What differs was done by somebody for a reason, so ask. Build once and take the same thing everywhere. Calculate the last moment and stick it to the screen. First bring in the lamp, then switch it on, first with a ladle. Leave the old bridge standing. And look at the sack of flour.</p>
+<p>Something for today: think of the last thing that you changed at home and that went wrong, a setting, a cable, a recipe. Could you have gone back? What would you have had to write down beforehand?</p>
 {recap([
     '<b>Why care</b>: Knight Capital lost more than 460 million dollars after one of eight servers missed new code. CrowdStrike\u2019s update reached about 8.5 million devices at once. Automate, stage and keep a way back.',
     '<b>IaC</b>: Terraform or OpenTofu, one module and a small variable file per customer, pinned versions, and a saved plan that a person reads before apply.',

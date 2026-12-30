@@ -255,15 +255,25 @@ Meanwhile: we build on synthetic data with the same schema, so nothing waits on 
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('wait', 'Why data access is the slowest part of the job', f'''
-{talk('Imagine you are hired to reorganise a library, but the librarian will not hand over the keys until three different people sign a form. One of them is on holiday. That is what data access feels like at a big customer. The data belongs to someone, a security team must agree, and a privacy or legal team must check the paperwork. Nobody there is paid to say yes quickly, and saying no is always safer for them. A good FDE does not wait and hope. You ask for exactly what you need on the very first day, you write down who must approve and when the access ends, you build with fake data that looks like the real thing while you wait, and you remind people on a fixed schedule.')}
+<h3>The key to the community hall</h3>
+<p>You would like to celebrate a birthday in the community hall. The hall is free. The caretaker would open it. But the key is with the council, there somebody has to sign, and she needs a paper from the insurance, and the man at the insurance is on holiday until the 14th. Nobody is against your party. Everybody even says: &ldquo;What a lovely idea!&rdquo; And you are standing in front of a locked door with the cake.</p>
 {story('Pilots spent on getting data', 'about 2013 to 2021', '<p>Nabeel Qureshi, a former Palantir engineer, writes that Palantir\u2019s pilots of 8 to 12 weeks spent nearly all of their time negotiating access to data. The product worked. The slow part was getting it to the data. This is still the most common reason a pilot misses its date.</p>', 'https://nabeelqu.substack.com/p/reflections-on-palantir')}
+<h3>Nobody gets praised for a yes</h3>
+<p>To understand why it takes so long, you have to look at it from the other side. If somebody gives you access and it goes well, nobody notices. If it goes badly, their name is on it. If they say no, or &ldquo;Let us look at it again next week&rdquo;, nothing can happen to them at all.</p>
+<p>They are not lazy and they are not against you. They have the job with which one cannot win anything. So make the yes as small and as safe as possible.</p>
 {table(['Who must say yes', 'What they worry about', 'What helps them say yes'], [
     ['Data owner (the business team that owns the table)', 'Wrong use of their data, extra work for their team', 'A named use case, the exact columns, and an end date'],
     ['Security team', 'A new path into their network, a broad account, copies leaving', 'Read only access, a named account, logging, the network path drawn'],
     ['Privacy or legal', 'Personal data used without a basis or a contract', 'The signed DPA, masked or synthetic data first, a deletion plan'],
     ['Database administrators', 'A heavy query slowing production', 'A read replica, a timeout and a cost limit on your role'],
     ['Your customer sponsor', 'The pilot date slipping', 'A clear list of what is waiting on whom, every week']])}
+<h3>Read the right column as a shopping list</h3>
+<p>With every person there is something that helps. The owner wants to know what it is for and until when. Security wants to see that you can only read. The administrators are afraid for their Monday morning, when everything is slow. Bring each of them their own thing. A general letter to everybody with &ldquo;We need access to the data&rdquo; helps nobody.</p>
 {run('accessplan')}
+<h3>One granted, three waiting</h3>
+<p>The program shows a list on the tenth day. One access is there, and next to it is when it ends and when somebody looks at it. Three are waiting, and with each it says for how many days and what the next step is. After three days a friendly reminder. After seven the customer&rsquo;s own person gives it a nudge. After 14 it goes to the meeting where everybody is sitting.</p>
+<p>What is good about it is that nobody has to be brave. It was agreed on the first day, it is in the plan, and on day 14 it happens. You do not have to consider whether it might be impolite.</p>
+<p>And the last line: in the meantime one builds with invented data.</p>
 {steps('The day one access routine', [
     '<b>List</b> every dataset the acceptance tests need, with the exact columns and rows. Leave out what you do not need.',
     '<b>Name</b> the owner who can approve each one, not a shared mailbox.',
@@ -275,12 +285,16 @@ K.lesson('wait', 'Why data access is the slowest part of the job', f'''
     ['Security asks for a full list of queries in advance', 'Offer a view or a read only role with logging instead, and show the log after a week'],
     ['Someone offers to email you a spreadsheet of real records', 'Say no thank you, and ask for the access through the normal approval path'],
     ['Access arrives with more rights than you asked for', 'Ask for it to be reduced. Too much access is a finding against you later']])}
+<h3>The well-meant shortcut</h3>
+<p>On the ninth day a nice colleague comes by. &ldquo;I have the table here, I will quickly send it to you by email.&rdquo; It is Thursday, you have been waiting for a week, and they really mean well.</p>
+<p>Say thank you and say no. If you take it, there are now two people who did something forbidden, and one of them is the one who wanted to help you. Say: &ldquo;That is kind, but it would get you into trouble. Can you help me find out who is holding up the request?&rdquo; They almost always can.</p>
 {note('Never route around an access control to save time, for example by copying data to your laptop or borrowing a colleague\u2019s login. It breaks the contract and the customer\u2019s trust in one step.', 'warn')}
 {see('fde', 'fd-onsite', 'Onsite, travel and ambiguity', 'How to keep a week productive when the access you were promised is not there yet.')}
 ''', kw=['data access', 'approval', 'data owner', 'escalation ladder', 'access request', 'expiry'])
 
 K.lesson('tiers', 'Data tiers: what you build on while you wait', f'''
-{talk('Think of a film set. Actors rehearse with fake props, the dress rehearsal uses real costumes, and only the live show has the audience. Data works the same way. Most of your building happens on fake data that has the same shape as the real thing. A smaller, cleaned copy is used to test, and only the finished system touches the real, live data. Each level is called a tier, and each tier has rules about what kind of data may live there.')}
+<h3>Learning to swim</h3>
+<p>First one practises on dry land, on one&rsquo;s stomach on a bench. It looks silly, but the arm movement is right afterwards. Then one goes to the shallow end, where one can stand. And only at the very end into the lake. Nobody would throw a child into the lake because &ldquo;it is realistic there&rdquo;.</p>
 {table(['Tier', 'What data may live there', 'Who may reach it', 'What you do there'], [
     ['Local and dev', 'Synthetic data only, or a masked sample the privacy team approved', 'The build team', 'Write code, unit tests, the first demo'],
     ['Staging or test', 'A masked or tokenised copy, refreshed on a schedule', 'Build team and customer testers', 'Integration tests, evals, user tests'],
@@ -291,13 +305,20 @@ K.lesson('tiers', 'Data tiers: what you build on while you wait', f'''
     ['Good for', 'Code, tests, demos from day one', 'Finding real data quality problems', 'Evals and user tests that need realistic text'],
     ['Weak at', 'Real surprises such as odd dates and nulls', 'Rare cases, if the sample is small', 'Free text, which can hide names inside notes']],
     'Start synthetic on day one. Move to a masked copy as soon as it is approved, because real data always has surprises.')}
+<h3>What invented data can do and what it cannot</h3>
+<p>With invented data you can start on the first day, show it to everybody, lose it on the train. What it does not contain are the surprises. You make up a date of birth, and it is a sensible date. In the real data there is a patient born on 1 January 1900, 4,000 times, because somebody had to fill in the field in 2009.</p>
+<p>So start with invented data and do not stay with it for too long. As soon as a masked copy is permitted, change over.</p>
 {run('synth')}
+<h3>Invented, but with the right shape</h3>
+<p>The program makes 200 patients and 1,000 claims. Look at what it has thought of. Every claim belongs to a patient who exists. 178 of the notes are empty, that is just under 18 percent, as with the real ones roughly every seventh is missing. Most are paid, a few rejected. The middle amount is 148, the largest 1,454: many small ones, few large ones.</p>
+<p>This is work, and it pays off. If all amounts were 100 and no field were empty, your program would run wonderfully, up to the first real day.</p>
 {deep('Sampling without breaking the data', '<p>A random 1 percent of claims and a random 1 percent of patients will not join, because most sampled claims point at patients you did not pick. Sample the parent first, then take every child row of the parents you picked. If some groups are rare, such as rejected claims, sample within each group so they still show up. This is called stratified sampling. Fix the random seed so every engineer gets the same sample and test results can be compared.</p>')}
 {note('Free text is where masking fails most often. A notes column can hold names, phone numbers and diagnoses typed by staff. Treat free text as sensitive until a scan or a person has checked it.', 'warn')}
 ''', kw=['data tiers', 'synthetic data', 'sampling', 'stratified sample', 'masked copy', 'dev staging production'])
 
 K.lesson('least', 'Least privilege: read only roles, replicas, views and row level security', f'''
-{talk('A hotel gives a cleaner a key card that opens only the rooms on one floor, only during the day, and never the safe. The cleaner can do the job, and a lost card cannot open everything. That idea is called least privilege. Your access to a customer database should look the same. You get a role that can only read, only the tables and columns you need, only the rows for your use case, ideally on a copy of the database so a slow query cannot hurt the live system, and only until a fixed date.')}
+<h3>The key card for the cleaner</h3>
+<p>In a hotel the cleaner&rsquo;s card opens the rooms on the third floor, from nine to three. It does not open the safe, the office or the fourth floor. It is not a sign of mistrust. If she loses it at the bus stop, somebody can at worst get into 22 rooms until three o&rsquo;clock. The manager does not even have to change the locks.</p>
 {table(['Control', 'What it limits', 'Where you find it'], [
     ['Read only role', 'No inserts, updates or deletes', 'GRANT SELECT only, and default_transaction_read_only in PostgreSQL'],
     ['Read replica', 'Load on the live database', 'A copy that follows the primary, often seconds behind'],
@@ -306,15 +327,25 @@ K.lesson('least', 'Least privilege: read only roles, replicas, views and row lev
     ['Row level security', 'Which rows each role sees, enforced by the database', 'PostgreSQL policies, row access policies in Snowflake, row level security in BigQuery'],
     ['Expiry', 'How long the access lasts', 'The access request, the IdP group, or the database login']])}
 {viz('fdaccgrant')}
+<h3>Six questions at the counter</h3>
+<p>In the animation your access can read two tables, only the north, without the number of the health service, and at most 1,000 rows. Then six queries come. Name and age: yes, 400 rows, all from the north. Name and number: no. All visits: there would be 2,000, you get 1,000. Bills: no. Changing something: no.</p>
+<p>Three of six went through. And all six are in the log, also the refused ones, with your name. Add a table or take away the row filter and see how much more suddenly goes through. Then ask yourself if you would like to be responsible for this card if it is lying at the bus stop.</p>
 {cfg('A pilot role in PostgreSQL', PG_SQL, {2: 'NOLOGIN: this role only holds rights. People get their own login roles that join it.', 4: 'A column list in GRANT: the role cannot read nhs_no at all.', 5: 'Row level security must be switched on per table.', 8: 'USING is the row filter. Rows where it is false are invisible to this role.', 9: 'Every transaction for this role starts read only.', 10: 'A runaway query is cancelled after 30 seconds.', 11: 'VALID UNTIL stops the password from working after that date. Also remove the role on the day the work ends.'}, 'sql')}
 {run('grants')}
+<h3>Two ways of saying no</h3>
+<p>Look closely at the second line. With the number no error comes. Ana is there, and next to her is &ldquo;None&rdquo;. The column looks empty. In the third line on the other hand it says clearly: forbidden.</p>
+<p>Both are common, and the first can mislead you. You sit there and think: &ldquo;Strange, nobody has a number.&rdquo; The data is not missing. You are just not allowed to see it. If a column is completely empty, ask first about the rights and only then about the quality of the data.</p>
 {story('One role that could read too much', 'July 2019', '<p>An outsider used a misconfigured firewall at Capital One to get credentials for a cloud role, and that role could read storage holding data on about 100 million people in the US. The weakness was not one bug. It was a role with far more read access than its job needed. Every grant you ask for should be small enough that losing it would not be a headline.</p>', 'https://www.npr.org/2019/07/30/746475401/woman-charged-as-hacker-of-capital-one-data-that-exposes-over-100-million-custom')}
+<h3>Losing it must not be a headline</h3>
+<p>This is a good yardstick for every access that you ask for. Imagine it is stolen tomorrow. What would be in the newspaper? If the answer is &ldquo;nothing worth printing&rdquo;, it is small enough.</p>
 {deep('Read replicas have their own surprises', '<p>A replica follows the primary database, usually seconds behind and sometimes minutes during heavy load, so a record written a moment ago may not be there yet. Tell users which numbers can lag. In PostgreSQL a long query on a hot standby can also be cancelled when it conflicts with changes arriving from the primary, so keep analytical queries short or ask for a dedicated reporting replica. Never point a write path at a replica.</p>')}
 {see('sql', 'sql-security', 'SQL security', 'Roles, grants, views and injection are taught in full in the SQL subject.')}
 ''', kw=['least privilege', 'read only role', 'read replica', 'column grants', 'views', 'row level security', 'CREATE POLICY', 'Capital One'])
 
 K.lesson('mask', 'Masking, tokenisation and pseudonymised copies', f'''
-{talk('When a school shares exam results with a researcher, it can replace each child\u2019s name with a code such as Pupil 17. The researcher can still see that Pupil 17 did better in maths than in art, and can join the maths sheet to the art sheet by the code, but cannot tell who the child is. That is tokenisation. Masking is simpler: you hide part of a value, such as showing only the first letter of an email. Generalising keeps a rougher version, such as the birth year instead of the full birthday. Each method keeps some usefulness and removes some risk.')}
+<h3>The school play without names</h3>
+<p>A teacher wants to show her colleague how the class has developed. She does not write any names. She writes &ldquo;Pupil 17&rdquo;, and in all the lists it is the same 17. The colleague can see that 17 is getting better in maths and worse in sport. Who it is she does not know.</p>
+<p>But if it said next to it &ldquo;17, born on 29 February, comes from the farm on the hill&rdquo;, everybody in the village would know.</p>
 {table(['Method', 'Example', 'Joins still work', 'Can be reversed'], [
     ['Redact or drop', 'nhs_no removed', 'No', 'No'],
     ['Partial mask', 'a***@example.com', 'No', 'No'],
@@ -323,21 +354,33 @@ K.lesson('mask', 'Masking, tokenisation and pseudonymised copies', f'''
     ['Generalise', '1990-04-12 becomes 1990, AB1 2CD becomes AB1', 'Partly', 'No'],
     ['Dynamic masking', 'The database shows the value to some roles and stars to others', 'Yes, for roles that see it', 'Not by the masked role']])}
 {viz('fdaccmask')}
+<h3>Three patients and three visits</h3>
+<p>In the animation the columns are changed one after another. The number becomes a token, always the same for the same person. The name disappears. Of the email one letter is left. The date of birth becomes a year, the postcode a district. Then the check: do the three visits still find their patients? Yes, three of three.</p>
+<p>Now choose the weak copy. The names are gone, it looks good. But the number was replaced by something random, a different one each time, and nobody can find their visits any more. And the email is in full there. So it is useless and dangerous at the same time. This happens when somebody &ldquo;quickly makes it anonymous&rdquo;.</p>
 {run('masker')}
+<h3>The same in, the same out</h3>
+<p>In the output Ana has become <code>tok_dc55c66f0253</code>, 1990, AB1. All her visits carry the same token. &ldquo;same input, same token: True&rdquo; is the sentence on which everything depends.</p>
 {deep('Why a plain hash is not enough', '<p>An NHS number or a phone number has a small, known format, so anyone can hash every possible value and build a lookup table that reverses a plain SHA-256 in minutes. A keyed hash such as HMAC-SHA256 with a secret key kept in the customer\u2019s secrets manager stops that, because the attacker would need the key. Keep the key on the customer side, rotate it per project so tokens from two projects cannot be linked, and remember that tokenised data is still personal data under GDPR. It is pseudonymised, not anonymous.</p>')}
+<h3>Why one needs a secret for it</h3>
+<p>If you only run the number through a calculation that everybody knows, somebody can do the same with all possible numbers and compare. There are ten digits, that is quick. With a secret in it they cannot. This secret stays with the customer. You do not even want to have it.</p>
+<p>And be honest: with this it is not anonymous. Somebody with the key can go back. So all the agreed rules still apply. It is only less bad if it gets lost.</p>
 {note('Quasi identifiers re-identify people. A full birth date, a postcode and a sex together point to one person surprisingly often. Generalise at least one of them in any copy that leaves production.', 'warn')}
 {cfg('Masking and a credit budget in Snowflake', SNOW_SQL, {2: 'The policy is a small function: who sees the real value and who sees stars.', 4: 'Attach it to the column. Every query through any role now goes through the policy.', 5: 'A credit quota for the pilot warehouse.', 7: 'At 100 percent the warehouse is suspended, so a runaway loop cannot spend the budget.', 9: 'Statements longer than 10 minutes are cancelled.'}, 'sql')}
 {see('ai-security', 'as-leak', 'Data leakage in AI systems', 'How sensitive data leaks through prompts, logs and outputs, and how to stop it.')}
 ''', kw=['masking', 'tokenisation', 'HMAC', 'pseudonymisation', 'dynamic data masking', 'quasi identifiers', 'generalisation'])
 
 K.lesson('jit', 'Just in time access, break glass and access logs', f'''
-{talk('A bank vault does not stay open all day. Someone opens it when there is a reason, writes down who went in and why, and it locks again. Access to real customer data should work like that. You ask for access when a task needs it, it is granted for hours or days rather than forever, and every query you run is written down under your own name. For emergencies there is a special key behind glass. Breaking the glass is allowed, but it rings a bell, and somebody checks afterwards why it was used.')}
+<h3>The spare key at the neighbours&rsquo;</h3>
+<p>If a plumber comes on Tuesday, you can give them a key for ever. Or you can tell the neighbour: &ldquo;On Tuesday between ten and twelve somebody called Mr Horvat is coming, please let him in.&rdquo; On Wednesday he is standing there again and nobody opens. Not because he is a bad person. But because it is Wednesday.</p>
 {versus('Standing access and just in time access', ['', 'Standing access', 'Just in time access'], [
     ['How long', 'Until someone remembers to remove it', 'Hours or days, ends by itself'],
     ['How you get it', 'One request at the start', 'A short request per task, often approved in a tool'],
     ['Risk if a laptop is stolen', 'Everything the role can read, any day', 'Only what is open right now'],
     ['Audit question', 'Why did this account read this table in June', 'This ticket opened access for this task at this time']],
     'Ask for standing read access to masked data and just in time access to real data.')}
+<h3>What you say when somebody asks</h3>
+<p>After half a year somebody calls. &ldquo;Your account read the table with the salaries on 11 June at 22:40. Why?&rdquo; With permanent access you say: &ldquo;Um, I would have to look.&rdquo; With temporary access there is a slip of paper: this task, this ticket, open from 22:00 to 24:00, approved by.</p>
+<p>You do not only do this for the customer. It protects you too. Without the slip you would have to prove that you did nothing.</p>
 {table(['Part of the access story', 'What a reviewer expects to see'], [
     ['Named accounts', 'One login per person, never a shared team account'],
     ['Expiry', 'Every grant has an end date, and a review a week before it'],
@@ -345,24 +388,33 @@ K.lesson('jit', 'Just in time access, break glass and access logs', f'''
     ['Query logs', 'Who ran what, when, from where, kept for the agreed time'],
     ['Leaver process', 'Access ends the day a person leaves the project, not at the next audit'],
     ['End of engagement', 'Roles removed, extracts deleted, deletion confirmed in writing']])}
+<h3>The glass</h3>
+<p>For the night on which everything stands still there is a key behind glass. You may break it. Then an alarm goes off, and in the next few days somebody asks what happened. If it is never broken, that is good. If it is broken every week, then it is no longer an emergency key but the ordinary way in, and something is wrong with the ordinary way.</p>
 {tmpl('data access request', ACCESS_TMPL)}
 {script('Asking for access on day one', [
     ['FDE', 'For the first acceptance test I need read access to three claims tables, nine columns, the last twelve months, north region only. I have written the request with an end date of 30 April.'],
     ['Data owner', 'Why not the whole table, so you do not have to ask again?'],
     ['FDE', 'A small grant is quicker for your security team to approve, and it is safer for both of us. If a new test needs more, I will ask again with a reason.'],
     ['Data owner', 'Fine. Send it and I will approve it today.']])}
+<p>Did you hear the most generous offer in this conversation? &ldquo;Why not the whole table?&rdquo; It is tempting. The FDE says no and explains why this is quicker for everybody. And the approval comes on the same day. Whoever asks for less than they are offered rarely has to wait long the second time.</p>
 {see('zero-trust', 'zt-aws', 'Zero trust on AWS', 'Short lived credentials, roles and policies for cloud data access.')}
 ''', kw=['just in time access', 'break glass', 'standing access', 'access log', 'audit', 'named accounts', 'expiry'])
 
 K.lesson('cost', 'Query cost guards in warehouses', f'''
-{talk('Some restaurants charge for every plate you take from the buffet. If you pile every dish onto your plate just to look, the bill is huge. Modern data warehouses charge in a similar way. BigQuery charges by how much data a query reads on its on demand plan, and Snowflake charges for the minutes its compute runs. A careless query on a big table, or a loop that runs the same query a thousand times, can cost the customer real money in one afternoon. So you put guards in place before anyone, person or model, starts asking questions.')}
+<h3>The taxi that waits</h3>
+<p>You are quickly dropping something off, and the taxi waits with the meter running. You start chatting. Coffee? With pleasure. After an hour you go down again and the driver is smiling very kindly.</p>
 {table(['Warehouse', 'What drives the cost', 'The guard to set'], [
     ['BigQuery', 'Bytes read by each query (on demand pricing) or reserved slots', 'Maximum bytes billed per query, a dry run first to see the estimate, partitioned and clustered tables'],
     ['Snowflake', 'Credits used while a virtual warehouse runs, by size and time', 'A resource monitor with a credit quota, a small warehouse, auto suspend, STATEMENT_TIMEOUT_IN_SECONDS'],
     ['Databricks', 'Compute time of clusters and SQL warehouses', 'Cluster policies, auto termination, budgets'],
     ['PostgreSQL or another database', 'Load on shared hardware', 'statement_timeout, a read replica, a connection limit per role']])}
 {run('costguard')}
+<h3>221 gigabytes for ten rows</h3>
+<p>The first query wants ten rows: <code>LIMIT 10</code>. It sounds modest. The program estimates: 221.7 gigabytes. Because &ldquo;all columns&rdquo; means that every shelf has to be emptied completely, and only at the end are ten put on the table and the rest is put away again.</p>
+<p>With three columns it is 1.3 gigabytes, with three columns and the last 30 days 0.039. That is under a five thousandth of it, for the same question. You did not have to buy anything. You only said what you want.</p>
 {deep('Why SELECT star with LIMIT 10 is not cheap', '<p>Warehouses such as BigQuery store each column separately. A query reads every column it names, across every partition it cannot skip, and LIMIT only cuts the rows returned at the end. So <code>SELECT * FROM claims LIMIT 10</code> can read the whole table. Name only the columns you need and filter on the partition column, usually a date, so the engine can skip most of the table. Use the dry run or the query plan to see the estimate before you press run.</p>')}
+<h3>The loop in the night</h3>
+<p>A person who asks something expensive notices at the latest when it takes a long time. A program does not notice. It asks 400 times in an hour, politely, evenly, through the night. This is why the limit does not belong in a guideline but in the database: &ldquo;With this access no more than this much per query, no more than this much per day.&rdquo;</p>
 {field('cost at a customer', [
     ['A dashboard refreshes every minute and scans a big table', 'Cache the result or build a small summary table that refreshes hourly'],
     ['An agent loops and runs 400 queries in an hour', 'A per role budget that suspends work, plus a cap on queries per task in your code'],
@@ -372,7 +424,8 @@ K.lesson('cost', 'Query cost guards in warehouses', f'''
 ''', kw=['query cost', 'BigQuery maximum bytes billed', 'dry run', 'Snowflake resource monitor', 'credits', 'statement timeout', 'partition pruning'])
 
 K.lesson('agents', 'When a model writes the SQL: read only, allow lists and gates', f'''
-{talk('Letting a model write database queries is like letting a new intern use the company card. You would give them a card with a low limit that only works in one shop, and you would check any large purchase before it goes through. For a model, the low limit is a row cap and a cost guard, the one shop is a short list of approved schemas, and the card works only for reading. If the model ever needs to change data, a person approves each change first, and every query is logged with the user who asked.')}
+<h3>The trainee with the company card</h3>
+<p>The trainee is to buy cake for the farewell party. You give her the company card. You do not give her the one without a limit. You give her one with 50 euros on it that only works in the bakery. She is reliable. But if she loses it, or if somebody talks her into buying something on the way, at worst there is a lot of cake.</p>
 {table(['Rule', 'Why'], [
     ['Connect with a read only role, never the app\u2019s main account', 'A prompt injection or a bad query then cannot change or delete anything'],
     ['Allow list schemas and tables', 'The model sees only the data the use case needs, such as an analytics schema'],
@@ -381,7 +434,12 @@ K.lesson('agents', 'When a model writes the SQL: read only, allow lists and gate
     ['Run as the asking user where possible', 'Row level security then applies to each person, not to a powerful service account'],
     ['Writes go through a gate', 'The model proposes, a person or a fixed rule approves, and the write is logged and reversible'],
     ['Log the question, the SQL and the row count', 'So a wrong answer can be traced and the customer can audit use']])}
+<h3>Why the instruction is not enough</h3>
+<p>One could write to the model: &ldquo;Please only read, and do not change anything.&rdquo; Usually it keeps to it. But it has read a text in which it says something else, or it has misunderstood something, and then it writes a DELETE in good faith.</p>
+<p>If the access can only read, then the database says no. It does not discuss it, and nobody can talk it round. This is the first line. Everything else comes after it.</p>
 {ts('sql_guard.ts', SQLGUARD_TS, {2: 'Only these schemas may be read.', 3: 'Any of these words blocks the query, even inside a longer statement.', 7: 'Drop one trailing semicolon.', 8: 'Any semicolon left means a second statement.', 10: 'The query must start with SELECT or WITH.', 14: 'Find every schema.table after FROM or JOIN.', 20: 'Keep a smaller LIMIT the model already wrote.', 21: 'Otherwise add the row cap.'})}
+<h3>Four suggestions</h3>
+<p>In the output of the program one goes through, with a limit of 1,000 rows added. The second wants something from the personnel table: &ldquo;schema hr is not approved&rdquo;. The third wants to change something. The fourth is two commands in one, with something after the semicolon. Three times no, each time with a reason, and all four into the log together with the question the person had asked.</p>
 {note('A text filter like this one is a second line of defence. The first line is the database role itself: read only, limited to approved schemas, with a timeout. A filter can miss tricks, and the role cannot be talked out of its grants.', 'warn')}
 {see('fde', 'fd-text2sql', 'Text to SQL on the customer\u2019s warehouse', 'The full treatment of letting a model query the warehouse: schema context, evals and the business glossary.')}
 {see('fde', 'fd-agentint', 'Agents inside the company', 'Tools, approvals and reversible actions when an agent works in real systems.')}
@@ -389,6 +447,25 @@ K.lesson('agents', 'When a model writes the SQL: read only, allow lists and gate
 ''', kw=['model generated SQL', 'read only', 'allow list', 'row cap', 'approval gate', 'prompt injection', 'audit log'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What waiting costs</h3>
+<p>An example calculation. Three people wait six weeks for data and in the meantime do &ldquo;something&rdquo;. At 800 euros a day this is 72,000. If the request is submitted on the first day, small and with an end date, and two weeks pass until the first yes, during which they build with invented data, the waiting costs almost nothing. The invented data costs three days, so 2,400.</p>
+<p>Of all the things in this course this one has the best ratio of effort to effect: a page, on the first day.</p>
+<h3>A second example: the lung clinic near Poprad</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the High Tatras in Slovakia, not far from Poprad, there is a clinic for lung diseases. Zuzana Hudáková was to build a program which recognises early on who should stay longer than planned. Three months. A colleague had said to her: &ldquo;Expect to spend two of them on the data.&rdquo;</p>
+<p>On the first morning she asked the head of the ward, Dr Novotný, which three questions the program should be able to answer. From these she worked out what she needed: eleven columns from two tables, the last three years, no names, no addresses. She filled in the form on the same day, with an end date in June.</p>
+<p>The hospital&rsquo;s administrator, Mr Kováč, called. He sounded suspicious. &ldquo;Only eleven?&rdquo; The last company had wanted everything, and that had dragged on for five months and then come to nothing. She told him what for. He said that he could imagine it, but that the data protection officer was in the spa until the 20th. Zuzana asked who was standing in for her. There was silence. He had never been asked this. It turned out to be he himself.</p>
+<p>In the meantime she invented patients. 500 of them, with the wrong things in them that she knew from other hospitals: discharge before admission, weight in the wrong unit. Dr Novotný looked at the first list on this basis and laughed. &ldquo;The one with 7.4 kilos we really had. It was 74.&rdquo;</p>
+<p>After 16 days the copy came. The numbers of the patients were tokens, the date of birth a year. The secret for it was in Mr Kováč&rsquo;s safe. On the second day she noticed that the column with the note from the doctor on duty was completely empty. She was about to report poor data quality. Then she asked about the rights. He had hidden it on purpose, because names of relatives are often in it. &ldquo;Do you need it?&rdquo; She thought about it. No.</p>
+<p>In week seven she needed the real data for a single afternoon, as one figure did not add up. She wrote four lines. He opened it from 13:00 to 17:00. At 15:10 she had found it: a department that had recorded its patients twice since a move. At 17:00 the door was closed, and she was glad about it.</p>
+<p>At the end of June her access expired. She got an automatic message and wrote to Mr Kováč that everything on her side had been deleted, with a list. He answered with one sentence. In autumn the clinic in the next valley called her. He had given them her number, together with her form as a template.</p>
+<h3>A wrong belief: more access is more convenient</h3>
+<p>At the beginning it seems so. With full access you never have to ask again. You save three emails.</p>
+<p>But from this day on you are on the list if something gets lost. Every audit asks about you. Every strange query at night could have been yours. If your laptop is stolen, it is not a laptop but an incident with a reporting obligation, and in the hall people look at you.</p>
+<p>A small access is not a sign that they do not trust you. It is what lets you sleep.</p>
+<h3>What you should take with you</h3>
+<p>Ask for access on the first day, small, with a name and an end. Bring everybody what takes away their worry. Build with invented data that has the right shape. Read only, only what is necessary, in the best case only when necessary. Tokens with a secret that stays with the customer. An empty column can be a right that is missing. Limits belong in the database, for people and all the more for programs. And never take the friendly email with the table.</p>
+<p>Something for today: look at which apps on your phone may see your photos, your location or your contacts. Take one right away from three of them. Write down whether you notice anything over the coming week.</p>
 {recap([
     '<b>Access is slow</b>: file every request on day one with an owner, a reason and an expiry, chase on a dated ladder, and build on synthetic data meanwhile.',
     '<b>Tiers</b>: synthetic data in dev, masked copies in staging, real data only in production under full controls.',

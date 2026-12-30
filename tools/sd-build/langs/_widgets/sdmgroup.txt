@@ -1,0 +1,51 @@
+//== java
+@join consumer.subscribe(List.of("orders"));  // join the group
+while (true) {
+@poll     for (var event : consumer.poll(WAIT)) {
+@work         handle(event);
+@com         if (++handled % EVERY == 0) {
+@com2             consumer.commitSync();      // save the place
+        }
+    }
+}
+
+// after a crash, in another worker
+@take long place = lastCommit("group", partition);
+//== typescript
+@join await consumer.subscribe({ topic: "orders" });  // join the group
+while (true) {
+@poll   const event = await consumer.poll();
+@work   await handle(event);
+@com   if (++handled % EVERY === 0) {
+@com2     await consumer.commit();        // save the place
+  }
+}
+
+// after a crash, in another worker
+@take const place = await lastCommit("group", partition);
+//== go
+@join consumer.Subscribe("orders")       // join the group
+for {
+@poll 	event := consumer.Poll()
+@work 	handle(event)
+	handled++
+@com 	if handled%every == 0 {
+@com2 		consumer.Commit()        // save the place
+	}
+}
+
+// after a crash, in another worker
+@take place := lastCommit("group", partition)
+//== rust
+@join consumer.subscribe(&["orders"])?;  // join the group
+loop {
+@poll     let event = consumer.recv().await?;
+@work     handle(&event)?;
+    handled += 1;
+@com     if handled % EVERY == 0 {
+@com2         consumer.commit()?;       // save the place
+    }
+}
+
+// after a crash, in another worker
+@take let place = last_commit("group", partition)?;

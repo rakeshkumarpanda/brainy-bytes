@@ -101,12 +101,17 @@ for line in logs:
 ''')
 
 K.lesson('idea', 'Regular expressions: patterns for text', f'''
+<h3>The description of the thief</h3>
+<p>&ldquo;Look for Mr Miller&rdquo; is a search for a certain name. &ldquo;Look for a man in a blue jacket, tall, with a dog&rdquo; is a description. It fits several people, and that is exactly what is intended. One does not know the name, but one knows what he looks like.</p>
+<p>With <code>in</code> and <code>find</code> you search for a fixed text. But often you do not know the text, only its shape. A telephone number: three digits, a hyphen, four digits. A date. A postcode. For such descriptions there is a small language of its own, called regular expressions, or regex for short. It is older than Python, and it works in almost the same way in every programming language and in many editors.</p>
 {src('Python 3.14 documentation of the re module and the Regular Expression HOWTO.')}
 {wwh('A <b>regular expression</b> (regex) is a small pattern that describes text, such as "three digits, a dash, four digits". Python\'s <b>re</b> module uses patterns to find, check, split and replace text.',
      'Finding a phone number, checking an email address, pulling the date out of a log line or cleaning extra spaces would take many lines of loops and if statements. A pattern does it in one line, and the same pattern works in Python, JavaScript, SQL databases, editors and command line tools.',
      'Write the pattern as a raw string, r"...", so backslashes reach re unchanged. Special characters stand for groups of characters (&#92;d is any digit) or for repetition ({3} means exactly three times). The engine tries the pattern at each place in the text, from left to right, and returns a <b>match object</b> with the text and its position.')}
 {viz('pyregex')}
+<p>Choose the telephone number first. Watch how the engine takes hold at the first letter, notices that it does not fit, and moves on by one. When a digit fits, it goes on to the next piece of the pattern. Then choose the case with the angle brackets and &ldquo;greedy&rdquo;. There it first runs right to the end and then has to walk back.</p>
 {run('basics')}
+<p><code>\\d</code> means &ldquo;some digit&rdquo;. <code>{{3}}</code> means &ldquo;three times&rdquo;. So <code>\\d{{3}}-\\d{{4}}</code> reads: three digits, a hyphen, four digits. Piece by piece from left to right, there is nothing more to it.</p>
 {table(['Pattern', 'Matches', 'Pattern', 'Matches'], [
     ['.', 'Any character except a newline', '&#92;d, &#92;D', 'A digit, not a digit'],
     ['&#92;w, &#92;W', 'A word character (letter, digit, _), not one', '&#92;s, &#92;S', 'Whitespace, not whitespace'],
@@ -115,15 +120,24 @@ K.lesson('idea', 'Regular expressions: patterns for text', f'''
     ['*, +, ?', '0 or more, 1 or more, 0 or 1', '{3}, {2,5}', 'Exactly 3, from 2 to 5'],
     ['a|b', 'a or b', '(...)', 'A group, also captured'],
     ['&#92;. &#92;$ &#92;(', 'A real dot, dollar, bracket', '*?, +?', 'The lazy versions']])}
+<h3>The vocabulary you really need</h3>
+<p>There are dozens of signs. With ten of them you can cope with nearly everything.</p>
+<ul><li><code>\\d</code> a digit, <code>\\w</code> a letter or digit, <code>\\s</code> a blank, <code>.</code> anything at all.</li><li><code>[abc]</code> one of these three, <code>[^abc]</code> none of these three.</li><li><code>+</code> at least once, <code>*</code> any number of times, even none, <code>?</code> perhaps, <code>{{3}}</code> exactly three times.</li><li><code>^</code> the beginning, <code>$</code> the end.</li><li><code>|</code> or.</li></ul>
+<p>If one of these signs is itself meant, because you are looking for a real dot or a real dollar sign, a backslash goes in front of it: <code>\\.</code> and <code>\\$</code>. Forgetting this is the most frequent mistake of all. The pattern <code>3.50</code> also finds <code>3x50</code>, because the dot stands for anything.</p>
+<h3>Reading instead of being frightened</h3>
+<p>Regular expressions have a bad reputation because they look as if a cat had walked across the keyboard. The remedy is to read them aloud, piece by piece. <code>^[A-Z]{{2}}\\d{{6}}$</code> becomes: at the beginning, two capital letters, six digits, end. That is a passport number. Whoever goes slowly gets every one of them. Whoever wants to grasp it at a glance gives up.</p>
 {versus('Finding things in text', ['', 'str methods (in, find, split, replace)', 're module'], [
     ['Fixed text', 'Best: simple and fast', 'Works, but more than needed'],
     ['Patterns (any digits, optional parts, either or)', 'Many lines of code', 'One pattern'],
     ['Readability', 'Very clear', 'Can be cryptic: use re.VERBOSE and comments'],
     ['Nested structures (HTML, JSON, brackets)', 'No', 'No: use a real parser']],
     'use str methods for fixed text, regex for patterns, and a parser (html.parser, json, xml) for nested formats.')}
+<p>And look at the last column. If you know what you are looking for, do not take a regex. <code>"error" in line</code> is quicker, shorter and clearer.</p>
 ''', kw=['regular expression', 'regex', 're module', 'pattern', 'raw string', 'search', 'match object', 'character class', 'quantifier'])
 
 K.lesson('functions', 'search, match, fullmatch, findall, finditer', f'''
+<h3>Five ways of looking</h3>
+<p>A customs officer can have different orders. &ldquo;Is there anything like this in the suitcase?&rdquo; &ldquo;Does the suitcase begin with it?&rdquo; &ldquo;Is the entire suitcase exactly that?&rdquo; &ldquo;Give me all of them.&rdquo;</p>
 {table(['Function', 'Looks', 'Returns'], [
     ['re.search(p, s)', 'Anywhere, first match', 'A match object or None'],
     ['re.match(p, s)', 'Only at the start', 'A match object or None'],
@@ -131,11 +145,28 @@ K.lesson('functions', 'search, match, fullmatch, findall, finditer', f'''
     ['re.findall(p, s)', 'Everywhere', 'A list of strings (or tuples of groups)'],
     ['re.finditer(p, s)', 'Everywhere', 'An iterator of match objects'],
     ['m.group(), m.start(), m.end(), m.span()', 'On a match object', 'The text and where it is']])}
+<ul><li><code>search</code> looks anywhere and stops at the first find.</li><li><code>match</code> only looks at the very beginning. The name leads many people astray.</li><li><code>fullmatch</code> demands that the whole text fits.</li><li><code>findall</code> gives a list of all the finds.</li><li><code>finditer</code> gives them one after another, and each one knows where it was found.</li></ul>
+<p>If nothing is found, the first three return None. That is why the line <code>re.search(...).group()</code> crashes if there is no find. First ask, then open.</p>
 {note('Use fullmatch to check input such as a postcode or a username. search would also accept "xx12345yy" because it finds 12345 inside it.', 'exam')}
+<p>The difference between <code>search</code> and <code>fullmatch</code> is the cause of real gaps in security. Somebody wants to check whether a postcode consists of five digits and writes <code>search</code>. Then &ldquo;xx12345 and more&rdquo; is also accepted, because there are five digits in it somewhere. To check something always take <code>fullmatch</code>.</p>
+<h3>The letter r in front of it</h3>
+<p>You will have noticed that there is an r in front of every pattern. In an ordinary text the backslash has a meaning of its own, <code>\\n</code> is a new line. In a pattern it is needed all the time. The r says to Python: leave the backslashes alone and pass them on as they are. The last line of the program shows it: <code>"\\n"</code> has one character, <code>r"\\n"</code> has two. Always write the r, and you will never have to think about it again.</p>
+<h3>How to develop a pattern</h3>
+<p>Nobody writes a long pattern in one go, not even people who have been doing it for twenty years. They proceed like somebody who makes a key.</p>
+<ul><li>Collect five real examples from your data, and three that must not fit.</li><li>Begin with the smallest piece, for instance only the year, and test it.</li><li>Add the next piece. Test again. If suddenly nothing is found any more, it was this piece.</li><li>At the end try the three wrong ones.</li></ul>
+<p>On the web there are pages on which you can type a pattern at the top and a text below, and the finds light up while you are typing. They are excellent for practising. Take only invented data for this and no real customer names, because you are sending the text to a stranger.</p>
+<h3>search, match and fullmatch are three different questions</h3>
+<p>Beginners often take the first one that comes along and then wonder. Think of somebody looking for the word &ldquo;tea&rdquo; on a shopping list.</p>
+<ul><li><code>search</code>: does it occur anywhere? It also finds it in &ldquo;steak&rdquo;.</li><li><code>match</code>: does the list begin with it? What comes afterwards does not matter.</li><li><code>fullmatch</code>: does the list consist of this and nothing else?</li></ul>
+<p>For checking inputs you nearly always want the third. If somebody is to enter a postcode of five digits and you check with <code>match</code>, then &ldquo;12345 or so&rdquo; gets through too, because it begins correctly. A surprising number of real gaps have come from this single word.</p>
 ''', kw=['re.search', 're.match', 're.fullmatch', 're.findall', 're.finditer', 'group', 'span', 'validation'])
 
 K.lesson('groups', 'Groups: pulling parts out', f'''
+<h3>Highlighting with a coloured pen</h3>
+<p>You have found the date, 2026-11-07. Now you want to have the month from it. With round brackets you mark the pieces that interest you, as with a coloured pen.</p>
 {run('groups')}
+<p><code>(\\d{{4}})-(\\d{{2}})-(\\d{{2}})</code> are three marked pieces. <code>group(1)</code> is the year, <code>group(0)</code> always the whole. Counting is laborious as soon as there are more than two, and so one can give names: <code>(?P&lt;month&gt;\\d{{2}})</code>. Then you write <code>m["month"]</code>, and in six months you will still understand it.</p>
+<p>Three lines from the bottom, <code>(?:ha)+</code>. The question mark with the colon says: these brackets only hold things together, please do not mark. And <code>\\1</code> at the end means &ldquo;the same text again as in the first group&rdquo;. In this way one finds words that were accidentally typed twice.</p>
 {table(['Syntax', 'Meaning'], [
     ['(...)', 'Capture this part as group 1, 2, ...'],
     ['(?P&lt;name&gt;...)', 'A named group, read with m["name"] or m.group("name")'],
@@ -143,10 +174,15 @@ K.lesson('groups', 'Groups: pulling parts out', f'''
     ['&#92;1, (?P=name)', 'The same text that group 1 or name matched'],
     ['m.groups(), m.groupdict()', 'All groups as a tuple, named groups as a dict']])}
 {note('findall changes what it returns when the pattern has groups: with one group it returns that group\'s text, with several it returns tuples. Use (?:...) for groups you only need for | or repeats.', 'warn')}
+<p>This box describes a trap into which everybody falls. <code>findall</code> changes its behaviour as soon as there are brackets in the pattern. Without brackets you get the whole find, with brackets only the marked piece. If suddenly something is missing from your results, look for a pair of brackets.</p>
 ''', kw=['capture group', 'named group', 'groupdict', 'non-capturing group', 'backreference', 'alternation'])
 
 K.lesson('subsplit', 'sub, split, flags and compile', f'''
+<h3>Replacing with understanding</h3>
+<p>&ldquo;Replace every comma with a semicolon&rdquo; can be done with <code>replace</code>. &ldquo;Turn every American date into a European one&rdquo; cannot. For that something has to be recognised, taken apart and put together again.</p>
 {run('subsplit')}
+<ul><li><code>\\s+</code> is any number of blanks. All of them become one.</li><li>The date is taken apart into three groups and put back together in reverse: <code>\\3/\\2/\\1</code>.</li><li>One can even give a function. It receives each find and says what is to stand there. Here every number is doubled.</li><li><code>split(r"[,;\\s]+")</code> separates at commas, semicolons and blanks, whatever has been typed in. This is the thing you need when people enter something.</li></ul>
+<p>At the bottom stands a pattern for prices, spread over three lines with comments. <code>re.VERBOSE</code> permits that. Use it as soon as a pattern is longer than a finger. A pattern with comments can be repaired. One without can only be thrown away.</p>
 {table(['Flag', 'Effect'], [
     ['re.IGNORECASE (re.I)', 'Upper and lower case match each other'],
     ['re.MULTILINE (re.M)', '^ and $ match at the start and end of every line'],
@@ -154,26 +190,53 @@ K.lesson('subsplit', 'sub, split, flags and compile', f'''
     ['re.VERBOSE (re.X)', 'Spaces and # comments in the pattern are ignored'],
     ['re.ASCII (re.A)', '&#92;w, &#92;d and &#92;s match only ASCII characters']])}
 {note('re.compile(pattern) gives a pattern object with the same methods. re caches recent patterns, so compiling is mostly about clarity: give a long pattern a name and write it once.', 'tip')}
+<h3>Tidying up what people have typed</h3>
+<p>The most useful thing that <code>sub</code> does in everyday life is cleaning. People type telephone numbers as &ldquo;0171 / 23 45-678&rdquo;, as &ldquo;(0171) 2345678&rdquo; and as &ldquo;0171.2345678&rdquo;. Do not write a pattern that recognises all three. Throw out everything that is not a digit, with <code>re.sub(r"\\D", "", text)</code>, and all three are the same.</p>
+<p>This idea carries further than one thinks. First tidy up, then check. Remove blanks at the edges, make small letters out of capitals, turn several blanks into one. After that a simple pattern is enough, or none at all.</p>
+<h3>Writing down the pattern so that others can read it</h3>
+<p>A pattern that you understand today will be a puzzle in half a year. Python allows you to spread it over several lines, with explanations, by means of <code>re.VERBOSE</code>. Blanks and line breaks in the pattern then do not count, and after a <code>#</code> you may write a comment.</p>
+<p>Do this from the moment at which a pattern is longer than about thirty characters. Give each part a line and each line half a sentence: &ldquo;the year, four digits&rdquo;, &ldquo;an optional area code&rdquo;. It costs you three minutes. Without it, the next person will not repair the pattern but will write a new one next to it, and then there are two that nobody understands.</p>
 ''', kw=['re.sub', 'replacement function', 're.subn', 're.split', 'flags', 'IGNORECASE', 'MULTILINE', 'DOTALL', 'VERBOSE', 're.compile', 're.escape'])
 
 K.lesson('greedy', 'Greedy, lazy, anchors and lookarounds', f'''
+<h3>The child in the sweet shop</h3>
+<p>A child may take &ldquo;some sweets&rdquo;. It takes them all. If the mother then says &ldquo;but leave one over for your sister&rdquo;, it puts back exactly one.</p>
+<p><code>.+</code> is this child. The dot stands for any character, the plus for &ldquo;as many as possible&rdquo;. Regular expressions are greedy if nobody stops them.</p>
 {run('greedy')}
+<p>With <code>&lt;.+&gt;</code> you wanted to find the single tags. But the child ran from the first bracket right to the end and only put back enough for a last <code>&gt;</code> to fit. The whole text is one single find. With a question mark, <code>&lt;.+?&gt;</code>, the child becomes modest: as little as possible. Now four finds come out.</p>
 {table(['Syntax', 'Meaning'], [
     ['.*, .+', 'Greedy: take as much as possible, then back off'],
     ['.*?, .+?', 'Lazy: take as little as possible, then take more'],
     ['(?=...), (?!...)', 'Lookahead: what follows must (not) match. Uses up no characters'],
     ['(?&lt;=...), (?&lt;!...)', 'Lookbehind: what comes before must (not) match'],
     ['*+, ++, (?&gt;...)', 'Possessive and atomic (3.11+): never give characters back']])}
+<p><code>\\b</code> is the edge of a word. Without it, &ldquo;cat&rdquo; would also be found in &ldquo;concat&rdquo;.</p>
+<h3>Looking without touching</h3>
+<p>Sometimes one wants to check something without taking it along. &ldquo;Find the number that stands behind a dollar sign, but I don&rsquo;t want the sign itself.&rdquo; <code>(?&lt;=\\$)\\d+</code> does this. It looks to the left, and what it sees there is not part of the find.</p>
+<p>In the password check there are three such looks one after another: is there a digit somewhere, a small letter, a capital letter? Only then come the at least eight characters. You could also write that as four simple lines with <code>any</code>, and to be honest this would be easier to read.</p>
 {note('Some patterns make the engine try a huge number of ways before failing, for example (a+)+$ on "aaaaaaaaaaaaaaaaaaaaaaaaaaaa!". This is <b>catastrophic backtracking</b>, and attackers use it to freeze servers (ReDoS). Avoid nested repeats of the same thing, or use possessive quantifiers.', 'warn')}
+<h3>Checks that annoy people</h3>
+<p>With patterns one can also do harm. A form refuses the name O&rsquo;Brien because of the apostrophe. Another one does not accept Müller. A third demands exactly two names, and a person from Indonesia with only one cannot register. Somebody had an idea of what a name looks like and cast it into a pattern.</p>
+<p>Therefore only check what you really need. A name should not be empty. That is all. A telephone number should contain enough digits. A postcode may be checked strictly, as long as you know which country it comes from. If you reject something, say in a sentence what you expect. &ldquo;Invalid input&rdquo; is the most unfriendly sentence in the world of forms.</p>
 ''', kw=['greedy', 'lazy', 'backtracking', 'word boundary', 'lookahead', 'lookbehind', 'password validation', 'catastrophic backtracking', 'ReDoS', 'possessive'])
 
 K.lesson('parsing', 'Parsing real text', f'''
+<h3>Turning a log into a table</h3>
+<p>Here everything comes together. A log file has lines with date, time, level, name and message. You want fields that you can work with.</p>
 {run('parsing')}
+<p>The pattern has five named pieces, one per line, with nothing in between except a blank. It can almost be read like a form. Three lines go in. One is broken, and it is skipped and reported, not silently swallowed and not half processed. This is how robust programs behave.</p>
 {note('A named, verbose pattern reads like documentation. fullmatch makes sure the line has exactly the expected shape, and broken lines are skipped instead of giving wrong data.', 'tip')}
 {deep('How the engine works', '<p>Python\'s re is a <b>backtracking</b> engine: it tries one way, and when it gets stuck, goes back to the last choice and tries another. That makes features like backreferences possible, but can be slow on bad patterns. Engines such as RE2 (Google) turn the pattern into an automaton that never backtracks and always runs in time proportional to the text, but they cannot support backreferences.</p>')}
+<h3>When to leave it alone</h3>
+<p>Some things look as if they were made for regex and are not. HTML pages can be nested in one another, and a pattern cannot count how many brackets are open. For that there are ready-made readers, for example BeautifulSoup. The same holds for JSON, for CSV with quotation marks, and for email addresses. The complete rule for a valid email address is so absurdly long that nobody uses it. Check for an at sign with something in front of it and something behind it, and then send an email. If it arrives, it was right.</p>
+<h3>A pattern that freezes the computer</h3>
+<p>There are patterns that look harmless and work for minutes on a short text. <code>(a+)+$</code> is the textbook case. The engine tries to divide the a&rsquo;s into groups, in every conceivable way, and with each additional a there are twice as many. With thirty it is a billion. If somebody can type such a text into a form on your website, the server stands still.</p>
+<p>The rule for daily use: no plus inside a bracket that itself has a plus after it. And with text from strangers first limit the length.</p>
 ''', kw=['log parsing', 'verbose regex', 'named groups', 'backtracking engine', 'automaton', 'RE2'])
 
 K.lesson('maths', 'The maths: languages and automata', f'''
+<h3>How many texts does a pattern describe</h3>
+<p><code>\\d{{4}}</code> describes 10,000 different texts, from 0000 to 9999. <code>[ab]{{1,3}}</code> describes 2 with one letter, 4 with two and 8 with three, together 14. A pattern is therefore a description of a set.</p>
 {fxs(fx('Choices for a character class', 'patterns of length n over a class of size k match k<sup>n</sup> strings', '&#92;d{4} matches 10<sup>4</sup> = 10,000 strings, 0000 to 9999.', key=True),
      fx('A range of repeats', '[ab]{1,3} matches 2 + 4 + 8 = 14 strings', '&sum; k<sup>i</sup> for i from min to max.'),
      fx('Positions tried by search', 'up to n + 1 starting places', 'Text of length 17: starts 0 to 17.'),
@@ -185,15 +248,33 @@ K.lesson('maths', 'The maths: languages and automata', f'''
     'No repeated digit: 10 choices, then 9, then 8, then 7.',
     '10 &times; 9 &times; 8 &times; 7 = 5040.',
     eq('10,000 codes, of which 5040 have four different digits')])}
+<p>This way of looking at it helps you when checking a pattern. Ask yourself two questions: does everything that ought to be in it belong to the set? And does nothing belong to it that ought not to be? The first question everybody asks. The mistakes sit in the second.</p>
 ''', kw=['regular language', 'finite automaton', 'counting strings', 'backtracking complexity', 'linear time'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the digit to the engine</h3>
 {ladder(
     '<p>Use &#92;d, &#92;w, &#92;s, ., [ ], *, + and ? with re.search, findall and sub, always in raw strings.</p>',
     '<p>Use groups and named groups, fullmatch for validation, split, flags, re.VERBOSE and re.compile, and lazy quantifiers.</p>',
     '<p>Use lookarounds and backreferences, understand backtracking, avoid catastrophic patterns, and know when a parser is the right tool.</p>',
     '<p>Know regular languages, NFAs and DFAs, Thompson\'s construction, why backreferences make matching NP-hard, and linear time engines such as RE2.</p>')}
 {grow('Find and replace with patterns.', 'Validate and parse with groups.', 'Reason about engines and their cost.')}
+<h3>A second example: the parish registers of Gozo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Gozo near Malta Censu has typed out old parish registers. 8,000 lines, typed over the course of six years. &ldquo;Born 3 March 1874&rdquo;, &ldquo;b. 12.4.1881&rdquo;, &ldquo;born 1902-07-19&rdquo;. The dates look different depending on the year in which he typed them. Now they are to go into a database.</p>
+<p>His daughter Rita begins with one pattern for everything. After an hour it is two lines long, and nobody understands it any more, not even she. She throws it away and writes three small ones, one for each way of writing, each with names for day, month and year. The program tries them one after another. If none fits, the line goes into a file of its own called &ldquo;please have a look&rdquo;.</p>
+<p>In this file there are 412 lines after the first run. Rita looks at them and finds a fourth way of writing, &ldquo;ca. 1850&rdquo;. After that it is 61. These she goes through with her father at the kitchen table. For a few hours&rsquo; work that is faster than any pattern.</p>
+<p>While checking something strikes her. In 1874 a child is said to have been born on 31 February. The pattern had accepted <code>\\d{{1,2}}</code>, because two digits are two digits. A pattern checks the shape and not the sense. She has every date additionally checked by <code>datetime</code>, and it finds nineteen impossible days.</p>
+<p>Once the program hangs. In one line somebody, it must have been the cat, had pressed the space bar for a long time. One of her patterns contained a bracket with a plus inside and a plus outside. She simplifies it, and since then not even the cat can do any harm.</p>
+<p>&ldquo;Three little ones instead of one big one,&rdquo; says Censu. &ldquo;Just like with fishing nets.&rdquo;</p>
+<h3>A wrong belief: a good regex does everything in one line</h3>
+<p>A regex is at its best when it does one small thing. As soon as you notice that you are writing the third exception into it, divide the task. First a rough pattern that cuts the line into pieces. Then ordinary Python that looks at the pieces. The result is longer and is still understood a year later. The person who has to understand it will probably be you.</p>
+<h3>Tests for patterns</h3>
+<p>Patterns are treated strangely. Hardly anybody would put a function into use without trying it out, but with patterns many people are satisfied with one example that fits. The interesting ones are those which should not fit.</p>
+<p>Write two lists next to each pattern, one with five texts that have to be found and one with five that must not be. A postcode with six digits. One with a letter. An empty text. One with a line break at the end. Then a loop over both, with an <code>assert</code>. If somebody &ldquo;only quickly&rdquo; extends the pattern in the autumn, these ten lines say immediately what broke. No tool on the internet can replace that, because only you know what should not get through.</p>
+<h3>What you should take with you</h3>
+<ul><li>If you know the text, take <code>in</code>. If you only know the shape, take a regex.</li><li>Always with an r in front: <code>r"\\d{{3}}"</code>.</li><li><code>fullmatch</code> for checking, <code>search</code> for looking, <code>findall</code> for collecting.</li><li>Give groups names. With brackets <code>findall</code> returns only the groups.</li><li>Greedy is the default. A question mark makes it modest.</li><li>A pattern checks the shape, not the sense.</li><li>No plus in a bracket with a plus behind it.</li></ul>
+<p>Something for today: write a pattern for the number plates in your country and try it out on five real and five wrong ones. The wrong ones are the more important half.</p>
 ''', kw=['beginner', 'expert', 'NFA', 'DFA', 'Thompson', 'NP-hard'])
 
 lc(1805, 'Number of Different Integers in a String', 'number-of-different-integers-in-a-string', 'e', 'findall the digit runs', 'r"&#92;d+" finds every run of digits. int() removes leading zeros, and a set keeps the different values.', r'''
@@ -311,6 +392,7 @@ def is_valid_tag_code(code):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>The easy ones use findall, split and re.escape. The medium ones build a pattern from the input or use a lazy block comment pattern. The hard ones are classics: write your own matcher for . and * (how a regex engine works inside), wildcard matching, and a tag validator that shows where regex stops and a stack must take over.</p>'), kw=['LeetCode', 'regex', 'findall', 're.escape', 'dynamic programming', 'pattern matching', 'stack'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Write patterns as raw strings. &#92;d &#92;w &#92;s . [ ] are characters, * + ? {m,n} are repeats, ^ $ &#92;b are positions.',
     'search finds the first match, match only at the start, fullmatch the whole string. findall gives strings, finditer match objects.',

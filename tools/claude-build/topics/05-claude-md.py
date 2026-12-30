@@ -105,7 +105,7 @@ cd ~/projects/greenleaf
 claude
 /init            # Claude studies the project and writes a starter CLAUDE.md
 /memory          # open CLAUDE.md files and the auto memory folder to edit them
-/context         # check that the file loaded, under "Memory files"
+/context all     # check that the file loaded, under "Memory files"
 ''', 'Create and check a CLAUDE.md', result='/init writes build commands, test instructions and conventions it finds. If a CLAUDE.md exists, it suggests improvements instead of overwriting it.'),
     'agents-md': md('''
 @AGENTS.md
@@ -128,27 +128,45 @@ claude
 
 PARTS = [
     part('what', '📘', 'What CLAUDE.md is for', '''
-<p><code>CLAUDE.md</code> is a plain Markdown file of <b>instructions Claude Code reads at the start of every session</b>. Write down what you would otherwise explain again and again: how to run the project, the house rules, the traps.</p>
-<p>Anthropic's guidance on when to add a line:</p>
+<h3>The note for the holiday flat</h3>
+<p>Whoever rents out a holiday flat has the same telephone conversations again and again. &ldquo;How does the hot water work?&rdquo; &ldquo;Where do I put the rubbish?&rdquo; &ldquo;What&rsquo;s the password for the internet?&rdquo; After the tenth guest they write a sheet and put it on the kitchen table. From then on the phone is quiet.</p>
+<p>What is on such a sheet? Not that a door is opened with the handle. Everybody knows that. It says that the left tap takes three minutes, that the rubbish is collected on Tuesday, and that the window in the bathroom jams. In other words, exactly what one cannot know and cannot see.</p>
+<p><code>CLAUDE.md</code> is this sheet. It is an ordinary text file in your project folder, and Claude Code reads it at the start of every session.</p>
+<p class="key"><code>CLAUDE.md</code> is a note that Claude reads at the start of every session. Write down what you would otherwise have to explain again and again.</p>
+<p>You need it because every session begins from zero. Yesterday you told Claude that the tests are run with <code>uv run pytest</code>. Today it no longer knows. It is a new guest in the flat every morning.</p>
+<p>So when should a line be added? There are four good occasions:</p>
 <ul><li>Claude made the same mistake a second time.</li>
 <li>A review caught something Claude should have known.</li>
 <li>You typed the same correction you typed last session.</li>
 <li>A new teammate would need the same context.</li></ul>
+<p>All four have something in common. Something has <b>already happened</b>. Nobody has to sit down and think about what a guest might ask one day. You wait until somebody asks the second time, and then you write it down.</p>
 <div class="warn">Claude treats <code>CLAUDE.md</code> as <b>guidance, not enforcement</b>. It usually follows it, but it can slip. For "must never happen" rules, use a hook (chapter 8).</div>
+<p>The warning is important, and it is easily forgotten. On the sheet it says &ldquo;please do not smoke&rdquo;. Most people keep to it. But the sheet does not hold anybody&rsquo;s hand. If something must really <b>never</b> happen, you need a lock and not a note. In Claude Code such a lock is called a hook, and it comes in chapter 8.</p>
 ''', easy=True, files=['CLAUDE.md'], kw=['CLAUDE.md', 'project instructions', 'memory', 'persistent context']),
     part('where', '📍', 'Where CLAUDE.md files live', '''
+<h3>From the law of the land to the note on the fridge</h3>
+<p>In a household there are rules from very different places. The state says that you have to pay your taxes. You yourself have the habit of taking your shoes off. The shared flat has agreed on a cleaning rota. And on your own shelf in the fridge there is a note: &ldquo;The yoghurt is mine.&rdquo;</p>
+<p>None of these cancels the others. They all apply at the same time, from the most general to the most specific.</p>
+<p class="key">There are four places: the organisation, you in all projects, the team in this project, and you in this project. All of them are read and joined together.</p>
 <div class="tw"><table class="jt"><tr><th>Scope</th><th>File</th><th>Shared with</th><th>Put here</th></tr>
 <tr><td>Organisation</td><td>macOS <code>/Library/Application Support/ClaudeCode/CLAUDE.md</code>, Linux <code>/etc/claude-code/CLAUDE.md</code>, Windows <code>C:\\Program Files\\ClaudeCode\\CLAUDE.md</code></td><td>everyone on managed machines</td><td>company standards, security policy</td></tr>
 <tr><td>You</td><td><code>~/.claude/CLAUDE.md</code></td><td>only you, all projects</td><td>your preferences and habits</td></tr>
 <tr><td>Project</td><td><code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code></td><td>the team, through git</td><td>commands, conventions, architecture</td></tr>
 <tr><td>You in this project</td><td><code>./CLAUDE.local.md</code> (add to <code>.gitignore</code>)</td><td>only you</td><td>your local URLs, test accounts</td></tr>
 </table></div>
-<p>Claude Code loads these from the folder you start in <b>and every folder above it</b>, joined from the top down. A <code>CLAUDE.md</code> inside a <b>subfolder</b> loads later, when Claude reads or edits a file in that subfolder.</p>
+<p>Look at the third column first, the one with &ldquo;Shared with&rdquo;. It decides almost everything. What is in <code>./CLAUDE.md</code> gets into git and thereby to all of your colleagues. So nothing personal belongs there, and certainly no password. What is in <code>~/.claude/CLAUDE.md</code> never leaves your computer.</p>
+<p>But where does Claude look? It begins in the folder in which you have started it, and walks up from there, folder by folder. Everything that it finds on the way is read. The files are put together from the top to the bottom, so that the nearest comes last.</p>
 <div class="viz" data-viz="flow" data-k="levels"></div>
+<p>In the picture the four boxes on the left are the four places. They all lead into the same context. Step further, and you see the fifth file, on the right: a <code>CLAUDE.md</code> in a <b>subfolder</b>. It is not there at the start. It only comes along once Claude reads or changes a file in this subfolder.</p>
 [[order]]
+<p>This example shows it with real paths. Asha starts in <code>shop</code>. Four files are read at once: her own, then the one from the folder <code>work</code> above it, then that of the project, then her private note. If two of them contradict each other, there is no referee. Claude may follow either one. That is why it is worth keeping them free of contradictions, instead of hoping that the lowest wins.</p>
+<p>The fifth, in <code>api/</code>, would only be ballast if she is working on the front page today. It waits.</p>
 ''', easy=True, files=['~/.claude/CLAUDE.md', './CLAUDE.md', './.claude/CLAUDE.md', './CLAUDE.local.md'], kw=['locations', 'load order', 'managed policy', 'user CLAUDE.md', 'CLAUDE.local.md', 'subdirectory']),
     part('put', '📥', 'What to put in, and what to leave out', '''
-<p>This table comes from Anthropic's best practices guide. For every line, ask: <b>would removing this cause Claude to make mistakes?</b> If not, cut it.</p>
+<h3>Packing the rucksack</h3>
+<p>Before a long hike the rucksack is on the scales. Everybody who has walked with 18 kilos once lays everything out on the floor the next time and asks of each thing: will I miss this if it stays here? The second jumper, yes. The third book, no.</p>
+<p>With a <code>CLAUDE.md</code> it is just the same. It is carried along with <b>every</b> request. Each line costs a little space and a little attention, all day long.</p>
+<p class="key">Ask of every line: would Claude make a mistake if this were missing? If not, cut it, and stay under 200 lines.</p>
 <div class="tw"><table class="jt"><tr><th>✅ Include</th><th>❌ Leave out</th></tr>
 <tr><td>commands Claude cannot guess</td><td>anything Claude can work out by reading the code</td></tr>
 <tr><td>style rules that differ from the usual</td><td>standard conventions Claude already knows</td></tr>
@@ -158,54 +176,111 @@ PARTS = [
 <tr><td>environment quirks, required variables</td><td>a description of every file</td></tr>
 <tr><td>gotchas that are not obvious</td><td>"write clean code" and other things that go without saying</td></tr>
 </table></div>
+<p>Read the table in pairs. On the left &ldquo;commands Claude cannot guess&rdquo;, on the right &ldquo;anything Claude can work out by reading the code&rdquo;. That your project is written in Python is something Claude sees at the first glance. That the tests here have to be started with <code>uv run</code> and not simply with <code>pytest</code> it cannot see, and it would get it wrong the first time.</p>
+<p>The line about things that change every week is a trap that many fall into. &ldquo;We are currently working on the new checkout&rdquo; is true in October. In December it still says so, and now Claude believes something false. An outdated note is worse than none.</p>
+<p>And the last one, &ldquo;write clean code&rdquo;, harms nobody. It simply does nothing. It is the third book in the rucksack.</p>
 <div class="cl-put"><ul><li>Concrete and checkable lines: "Run <code>pytest</code> before committing", not "test your changes".</li>
 <li>Headings and bullets, not long paragraphs.</li>
 <li>Under <b>200 lines</b>. Longer files cost context on every request and are followed less well.</li>
 <li>One line with <b>IMPORTANT</b> when Claude keeps skipping it. If everything is important, nothing stands out.</li></ul></div>
+<p>Of these four points the first is the most useful one. Try it with your own sentences: could somebody check afterwards whether it was done? "Run <code>pytest</code> before committing&ldquo; can be checked. &rdquo;Be careful with the prices&ldquo; cannot. Write instead: &rdquo;Prices are whole numbers in paise."</p>
 ''', easy=True, files=['CLAUDE.md'], kw=['what to include', 'what to exclude', '200 lines', 'IMPORTANT', 'best practices']),
     part('examples', '🧾', 'Three real CLAUDE.md files', '''
-<p>Each file is short, specific and written for its own audience. Copy the one closest to your work and change the details.</p>
+<h3>Three sheets from three flats</h3>
+<p>If you have never written such a sheet, it helps to look at other people&rsquo;s. Here are three. They are for a web shop, for a data team, and for somebody who does not program at all.</p>
+<p class="key">A good file has four short sections: what this is, the commands, the rules that differ from the usual, and the traps.</p>
 [[shop]]
+<p>Begin with the last section, &ldquo;Gotchas&rdquo;. The word means small traps. "Product images must use <code>cdn_url()</code>, the CDN rejects direct file paths." You notice that somebody has lost an afternoon over this. Lines like this are pure gold, because each of them has already cost somebody something.</p>
+<p>Then look at the line with <b>IMPORTANT</b>. It occurs exactly once in the whole file. That is why it works. And notice that it says not only what is forbidden but also what should be done instead: run <code>make codegen</code>.</p>
 [[data]]
+<p>The data team&rsquo;s file is about something quite different, namely about <b>what words mean</b>. &ldquo;Revenue is always net of returns and GST.&rdquo; &ldquo;Months follow the financial year starting 1 April.&rdquo; With these two lines you avoid the most unpleasant kind of mistake: a number that looks right, has been worked out cleanly, and means something else than the reader thinks.</p>
 [[writer]]
-<div class="tip">Notice what is missing: no explanation of how Next.js or pandas work, no list of every file. Claude already knows those or can look.</div>
+<p>And the third belongs to somebody with a hiking blog. There is no command in it. There is a voice, there are units, and there is a small procedure with four steps. The fourth is the best: check the facts against my notes and <b>ask me</b> if something is missing. This one line stops an invented bus connection from ending up in a blog.</p>
+<div class="tip">Notice what is missing: no explanation of how FastAPI or pandas work, no list of every file. Claude already knows those or can look.</div>
 ''', easy=True, files=['CLAUDE.md'], kw=['CLAUDE.md example', 'web app', 'data team', 'writer', 'template']),
     part('personal', '🙋', 'Your personal files: ~/.claude/CLAUDE.md and CLAUDE.local.md', '''
-<p>Some instructions are about <b>you</b>, not the project. Keep them out of the team file.</p>
+<h3>Your own shelf</h3>
+<p>In a shared kitchen one person likes their coffee strong, and another is allergic to nuts. This does not belong on the cleaning rota. It belongs on your own shelf.</p>
+<p>There are two such shelves, and they are easily confused. One goes with you everywhere. The other stands in only one kitchen.</p>
+<p class="key"><code>~/.claude/CLAUDE.md</code> holds your habits for all projects, and <code>CLAUDE.local.md</code> holds your private notes for one project.</p>
 [[user]]
+<p>Asha works on Windows. If this were in the project file, her colleague on a Mac would get PowerShell commands from tomorrow on. In her own file it is right, and it applies in every project that she opens. The line about git also says something about her: she wants to <b>understand</b> before something is rewritten. Somebody else may not need this.</p>
 [[local]]
-<p>Add <code>CLAUDE.local.md</code> to <code>.gitignore</code> so it is never committed. Within each folder it is read after <code>CLAUDE.md</code>, so your notes come last at that level.</p>
+<p>The second file is only for this one project. Her test shop runs at port 4100, because something else is already running on 3000. That is of interest to nobody but her, and only here.</p>
+<p>Add <code>CLAUDE.local.md</code> to the <code>.gitignore</code>. This is a list of files that git should ignore. Otherwise you will at some point send your private notes to everybody, and that usually happens on a Friday.</p>
+<p>A tip for people who are new to a team: write down your questions there. What you have to look up twice in the first week often belongs in the team file after a month, because the next newcomer will have the same question.</p>
 ''', easy=True, files=['~/.claude/CLAUDE.md', 'CLAUDE.local.md', '.gitignore'], kw=['user CLAUDE.md', 'CLAUDE.local.md', 'personal preferences', 'gitignore']),
     part('imports', '🔗', 'Split a long file with @ imports', '''
-<p>Write <code>@path/to/file</code> anywhere in a <code>CLAUDE.md</code> to pull another file in. Paths are relative to the file that contains the import. Imported files may import others, up to <b>four hops</b> deep. A path inside backticks is not imported. Block HTML comments are removed before Claude sees the file, so you can leave notes for humans.</p>
+<h3>&ldquo;See the enclosed sheet&rdquo;</h3>
+<p>A letter from an insurance company sometimes says: &ldquo;Please note the enclosed sheet.&rdquo; The sheet itself is not in the letter, but it is in the envelope, and you are supposed to read it.</p>
+<p>In a <code>CLAUDE.md</code> an <code>@</code> before a file name does precisely that. The other file is fetched and inserted at the start.</p>
+<p class="key"><code>@path/to/file</code> pulls another file in at launch. It helps you to keep order, but it does not save any space.</p>
 [[imports]]
+<p>There are three little things to learn in this example. In the first line there is a note for people, between <code>&lt;!--</code> and <code>--&gt;</code>. Claude does not get to see it, so it costs nothing. In the middle two files are fetched. And in the last line there is a path in <b>backticks</b>, those small slanted strokes. Because of them it is only mentioned and not fetched.</p>
+<p>An imported file may import others itself, but only up to four steps deep. This is a safeguard, because otherwise two files that refer to each other would go round in circles for ever.</p>
 <div class="warn">Imports help you organise, but they do not save context: imported files load at launch too. To load something only for certain files, use a path rule (chapter 6). To load it only for a task, use a skill (chapter 7).</div>
-<p>The first time a project imports a file from <b>outside</b> the project folder, Claude Code asks you to approve it.</p>
+<p>This is the misunderstanding that you see most often. Somebody has a file with 900 lines, splits it up into six files with an <code>@</code> each and believes that it is now lighter. It is not. All six are in the envelope. It has merely become tidier. Things become lighter only if something <b>stays at home</b> until it is needed, and for that there are rules with paths and skills, the next two chapters.</p>
+<p>If a project wants to fetch a file from <b>outside</b> its own folder, Claude Code asks you once. That makes sense, because you may have got the project from somebody else, and nobody should be able to read your private files with a line in a text.</p>
 ''', files=['CLAUDE.md'], kw=['@ imports', 'import', 'four hops', 'HTML comments', 'backticks']),
     part('agentsmd', '🤝', 'AGENTS.md and other tools', '''
-<p>Some teams already have an <code>AGENTS.md</code> file for other coding tools. Claude Code reads it as project instructions <b>only when there is no</b> <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code> in your folder or above it. If you have both, only the <code>CLAUDE.md</code> files load.</p>
-<p>To use both, import one from the other:</p>
+<h3>A sign in two languages</h3>
+<p>At some holiday resorts the sign on the beach is in English only. That is enough for most people. If a second one were put up in German, somebody would have to change both of them each time, and in the third year they would no longer match.</p>
+<p>There are other coding tools besides Claude Code, and many have agreed on a file by the name of <code>AGENTS.md</code>. Perhaps your project already has one. Then you do not need to write everything again.</p>
+<p class="key">Claude Code reads <code>AGENTS.md</code> when there is no <code>CLAUDE.md</code> in your folder or above it. If you need both, import one from the other.</p>
+<p>The order is important here. As soon as there is a <code>CLAUDE.md</code> or a <code>CLAUDE.local.md</code>, only this one counts, and the <code>AGENTS.md</code> is passed over. This surprises people. They create a tiny private note, and suddenly Claude no longer knows the rules of the team.</p>
+<p>The solution is one line:</p>
 [[agents-md]]
+<p>First everything is taken over that applies to all tools. Then comes what applies only to Claude Code, here the wish for plan mode with the billing code. There is still only <b>one</b> place where the shared rules are maintained.</p>
+<p>You can also change the behaviour: type <code>/config</code> and look for <b>Project instructions</b>. There you can say that both files should always be read.</p>
 <div class="cl-name">If someone tells you to write an "agents.md" to create Claude Code helpers, that is a different thing. Subagents live in <code>.claude/agents/&lt;name&gt;.md</code> (chapter 9). <code>AGENTS.md</code> at the project root is only shared project instructions.</div>
-<p>You can change this with the <b>Project instructions</b> setting: read both files, only <code>CLAUDE.md</code>, or only your organisation's managed file.</p>
 ''', files=['AGENTS.md', 'CLAUDE.md'], kw=['AGENTS.md', 'other tools', 'project instructions setting']),
     part('auto', '🧠', 'Auto memory: notes Claude writes for itself', '''
-<p>Besides your <code>CLAUDE.md</code>, Claude Code keeps its own notes per project. When you correct it ("use PowerShell, not bash"), it may save that so you do not have to repeat it next week.</p>
+<h3>The regular guest in the café</h3>
+<p>In the first week you order: &ldquo;A coffee, with oat milk, please, and no sugar.&rdquo; In the third week the person behind the counter says: &ldquo;The usual?&rdquo; Nobody has given them a sheet. They noticed it, because you said the same thing several times.</p>
+<p>Claude Code can do that as well. When you correct it or tell it something about yourself, it sometimes writes a note. The next time it knows.</p>
+<p class="key">You write <code>CLAUDE.md</code>, and Claude writes auto memory. Read it with <code>/memory</code> now and then, and correct or delete what is wrong.</p>
 <div class="vs"><div><b>📘 CLAUDE.md</b>Written by you. Instructions and rules. Shared with the team if committed.</div><div><b>🧠 Auto memory</b>Written by Claude. Your preferences, corrections, project facts it cannot read from code. Stays on your machine.</div></div>
+<p>Both are only text files. But they have different authors, and therefore you should treat them differently. What <b>you</b> have written you have thought about. What Claude has noted is its interpretation of something that you have said. Mostly it is right. Sometimes it has made a general rule out of an exception.</p>
 [[memory-dir]]
+<p>You see an index and beneath it one small file per fact. The index is read at each start, but only its first 200 lines or 25 KB. The small files are opened when they matter. That is the noticeboard from chapter 3 again: a table of contents on the wall and the folders in the cupboard.</p>
 <ul><li>Memories have four types: <code>user</code>, <code>feedback</code>, <code>project</code> and <code>reference</code>.</li>
 <li>Only the first 200 lines or 25KB of <code>MEMORY.md</code> load each session. Topic files are read when needed.</li>
 <li>Turn it off with the toggle in <code>/memory</code>, with <code>"autoMemoryEnabled": false</code> in settings, or with <code>CLAUDE_CODE_DISABLE_AUTO_MEMORY=1</code>.</li></ul>
+<p>Have a look at the four types. <code>user</code> is about you, <code>feedback</code> about how you want something done, <code>project</code> about things that you cannot read in the code, for example a date. <code>reference</code> says where something can be found.</p>
+<p>If you want something to be remembered, just say so: &ldquo;Remember that I use PowerShell.&rdquo; If it should apply to the whole team, say: &ldquo;Add this to CLAUDE.md.&rdquo; The first goes into the notebook, the second onto the noticeboard.</p>
 ''', easy=True, files=['~/.claude/projects/<project>/memory/MEMORY.md'], kw=['auto memory', 'MEMORY.md', 'autoMemoryEnabled', 'memory types']),
     part('workflow', '🔁', 'Create, check and improve it', '''
+<h3>The garden and the calendar</h3>
+<p>Nobody lays out a garden and is then finished. In spring one plants, in summer one waters, and in autumn one pulls out what has not done well. The pulling out is the part that people like to forget.</p>
+<p>With a <code>CLAUDE.md</code> most teams are good at planting.</p>
+<p class="key">Let <code>/init</code> write the first draft, cut half of it, add your own traps, and prune it regularly.</p>
 [[init]]
 <ol class="steps"><li>Run <code>/init</code> for a first draft.</li>
 <li>Delete lines Claude could work out by itself.</li>
 <li>Add the commands, rules and gotchas only your team knows.</li>
-<li>Run <code>/context</code> to confirm it loaded.</li>
+<li>Run <code>/context all</code> to confirm it loaded.</li>
 <li>When Claude gets something wrong twice, add one line. When a line stops mattering, remove it.</li></ol>
+<p>The second step feels wrong, because Claude has just written the draft. But a good part of it can be found by anybody in the files themselves. Cut it. What remains is little, and then you add what only you know. In the end the file should contain more of you than of the machine.</p>
 [[audit]]
+<p>This command is the autumn gardener. It looks for lines that contradict each other, for files that no longer exist, and for instructions that were written for older models. It only makes suggestions. You decide.</p>
 <div class="scenario"><b>🏢 Real scenario: a growing file</b>A team's <code>CLAUDE.md</code> grew to 600 lines and Claude started ignoring rules. They kept the 120 lines everyone needs, moved database rules to <code>.claude/rules/database.md</code> with a path filter, and turned the release checklist into a skill. Claude followed the rules again.</div>
+<p>The team in this story has not thrown anything away. It has asked of each line <b>when</b> it is needed. Always, then it stays. Only with the database, then into a rule with a path. Only at a release, then into a skill. From 600 lines 120 remained, and nothing is missing.</p>
+<h3>A second example: the choir library of Ystad</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A choir near Ystad in Sweden has 1,300 pieces of sheet music as files. Karin, who looks after them, uses Claude Code to sort them, to make programmes for concerts and to write to the 45 singers.</p>
+<p>In September she starts without a sheet. On Monday she explains that &ldquo;SATB&rdquo; means the four voices soprano, alto, tenor and bass. On Thursday she explains it again. In the second week Claude names a file <code>Ave_Maria_2.pdf</code>, and she explains that the composer always comes first here. The next day she explains it again. &ldquo;I&rsquo;m like a cuckoo clock,&rdquo; she says to her husband Nils.</p>
+<p>&ldquo;Write it on a sheet,&rdquo; he says. &ldquo;Everything that you have said twice.&rdquo;</p>
+<p>It turns out to be nine lines. File names begin with the composer. SATB means so and so. Pieces that are not free of rights are in the folder <code>licensed</code> and must never be sent out. Rehearsal is on Tuesday. The concert programme has to fit on one page.</p>
+<p>It works so well that in October she becomes keen. She adds the history of the choir, the names of all the singers and their voices, tips on breathing, a list of the last twenty concerts. In November the file has 480 lines. And then Claude sends her a programme with two pages.</p>
+<p>&ldquo;But it says one page,&rdquo; she says. Nils scrolls. &ldquo;It does. In line 311, between the breathing and the summer party in 2017.&rdquo;</p>
+<p>They sit down with a pencil. The history goes out, Claude can read it in the old programmes. The list of singers becomes a file of its own, <code>singers.csv</code>, and in the sheet there is only where it lies. The procedure for a concert programme, eight steps, becomes a skill. The breathing goes out altogether. &ldquo;I don&rsquo;t know why that was in there,&rdquo; says Karin.</p>
+<p>22 lines are left. At one point she considers for a long time. The sentence about the licensed pieces is only a request, and a mistake would be expensive. She asks in chapter 8 how one makes a lock.</p>
+<p>At the Christmas concert the programme fits on one page.</p>
+<h3>A wrong belief: the more I write in it, the better it knows my project</h3>
+<p>It is the other way round. Each additional line makes all the other lines a little fainter. A file with 40 good lines is followed better than one with 400, in which these 40 are hidden. If a rule is ignored, the first thought should not be to write it in capital letters. It should be to ask what can go.</p>
+<h3>What you should take with you</h3>
+<p><code>CLAUDE.md</code> is the sheet on the kitchen table for a guest who comes anew every morning. Put on it what one cannot know and cannot see: commands, meanings of words, traps. The team file is shared, your own is not. An <code>@</code> fetches other files but does not make anything lighter. Claude keeps a notebook of its own that you should look at from time to time. And it is guidance, not a lock.</p>
+<p>Something for today: think back to your last three conversations with Claude. What did you have to say twice? Write exactly this in a file, one line each, and begin with that.</p>
 ''', easy=True, files=['CLAUDE.md'], kw=['/init', '/memory', '/context', '/doctor prompt-audit', 'maintain']),
 ]
 

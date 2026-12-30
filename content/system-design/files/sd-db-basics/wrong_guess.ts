@@ -1,0 +1,47 @@
+// 3.1 Database basics for design
+// Program "wrong_guess" in TypeScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Install the packages with npm install pg.
+// Run it with node wrong_guess.ts (Node.js 22.18 or newer).
+
+// The planner chooses by estimates. We give it old statistics, look at its guess, then refresh them.
+import pg from "pg";
+
+type Step = {
+  "Node Type": string; "Relation Name"?: string; "Plan Rows": number; "Actual Rows": number; "Actual Loops": number;
+  "Shared Hit Blocks": number; "Shared Read Blocks": number; Plans?: Step[];
+};
+
+const db = new pg.Client({ connectionString: process.env.SD_PG_URL ?? "postgres://postgres@127.0.0.1:5432/postgres" });
+await db.connect();
+await db.query("SET max_parallel_workers_per_gather = 0");
+await db.query("CREATE TABLE customer (id bigint PRIMARY KEY, name text)");
+await db.query("INSERT INTO customer SELECT n, 'customer ' || n FROM generate_series(1, 50000) AS n");
+await db.query("CREATE TABLE job (id bigint PRIMARY KEY, customer_id bigint, state text) WITH (autovacuum_enabled = false)");
+await db.query("CREATE INDEX job_state ON job (state)");
+await db.query("INSERT INTO job SELECT n, n % 50000 + 1, 'done' FROM generate_series(1, 200000) AS n");
+await db.query("ANALYZE customer");
+await db.query("ANALYZE job");                                   // statistics: every job is done
+await db.query("UPDATE job SET state = 'waiting' WHERE id <= 60000");      // then the world changes
+
+const query = "SELECT count(c.name) FROM job j JOIN customer c ON c.id = j.customer_id WHERE j.state = 'waiting'";
+const show = (n: number, width: number) => n.toLocaleString("en-US").padStart(width);
+
+function walk(step: Step, depth = 0): void {
+  const pages = step["Shared Hit Blocks"] + step["Shared Read Blocks"];
+  const name = step["Node Type"] + (step["Relation Name"] ? " on " + step["Relation Name"] : "");
+  if (depth > 0) {
+    const guessed = show(step["Plan Rows"], 6), got = show(step["Actual Rows"] * step["Actual Loops"], 6);
+    console.log(`  ${("  ".repeat(depth) + name).padEnd(34)} guessed ${guessed} rows, got ${got}, pages ${show(pages, 7)}`);
+  }
+  for (const child of step.Plans ?? []) walk(child, depth + 1);
+}
+
+for (const label of ["old statistics", "after ANALYZE job"]) {
+  console.log(label);
+  const answer = await db.query("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + query);
+  walk(answer.rows[0]["QUERY PLAN"][0].Plan);
+  await db.query("ANALYZE job");
+}
+await db.end();

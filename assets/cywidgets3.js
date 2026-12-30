@@ -1099,7 +1099,7 @@
       });
       const hits = EV.filter(([d]) => d >= 59 && d < pd).length;
       const win = Math.max(0, Math.min(pd, 200) - 31);
-      fr.push({ st: 2, done: true, n: 4, hits, win, say: `Window of exposure: ${win} days${pd >= 200 ? ' and counting' : ''}. ${hits ? `You were hit by ${hits} attack${hits > 1 ? 's' : ''}.` : 'No attack reached you.'} WannaCry hit more than 200000 computers, and many were Windows machines left unpatched for two months. CISA now asks US agencies to fix known exploited flaws within two weeks.` });
+      fr.push({ st: 2, done: true, n: 4, hits, win, say: `Window of exposure: ${win} days${pd >= 200 ? ' and counting' : ''}. ${hits ? `You were hit by ${hits} attack${hits > 1 ? 's' : ''}.` : 'No attack reached you.'} WannaCry hit more than 200000 computers, and many were Windows machines left unpatched for two months. CISA now asks US agencies to fix most known exploited flaws within 14 days, and the worst within 3.` });
       return fr.map(x => ({ ...x, pd }));
     },
     paint(z, f) {
@@ -2703,24 +2703,24 @@
 (() => {
   const { trace } = MLZ;
   const { cbox, D } = CYZ;
-  const TA = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact'];
+  const TA = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Impairment', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact'];
   const RULES = [
     ['Phishing attachment opened (T1566)', 2], ['PowerShell with encoded command (T1059.001)', 3], ['New Run key (T1547.001)', 4],
-    ['Event log cleared (T1070.001)', 6], ['Brute force (T1110)', 7], ['LSASS memory read (T1003.001)', 7],
-    ['Remote service login with admin share (T1021.002)', 9], ['Beaconing to rare domain (T1071)', 11], ['Mass file rename (T1486)', 13]
+    ['Event log cleared (T1685.005)', 7], ['Brute force (T1110)', 8], ['LSASS memory read (T1003.001)', 8],
+    ['Remote service login with admin share (T1021.002)', 10], ['Beaconing to rare domain (T1071)', 12], ['Mass file rename (T1486)', 14]
   ];
   trace('cyattackmap', {
     title: 'Mapping detections to MITRE ATT&CK',
-    sub: 'ATT&CK Enterprise lists 14 tactics, the attacker’s goals from reconnaissance to impact, with hundreds of techniques under them. Tagging every detection rule with its technique shows which tactics are covered and where the blind spots are.',
+    sub: 'ATT&CK Enterprise lists 15 tactics, the attacker’s goals from reconnaissance to impact, with hundreds of techniques under them. Tagging every detection rule with its technique shows which tactics are covered and where the blind spots are.',
     W: 600, H: 340,
     params: [],
     tips: [{ t: 'Play to add nine rules one by one and watch the coverage grow. Note the tactics still grey at the end.', play: true }],
     frames() {
-      const fr = [{ st: 0, n: 0, cov: [], say: 'Fourteen tactics, all grey: no detections mapped yet.' }];
+      const fr = [{ st: 0, n: 0, cov: [], say: 'Fifteen tactics, all grey: no detections mapped yet.' }];
       const cov = new Set();
-      RULES.forEach(([r, t], i) => { cov.add(t); fr.push({ st: 1, n: i + 1, cov: [...cov], say: `Rule ${i + 1}: ${r}, under <b>${TA[t]}</b>. Tactics covered: ${cov.size} of 14.` }); });
+      RULES.forEach(([r, t], i) => { cov.add(t); fr.push({ st: 1, n: i + 1, cov: [...cov], say: `Rule ${i + 1}: ${r}, under <b>${TA[t]}</b>. Tactics covered: ${cov.size} of 15.` }); });
       const gaps = TA.filter((_, i) => !cov.has(i));
-      fr.push({ st: 2, done: true, n: RULES.length, cov: [...cov], say: `${cov.size} of 14 tactics have at least one rule. Gaps: ${gaps.join(', ')}. The first two happen mostly outside our network, so intel covers them. Privilege Escalation, Discovery, Collection and Exfiltration are the next rules to write. Coverage counts are a start, not proof: one rule per tactic can still miss most techniques.` });
+      fr.push({ st: 2, done: true, n: RULES.length, cov: [...cov], say: `${cov.size} of 15 tactics have at least one rule. Gaps: ${gaps.join(', ')}. The first two happen mostly outside our network, so intel covers them. Privilege Escalation, Stealth, Discovery, Collection and Exfiltration are the next rules to write. Coverage counts are a start, not proof: one rule per tactic can still miss most techniques.` });
       return fr;
     },
     paint(z, f) {
@@ -2730,9 +2730,9 @@
         cbox(z, 14 + c * 115, 14 + r * 66, 108, 56, [t.length > 15 ? t.split(' ')[0] : t, t.length > 15 ? t.split(' ').slice(1).join(' ') : '', cnt ? `${cnt} rule${cnt > 1 ? 's' : ''}` : ''].filter(Boolean), { s: 10, b: true, fill: on ? (cnt > 1 ? col.cv : 'rgba(15,118,110,0.4)') : col.bg, c: on && cnt > 1 ? '#fff' : col.ink });
       });
       D.rect(g, 14, 226, 572, 18, { fill: col.bg });
-      D.rect(g, 14, 226, 572 * f.cov.length / 14, 18, { fill: col.cv });
-      D.text(g, `coverage ${f.cov.length} / 14 tactics`, 300, 266, { a: 'center', s: 12, b: true, c: col.ink2 });
-      if (f.done) cbox(z, 14, 306, 572, 28, `${f.cov.length} of 14 tactics covered, ${14 - f.cov.length} gaps to plan for`, { s: 13, b: true, fill: col.orange, c: '#fff' });
+      D.rect(g, 14, 226, 572 * f.cov.length / 15, 18, { fill: col.cv });
+      D.text(g, `coverage ${f.cov.length} / 15 tactics`, 300, 266, { a: 'center', s: 12, b: true, c: col.ink2 });
+      if (f.done) cbox(z, 14, 306, 572, 28, `${f.cov.length} of 15 tactics covered, ${15 - f.cov.length} gaps to plan for`, { s: 13, b: true, fill: col.orange, c: '#fff' });
     }
   });
 })();
@@ -3207,7 +3207,7 @@
   TRAIN.forEach(([t, y]) => t.split(' ').forEach(w => { cnt[y][w] = (cnt[y][w] || 0) + 1; tot[y]++; }));
   const V = new Set([...Object.keys(cnt[0]), ...Object.keys(cnt[1])]);
   const pw = (w, y) => ((cnt[y][w] || 0) + 1) / (tot[y] + V.size);
-  trace('cybayes', {
+  trace('cymailbayes', {
     title: 'A naive Bayes phishing filter reads an email word by word',
     sub: 'Trained on 8 tiny emails (4 phish, 4 safe, 31 different words). Each known word adds log(P(word | phish) / P(word | safe)) to the score. Above 0 means phishing is more likely. Unknown words are skipped.',
     W: 600, H: 340,
@@ -4162,13 +4162,13 @@
   const { trace } = MLZ;
   const { cbox, D, f2 } = CYZ;
   const EX = {
-    sec: { name: 'Security+ SY0-701', d: [
-      ['General security concepts', 12, 'What cybersecurity is, the cryptography section, Authentication'],
-      ['Threats, vulnerabilities, mitigations', 22, 'Network attacks, Malware, Vulnerabilities, Injection, XSS and CSRF'],
-      ['Security architecture', 18, 'Firewalls and IDS, Wireless, Cloud security, PKI and TLS'],
-      ['Security operations', 28, 'Logging and SIEM, Incident response, Digital forensics, Access control'],
-      ['Program management and oversight', 20, 'Risk in numbers, Governance and law, Threat intelligence']] },
-    cissp: { name: 'CISSP (ISC2, 2024 outline)', d: [
+    sec: { name: 'Security+ SY0-801', d: [
+      ['General security concepts', 16, 'What cybersecurity is, the cryptography section, Authentication'],
+      ['Threats, vulnerabilities, attacks', 24, 'Network attacks, Malware, Vulnerabilities, Injection, XSS and CSRF, Attacks on ML'],
+      ['Security architecture', 19, 'Firewalls and IDS, Wireless, Cloud security, PKI and TLS'],
+      ['Security operations', 27, 'Logging and SIEM, Incident response, Digital forensics, Access control'],
+      ['Program management and oversight', 14, 'Risk in numbers, Governance and law, Threat intelligence']] },
+    cissp: { name: 'CISSP (ISC2 outline until 14 April 2027)', d: [
       ['Security and risk management', 16, 'Risk in numbers, Governance and law'],
       ['Asset security', 10, 'Governance and law (classification), Differential privacy'],
       ['Security architecture and engineering', 13, 'The cryptography section, Memory safety, Cloud security'],
@@ -4177,26 +4177,36 @@
       ['Security assessment and testing', 12, 'Vulnerabilities, Secure development'],
       ['Security operations', 13, 'Logging and SIEM, Incident response, Digital forensics'],
       ['Software development security', 10, 'Web security, Injection, XSS and CSRF, Secure development']] },
-    cysa: { name: 'CySA+ CS0-003', d: [
-      ['Security operations', 33, 'Logging and SIEM, Threat intelligence, ML for security'],
-      ['Vulnerability management', 30, 'Vulnerabilities, Secure development, Cloud security'],
-      ['Incident response and management', 20, 'Incident response, Digital forensics'],
-      ['Reporting and communication', 17, 'Governance and law, Incident response (reports)']] }
+    cissp27: { name: 'CISSP (ISC2 outline from 15 April 2027)', d: [
+      ['Governance and risk management', 13.6, 'Risk in numbers, Governance and law'],
+      ['Asset security', 12, 'Governance and law (classification), Differential privacy'],
+      ['Security architecture and engineering', 12.8, 'The cryptography section, Post quantum, Cloud security'],
+      ['Communication and network security', 12.8, 'Networks, Network attacks, Firewalls and IDS, Wireless'],
+      ['Identity and access management', 13.6, 'Authentication, Access control'],
+      ['Security assessment and testing', 11.2, 'Vulnerabilities, Secure development'],
+      ['Security operations', 12.8, 'Logging and SIEM, Incident response, Digital forensics'],
+      ['Software development security', 11.2, 'Web security, Injection, XSS and CSRF, Secure development']] },
+    cysa: { name: 'CySA+ CS0-004', d: [
+      ['Security operations', 34, 'Logging and SIEM, Threat intelligence, ML for security'],
+      ['Vulnerability management', 26, 'Vulnerabilities, Secure development, Cloud security'],
+      ['Incident response and management', 24, 'Incident response, Digital forensics'],
+      ['Reporting and communication', 16, 'Governance and law, Incident response (reports)']] }
   };
   trace('cyexammap', {
     title: 'Exam map: domains, weights and where this subject teaches them',
     sub: 'An exam outline splits the questions into domains, each with a share of the exam. Spend your revision time in proportion to the weight, and start with the chapters that cover the heaviest domain.',
     W: 600, H: 340,
-    params: [{ k: 'ex', label: 'Exam', type: 'select', v: 'sec', opts: [['sec', 'CompTIA Security+'], ['cysa', 'CompTIA CySA+'], ['cissp', 'ISC2 CISSP']] }],
+    params: [{ k: 'ex', label: 'Exam', type: 'select', v: 'sec', opts: [['sec', 'CompTIA Security+'], ['cysa', 'CompTIA CySA+'], ['cissp', 'ISC2 CISSP (until 14 April 2027)'], ['cissp27', 'ISC2 CISSP (from 15 April 2027)']] }],
     tips: [
-      { t: 'Play Security+. Security operations is the biggest domain at 28%, so the operations chapters repay the most time.', play: true },
+      { t: 'Play Security+. Security operations is the biggest domain at 27%, so the operations chapters repay the most time.', play: true },
       { t: 'Switch to CISSP. Eight domains with weights from 10% to 16%: a broad, manager level exam with no single dominant area.', set: { ex: 'cissp' }, play: true },
-      { t: 'Try CySA+. Two domains, operations and vulnerability management, make up 63% of an analyst exam.', set: { ex: 'cysa' }, play: true }
+      { t: 'Then play the new CISSP outline. The domains stay, and their shares move even closer together.', set: { ex: 'cissp27' }, play: true },
+      { t: 'Try CySA+. Two domains, operations and vulnerability management, make up 60% of an analyst exam.', set: { ex: 'cysa' }, play: true }
     ],
     frames(p) {
       const E = EX[p.ex], n = E.d.length, top = E.d.reduce((a, b) => (b[1] > a[1] ? b : a));
       const out = E.d.map((row, i) => ({ st: i + 1, E, n, say: `<b>${row[0]}</b>: ${row[1]}% of ${E.name}. Revise with: ${row[2]}.` }));
-      out.push({ st: n + 1, E, n, done: true, top, say: `The weights add up to ${E.d.reduce((s, r) => s + r[1], 0)}%. The heaviest domain is ${top[0].toLowerCase()} (${top[1]}%). Outlines change every few years, so check the current one on the official exam page before you book.` });
+      out.push({ st: n + 1, E, n, done: true, top, say: `The weights add up to ${Math.round(E.d.reduce((s, r) => s + r[1], 0) * 10) / 10}%. The heaviest domain is ${top[0].toLowerCase()} (${top[1]}%). Outlines change every few years, so check the current one on the official exam page before you book.` });
       return out;
     },
     paint(z, f) {

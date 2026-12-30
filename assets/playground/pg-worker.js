@@ -9,8 +9,8 @@ const ACORN_URL = 'https://cdn.jsdelivr.net/npm/acorn@8.14.0/dist/acorn.js';
 let loaded = '';
 function load(kind) {
   if (loaded === kind) return;
-  if (kind === 'cf') importScripts('cf-parse.js', 'cf-run.js', 'cf-expr.js', 'cf-lib.js', 'cf-check.js');
-  else importScripts(ACORN_URL, 'js-trace.js');
+  if (kind === 'cf') importScripts('node-lite.js', 'cf-parse.js', 'cf-run.js', 'cf-expr.js', 'cf-lib.js', 'cf-check.js');
+  else importScripts(ACORN_URL, 'node-lite.js', 'js-trace.js');
   loaded = kind;
 }
 /* Go runs on the yaegi Go interpreter compiled to WebAssembly (tools/go-runner). goRun answers with JSON text. */

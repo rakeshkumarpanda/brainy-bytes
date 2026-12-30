@@ -237,22 +237,30 @@ TREES = {
 }
 
 PARTS = [
-    part('need', '🧰', 'What you need before you start', f'''
-<p>Every language needs its own runtime, plus the browsers that Playwright downloads. These are the requirements from the official installation pages for the current release.</p>
-{table(['', '☕ Java', '🐍 Python', '🟨 JavaScript and 🔷 TypeScript'], [
+    part('need', '🧰', 'What you need before you start', '''
+<h3>Before you light the stove</h3>
+<p>You want to bake a cake and have already cracked the eggs when you notice that there is no baking tin in the house. This isn&rsquo;t a disaster. But it would have taken one minute to look first.</p>
+<p>For Playwright you need three things before anything else. A runtime, that is the program which understands your programming language. A package tool, which fetches ready-made parts from the internet. And an editor in which you write.</p>
+''' + str(table(['', '☕ Java', '🐍 Python', '🟨 JavaScript and 🔷 TypeScript'], [
     ['Runtime', 'Java 8 or later (this page uses Java 21)', 'Python 3.8 or later (this page uses 3.13, and the newest pytest needs 3.10)', 'Node.js 22, 24 or 26'],
     ['Package tool', 'Maven or Gradle', 'pip, Poetry or uv', 'npm, yarn or pnpm'],
     ['Editor most teams use', 'IntelliJ IDEA', 'PyCharm or VS Code', 'VS Code with the Playwright extension'],
     ['Operating system', 'Windows 11, macOS 14 or later, Debian 12 or 13, Ubuntu 22.04, 24.04 or 26.04', 'same', 'same'],
-])}
-{tip('Install the runtime first and check it from a terminal: <code>java -version</code>, <code>python --version</code> or <code>node --version</code>. If the command is not found, the runtime is not on your PATH yet, and nothing below will work.', 'kid')}
+])) + '''
+<p>Only look at your own column. The runtime is the most important row. If you have an older version, things may work at first and then suddenly fail with a strange message, because a newer word isn&rsquo;t known yet. So have a look now and not after an hour of searching.</p>
+''' + str(tip('Install the runtime first and check it from a terminal: <code>java -version</code>, <code>python --version</code> or <code>node --version</code>. If the command is not found, the runtime is not on your PATH yet, and nothing below will work.', 'kid')) + '''
+<p>The terminal is the window in which you type commands instead of clicking. If you have never used it, don&rsquo;t be afraid of it. You only need to be able to do three things in it: change to a folder with <code>cd</code>, type a command and press Enter, and read what comes back. The last one is the most important. Most people see red text and close the window. But usually the first or the last line says exactly what is missing.</p>
+<p>&ldquo;Command not found&rdquo; is the message that nearly everybody gets once. It doesn&rsquo;t mean that the program isn&rsquo;t there. It means that the terminal doesn&rsquo;t know where to look. The list of places where it looks is called PATH. It is like with a telephone book: the person exists, but they aren&rsquo;t listed. Often it is enough to close the terminal and open it again after the installation.</p>
+<p class="key">Install the runtime of your language first and check it in the terminal with its version command. Only when it answers does the rest make sense.</p>
 ''', easy=True, kw=['requirements', 'node version', 'python version', 'java version', 'install']),
 
-    part('install', '📦', 'Install Playwright in your language', f'''
-<p>Choose your language below. Each tab shows the commands you type, in order.</p>
+    part('install', '📦', 'Install Playwright in your language', '''
+<h3>The console and the games</h3>
+<p>If you give a child a games console for its birthday and forget the games, it is a long afternoon. Playwright also comes in two parts, and the second one is forgotten again and again. The first part is the library, that is the program with which you give orders. The second part is the browsers. Playwright doesn&rsquo;t use the Chrome that is already on your computer. It brings its own.</p>
+<p>Why this? Think of a recipe that says &ldquo;bake for 40 minutes&rdquo;. In your oven that is right, in the neighbour&rsquo;s it is too long. If everybody in the team used the browser that they happen to have, then a test would pass on one computer and fail on the other, and you would argue about it for two days. With browsers that Playwright brings along, everybody has the same oven.</p>
 <div class="only-java">
 <p><b>Java.</b> Add one dependency to <code>pom.xml</code>. Add JUnit 5 too if you want the <code>@UsePlaywright</code> annotation that gives each test a page.</p>
-<pre class="src">{'&lt;dependency&gt;'}
+<pre class="src">''' + str('&lt;dependency&gt;') + '''
   &lt;groupId&gt;com.microsoft.playwright&lt;/groupId&gt;
   &lt;artifactId&gt;playwright&lt;/artifactId&gt;
   &lt;version&gt;1.63.0&lt;/version&gt;
@@ -272,47 +280,67 @@ playwright install --with-deps    # downloads the browsers and the system librar
 <pre class="src">npm init playwright@latest</pre>
 <p>It asks: TypeScript or JavaScript (TypeScript is the default), the name of the tests folder, whether to add a GitHub Actions workflow, and whether to install the browsers. In an existing project the same command adds Playwright to your <code>package.json</code>.</p>
 </div>
-<p>Now check what you have. These commands ran on the build machine of this page.</p>
+<p>Take your time with these lines. In each language there are the same two steps, once the library and once the browsers. In Java the second happens by itself the first time. In JavaScript the command asks you. In Python you type it yourself.</p>
+<p><div class="only-py"><p>The first line in Python deserves a word of its own. A virtual environment is a small room that belongs only to this project. What you install there doesn&rsquo;t get in the way of anything else on your computer. If you forget to go in, you install everything in the hall, and at some point two projects are arguing over which version is lying about there.</p></div></p>
+<h3>Is it there</h3>
 [[version]]
-<p>Playwright downloads its own browsers so that every machine tests with exactly the same versions. The <code>--with-deps</code> option also installs the operating system libraries the browsers need on Linux, which is what you want on a CI server.</p>
+<p>This is the baker&rsquo;s look into the oven. One command, one number. If it comes, the first part is done. On a team it is worth comparing this number with the others. If two people have different ones, that already explains half of all &ldquo;but it works on my machine&rdquo;.</p>
 [[browsers]]
-{tip('Keep one Playwright version per project and update on purpose. Each Playwright release expects its own browser builds. After you update the package, run the install command again, or the tests stop with an error that says the browser executable does not exist.', 'warn')}
+<p>With <code>--dry-run</code> nothing is downloaded. It only says what it would do and where it would put it. Look at the numbers. The browser has a version, and the folder has a number of its own, 1243. This number belongs to exactly this Playwright version. The folder isn&rsquo;t in your project but in one place for all of them, because a browser takes up several hundred megabytes and you don&rsquo;t want to have it five times.</p>
+<p>You will find two Chromes there. One is complete with a window. The other is smaller and has no window at all, it is for the runs where nobody is watching. That is why the start is so quick.</p>
+''' + str(tip('Keep one Playwright version per project and update on purpose. Each Playwright release expects its own browser builds. After you update the package, run the install command again, or the tests stop with an error that says the browser executable does not exist.', 'warn')) + '''
+<p>You will see this message about the missing browser at some point, everybody does. &ldquo;Executable doesn&rsquo;t exist&rdquo;. It sounds like a broken computer. It only means: the console was renewed and the games weren&rsquo;t. Run the install command once more.</p>
+<p class="key">There are two parts to install, the library and the browsers that belong to it. After each update of the library the browsers have to be installed again.</p>
 ''', easy=True, kw=['install', 'npm init playwright', 'pip install pytest-playwright', 'maven dependency', 'playwright install', 'with-deps']),
 
-    part('project', '🗂️', 'The files of a new project', f'''
-<p>A Playwright project is a handful of files. Click through the three projects below. The first one contains the real files that <code>npm init playwright@latest</code> wrote when this page was built.</p>
-<div class="only-js only-ts">{viz('pwtree', k='init')}</div>
-<div class="only-py">{viz('pwtree', k='py')}</div>
-<div class="only-java">{viz('pwtree', k='java')}</div>
-<p>Switch the language at the top of the page to see the other projects. The scaffolded starter tests visit playwright.dev. Here they were pointed at the shop and run for real:</p>
+    part('project', '🗂️', 'The files of a new project', '''
+<h3>A kitchen in which you find everything</h3>
+<p>In a strange kitchen you open five drawers before you find a spoon. But after a while you notice that nearly all kitchens are alike. Cutlery is at the top near the table. Pots are at the bottom near the stove. Rubbish is under the sink.</p>
+<p>A project has drawers as well, and they are alike everywhere too. If you know them once, you will find your way around in every company on the first day.</p>
+<div class="only-js only-ts">''' + str(viz('pwtree', k='init')) + '''</div>
+<div class="only-py">''' + str(viz('pwtree', k='py')) + '''</div>
+<div class="only-java">''' + str(viz('pwtree', k='java')) + '''</div>
+<p>Click on the files in the picture, one after another. You don&rsquo;t have to understand every line. Ask only one question for each: what would I come here for? For example, you go to the settings file to change the address of the website. You go to the tests folder to write a new test. And you hardly ever go to the folder with the results by hand, it is made anew each time.</p>
 [[scaffold]]
-<p>Three ideas are the same in every language:</p>
+<p>This is the test that you get as a present when you create a new project. In the settings file nearly everything is explained by a comment. Four of the lines are worth a closer look, because you will change them soon.</p>
+<p><code>baseURL</code> is the front of every address. After that you only write <code>/login</code> in your tests, and if the test shop moves, you change one single line. <code>retries</code> says how often a failed test may try again, here twice on the build server and not at all with you. <code>workers</code> says how many run at the same time. And <code>projects</code> is the list of browsers. If there are three in it, each test runs three times.</p>
+<p>Did you notice in the output that both tests ran at the same time, with two workers? Nobody had to ask for that.</p>
 <ul>
 <li><b>Tests live in their own folder</b>: <code>tests/</code>, or <code>src/test/java</code> in Maven.</li>
 <li><b>A naming rule tells the runner what is a test</b>: <code>*.spec.ts</code>, <code>test_*.py</code>, or a class ending in <code>Test</code>.</li>
 <li><b>Settings live in one file</b>: <code>playwright.config.ts</code>, <code>pytest.ini</code> and <code>conftest.py</code>, or an options class in Java.</li>
 </ul>
+<p>The second point is a trap for beginners. You write a wonderful test, you start it, and it says &ldquo;no tests found&rdquo;. Nearly always the file has the wrong name. The runner doesn&rsquo;t look into every file. It goes by the name on the door, and if it says <code>signin.ts</code> there instead of <code>signin.spec.ts</code>, it walks past.</p>
+<p class="key">Tests are in a folder of their own, a naming rule says which files are tests, and the settings are in one place. This is so in every language.</p>
 ''', easy=True, kw=['project structure', 'playwright.config.ts', 'pytest.ini', 'pom.xml', 'scaffold']),
 
-    part('codegen', '🎬', 'Record a test with codegen', f'''
-<p>Codegen opens a browser and a second window called the Playwright Inspector. Everything you do in the browser is written down as code, in the language you choose. It is the fastest way to find good locators for a page you do not know yet.</p>
-<pre class="src">{by(java='mvn exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="codegen --target java-junit http://localhost:4173/login"',
+    part('codegen', '🎬', 'Record a test with codegen', '''
+<h3>Somebody writes along while you show it</h3>
+<p>An old carpenter is supposed to pass on how he makes a drawer. He isn&rsquo;t good at writing. So the apprentice sits next to him with a notepad and writes down each movement. Afterwards there are eight pages. It says there that he scratched his ear and that he had picked up the wrong chisel first. But everything that matters is in it too.</p>
+<p>Codegen is this apprentice. You start it, a browser opens, and next to it a second window. Whatever you do in the browser, it writes down as code, in your language, line by line, while you are watching.</p>
+<pre class="src">''' + str(by(java='mvn exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="codegen --target java-junit http://localhost:4173/login"',
          py='playwright codegen --target python-pytest http://localhost:4173/login',
-         js='npx playwright codegen http://localhost:4173/login')}</pre>
-<p>These pictures are real. The build started codegen on a virtual screen, then clicked into the boxes and typed, exactly as you would.</p>
-{figure('codegen-start.jpg', 'The Brainy Shop sign in page on the left and an almost empty Playwright Inspector on the right', 'Codegen just started. The recording browser is on the left, the Inspector on the right. The small toolbar over the page has buttons to pick a locator and to add checks.')}
-<div class="only-ts only-js">{figure('codegen-ts.jpg', 'The products page after signing in, with the recorded TypeScript test in the Inspector', 'After typing the email and password and clicking Sign in. The Inspector shows the recorded Playwright Test code.')}</div>
-<div class="only-py">{figure('codegen-py.jpg', 'The products page after signing in, with the recorded pytest code in the Inspector', 'The same recording with the target set to Pytest.')}</div>
-<div class="only-java">{figure('codegen-java.jpg', 'The products page after signing in, with the recorded JUnit code in the Inspector', 'The same recording with the target set to Java JUnit.')}</div>
+         js='npx playwright codegen http://localhost:4173/login')) + '''</pre>
+<p>One command and the address from which you want to begin. That is all.</p>
+''' + str(figure('codegen-start.jpg', 'The Brainy Shop sign in page on the left and an almost empty Playwright Inspector on the right', 'Codegen just started. The recording browser is on the left, the Inspector on the right. The small toolbar over the page has buttons to pick a locator and to add checks.')) + '''
+<div class="only-ts only-js">''' + str(figure('codegen-ts.jpg', 'The products page after signing in, with the recorded TypeScript test in the Inspector', 'After typing the email and password and clicking Sign in. The Inspector shows the recorded Playwright Test code.')) + '''</div>
+<div class="only-py">''' + str(figure('codegen-py.jpg', 'The products page after signing in, with the recorded pytest code in the Inspector', 'The same recording with the target set to Pytest.')) + '''</div>
+<div class="only-java">''' + str(figure('codegen-java.jpg', 'The products page after signing in, with the recorded JUnit code in the Inspector', 'The same recording with the target set to Java JUnit.')) + '''</div>
+<p>On the left the page, on the right the writer. At the top there is a small bar with two buttons that are easy to miss. With one you point at something and get its name in code, without anything being clicked. With the other you add a check: &ldquo;this text has to be there&rdquo;. Use it. Otherwise your apprentice only writes down movements and never whether the drawer fits in the end.</p>
 [[codegen]]
-<p>Treat recorded code as a first draft. Clean it up before you commit it:</p>
+<p>This is what came out of it. It works. But read it like a text by somebody who writes down everything. First it clicks into the field, then it fills it in. The click isn&rsquo;t necessary, because filling in goes to the field by itself. The test is called &ldquo;test&rdquo;. And at the end it presses the button, and that is it. Whether anybody was signed in, nobody has looked.</p>
 [[clean]]
-{tip('Codegen picks locators the same way you should: role and accessible name first, then label, placeholder or text, and a test id only when nothing better exists. When the recorded locator looks odd, the page itself is often missing a label, which is worth reporting to the developers.', 'pro')}
+<p>Now the same thing tidied up. Half the lines, a name that says something, and at the end a check. It took two minutes. This is how you should think of codegen: it writes the first draft and you write the text.</p>
+''' + str(tip('Codegen picks locators the same way you should: role and accessible name first, then label, placeholder or text, and a test id only when nothing better exists. When the recorded locator looks odd, the page itself is often missing a label, which is worth reporting to the developers.', 'pro')) + '''
+<p>Here is a use that many people overlook. When you come to a page that you don&rsquo;t know, let codegen run and click on the difficult things. It shows you what it would call them. If a strange, long name comes out, then the page itself has a weakness. A field without a label is hard to find for your test, and it is just as hard for a blind person whose computer reads the page aloud. Tell the developers. You will be doing a favour to more than your test.</p>
+<p class="key">Codegen writes code while you click. Take it as a first draft, give the test a good name, remove what is superfluous and add a check at the end.</p>
 ''', easy=True, kw=['codegen', 'record', 'inspector', 'target', 'python-pytest', 'java-junit']),
 
-    part('run', '▶️', 'Running tests from the terminal', f'''
-<p>You will type these commands every day. Find your language in the table.</p>
-{table(['I want to', '☕ Java (Maven)', '🐍 Python (pytest)', '🟨🔷 Playwright Test'], [
+    part('run', '▶️', 'Running tests from the terminal', '''
+<h3>The remote control</h3>
+<p>With a new television nobody reads the thick manual. You find out how to switch it on, how to make it louder and how to change the channel. After a week you know six buttons, and with these you get by for years.</p>
+<p>There are about eight commands for running tests, and you need three of them every day.</p>
+''' + str(table(['I want to', '☕ Java (Maven)', '🐍 Python (pytest)', '🟨🔷 Playwright Test'], [
     ['run every test', '<code>mvn test</code>', '<code>pytest</code>', '<code>npx playwright test</code>'],
     ['run one file', '<code>mvn test -Dtest=ShopTest</code>', '<code>pytest tests/test_shop.py</code>', '<code>npx playwright test tests/shop.spec.ts</code>'],
     ['run tests by name', '<code>-Dtest="ShopTest#signIn"</code>', '<code>-k sign_in</code>', '<code>-g "sign in"</code>'],
@@ -321,29 +349,56 @@ playwright install --with-deps    # downloads the browsers and the system librar
     ['pick a browser', '<code>setBrowserName("firefox")</code>', '<code>--browser firefox</code>', '<code>--project=firefox</code>'],
     ['debug step by step', '<code>PWDEBUG=1 mvn test</code>', '<code>PWDEBUG=1 pytest -s</code>', '<code>--debug</code> or <code>--ui</code>'],
     ['run 4 at a time', 'JUnit parallel settings', '<code>-n 4</code> (pytest-xdist)', '<code>--workers=4</code>'],
-])}
+])) + '''
+<p>The first is for in between: run everything. The second and the third you need while you are working on something. If you are just building the page for signing in, you don&rsquo;t want to wait for two hundred other tests. The fourth is for watching. With &ldquo;headed&rdquo; a window appears, and you see the browser at work. It is so quick that you hardly notice anything, that is what &ldquo;slow every action down&rdquo; is for.</p>
+<p>And then there is the button for when nothing works any more. In debug mode Playwright stops at every step and waits for you. You can look around on the page, go one step further, look again. There is a chapter of its own about this, chapter 13.</p>
 [[pick]]
+<p>Two tests in the file, only one runs. You write part of the name, and everything that contains this part takes part. Now you see why it was worth giving good names. If your tests are called &ldquo;test1&rdquo; to &ldquo;test40&rdquo;, this doesn&rsquo;t help you at all.</p>
 [[list]]
+<p>This command runs nothing. It only shows what would be run. It sounds useless until the first time that you start a filter, wait for twenty minutes and then see that three tests were missing. So look at the list first and then run it.</p>
+<p class="key">You need three commands every day, for all tests, for one file and for one name. The headed and debug options are for watching and for searching.</p>
 ''', kw=['run tests', 'cli', 'headed', 'grep', '-k', '-Dtest', 'list', 'debug']),
 
-    part('ide', '🧑‍💻', 'Your editor', f'''
-<p>You can write Playwright tests in any editor, but these make life easier:</p>
+    part('ide', '🧑‍💻', 'Your editor', '''
+<h3>A well-lit workbench</h3>
+<p>You can sharpen a knife on a doorstep. But somebody who does it every day will at some point put up a bench with good light, with everything within reach.</p>
 <ul>
 <li><b>VS Code with the Playwright Test extension</b> (JavaScript and TypeScript). It adds a Testing panel to run or debug one test with a click, a <b>Show browser</b> option, <b>Pick locator</b> to hover the page and copy a locator, and <b>Record new</b> to start codegen inside the editor. Since version 1.56 it can also set up the Playwright test agents.</li>
 <li><b>IntelliJ IDEA</b> (Java). JUnit and TestNG tests get a green run button next to every method. Add <code>PWDEBUG=1</code> to the run configuration to open the Inspector.</li>
 <li><b>PyCharm or VS Code with the Python extension</b> (Python). Both understand pytest, so every <code>test_</code> function gets a run button. Set the interpreter to the project's <code>.venv</code>.</li>
 </ul>
-{tip('Turn on format on save and a linter in your editor from day one. In TypeScript, the ESLint rule <code>@typescript-eslint/no-floating-promises</code> catches a missing <code>await</code>, the bug from chapter 1, before you even run the test.', 'pro')}
+<p>What is the advantage over the terminal? Next to each test there is a small green triangle. One click, and exactly this one runs. If it fails, the red is right at the line where it happened. And while you are writing, the editor suggests what is possible at this point. You don&rsquo;t have to know whether it is called <code>getByRole</code> or <code>getByRoles</code>. You type <code>get</code>, and there is the list.</p>
+''' + str(tip('Turn on format on save and a linter in your editor from day one. In TypeScript, the ESLint rule <code>@typescript-eslint/no-floating-promises</code> catches a missing <code>await</code>, the bug from chapter 1, before you even run the test.', 'pro')) + '''
+<p>A linter is somebody who looks over your shoulder and says: &ldquo;You&rsquo;ve forgotten something there.&rdquo; For the forgotten <code>await</code> that is worth gold, because this mistake doesn&rsquo;t show any red line by itself. The test simply does strange things. The linter sees it before you even start.</p>
+<p>But don&rsquo;t spend your first day decorating the bench. An editor, the extension, and off you go. You will notice yourself what you are missing.</p>
+<p class="key">Any editor will do, but one that shows a run button next to each test and suggests the commands saves you time every day.</p>
 ''', easy=True, kw=['vs code', 'extension', 'intellij', 'pycharm', 'pick locator']),
 
-    part('update', '🔄', 'Updating Playwright safely', f'''
-<p>Playwright ships a new minor version about once a month. Update on a branch, run the whole suite, read the release notes, then merge.</p>
-{table(['Language', 'Update the package', 'Then'], [
+    part('update', '🔄', 'Updating Playwright safely', '''
+<h3>The service for the car</h3>
+<p>There are people who take their car to the garage once a year, and people who wait until something smokes. For the first it is a small bill and an hour of waiting. For the second it is a tow truck.</p>
+<p>Playwright gets a new version about once a month. New browsers are in it, because Chrome, Firefox and Safari carry on as well. If you stay on an old version for two years, you are testing with a browser that none of your customers has any more.</p>
+''' + str(table(['Language', 'Update the package', 'Then'], [
     ['☕ Java', 'change <code>&lt;version&gt;</code> in pom.xml', 'run the tests. The new browsers download on first use, or run the CLI <code>install</code> command'],
     ['🐍 Python', '<code>pip install -U pytest-playwright playwright</code>', '<code>playwright install --with-deps</code>'],
     ['🟨🔷 JavaScript and TypeScript', '<code>npm install -D @playwright/test@latest</code>', '<code>npx playwright install --with-deps</code>'],
-])}
-{tip('Pin exact versions in your project (no ^ in package.json, == in requirements.txt). Then a teammate and the CI server always run the same Playwright, and an update is a change you can see and review.', 'tip')}
+])) + '''
+<p>There are always two steps, the library and then the browsers. You already know why. Do it on a branch, that is on a copy of the project where you can try something out without disturbing the others. Let all the tests run. If they are green, take it over. If three are red, you have time to look at them in peace.</p>
+''' + str(tip('Pin exact versions in your project (no ^ in package.json, == in requirements.txt). Then a teammate and the CI server always run the same Playwright, and an update is a change you can see and review.', 'tip')) + '''
+<p>Why pin the exact number? Imagine it says &ldquo;at least 1.63&rdquo; in the project. Your colleague installs it a week after you and gets 1.64. The build server gets 1.65 the next night. Now three machines are testing with three different browsers, and nobody decided that. With an exact number an update is a line that somebody changed, on a certain day, with their name next to it.</p>
+<h3>A second example: the community choir&rsquo;s ticket page</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Llangollen in Wales, Angharad runs the ticket page for a choir. It has 60 members and gives four concerts a year. Two people help her, Idris, who used to be a teacher, and Betsan, who is still at school.</p>
+<p>They want to test the page before each concert. Angharad sets it up on her computer, and it runs. She sends the folder to the others. &ldquo;Just start it.&rdquo; In the evening Idris calls. &ldquo;It says command not found.&rdquo; He had never installed Python. The next day he calls again. &ldquo;Now it says executable doesn&rsquo;t exist.&rdquo; He had installed the library but not the browsers. &ldquo;Why didn&rsquo;t you tell me?&rdquo; &ldquo;I didn&rsquo;t know any more that I&rsquo;d done it,&rdquo; says Angharad.</p>
+<p>So the three write a page, six lines long. Install this. Type that, then a number must appear. Type this, it takes three minutes, get yourself a cup of tea. Type that, then it must say &ldquo;2 passed&rdquo;. Betsan, who has done nothing so far, has to do it by the page alone, without asking. She gets stuck at line four, because there is a folder missing in it. They correct line four.</p>
+<p>Idris doesn&rsquo;t like programming. But he likes codegen. He clicks his way through a ticket purchase as he would with his sister, and code appears on the right. He sends it to Angharad every time. There are always things in it like &ldquo;clicks into the empty area&rdquo;. Once he had looked up the weather in the middle. She crosses it out and adds the last line, the one that checks. &ldquo;You always write the same thing at the end,&rdquo; he says. &ldquo;Without that I only know that you were there,&rdquo; says Angharad.</p>
+<p>In autumn it suddenly fails for Betsan, and only for her. They compare line by line. It takes an hour until one of them thinks of asking for the version. She had a new laptop and had installed everything fresh, so she had a newer one. Since then the exact number has been on the page. And on the first Sunday after each concert, when nothing is urgent, they all three update together.</p>
+<h3>A wrong belief: you have to understand everything before you can start</h3>
+<p>The settings file has eighty lines, there are four commands with ten options each, and there is a whole page about each option. Nobody in your team knows all of it. The people who wrote it look things up as well. You need one test that runs. Then change one thing and see what happens. In this way you know after a week which five lines are important for you, and the rest you will find when you need it.</p>
+<h3>What you should take with you</h3>
+<p>First the runtime, then the library, then the browsers, and after each step a command that shows whether it is there. A project has a folder for tests, a naming rule and one place for settings. Codegen writes a draft, and you make a test out of it by giving it a name and a check. For every day you need three commands. And pin the version, and update on purpose, regularly and in small steps.</p>
+<p>Something for today: install Playwright in your language and get one test to run. Write down each step on a sheet of paper, including the mistakes. This sheet will save the next person in your team half a day.</p>
+<p class="key">Update about once a month on a branch, first the library and then the browsers, run all the tests and only then take it over. Pin the exact version.</p>
 ''', kw=['update', 'upgrade', 'version', 'release notes']),
 ]
 

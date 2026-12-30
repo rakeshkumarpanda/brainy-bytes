@@ -513,57 +513,119 @@ DG = {
 }
 
 PARTS = [
-    part('workers', '👷', 'Workers: tests at the same time', f'''
-<p>A suite of 400 tests that takes 2 seconds each needs over 13 minutes in a row. Run 4 at a time and it needs about 3. Each runner does this with <b>workers</b>: separate processes or threads, each with its own browser.</p>
+    part('workers', '👷', 'Workers: tests at the same time', '''
+<h3>A second till</h3>
+<p>Forty people are standing at one till in the supermarket. You can ask the cashier to work faster. That helps a little. Or a second till opens, and a third, and suddenly it goes quickly, although nobody is working faster than before.</p>
+<p>A suite with 400 tests that take 2 seconds each needs 800 seconds, so more than 13 minutes. In four queues next to each other it is a bit more than 3. Each till is called a worker. It is a helper of its own with a browser of its own, and it takes one test after another.</p>
+<p><div class="viz" data-viz="pwpar"></div></p>
+<p>Try it. Here there are four files with three tests each, and together they need 52 seconds. With two workers it takes 36. Now push the workers up to 4: 21 seconds. And now to 6. Still 21! Two of the tills are standing empty. Why? The file &ldquo;checkout&rdquo; alone takes 21 seconds, and it goes to one worker as a whole.</p>
+<p>Now tick the box &ldquo;fullyParallel&rdquo;. With four workers it is 15. Because now each test may be taken on its own, and the long file is spread over several tills. This is as if the person with the three full trolleys were allowed to share them out.</p>
 [[workers]]
-{table(['', 'Playwright Test', 'pytest', 'JUnit 5'], [
+<p>Here is the real thing. Four tests, two workers. In the output you can see who took which. The order is mixed up, and that is right. Nobody waits for the others.</p>
+''' + str(table(['', 'Playwright Test', 'pytest', 'JUnit 5'], [
     ['how', 'built in, worker processes', 'the pytest-xdist plugin, worker processes', 'built in, threads in one JVM'],
     ['turn it on', 'on by default, per file', 'pytest -n 4, or -n auto', 'junit-platform.properties'],
     ['how many', 'workers: 4, or --workers=4', '-n 4', 'config.fixed.parallelism = 4'],
     ['tests inside one file', 'in order, unless fullyParallel: true', 'spread over workers', 'in order, unless mode.default = concurrent'],
     ['turn it off', '--workers=1', 'leave out -n', 'parallel.enabled = false'],
-])}
-{tip('Playwright Test runs files in parallel and the tests inside a file in order. fullyParallel: true lets every test run on any worker, which balances the load better.', 'tip')}
+])) + '''
+<p>The three ways look different, but the question is always the same: how many, and what is one piece of work, a file or a single test?</p>
+<p>In the first row you see something that surprises many people: some use processes and others threads. For you there is only one difference that counts. Two processes are like two flats. Whatever is lying on the table in one can&rsquo;t be seen from the other. Two threads are two people in the same flat. If one of them moves the chair, the other falls over. That is why in Java each class needs its own Playwright, while in the other languages it happens by itself.</p>
+<p>How many tills should you open? Not a hundred. Each browser needs memory and computing power. If too many are running, they all get slower, and the tests begin to fail because everything takes too long. As a start, take about half as many as your computer has cores. Then try two more. If the time doesn&rsquo;t fall any further, go back.</p>
+<p>And think of the other side too. Ten workers are ten customers who are all clicking at the same time. If your test server is a small old computer in the cellar, it will be the first to give up.</p>
+''' + str(tip('Playwright Test runs files in parallel and the tests inside a file in order. fullyParallel: true lets every test run on any worker, which balances the load better.', 'tip')) + '''
+<p class="key">Workers run tests side by side, each with its own browser. The longest single piece decides when you have finished, so let tests and not whole files be spread. More workers than the machine can carry make everything slower.</p>
 ''', easy=True, kw=['parallel', 'workers', 'fullyParallel', 'pytest-xdist', '-n', 'junit-platform.properties', 'threads']),
 
-    part('isolation', '🧱', 'Parallel tests must not share data', f'''
-<p>Each test gets its own page and its own cookies, so the browser side is already separate. The danger is data outside the browser: the same user account, the same database row, the same file. Two tests that change it at the same time can break each other in ways that fail only sometimes.</p>
-<p>The best fix is to give each test its own data: a new person with a unique name, a fresh account, a test id in the file name. When a few tests really must share something, tell the runner they must not overlap.</p>
+    part('isolation', '🧱', 'Parallel tests must not share data', '''
+<h3>Two people and one shopping list</h3>
+<p>Two flatmates share a shopping list on the fridge. One of them counts: four things on it. He goes to fetch a bag. In the meantime the other writes &ldquo;milk&rdquo; on it. The first comes back, counts again: five. &ldquo;I haven&rsquo;t written anything! The list is broken!&rdquo;</p>
+<p>The list isn&rsquo;t broken. There were two people at the same list.</p>
+<p>Each test has its own page and its own cookies. On this side nothing can happen. But behind the page there is a server, and this has only one database. If two tests work with the same customer, the same order or the same file, they stand together at the fridge. And the nasty thing about it: it doesn&rsquo;t happen every time. Only when the second one comes just while the first is fetching the bag. That can be one day in ten.</p>
+<p>The best way out is simple: each gets a list of their own. The test creates its own customer, with a name that nobody else has. &ldquo;Customer 7f3a&rdquo; and &ldquo;Customer 91bc&rdquo; never get in each other&rsquo;s way. This is worth more than all the tricks that follow.</p>
+<p>How do you make a name that nobody else has? The simplest thing is to put a random piece or the exact time behind it, for example &ldquo;Meera 1767089123&rdquo;. It doesn&rsquo;t look pretty, but it can&rsquo;t collide with anything. And if you find such a customer in the database later, you even know from the number when the test was running. Some people also put the number of the worker into it. That is good for things of which there are only a few: worker 0 always uses the first of the four test accounts, worker 1 the second. Then each has their own, and there is no quarrel.</p>
+<p>But sometimes there is only one. One setting that applies to the whole shop. One counter that counts everybody. Then you have to say: these two not at the same time, please.</p>
 [[lock]]
-{tip("Playwright Test also has a serial mode, test.describe.configure({ mode: 'serial' }), where the tests in a file run in order and the rest are skipped after a failure. The Playwright docs advise against it: isolated tests are faster and easier to retry.", 'warn')}
+<p>Both tests count the people in the shop, add one and count again. It has to be exactly one more. If they ran at the same time, it could be two. So both have the same lock, &ldquo;people&rdquo;. Whoever has the key goes in, the other waits outside. You can see it in the output: Meera starts, Meera is done, only then does Chen start. The third test, about the products, has no lock and simply runs alongside.</p>
+<p><div class="only-js only-ts"><p>The lock is quite new in Playwright Test, it came with version 1.63. Before that people put such tests in one file and switched it to &ldquo;one after another&rdquo;.</p></div></p>
+<p><div class="only-py"><p>In Python there is no lock but something similar: both tests get the same group name, and all the tests of a group go to the same worker. That one can only do one thing at a time anyway. It only works if you add <code>--dist loadgroup</code>.</p></div></p>
+<p><div class="only-java"><p>In JUnit this is called <code>@ResourceLock</code>. You write the same word above both tests, and JUnit makes sure that they don&rsquo;t meet.</p></div></p>
+''' + str(tip("Playwright Test also has a serial mode, test.describe.configure({ mode: 'serial' }), where the tests in a file run in order and the rest are skipped after a failure. The Playwright docs advise against it: isolated tests are faster and easier to retry.", 'warn')) + '''
+<p>How do you find out whether your tests are standing at the same fridge? Run each one alone. Then all together. If one is green alone and red together with others, then this is it. Another way is to mix up the order. A test that needs another one to have run before is a mistake that is only waiting.</p>
+<p class="key">Cookies and pages are separate anyway, data on the server isn&rsquo;t. Give each test its own data with a unique name. Only if there really is just one of something do you lock it, so that two tests don&rsquo;t use it at the same time.</p>
 ''', kw=['isolation', 'shared state', 'lock', 'ResourceLock', 'xdist_group', 'loadgroup', 'serial']),
 
-    part('retries', '🔁', 'Retries and flaky tests', f'''
-<p>A <b>flaky</b> test passes and fails on the same code. A retry runs a failed test again. If it passes the second time, the runner reports it as flaky, so the run stays green but the problem stays visible.</p>
+    part('retries', '🔁', 'Retries and flaky tests', '''
+<h3>The car that starts on the second try</h3>
+<p>In the morning you turn the key. Nothing. You turn it again, and it starts. You drive to work. Is the car all right?</p>
+<p>It took you to work. But next month, in the rain, at night, it will not start the second time either. A sensible person drives to work and makes an appointment with the garage.</p>
+<p>A test that is sometimes red and sometimes green without anybody having changed anything is called flaky. And turning the key again is called a retry.</p>
+<p><div class="viz" data-viz="pwretry"></div></p>
+<p>Press Run 20 times. With 15 per cent and one retry you will probably see a few yellow ones and hardly any red. Below it says how likely it is that both tries fail: 15 per cent of 15 per cent, so about 2.25. Now put the retries on 0. Suddenly about three of twenty are red. Nothing about the test has changed, only what you see of it.</p>
+<p>Why is this so important? Suppose you have 100 tests, and each of them fails in only one out of a hundred cases. That sounds splendid. But the chance that all of them are green is then only about 37 per cent. So two out of three runs are red without anything being broken. After a week nobody looks any more. And when something really is broken, nobody notices it.</p>
 [[retry]]
-{table(['', 'Playwright Test', 'pytest', 'JUnit 5 with Maven'], [
+<p>This test is unsteady on purpose. On the first try it waits half a second, but the offer needs 1.2. Red. On the second it waits longer. Green. And now pay attention to the last line: it doesn&rsquo;t say &ldquo;passed&rdquo;, it says &ldquo;flaky&rdquo;. The runner doesn&rsquo;t sweep it under the carpet. The run is green, but there is a yellow note on it.</p>
+''' + str(table(['', 'Playwright Test', 'pytest', 'JUnit 5 with Maven'], [
     ['set retries', 'retries: 2, or --retries=2', 'the pytest-rerunfailures plugin, --reruns 2', 'mvn test -Dsurefire.rerunFailingTestsCount=2'],
     ['which try is this', 'testInfo.retry, starts at 0', 'request.node.execution_count, starts at 1', 'not given, count it yourself'],
     ['how it is reported', 'flaky', 'rerun', 'Flakes'],
     ['fail the run on flaky tests', '--fail-on-flaky-tests', 'not built in', 'not built in'],
-])}
-{tip('Most teams turn retries on only in CI, for example retries: process.env.CI ? 2 : 0, and keep a list of flaky tests to fix. A retry also records a trace in Playwright Test when trace is on-first-retry, which is often the fastest way to find the cause.', 'pro')}
+])) + '''
+<p>What is usually behind it? Most of it you already know. A value that was read once instead of a check that waits. Two tests at the same fridge. A fixed pause. Now and then it is the page itself: a button that can already be pressed before the program behind it is ready. A quick customer has the same problem then, and the test was the first to notice.</p>
+''' + str(tip('Most teams turn retries on only in CI, for example retries: process.env.CI ? 2 : 0, and keep a list of flaky tests to fix. A retry also records a trace in Playwright Test when trace is on-first-retry, which is often the fastest way to find the cause.', 'pro')) + '''
+<p>Make a rule for your team: whoever sees a yellow one writes it on a list. Once a week somebody takes the top one. In this way it stays at three and doesn&rsquo;t become sixty.</p>
+<p class="key">A test that is red and green with the same code is flaky. A retry keeps the run going and reports it. The cause is still there, so write it down and repair it.</p>
 ''', kw=['retries', 'flaky', 'rerun', 'reruns', 'rerunFailingTestsCount', 'testInfo.retry']),
 
-    part('timeouts', '⏱️', 'Timeouts', f'''
-<p>Every wait in Playwright has a limit, so a broken test fails instead of hanging forever. There are several limits, and each one has its own default.</p>
-{table(['Limit', 'Default', 'Playwright Test', 'Python', 'Java'], [
+    part('timeouts', '⏱️', 'Timeouts', '''
+<h3>The clocks at a conference</h3>
+<p>At a conference each speaker has five minutes. The whole morning has three hours. And at noon the building closes, whatever happens. These are three clocks, one inside the other. If a speaker doesn&rsquo;t stop, the small clock rings first. If all the speakers are slow, the large one does.</p>
+<p>In a test there are clocks like these as well. Without them a broken test would sit there for ever and wait.</p>
+<p><div class="viz" data-viz="pwtime"></div></p>
+<p>At the beginning the page needs 7 seconds here, and the test fails. Not because of the large clock of 30 seconds but because of the small one: the check only looks for 5. Push the expect timeout to 8, and it passes. Now set the test timeout to 5. It is red again, although the check would have waited long enough, because this time the clock for the whole test rang first. Read the sentence below the boxes each time. It says which clock rang.</p>
+''' + str(table(['Limit', 'Default', 'Playwright Test', 'Python', 'Java'], [
     ['one test', '30 s', 'timeout: 30_000, test.setTimeout(), test.slow()', 'not built in (the pytest-timeout plugin adds it)', 'JUnit @Timeout(30)'],
     ['one expect check', '5 s', 'expect: { timeout: 5_000 }', 'expect.set_options(timeout=5_000)', 'PlaywrightAssertions.setDefaultAssertionTimeout(5_000)'],
     ['one action', 'no limit in Playwright Test, 30 s in the libraries', 'use: { actionTimeout }', 'page.set_default_timeout()', 'page.setDefaultTimeout()'],
     ['one navigation', 'no limit in Playwright Test, 30 s in the libraries', 'use: { navigationTimeout }', 'page.set_default_navigation_timeout()', 'page.setDefaultNavigationTimeout()'],
     ['the whole run', 'no limit', 'globalTimeout', 'not built in', 'not built in'],
-])}
+])) + '''
+<p>Memorise two numbers: 30 seconds for the entire test, 5 for a check. You won&rsquo;t need more in the beginning.</p>
 [[timeouts]]
-{tip('When a check times out, the fix is almost never a bigger number. Ask what the page was waiting for. A longer timeout is right only when the app really is that slow, such as a report that takes 20 s to build.', 'tip')}
+<p>The offer comes after 1.2 seconds. The first test keeps to the usual 5 seconds and passes. The second gives it only 1 second and fails, and in the message it says exactly that: &ldquo;Timeout: 1000ms&rdquo;. The third is about a click that may take up to 3 seconds. It needed one.</p>
+<p>When a clock rings, first look at which one it is. &ldquo;Test timeout of 30000ms exceeded&rdquo; means: altogether it took too long, perhaps because of many small things. &ldquo;Timeout 5000ms&rdquo; with a check means: this one thing didn&rsquo;t come.</p>
+''' + str(tip('When a check times out, the fix is almost never a bigger number. Ask what the page was waiting for. A longer timeout is right only when the app really is that slow, such as a report that takes 20 s to build.', 'tip')) + '''
+<p>And here is the temptation: turning everything up to 60 seconds, then there is peace. But if something is really broken then, each red test needs a whole minute. Fifty of them are nearly an hour in which you are waiting for bad news. Short clocks are kind. They tell you quickly.</p>
+<p class="key">The whole test may take 30 seconds, a check looks for 5. Read which clock rang before you change a number. Usually the page is waiting for something else, and not the clock that is too short.</p>
 ''', kw=['timeout', 'expect timeout', 'actionTimeout', 'navigationTimeout', 'test.slow', 'setTimeout', 'globalTimeout', '@Timeout']),
 
-    part('sharding', '🍕', 'Sharding across machines', f'''
-<p>Workers split tests inside one machine. <b>Sharding</b> splits the suite between several machines, usually CI jobs that run at the same time. Each shard runs its own part, and the reports are joined at the end.</p>
+    part('sharding', '🍕', 'Sharding across machines', '''
+<h3>Marking exams with four people</h3>
+<p>A teacher has 120 exams on the desk. With both hands she is no faster than with one. So she phones three colleagues. Each takes 30 home. The next morning they put the piles together and write one list.</p>
+<p>At some point a computer is full. More workers don&rsquo;t help any more, because it is already panting. Then you take a second computer. This is called sharding: each machine gets a part of the pile.</p>
 <div class="viz" data-viz="flow" data-k="split"></div>
+<p>Press Play. The pile of 400 is divided into two. On each machine four workers are running. So that makes eight tills in two supermarkets. At the end there are two half reports, and they are put together into one.</p>
 [[shard]]
-{tip('Shards are balanced by test count, not by time. With fullyParallel: true, Playwright Test splits single tests, so the shards come out even. Without it, whole files are split, so keep files a similar size. pytest-split can balance by recorded durations.', 'pro')}
-<p>The reporting chapter shows how the blob reports of each shard are merged into one HTML report, and the CI chapter shows the GitHub Actions matrix that starts the shards.</p>
+<p>Here both halves run one after the other so that you can see it. In real life the two commands run on two machines at the same time. &ldquo;Part 1 of 2&rdquo; takes two tests, &ldquo;part 2 of 2&rdquo; the other two. No machine needs to know about the other one. Each works out for itself which its share is, and because they calculate in the same way, nothing is forgotten and nothing is done twice.</p>
+<p>Why is it divided by number and not by time? Because on the first run nobody knows how long each one takes. Think of the exams again: if one colleague gets the 30 with the long essays, she is still sitting there at midnight while the others have been asleep for a long time. In the end the slowest pile decides. So look at the times of the parts after the first run. If one of them always needs twice as long, then there are a few heavy ones in it, and it pays to split those up.</p>
+''' + str(tip('Shards are balanced by test count, not by time. With fullyParallel: true, Playwright Test splits single tests, so the shards come out even. Without it, whole files are split, so keep files a similar size. pytest-split can balance by recorded durations.', 'pro')) + '''
+<p>When is it worth it? A second machine also has to be started, the project has to be loaded onto it, the browsers installed. That quickly takes a minute or two. If your tests need four minutes, you gain next to nothing. If they need forty, you gain a lot. First use the workers of one machine properly, and only then fetch the colleagues.</p>
+<p>In chapter 18 you will see how the half reports are put together, and in chapter 17 how GitHub starts several machines at the same time.</p>
+<h3>A second example: the ferry company of Naxos</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Greek island of Naxos, Eleni and Stavros look after the booking page of a small ferry company. They have 240 tests, and these take 26 minutes. In winter that didn&rsquo;t bother anybody. In May they change something every day.</p>
+<p>Stavros switches on eight workers. Four minutes! Then he looks more closely: 31 are red. He starts it again: 27 are red, but different ones. He switches back to one: all green. &ldquo;Parallel doesn&rsquo;t work for us,&rdquo; he says.</p>
+<p>Eleni takes one of the red ones and reads it. It books a seat on the boat to Paros and checks that there is one seat fewer. The next one does the same. And the next. All 40 booking tests use the same boat on the same day. As long as they were standing in a queue, nobody noticed. Now eight of them are pulling at one boat.</p>
+<p>They give each test a boat of its own, with an invented name. It takes a day and a half. 28 of the 31 are green afterwards.</p>
+<p>The other three stay stubborn. They change the general exchange rate, and there is only one of those. These get a lock.</p>
+<p>Then there are still two that are red now and then. Stavros would like to set retries to 3. Eleni agrees to 1, and only on the server, and she hangs a sheet of paper on the wall. On it are the two names. For one it is a pause of two seconds. For the other they search for a whole week. In the end it is the page: if you press &ldquo;Book&rdquo; twice quickly, you have two tickets. Eleni looks in the complaints of last summer. There were nine, and to each she had written: &ldquo;You must have clicked twice by mistake.&rdquo;</p>
+<p>In June it takes three and a half minutes. &ldquo;We could take a second machine too,&rdquo; says Stavros. &ldquo;For what?&rdquo; asks Eleni. &ldquo;I&rsquo;d only just have got up.&rdquo;</p>
+<h3>A wrong belief: running in parallel makes tests unreliable</h3>
+<p>It is the other way round. The tests were unreliable before, only nobody could see it, because they were always standing in line in the same order. Side by side the hidden connections come to light. This is unpleasant for a few days. But afterwards you have tests that you can start one at a time, in any order, on any computer. And now and then you find in passing that two real customers would also get in each other&rsquo;s way.</p>
+<h3>What you should take with you</h3>
+<p>Open a few tills, and let single tests be spread and not whole files. Give each test its own data, and lock only what exists only once. A retry gets you to work, but the car goes to the garage. Know the two clocks, 30 and 5 seconds, and read which one rang. Only when one machine is really full do you take a second.</p>
+<p>Something for today: open the animation with the four files again and find out from which number of workers on nothing more is gained, once with and once without the tick. Then explain to somebody why that is so.</p>
+<p class="key">Sharding spreads the suite over several machines, and each works out its own share. It is worth it only when one machine is full and the run is long, because each additional machine has to be set up first.</p>
 ''', kw=['shard', 'sharding', '--shard', 'pytest-split', 'merge-reports', 'blob', 'CI machines']),
 ]
 

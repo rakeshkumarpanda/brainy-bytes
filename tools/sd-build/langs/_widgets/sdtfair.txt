@@ -1,0 +1,36 @@
+//== java
+// one line for all
+@one var job = line.poll();
+
+// one line for each customer
+@turn var customer = round.next();
+@each var next = lineOf.get(customer).poll();
+@cap // a customer with a larger plan
+@cap2 // may take more jobs in one turn
+//== typescript
+// one line for all
+@one const job = line.shift();
+
+// one line for each customer
+@turn const customer = round.next();
+@each const next = lineOf.get(customer)!.shift();
+@cap // a customer with a larger plan
+@cap2 // may take more jobs in one turn
+//== go
+// one line for all
+@one job, line := line[0], line[1:]
+
+// one line for each customer
+@turn customer := round.Next()
+@each next := lineOf[customer].PopFirst()
+@cap // a customer with a larger plan
+@cap2 // may take more jobs in one turn
+//== rust
+// one line for all
+@one let job = line.pop_front();
+
+// one line for each customer
+@turn let customer = round.next();
+@each let next = line_of[&customer].pop_front();
+@cap // a customer with a larger plan
+@cap2 // may take more jobs in one turn

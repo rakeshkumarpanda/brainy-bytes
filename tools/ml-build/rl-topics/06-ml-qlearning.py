@@ -213,34 +213,55 @@ print("the best possible share is 0.05 (only the random epsilon moves go left)")
 ''', long=True)
 
 K.lesson('idea', 'From prediction to control: action values and SARSA', f'''
+<h3>Labels on the doors</h3>
+<p>You are standing in a large hospital, looking for the X-ray department. If you know that room 214 is &ldquo;good&rdquo;, this does not help you much, since you do not know how to get there. What you would like is a sign on every door: &ldquo;This way to X-ray, 3 minutes.&rdquo; Then you need no plan. You read the signs, take the best door, and in the next corridor you do the same again.</p>
+<p>In the last chapter every place got a number. That is useful for judging how things stand. But if you want to act, you have to know which door leads to which place, and that was exactly what nobody told us. So from now on every action in every place gets its own number. This is called Q. The place says &ldquo;how good is it here?&rdquo;, the door says &ldquo;how good is it to go through here?&rdquo;</p>
 {src('Sutton and Barto (2018) sections 5.3, 5.4 and 6.4, and Rummery and Niranjan (1994).')}
+<p>How do the numbers get onto the doors? Just as in the last chapter, through surprise. You go through a door, get a reward, stand in front of new doors, choose one of them, and compare: what did I think of the last door? And what do I think now? The old sign is corrected by a piece.</p>
+<p>The first method for this is called SARSA. The name is nothing but the list of what one needs for it: state, action, reward, state, action. Here I was, this I did, this I got, here I am now, this I will do next. The last word is going to be important in a moment.</p>
 {viz('mlqstep')}
+<p>In the first animation there is a corridor with five cells, and next to it the table with the signs. At first there are only zeros. Only when somebody reaches the last cell by chance for the first time does a number appear, right in front of the goal. In the next attempt it creeps one cell further back. Watch this for a few attempts. Then turn up ε, so that the agent does more nonsense, and switch between the two methods.</p>
 {wwh('To choose actions without a model, learn <b>action values</b> Q(s, a) instead of state values, because picking argmax<sub>a</sub> Q(s, a) needs no knowledge of where actions lead. <b>SARSA</b> is TD control: after each step it updates Q(s, a) towards r + &gamma;Q(s&prime;, a&prime;), where a&prime; is the next action the agent actually takes. Its name lists what one update uses: S, A, R, S&prime;, A&prime;.',
      'With state values alone, the agent would need the model to look one step ahead. Action values carry that information directly. SARSA learns while acting, keeps exploring with &epsilon; greedy, and slowly improves its own policy, which is generalised policy iteration with samples.',
      'Initialise Q to 0. Choose a from s &epsilon; greedily. Each step: take a, observe r and s&prime;, choose a&prime; from s&prime; &epsilon; greedily, update Q(s, a) += &alpha;[r + &gamma;Q(s&prime;, a&prime;) &minus; Q(s, a)], then move on with s &larr; s&prime; and a &larr; a&prime;. Use Q = 0 for terminal states.')}
 {run('sarsa_cliff')}
+<p>Now we go to the coast. Start at the bottom left, goal at the bottom right, and in between there is a cliff. Whoever falls gets minus 100 and stands at the start again. Every ordinary step costs 1. The shortest way leads right along the edge.</p>
+<p>Look at the picture with the letters. The start is at the bottom left, then it goes up two rows, then along, then up once more, and at the far right all the way down. An engineer would shake their head at such a detour. But each additional row between you and the edge means that one more stumble in a row is needed before you fall. Two stumbles in a row happen once in a hundred times. For this safety it gladly pays four or six points.</p>
+<p>After 500 attempts SARSA walks up to the very top, along there and down again on the other side. That is much longer than necessary. Why such a fearful way? Because SARSA is honest. It knows that it stumbles with a chance of 10 per cent, since ε makes it do something at random every now and then. Whoever knows that they stumble does not walk along the edge.</p>
 {note('On the cliff walk SARSA earns an average of &minus;24.42 per episode over its last 100 episodes while still exploring with &epsilon; = 0.1. Its greedy path climbs to the top row before heading right. The path is longer than needed, but a random step there costs one move, not a fall of &minus;100.', 'exam')}
 {fxs(fx('SARSA update', 'Q(S, A) &larr; Q(S, A) + &alpha;[R + &gamma;Q(S&prime;, A&prime;) &minus; Q(S, A)]', 'A&prime; is the action actually taken next.', key=True),
      fx('&epsilon; greedy', '&pi;(a|s) = 1 &minus; &epsilon; + &epsilon;/|A| for the greedy a, and &epsilon;/|A| for others', 'Keeps exploring.', key=True))}
 ''', kw=['TD control', 'action values', 'SARSA', 'on policy', 'epsilon greedy', 'generalised policy iteration'])
 
 K.lesson('q', 'Q learning: learning the best policy while exploring', f'''
+<h3>The mountain guide in the armchair</h3>
+<p>Now the second method, the most famous in the entire subject. It changes a single word. SARSA asks: &ldquo;What will I really do next?&rdquo; Q learning asks: &ldquo;What would be the best thing I could do next?&rdquo;</p>
+<p>It is like the difference between two pieces of advice about a mountain path. One person says: &ldquo;I know you. You are always looking at your phone. Take the lower path.&rdquo; The other says: &ldquo;The ridge is the shortest. If you do not make any mistakes, you will be there in an hour.&rdquo; Both are telling the truth. The first one talks about you as you are. The second about you as you could be.</p>
 {src('Watkins (1989), Watkins and Dayan, Q-learning (1992), and Sutton and Barto (2018) section 6.5.')}
 {viz('mlcliff')}
+<p>In the second animation both walk at the same coast. Take Q learning, look at the orange line, and look at the curve below it. The line soon runs right along the edge, and the curve keeps having deep holes in it. Every hole is a fall. Then take SARSA. The line moves up, and the curve becomes calmer. Then set ε to 0 with Q learning. Nobody stumbles any more, and suddenly the edge is no longer dangerous.</p>
 {wwh('<b>Q learning</b> updates towards r + &gamma; max<sub>a&prime;</sub> Q(s&prime;, a&prime;): the value of the best next action, whatever action the agent takes next. It is <b>off policy</b>: it learns the optimal greedy policy (the <b>target policy</b>) while following an exploring policy (the <b>behaviour policy</b>).',
      'It is the most famous RL algorithm and the basis of DQN. It converges to q* in a table as long as every state and action keeps being tried and the step sizes shrink suitably, no matter how the agent explores. That freedom lets it learn from old data, from other agents or from humans.',
      'Same loop as SARSA, but the target uses the max over next actions, so the next action does not need to be chosen before the update. Act &epsilon; greedily, update with the max, and act greedily once training is done.')}
 {run('q_learning_cliff')}
+<p>Q learning has found the shortest way there is, 13 steps, right along the cliff. It has learned the best plan. And while it was learning, it got minus 70 per attempt on average, almost three times as bad as SARSA with minus 24. This looks like a contradiction and is none. It has the best plan in its head and shaky legs. During the learning it falls down all the time. If you then turn off the stumbling and let it go, it walks along the edge perfectly.</p>
+<p>There is also a way of making peace between the two. If one lowers ε little by little, then the stumbling becomes rarer. At some point SARSA notices that it hardly ever trips any more, and its path moves closer and closer to the edge. In the end both walk the same way. The fear was not a mistake in SARSA. It was an accurate description of its legs.</p>
+<p>So which is better? If the learning takes place in a simulation, where falling costs nothing, take Q learning. If a real robot is learning next to a real staircase, take SARSA. The question is not which method is cleverer. The question is who pays for the falls.</p>
 {note('Q learning finds the truly shortest path, straight along the cliff edge (13 moves, reward &minus;13). Yet while it still explores, its average reward is only &minus;70.01, far worse than SARSA’s, because &epsilon; greedy steps near the edge keep sending it over the cliff. Q learning values the policy it would follow without exploring, SARSA values the policy it really follows.', 'exam')}
 {fxs(fx('Q learning update', 'Q(S, A) &larr; Q(S, A) + &alpha;[R + &gamma; max<sub>a</sub> Q(S&prime;, a) &minus; Q(S, A)]', 'The sample version of the Bellman optimality equation.', key=True))}
+<p>There is a gift hidden in the small word &ldquo;best&rdquo;. Q learning can learn from other people&rsquo;s experiences. If you watch somebody driving badly, you can still work out from it what would have been good, because you do not ask what they did next but what would have been best. SARSA cannot do this. It only learns about the one who is driving. This is called off-policy and on-policy, and the whole of the next chapter lives on this gift.</p>
 ''', kw=['Q learning', 'off policy', 'target policy', 'behaviour policy', 'cliff walking', 'Watkins'])
 
 K.lesson('expected', 'Expected SARSA, and comparing the three', f'''
+<h3>Do not toss the coin, calculate it</h3>
+<p>SARSA has a small weakness. After each step it rolls dice to decide what it will do next, and learns from whatever came up. If a stumble came up just then, the sign on the door gets a big minus, although this only happens once in ten times. Next time not, then the sign gets better again. It jumps about.</p>
 {src('van Seijen, van Hasselt, Whiteson and Wiering, A Theoretical and Empirical Analysis of Expected Sarsa (2009).')}
+<p>That can be avoided. One knows the chances, after all. So one does not take the one action that came up but the average over all of them, each with its weight. It is like an insurance company: it does not wait to see whether your house burns down. It calculates with the average from the beginning.</p>
 {wwh('<b>Expected SARSA</b> replaces the sampled next action with the average over what the policy might do: target r + &gamma; &Sigma;<sub>a&prime;</sub> &pi;(a&prime;|s&prime;) Q(s&prime;, a&prime;). With a greedy target policy it becomes Q learning, and with the behaviour policy it is an on policy method like SARSA, but with less noise.',
      'Removing the randomness of the next action lowers the variance of every update, so expected SARSA can use larger step sizes and usually learns faster and more stably than SARSA, at a little more computation per step.',
      'Compute the &epsilon; greedy probabilities of the next state’s actions, take the probability weighted average of their Q values, and use it in the target.')}
 {run('compare_control')}
+<p>Five runs with 200 attempts each, and the last hundred are counted. Q learning minus 49.2, SARSA minus 34.6, and the calculated version minus 21.1. It knows the safe path like SARSA, but its signs hang still. The only price is a bit more arithmetic per step. With four doors nobody notices.</p>
 {note('Averaged over 5 runs, the reward per episode while learning (last 100 of 200 episodes) is &minus;49.2 for Q learning, &minus;34.6 for SARSA and &minus;21.1 for expected SARSA. Expected SARSA learns the safe route like SARSA, with steadier updates. Results vary from run to run, so real comparisons average many seeds.', 'exam')}
 {table(['Method', 'Target', 'Policy learned', 'On the cliff'], [
     ['SARSA', 'r + &gamma;Q(s&prime;, a&prime;), a&prime; sampled', 'The exploring policy (on policy)', 'Safe path, good reward while learning'],
@@ -249,18 +270,26 @@ K.lesson('expected', 'Expected SARSA, and comparing the three', f'''
 ''', kw=['expected SARSA', 'variance reduction', 'on policy vs off policy', 'cliff walking comparison'])
 
 K.lesson('bias', 'Maximisation bias and double Q learning', f'''
+<h3>The auction with a hundred guesses</h3>
+<p>A jar of coins is being auctioned, and nobody knows how much is in it. In truth it is 50 euros. A hundred people make an estimate. Some say 30, some 60, and one says 90. Who wins the auction? The one with 90. On average they were all right. But the highest estimate is almost always too high. The winner regularly pays too much, and this happens to the most experienced bidders.</p>
+<p>Q learning does this all the time. It asks: &ldquo;What is the best number on the doors?&rdquo; and the numbers on the doors are estimates. With ten doors that are in truth all equally bad, some have been lucky so far. Precisely that one is chosen. So the machine believes that there is something great there where there is nothing but luck.</p>
 {src('van Hasselt, Double Q-learning (NeurIPS 2010), and Sutton and Barto (2018) section 6.7, example 6.7.')}
 {wwh('Taking the max of noisy estimates overestimates the max of the true values: if all true values are 0, some estimates will be above 0 by chance, and the max picks them. This <b>maximisation bias</b> makes Q learning favour actions whose values are merely uncertain. <b>Double Q learning</b> keeps two tables: one chooses the best next action, the other estimates its value.',
      'Overestimation can steer an agent towards bad but noisy options and slow learning a lot. The double estimator removes the bias, and the same idea in Double DQN improved Atari results substantially.',
      'Keep Q<sub>1</sub> and Q<sub>2</sub>. Each step, flip a coin and update one of them, say Q<sub>1</sub>, with the target r + &gamma;Q<sub>2</sub>(s&prime;, argmax<sub>a</sub> Q<sub>1</sub>(s&prime;, a)). Act &epsilon; greedily on Q<sub>1</sub> + Q<sub>2</sub>.')}
 {run('double_q')}
+<p>There is a room A with two doors. To the right the story is over, with 0. To the left there is a room with ten doors, and each one brings minus 0.1 on average, but with large fluctuations. So left is a mistake. Nevertheless the ordinary method goes left in 86 per cent of the cases after ten attempts, and even after 50 it is 80 per cent. One of the ten doors is always showing something wonderful at the moment. Only after 300 is it down to 16.</p>
+<p>You can watch this effect in many places in everyday life. The best fund of last year is usually average this year. The player of the month is disappointing next month. The hotel with the best rating out of three guests is a letdown. Each time somebody took the highest of many shaky numbers and believed that it was the truth.</p>
+<p>The remedy: two notebooks. One says which door looks the best. The other, which made its experiences on different days, says how good this door really is. If the first one was only lucky, the second does not know anything about it and stays sober. With this it is 6 per cent after 50 attempts, and at the end 5. Less is not possible, because ε throws it to the left with exactly this frequency.</p>
 {note('In state A, going left leads to B, where every action pays &minus;0.1 on average with a lot of noise, so left is a mistake. Plain Q learning still goes left in 86% of episodes at episode 10 and 16% at episode 300, because the max over B’s noisy estimates looks positive. Double Q learning goes left only 40% of the time at episode 10 and settles at the best possible 5% (the random &epsilon; moves) by episode 50.', 'exam')}
 {fxs(fx('Bias of the max', 'E[max<sub>a</sub> Q&#770;(a)] &ge; max<sub>a</sub> E[Q&#770;(a)]', 'Jensen’s inequality: max is convex.', key=True),
      fx('Double Q target', 'r + &gamma; Q<sub>2</sub>(s&prime;, argmax<sub>a</sub> Q<sub>1</sub>(s&prime;, a))', 'Select with one table, evaluate with the other.', key=True),
      fx('Two noisy zeros', 'E[max(X<sub>1</sub>, X<sub>2</sub>)] = 1/&radic;&pi; &asymp; 0.564 for X<sub>i</sub> ~ N(0, 1)', 'Although both true values are 0.'))}
+<p>You can use this trick without any program too. If a restaurant looks great because of the best of its ratings, ask somebody who was there on a completely different day.</p>
 ''', kw=['maximisation bias', 'overestimation', 'double Q learning', 'double estimator', 'Jensen inequality'])
 
 K.lesson('versus', 'TD control methods compared', f'''
+<h3>Four ways of labelling the doors</h3>
 {versus('Four ways to learn Q', ['', 'Monte Carlo control', 'SARSA', 'Expected SARSA', 'Q learning'], [
     ['Target', 'Full return G', 'r + &gamma;Q(s&prime;, a&prime;)', 'r + &gamma;E<sub>&pi;</sub>[Q(s&prime;, &middot;)]', 'r + &gamma; max Q(s&prime;, &middot;)'],
     ['On or off policy', 'On (or off with importance sampling)', 'On', 'Either', 'Off'],
@@ -268,9 +297,13 @@ K.lesson('versus', 'TD control methods compared', f'''
     ['Variance', 'High', 'Medium', 'Low', 'Low'],
     ['Risk', 'Slow', 'None special', 'More computation', 'Maximisation bias, unsafe exploration']],
     'use Q learning (or double Q learning) to learn the best policy, especially from logged data. Use SARSA or expected SARSA when mistakes during learning are costly.')}
+<p>If you are not sure what to take: for a small problem with a table expected SARSA is a calm and good choice. If you want the best plan in the end and the practising is free, take Q learning, preferably with the two notebooks. And if you hear about Q learning everywhere, that is because large networks can be built on it, as you will see in the next chapter.</p>
+<p>And how does one notice that the learning has worked? Do not look only at the points while it is practising, because the stumbles are in there. Every fifty attempts switch the chance off, let it walk five times, write down the result, and switch it on again. It is like a rehearsal: during practice mistakes are allowed, and now and then one plays the piece through from beginning to end.</p>
+<p>All four share one condition. Every door has to be tried again and again. If ε falls to 0 too early, some door will never be opened a second time, and its first bad day remains on the sign for ever. A good habit is to begin with a lot of curiosity and lower it slowly, but not completely to zero as long as learning is still going on.</p>
 ''', kw=['SARSA vs Q learning', 'Monte Carlo control', 'on policy vs off policy control'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('SARSA', 'Q(s, a) += &alpha;[r + &gamma;Q(s&prime;, a&prime;) &minus; Q(s, a)]', 'On policy TD control.', key=True),
      fx('Q learning', 'Q(s, a) += &alpha;[r + &gamma; max<sub>a&prime;</sub> Q(s&prime;, a&prime;) &minus; Q(s, a)]', 'Off policy TD control.', key=True),
      fx('Expected SARSA', 'Q(s, a) += &alpha;[r + &gamma; &Sigma;<sub>a&prime;</sub> &pi;(a&prime;|s&prime;)Q(s&prime;, a&prime;) &minus; Q(s, a)]', 'Averages out the next action.', key=True),
@@ -283,15 +316,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('SARSA: target 1 + 0.9 &times; 1 = 1.9, new Q = 2 + 0.5 &times; (&minus;0.1) = 1.95'),
     'Expected SARSA with &epsilon; = 0.2: probabilities 0.85, 0.05, 0.05, 0.05, so E[Q] = 2.55 + 0.15 = 2.7.',
     eq('Expected SARSA: target 1 + 0.9 &times; 2.7 = 3.43, new Q = 2 + 0.5 &times; 1.43 = 2.715')])}
+<p>One and the same step, three opinions. The best door behind it is worth 3, so Q learning says 3.7. SARSA has just decided on one worth 1, so 1.9. The calculated version lies in between, close to the best one, because usually the best one is taken. All three then go halfway from the old number to theirs. There is only this one place at which the three differ. Everything else is the same program.</p>
 {deep('Off policy learning with importance sampling', '<p>Monte Carlo and n step methods can also learn off policy, but their targets contain actions chosen by the behaviour policy b, not the target policy &pi;. The fix is to reweight each return by the importance sampling ratio &rho; = &Pi;<sub>k</sub> &pi;(A<sub>k</sub>|S<sub>k</sub>) / b(A<sub>k</sub>|S<sub>k</sub>) over the actions after the first. Ordinary importance sampling is unbiased but can have huge variance, while weighted importance sampling divides by the sum of the ratios and is biased but far steadier. One step Q learning avoids ratios altogether because its target already uses the target policy’s choice, the max. This is why Q learning is the natural off policy method, and why multi step off policy methods such as Retrace need careful corrections.</p>')}
+<p>The box is about learning from others when one waits to the end. Somebody drives somehow, and you would like to know how it would have turned out with your way of driving. Then you give more weight to those of their trips on which they happened to do what you would have done, and less to the others. It is correct, but with long trips the weights become wild. That is why people prefer to go one step at a time.</p>
+<h3>A second example: the vacuum cleaner in Volos</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a flat near Volos a robot vacuum cleaner has to find the way back to its charging station. Dimitra, who is learning to program, wants to teach it herself. The flat is a grid of 9 by 7 squares, and in each one it can go in four directions, so she needs 252 signs. In one corner of the living room three steps lead down to the terrace.</p>
+<p>Every step costs 1 point. The charging station gives nothing more, but then it is over. For falling down the steps it gets minus 100, and somebody has to carry it back up.</p>
+<p>She takes Q learning, because everybody writes about it. On the first evening it lies on the terrace eleven times. Her grandmother, who carries it up each time, keeps a list. On the second evening nine times. &ldquo;Is it getting better?&rdquo; asks the grandmother. Dimitra shows her the plan in the computer, and it is beautiful: the shortest way, right past the top step. &ldquo;And why does it fall, then?&rdquo; &ldquo;Because it does something at random every now and then. It has to, otherwise it doesn&rsquo;t learn anything.&rdquo; &ldquo;Then it shouldn&rsquo;t do it there,&rdquo; says the grandmother.</p>
+<p>That is a good answer. Dimitra changes the method to SARSA. After two evenings the robot goes round the coffee table, two squares away from the steps. Now it hardly ever falls, once in three evenings. The way is four squares longer.</p>
+<p>Then she has a second idea and lets it practise in the computer instead. She draws the flat as a grid, and there it can fall down 5,000 times in ten seconds without anybody carrying it. For this she takes Q learning again. In the morning she loads the finished table onto the real robot and turns the chance off. It drives past the edge, one square away, and does not fall.</p>
+<p>For three days. On the fourth there is a rug on the floor, and it slips by one square. The grandmother puts it on the kitchen table and looks at Dimitra. In the end they do both: practise in the computer, but with slipping built into it, one step in twenty in the wrong direction. The new plan keeps two squares away from the steps. Nobody had told it to. It had worked out for itself that this floor cannot be trusted completely.</p>
+<h3>A wrong belief: the best plan is the best for me</h3>
+<p>The best plan is the best for somebody who carries it out perfectly. A route past the edge, a schedule without any gaps, a budget without a reserve: on paper each one is optimal. Whoever knows that they stumble one time in ten needs another plan, and it is not worse. It belongs to a different person.</p>
 ''', kw=['SARSA formula', 'Q learning formula', 'expected SARSA formula', 'GLIE', 'importance sampling'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first sign to the second notebook</h3>
 {ladder(
     '<p>The agent keeps a score for every action in every situation and nudges the score after each move, so good actions rise to the top.</p>',
     '<p>Implement SARSA, Q learning and expected SARSA with &epsilon; greedy exploration, and read learning curves on the cliff walk.</p>',
     '<p>Explain on policy against off policy learning, why Q learning walks the edge, maximisation bias and double Q learning, and GLIE conditions.</p>',
     '<p>Study importance sampling, Retrace and tree backup, convergence proofs for tabular Q learning, and how these ideas carry over to deep Q networks.</p>')}
+<p>First the numbers move from the places to the doors, and with that one no longer needs a plan of the building. Then you learn the difference between what you will do and what would be best, and that both are right. After that you stop rolling dice and calculate. And in the end you distrust everything that is the best at the moment, and ask a second notebook.</p>
 {grow('Explain how an agent learns which action is best.',
       'Implement and compare TD control methods.',
       'Analyse bias, exploration and off policy learning.')}
@@ -378,6 +425,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Control on a grid means takin
          kw=['LeetCode', 'grid', 'breadth first search', 'shortest path', 'state design'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Q says how good an action is in a place, and with it one can act without knowing the rules. SARSA learns from what it really does and is therefore careful. Q learning learns from what would be best and finds the shortest way, but falls down while practising. Whoever calculates the average instead of rolling dice learns more calmly. The highest of many estimates is almost always too high, and a second notebook helps against this. And the most important question remains who pays for the falls.</p>
 {recap([
     'Control needs <b>action values</b> Q(s, a), because argmax over Q needs no model.',
     '<b>SARSA</b> (on policy) targets r + &gamma;Q(s&prime;, a&prime;) with the action really taken next. It learns safe behaviour under exploration.',
@@ -386,6 +435,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Maximisation bias</b>: the max of noisy estimates is too high. <b>Double Q learning</b> selects with one table and evaluates with another.',
     'Convergence needs every pair tried often (GLIE) and suitable step sizes.'],
     'Reinforcement 3.1 scales Q learning to huge state spaces with function approximation and deep Q networks.')}
+<p>Something for today: think of the way you go to the shops or to work and find the place where it is closest to &ldquo;the edge&rdquo;, a crossing, a short cut across a building site, a tight connection. Ask yourself what your plan would look like if you made a mistake there one time in ten. This is what SARSA would do.</p>
 {files('Three tasks: a Q learning update, the three TD control targets, and epsilon greedy probabilities.')}
 ''', kw=['summary', 'recap'])
 

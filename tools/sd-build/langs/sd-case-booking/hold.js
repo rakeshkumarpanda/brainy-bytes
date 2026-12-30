@@ -1,0 +1,49 @@
+// A seat is held for some minutes while the buyer pays. We move our own clock, the database is a real Postgres.
+import pg from "pg";
+
+const db = new pg.Client(process.env.SD_PG_URL ?? "postgres://postgres@127.0.0.1:5432/postgres");
+await db.connect();
+//@ The CHECK is a rule of the table: whoever is not free has an owner.
+await db.query(`CREATE TABLE seat (id text PRIMARY KEY, state text NOT NULL DEFAULT 'free',
+                                   holder text, until int, CHECK (state = 'free' OR holder IS NOT NULL))`);
+await db.query("INSERT INTO seat (id) SELECT 'A' || n FROM generate_series(1, 5) n");
+
+/** Changes all these seats or none of them, and says which of the two happened. */
+async function allOrNone(seats, sql, values) {
+  await db.query("BEGIN");
+  const got = await db.query(sql, [seats, ...values]);
+  //@ One seat of the group was gone. Undo everything.
+  const all = got.rowCount === seats.length;                   // if one seat was gone, give the others back
+  await db.query(all ? "COMMIT" : "ROLLBACK");
+  return all;
+}
+
+/** All seats or none. A hold that has run out counts as free, nobody has to clean up first. */
+function hold(who, seats, now, seconds = 600) {
+  //@ A seat can be taken if it is free, or if its hold has run out. Sorted, so that no deadlock can arise.
+  return allOrNone(seats, `
+    WITH mine AS (SELECT id FROM seat WHERE id = ANY($1)
+                  AND (state = 'free' OR (state = 'held' AND until <= $2)) ORDER BY id FOR UPDATE)
+    UPDATE seat SET state = 'held', holder = $3, until = $4 FROM mine WHERE seat.id = mine.id`, [now, who, now + seconds]);
+}
+
+/** The money has arrived. The seats are sold only if they still belong to this buyer. */
+function pay(who, seats, now) {
+  //@ Four conditions: these seats, this person, still held, and the time not over.
+  return allOrNone(seats, `UPDATE seat SET state = 'sold', until = NULL
+                           WHERE id = ANY($1) AND holder = $2 AND state = 'held' AND until > $3`, [who, now]);
+}
+
+async function show(now, what, answer) {
+  const row = (await db.query("SELECT id, state, holder, until FROM seat ORDER BY id")).rows
+    .map(({ id, state, holder, until }) => `${id}:${state !== "held" ? state : until > now ? `held by ${holder}` : "run out"}`);
+  console.log(`${String(now).padStart(4)} s  ${what.padEnd(28)} ${answer ? "yes" : "no "}   ${row.join(" ")}`);
+}
+
+await show(0, "Asha holds A1 A2", await hold("Asha", ["A1", "A2"], 0));
+await show(60, "Bela wants A2 A3", await hold("Bela", ["A2", "A3"], 60));
+await show(90, "Bela holds A3 A4", await hold("Bela", ["A3", "A4"], 90));
+await show(300, "Asha pays", await pay("Asha", ["A1", "A2"], 300));
+await show(700, "Chen holds A3, Bela is late", await hold("Chen", ["A3"], 700));
+await show(705, "Bela's money arrives", await pay("Bela", ["A3", "A4"], 705));
+await db.end();

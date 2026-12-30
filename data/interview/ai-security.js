@@ -326,8 +326,8 @@ IQ_SETS["ai-security"] = {
    "topic": "Governance and law",
    "lv": "m",
    "q": "What is SR 11-7 and why is it used for AI?",
-   "hint": "US banking guidance from 2011.",
-   "answer": "SR 11-7 is the US Federal Reserve and OCC guidance on model risk management from April 2011. It covers sound development and use, independent validation with effective challenge, and governance with an inventory and policies. Its ideas fit any model, so organisations apply it to AI, with extra tests for fairness, robustness and generative AI.",
+   "hint": "US banking guidance from 2011, replaced in 2026.",
+   "answer": "SR 11-7 is the US Federal Reserve and OCC guidance on model risk management from April 2011. It covers sound development and use, independent validation with effective challenge, and governance with an inventory and policies. Its ideas fit any model, so organisations apply it to AI, with extra tests for fairness, robustness and generative AI. On 17 April 2026 it was replaced by SR 26-2, which keeps the same core, scales it to risk and leaves generative and agentic AI out of its scope for now.",
    "explain": "<p>The UK PRA’s SS1/23, effective 17 May 2024, covers similar ground for UK banks.</p>"
   },
   {

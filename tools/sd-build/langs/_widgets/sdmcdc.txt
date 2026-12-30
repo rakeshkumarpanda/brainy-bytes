@@ -1,0 +1,52 @@
+//== java
+for (var entry : writeAheadLog.from(slot.place())) {
+@buf     if (entry.isChange()) {
+@buf2         waiting.computeIfAbsent(entry.tx(), t -> new ArrayList<>())
+@buf2             .add(entry);
+@rb     } else if (entry.isRollback()) {
+@rb2         waiting.remove(entry.tx());
+@com     } else if (entry.isCommit()) {
+@out         reader.handle(waiting.remove(entry.tx()));
+@conf         slot.confirm(entry.place());     // older log may go
+    }
+}
+//== typescript
+for (const entry of writeAheadLog.from(slot.place)) {
+@buf   if (entry.kind === "change") {
+@buf2     (waiting[entry.tx] ??= []).push(entry);
+@rb   } else if (entry.kind === "rollback") {
+@rb2     delete waiting[entry.tx];
+@com   } else if (entry.kind === "commit") {
+@out     await reader.handle(waiting[entry.tx]);
+    delete waiting[entry.tx];
+@conf     slot.confirm(entry.place);         // older log may go
+  }
+}
+//== go
+for entry := range writeAheadLog.From(slot.Place) {
+	switch entry.Kind {
+@buf 	case change:
+@buf2 		waiting[entry.Tx] = append(waiting[entry.Tx], entry)
+@rb 	case rollback:
+@rb2 		delete(waiting, entry.Tx)
+@com 	case commit:
+@out 		reader.Handle(waiting[entry.Tx])
+		delete(waiting, entry.Tx)
+@conf 		slot.Confirm(entry.Place)      // older log may go
+	}
+}
+//== rust
+for entry in write_ahead_log.from(slot.place) {
+    match entry.kind {
+@buf         Kind::Change => {
+@buf2             waiting.entry(entry.tx).or_default().push(entry);
+        }
+@rb         Kind::Rollback => {
+@rb2             waiting.remove(&entry.tx);
+        }
+@com         Kind::Commit => {
+@out             reader.handle(waiting.remove(&entry.tx));
+@conf             slot.confirm(entry.place);   // older log may go
+        }
+    }
+}

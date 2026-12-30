@@ -60,7 +60,10 @@ for share, (crash, ms) in zip(stages, observed):
 ''')
 
 K.lesson('what', 'What changes when models live on devices', f'''
-{talk('MLOps is how teams train, ship, watch and update models reliably. On a server you control one machine and can swap the model in a second. On the edge you have thousands or millions of devices of many types, often offline, with users who may not update the app for months. Some devices are too old for the new runtime, some lack an NPU, some have little memory. You cannot see their data, and a bad model might drain batteries or crash apps across a whole country before you notice. Edge MLOps is about making all of that safe and boring.')}
+<h3>A letter to a million houses</h3>
+<p>If you find a mistake on your website, you correct it, and one second later it is right for everybody. If you have printed a letter with a mistake and posted it to a million houses, you cannot fetch it back. You can only send a second one and hope that it is read.</p>
+<p>A model on a server is the website. A model on a million telephones is the letter.</p>
+<p>MLOps is the craft of delivering models reliably, observing them and improving them. For servers there are many books about it. On devices almost everything is different, and more difficult.</p>
 {wwh('Edge MLOps is the practice of versioning, packaging, delivering, monitoring and updating models on fleets of devices.',
      'Without it, a single bad model can break many devices, and you cannot tell whether models still work in the field.',
      'A registry with versions and per device variants, compatibility checks, staged rollouts with automatic halts, privacy safe telemetry, drift checks and fast rollback.')}
@@ -69,35 +72,75 @@ K.lesson('what', 'What changes when models live on devices', f'''
     ('Instant updates and rollback', 'Downloads that take days to reach everyone'),
     ('Full logs of inputs and outputs', 'Only privacy safe, aggregated telemetry'),
     ('Scale servers up', 'Fixed memory, battery and heat on each device')])}
+<h3>What makes it so difficult</h3>
+<p>Think of what is out there. New telephones and ones that are six years old. Some have an NPU, others do not. Some have the newest version of your app, others one from last year, because they never update. Some are switched off and in a drawer, and they will come back in three months. And you cannot see any of them.</p>
+<p>Now you send a new model. On 99 per cent of the devices it runs well. On one certain telephone with one certain version it crashes. This one per cent are 10,000 people, and they write one star in the store.</p>
+<p>The aim of this chapter is that such a thing is noticed when it concerns 100 people. The best sign of good edge MLOps is that it is boring. New versions go out, and nobody talks about them.</p>
+<h3>The life of a model in six stations</h3>
+<p>It helps to know the whole circle once. Collect: examples from real life, with permission. Train: a new version. Check: accuracy, speed, memory, on real devices. Pack: versions for the different groups, a label, a signature. Deliver: in stages. Observe: numbers come back, and from these you learn what you have to collect next. Then it starts again from the beginning.</p>
+<p>In many teams the first four are done with great care, and the last two happen somehow. On the edge it is just the other way round: the last two decide whether it goes well. A mediocre model that is delivered cleanly and is improved every month will overtake a brilliant one that nobody dares to touch any more.</p>
 ''', kw=['MLOps', 'edge MLOps', 'fleet', 'device types', 'versioning', 'deployment', 'monitoring'])
 
 K.lesson('package', 'Versions, variants and compatibility', f'''
-{talk('Every model you ship gets a version and a record: the training data and code, the export settings, the runtime and opset it needs, its size, accuracy and speed on reference devices. Keep these in a model registry, such as MLflow or your own database. Edge fleets also need variants: an int8 QDQ model for NPUs, a dynamic int8 model for CPUs, maybe a smaller one for old phones. Before a release, check each device group: is its runtime new enough, does it support the opset, is there memory to spare? Ship each group the best variant it can run, and keep the old model for those it cannot.')}
-{run('compat')}
+<h3>The label on the jam jar</h3>
+<p>In a grandmother&rsquo;s cellar there were 200 jars. On each was a label: strawberry, June, from the upper garden, little sugar. If one went bad, she knew at once which others came from the same day. Without labels she would have had to throw everything away.</p>
+<p>Every model that you deliver needs such a label. In half a year a customer calls: &ldquo;It has been worse since March.&rdquo; If you do not know what went out in March, with which data and with which settings, then you can only guess.</p>
 {table(['Record for each model version', 'Why'], [
     ['Data and code version', 'To reproduce or fix it later'],
     ['Export settings, opset, runtime version', 'To know which devices can load it'],
     ['Variants per hardware', 'NPU, GPU and CPU paths differ'],
     ['Size, accuracy, latency and energy on reference devices', 'To compare with the old model'],
     ['File hash and signature', 'To check it on the device before use']])}
+<p>Let us take the second line. A file was made with opset 21. An old version of the runtime on the telephone only knows up to 18. The file will not load. If it says on the label &ldquo;needs at least runtime 1.17&rdquo;, then you can check this before you send it.</p>
+<p>The place where all of the labels are collected is called a model registry. There are finished programs for this, such as MLflow. For the beginning a table and a folder will do. What matters is that nothing goes out without an entry.</p>
+<h3>Not one size for all</h3>
+<p>A shoe manufacturer does not send size 42 to everybody. A fleet of devices needs several versions of the same model as well. One for those with an NPU, one for the processor, perhaps a smaller one for the old ones.</p>
+{run('compat')}
+<p>The program goes through three groups. The new flagships get the int8 version for the NPU. The middle class of 2023 gets the dynamic version for the processor. And the 200,000 cheap ones from 2021 keep the old model, since their runtime is too old. This last line is important. It does not say &ldquo;error&rdquo;. It says, &ldquo;Leave them alone, they have something that works.&rdquo; An old model that runs is better than a new one that crashes.</p>
+<p>A word of warning about variety. Each version has to be tested. With three versions and ten kinds of devices this is 30 tests per delivery. So do not make a tailor-made one for everybody. Two or three are enough for almost all fleets.</p>
+<h3>A test bench with real telephones</h3>
+<p>How do you check a version before it goes out? With a shelf. On it lie eight telephones: two new ones, three of medium age, two old ones, and one that has caused trouble before. All of them are connected to a computer. For every new version the computer does the same: install the model, send 200 test pictures through, compare the answers, measure time and memory, and write everything into a table. This takes 20 minutes, and nobody has to press anything.</p>
+<p>If you do not want to buy telephones, you can rent them by the hour from services that have hundreds of them in a room. This is good for rare models. But keep at least your two weakest on your own desk. You have to hold in your hand once what your users hold in theirs.</p>
 ''', kw=['model registry', 'MLflow', 'model version', 'variants', 'compatibility matrix', 'opset', 'runtime version', 'reference devices'])
 
 K.lesson('rollout', 'Staged rollouts and rollback', f'''
-{talk('Never send a new model to every device at once. Start with a small share, such as 1 percent, watch crash rate, speed, battery and any quality signals, and only then widen to 5, 20, 50 and 100 percent. Set rules in advance: if the crash rate rises by half, or the median time by 10 percent, halt automatically. App stores support staged rollouts for apps, and model delivery systems like Play AI packs, Apple Background Assets, AWS IoT Greengrass and Azure IoT Edge let you target groups of devices. Keep the old model on the device until the new one has proved itself, so rollback is one switch.')}
+<h3>One toe in the water</h3>
+<p>Before you jump into a lake, you put a toe in. If it is ice cold, you have lost nothing. A staged rollout is exactly this. First 1 per cent of the devices. Then you wait and look. If all is well, 5, then 20, then 50, then everybody.</p>
 {viz('earollout')}
+<p>In the animation a million devices are involved. With the first suggestion everything goes well, step by step up to 100 per cent. With the second the new model crashes on 0.9 per cent of the devices per day. At the first stage these are 10,000 devices, so 90 crashes. The rule stops it at once. Without stages it would have been 9,000 crashes on the first day. The third is interesting as well: it does not crash, it is only slower. Nobody would write a complaint about this. But the rule notices.</p>
 {run('rollout')}
+<p>In this program the trouble only appears at the third stage. At 1 per cent everything is fine, at 5 it is 0.25, slightly more, and at 20 suddenly 0.90. Why so late? Because at first mainly people with new telephones were included, who install updates immediately. The old ones only came with the large group. So make sure that already in the first per cent all kinds of devices are represented.</p>
+<h3>Set the rules beforehand</h3>
+<p>Notice what the program does when it stops. It does not ask anybody. The limits were set before the start: a crash rate above 0.3 per cent, or a median more than 10 per cent slower. If one only discusses it on Friday evening, somebody will say, &ldquo;Let us wait until Monday, it will surely settle down.&rdquo;</p>
+<p>How long should one wait at each stage? At least one full day, since people use their telephones differently in the evening from the morning. Better two or three, with a weekend included. Some problems, such as an empty battery, only show up after hours.</p>
+<p>And the way back has to be prepared. The old model stays on the device until the new one has proved itself. Then going back is a switch, and it does not need any download. Try out this switch before you need it. A parachute that nobody has ever opened is only a rucksack.</p>
 {gotcha('Comparing the new model on 1 percent of devices with the old model on everyone else. The first 1 percent are often newer phones or keen users. Compare against a matching control group, picked at random from the same population.')}
 ''', kw=['staged rollout', 'canary', 'halt', 'rollback', 'control group', 'A/B test', 'shadow mode', 'AWS IoT Greengrass', 'Azure IoT Edge'])
 
 K.lesson('monitor', 'Monitoring without seeing the data', f'''
-{talk('You usually cannot collect user inputs from devices. So monitor what you can, in a privacy safe way. Health signals: crash rate, load failures, latency, memory, battery and temperature. Model signals: the share of low confidence answers, how often the cloud fallback is used, the distribution of predicted classes. Input signals: simple summaries such as image brightness or audio volume, sent as histograms, not raw data. A drift measure such as the population stability index, PSI, compares today’s histogram with the one at launch. A common rule of thumb: below 0.1 is stable, 0.1 to 0.25 is worth watching, above 0.25 needs a look. Also watch for feedback such as users correcting answers.')}
+<h3>A doctor who may only ask by telephone</h3>
+<p>A doctor has to look after somebody and is not allowed to see them, only to telephone. &ldquo;Do you have a temperature? How is your appetite? Is it worse than yesterday?&rdquo; With good questions one can find out a surprising amount.</p>
+<p>You are not allowed to see what your users photograph or write. So ask for numbers. There are three kinds.</p>
+<p>The first is about health: does it load, does it crash, how long does it take, how hot does it become? The second is about behaviour: how often is the model unsure, how often does it ask the cloud, how are the answers distributed? If &ldquo;cat&rdquo; was 8 per cent of all answers for months and is suddenly 30, then either there are a lot of new cats or something has broken. The third is about the input, but only as a summary: how bright are the pictures on average? How loud is the sound?</p>
+<h3>Has the world changed</h3>
+<p>A model learned from pictures that were taken in summer. Now it is November. The pictures are darker. Nobody has changed anything about the model, and all the same it gets worse, because the world has moved. This is called drift.</p>
 {fx('Population stability index', 'PSI = &Sigma;<sub>i</sub> (a<sub>i</sub> - e<sub>i</sub>) &middot; ln( ' + frac('a<sub>i</sub>', 'e<sub>i</sub>') + ' )', 'e: shares at launch, a: shares now, over the same bins.', key=True)}
+<p>With the PSI you can measure it. You divide the brightness into a few drawers, for example dark, medium and bright, and compare the shares at the beginning with those of today. For each drawer you calculate the difference times the logarithm of the ratio, and add up.</p>
+<p>By hand, with two drawers: at the start 50 and 50 per cent. Today 70 dark and 30 bright. (0.7 − 0.5) × ln(1.4) = 0.2 × 0.336 = 0.067. (0.3 − 0.5) × ln(0.6) = −0.2 × −0.511 = 0.102. Together 0.17. So this is in the range &ldquo;keep an eye on it&rdquo;.</p>
 {run('psi')}
+<p>The program has three cases. Like at the beginning: 0.001, nothing. Winter: 0.188, observe. A new telephone with a different camera: 0.489, have a look. The last case is typical. Nobody did anything wrong. A manufacturer brought out a new telephone whose pictures are brighter, and your model has never seen anything like it.</p>
+<p>A high value does not mean that the model is bad. It means: the input is different from before, so check. For this you need a few new examples with the right answers. Ask people who agree to it, or have your own testers take pictures.</p>
+<h3>A sheet of paper for the day after tomorrow</h3>
+<p>At the end write a single page. Who receives the alarm? How do I stop a rollout? How do I go back? Where does it say which version is where? In good times nobody reads this page. At three in the morning somebody who has been with you for only two weeks will be very grateful for it.</p>
 {see('ai-security', 'as-monitor', 'Monitoring AI systems', 'The AI Security subject covers monitoring for attacks and misuse.')}
+<h3>How many numbers may you ask for</h3>
+<p>Every number that you collect should have a purpose. Before you add one, write down what you will do if it rises. If you cannot think of anything, leave it out.</p>
+<p>And be careful with small groups. &ldquo;Crash rate for the telephone X in the town Y at 3 o&rsquo;clock&rdquo; can come down to a single person. So only report groups with at least 50 or 100 devices, and round. Send the numbers together once a day and not at once, so that nobody can see when somebody was awake. This is good for the battery as well.</p>
+<p>Tell people openly what you count, and give them a switch to turn it off. Experience shows that few people use it if the explanation is honest. If you lose 5 per cent of the reports because of this, you still have 95 per cent, and that is easily enough for all the statistics in this chapter.</p>
 ''', kw=['telemetry', 'monitoring', 'drift', 'data drift', 'population stability index', 'PSI', 'histograms', 'privacy safe', 'confidence monitoring'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner ships a model inside an app update. A student versions models, checks compatibility and rolls out in stages. A professional runs a whole pipeline from training to fleet with automatic gates, drift monitoring and rollback. An expert builds the platforms that many teams use to manage edge fleets.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Ship a model with the app.</p>',
     '<p>Versions, variants, compatibility, staged rollouts.</p>',
@@ -105,9 +148,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Fleet platforms for many teams and products.</p>')}
 {grow('Ship it.', 'Run it safely on a fleet.', 'Build fleet platforms.')}
 {deep('why rollouts take so long on the edge', '<p>Devices download only when online, charging or on Wi-Fi, and users update apps at their own pace. A model can take weeks to reach most of a fleet. So rollout plans must allow for slow arrival, and the app must work with several model versions at once.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We tested it on ten telephones, so it can go out.&rdquo; There are thousands of different models out there, in combinations that you do not own and do not even know. The ten telephones show that it is not broken in principle. Whether it is right for everybody is shown only by the first per cent. This is why the first per cent is a part of testing and not of celebrating.</p>
 ''', kw=['beginner', 'expert', 'fleet platform'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>You have 2 million devices. The old model crashes on 0.1 per cent per day. Set down your stages, your waiting time and your two rules for stopping. Then calculate: the new one crashes on 1 per cent. How many crashes are there on the first day if you begin with 1 per cent of the devices? 20,000 × 0.01 = 200. And without stages? 20,000. The difference is 19,800 annoyed people, and all it costs you is a few days of patience.</p>
 {recap([
     '<b>Edge MLOps</b>: many device types, slow updates, no raw data, fixed resources.',
     '<b>Package</b>: versions in a registry, variants per hardware, compatibility checks per device group.',

@@ -1,0 +1,56 @@
+//== java
+void afterPost(String author, Post post) {
+@check     if (followers(author).size() > LIMIT) {
+@pull         return;                 // readers will collect it
+    }
+@push     for (var part : chunks(followers(author), 1000)) {
+@push         queue.add(new Job(part, post));
+@push     }
+}
+
+void worker() throws InterruptedException {
+@work     Job job = queue.take();
+@work     addToFeeds(job.part(), job.post());
+}
+//== typescript
+async function afterPost(author: string, post: Post) {
+@check   if (followers(author).length > LIMIT) {
+@pull     return;                     // readers will collect it
+  }
+@push   for (const part of chunks(followers(author), 1000)) {
+@push     await queue.put({ part, post });
+@push   }
+}
+
+async function worker(): Promise<void> {
+@work   const { part, post } = await queue.get();
+@work   await addToFeeds(part, post);
+}
+//== go
+func afterPost(author string, post Post) {
+@check 	if len(followers(author)) > limit {
+@pull 		return // readers will collect it
+	}
+@push 	for part := range slices.Chunk(followers(author), 1000) {
+@push 		queue <- Job{part, post}
+@push 	}
+}
+
+func worker() {
+@work 	job := <-queue
+@work 	addToFeeds(job.Part, job.Post)
+}
+//== rust
+fn after_post(author: UserId, post: &Post) {
+@check     if followers(author).len() > LIMIT {
+@pull         return;                 // readers will collect it
+    }
+@push     for part in followers(author).chunks(1000) {
+@push         queue.send(Job::new(part, post));
+@push     }
+}
+
+fn worker() {
+@work     let job = queue.recv();
+@work     add_to_feeds(&job.part, &job.post);
+}

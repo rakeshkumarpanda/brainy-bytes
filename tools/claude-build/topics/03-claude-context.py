@@ -50,41 +50,84 @@ Report back only: the file names, the function names, and one line on what each 
 
 PARTS = [
     part('what', '🧠', 'Context engineering in one sentence', '''
-<p>Prompt engineering is about <b>how you ask</b>. Context engineering is about <b>everything Claude can see</b> when it answers: instructions, files, tools, past messages and notes. Anthropic describes it as finding the smallest set of high value tokens that gives the result you want.</p>
+<h3>The desk before the exam</h3>
+<p>Two students are writing the same open book exam. Everything is allowed. One of them has brought a suitcase: all the books of the term, three folders, the copies of two friends. The other has five pages, written by herself, with a coloured tab at each.</p>
+<p>You already know who will be finished sooner. The one with the suitcase has everything and finds nothing. He leafs. He comes across interesting things that have nothing to do with the question. After an hour he is tired.</p>
+<p>In the last chapter the question was how you <b>ask</b>. This one is about what lies on the desk while Claude is answering. Everything belongs to that: your instructions, the files, the list of the tools, everything that has been said in the conversation so far, and the results of every search.</p>
+<p class="key">Context engineering means choosing the smallest set of useful tokens for the job: what Claude sees, when it sees it, and what is left out.</p>
+<p>A <b>token</b> is a small piece of text, roughly three quarters of an English word. The <b>context window</b> is the desk: everything that Claude can have in front of it at one time. What is not on it does not exist for Claude at that moment.</p>
 <div class="vs"><div><b>✍️ Prompt engineering</b>Writing one good request.</div><div><b>🧠 Context engineering</b>Deciding what goes into the window, when it is loaded, and what is left out, across many turns.</div></div>
+<p>The difference is one of time. A good question is written once. But a desk fills up while one works. After twenty questions there are things lying on it that nobody remembers putting there. That is why it says &ldquo;across many turns&rdquo; on the right-hand side: context is not something you set up, it is something you keep tidy.</p>
 <div class="fun">A student with a huge pile of photocopies does worse in an open book exam than one with five well chosen pages. Claude is the same.</div>
 ''', easy=True, kw=['context engineering', 'context', 'tokens', 'what Claude sees']),
     part('rot', '🫧', 'Why more is not always better', '''
-<p>Claude's attention is a <b>limited budget</b>. Every extra token takes a little of it. As the window fills, the model gets slightly worse at recalling any one fact. Anthropic calls this <b>context rot</b>. So even with a one million token window, a focused context gives better answers than a stuffed one.</p>
+<h3>The full noticeboard</h3>
+<p>In the hallway of a block of flats hangs a noticeboard. In January there is one sheet on it: &ldquo;Water off on Thursday, 8 to 12.&rdquo; Everybody has a full bucket on Thursday.</p>
+<p>In June there are forty sheets on it. A lost cat, a piano teacher, three pizza menus, the bulky waste, a wedding. In the middle: &ldquo;Water off on Thursday.&rdquo; Nobody has taken the sheet down. It hangs just as visibly as in January. And on Thursday half the building stands in the shower and nothing comes out.</p>
+<p>With a language model something similar happens. It does not forget any of it, everything is still there. But its attention spreads over everything that is on the board, and the more there is, the less each single sheet gets.</p>
+<p class="key">Attention is a limited budget. The fuller the window, the weaker the recall of any one fact, and this effect is called context rot.</p>
+<p>You should not picture it as a cliff, with everything fine up to a certain point and nothing afterwards. It is a gentle slope. At first you do not notice anything. Then Claude forgets a rule from the beginning once. Then it asks something that you have already answered. When you notice this, it is time to tidy up.</p>
+<p>&ldquo;But the window has a million tokens,&rdquo; some people say. That is true, and it is a blessing when a large thing really has to be on the desk. But a big desk is no reason to empty the suitcase onto it. A million tokens also cost money and time, each time you send something.</p>
 <div class="tip">In Claude Code, run <code>/context</code> to see the real numbers for your session. The biggest item is usually files read and old conversation, not your instructions.</div>
+<p>When you look for the first time, you will probably be surprised. You think that your long instructions are the problem. Then you see that they make up two per cent, and that a single log file which Claude read an hour ago takes up a third. It is the same with a flat: the things that take up the space are rarely those you think of first.</p>
 ''', easy=True, kw=['context rot', 'attention budget', 'window size', '/context']),
     part('altitude', '🎚️', 'Write instructions at the right altitude', '''
-<p>A system prompt, <code>CLAUDE.md</code> or <code>SKILL.md</code> can be too low (a long list of brittle if this then that rules) or too high (vague advice that assumes Claude knows your business). The right altitude gives a clear goal, the principles to decide with, and only the few hard rules that matter.</p>
+<h3>Three ways to explain a route</h3>
+<p>&ldquo;Go 40 metres, turn 90 degrees to the right, 112 metres, turn 90 degrees to the left.&rdquo; With this you arrive, provided that there is no building site. If there is one, you stand in front of it and do not know what to do.</p>
+<p>&ldquo;Just go towards the centre, you&rsquo;ll manage.&rdquo; With this you do not even set off properly.</p>
+<p>&ldquo;You want to get to the market square. Keep the river on your left. If you come to the railway, you have gone too far.&rdquo; With this you arrive, even if a street is closed. You know the goal, you have something to hold on to, and you know the one mistake that everybody makes.</p>
+<p>With instructions for Claude there are the same three heights.</p>
+<p class="key">Good instructions give a clear goal, a few principles to decide with, and only the hard rules that really matter.</p>
 [[altitude]]
-<p>Organise long instructions into sections with headings or tags, such as background, steps, tools and output format. Start small, test, and add a line only when Claude gets something wrong.</p>
+<p>Take a customer who writes: &ldquo;I would like my cash returned, please.&rdquo; In the first version there are three words with three rules, and none of the three fits. Claude has to guess. In the second it knows only that it is supposed to be nice. In the third it says &ldquo;money back requests of any wording&rdquo;, and thus the sentence is covered, and a hundred others that nobody has thought of as well.</p>
+<p>But notice that even the third one contains hard facts. <b>30 days</b> is a number, and Claude cannot know it. <b>Which file</b> the policy is in as well. Principles do not replace facts. They replace the attempt to foresee every case.</p>
+<p>How do you find the right height? From below. Begin with little, give it five real tasks and look at where it goes wrong. For each <b>real</b> mistake there is one line. Anyone who writes fifty rules in advance against mistakes which nobody has ever made fills the noticeboard with pizza menus.</p>
 ''', files=['CLAUDE.md', 'SKILL.md', 'system prompt'], kw=['system prompt', 'altitude', 'principles', 'instructions']),
     part('tools', '🔧', 'Tools and examples are context too', '''
-<p>Every tool Claude has comes with a name and description that sit in the context. Good tool sets are <b>small</b>, <b>do not overlap</b> and have <b>clear names</b>. If a human could not say which of two tools fits a job, Claude cannot either.</p>
-<p>Examples work the same way. A few varied, typical examples teach more than a long list of every edge case.</p>
+<h3>The drawer with eleven spatulas</h3>
+<p>Anyone who moves into a shared flat opens the kitchen drawer and finds eleven things that all look a bit like a spatula. One of them is for fish, one belongs to a flatmate, two are broken. You only want to turn an egg. After a while you take any one.</p>
+<p>For Claude every tool is a thing in this drawer. It does not see the tool itself. It sees a <b>name</b> and a <b>description</b>, and from these it has to decide what to reach for. If there are three that all &ldquo;get order data&rdquo;, then it will sometimes take the wrong one, and it is not its fault.</p>
+<p class="key">Tools and examples are context too. Keep tools few, clearly named and without overlap, and let them return short results.</p>
 <div class="cl-put"><ul><li>One tool per clear job: <code>search_orders</code>, <code>refund_order</code>, not three tools that all "get order data".</li>
 <li>Tools that return short, useful results, not a whole database table.</li></ul></div>
+<p>The second point is often forgotten. Not only the description of the tool costs space, but above all what <b>comes back</b>. Suppose you ask for one order and the tool returns the whole table with 5,000 rows. Now it is lying on the desk. Claude finds the row, answers correctly, and the other 4,999 rows are still lying there for the next question. And for the one after that.</p>
+<p>A good tool is like a good librarian. You ask for something, and they put one book on the desk, opened at the right page. They do not bring the shelf.</p>
+<p>There is a simple test: read out the names of your tools to somebody and describe a task. If this person hesitates between two of them, one is too many or one is badly named.</p>
+<p>With examples it is the same as in the last chapter. Three to five typical ones that are different from each other are better than a list with every special case. A list of special cases is a noticeboard again.</p>
 ''', kw=['tools', 'tool descriptions', 'MCP tools', 'examples']),
     part('jit', '🎯', 'Just in time retrieval', '''
-<p>Do not paste everything up front. Give Claude <b>light pointers</b> such as file paths, a list of document titles or a search tool, and let it load details only when a question needs them. Claude Code works this way: it keeps file paths and uses search and read tools instead of reading your whole project at the start.</p>
-<p>A mix often works best: load a little up front (like <code>CLAUDE.md</code>) and fetch the rest on demand (files, skills, MCP tools).</p>
+<h3>The phone number in the address book</h3>
+<p>Nobody knows all their telephone numbers by heart. You know that there is an address book. When you want to call the plumber, you look under P. The other two hundred numbers do not bother you.</p>
+<p>This is precisely how Claude can work with a large collection. It does not get the content but the <b>way</b> to the content: a list of file names, a table of contents, a search tool. When a question needs something, it fetches this one thing.</p>
+<p class="key">Give pointers first and let Claude load the details when a question needs them. This is called just in time retrieval.</p>
+<p>Claude Code does it like that. If you open it in a project with 8,000 files, it does not read 8,000 files. It looks at the folder, searches for a word, opens two files. If they are the wrong ones, it searches again. A new colleague would do nothing else.</p>
+<p>Even the names help it. A file <code>tests/test_delivery.py</code> says a lot before it has been opened. A file <code>new_final_2.py</code> says nothing. If you name your things well, you have done context engineering without knowing the word.</p>
+<p>Of course, looking things up costs time. That is why the mix is best. A little lies on the desk from the start, because one <b>always</b> needs it: how the tests are run, which language is written here. The rest is in the shelf. A cook has salt next to the stove as well, and the saffron in the cupboard.</p>
+<p>One thing more: something found at the right moment is also <b>up to date</b>. If you paste a price list into the conversation in the morning and it changes at noon, Claude keeps working with the old one. If it looks it up when it needs it, it sees the new one.</p>
 ''', easy=True, kw=['just in time', 'retrieval', 'search', 'progressive disclosure', 'RAG']),
     part('long', '⏳', 'Long tasks: compaction, notes and subagents', '''
-<p>Some jobs run for hours and outgrow any window. Three techniques keep them on track.</p>
+<h3>The night shift hands over</h3>
+<p>In a hospital the work never ends, but the shift does. At six in the morning a new nurse comes who has slept and knows nothing. Nobody would think of telling her the whole night, minute by minute. There is a sheet: who has got what, what is still open, what has been decided and by whom. Ten minutes, and she carries on.</p>
+<p>Some tasks for Claude also last longer than one desk can take. Then there are three ways, and all three can be found in the hospital.</p>
+<p class="key">Long tasks stay on track in three ways: compaction shortens the history, a notes file survives every restart, and a subagent does noisy work in its own window.</p>
 <div class="viz" data-viz="lanes" data-k="window"></div>
-<p><b>1. Compaction.</b> Summarise the old conversation and continue with the summary plus the latest turns. Claude Code does this automatically near the limit.</p>
-<p><b>2. Structured notes.</b> Claude writes progress to a file such as <code>progress.json</code>, a to do list or <code>NOTES.md</code>. A fresh session reads it and carries on.</p>
+<p>Step through it slowly and watch the upper lane. Twelve files are read, and the window is already well filled. The discussion comes on top, then the output of the tests. After the fourth step it is nearly full. Then comes <b>compaction</b>: the long conversation becomes a summary. <code>CLAUDE.md</code> is loaded again. And of the files Claude keeps only the <b>paths</b>, up to five of them, so that it knows where to look if it needs one again.</p>
+<p>In a summary something always gets lost. You know that from the children&rsquo;s game in which a sentence is whispered from ear to ear. Therefore the lower lane is so important. What is in <code>progress.json</code> is not summarised by anybody. It stays word for word.</p>
 [[notes-file]]
-<p><b>3. Subagents.</b> A helper explores in its own clean window and returns only a short summary. Chapter 9 builds them.</p>
+<p>Look at the three headings. &ldquo;Done&rdquo; prevents work from being done twice. &ldquo;Next&rdquo; says where to start, precisely to the invoice number. And &ldquo;Decisions&rdquo; is the most valuable. Without this line a fresh session would perhaps think that it would be nicer to write amounts in rupees with a decimal point, and it would undo something that had been thought through long ago.</p>
+<p>The third way is to send somebody out.</p>
 [[sub-prompt]]
+<p>A <b>subagent</b> is a second Claude with its own empty desk. It reads forty files. It gets tired, so to speak, and not your conversation. What comes back is half a page. Note the word &ldquo;only&rdquo; in the order: it does not say merely what is to be looked for but also how little should come back.</p>
 ''', kw=['compaction', 'structured notes', 'progress file', 'subagents', 'long running tasks']),
     part('cc', '💻', 'Context tools in Claude Code', '''
-<p>Claude Code gives you direct control over the window.</p>
+<h3>Tidying up the desk</h3>
+<p>There are people who tidy up in the evening, and people who begin a new desk when the old one is full. In Claude Code there is a command for each of them.</p>
+<p class="key"><code>/context</code> shows what fills the window, <code>/clear</code> empties it for a new topic, and <code>/compact</code> shortens it with the focus you name.</p>
 [[cc-cmds]]
+<p><code>/clear</code> is the most underrated of them. Suppose you have been looking for a bug all morning, and now you want to write an invitation to the summer party. The bug has no business there. But if you carry on in the same conversation, it sits at the table the whole time, and you pay for it with every message.</p>
+<p>With <code>/compact</code> you can say what is important to you. If you write nothing, Claude decides by itself. That usually goes well. But it cannot know that you will need the names of the three failing tests in a moment.</p>
+<p>And <code>/btw</code> is for the question in between. You ask something, get an answer, and the question does not stay in the history. That is like asking a colleague something in passing without them having to get up.</p>
+<p>Now the table. It shows what each thing costs <b>before</b> you have done anything with it at all:</p>
 <div class="tw"><table class="jt"><tr><th>Feature</th><th>When it loads</th><th>Context cost</th></tr>
 <tr><td><code>CLAUDE.md</code></td><td>session start</td><td>every request, full text</td></tr>
 <tr><td>Skills</td><td>description at start, body when used</td><td>low until used</td></tr>
@@ -92,9 +135,13 @@ PARTS = [
 <tr><td>Subagents</td><td>when started</td><td>separate window, only the summary comes back</td></tr>
 <tr><td>Hooks</td><td>on events, run outside Claude</td><td>zero unless the hook returns text</td></tr>
 </table></div>
-<p>After compaction, the project root <code>CLAUDE.md</code>, rules without <code>paths</code>, and auto memory are loaded again from disk. Rules with <code>paths</code> and nested <code>CLAUDE.md</code> files come back only when Claude touches a matching file again. Skill bodies come back capped at 5,000 tokens each, keeping the start, so put the key steps at the top of a <code>SKILL.md</code>.</p>
+<p>Read the right-hand column from top to bottom. <code>CLAUDE.md</code> always costs, with its full text. That is why it should be short. A skill costs one line until it is needed. A subagent costs nothing here except its report. A hook, a little program that runs by itself, costs nothing at all, unless it has something to say.</p>
+<p>And after compaction not everything comes back by itself. The <code>CLAUDE.md</code> at the root of the project and rules without a path are there again at once. Rules that only apply to certain files, and <code>CLAUDE.md</code> files in subfolders, come back only when Claude touches such a file again. The bodies of skills that have been used come back, but if they are very long, only the beginning of them up to a limit of about 5,000 tokens. So write the important things in a <code>SKILL.md</code> at the <b>top</b>.</p>
 ''', easy=True, files=['CLAUDE.md', 'SKILL.md', '.mcp.json'], kw=['/context', '/clear', '/compact', '/btw', 'compaction', 'context cost']),
     part('checklist', '✅', 'A context checklist for any task', '''
+<h3>Where does this belong?</h3>
+<p>When tidying up a kitchen, there is actually only one question, asked again and again: how often do I need this? Every day, then it stands on the worktop. Once a week, then in the drawer. At Christmas, then in the cellar.</p>
+<p class="key">Ask how often a piece of information is needed. Always goes in <code>CLAUDE.md</code>, sometimes goes in a skill or a file, and noisy work goes to a subagent.</p>
 <ol class="steps"><li><b>Always needed?</b> Put it in <code>CLAUDE.md</code> or project instructions. Keep it short.</li>
 <li><b>Needed for one kind of task?</b> Put it in a skill.</li>
 <li><b>Needed only for some files?</b> Put it in a path rule in <code>.claude/rules/</code>.</li>
@@ -102,6 +149,22 @@ PARTS = [
 <li><b>Noisy investigation?</b> Send it to a subagent.</li>
 <li><b>Long job?</b> Keep a progress file and use <code>/compact</code> with a focus.</li>
 <li><b>New topic?</b> <code>/clear</code> or a new chat.</li></ol>
+<p>Go through it once with something of your own. &ldquo;We write dates with the day first.&rdquo; Always needed, one line, <code>CLAUDE.md</code>. &ldquo;This is how we make a release, eleven steps.&rdquo; Once a month, so a skill. &ldquo;All of the customer letters since 2019.&rdquo; Leave them in the folder, Claude can search. &ldquo;Find out in which of these letters somebody complained about the packaging.&rdquo; Noisy, so a subagent.</p>
+<h3>A second example: the parish chronicle of Guimarães</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Guimarães in Portugal a small association wants to publish a chronicle of its valley. There are 1,900 scanned pages, a list of names, and a volunteer by the name of Teresa who has offered to do it with Claude over the winter.</p>
+<p>On the first evening she loads everything she has into one conversation. It even fits. She asks when the bridge was built, and gets a year. The next day she asks again, slightly differently, and gets another one. Both years are in the documents. One is that of the wooden bridge and one that of the stone bridge, and in the large heap the two have got mixed up.</p>
+<p>Her nephew Rui looks at it. &ldquo;You&rsquo;ve put the whole archive on the kitchen table,&rdquo; he says. &ldquo;Put it back on the shelf.&rdquo;</p>
+<p>They make a folder for every decade. In each there is a file with one line per document: the date, what kind of paper it is, what it is about. That takes a whole weekend. Then they write a short <code>CLAUDE.md</code>: what the chronicle is supposed to become, that every year needs a source with a page number, and that there have been <b>two</b> bridges.</p>
+<p>From now on Teresa asks, and Claude first looks in the list, opens three documents and answers with a page number. For the question of which families had left the valley, it sends out a subagent for each decade. Seven short reports come back. She can read those over a coffee.</p>
+<p>In February she is ill for two weeks. When she opens the computer again, she has forgotten where she had been. But there is a <code>NOTES.md</code>. &ldquo;Done: 1840 to 1889. Next: the mill, there are two different owners in 1892, please clarify with Father Miguel. Decided: names in today&rsquo;s spelling, the old ones in brackets.&rdquo;</p>
+<p>&ldquo;Who wrote that?&rdquo; she asks. It was Claude, on the last evening, because it says so in the instructions. She rings Father Miguel.</p>
+<p>Rui asks her later what the trick had been. She considers. &ldquo;That I no longer show it everything,&rdquo; she says. &ldquo;I only show it where everything is.&rdquo;</p>
+<h3>A wrong belief: the bigger the window, the less I have to think</h3>
+<p>A larger window postpones the problem, it does not solve it. Everything that is in there is sent again with each message, costs money and takes a bit of attention away from what matters. The size of the desk tells you how much <b>can</b> lie on it. How much <b>should</b> lie on it depends on the task.</p>
+<h3>What you should take with you</h3>
+<p>Claude knows what is on the desk at the moment, and nothing else. A full desk makes every single fact a little fainter. Write instructions at the height of a good description of a route: goal, something to hold on to, the few hard rules. Few tools, short results. Pointers instead of contents. On long tasks a summary, a notes file and helpers with a desk of their own. And for a new topic an empty desk.</p>
+<p>Something for today: open a long conversation with Claude that you have had for days, and ask yourself which half of it still matters for the next question. If the answer is &ldquo;hardly any&rdquo;, begin a new one and take three sentences with you.</p>
 ''', easy=True, files=['CLAUDE.md', '.claude/rules/', 'SKILL.md', '.claude/agents/'], kw=['checklist', 'where to put context']),
 ]
 
@@ -112,8 +175,8 @@ LANES = {
                          {'l': 2, 'v': [['CLAUDE.md', 'task', '12 files read', 'fix discussion'], ['progress.json']], 'm': 'Claude writes progress notes to a file as it works.'},
                          {'l': 3, 'v': [['CLAUDE.md', 'task', '12 files read', 'fix discussion', 'test output'], ['progress.json']], 'm': 'Test output adds more.'},
                          {'l': 4, 'v': [['CLAUDE.md', 'task', '12 files read', 'fix discussion', 'test output', 'nearly full'], ['progress.json']], 'm': 'The window is nearly full. Recall gets weaker.'},
-                         {'l': 5, 'v': [['CLAUDE.md', 'summary of work', '5 recent files'], ['progress.json']], 'm': 'Compaction keeps a summary, reloads CLAUDE.md and re-reads up to five recent files.'},
-                         {'l': 6, 'v': [['CLAUDE.md', 'summary of work', '5 recent files', 'next step'], ['progress.json']], 'm': 'Work continues with plenty of room, guided by the notes file.'}]},
+                         {'l': 5, 'v': [['CLAUDE.md', 'summary of work', 'paths of recent files'], ['progress.json']], 'm': 'Compaction keeps a summary, reloads CLAUDE.md and lists the paths of up to five recent files. Claude opens them again if it needs them.'},
+                         {'l': 6, 'v': [['CLAUDE.md', 'summary of work', 'paths of recent files', 'next step'], ['progress.json']], 'm': 'Work continues with plenty of room, guided by the notes file.'}]},
 }
 
 INFO = {'title': 'Give Claude the right pages, not the whole library', 'panels': [

@@ -161,31 +161,51 @@ print("pipeline predicts:", pipe.predict([[4, 7]]), "| accuracy on training data
 ''')
 
 K.lesson('stack', 'The ML toolbox at a glance', f'''
-{src('NumPy 2.4 user guide, pandas 3.0 user guide and scikit-learn 1.8 "Getting started".')}
+<h3>A workshop with four drawers</h3>
+<p>If you go into a good bicycle workshop, you do not see a machine that repairs bicycles. You see drawers. In one there are spanners, in another tyre levers, in a third things for the chain. Whoever works there reaches into them without looking. The skill does not lie in owning the tools but in knowing which drawer to open.</p>
+<p>In machine learning with Python there are four drawers, and you will meet them in practically every project in the world.</p>
+<p>The first is called NumPy. In it lie numbers, long rows and large grids of them, and it calculates with them at breathtaking speed. The second is pandas. In it lie tables with column names, as you know them from a spreadsheet. The third is scikit-learn, with the ready-made learning methods. And the fourth is for drawing, usually Matplotlib. For neural networks a fifth is added later, PyTorch or TensorFlow.</p>
 {wwh('Almost every Python ML project uses the same small set of libraries: <b>NumPy</b> for fast arrays of numbers, <b>pandas</b> for tables, <b>scikit-learn</b> for classic models, and later <b>PyTorch</b> or TensorFlow for deep learning.',
      'Plain Python lists are flexible but slow for millions of numbers, and they have no idea of rows, columns or models. These libraries give you fast maths, easy tables and ready, tested models, so you can focus on the problem.',
      'pandas is built on NumPy, and scikit-learn takes NumPy arrays or pandas tables as input. You load and clean data with pandas, turn it into arrays, and pass them to a scikit-learn model.')}
+<p>They build on each other. pandas uses NumPy inside. scikit-learn takes in a pandas table and turns it into a NumPy grid. That is why it is worth taking the time for the lowest drawer first. Many a strange error message in scikit-learn turns out to be a quite simple misunderstanding about the shape of a grid.</p>
 {table(['Library', 'Main object', 'Use it for'], [
     ['NumPy', 'ndarray (an n dimensional array)', 'Fast maths on vectors and matrices, random numbers'],
     ['pandas', 'DataFrame (a table) and Series (one column)', 'Loading, cleaning, joining and summarising tables'],
     ['scikit-learn', 'Estimator (a model) and transformer', 'Preprocessing, classic ML models, metrics, splits'],
     ['matplotlib, seaborn', 'Figure and axes', 'Charts for exploring data and showing results'],
     ['PyTorch, TensorFlow', 'Tensor', 'Neural networks on GPUs (Deep Learning section)']])}
+<p>You do not need to learn these libraries by heart. Even people who have been working with them for ten years look things up every day. What you should have in your head after this chapter is a picture: what is a grid, what is a table, and how do <code>fit</code> and <code>transform</code> go together. You will find the rest within seconds.</p>
 {link('python', 'New to Python itself?', 'The Complete Python subject teaches the whole language from your first program, plus Django, Flask, FastAPI and API handling. This chapter assumes you know lists, loops, functions and dictionaries.', 'Open Complete Python')}
+{src('NumPy 2.4 user guide, pandas 3.0 user guide and scikit-learn 1.8 "Getting started".')}
 ''', kw=['NumPy', 'pandas', 'scikit-learn', 'matplotlib', 'PyTorch', 'ML libraries', 'Python for ML'])
 
 K.lesson('numpy', 'NumPy arrays', f'''
+<h3>The egg box</h3>
+<p>Eggs could be kept in a shopping bag, together with keys, an apple and a letter. That works. But if you want to count them or carry them quickly, you take a box in which there is nothing but eggs, each in its hollow, one beside the other.</p>
+<p>A Python list is the shopping bag. Everything fits in: a number, a word, another list. For each item Python has to look first at what it actually is. A NumPy array is the egg box. There is only one kind of thing in it, and everything lies neatly in a row.</p>
 {run('numpy_basics')}
+<p>The most beautiful thing about this is the line <code>marks + 5</code>. There is no loop. You say &ldquo;plus five&rdquo;, and all of them get it. In the same way <code>marks &gt;= 50</code> asks everybody at the same time, and the answer is a row of true and false. And if you put this row in square brackets, <code>marks[marks &gt;= 50]</code>, only those remain for which it was true. It is like a sieve that you lay on top.</p>
+<p>For the grid at the bottom remember the way of reading: first the row, then the column. <code>table[1]</code> is the second row, since counting begins at 0. <code>table[:, 2]</code> means &ldquo;all rows, the third column&rdquo;. The colon stands for &ldquo;all of them&rdquo;.</p>
 {wwh('A NumPy <b>array</b> is a grid of numbers that all have the same type, stored side by side in memory. It can be 1D (a vector), 2D (a matrix) or more.',
      'ML is mostly maths on big tables of numbers. Arrays let you write that maths in one line (marks + 5) and run it in fast compiled code instead of a slow Python loop.',
      'Operations act on every item at once. This is called <b>vectorisation</b>. A test such as marks &gt;= 50 makes a True or False array (a <b>mask</b>), and marks[mask] keeps only the matching items.')}
 {run('why_vectorise')}
+<p>The program deliberately does not say how much faster it was, because that is different on every computer. Usually it is something between ten and a hundred times. The reason is the box. Python takes every egg into its hand on its own, looks at it and asks: &ldquo;Are you an egg?&rdquo; NumPy knows that there are only eggs in it and lets a machine run over all of them.</p>
+<p>From this comes a habit that you should get used to early. If you are about to write a <code>for</code> loop over a column of numbers, stop for a moment. There is almost certainly a way of saying it for all of them at once.</p>
 {note('A NumPy array holds one type. np.array([1, 2.5]) turns everything into floats, and np.array([1, "a"]) turns everything into text. Check .dtype when results look strange.', 'warn')}
 ''', kw=['ndarray', 'np.array', 'dtype', 'shape', 'vectorisation', 'boolean mask', 'arange', 'linspace'])
 
 K.lesson('shapes', 'Shapes, axes and broadcasting', f'''
-{viz('mlbroadcast')}
+<h3>Down the shelf or along the shelf</h3>
+<p>In a small library there are shelves with four boards, and on each stand three books. If you ask &ldquo;how thick are the books on average&rdquo;, one can mean two things. Along one board, that gives four answers. Or down through one place on all the boards, that gives three answers.</p>
+<p>This is precisely the question that has made more people despair of NumPy than any other: <code>axis=0</code> or <code>axis=1</code>.</p>
 {run('shapes_and_axis')}
+<p>Four pupils, three tests. The grid has the shape <code>(4, 3)</code>. With <code>axis=0</code> three numbers come out, one for each test. With <code>axis=1</code> four, one for each pupil.</p>
+<p>There is a rule with which you will never confuse it again: the axis that you name disappears. The shape is (4, 3). At place 0 stands the 4. Take it away, and 3 are left. At place 1 stands the 3. Take it away, and 4 are left. Do not think in terms of &ldquo;across&rdquo; or &ldquo;down&rdquo;. Think of which number disappears.</p>
+{viz('mlbroadcast')}
+<p>The last lines of the program do something that ought not really to be possible. From a grid with 4 times 3 numbers a row with only 3 is subtracted. NumPy helps itself: it takes the short row and uses it again for every line, as if it had been copied four times. This is called broadcasting.</p>
+<p>When does it work and when not? The animation shows the rule. Write the two shapes one below the other, aligned on the right. Then compare place by place. Equal is fine. A 1 is fine as well, it is stretched. Everything else is an error. Try <code>4, 3</code> with <code>3</code> first. Then <code>4, 3</code> with <code>4</code>, and it breaks. And finally <code>4, 3</code> with <code>4, 1</code>, and it works again.</p>
 {table(['Idea', 'Meaning', 'Example'], [
     ['shape', 'Size along each axis', '(4, 3) means 4 rows and 3 columns'],
     ['axis=0', 'Go down the rows, one answer per column', 'scores.mean(axis=0): average of each test'],
@@ -193,23 +213,36 @@ K.lesson('shapes', 'Shapes, axes and broadcasting', f'''
     ['reshape', 'Same numbers, new shape', 'a.reshape(2, 6), a.reshape(-1, 1) for one column'],
     ['.T', 'Swap rows and columns', '(4, 3) becomes (3, 4)'],
     ['Broadcasting', 'Stretch size 1 axes to match', '(4, 3) minus (3,) subtracts a row from every row']])}
+<p>If you ever get an error message with the word &ldquo;shapes&rdquo;, do not guess. Put a <code>print(a.shape, b.shape)</code> in front of the line. In nine cases out of ten you see at once what is wrong.</p>
 {note('axis=0 "collapses" the rows. A tip to remember: the axis you name is the one that disappears from the shape. (4, 3).mean(axis=0) has shape (3,).', 'exam')}
 ''', kw=['shape', 'axis', 'axis 0 vs axis 1', 'reshape', 'transpose', 'broadcasting', 'centring'])
 
 K.lesson('nmaths', 'NumPy maths for models', f'''
-<p>Most models turn an input into a prediction with a <b>dot product</b>: multiply each feature by its weight and add the results. With many examples at once this becomes a matrix times a vector. NumPy writes both in one symbol, @.</p>
+<h3>The bill at the restaurant</h3>
+<p>On a bill there stands: 3 coffees at 2.50, 2 cakes at 4.00, 1 tea at 2.00. You multiply each quantity by its price and add everything up. That is all.</p>
+<p>This has a grand name, dot product, and it is the most important calculation in the whole of machine learning. The quantities are the features. The prices are the weights that the model has learned. The total is the prediction.</p>
 {run('numpy_maths')}
+<p>In the first line the bill is calculated for one single guest: 0.5 times 4, minus 1 times 1, plus 2 times 3 makes 7. Prices may also be negative here, a kind of discount. In the line with <code>X @ w</code> the same thing happens for two guests at the same time. With a million guests it would be the same line.</p>
+<p>The sign <code>@</code> means &ldquo;make the bill for everybody&rdquo;. When you read later that a neural network with billions of weights has calculated an answer, then in truth it has done practically nothing other than this, over and over again.</p>
 {fxs(fx('Dot product', 'w &middot; x = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + ... + w<sub>d</sub>x<sub>d</sub>', 'np.dot(w, x) or w @ x. The core of linear models and neurons.', key=True),
      fx('Predictions for many rows', 'ŷ = X w', 'X is n &times; d, w is d long, ŷ is n long. In NumPy: X @ w.', key=True),
      fx('Shape rule for matrix product', '(n &times; d) @ (d &times; k) = (n &times; k)', 'The inner sizes must match.'))}
+<p>Below that comes the rule about the shapes. <code>X</code> has n rows and d columns, <code>w</code> has d numbers. The two inner numbers have to be the same, d and d, and they disappear. n remains. Put simply: every guest must have exactly as many items on the bill as there are prices on the menu.</p>
 {note('Use np.random.default_rng(seed) for random numbers. The seed makes your results repeatable, which matters when you compare models.', 'tip')}
+<p>The seed for the random numbers in the last lines is not a side issue. &ldquo;Random&rdquo; numbers in a computer come from a formula that begins with a starting number. The same starting number, the same sequence. That is why you see the same three values on your computer as here.</p>
 ''', kw=['dot product', 'matrix multiplication', '@ operator', 'np.random.default_rng', 'seed'])
 
 K.lesson('pandas', 'pandas DataFrames', f'''
+<h3>The register of the village shop</h3>
+<p>In the village shop there lies a thick book. Each line is a purchase. In the columns: date, name, goods, price. The columns have names, and they contain different kinds of things, text in one, numbers in another.</p>
+<p>That is what an egg box cannot do. For this there is the DataFrame from pandas. It is a table with labels on the columns. Each column on its own is an egg box again.</p>
 {run('pandas_basics')}
+<p><code>df.shape</code> says how large, <code>df.head(3)</code> shows the beginning, <code>df.dtypes</code> which kind of thing is in which column. Type these three first, every time, with every new table. If a column with prices is described as text, <code>str</code>, then somewhere in it there is a &ldquo;n/a&rdquo; or a comma instead of a point, and you have found the first fault.</p>
+<p>Then the same thing happens as with NumPy: <code>df["score"] &gt; 80</code> asks everybody, and in square brackets it becomes a sieve. Look at the output. There remain Asha, Meera and Sara, and in front of them stand the numbers 0, 2 and 4. pandas does not renumber them. The number in front is a label, like the number on a cloakroom ticket. It stays with the person, even if others leave.</p>
 {wwh('A <b>DataFrame</b> is a table with named columns and a row label (the <b>index</b>). Each column is a <b>Series</b> and can have its own type: numbers, text, dates.',
      'Real data arrives as CSV files, Excel sheets and database tables with mixed types and missing values. pandas reads all of them and lets you filter, fix and summarise in a few readable lines.',
      'Select a column with df["col"], filter rows with a mask df[df["score"] &gt; 80], pick by label with df.loc[row, col] and by position with df.iloc[i, j]. Read files with pd.read_csv("file.csv").')}
+<p>From this follows the difference between <code>loc</code> and <code>iloc</code>. <code>loc[2]</code> means &ldquo;whoever has ticket 2&rdquo;. <code>iloc[0]</code> means &ldquo;whoever is standing at the very front, no matter which ticket&rdquo;. After sorting or filtering these are two different people.</p>
 {table(['Task', 'pandas code'], [
     ['Read a CSV file', 'pd.read_csv("orders.csv")'],
     ['Size and column types', 'df.shape, df.dtypes, df.info()'],
@@ -223,9 +256,17 @@ K.lesson('pandas', 'pandas DataFrames', f'''
 ''', kw=['DataFrame', 'Series', 'index', 'loc', 'iloc', 'read_csv', 'filter rows', 'describe'])
 
 K.lesson('groupby', 'groupby, merge and missing values', f'''
+<h3>Sorting the coins</h3>
+<p>After a village fair there is a large bowl of coins on the table. You want to know how much there is of each kind. Without thinking you do three things. You split the heap into small piles, one for each kind. You count each pile. And you write the results one below the other on a slip.</p>
+<p>pandas calls it <code>groupby</code>, and it does the same three steps: split, calculate, put together.</p>
 {viz('mlgroupby')}
+<p>Follow in the animation how each row wanders to its pile. Then choose a different calculation instead of the average, the sum for example. The piles remain the same. Only what is done with each of them changes. If you have understood this, you have understood one half of all the reports in all the offices of the world.</p>
 {run('pandas_groupby')}
+<p>At the top one number per city. In the middle several at the same time, with names of your own. And at the bottom something that looks similar and is quite different. <code>transform</code> also calculates the average per city, but it does not write it on a slip. It writes it back to every row. That way you can calculate how much warmer this day was than is usual in this city.</p>
+<p>The 34 degrees in Chennai are 0.5 above its average. The 31 in Pune are 1.0 above. So by the standards of the city, Pune was the hotter day, although the number is smaller. Such columns are often worth more to a model than the bare temperature. They are called features that one has built oneself, and a chapter of their own is coming about them.</p>
 {run('pandas_clean_merge')}
+<p>The second program does two things that occur in every project. It fills a hole. And it brings two tables together through a common column, <code>customer_id</code>. In one it says who bought for how much. In the other what the customers are called. <code>merge</code> lays them side by side, wherever the number is the same.</p>
+<p>Always look at how many rows there are before and after a <code>merge</code>. If a customer occurs twice in the second table, every one of their orders is suddenly there twice as well. No error message. Only a turnover that is too beautiful.</p>
 {table(['Task', 'pandas code', 'SQL idea'], [
     ['Summary per group', 'df.groupby("city")["temp"].mean()', 'GROUP BY'],
     ['Many summaries', 'df.groupby("city").agg(avg=("temp", "mean"))', 'GROUP BY with several aggregates'],
@@ -238,10 +279,16 @@ K.lesson('groupby', 'groupby, merge and missing values', f'''
 ''', kw=['groupby', 'agg', 'transform', 'merge', 'join', 'isna', 'fillna', 'dropna', 'split apply combine'])
 
 K.lesson('sklearn', 'The scikit-learn API: estimators and transformers', f'''
+<h3>The tailor&rsquo;s tape measure</h3>
+<p>A tailor is to make trousers for a whole choir. First she measures everybody and notes: average leg length 81 centimetres. By this she sets her pattern. Afterwards somebody new joins the choir. Does she now measure all of them again and change the pattern? No. She takes the pattern that she has and sees how much the new person differs from it.</p>
+<p>Measuring once is called <code>fit</code>. Applying it is called <code>transform</code>. The two are different things, and the whole of scikit-learn is built on this distinction.</p>
 {run('sklearn_api')}
+<p>The <code>StandardScaler</code> has learned from six people: on average 4.17 hours of study and 6.33 of sleep. These numbers are kept in <code>mean_</code>. The little underscore at the end is a sign that is valid throughout the library: whatever ends in this way has been learned and only exists after <code>fit</code>.</p>
+<p>After that everybody is measured against this average. The first person, 1 hour of study, becomes minus 1.31, that is well below. And for a new person, 4 and 7, the same scale is used. It is not measured again.</p>
 {wwh('Every scikit-learn object follows one pattern. An <b>estimator</b> learns from data with fit. A <b>transformer</b> (such as a scaler) also has transform, which changes data. A <b>predictor</b> (a model) has predict.',
      'One shared pattern means you can swap a logistic regression for a random forest by changing one line, and you can chain steps safely in a <b>Pipeline</b>.',
      'fit(X, y) learns and stores results in attributes that end with an underscore (mean_, coef_). transform(X) applies them. fit_transform does both on training data. A Pipeline runs every step in order and fits each one only on the data you train it on, which prevents leakage.')}
+<p>The last part of the program puts the tailor and the model into one box, a pipeline. From then on you have only one thing on which to call <code>fit</code> and <code>predict</code>. That is not merely shorter. It takes away your opportunity to make the most frequent mistake of all, namely to measure the test data as well. The pipeline measures only during <code>fit</code>.</p>
 {table(['Method', 'Who has it', 'What it does'], [
     ['fit(X, y)', 'Every estimator', 'Learn from training data. Learned values end with _'],
     ['transform(X)', 'Transformers (scalers, encoders)', 'Change data using what fit learned'],
@@ -254,6 +301,7 @@ K.lesson('sklearn', 'The scikit-learn API: estimators and transformers', f'''
 ''', kw=['estimator', 'transformer', 'predictor', 'fit', 'transform', 'fit_transform', 'predict_proba', 'Pipeline', 'make_pipeline'])
 
 K.lesson('versus', 'Lists, arrays and DataFrames compared', f'''
+<h3>Bag, box or register</h3>
 {versus('Which container to use', ['', 'Python list', 'NumPy array', 'pandas DataFrame'], [
     ['Holds', 'Anything, mixed types', 'Numbers of one type', 'Columns of different types'],
     ['Speed for maths', 'Slow (Python loop)', 'Very fast (compiled)', 'Fast (NumPy inside)'],
@@ -261,15 +309,21 @@ K.lesson('versus', 'Lists, arrays and DataFrames compared', f'''
     ['Missing values', 'Use None by hand', 'np.nan for floats', 'Built in: isna, fillna, dropna'],
     ['Best for', 'Small, general data', 'Maths, models, images', 'Real world tables, cleaning, joining']],
     'clean and explore with pandas, compute with NumPy, and pass either one to scikit-learn.')}
+<p>If you are not sure what to take, go by the question. Do the columns have names, and are there different kinds of things in them? Then pandas. Is it only about numbers and calculating? Then NumPy. Is it a handful of things that you simply want to go through? Then a perfectly ordinary list, and nobody need be ashamed of it.</p>
+<p>In practice a project nearly always goes through all three. You read in a file with pandas, clean it, select columns. Then at some point the names are no longer important, and a grid goes into the model.</p>
 {versus('Where to train', ['', 'scikit-learn', 'PyTorch or TensorFlow'], [
     ['Models', 'Classic ML: linear, trees, SVM, clustering', 'Neural networks of any shape'],
     ['Hardware', 'CPU', 'CPU and GPU'],
     ['Code needed', 'A few lines per model', 'You write the network and often the training loop'],
     ['Best data', 'Tables up to millions of rows', 'Images, sound, text, very large data']],
     'start with scikit-learn on tables. Move to a deep learning library for images, text and very large data.')}
+<p>And do you need a graphics card? For everything in this subject, no. The methods of scikit-learn run on any laptop. Only when you come to neural networks with pictures or language does it become a question.</p>
 ''', kw=['list vs array', 'array vs DataFrame', 'scikit-learn vs PyTorch', 'comparison'])
 
 K.lesson('maths', 'The maths behind the tools', f'''
+<h3>What does &ldquo;far from the average&rdquo; mean</h3>
+<p>Your train is ten minutes late. Is that a lot? If it is otherwise always there to the minute, yes. If it is late by anything between nothing and an hour every day, then ten minutes are nothing. So whether a deviation is large depends on how much it normally wobbles.</p>
+<p>This normal wobbling has a name, standard deviation. And if you divide the deviation by it, you get a number that is comparable everywhere: &ldquo;this is two ordinary wobbles above the average&rdquo;.</p>
 {fxs(fx('Mean along an axis', 'mean<sub>j</sub> = (1/n) &Sigma;<sub>i</sub> X<sub>ij</sub>', 'axis=0 gives one mean per column j.', key=True),
      fx('Standard deviation', 'std = &radic;( (1/n) &Sigma; (x<sub>i</sub> &minus; mean)<sup>2</sup> )', 'NumPy uses 1/n by default (ddof=0). pandas uses 1/(n &minus; 1) (ddof=1).', key=True),
      fx('Standard scaling', 'z = (x &minus; mean) / std', 'What StandardScaler does to each column.', key=True),
@@ -281,15 +335,28 @@ K.lesson('maths', 'The maths behind the tools', f'''
     'std = &radic;2.667 &asymp; 1.633 (NumPy style, dividing by n).',
     eq('z = (2 &minus; 4)/1.633, 0, (6 &minus; 4)/1.633 = &minus;1.225, 0, 1.225'),
     'After scaling, the column has mean 0 and standard deviation 1. StandardScaler gives exactly these numbers.'])}
+<p>Calculate it through once with 2, 4, 6. The middle is 4. The distances are minus 2, 0 and 2. Squared 4, 0, 4. The average of this 2.667, and the root 1.633. So 6 lies 1.22 ordinary wobbles above the middle.</p>
+<p>There is a small trap that costs people hours. NumPy divides by n, pandas by n minus 1. So <code>df["x"].std()</code> and <code>np.std(x)</code> give different results for the same column. Neither of them is wrong. One describes these numbers here, the other estimates from them how it is in general. With a thousand rows you do not notice the difference. With three, 1.633 becomes 2.</p>
 {deep('Why NumPy is fast', '<p>A Python list holds pointers to separate objects spread around memory, and every + goes through Python’s type checks. A NumPy array is one block of raw numbers, so the loop can run in C, use CPU vector instructions (SIMD) that add several numbers per cycle, and read memory in order, which keeps the CPU cache full. That is why the same sum can be 10 to 100 times faster.</p>')}
+<h3>A second example: the swimming pool in Vaasa</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Henna sells tickets at an outdoor pool near Vaasa. In winter she has time, and she wants to find out how many lifeguards are needed on which days. The town sends her two files. One contains every single entry from last summer, 48,000 rows with date, time and kind of ticket. The other contains the weather, one row per day.</p>
+<p>First she types the three lines, <code>shape</code>, <code>head</code>, <code>dtypes</code>. The date is described as text. In one file it is written as <code>03.07.</code>, in the other as <code>2026-07-03</code>. She turns both into real dates. Without the look at <code>dtypes</code> the two tables would never have found each other.</p>
+<p>Then she sorts the coins: <code>groupby</code> by date, and count. 48,000 rows become 92, one for each day. Then <code>merge</code> with the weather. Before it 92 rows, after it 95. Three too many. She looks for the days that occur twice, and finds that the weather station had reported twice on three days. Out with them, and it is 92 again. If she had not looked, on those three days there would have been twice as many visitors in her table.</p>
+<p>And now comes the question that she really has. She calculates a new column with <code>transform</code>: how many people came compared with the average for this weekday. For until then every Saturday had looked like a hot day.</p>
+<p>The result fits on a postcard. The temperature of the day matters. But the temperature of the day before matters nearly as much. If it was warm yesterday, people plan for today. For the first hot day of a hot spell one lifeguard fewer is enough. For the second she needs two more. In the whole of it there are four lines of <code>groupby</code>, one <code>merge</code>, and no model at all. When the town asks what kind of artificial intelligence she had used, she says: &ldquo;I counted.&rdquo;</p>
+<h3>A wrong belief: first learn all the functions, then begin</h3>
+<p>pandas has several hundred functions. Some people buy a thick book and want to have worked through it before they touch any data. After three weeks they have forgotten the first chapters. Take it the other way round. Take a table that interests you, the football league, your own expenses, the weather at home. Ask a question. Then look up how that is done. After ten questions of your own you know the twenty functions that you need every day, and those are nearly all that there are.</p>
 ''', kw=['mean axis', 'standard deviation', 'ddof', 'standard scaling', 'z score', 'memory', 'SIMD'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>What your hands learn</h3>
 {ladder(
     '<p>NumPy holds numbers in fast arrays, pandas holds tables, scikit-learn holds ready models. Together they are the everyday tools of ML in Python.</p>',
     '<p>Use vectorised NumPy maths and masks, mind shapes and axes, clean and summarise tables with pandas (groupby, merge, fillna), and use fit, transform and predict in scikit-learn, chained with a Pipeline.</p>',
     '<p>Know the broadcasting rules, views against copies, dtype pitfalls (int overflow, float precision), pandas index alignment, and why fitting transformers inside a pipeline per cross validation fold prevents leakage.</p>',
     '<p>NumPy arrays are strided views over a memory buffer, so slicing and transposing change only strides, not data. Libraries share memory through the buffer protocol and Apache Arrow, which pandas 3.0 uses for its default string type. scikit-learn follows the estimator contract (Buitinck and others, 2013) that keeps all state in fit and hyperparameters in __init__.</p>')}
+<p>At first you will type a great deal and see many error messages about shapes. That is normal, and it passes. After a few weeks you notice that you no longer think about loops. You think in columns. That is the real step, and it cannot be learned by reading.</p>
 {grow('Make arrays and DataFrames, select rows and columns, and call fit and predict.',
       'Use axis and broadcasting with confidence, build features with groupby and merge, and use Pipelines.',
       'Reason about memory layout, views and copies, and write your own scikit-learn compatible transformer.')}
@@ -351,6 +418,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>LeetCode’s "Introduction to
          kw=['LeetCode', 'pandas', 'DataFrame', 'pivot', 'concat', 'method chaining'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>NumPy is the egg box: one kind of thing, very fast. The axis that you name disappears. For broadcasting align the shapes on the right. pandas is the register with names on the columns. <code>groupby</code> splits, calculates and puts together. Count the rows before and after each <code>merge</code>. And in scikit-learn <code>fit</code> measures once, on the training data, and <code>transform</code> applies it to everybody.</p>
 {recap([
     '<b>NumPy</b> arrays hold numbers of one type in one block of memory. Maths on them is vectorised and fast.',
     'Shape is the size along each axis. axis=0 works down the rows (one answer per column), axis=1 across.',
@@ -360,6 +429,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'groupby splits, applies and combines. merge joins tables. isna, fillna and dropna handle missing values.',
     '<b>scikit-learn</b>: fit learns, transform changes data, predict answers. fit_transform on train, transform on test. Pipelines keep it safe.'],
     'Foundations 2.1 starts the maths you need: vectors, matrices and distances, with NumPy.')}
+<p>Something for today: download the statement of your bank account or any list that you keep, read it in with <code>pd.read_csv</code>, and answer one question with <code>groupby</code>: in which month did I spend the most, and on what. It will take you half an hour. After that pandas is no longer a library but something with which you have found out something about yourself.</p>
 {files('Three tasks: column averages with NumPy, standard scaling of a list, and a per city average with pandas.')}
 ''', kw=['summary', 'recap'])
 

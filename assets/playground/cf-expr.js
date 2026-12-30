@@ -397,7 +397,7 @@
         else eq = a === b;
       }
       else if (a instanceof Obj && this.lang === 'cs' && (a.ci.record || a.ci.isStruct)) eq = this.equals(a, b);
-      else eq = a === b || (a === null && b === undefined) || (a === undefined && b === null) || (a === null && b === 0 && this.lang !== 'java') || (a === 0 && b === null);
+      else eq = a === b || (a === null && b === undefined) || (a === undefined && b === null) || ((a === null && b === 0 || a === 0 && b === null) && (this.lang === 'c' || this.lang === 'cpp'));
       return op === '==' ? eq : !eq;
     }
     if (typeof a === 'string' && typeof b === 'string') {
@@ -912,7 +912,14 @@
     if (n.o.k === 'name' && !env.lookup(n.o.id)) { try { target = this.ev(n.o, env); } catch (e) { target = null; } }
     else target = this.ev(n.o, env);
     const id = n.id;
-    return new Fn({ native: (args, tys) => {
+    /* how many values the method takes when it is used as a function, for Comparator.thenComparing(Hit::page) */
+    let arity;
+    if (target instanceof ClassRef) {
+      const ms = target.ci.methods.get(id) || [];
+      if (ms.length) arity = ms[0].params.length + (ms[0].static ? 0 : 1);
+      else if (target.ci.record && target.ci.recParams.some(p => p.id === id)) arity = 1;
+    } else if (target instanceof NS && !/^compare/.test(id)) arity = 1;
+    return new Fn({ arity, native: (args, tys) => {
       if (id === 'new') {
         if (target instanceof ClassRef) return I.construct(target.ci, args, tys, null, n.line);
         return LIB().make(I, { n: n.o.id }, args, tys, null);
@@ -1132,7 +1139,7 @@
         }
       }
       /* a field that holds a lambda: obj.handler(x) */
-      if (recv.f[id] instanceof Fn) { const r = this.callFn(recv.f[id], args, tys, refs, n.line); n.ty = valTy(r); return r; }
+      if (L !== 'java' && recv.f[id] instanceof Fn) { const r = this.callFn(recv.f[id], args, tys, refs, n.line); n.ty = valTy(r); return r; }
     }
     if (recv instanceof Fn) {
       const r = LIB().fnMethod(this, recv, id, args, tys, refs, n);

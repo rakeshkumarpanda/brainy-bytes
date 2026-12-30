@@ -1,0 +1,39 @@
+//@note Python has combinations ready in itertools. Here it is a short generator function that calls itself, and yield hands out one group after the other.
+// Every possible group of writers against every possible group of readers. How many pairs have no member in common?
+function* combinations(n, size, from = 0) {
+  if (size === 0) {
+    yield [];
+    return;
+  }
+  for (let first = from; first < n; first++) {
+    for (const rest of combinations(n, size - 1, first + 1)) yield [first, ...rest];
+  }
+}
+
+/** How many pairs of a write group and a read group have no member in common? */
+function groups(n, w, r) {
+  let apart = 0, total = 0;
+  for (const wrote of combinations(n, w)) {
+    for (const asked of combinations(n, r)) {
+      total++;
+      if (!asked.some(copy => wrote.includes(copy))) apart++;
+    }
+  }
+  return [apart, total];
+}
+
+const pad = (value, width) => String(value).padStart(width);
+
+console.log(" N W R   pairs without a common copy   down copies that writing / reading survives");
+for (const [n, w, r] of [[3, 1, 1], [3, 2, 1], [3, 2, 2], [3, 3, 1], [5, 3, 2], [5, 3, 3]] ) {
+  const [apart, total] = groups(n, w, r);
+  const percent = (100 * apart / total).toFixed(0) + "%";
+  console.log(` ${n} ${w} ${r}   ${pad(apart, 3)} of ${pad(total, 3)} = ${pad(percent, 4)}                ${n - w} / ${n - r}`);
+}
+
+// a majority read when the write reached only one copy before the writer crashed
+console.log();
+const versions = [2, 1, 1];
+for (const asked of combinations(3, 2)) {
+  console.log("asked copies", asked.map(i => i + 1), "-> version", Math.max(...asked.map(i => versions[i])));
+}

@@ -1,0 +1,25 @@
+//== java
+@sn var saved = newestSnapshot(look);
+var state = saved.state();
+for (var event : events.subList(saved.place(), look)) {
+@ap     state = apply(state, event);
+}
+@ret return state;
+//== typescript
+@sn let { state, place } = newestSnapshot(look);
+for (const event of events.slice(place, look)) {
+@ap   state = apply(state, event);
+}
+@ret return state;
+//== go
+@sn state, place := newestSnapshot(look)
+for _, event := range events[place:look] {
+@ap 	state = apply(state, event)
+}
+@ret return state
+//== rust
+@sn let (mut state, place) = newest_snapshot(look);
+for event in &events[place..look] {
+@ap     state = apply(state, event);
+}
+@ret return state;

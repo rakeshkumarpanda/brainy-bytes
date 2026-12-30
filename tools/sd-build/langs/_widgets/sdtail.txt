@@ -1,0 +1,40 @@
+//== java
+double shareSlow(double q, int n) {
+@fast     double allFast = Math.pow(1 - q, n);
+@fast     // every one of the n servers is fast
+@slow     return 1 - allFast;          // at least one server is slow
+}
+@loop for (int n : new int[] {1, 10, 100, 1000}) {
+@out     System.out.printf("%d servers: %.1f %% slow%n",
+@out         n, shareSlow(0.01, n) * 100);
+}
+//== typescript
+function shareSlow(q: number, n: number): number {
+@fast   const allFast = (1 - q) ** n;
+@fast   // every one of the n servers is fast
+@slow   return 1 - allFast;            // at least one server is slow
+}
+@loop for (const n of [1, 10, 100, 1000]) {
+@out   const slow = (shareSlow(0.01, n) * 100).toFixed(1);
+@out   console.log(n, "servers:", slow, "% slow");
+}
+//== go
+func shareSlow(q float64, n int) float64 {
+@fast 	// every one of the n servers is fast
+@fast 	allFast := math.Pow(1-q, float64(n))
+@slow 	return 1 - allFast // at least one server is slow
+}
+@loop for _, n := range []int{1, 10, 100, 1000} {
+@out 	fmt.Printf("%d servers: %.1f %% slow\n",
+@out 		n, shareSlow(0.01, n)*100)
+}
+//== rust
+fn share_slow(q: f64, n: i32) -> f64 {
+@fast     // every one of the n servers is fast
+@fast     let all_fast = (1.0 - q).powi(n);
+@slow     1.0 - all_fast               // at least one server is slow
+}
+@loop for n in [1, 10, 100, 1000] {
+@out     let slow = share_slow(0.01, n) * 100.0;
+@out     println!("{n} servers: {slow:.1} % slow");
+}

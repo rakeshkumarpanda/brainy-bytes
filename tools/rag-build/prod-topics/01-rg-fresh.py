@@ -88,54 +88,108 @@ SELECT id, body FROM chunks WHERE embedding_v2 IS NOT NULL ORDER BY embedding_v2
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'An answer is only as fresh as the index', f'''
-{talk('A RAG bot never reads your documents at question time. It reads a copy, the index, built earlier. When the refund policy changes from 7 days to 5, the bot keeps saying 7 until the index catches up. When an offer ends and its page is deleted, the bot keeps quoting it unless the delete reaches the index too. Freshness is about how fast changes, including deletes, travel from the source to the index. The animation shows how long the bot gives the old answer for three ways of updating.')}
+<h3>The timetable at the bus stop</h3>
+<p>A timetable hangs at a bus stop. Somebody printed it and put it behind glass. The buses have been running at other times for three weeks. The timetable does not know that. It is not lying on purpose. It says what was true on the day it was printed. For the person waiting in the rain that makes no difference.</p>
+<p>A RAG assistant does not answer from your documents. It answers from a copy that was made at some point: the index. If somebody changes the refund period from 7 to 5 days at 9 in the morning, then the document is correct and the assistant is wrong. It will confidently say 7 days, with a source, until the copy has been renewed.</p>
+<p>The time between the change in the original and the change in the copy is called lag. In this chapter you decide how large it may be, and you make sure that it stays that way.</p>
 {wwh('Index freshness is the delay between a change in a source document and the moment search returns the new version.',
      'Old answers erode trust fast, and a deleted page that is still searchable can be a legal or safety problem.',
      'Pick an update method that matches how fast documents change, sync deletes, record versions, and watch the lag on a dashboard.')}
+<h3>How many people get the old answer</h3>
 {viz('rgfresh')}
+<p>In the animation the index is renewed every night at 2. The page is changed at 9 in the morning. Until the next night 17 questions arrive, and all 17 get the old answer. Set the control to hourly, and it is only a single one. With updating on every change practically nobody notices anything.</p>
+<p>The program calculates the same with 40 questions per hour.</p>
 {run('stale')}
+<p>If the page changes at half past nine, the nightly run is stale for 16.5 hours, and about 660 people receive a wrong answer. With the hourly run it is 20. With events it is one. The effort for the last step, from 20 down to 1, is much larger than that for the first. Whether it is worth it depends on what a wrong answer costs. An old opening time is annoying. An old price in an offer can be binding.</p>
+<h3>Deleting is the dangerous case</h3>
+<p>If a page is changed and the assistant still says the old thing, this is an error. If a page is deleted and the assistant still quotes it, this can be a breach of the law. Think of the data of a customer who has demanded that everything be deleted. Think of a document that was published by mistake and removed after an hour. A deleted document must disappear from the index just as quickly, and also from every intermediate store.</p>
 ''', kw=['freshness', 'staleness', 'index lag', 'sync', 'deletes'])
 
 K.lesson('ways', 'Batch, incremental and event driven updates', f'''
-{talk('There are three common ways to keep up. A batch job rebuilds or rescans everything on a schedule, often at night. It is simple but leaves long stale windows. An incremental job runs often and touches only new, changed or deleted files, using the content hashes from the ingestion chapter. An event driven pipeline reacts to each change as it happens. The source sends a message, or a change data capture tool such as Debezium reads the database log, and a worker re chunks and embeds just that document. Most teams start with incremental runs and move to events only for sources that change by the minute.')}
+<h3>Three ways of getting the news</h3>
+<p>You can read the news once a day in the newspaper. You can look at a website every hour. Or you can have your phone vibrate when something happens. All three are sensible, depending on what it is about.</p>
+<p>The newspaper corresponds to the nightly run. A program goes through all sources and renews what is necessary. It is easy to build and easy to understand. If it fails, you see it in the morning. For manuals and rules that change once a month this is fully sufficient.</p>
+<p>The hourly look corresponds to the incremental run. It is the same program, but it runs more often and only touches what has changed. The fingerprints from the chapter on ingestion make this possible. If nothing has changed, it is finished in a minute. For most companies this is the right choice.</p>
+<p>The vibrating phone corresponds to events. As soon as somebody saves a document, a message is sent, and a small program handles exactly this one document. The lag is a few seconds. For this you need a queue of messages, a program that is always running, and an answer to the question what happens when a message is lost. If your documents are in a database, there is a clever way: tools such as Debezium read along in the journal of the database and turn each change into a message. The rest of the application does not have to know anything about it. This is called change data capture.</p>
 {versus('Ways to update the index', ['Method', 'Stale for', 'Effort', 'Good for'], [
     ['Nightly batch', 'Up to a day', 'Lowest', 'Manuals and policies that rarely change'],
     ['Incremental with hashes', 'Up to the run interval', 'Low', 'Most document folders and wikis'],
     ['Events or change data capture', 'Seconds to minutes', 'Higher', 'Tickets, product data, prices'],
     ['Query time lookup', 'None', 'Varies', 'Numbers such as stock or order status, fetched live with SQL or an API']],
     'Some facts should never be in the index at all. Fetch live data such as order status or stock at question time.')}
+<h3>What the small program decides</h3>
 {ts('change_events.ts', WATCH_TS, {4: 'A delete removes every chunk of the document.', 5: 'Same hash means the text did not change.', 6: 'Anything else is re chunked and embedded.'})}
+<p>Four messages arrive, and each is treated differently. refunds.md has a new fingerprint and is cut and calculated again. battery.md was saved, but nothing in the text has changed, perhaps somebody only opened it and pressed save. So nothing has to be done. old-offer.md is deleted, but was not in the index at all, so ignore it. delivery.md is new.</p>
+<p>Two rules for such programs. First: it must do no harm if the same message arrives twice, since that will happen. Delete the old pieces and write the new ones, and the result is the same no matter how often you do it. Second: even with events let a complete comparison run once a week. Over months a few messages always get lost, and nobody notices.</p>
+<h3>Some things do not belong in the index</h3>
+<p>&ldquo;Where is my parcel?&rdquo; &ldquo;Is this item in stock?&rdquo; &ldquo;How high is my balance?&rdquo; These answers change every minute and are different for everyone. No index in the world is fresh enough for that. They are already in a database. So let the assistant ask there, at the moment of the question, with SQL or over an interface.</p>
+<p>The dividing line is simple. Texts that explain something belong in the index. Values that describe a state do not. If you put the stock level into a chunk because it was convenient, you will have to remove it again later.</p>
+<h3>When the messages overtake each other</h3>
+<p>With events there is a trap that one falls into only once. A colleague changes the refund page at 10:00:01 from 7 to 5 days. At 10:00:03 they notice a typing error and save again. Two messages are now on their way. Usually the first arrives first. But if the first gets stuck for a moment, because the embedding model was busy, then the second overtakes it. The new state is written, and one second later the old one is written over it. From now on the index contains the old version, and it will stay that way, for no further message is coming.</p>
+<p>You know this from the post. You send two letters one after the other, and the second arrives first. If the letters have a date, that is no problem. The recipient sees that the letter that arrived later is the older one.</p>
+<p>So every message needs such a date, or better still a version number that goes up by one with each change. The program that writes to the index compares: is the version in the message higher than the one in the index? If yes, write. If no, throw it away. In SQL this is one additional condition in the upsert, <code>WHERE documents.version &lt; EXCLUDED.version</code>.</p>
+<p>An even simpler solution avoids the problem completely. The message does not contain the text at all, only the name: &ldquo;refunds.md has changed&rdquo;. The program then fetches the current text from the source itself. If two messages arrive in the wrong order, then both times the newest state is fetched, and the result is correct. The second time the fingerprint is the same, and nothing has to be done.</p>
+<p>The same applies to deleting. If the message &ldquo;deleted&rdquo; overtakes the message &ldquo;changed&rdquo;, then the deleted document comes back to life. With the second solution this cannot happen, for the program asks the source and finds that the document no longer exists.</p>
 ''', kw=['batch', 'incremental', 'change data capture', 'CDC', 'Debezium', 'events', 'live data'])
 
 K.lesson('maintain', 'Index upkeep in pgvector', f'''
-{talk('An HNSW index in pgvector takes new rows as they arrive, so inserts need no rebuild. Updates and deletes are different. PostgreSQL keeps the old row versions until VACUUM cleans them, and the index keeps entries for them too. After many updates or deletes, the pgvector README suggests rebuilding the index with REINDEX INDEX CONCURRENTLY first, because vacuuming a big HNSW index can take a while, then running VACUUM. CONCURRENTLY lets reads and writes continue during the rebuild.')}
+<h3>A garden wants to be looked after</h3>
+<p>An index in PostgreSQL is not a statue that you put up once. It is more like a garden. Something grows, something dies, and if nobody comes by, it becomes overgrown.</p>
+<p>New rows are no problem. With HNSW each finds its place immediately, and no rebuild is needed. With changes and deletions, dead entries remain. PostgreSQL does not overwrite a row but writes a new version and marks the old one as dead. The entry in the index remains too. The search runs over it, notices that it is dead, and goes on. A few of them do no harm. If half of all entries are dead, the search becomes slower, and it finds less, because the list of candidates is filled with dead ones.</p>
+<h3>The order matters</h3>
 {show('maintenance.sql', VACUUM_SQL, {2: 'CONCURRENTLY keeps the table usable while the index is rebuilt.', 3: 'VACUUM removes dead rows. It is much quicker after the reindex.'}, 'sql')}
+<p>The clean-up is called VACUUM and normally runs by itself. With a large HNSW index it is slow, because for each dead entry the connections around it have to be repaired. If a great deal has changed, it is quicker to build the index anew first. The new one contains only living rows. VACUUM then finds nothing to repair and only cleans up the table.</p>
+<p><code>CONCURRENTLY</code> lets everyone go on working. In return PostgreSQL needs space for the old and the new index at the same time. With an index of 60 gigabytes you need another 60 on the disk. Look beforehand. A full disk stops the entire database and not only the search.</p>
 {note('Run upkeep at a quiet hour and watch disk space. A concurrent rebuild needs room for the old and new index at the same time.', 'warn')}
+<h3>How do you know that it is time</h3>
+<p>Do not do it by feeling. PostgreSQL counts the dead rows of each table in the view <code>pg_stat_user_tables</code>, in the column <code>n_dead_tup</code>. If they are more than about 20 percent of the living ones, it is time to have a look. The second signal is recall. Ask your fixed test questions once a week, through the index and exactly, and draw the curve. If it sinks slowly although nobody has changed anything, dead entries or a grown table are usually the cause.</p>
 {see('rag', 'rg-pgindex', 'pgvector and vector databases 1.2: pgvector indexes', 'How HNSW and IVFFlat indexes are built and tuned.')}
+<h3>An evening of maintenance, with numbers</h3>
+<p>A company has 2 million chunks. In the course of the last weeks 700,000 of them were replaced, because all manuals were given a new layout. Since then the search has been slower, and some users say that it finds less.</p>
+<p>First the team looks at the numbers. In <code>pg_stat_user_tables</code> it says 2,000,000 living and 610,000 dead rows, so 30 percent. The recall on the 100 test questions has fallen from 0.95 to 0.88. The latency at p95 has gone from 28 to 61 milliseconds. All three signs point in the same direction.</p>
+<p>Then they check the space. The index has 16 gigabytes. For the new one just as much is needed in addition, and on the disk 70 are free. That is enough. For the build itself they set <code>maintenance_work_mem</code> to 12 gigabytes for this one connection only, and choose a time in the evening when few people are searching.</p>
+<p><code>REINDEX INDEX CONCURRENTLY</code> runs for 50 minutes. The users notice nothing. After that comes <code>VACUUM</code>, which is now quickly finished with the index, because there are no dead entries left in it. At the end they measure again: recall 0.95, p95 at 27 milliseconds.</p>
+<p>(The numbers in this story are invented, but the sequence is the one that you should write down for your own system.) What makes it a good evening is not the command in the middle. It is the measuring before and after, the look at the free space, and the choice of the time. If you have this on one page of paper, then any colleague can do it when you are on holiday.</p>
 ''', kw=['HNSW maintenance', 'VACUUM', 'REINDEX CONCURRENTLY', 'dead tuples', 'pgvector'])
 
 K.lesson('model', 'Changing the embedding model', f'''
-{talk('Sooner or later a better embedding model comes out. Vectors from two models cannot be compared, so every chunk has to be embedded again. To do it without downtime, add a new column, write both vectors for new and edited chunks, backfill the old chunks in small batches, test the new model on your golden set, switch searches to the new column, and keep the old one for a while in case you need to roll back. Store the model name with every row so you always know which vectors are which.')}
+<h3>Changing the engine while driving</h3>
+<p>At some point there will be a better embedding model. You would like to have it, but there is a catch. The vectors of the old and the new model live in different spaces. You cannot compare a question in the new language with documents in the old one. So all documents have to be calculated again, and with ten million chunks this takes days.</p>
+<p>The naive way would be to delete everything and calculate again. For three days there would be no search. The good way is like replacing a bridge: you build the new one beside the old one, and only when it stands do you redirect the traffic.</p>
 {run('migrate')}
+<p>The four steps in detail. First, add a second column for the new vectors. From now on every new or changed chunk gets both. Otherwise you would be running after a moving target. Second, fill in the old chunks in the background, in small groups and with pauses, so that the database keeps enough strength for the users. Third, compare on your golden set. The new model may be better in general and still be worse for your texts. Fourth, switch the reading over. This is a single line in the program, and it can be changed back in seconds. Keep the old column for another week.</p>
+<p>Do not forget that the question must be calculated with the new model too, at the same moment in which you switch over.</p>
 {pg('Track which rows use which model', MODEL_SQL, {1: 'An edited chunk gets the new vector and the new model name.', 2: 'How far the backfill has got.', 3: 'Search only rows that already have the new vector.'}, setup_sql=MODEL_SETUP)}
+<p>The column <code>model</code> tells at any time how far it has got. In the output one chunk has moved and two are waiting. The last query already searches in the new column, and only among those that have a value there. As long as not all have moved, this search is incomplete. That is why the users keep searching in the old column until the very end.</p>
 {pglab('Rows still to backfill', 'One row has already moved to <code>new-model</code>. Return the <b>id</b> of every chunk whose <code>model</code> is not <code>new-model</code>, ordered by id.',
        "SELECT id\nFROM chunks\nORDER BY id;",
        "SELECT id\nFROM chunks\nWHERE model <> 'new-model'\nORDER BY id;",
        setup_sql=MODEL_LAB, hint='Filter on the model column.')}
+<p>The exercise asks for those who are still waiting. This is the query with which your background program fetches its next group.</p>
+<h3>What else changes the vectors</h3>
+<p>The same procedure is necessary if you cut the documents differently or put the path of headings in front of them. The model has remained the same then, but the texts are different. A mixture of both is not as bad as with two models, since the vectors live in the same space. But your measurements then mean nothing, because you do not know which part they describe. So give your processing a version number, and store it with each chunk, beside the name of the model.</p>
 ''', kw=['embedding migration', 'backfill', 'dual write', 'model version', 'zero downtime', 'rollback'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners rebuild the index by hand when they remember. Intermediate learners schedule incremental runs with hashes and deletes. Professionals use events where it matters, track lag, maintain indexes and record model versions. Experts migrate embedding models with dual writes and golden set checks, and keep live facts out of the index entirely.')}
+<h3>Fresh enough</h3>
+<p>The beginner renews the index when they remember. Then they are on holiday. The next stage is a program that runs by itself and also deletes. With this most companies are well served.</p>
+<p>The stage above that is not more speed but more visibility. The lag is on a screen, and if it goes above two hours, somebody gets a message. For the worst state is not an index that is a day old. The worst is an index whose nightly run has been failing for three weeks, and nobody knows it.</p>
+<p>The simplest check for this is a trick: put a document into the source whose content is changed automatically every hour, such as &ldquo;It is 14:00 now&rdquo;. Then have the assistant asked for it. If it answers with the wrong time, you know exactly how far behind it is.</p>
 {ladder(
     '<p>Rebuild the index after changes.</p>',
     '<p>Incremental, hashed runs that also delete.</p>',
     '<p>Events where needed, lag on a dashboard, VACUUM and REINDEX upkeep.</p>',
     '<p>Zero downtime model migrations and live lookups for fast changing facts.</p>')}
+<p>A wrong belief: everything has to be updated in real time. Real time costs a lot of work every day, and for most documents no one would notice. Ask for every source how often it really changes and what an old answer costs. In most cases the result is three groups: hourly for nearly everything, events for a few, and live queries for numbers.</p>
+<p>You can also be honest with the user. If the answer says &ldquo;Source: refund policy, as of 3 March&rdquo;, then everyone can judge for themselves whether this is still up to date.</p>
 {grow('Explain why answers go stale.', 'Schedule incremental runs with deletes.', 'Plan an embedding model migration.')}
+<h3>Measure the delay</h3>
+<p>In the lab you add two time stamps, one for the last change of the document and one for the moment in which it entered the index. The difference is your lag. Show the largest one and not the average. A single forgotten document is what you are looking for.</p>
 {lab('Measure your lag', 'Add an updated_at column to your lab documents and an indexed_at column to chunks. Edit three files, run your ingester every 10 minutes, and write a query that shows the largest gap between updated_at and indexed_at.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>The assistant answers from a copy, and the copy is as old as the last update. A nightly run, frequent runs with fingerprints, and events differ in delay and effort. Deletions must arrive as reliably as changes. Values that change constantly are fetched live. After many changes build the index anew first and then clean up. A new embedding model is introduced beside the old one, checked, switched over, and can be taken back. Watch the delay, because a run that silently fails is the worst case.</p>
 {recap([
     'The bot answers from the <b>index</b>, so freshness is the delay from source change to index change.',
     '<b>Batch</b>, <b>incremental</b> and <b>event driven</b> updates trade effort for lag. Always sync <b>deletes</b>.',

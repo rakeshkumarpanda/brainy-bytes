@@ -78,7 +78,7 @@ THINKING = '''import anthropic
 
 client = anthropic.Anthropic()
 reply = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     output_config={"effort": "high"},      # low, medium, high, xhigh or max
     messages=[{
@@ -94,37 +94,82 @@ print(reply.usage.output_tokens, "output tokens, thinking included")'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('cot', 'Chain of thought: let the model show its working', f'''
-{talk('A language model writes one token at a time, and each token gets the same small amount of computation. If you ask for the answer straight away, the model has to jump to it in one go. If it writes the steps first, every step becomes text the model can read and build on. In 2022 Wei and colleagues showed that adding a few worked examples with their reasoning written out made large models much better at maths and logic puzzles. They called it chain of thought prompting. It works the same way for you at school: a teacher asks you to show your working, because writing the middle steps catches mistakes. The program shows a chain of thought prompt and a small parser that picks out the final answer line.')}
+<h3>Counting the change out loud</h3>
+<p>An old saleswoman at a market stall has never used a till. She puts the change into your hand and counts along: &ldquo;14.60, and 40 is 15, and 5 is 20.&rdquo; She could simply give you 5.40. But when she says it out loud, she does not make mistakes, and if she does, both of you notice.</p>
+<p>A model that has to give the answer immediately is in the same position as somebody who has to say a number without counting along. It has precisely one step for the whole calculation. For the next word it always has the same small amount of work, whether the word is &ldquo;and&rdquo; or the result of a long sum. If it may write the steps down first, then each step lies in front of it, and the next one can build on it.</p>
+<p>In 2022 Jason Wei and his colleagues put worked solutions into the question as examples, with every intermediate step. The models that had failed at simple word problems before suddenly solved many of them. The method got the name chain of thought.</p>
 {wwh('Chain of thought prompting asks the model to write its reasoning step by step before the final answer.',
      'Multi step problems such as maths, logic and planning go wrong when the model jumps straight to an answer. Written steps give it room to work and let you check the logic.',
      'Show worked examples with reasoning (few shot), or simply ask it to think step by step, then ask for the final answer in a fixed format you can parse.')}
 {run('cot')}
+<h3>A question about eggs</h3>
+<p>Four boxes with six eggs each. Six break. How many are left?</p>
+<p>If you ask only for the number, a small model quickly says 20, or 16. If you write, &ldquo;Work it out step by step&rdquo;, it says, &ldquo;4 times 6 is 24. 24 minus 6 is 18.&rdquo;</p>
+<p>The prompt has a second part that people like to forget: &ldquo;Then write the final answer on its own line as: Answer: number.&rdquo; The working out is for the model. The number is for your program. Below, a small piece of code looks for the line with &ldquo;Answer:&rdquo; and takes out 18. Without this line you would have to look for the right number in a paragraph full of numbers, and you would find the 24.</p>
 {scene('the bill at a restaurant', '<p>Four friends share a bill of 1,840 rupees and add a 10 percent tip. Doing it in your head in one go is risky. Writing 1,840 plus 184 equals 2,024, then 2,024 divided by 4 equals 506, is slower but almost never wrong. Models gain in the same way.</p>')}
+<h3>When it does not help</h3>
+<p>If you ask somebody, &ldquo;What is your name?&rdquo; and add, &ldquo;Think about it step by step&rdquo;, they will look at you strangely. For things that one knows or does not know, working out brings nothing. Which year, which colour, friendly or unfriendly: ask directly.</p>
+<p>It helps with everything that has several steps. Calculating, comparing dates, checking conditions (&ldquo;Is somebody who is 17 and has been a member for two years allowed to vote?&rdquo;), looking for contradictions.</p>
+<p>And be warned that the working can look convincing and still be wrong. The model writes down what usually stands in such a solution. If there is a mistake in the second line, it goes on calculating correctly with the wrong number until the end, with great confidence.</p>
 {note('Ask for the final answer in a fixed shape such as “Answer: 18” on its own line. Code can then read it without guessing where the reasoning ends.', 'tip')}
 ''', kw=['chain of thought', 'CoT', 'step by step', 'reasoning', 'worked examples', 'Wei 2022', 'final answer parsing'])
 
 K.lesson('zeroshot', 'Zero shot reasoning: “Let’s think step by step”', f'''
-{talk('Writing worked examples takes effort. Kojima and colleagues found in 2022 that just adding the sentence “Let’s think step by step” before the answer gave a big jump on reasoning tests with no examples at all. On the MultiArith word problems, accuracy of the InstructGPT model text davinci 002 went from 17.7 percent to 78.7 percent, and on GSM8K school maths from 10.4 to 40.7 percent. Later work found the gains are largest on bigger models, and small models can talk themselves into wrong answers. Today the newest models are trained to reason on their own, so this phrase matters much less with them. It is still useful with smaller or older models.')}
+<h3>One sentence at the start of the test</h3>
+<p>A teacher noticed that many children in her class immediately write down a number and hand in the paper. So she says one sentence before each test: &ldquo;First write down what you know.&rdquo; Nothing more. No help, no new material. The marks get better.</p>
+<p>In 2022 a team from Tokyo tried precisely this with models. Instead of writing elaborate examples, they only put one sentence at the beginning of the answer, &ldquo;Let&rsquo;s think step by step.&rdquo; On a test with word problems the share of right answers rose from 17.7% to 78.7%. On a more difficult one from 10.4 to 40.7. With one sentence.</p>
+{fx('MultiArith accuracy, text-davinci-002', '17.7% to 78.7%', 'zero shot, then with “Let’s think step by step” (Kojima et al. 2022)')}
+<h3>What such a jump means</h3>
+<p>Out of 100 problems it had solved 18 before. Now 79. The model was the same, down to the last number. So the ability had been in it all along. Nobody had called it up.</p>
+<p>This is a thought that you should take with you. If a model cannot do something, there are two possibilities. Either it really cannot do it. Or you have asked in the wrong way. It is worth trying three or four different ways of asking before you say, &ldquo;It cannot do this.&rdquo;</p>
 {table(['Method', 'What you add', 'Paper', 'Typical use'], [
     ['Few shot chain of thought', 'Worked examples with reasoning', 'Wei et al. 2022', 'A known task with a set format'],
     ['Zero shot chain of thought', '“Let’s think step by step”', 'Kojima et al. 2022', 'Quick boost with no examples'],
     ['Least to most', 'Split into sub questions, answer easiest first', 'Zhou et al. 2022', 'Problems harder than any example'],
     ['Self consistency', 'Sample many paths and vote', 'Wang et al. 2022', 'Answers with one correct value'],
     ['Tree of thoughts', 'Explore and score branches, back up', 'Yao et al. 2023', 'Search and puzzle problems']])}
-{fx('MultiArith accuracy, text-davinci-002', '17.7% to 78.7%', 'zero shot, then with “Let’s think step by step” (Kojima et al. 2022)')}
+<h3>The five relatives</h3>
+<p>Few shot: you show worked examples. A lot of work for you, very reliable in form.</p>
+<p>Zero shot: one sentence. No work.</p>
+<p>Least to most: &ldquo;First take the problem apart into smaller questions, and then answer them from the easiest to the most difficult.&rdquo; It is like with a jigsaw puzzle, first the edge.</p>
+<p>Self consistency: ask several times and count the votes. This is the next lesson.</p>
+<p>Tree of thoughts: try out several ways and turn back at dead ends. This is the one after that.</p>
+<h3>Is the sentence still needed today</h3>
+<p>With the newest models hardly any more. They have been trained to do it by themselves. If you say, &ldquo;Think step by step&rdquo; to them, it is like telling an accountant, &ldquo;Please calculate carefully.&rdquo; It does no harm and brings nothing. With small models which you run on your own computer it still helps a lot. But with very small ones it may even do harm. They talk themselves into something and end up further away than if they had guessed.</p>
 ''', kw=['zero shot chain of thought', 'Lets think step by step', 'Kojima 2022', 'MultiArith', 'GSM8K', 'least to most prompting'])
 
 K.lesson('vote', 'Self consistency: ask several times, take the majority', f'''
-{talk('With some randomness in sampling, a model can reach different answers on the same question. Wang and colleagues in 2022 used this as a strength. Sample many reasoning paths, read the final answer of each, and take the answer that appears most often. Right answers tend to agree with each other, while wrong answers scatter. On the GSM8K maths test this added 17.9 percentage points over a single chain of thought. The price is simple: five paths cost about five times as much. In the animation, change the chance that one path is right and the number of paths, and watch the vote.')}
+<h3>Asking for the way three times</h3>
+<p>You are in a strange town and ask for the museum. The first person says, &ldquo;Left.&rdquo; You are not sure. The second says, &ldquo;Left, then over the bridge.&rdquo; The third says, &ldquo;Right.&rdquo; The fourth says, &ldquo;Left.&rdquo; You go left.</p>
+<p>Why does this work? Because there is one right way and many wrong ones. Those who know it all say the same. Those who do not know it each say something different. The right answers gather on one pile, and the wrong ones scatter.</p>
+<p>With a model one asks the same question several times, with some randomness when choosing the words, and counts.</p>
 {viz('gavote')}
+<h3>The animation, vote by vote</h3>
+<p>The question about the eggs again. On a single attempt the model is right with a chance of 60%. Path 1 ends at 16, a slip somewhere. Path 2: 18. Path 3: 18. Path 4: 18. Path 5: 18. Four to one for 18.</p>
+<p>If you had only asked once, you would have got the 16, and you would have had no reason to doubt it.</p>
+<p>Now set the chance to 0.4. More often wrong than right! And yet 18 can still win, since the wrong votes are spread over 16, 20, 24 and others. Change the seed a few times. Sometimes it goes wrong. It is no guarantee. It only shifts the odds.</p>
 {run('vote')}
+<h3>The numbers</h3>
+<p>Three votes for 18, one for 20, one for 16. 18 wins.</p>
+<p>Below that it is calculated how often the right side has a real majority, so more than half. With 1 attempt 60.0%. With 3 64.8%. With 5 68.3%. With 9 73.3%.</p>
+<p>Let us check the row with three by hand. All three right: 0.6 × 0.6 × 0.6 = 0.216. Exactly two right: 3 × 0.6 × 0.6 × 0.4 = 0.432. Together 0.648. It fits.</p>
+<p>In reality it is better, since a majority of more than half is not even necessary. It is enough if 18 has more votes than each of the others.</p>
 {fx('Chance a strict majority of n paths is right', 'P(majority) = sum over k &gt; n/2 of C(n, k) &times; p<sup>k</sup> &times; (1 &minus; p)<sup>n &minus; k</sup>', 'p is the chance one path is right. This is a lower bound, because wrong answers usually split their votes.', key=True)}
+<h3>What it costs, and the hidden gift</h3>
+<p>Five attempts cost five times as much. For a chat about the weather this is absurd. For the question whether a payment of 40,000 is correct it is nothing.</p>
+<p>There is a gift that many people overlook. The number of votes tells you how sure you can be. Five to zero: go ahead. Two to two to one: a person should look at this. A model that you ask, &ldquo;How sure are you?&rdquo; likes to say 95%. The votes are more honest.</p>
+<p>It only works for questions with one clear answer. Five poems cannot be counted. And if the model has learned something wrong, then all five say the same wrong thing. Five people from the same village all send you along the same wrong road if the map in the pub was wrong.</p>
 {note('Self consistency only helps when answers can be compared exactly, such as a number or a label. For essays, use a judge model or a rubric instead, covered in the Production section.', 'warn')}
 ''', kw=['self consistency', 'majority vote', 'sampling', 'Wang 2022', 'ensembling', 'binomial'])
 
 K.lesson('chain', 'Prompt chaining: one job, several small prompts', f'''
-{talk('A single giant prompt that extracts, classifies, writes and checks all at once is hard to get right and harder to debug. Prompt chaining splits the job into steps. Each prompt does one thing, and its output becomes the input to the next. Anthropic’s guidance lists the benefits: each step gets the model’s full attention, a failing step is easy to find and fix, and you can test each step alone. Good chains pass results between steps inside tags, and can run independent steps in parallel. A common pattern is a final self check step, where the model reviews the draft against the rules before it is sent.')}
+<h3>Four people making one sandwich</h3>
+<p>At a busy sandwich stall one person cuts the bread, the second puts things on it, the third wraps it up, the fourth takes the money. If the sandwiches are soggy, you go to number two. If the wrong thing comes out, you look at the slips of paper. If a single person did everything, you would only know, &ldquo;It is not good somehow.&rdquo;</p>
+<p>A long prompt that is supposed to read, sort, look something up, write and check at the same time is this single person. It works, more or less. And when it goes wrong, you do not know where. So one makes a chain: several small prompts, and the result of the one is the beginning of the next.</p>
 {run('chain')}
+<h3>Three steps with a customer&rsquo;s letter</h3>
+<p>A customer has written. First step: &ldquo;What is it about?&rdquo; Late delivery, wrong size, but friendly staff. Second step: &ldquo;What mood is it?&rdquo; Negative. Third step: &ldquo;Write an answer to these points.&rdquo; Out comes a sentence that apologises for both and offers an exchange.</p>
+<p>Each step is so small that one can see at a glance whether it is right. If the answer forgets the wrong size, you look: was it on the list from step one? If not, then the fault is there. If so, it is in step three. You repair one of them and leave the other in peace.</p>
 {steps('A support reply chain', [
     'Extract: list the customer’s problems from the message.',
     'Classify: label urgency and mood from that list.',
@@ -137,18 +182,37 @@ K.lesson('chain', 'Prompt chaining: one job, several small prompts', f'''
     ['Speed and cost', 'One call', 'Several calls (some can run in parallel)'],
     ['Best for', 'Simple tasks', 'Multi stage work and pipelines']],
     'Start with one prompt. Split it when one part keeps failing.')}
+<h3>The last step is the most valuable one</h3>
+<p>Look at step five: checking. A second prompt gets the draft, the list and the rules, and is only supposed to find mistakes. Why does this work, if it is the same model? For the same reason for which you should not read through your own letter straight after writing it but let it lie for an hour. Whoever is writing is occupied with writing. Whoever is only looking for mistakes finds some.</p>
+<h3>When one prompt is enough</h3>
+<p>Each link costs a call and a second or two. Five links, five seconds. For somebody sitting in front of a screen this is long. And there is a new danger: if step one forgets something, all the later ones never hear of it. With the newer models one single good prompt can do things for which one needed four two years ago. So begin with one. Cut it up where it breaks, and only there.</p>
 ''', kw=['prompt chaining', 'pipeline', 'decomposition', 'self check', 'parallel steps', 'workflow'])
 
 K.lesson('tot', 'Tree of thoughts and least to most: searching for an answer', f'''
-{talk('Some problems need trying, failing and going back, like a maze. In the Game of 24 you must combine four numbers with plus, minus, times and divide to make 24. Yao and colleagues in 2023 found GPT-4 with chain of thought solved only 4 percent of these puzzles. Their tree of thoughts method let the model propose several next steps, score how promising each one looked, keep the best few and back up from dead ends. That solved 74 percent. Least to most prompting, from Zhou and colleagues, works differently: first ask the model to break a hard problem into smaller sub questions, then solve them from easiest to hardest, feeding each answer forward. Both cost many more calls, so keep them for problems that really need search.')}
+<h3>The way out of the maze</h3>
+<p>In a maze of hedges you do not simply walk straight ahead until you stand in front of a hedge and then say, &ldquo;This is the exit.&rdquo; At every fork you think, &ldquo;This one looks better.&rdquo; You walk a bit. A dead end. You go back to the last fork and take the other one.</p>
+<p>With a chain of thought the model cannot go back. It writes line after line, and if the first step was a mistake, it marches on into the hedge. For arithmetic problems this is mostly all right. For real puzzles it is not.</p>
+<p>One such puzzle: you get four numbers, for example 4, 9, 10, 13, and are supposed to make 24 out of them with plus, minus, times and divided by. Try it yourself for a minute. You will notice that you begin, get stuck, and begin again. One solution is (10 − 4) × (13 − 9) = 6 × 4 = 24.</p>
 {deep('How a tree of thoughts run works', '<p>1. Propose: from the current partial solution, the model suggests a few possible next steps. 2. Evaluate: the model, or code, rates each one as sure, likely or impossible. 3. Search: keep the best few branches (breadth first) or follow one deeply and back up on failure (depth first). 4. Stop when a branch reaches a full answer that passes the check. In the Game of 24, code can verify the final sum exactly, which makes search very reliable.</p>')}
 {fx('Game of 24 success, GPT-4', '4% to 74%', 'chain of thought, then tree of thoughts (Yao et al. 2023)')}
+<h3>Four out of a hundred, 74 out of a hundred</h3>
+<p>GPT-4 with an ordinary chain of thought solved 4% of such puzzles. With the tree it was 74%. The same model. The difference is only that it may make several suggestions, judge each of them (&ldquo;Can this still turn into 24?&rdquo;), follow up the best, and turn back.</p>
+<p>Look at who does what here. The suggestions come from the model. The going back is organised by a quite ordinary program. And in this puzzle a program can also check at the end whether 24 really comes out. This is the ideal case. Wherever a computer can check the result with certainty, this kind of search is strong: calculations, program code with tests, timetables.</p>
 {see('ai', 'search-problems', 'Search problems in the AI subject', 'Breadth first, depth first and best first search, the same ideas tree of thoughts uses.')}
+<h3>The other method in this lesson</h3>
+<p>Least to most is quieter. &ldquo;Ayla has twice as many marbles as Ben, who has 3 more than Carla. Carla has 5. How many do all three have together?&rdquo; First question: how many does Ben have? 8. Second: how many Ayla? 16. Third: altogether? 29. Each answer goes into the next question. There is no going back, only a sensible order.</p>
+<p>Both cost far more calls. A tree with five suggestions per step and three steps is quickly 50 calls for one puzzle. Do not use a tree to write an e-mail.</p>
 ''', kw=['tree of thoughts', 'ToT', 'Game of 24', 'Yao 2023', 'least to most', 'search', 'backtracking', 'decomposition'])
 
 K.lesson('thinking', 'Reasoning models and thinking settings', f'''
-{talk('Since late 2024 many models are trained to reason before they answer. OpenAI’s o1 in September 2024 and DeepSeek R1 in January 2025 are well known examples, and Claude models can think before replying too. The model writes hidden reasoning tokens first, then the visible answer. You pay for those thinking tokens as output tokens, and harder problems use more of them. On the newest Claude models you steer this with an effort setting, from low to max, instead of writing “think step by step”. Some older tricks are now out of date: prefilling the start of the assistant reply returns an error on recent Claude models, and structured output settings replace it. The lesson is simple. Read the current documentation for your model, because good practice moves fast.')}
-{api('thinking.py', THINKING, {7: 'Effort trades thinking depth for speed and cost. The default on Opus 5.5 is medium.', 13: 'Ask for the exact output shape you want.', 15: 'The reply holds content blocks. Print the text ones.', 18: 'Thinking counts as output tokens, so watch the bill.'})}
+<h3>The pupil who now makes notes by herself</h3>
+<p>For years the teacher had to say, &ldquo;Write down your working.&rdquo; One day a girl comes into the class who does it without being asked. She takes a sheet for rough work, scribbles, crosses out, begins again, and then writes one clean line on the paper. You do not have to say anything to her any more. Only sometimes, &ldquo;For this one you need not think for so long.&rdquo;</p>
+<p>Since the end of 2024 models have been like this. OpenAI&rsquo;s o1 was the first well-known one, then came DeepSeek R1, and the newer Claude models do it as well. They were rewarded for right results during the training, and in doing so they learned to try things out, to check, and to say, &ldquo;Wait, that cannot be right.&rdquo; All this happens before the first word that you see.</p>
+{api('thinking.py', THINKING, {7: 'Effort trades thinking depth for speed and cost. The default on Opus 5.6 is medium.', 13: 'Ask for the exact output shape you want.', 15: 'The reply holds content blocks. Print the text ones.', 18: 'Thinking counts as output tokens, so watch the bill.'})}
+<h3>The line with the effort</h3>
+<p>You no longer control it with magic sentences but with a setting. effort has five steps: low, medium, high, xhigh, max. In the example it is a calculation with times, and it says high. That is generous, for a train at 9:40 plus 2 hours 35 minutes &ldquo;low&rdquo; would be enough as well. The result is 12:15.</p>
+<p>max_tokens is 16,000 here, although the answer has five characters. The thinking counts too. If you only allowed 100, it could happen that everything is used up for thinking, and you get an empty answer. This is a typical mistake when changing over from an old model.</p>
+<p>At the end the number of tokens is printed, thinking included. Look at it. With a difficult question it may be 4,000, for an answer of one line.</p>
 {versus('Prompted or trained reasoning', ['', 'Chain of thought prompt', 'Reasoning model'], [
     ['How', 'You ask for steps in the prompt', 'Trained to think before answering'],
     ['Control', 'Wording and examples', 'Effort or thinking settings in the API'],
@@ -156,20 +220,39 @@ K.lesson('thinking', 'Reasoning models and thinking settings', f'''
     ['Old tricks', 'Useful on small models', '“Think step by step” and prefill no longer needed']],
     'Use the reasoning setting the model offers. Keep prompts clear about the goal and the output shape.')}
 {note('Prefill (writing the first words of the assistant reply yourself) returns a 400 error on Claude 4.6 and later Opus and Sonnet models and on Claude Haiku 5.5. Use structured outputs, covered in Prompts 2.2, to force a format.', 'exam')}
+<h3>What you have to unlearn</h3>
+<p>With such models a few old habits are harmful. Do not write a recipe for the thinking: &ldquo;First do A, then B, then C.&rdquo; Its own way is often better than yours. Tell it the goal and what a good answer looks like.</p>
+<p>Do not ask it to write out its thinking again in the answer. It costs double and does not make anything better.</p>
+<p>And the old trick of writing the first words of the answer for the model, for example an open bracket, so that data comes out: with the new Claude models this gives an error. For this there is something better, and it is the subject of the chapter after next.</p>
 ''', kw=['reasoning models', 'thinking', 'effort', 'o1', 'DeepSeek R1', 'adaptive thinking', 'prefill', 'thinking tokens'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner asks the model to show its working and to put the answer on its own line. A student picks between few shot reasoning, self consistency and chaining for each task. A professional builds chains with checks between steps and measures cost against accuracy. An expert uses search methods, automatic prompt optimisers such as DSPy, and the reasoning controls of each model family.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Ask for steps, then a final answer in a fixed line. Break big jobs into smaller questions.</p>',
     '<p>Few shot and zero shot chain of thought, self consistency votes, least to most, and parsing answers with code.</p>',
     '<p>Prompt chains with tags between steps, self check steps, parallel calls, and cost against accuracy curves on a test set.</p>',
     '<p>Tree of thoughts style search with verifiers, DSPy (Khattab et al. 2023) to compile and tune prompts from data, and effort tuning on reasoning models.</p>')}
 {grow('Ask for steps and a clear final answer.', 'Choose a reasoning method per task.', 'Build, measure and tune reasoning pipelines.')}
+<h3>A second example: the quiz team of the Blue Heron</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the pub called the Blue Heron there is a quiz every Tuesday. The team at table four has been last for a year. There are five of them, and Marek always calls out the answer. He is quick. He is also often wrong.</p>
+<p>The landlady, Orla, feels sorry for them. &ldquo;Marek,&rdquo; she says, &ldquo;just tell the others how you get there.&rdquo; The next question: &ldquo;How many Olympic Summer Games were there between 1950 and 2000?&rdquo; In the past he would have said &ldquo;Ten!&rdquo; Now he mutters, &ldquo;Every four years. 1952, 56, 60...&rdquo; At 1972 his neighbour begins to count along with her fingers. 13. It is right. &ldquo;You knew it all along,&rdquo; says Orla. &ldquo;You only never listened to yourself.&rdquo;</p>
+<p>It does not help with everything. &ldquo;What is the capital of Mongolia?&rdquo; &ldquo;Well, first of all, Mongolia is in Asia...&rdquo; says Marek, and everybody groans. Either one knows it or one does not.</p>
+<p>In spring they get a new rule. Each one writes their answer on a beer mat, face down, without saying anything. Then they turn them over. &ldquo;1967, 1967, 1971, 1967, 1958.&rdquo; They take 1967. If all five are the same, they put their joker on it. If there are five different ones, they know that nobody knows. &ldquo;This is nearly the more important thing,&rdquo; says Orla.</p>
+<p>One evening everybody has written the same and it is wrong. All five had seen the same bad film about it.</p>
+<p>For the long questions, the ones with the picture and the text, they share the work out. Bea reads it aloud and writes down what is being asked. Tom looks for the numbers. Marek calculates. And Ruth, who never knows anything about sport, reads the finished answer once more and asks, &ldquo;Does this fit with the question?&rdquo; It was Ruth who found out in May that they had calculated kilometres, and miles had been asked for.</p>
+<p>Then there is the final round, a logic puzzle with matches. In the past they had started moving them and in the end sat there with a wrong picture. Now they lay out three beginnings next to each other. &ldquo;This one cannot lead to anything.&rdquo; Away. &ldquo;This one looks good.&rdquo; After four moves it goes wrong. Back to the fork. It takes nine minutes, and they have ten.</p>
+<p>In the autumn a student joins them, Imke. She says nothing for a while, scribbles on her own mat, crosses something out, and then says the answer. Marek wants to help her. &ldquo;First write down what you know, then...&rdquo; Orla puts a hand on his shoulder. &ldquo;Let her. She does this by herself. Only tell her whether it has to be quick.&rdquo;</p>
+<p>At Christmas they are third. The first prize is a ham. They get the consolation prize, a clock that goes wrong. &ldquo;Better than ten,&rdquo; says Marek.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If the model shows its working, then I can check how it came to its answer.&rdquo; You can check whether the working is right. This is useful. But it is not certain that the answer came about in this way. In experiments researchers put a hint about the solution into the question. The models used the hint and then wrote a beautiful derivation in which the hint was not mentioned at all. People do this too, by the way. We decide by feeling and find the reasons afterwards. So check the result and not only the story about it.</p>
 {lab('Compare three ways', 'Pick five word problems from a school maths book. In any chat app, ask each one three ways: answer only, with “show your working”, and three separate times to take a vote. Note which way gets the most right and how much longer the answers are.')}
 ''', kw=['beginner', 'expert', 'DSPy', 'prompt optimisation', 'verifier'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Give a friend this problem and demand an answer within three seconds: &ldquo;A bat and a ball cost 1.10 together. The bat costs 1 more than the ball. What does the ball cost?&rdquo; Nearly everybody says 10 cents. Then give them a pen and one minute. with 5 cents and 1.05 it works out. This is chain of thought in a person.</p>
+<p>Then calculate: a model is right with a chance of 0.7. How often does it have the majority with three attempts? You should get 0.784. And would these 8 percentage points be worth three times the price to you for your task?</p>
 {recap([
     '<b>Chain of thought</b>: steps before the answer give the model room to work (Wei et al. 2022).',
     '<b>Zero shot</b>: “Let’s think step by step” lifted MultiArith from 17.7% to 78.7% (Kojima et al. 2022).',

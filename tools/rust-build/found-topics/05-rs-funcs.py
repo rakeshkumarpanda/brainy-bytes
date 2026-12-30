@@ -124,25 +124,51 @@ fn main() {
 ''')
 
 K.lesson('fn', 'Writing functions', f'''
-{talk('A function is a named recipe. You write fn, a name in snake case, round brackets with the inputs, called parameters, and a body in curly braces. Every parameter must have a type. If the function gives back a value, you write an arrow and the return type after the brackets. Functions can be written before or after main, the order does not matter.')}
+<h3>The hatch between kitchen and dining room</h3>
+<p>In some old inns there is a hatch in the wall between the kitchen and the dining room. The waiter pushes a slip through: two soups, one without onions. A while later two soups come out. What happens in between the waiter cannot see and does not need to know. If the kitchen buys a new stove tomorrow, nothing changes at the hatch.</p>
+<p>A function is such a kitchen with a hatch. You push something in, something is done with it, and something comes out. What you push in are the parameters. What comes out is the return value. And the most useful thing about it is the wall: whoever uses the function only has to know the hatch.</p>
 {run('basic')}
 {wwh('A named block of code with typed inputs (parameters) and an optional typed output (return type).',
      'To reuse a calculation, give it a clear name and test it on its own.',
      'Call it with its name and arguments: <code>rectangle_area(4, 7)</code>. The body runs and the last expression is the result.')}
+<h3>Three functions looked at closely</h3>
+<p><code>say_hello(name: &amp;str)</code> takes a text and prints a greeting. Nothing comes out of the hatch. It does something, but it gives nothing back.</p>
+<p><code>rectangle_area(width: u32, height: u32) -&gt; u32</code> takes two whole numbers. The arrow says: a whole number comes out. In the body there is only <code>width * height</code>. 4 times 7 is 28, and this is what the second line shows.</p>
+<p><code>bmi</code> works with decimal numbers. 68 divided by 1.72 times 1.72 is 68 divided by 2.9584, and that is 22.985. In the output there is <code>23.0</code>, because <code>{{:.1}}</code> asks for one place after the decimal point.</p>
+<p>Notice as well that <code>main</code> is right at the top and calls functions that only come further down. In Rust the order in the file does not matter. This is practical, since you can put the most important thing at the top, as in a newspaper.</p>
 {table(['Part', 'Example', 'Rule'], [
     ['Name', '<code>rectangle_area</code>', 'snake_case'],
     ['Parameters', '<code>(width: u32, height: u32)</code>', 'Every parameter needs a type'],
     ['Return type', '<code>-&gt; u32</code>', 'Leave it out when nothing is returned (then it is unit ())'],
     ['Body', '<code>{{ width * height }}</code>', 'The last expression is the value returned'],
 ])}
+<h3>Why the types have to be written down here</h3>
+<p>With variables Rust works out the type on its own. For functions you have to write it, for each parameter and for what comes back. The compiler could work it out in many cases, but the people who made Rust decided against it.</p>
+<p>Think of the hatch again. There is a small sign on it: &ldquo;Orders here, on a slip, please with table number.&rdquo; The sign is a contract. If the kitchen does something else inside, it is the kitchen&rsquo;s mistake. If the waiter pushes in a banknote, it is the waiter&rsquo;s mistake. Without the sign you could only ever say that something somehow does not fit.</p>
+<p>It is the same with the compiler. Because the types are fixed at the border, it can tell you on which side of the wall the mistake is. And you can read the first line of a function and know how to use it, without looking inside.</p>
+<h3>How long should a function be</h3>
+<p>There is no law. A useful test is the name. If you can say in three or four words what the function does, it has the right size. If you need an &ldquo;and&rdquo; for it, such as &ldquo;reads the file and works out the average and prints it&rdquo;, these are three functions. In the end it is a question of being able to test each one on its own.</p>
 ''', kw=['fn', 'function', 'parameter', 'return type', 'snake_case'])
 
 K.lesson('expr', 'Statements and expressions', f'''
-{talk('This is one of the most important ideas in Rust. An expression is something that gives back a value, like 5 plus 6, a function call, or a whole block in curly braces. A statement does an action and gives back nothing, like a let line. Adding a semicolon to the end of an expression turns it into a statement and throws the value away. That is why the last line of a function has no semicolon: it is the value the function returns.')}
+<h3>The question and the remark</h3>
+<p>In a conversation there are two kinds of sentences. &ldquo;What time is it&rdquo; gets something back. &ldquo;I am closing the window now&rdquo; is a remark, nobody hands you anything for it. Both are useful, but you only wait for an answer with the first.</p>
+<p>In Rust this difference is called expression and statement. An expression has a value: <code>5 + 6</code> has the value 11. A statement does something and has none: <code>let x = 5;</code> creates a variable, and that is all.</p>
+<p>In most languages this is a detail for specialists. In Rust it is what the whole language is built on, because surprisingly many things are expressions. A block in curly brackets has a value. An <code>if</code> has a value. Even a loop can have one.</p>
 {run('blocks')}
+<h3>The value of a block</h3>
+<p>Look at the first part. There is a block with two lines: <code>let x = 3;</code> and <code>x + 1</code>. The first ends with a semicolon, the second does not. The value of the whole block is the last line without a semicolon, so 4. That is assigned to <code>y</code>.</p>
+<p>The <code>x</code> lives only inside this block. This is a neat way of calculating something with a few intermediate steps without the helper names lying around afterwards. Like a workbench that folds away when you are finished.</p>
+<p>The second part does the same with <code>if</code>. With 72 marks the first condition is not true, the second is, and the value of the whole construction is <code>"B"</code>. In other languages you would first create an empty variable and then fill it in three places. Here there is one place.</p>
 {viz('rsexpr')}
+<h3>Watching the semicolon</h3>
+<p>Play the animation once with the values as they are. 40 times 2 is 80, plus 5 makes 85, and 85 is what comes out of the function. Then tick the box &ldquo;Put a semicolon after the last line&rdquo; and play it again. Now nothing comes out at the end, and the compiler complains.</p>
+<p>One single character, and the function does something completely different. A semicolon means: do it and throw away the result. You can hear it as &ldquo;and that was that&rdquo;.</p>
 {run('semi')}
 {compiler('error[E0308]: mismatched types. The function promised i32, but the body gives back the unit type () because of the semicolon. The help line says exactly what to do: remove this semicolon to return this value.')}
+<h3>The most frequent mistake of the first week</h3>
+<p>You will make this mistake, everyone does, because in other languages there has to be a semicolon at the end of each line. So remember what the message looks like. &ldquo;expected i32, found ()&rdquo; says: a number was promised, and nothing came out of the hatch. And with it the compiler draws an arrow to the semicolon and tells you to remove it.</p>
+<p>Once you have understood why the message comes, the opposite is easy too. If a function is not supposed to give anything back, then put a semicolon after the last line, and everything is fine.</p>
 {table(['Code', 'Kind', 'Value'], [
     ['<code>let x = 5;</code>', 'Statement', 'none'],
     ['<code>5 + 6</code>', 'Expression', '11'],
@@ -153,15 +179,35 @@ K.lesson('expr', 'Statements and expressions', f'''
 ''', kw=['statement', 'expression', 'semicolon', 'block', 'E0308', 'unit'])
 
 K.lesson('return', 'return, early exits and returning several values', f'''
-{talk('You can still use the return keyword to leave a function early, for example when a child gets in free. Most Rust code uses return only for early exits and lets the last expression be the normal result. To give back several values, return a tuple and unpack it where you call the function.')}
+<h3>Leaving the queue early</h3>
+<p>At the post office there is a queue. A person comes in who only wants to put a letter in the box. They do not queue. They put the letter in and leave again. Everybody else goes the normal way.</p>
+<p><code>return</code> is this shortcut. It ends the function at once and gives back the value that stands behind it. In Rust you use it only for such early exits. On the normal way the last line without a semicolon is enough.</p>
 {run('early')}
+<h3>Following the three ages</h3>
+<p>At 3 the first condition is true. <code>return 0</code> ends the function, and the rest is never looked at. At 30 neither condition is true, and so the last line counts: 100. At 65 it is the second one: 50.</p>
+<p>This pattern has a name, guard clauses. You deal with the special cases first, one after the other, and send them away. What is left at the bottom is the normal case, without any indentation and easy to read. The alternative would be an <code>if</code> in an <code>else</code> in an <code>if</code>, and after the third level nobody can find the way out.</p>
 {run('tuple')}
+<h3>Giving back several things at once</h3>
+<p>A function has only one hatch. If two things are supposed to come out, you put them on a tray. The tray is the tuple from the last chapter. <code>-&gt; (i32, i32)</code> promises two whole numbers, and <code>(lo, hi)</code> in the last line delivers them. Where the function is called, <code>let (low, high) = ...</code> unpacks the tray again.</p>
+<p>Follow the search with the five temperatures 31, 27, 35, 29 and 33. At the beginning 31 is the smallest and the largest. At 27 the smallest becomes 27. At 35 the largest becomes 35. The other two change nothing. So 27 and 35, and the range is 8.</p>
+<p>With two values a tuple is good. From four onwards nobody knows any more which one is which. Then you give the parts names, and for that there are structs, which come in the next section.</p>
+<p>One more thing about this function, since you are learning to look closely: what happens with an empty list. <code>values[0]</code> would then reach for something that does not exist, and the program would stop. In a real program you would give back an <code>Option</code> here. The tuple would be in the box, and for an empty list there would be <code>None</code>.</p>
 {note('A function that never returns at all, like one that exits the process or loops forever, has the return type <code>!</code>, called the never type. It became fully stable in Rust 1.100 (November 2026).', 'tip')}
 ''', kw=['return', 'early return', 'tuple return', 'never type'])
 
 K.lesson('print', 'Printing and formatting', f'''
-{talk('println prints a line, print prints without a new line, and eprintln prints to the error stream. format makes a String instead of printing. Inside the curly braces you can put a variable name directly, a colon question mark for the debug view, a dot and a number for decimal places, and arrows for alignment. These all come from the standard formatting system called std fmt.')}
+<h3>The form with the blanks</h3>
+<p>You know forms from the council in which it says &ldquo;Name: ........ Date of birth: ........&rdquo;. The text is fixed, and the gaps are filled in. <code>println!</code> works like this. The curly brackets are the gaps, and what stands after the comma, or the name inside the bracket, is what goes in.</p>
 {run('fmt')}
+<h3>Going through line by line</h3>
+<p>The first line has both forms in it. <code>{{name}}</code> takes the variable with this name. <code>{{}}</code> takes the next thing after the comma, here the number of items.</p>
+<p><code>{{:?}}</code> is the second view of a value. There is one for people and one for programmers. For people it says Asha. For programmers it says &ldquo;Asha&rdquo; with the quotation marks, so that you can see that it is a text, and lists are shown with brackets and commas. When you are looking for a mistake, you nearly always want the second.</p>
+<p>Then come three lines with the same name in a field that is eight places wide. <code>&gt;</code> pushes it to the right, <code>&lt;</code> to the left, and <code>^</code> into the middle. The vertical line at the end is only there so that you can see where the field ends. You need this when you want to print columns of numbers one below the other.</p>
+<p><code>{{pi:.2}}</code> cuts to two places after the decimal point, and it rounds while doing so. <code>{{:08.3}}</code> means eight places altogether, three of them after the decimal point, and the empty ones at the front are filled with zeros: <code>0003.142</code>, count along, these are eight characters with the point.</p>
+<p>In the last line but one the same three numbers are written in different number systems. 10 is <code>1010</code> in binary, 255 is <code>ff</code> with sixteen digits, and 8 is <code>10</code> with eight digits.</p>
+<h3>Two exits for text</h3>
+<p><code>eprintln!</code> prints as well, but through a second door. In the output here it is under &ldquo;standard error&rdquo;. Why two doors. If somebody redirects the output of your program into a file, then the results go into the file, and the messages for people still appear on the screen. Whoever writes everything through the first door has the sentence &ldquo;please wait&rdquo; in the middle of their table later.</p>
+<p><code>format!</code> prints nothing at all. It fills in the form and gives you the finished text, so that you can put it into a variable.</p>
 {table(['Placeholder', 'Meaning', 'Example output'], [
     ['<code>{{}}</code>', 'Display, for people', 'Asha'],
     ['<code>{{name}}</code>', 'A variable by name', 'Asha'],
@@ -172,26 +218,52 @@ K.lesson('print', 'Printing and formatting', f'''
     ['<code>{{:08.3}}</code>', 'Width 8, zero padded, 3 decimals', '0003.142'],
     ['<code>{{:b}}</code> <code>{{:x}}</code> <code>{{:o}}</code>', 'Binary, hex, octal', '1010 ff 10'],
 ])}
+<h3>Mistakes in the form are found early</h3>
+<p>If you write three gaps and deliver only two values, the program is not built. In many languages you would only notice this when the line is run, perhaps in the message for an error that occurs once a year. This is the reason why <code>println!</code> is a macro with an exclamation mark: it reads the form while the program is being built and compares the gaps with the values.</p>
 ''', kw=['println!', 'format!', 'eprintln!', 'Debug', 'Display', 'formatting'])
 
 K.lesson('comments', 'Comments and documentation', f'''
-{talk('Two slashes start a comment that the compiler ignores. Three slashes start a documentation comment that describes the next item. cargo doc turns those into a website, and code examples inside them are run as tests. Two slashes and an exclamation mark describe the whole file or crate.')}
+<h3>The note on the fuse box</h3>
+<p>In a fuse box there is often a strip with handwritten notes: &ldquo;Kitchen&rdquo;, &ldquo;Hall and bathroom&rdquo;, and next to one fuse &ldquo;do not switch off, freezer&rdquo;. The first two you could find out by trying. The third is worth gold, since it says why.</p>
+<p>Comments in code are such notes. The compiler skips them. The best ones do not say what the line does, because you can see that. They say why it is there.</p>
 {table(['Comment', 'Used for'], [
     ['<code>// note</code>', 'A normal comment for readers of the code'],
     ['<code>/* ... */</code>', 'A block comment, rarely used'],
     ['<code>/// Adds one.</code>', 'Documentation of the next function, struct or module'],
     ['<code>//! A crate for ...</code>', 'Documentation of the whole file or crate'],
 ])}
+<h3>Three slashes instead of two</h3>
+<p>With three slashes the note becomes part of the public description. <code>cargo doc</code> collects all of them and builds a website from them. The pages on docs.rs, where you will look up every package, were made in exactly this way.</p>
+<p>There is a clever addition. If you write an example into such a comment, then <code>cargo test</code> runs it. An instruction that no longer works is noticed right away. How many instructions have you followed in your life that were out of date. Here that cannot easily happen.</p>
 {run('recur')}
+<h3>A function that calls itself</h3>
+<p>Imagine a row of people in front of a cinema. You want to know what place you have, and it is too crowded to look. So you ask the person in front of you: what number are you. They do not know either and ask the one in front of them. This goes on up to the very first person, who says: I am number 1. And now the answers come back. 2, 3, 4, and finally you know yours.</p>
+<p><code>factorial</code> works like this. 5! means 5 times 4 times 3 times 2 times 1. The function says: this is 5 times whatever comes out for 4. For 4 it asks for 3. This goes on down to 0, where the answer is known, it is 1. Then it is multiplied on the way back.</p>
 {mem('Each call of factorial gets its own stack frame with its own n. factorial(5) waits for factorial(4), and so on down to factorial(0). Then the answers multiply back up: 1, 1, 2, 6, 24, 120. Press Run line by line to watch the frames.')}
+<h3>What happens in the memory</h3>
+<p>Each call that is still waiting for an answer needs a tray of its own on the stack, with its own <code>n</code>. For <code>factorial(5)</code> six trays lie one on top of the other at the deepest point, for 5, 4, 3, 2, 1 and 0.</p>
+<p>Suppose each tray takes 50 bytes. For a depth of 6 that is 300 bytes, nothing. The main thread usually has 8 megabytes for this on Linux, so there is room for about 160,000 trays. If a function calls itself a million times deep, the stack overflows and the program is ended. For such depths you take a loop. For trees and folders within folders, which are rarely more than 30 deep, a function that calls itself is often the clearest solution.</p>
+<p>The first line, <code>if n == 0</code>, is the person at the front of the queue. If you forget them, the questions never stop.</p>
+<h3>A second example: the ferry timetable in Kotor</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Jelena works for a small boat company in the bay of Kotor in Montenegro. She has a program that works out what a trip costs, and it consists of one single function with 140 lines. In it the distance is worked out, then the fuel, then the discount for groups, then the text for the invoice is put together.</p>
+<p>In June the tax rate changes. Jelena finds the number in two places and changes it. In August a customer calls: the invoice is right, but the offer beforehand was different. There had been a third place.</p>
+<p>In the autumn she takes the program apart. <code>distance_km(from, to)</code> gives back a decimal number. <code>fuel_litres(distance)</code> takes it and gives back another one. <code>price(litres, people)</code> applies the discount, and children&rsquo;s groups are dealt with in the first two lines with an early <code>return</code>. <code>with_tax(price)</code> is one line long, and the tax rate is in it exactly once. The text at the end is only made from the finished numbers, with <code>{{:.2}}</code> for the two places after the decimal point.</p>
+<p>Now she can check each part on its own. If she puts 12 kilometres into <code>fuel_litres</code>, she knows what has to come out. It takes ten minutes to find out that the mistake with the discount is in <code>price</code>, because the parts before it are right.</p>
+<p>The total number of lines went up from 140 to 160. Nobody has to read 160 lines, though. You read the names of five functions and then look into one with 20.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>A function is a named recipe. You give it inputs and it gives back an answer.</p>',
     '<p>Functions have typed parameters and a return type. The last expression of the body is the result. A semicolon turns an expression into a statement whose value is unit.</p>',
     '<p>Rust is expression oriented: if, match, loop and blocks are all expressions. Diverging expressions like return, break, panic!() and loop without break have type ! and can stand in for any type.</p>',
     '<p>The calling convention, inlining and tail position matter for performance. Rust does not guarantee tail call elimination, so deep recursion can overflow the stack. The become keyword for guaranteed tail calls is still an unstable feature.</p>')}
+<h3>A wrong belief: more functions make a program slower</h3>
+<p>Each call costs something, one thinks. Something has to be put on the stack and fetched again. That is true, it is a few billionths of a second. But in the version built with <code>--release</code> the compiler simply copies short functions into the place where they are called. This is called inlining. Of the five functions of Jelena there may not be a single call left in the finished program.</p>
+<p>So cut your code up in the way that lets people read it best. The rest is the business of the compiler.</p>
 ''', kw=['comments', 'doc comments', 'cargo doc', 'recursion', 'stack frame'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: take a recipe that you know by heart and write it as a row of functions with inputs and outputs. <code>chop(onions) -&gt; onion_pieces</code>, <code>fry(onion_pieces, oil) -&gt; base</code>. You will notice that you suddenly have to say precisely what each step needs. This is the whole art of it.</p>
 {recap([
     '<b>fn</b> name(param: Type) -&gt; Return {{ body }}. Every parameter has a type.',
     '<b>Expressions</b> give values, <b>statements</b> do not. A semicolon turns an expression into a statement.',

@@ -1,0 +1,59 @@
+//== java
+int[] places(String word) {
+@pl     return IntStream.range(0, K).map(i -> hash(word, i) % M).toArray();
+}
+
+void add(String word) {
+@add     for (int p : places(word)) lamps[p] = 1;
+}
+
+boolean seen(String word) {
+@ask     for (int p : places(word))
+@no         if (lamps[p] == 0) return false; // surely new
+@yes     return true;                         // probably seen
+}
+//== typescript
+function places(word: string): number[] {
+@pl   return Array.from({ length: K }, (_, i) => hash(word, i) % M);
+}
+
+function add(word: string) {
+@add   for (const p of places(word)) lamps[p] = 1;
+}
+
+function seen(word: string): boolean {
+@ask   for (const p of places(word))
+@no     if (lamps[p] === 0) return false;     // surely new
+@yes   return true;                           // probably seen
+}
+//== go
+func places(word string) (found [K]uint32) {
+@pl 	for i := range found { found[i] = hash(word, i) % M }
+@pl 	return found
+}
+
+func add(word string) {
+@add 	for _, p := range places(word) { lamps[p] = 1 }
+}
+
+func seen(word string) bool {
+@ask 	for _, p := range places(word) {
+@no 		if lamps[p] == 0 { return false }  // surely new
+@ask 	}
+@yes 	return true                          // probably seen
+}
+//== rust
+fn places(word: &str) -> impl Iterator<Item = usize> {
+@pl     (0..K).map(move |i| hash(word, i) % M)
+}
+
+fn add(&mut self, word: &str) {
+@add     for p in places(word) { self.lamps[p] = 1; }
+}
+
+fn seen(&self, word: &str) -> bool {
+@ask     for p in places(word) {
+@no         if self.lamps[p] == 0 { return false; } // surely new
+@ask     }
+@yes     true                                 // probably seen
+}

@@ -12,7 +12,9 @@ chapter('go-maps')
 K = Kit()
 
 K.lesson('basics', 'Maps: look up by name', f'''
-{talk('A map stores pairs: a key and its value. It is like a phone book, where you look up a name and get a number, or a school register where a roll number gives you a student. Finding a value by key is very fast, almost the same speed whether the map holds ten items or ten million. Keys must be a type that can be compared with equals, such as strings, numbers, or structs made of those. Slices and maps cannot be keys.')}
+<h3>The cloakroom attendant</h3>
+<p>At the opera you hand in your coat. The attendant gives you a tag, 214. After the performance you put the tag on the counter, and she goes straight to hook 214. She does not walk past 800 coats and ask each time, &ldquo;Is it this one?&rdquo;</p>
+<p>With a slice you find something if you know the place. If you only know the name, you have to look through everything. A map is the cloakroom. You give it a key, and it goes straight to the value. &ldquo;rice&rdquo; gives 40. Whether there are ten things hanging in there or ten million makes hardly any difference.</p>
 {gorun('maps', """
 package main
 
@@ -44,6 +46,13 @@ func main() {
       14: 'The comma ok form: ok says if the key was there. A missing key gives the zero value 0.',
       17: 'delete removes a key. Deleting a missing key is fine.',
       22: 'make with a size hint saves the map from growing while you fill it.'})}
+<h3>Going through the shop</h3>
+<p><code>map[string]int</code> reads: a map with texts as keys and whole numbers as values. In the beginning there are rice and sugar. Salt is added simply by writing it in. From the rice 5 are taken away. The output says 35, and there are 3 kinds.</p>
+<p>Then somebody asks about tea. There is none. In many languages the program would stop here. Go says <code>0 false</code>. The 0 is the zero value, and the false means: this was not in there at all.</p>
+<h3>&ldquo;None&rdquo; and &ldquo;never heard of it&rdquo;</h3>
+<p>This difference is important. If you only write <code>n := stock["tea"]</code>, you get 0. Is the tea sold out, or do you not stock tea at all? You cannot see it from the 0.</p>
+<p>This is why there is the second value, by custom called <code>ok</code>. True means that the key was there, whatever the value is. If you are interested in the difference, take both. If you are not, take one. Both are good Go. But decide it on purpose.</p>
+<p><code>delete</code> takes something out. If it was not there in the first place, nothing happens, no error.</p>
 {table(['Code', 'Meaning'], [
     ['<code>m[k] = v</code>', 'Add or replace'],
     ['<code>v := m[k]</code>', 'Read. A missing key gives the zero value'],
@@ -51,11 +60,23 @@ func main() {
     ['<code>delete(m, k)</code>', 'Remove one key'],
     ['<code>clear(m)</code>', 'Remove every key (Go 1.21)'],
     ['<code>len(m)</code>', 'Number of keys']])}
+<h3>What can be a tag</h3>
+<p>A key must be something of which one can say clearly whether two are equal. Text, numbers, true and false. A struct made of these as well, which is very useful: a point with X and Y can be the key for a map of a game board. A slice cannot. You know why. It is a frame, and what can be seen in it can change at any moment. A tag whose number changes in your pocket is not a tag.</p>
 {note('A nil map (var m map[string]int) can be read, but writing to it panics with assignment to entry in nil map. Always create maps with a literal or make.', 'warn')}
+<h3>A map that was never set up</h3>
+<p><code>var m map[string]int</code> is a cloakroom that exists only on the plan. You may ask whether something hangs there, and the answer is a polite &ldquo;no&rdquo;. But if you want to hang something up, the program stops: &ldquo;assignment to entry in nil map&rdquo;. There is not a single hook. This is different from the slice, to which one can append from nothing.</p>
+<p>So a map needs either <code>make(map[string]int)</code> or curly brackets, <code>map[string]int{{}}</code>. It often goes wrong inside a struct. Somebody creates an order, the field with the notes is a map, nobody has set it up, and three weeks later the first person writes a note.</p>
+<h3>Handing a map to a function</h3>
+<p>If you give a map to a function, then it works in your cloakroom and not in a copy. A map variable is only a reference to the place where everything hangs. If the function deletes something, it is gone for you too. If you want to have a second cloakroom with the same content, there is <code>maps.Clone</code>.</p>
 ''', kw=['map', 'key value', 'comma ok', 'delete', 'clear', 'nil map', 'comparable keys', 'make'])
 
 K.lesson('loop', 'Looping, counting and sorting keys', f'''
-{talk('You can walk through a map with for range and get each key and value. But the order is not fixed. Go even shuffles the starting point on purpose, so nobody writes code that quietly depends on an order. When you need a stable order, for example to print a report, collect the keys into a slice, sort it, and then loop over the sorted keys. A very common job for maps is counting things, like how many times each word appears in a sentence.')}
+<h3>The bag of marbles</h3>
+<p>You put marbles into a bag, first the red one, then the blue one, then the green one. Then you take them out one after the other. Nobody would expect the red one to come first. In the bag there is no first.</p>
+<p>A map is a bag. You can go through it with <code>range</code>, and each comes exactly once. But in which order nobody promises you.</p>
+<h3>Go shakes the bag on purpose</h3>
+<p>The makers of Go went one step further. They shake the bag before each time. If you run the same program twice, the order is different each time.</p>
+<p>This looks like chicanery and is help. If the order happened to be the same in 99 of 100 cases, then you would build something on it without noticing. The test is green, the program goes to the customers, and there it goes wrong. By shaking, the mistake shows up on the first evening.</p>
 {gorun('count', """
 package main
 
@@ -84,17 +105,40 @@ func main() {
 """, {12: 'count[w]++ works even for a new word, because a missing key reads as 0.',
       16: 'Collect the keys. The range order is random.',
       19: 'Sort the keys for a stable report.'})}
+<h3>Counting words</h3>
+<p>This program is worth learning by heart. You will need it a hundred times in your life.</p>
+<p>&ldquo;the cat and the dog and the bird&rdquo;. <code>strings.Fields</code> makes eight words out of it. For each one there is <code>count[w]++</code>. The first time the word is not in the map at all, so 0 comes out, one is added, and 1 is put in. No check, no &ldquo;is it already there?&rdquo;. The zero value that you know from chapter 1.3 does the work.</p>
+<p>Then the bag is tipped out into a slice, the slice is sorted, and one goes through it in this order. and 2, bird 1, cat 1, dog 1, the 3. If you leave out the sorting, the result is correct and looks different each time. For a report that somebody compares with yesterday&rsquo;s this is unusable.</p>
 {note('Since Go 1.23 you can write <code>slices.Sorted(maps.Keys(count))</code> in one line, because maps.Keys returns an iterator (Data 3.2).', 'tip')}
+<h3>Changing something while going through</h3>
+<p>You may delete entries while you are going through a map. This is expressly allowed. If you add something while doing so, it can turn up later in the round or not. Nobody can tell you. So do not do it. Collect the new ones in a slice and put them in afterwards.</p>
+<h3>Saying it in the order that people expect</h3>
+<p>Nearly every list for people wants an order, and which one is a decision. By name, as in the program, so that one finds something. Or by number, so that the most frequent is at the top. For the second, one takes the words out into a slice as well, and sorts by comparing the numbers instead of the words. &ldquo;and 2&rdquo; and &ldquo;the 2&rdquo; would then be equal, so one needs a second rule for a tie, the name for instance. If you leave out this second rule, two equal ones swap places from one run to the next, and somebody will ask you why the report has changed although nothing has happened.</p>
+<p>In the example each word occurs with its count: &ldquo;the&rdquo; 3, &ldquo;and&rdquo; 2, and the three animals once each. 3 + 2 + 1 + 1 + 1 is 8, as many as there were words. Do this check with every count you write. It takes three seconds and finds the mistakes that otherwise go to the customers.</p>
 ''', kw=['range over map', 'random order', 'word count', 'sorted keys', 'maps.Keys'])
 
 K.lesson('inside', 'Inside a map: Swiss tables', f'''
-{talk('How can a map find a key so fast? It turns the key into a big number called a hash. Since Go 1.24 Go uses a design called a Swiss table. Part of the hash picks a group of 8 slots, and the other 7 bits are saved in a tiny control byte for each slot. To look up a key, Go checks all 8 control bytes of a group at once, and only compares the full key when the small bits match. When the table is 7 eighths full, it grows to twice the size and every key moves.')}
+<h3>How the attendant finds the hook</h3>
+<p>With the opera it is simple, since on the tag there is a number. But in a map there is &ldquo;mango&rdquo;. How does one get from &ldquo;mango&rdquo; to a hook?</p>
+<p>There is a small machine for this, the hash function. You throw in a text, and a large number falls out. Always the same one for the same text. For &ldquo;mango&rdquo; and &ldquo;mangos&rdquo; quite different ones. This number looks random and is not. It is a number for the hook that everybody can work out for themselves, without having to look it up anywhere.</p>
 {viz('gomap')}
+<h3>Following a mango</h3>
+<p>In the animation there are two groups with eight hooks each. For each fruit the number is calculated. One part of it says which group. apple goes into group 1, banana into group 0. A second small part, seven bits, is noted on a tiny label at the hook.</p>
+<p>Now you look for &ldquo;mango&rdquo;. The number is calculated again, it leads to group 1. There hang five fruits. Go does not read all five names. It looks at the small labels, all eight at once, that is one single command for the processor. Only one says 85. There the name is really compared. It fits.</p>
+<p>So two steps: to the right group, a glance at eight labels. This is why it does not matter how full the opera house is. This way of building it is called a Swiss table, and it has been in Go since version 1.24. Before that it was made differently, and somewhat slower.</p>
+<p>Then look for &ldquo;papaya&rdquo;. In the group no label matches, and there is an empty hook. So it is certain that it is not there. Even a &ldquo;no&rdquo; is quick.</p>
+<h3>When it gets crowded</h3>
+<p>If seven of eight hooks are taken, it gets tight. Then a larger cloakroom is set up and everything is hung up anew. You know this from the moves with append. And here too the same help applies: if you know the number, say it. <code>make(map[string]int, 10000)</code>.</p>
+<p>A map never gets smaller again, by the way. If you delete everything, the hooks stay. If you once had a million in there and now need ten, then make a new one.</p>
 {deep('why the order is random', '<p>Every range over a map starts at a random position. This is deliberate. Early Go versions had an order that looked stable but changed between releases and machines, and programs broke. Randomising it makes such bugs show up at once in tests.</p>')}
+<h3>What happens with a bad machine</h3>
+<p>Imagine a hash function that is too simple. It only takes the first letter. Then all the fruits with an &ldquo;a&rdquo; land in the same group, apple, apricot and avocado, and under &ldquo;x&rdquo; there is a yawning emptiness. In the worst case everything hangs in one place, and you are back to going past every coat.</p>
+<p>A good one spreads things evenly, even if the texts are similar. &ldquo;user1&rdquo;, &ldquo;user2&rdquo; and &ldquo;user3&rdquo; land in completely different places. And Go adds a secret number that is different for each map. Otherwise somebody could pick a hundred thousand names on purpose that all land on the same hook, send them to your server, and it would be busy for hours with a single request. This has really happened with other languages, in 2011 nearly all of them had to be repaired. With the secret number nobody outside can know who will land where.</p>
 ''', kw=['hash table', 'Swiss table', 'Go 1.24', 'control byte', 'load factor', 'map growth'])
 
 K.lesson('patterns', 'Sets, nested maps and safety', f'''
-{talk('Go has no set type, so people use a map whose values do not matter. map of string to struct with no fields uses no memory for the values. Maps can hold other maps or structs as values. Two rules catch beginners. First, you cannot change one field of a struct that sits inside a map directly. You read it out, change it, and put it back, or store pointers. Second, a map is not safe for two goroutines to write at the same time. Go stops the program with a fatal error, so use a mutex or sync.Map.')}
+<h3>What one can build from a cloakroom</h3>
+<p>With a few tricks a great deal comes out of a map. Four of them you will meet everywhere.</p>
 {gorun('sets', """
 package main
 
@@ -128,6 +172,14 @@ func main() {
       19: 'class[1].Marks += 5 would not compile. Copy the struct out first.',
       21: 'Then store it back.',
       25: 'append to a missing key works, since a nil slice is a fine start.'})}
+<h3>The guest list</h3>
+<p>You only want to know whether somebody is on it. There is no value. In other languages there is a type of its own for this, a set. In Go one takes a map in which the value is nothing. <code>struct{{}}</code> is a struct without a single field, and it takes up zero bytes. Five colours go in, with two duplicates. Three remain, and red is there.</p>
+<p>Some people take <code>map[string]bool</code> for this. It costs one byte per entry and is easier to read. For small lists this is perfectly fine.</p>
+<h3>The student with five more marks</h3>
+<p>Asha has 80 and gets 5 more. One would like to write <code>class[1].Marks += 5</code>. Go says no.</p>
+<p>The reason is the move. Values in a map do not have a fixed address, since at any time everything may be hung up anew. Go does not let you hold on to something that may be somewhere else in a moment. So: take out, change, put back. Three lines, and 85 comes out. If you do this often, then store pointers, <code>map[int]*Student</code>. Then only the slip with the address hangs on the hook, and the student stays where they are.</p>
+<h3>Sorting into piles</h3>
+<p><code>byCity["Pune"] = append(byCity["Pune"], "Ravi")</code>. The first time there is nothing under Pune. So nil comes out. To nil one can append. And it is put back. This one line groups anything by anything. Orders by customer, photographs by year.</p>
 {table(['Need', 'Use'], [
     ['A set of strings', '<code>map[string]struct{}</code>'],
     ['Group items by key', '<code>map[string][]T</code>'],
@@ -135,14 +187,33 @@ func main() {
     ['Many goroutines write', '<code>sync.Mutex</code> around the map, or <code>sync.Map</code>'],
     ['Compare two maps', '<code>maps.Equal(a, b)</code>'],
     ['Copy a map', '<code>maps.Clone(m)</code>']])}
+<h3>Two people at one cloakroom</h3>
+<p>If two goroutines write into the same map at the same time, then Go stops the program: &ldquo;concurrent map writes&rdquo;. One cannot catch it. This is harsh and intended. Two people who hang up coats at the same time while the hooks are being moved would lose coats without anybody noticing. Better a loud bang than quiet wrong numbers.</p>
+<p>The remedy is a lock around it. There will be a chapter of its own on this.</p>
+<h3>Remembering what has been calculated</h3>
+<p>There is a fifth pattern that one meets often. Somebody asks for the distance from Pune to Nagpur. The calculation takes two seconds. Write the result into a map, with the two towns as the key. If the same question comes again, look there first. The second time it takes less than a millionth of a second.</p>
+<p>It is the notepad next to the telephone. But a notepad gets full. If a different question comes each time, then the map grows without end, and at some point the memory is used up. So with such a memory you must also decide when something is thrown away. Up to a thousand entries for instance, or everything that is older than one hour. If you do not decide it, your server decides it for you, by night.</p>
 ''', kw=['set', 'struct{}', 'nested map', 'map of slices', 'concurrent map writes', 'sync.Map', 'maps.Clone'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>Make a map, add, read, delete, loop.</p>',
         '<p>The comma ok form, nil maps, counting, sets, sorted output.</p>',
         '<p>Size hints, structs in maps, concurrency rules, the maps package and iterators.</p>',
         '<p>Swiss table internals, hash flooding protection with a random seed per map, and when a sorted slice or an array beats a map.</p>')}
 {grow('Store and look up pairs.', 'Count, group and dedupe.', 'Pick the right structure for speed.')}
+<h3>A second example: the seed library of Mrs Petrova</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Plovdiv Mrs Petrova looks after a seed library. People borrow seeds in spring and bring some back in autumn. For years she had a long list in a notebook, in the order in which the seeds had come in. If somebody asked about &ldquo;Ox heart&rdquo;, she ran her finger down eleven pages.</p>
+<p>Her grandson Kiril builds her a cabinet with small drawers, 64 of them. &ldquo;But I have 90 kinds,&rdquo; she says. &ldquo;And the alphabet will not work out. Under T there are 40 tomatoes, and under Q nothing.&rdquo; He thinks about it. &ldquo;Add up the letters. A is one, B is two. And then take the remainder when dividing by 64.&rdquo; She finds this mad. Then she tries it. &ldquo;Ox heart&rdquo; gives 91, remainder 27. She opens drawer 27, and there it lies. She does not have to remember anything. She only has to be able to add up.</p>
+<p>In some drawers there are two or three bags. So that she does not have to read each one, Kiril sticks a coloured dot onto each, also according to a rule. Now a glance is enough. Only where the colour is right does she read the name.</p>
+<p>One day a man asks about &ldquo;Black Krim&rdquo;. She goes to the drawer. Empty. &ldquo;I have no more of it,&rdquo; she says. &ldquo;Did you ever have it?&rdquo; asks the man. She does not know. An empty drawer looks the same either way. After that she puts a little card in each drawer that has ever had something in it, with the number, even if it is a 0. No card means: never heard of it.</p>
+<p>A school class comes and wants to know what is in there. She opens the drawers in the order in which they stand. &ldquo;Why does aubergine come after pepper and then a cucumber?&rdquo; asks a girl. &ldquo;Because the cabinet does not know any alphabet.&rdquo; For the class she writes all the names on a sheet, sorts them, and then goes through it by the sheet.</p>
+<p>When there are more than 56 kinds in it, it gets tight, and in some drawers there are five bags. Kiril builds one with 128. They have to work out the remainder anew for each bag, and it takes the whole of Sunday. &ldquo;You could have told me at the beginning that there would be so many,&rdquo; he says. &ldquo;You could have asked,&rdquo; she says.</p>
+<p>A week later a letter comes from a gardener, &ldquo;The bag from drawer 27, please.&rdquo; In drawer 27 there are now radishes.</p>
+<p>On the busiest day in March her neighbour helps her. Both sort bags in at the same time, both reach for the same drawer, one takes out the card while the other is writing on it. In the evening there are eleven bags that nobody can account for. The following year there is a small bell on the cabinet. Whoever has it in their hand may open it. The other one makes tea in the meantime.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;A map is always faster than a slice, so I always use it.&rdquo; For finding something by name among many it is. But if you have eight things, then going through them from front to back is often quicker than calculating a hash. And if you mostly go through all of them anyway, one after the other, then the slice wins by far, because everything lies next to each other. Ask yourself what you do most often. Looking up by name: a map. Going through, in order: a slice.</p>
 {task('freq', 'e', 'Count the letters', '<p>Count how many times each letter appears in <code>"banana"</code> and print the count for a, b and n in that order, as <code>3 1 2</code>.</p>', """
 package main
 
@@ -171,6 +242,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'letter count'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Play Mrs Petrova. Take ten names of friends, add up the letters, A is 1, and take the remainder by 7. Write each name into one of seven boxes. Then somebody calls out a name to you, and you find the box without searching. Are there boxes with three names? That is a collision, and it is quite normal.</p>
+<p>And say in one sentence what the difference is between <code>v := m[k]</code> and <code>v, ok := m[k]</code>. If a drawer with a 0 on a card occurs in your sentence, it is a good one.</p>
 {recap([
     '<b>Maps</b> store key value pairs with fast lookup. Keys must be comparable.',
     '<b>Reading</b> a missing key gives the zero value. Use v, ok := m[k] to tell the difference.',

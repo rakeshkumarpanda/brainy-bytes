@@ -73,7 +73,7 @@ def short(t, n=260):
 
 
 def inner(tag):
-    return ''.join(str(c) for c in tag.contents)
+    return tag.decode_contents()      # str() of a text child would lose the escaping of < and &
 
 
 def part_title(sec):
@@ -99,7 +99,11 @@ def text_of(tag):
 
 def key_idea(sec):
     """The one idea to keep from a lesson: its first real paragraph (not an instruction for an animation),
-    or its rule box when it has no such paragraph. The same rule as the Summary tab of assets/pathskin.js."""
+    or its rule box when it has no such paragraph. A paragraph with class="key" wins, because a lesson may open
+    with a story. The same rule as the Summary tab of assets/pathskin.js."""
+    k = sec.find('p', class_='key')
+    if k:
+        return short(text_of(k))
     p = next((t for t in (text_of(p) for p in sec.find_all('p', recursive=False)) if len(t) > 40 and not INSTR.match(t)), '')
     if p:
         return short(p)
@@ -385,7 +389,7 @@ def build(sid, sheet=True):
             if T:
                 chs.append(T)
             if T and T['must'] and 'section class="card reveal jsec' in open(path, encoding='utf-8').read():
-                inject(path, kicker, f'./cheatsheet.html#{slug}' if want_sheet else cfg.get('sheet_link', ''))
+                inject(path, kicker, f'./cheatsheet.html#{slug}' if cfg.get('sheet', True) else cfg.get('sheet_link', ''))
             else:
                 print(f'{sid}: {t["page"]} has its own layout, kept as it is')
     write_meta(sid, meta)

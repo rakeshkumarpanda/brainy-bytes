@@ -1,0 +1,61 @@
+//== java
+String shorten(String address) {
+    while (true) {
+@make         String code = makeCode(address);
+@look         String owner = table.get(code);
+@free         if (owner == null) {
+@save             table.put(code, address);
+@save             return code;
+        }
+@same         if (owner.equals(address) && byHash) {
+@same             return code;           // known already
+@same         }
+@again         // taken by somebody else: try again
+    }
+}
+//== typescript
+function shorten(address: string): string {
+  while (true) {
+@make     const code = makeCode(address);
+@look     const owner = table.get(code);
+@free     if (owner === undefined) {
+@save       table.set(code, address);
+@save       return code;
+    }
+@same     if (owner === address && byHash) {
+@same       return code;                 // known already
+@same     }
+@again     // taken by somebody else: try again
+  }
+}
+//== go
+func shorten(address string) string {
+	for {
+@make 		code := makeCode(address)
+@look 		owner, taken := table[code]
+@free 		if !taken {
+@save 			table[code] = address
+@save 			return code
+		}
+@same 		if owner == address && byHash {
+@same 			return code // known already
+@same 		}
+@again 		// taken by somebody else: try again
+	}
+}
+//== rust
+fn shorten(&mut self, address: &str) -> String {
+    loop {
+@make         let code = self.make_code(address);
+@look         match self.table.get(&code) {
+@free             None => {
+@save                 self.table.insert(code.clone(), address.into());
+@save                 return code;
+            }
+@same             Some(owner) if owner == address && self.by_hash => {
+@same                 return code;       // known already
+@same             }
+@again             Some(_) => {}          // taken by somebody else: try again
+        }
+    }
+}

@@ -194,68 +194,109 @@ def trees_fig(lang, title):
 
 
 PARTS = [
-    part('what', '🗺️', 'What a framework is, and the finished result', f'''
-<p>A <b>test framework</b> is the code around your tests that makes hundreds of them easy to write, read and run: settings, test data, helpers, page objects and fixtures. The tests themselves become short. This chapter builds the same framework in all four languages, in the layout teams use at work, and runs it against the shop at every step.</p>
+    part('what', '🗺️', 'What a framework is, and the finished result', '''
+<h3>The carpenter&rsquo;s workshop</h3>
+<p>You can put up a shelf with a screwdriver on the living room floor. If you do it once, that is just right. But a carpenter who builds shelves every day has a workshop. The planks are at the back, the saw stands in the middle, the screws are in drawers with labels, and next to the door hangs the plan for the week. Setting it up took a month. Since then each shelf has taken half a day.</p>
+<p>A framework is this workshop. It isn&rsquo;t something that you download. It is the order in which your own things are kept: the settings, the test people, the page objects, the fixtures. You have met every one of them in the last chapters. In this chapter you put them into one room.</p>
 <div class="viz" data-viz="flow" data-k="stack"></div>
-<p>Here is where we will end up. Pick your language at the top of the page to see its project.</p>
-{trees_fig('ts', 'TypeScript')}{trees_fig('js', 'JavaScript')}{trees_fig('python', 'Python')}{trees_fig('java', 'Java')}
-{table(['Folder', 'TypeScript and JavaScript', 'Python', 'Java'], [
+<p>Press Play and look at how the boxes depend on each other. On the left is what lies in the drawers: settings, people and products, the helper for the back door. Then the pages. Then the fixtures, which carry everything to the workbench. And right at the end the tests, for which all of this is done. Notice that the arrows only go in one direction. A page never needs a test. A drawer never needs a page. This is the most important rule in the whole chapter.</p>
+<p>This is what the finished thing looks like.</p>
+''' + str(trees_fig('ts', 'TypeScript')) + '''
+''' + str(trees_fig('js', 'JavaScript')) + '''
+''' + str(trees_fig('python', 'Python')) + '''
+''' + str(trees_fig('java', 'Java')) + '''
+<p>Look at the picture for a moment and ask yourself: where would I look if signing in had changed? Where if the address of the test server had changed? Where if a new test about searching was to be added? If you can answer that without having seen a single file, then the order is good. This is the test for a workshop: a stranger comes in and finds the hammer.</p>
+''' + str(table(['Folder', 'TypeScript and JavaScript', 'Python', 'Java'], [
     ['framework code', 'src/', 'framework/', 'src/main/java/.../shop'],
     ['settings', 'src/config/env.ts', 'framework/config.py', 'config/Config.java with config.properties'],
     ['page objects', 'src/pages/', 'framework/pages/', '.../shop/pages/'],
     ['fixtures', 'src/fixtures/index.ts', 'conftest.py', 'base/BaseTest.java'],
     ['tests', 'tests/&lt;feature&gt;/*.spec.ts', 'tests/&lt;feature&gt;/test_*.py', 'src/test/java/.../tests/&lt;feature&gt;/*Test.java'],
     ['runner settings', 'playwright.config.ts', 'pytest.ini', 'pom.xml and testng.xml'],
-])}
+])) + '''
+<p>In all the languages there are the same drawers, only sometimes on a different wall. If you ever change from Python to Java, you will find your way around in an hour.</p>
+<p class="key">A framework is the orderly room in which your tests are written: settings, data, helpers, pages and fixtures, each in its place. A good one can be recognised by the fact that a stranger finds everything.</p>
 ''', easy=True, kw=['framework', 'folder structure', 'project layout', 'architecture', 'layers', 'hierarchy']),
 
-    part('step1', '1️⃣', 'Step 1: project, settings and runner config', f'''
-<p>Start with an empty project that can find tests and knows where the app is. Three rules matter from the first day.</p>
-{table(['Rule', 'Why'], [
+    part('step1', '1️⃣', 'Step 1: project, settings and runner config', '''
+<h3>The empty room and three rules</h3>
+<p>Before the first machine comes into a workshop, a few things are decided that are hard to change later. Where does the power come from? Where is the key? Which size of screws do we use?</p>
+''' + str(table(['Rule', 'Why'], [
     ['settings come from the environment, with a local default', 'the same code runs on a laptop, in CI and against staging'],
     ['secrets never go in the repository', 'passwords live in CI secrets and in a local .env that Git ignores'],
     ['exact versions of every package', 'every machine, and every CI run, uses the same Playwright'],
-])}
+])) + '''
+<p>The first is the power. Your tests should run on your laptop, on the server at night and against the version that will be released tomorrow. Everywhere the shop has a different address. So the address isn&rsquo;t in the code. The code asks: &ldquo;Has anybody told me an address?&rdquo; If yes, it takes that. If not, it takes the one from your own computer. Then the same tests run everywhere, and nobody has to change anything before they start.</p>
+<p>The second is the key. Passwords are never in the project. They lie in a small file called <code>.env</code> that only you have, and the project knows that this file mustn&rsquo;t be sent along. On the server they are in a locked cupboard. Why so strict? Because a project remembers everything. If a password was in it only for one afternoon, then it is in its history for ever, and everybody who gets a copy gets it too.</p>
+<p>The third is the size of the screws. &ldquo;Any Playwright from this year&rdquo; sounds easygoing. Then a new version comes out on a Tuesday, the server fetches it, your laptop still has the old one, and the same test is red there and green here. So write down exactly which one, and change it on purpose, on a day when you have time.</p>
 [[config]]
-{tip('Commit a .env.example with the names of the settings and no values. A new team member copies it to .env and fills it in. The real .env is listed in .gitignore.', 'pro')}
+<p>At the end the runner is asked: &ldquo;What can you find?&rdquo; and it lists seven tests, without starting a single one. This looks like a small thing. But it proves that the room is right: it finds the folders, it can read the files, nothing is misspelt. Always begin like this. If you first write forty tests and then find out that the runner looks in a different folder, you don&rsquo;t know where to begin.</p>
+<p><div class="only-js only-ts"><p>In the settings file you can see the question <code>process.env.CI ? 2 : 0</code> a few times. <code>CI</code> is a word that build servers set by themselves. So this line says: &ldquo;Am I running on the server? Then try again twice. Am I at somebody&rsquo;s desk? Then not at all.&rdquo; In this way one file is right for both.</p></div></p>
+<p><div class="only-py"><p>In <code>pytest.ini</code> there is a list with <code>markers</code>. In it are the tags that exist in this project, with one sentence for each. If somebody misspells one, pytest complains instead of silently running nothing. Such a list also answers the question of what &ldquo;smoke&rdquo; means here.</p></div></p>
+<p><div class="only-java"><p>In Java the project consists of two halves. In <code>src/main</code> is the framework, in <code>src/test</code> are the tests. The compiler itself makes sure that the first half never uses anything from the second. In the other languages you have to see to that yourself.</p></div></p>
+''' + str(tip('Commit a .env.example with the names of the settings and no values. A new team member copies it to .env and fills it in. The real .env is listed in .gitignore.', 'pro')) + '''
+<p class="key">The address comes from outside, passwords are never in the project, and every version is written down exactly. Let the runner list the tests first, before you run any of them.</p>
 ''', kw=['config', 'environment variables', 'dotenv', '.env', 'BASE_URL', 'secrets', 'pom.xml', 'testng.xml', 'pytest.ini']),
 
-    part('step2', '2️⃣', 'Step 2: data, API helpers, page objects and fixtures', f'''
-<p>Now add the layers, from the bottom up. Each one depends only on the layers below it, so a change in one place does not ripple through the suite.</p>
-{table(['Layer', 'Its one job', 'In this framework'], [
+    part('step2', '2️⃣', 'Step 2: data, API helpers, page objects and fixtures', '''
+<h3>Filling the drawers from the bottom up</h3>
+<p>Now the machines arrive. You don&rsquo;t begin with the sofa for visitors but with the things on which other things stand.</p>
+''' + str(table(['Layer', 'Its one job', 'In this framework'], [
     ['data', 'test users and products', 'users, products'],
     ['API helper', 'fast set up without the browser', 'ShopApi: signIn, addToCart'],
     ['components', 'parts on many pages', 'Header, ProductCard'],
     ['page objects', 'one screen each', 'BasePage, LoginPage, ProductsPage, CartPage'],
     ['fixtures', 'hand objects and a session to each test', 'test.extend, conftest.py, BaseTest'],
-])}
+])) + '''
+<p>There are five layers, and each has exactly one job. If you can&rsquo;t say in one sentence what something is for, it is probably two things.</p>
 [[core]]
-{tip('The session fixture signs in through the API and puts the token in the page before it loads. Each test gets its own session, so its cart is its own, and parallel tests cannot disturb each other. This is the isolation rule from the parallel runs chapter, built into the framework.', 'tip')}
-{tip('Java has no fixtures like Playwright Test or pytest. BaseTest plays that part: TestNG runs @BeforeClass, @BeforeMethod and @AfterMethod around every test, and with parallel="classes" each class keeps its own Playwright on its own thread. Playwright objects are not safe to share between threads.', 'warn')}
+<p>This is a lot of code. Don&rsquo;t read it from top to bottom like a novel. Walk through it with a question: &ldquo;How does the lamp get into Asha&rsquo;s cart?&rdquo;</p>
+<p>First you need Asha. She is in the drawer with the people, with her email and her name. Her password is asked for from outside, and only if nobody says anything is the one for practising taken. Then you need the lamp. It is in the drawer with the products: number 3, name, price ₹1,299. If the shop changes the price, you change it here, once.</p>
+<p>Then somebody has to sign Asha in. This is done by the helper for the back door, <code>ShopApi</code>. It has two tricks: sign in and put something in the cart. And look at what it does if something goes wrong: it immediately says loudly &ldquo;Sign in failed for asha@shop.example: 500&rdquo;. This one line saves a lot of searching. Without it the test would run on, and only much later would it say &ldquo;Greeting not found&rdquo;, and you would search in the wrong place for an hour.</p>
+<p>Then there are the pages. All of them have something in common, the bar at the top and an address of their own, and that is in the <code>BasePage</code>. Everything else is as in the last chapter. In the page for the cart there is one nice detail: when you order, the shop asks &ldquo;Really?&rdquo; The page object knows this and says yes. No test has to think about it any more.</p>
+<p>And finally the fixtures. They carry everything to the workbench. The most important is called <code>session</code>. It signs Asha in through the back door and puts the ticket into the page before this has even been opened.</p>
+<p>Now comes the reward: seven tests, all green, two at the same time, in a few seconds.</p>
+''' + str(tip('The session fixture signs in through the API and puts the token in the page before it loads. Each test gets its own session, so its cart is its own, and parallel tests cannot disturb each other. This is the isolation rule from the parallel runs chapter, built into the framework.', 'tip')) + '''
+<p>Think about this sentence once more: every test gets a session of its own. Asha is signed in seven times. Isn&rsquo;t that wasteful? It takes a few hundredths of a second each time. In return each test has its own cart. Two of them can fill it at the same moment and will never see anything of each other. You buy a great deal of peace very cheaply.</p>
+''' + str(tip('Java has no fixtures like Playwright Test or pytest. BaseTest plays that part: TestNG runs @BeforeClass, @BeforeMethod and @AfterMethod around every test, and with parallel="classes" each class keeps its own Playwright on its own thread. Playwright objects are not safe to share between threads.', 'warn')) + '''
+<p class="key">Build from the bottom up: data, API helper, components, pages, fixtures. Each layer has one job and only uses those below it. Helpers should complain loudly and at once if something doesn&rsquo;t work.</p>
 ''', kw=['test data', 'API helper', 'BasePage', 'fixtures', 'BaseTest', 'TestNG', 'isolation', 'session']),
 
-    part('step3', '3️⃣', 'Step 3: tests by feature, with tags', f'''
-<p>Tests go in one folder per feature, so the folder tree reads like the app. Tag the few tests that must pass on every commit as <b>smoke</b>, and run the rest less often or in parallel shards.</p>
+    part('step3', '3️⃣', 'Step 3: tests by feature, with tags', '''
+<h3>The tests at the workbench</h3>
+<p>Now the room is finished, and you can begin with what it was built for.</p>
 [[tests]]
-{table(['', 'Playwright Test', 'pytest', 'TestNG'], [
+<p>Read the test for ordering slowly. &ldquo;Put two water bottles in Asha&rsquo;s cart through the back door. Open the cart. The total is ₹698. Order. The message says that the order was placed. The number at the top is 0.&rdquo; Two times 349 is 698, that is right.</p>
+<p>What isn&rsquo;t there? No button, no field, no path, no waiting, no password. If you showed this test to the person who runs the shop, they could tell you whether it is right. This is the moment for which the month of setting up was worth it.</p>
+<p>The folders are called <code>cart</code>, <code>products</code> and <code>smoke</code>. They are named after what the shop can do and not after how it is built. A folder called <code>pages/tests/new/v2</code> tells you nothing. If somebody asks &ldquo;Do we have anything about returning goods?&rdquo;, then one look at the folders is enough, and you can also see what is missing.</p>
+<p>Each test that is really important also gets the tag &ldquo;smoke&rdquo;, no matter in which folder it is. Here these are three, and they need five and a half seconds. They run with every change.</p>
+''' + str(table(['', 'Playwright Test', 'pytest', 'TestNG'], [
     ['mark a test', "{ tag: '@smoke' }", '@pytest.mark.smoke or pytestmark', '@Test(groups = "smoke")'],
     ['run only those', 'npx playwright test --grep @smoke', 'pytest -m smoke', 'a suite file with &lt;include name="smoke"/&gt;'],
     ['leave them out', '--grep-invert @slow', "pytest -m 'not slow'", '&lt;exclude name="slow"/&gt;'],
     ['register the names', 'not needed', 'markers = in pytest.ini', 'not needed'],
-])}
+])) + '''
+<p><div class="only-java"><p>In TestNG something surprises nearly everybody once: if you only let one group run, then the preparing methods are skipped too, because they don&rsquo;t belong to the group. Then there is no page, and everything is red. That is why it says <code>alwaysRun = true</code> on them.</p></div></p>
+<p class="key">Tests are in folders named after what the application can do, and they contain only steps and checks. Whoever knows the business can read them. The few most important ones get a tag for each change.</p>
 ''', kw=['tags', 'smoke', 'grep', 'markers', 'groups', 'testng.xml', 'feature folders']),
 
-    part('files', '📂', 'Every file, explained', f'''
-<p>Open each file of the finished framework and read why it is there. These are the same files the examples above ran.</p>
+    part('files', '📂', 'Every file, explained', '''
+<h3>Opening every drawer once</h3>
+<p>When you begin in a new workshop, somebody takes you round. &ldquo;Here are the drills. Here is the glue, and this is why it isn&rsquo;t next to the heater.&rdquo; After that you know not only where something is but also why.</p>
 <div class="only-ts"><div class="viz" data-viz="pwtree" data-k="fw-ts"></div></div>
 <div class="only-js"><div class="viz" data-viz="pwtree" data-k="fw-js"></div></div>
 <div class="only-py"><div class="viz" data-viz="pwtree" data-k="fw-python"></div></div>
 <div class="only-java"><div class="viz" data-viz="pwtree" data-k="fw-java"></div></div>
+<p>Click on the files, one after another. Next to each there is a sentence that says why it exists. It is best to do it in this order: first the settings of the runner, then the drawer with the people, then a page, then the fixtures, and last a test. In this way you follow the direction in which things are built on top of each other.</p>
+<p>Then do it once the other way round, and that is even more instructive. Begin with a test. It says <code>cartPage</code>. Where does this come from? From the fixtures. Open them. There it is made from the class <code>CartPage</code>. Open that. There the total is found by a test id. In four clicks you have come from &ldquo;the total is ₹698&rdquo; down to the actual spot on the page. Every mistake that you will ever look for lies somewhere on this way.</p>
+<p>If you want to talk about it in an interview, this is a good picture for it. &ldquo;Tell me about your framework&rdquo; is one of the most frequent questions of all. Don&rsquo;t begin with the folders. Begin with a test, and then go down, layer by layer, and for each say what it saves you.</p>
+<p class="key">Go through a framework from the test downwards: test, fixture, page object, locator. On this way lies every mistake that you will look for later.</p>
 ''', kw=['files', 'project tree', 'explorer']),
 
-    part('grow', '📈', 'How the framework grows', f'''
-<p>A framework starts small and grows with the product. These are the additions teams usually make next, and the chapter that covers each.</p>
-{table(['When you need', 'Add', 'Covered in'], [
+    part('grow', '📈', 'How the framework grows', '''
+<h3>The garden that isn&rsquo;t planted all at once</h3>
+<p>Somebody moves into a house with a large garden. In the first week they buy sixty plants. In August half of them have dried up, because nobody can water that many. The neighbour began with three beds. Each year one was added.</p>
+''' + str(table(['When you need', 'Add', 'Covered in'], [
     ['several environments', 'one .env per environment, or CI variables per job', 'this chapter, step 1'],
     ['many signed in roles', 'a setup step that saves storage state per role', 'API testing'],
     ['a run on every pull request', 'a CI workflow with shards and a merged report', 'CI/CD'],
@@ -263,8 +304,24 @@ PARTS = [
     ['visual and accessibility checks', 'toHaveScreenshot, aria snapshots and axe in their own folder', 'Visual, accessibility and time'],
     ['lots of varied test data', 'small factory functions that build users and orders with unique names', 'Parallel runs'],
     ['consistent code', 'a linter, a formatter and code review rules', 'your team'],
-])}
-{tip('Grow the framework when the tests ask for it. A layer nobody needs yet is code to maintain. The best frameworks are the ones where a new test takes ten lines and needs no new helper.', 'pro')}
+])) + '''
+<p>This table isn&rsquo;t a shopping list. It is a list of answers. The question always comes first. &ldquo;We have three kinds of users, and signing in takes ages.&rdquo; Then take the pass from chapter 12. &ldquo;The boss wants to see on Monday how it went.&rdquo; Then a report. If nobody has asked the question yet, leave the answer in the shop.</p>
+''' + str(tip('Grow the framework when the tests ask for it. A layer nobody needs yet is code to maintain. The best frameworks are the ones where a new test takes ten lines and needs no new helper.', 'pro')) + '''
+<p>And who does the watering? A framework needs somebody who looks after it. That is half an hour a week: throwing out what nobody uses any more, repairing the unsteady test at the top of the list, fetching the new version once a month. If nobody has this half hour, it grows over quickly. Then somebody says after two years: &ldquo;This is all so old, let&rsquo;s begin again from scratch.&rdquo; And the same people plant sixty plants.</p>
+<h3>A second example: the observatory of Paro</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a valley near Paro in Bhutan, a small school runs a telescope that can be booked by other schools. Dechen teaches physics, and Tshering is in the last year and likes programming. They have a page on which a class can choose a clear night and a planet. Tshering has written 15 tests, all in one single file. It has 900 lines.</p>
+<p>In spring a second student is to help, Pema. She opens the file, reads for ten minutes and asks: &ldquo;Where do I begin?&rdquo; Tshering doesn&rsquo;t really know himself.</p>
+<p>Dechen doesn&rsquo;t understand any of the code. But she knows how a laboratory is tidied up. &ldquo;What do you need for each experiment?&rdquo; she asks. They write cards. The address of the page. A teacher who books. A planet. Signing in. The calendar. The list of bookings. They spread them out on the table and push them into heaps. Things that lie there. Things that do something. Experiments.</p>
+<p>It takes them three afternoons. On the first there are only the settings and a list with seven tests that the runner can find. Pema is disappointed: &ldquo;It doesn&rsquo;t do anything yet.&rdquo; On the second the people and the planets come into their drawers. While doing this they notice that Saturn is written in three different ways in the old file. On the third they build the first test on top. It has eight lines. Pema reads it out: &ldquo;Teacher books Jupiter for Friday. Friday is cloudy. The page suggests Saturday.&rdquo; &ldquo;That one was missing in the old file,&rdquo; says Tshering. &ldquo;The page doesn&rsquo;t do that at all.&rdquo; Dechen says: &ldquo;But it should.&rdquo;</p>
+<p>After a month all 15 have moved, and Pema has added nine. Then they run them for the first time against the real page and not against Tshering&rsquo;s laptop. For this they change one word on the command line. Tshering had been dreading this day, because the address was in the old file 31 times.</p>
+<p>He would now like to have three more things that he has read about: reports in colour, four browsers, and a robot that writes the tests. &ldquo;Which question is that the answer to?&rdquo; asks Dechen. He thinks about it. The browsers they take. In one of the schools they only have iPads.</p>
+<h3>A wrong belief: a good framework is a large one</h3>
+<p>It is tempting to be proud of twelve layers. But the number of layers isn&rsquo;t what counts. Measure something else: how long does somebody who is new need to write a sensible test? If it is an hour, your framework is good, no matter how small it is. If it is two weeks, it isn&rsquo;t, even if it can do everything. Each layer has to earn its keep by making tests shorter or repairs quicker. Whatever does neither goes out.</p>
+<h3>What you should take with you</h3>
+<p>A framework is an orderly room, and all the things in it you already knew. The settings come from outside, the passwords stay outside, the versions are fixed. Build from the bottom up and let each layer have one job. The tests at the top then read like sentences from the shop. Go from the test downwards when you are looking for something. And only plant what somebody has asked for.</p>
+<p>Something for today: open the file tree in this chapter and answer three questions with as few clicks as possible. Where is Asha&rsquo;s name? Where is it decided how often a red test is repeated? Where does somebody say yes when the shop asks whether you really want to order?</p>
+<p class="key">Let a framework grow with the questions that really come up. Measure it by how quickly somebody new can write a good test, and give somebody half an hour a week to look after it.</p>
 ''', kw=['scaling', 'environments', 'roles', 'factories', 'lint', 'maintenance']),
 ]
 

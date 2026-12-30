@@ -1,0 +1,34 @@
+//== java
+String put(String key, byte[] data) {
+@place     var disks = placement.choose(3);
+@bytes     for (var disk : disks)
+@bytes2         disk.writeAndFlush(data);
+@index     index.put(key, new Entry(disks, checksum(data)));
+@ok     return "200 OK";
+}
+//== typescript
+async function put(key: string, data: Uint8Array) {
+@place   const disks = placement.choose(3);
+@bytes   for (const disk of disks)
+@bytes2     await disk.writeAndFlush(data);
+@index   index.set(key, { disks, checksum: checksum(data) });
+@ok   return "200 OK";
+}
+//== go
+func put(key string, data []byte) string {
+@place 	disks := placement.Choose(3)
+@bytes 	for _, disk := range disks {
+@bytes2 		disk.WriteAndFlush(data)
+@bytes 	}
+@index 	index[key] = Entry{disks, checksum(data)}
+@ok 	return "200 OK"
+}
+//== rust
+fn put(key: &str, data: &[u8]) -> Result<&'static str> {
+@place     let disks = placement.choose(3);
+@bytes     for disk in &disks {
+@bytes2         disk.write_and_flush(data)?;
+@bytes     }
+@index     index.insert(key, (disks, checksum(data)));
+@ok     Ok("200 OK")
+}

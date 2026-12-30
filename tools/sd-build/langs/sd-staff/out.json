@@ -1,0 +1,234 @@
+{
+"adr": {
+"go": {
+"sha": "513529572c2e1b68",
+"out": "5: the number is missing. Was a record deleted?\n4: only good consequences are listed\n6 replaces 1, but 1 still says accepted\n4 decisions claim to be valid today",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f4f9995540390597",
+"out": "5: the number is missing. Was a record deleted?\n4: only good consequences are listed\n6 replaces 1, but 1 still says accepted\n4 decisions claim to be valid today",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5487c77898bde8cc",
+"out": "5: the number is missing. Was a record deleted?\n4: only good consequences are listed\n6 replaces 1, but 1 still says accepted\n4 decisions claim to be valid today",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "31a28e9fc4f6523a",
+"out": "5: the number is missing. Was a record deleted?\n4: only good consequences are listed\n6 replaces 1, but 1 still says accepted\n4 decisions claim to be valid today",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "ed657d7c06c0951d",
+"out": "5: the number is missing. Was a record deleted?\n4: only good consequences are listed\n6 replaces 1, but 1 still says accepted\n4 decisions claim to be valid today",
+"run": true,
+"step": true
+}
+},
+"as:chain": {
+"go": {
+"sha": "ffe5e09ee9cd58ec",
+"wants": [
+"[18,[\"a\",\"b\",\"d\",\"e\"]]",
+"[3,[\"end\",\"x\",\"y\"]]",
+"[null,[]]",
+"[0,[]]"
+],
+"run": true
+},
+"java": {
+"sha": "d2fb2f5e86a8bf4b",
+"wants": [
+"(18, [a, b, d, e])",
+"(3, [end, x, y])",
+"(null, [])",
+"(0, [])"
+],
+"run": true
+},
+"javascript": {
+"sha": "269d7a9287fa513a",
+"wants": [
+"[18,[\"a\",\"b\",\"d\",\"e\"]]",
+"[3,[\"end\",\"x\",\"y\"]]",
+"[null,[]]",
+"[0,[]]"
+],
+"run": true
+},
+"rust": {
+"sha": "a5353c654970bc4c",
+"wants": [
+"\"(18, [a, b, d, e])\"",
+"\"(3, [end, x, y])\"",
+"\"(None, [])\"",
+"\"(0, [])\""
+],
+"run": true
+},
+"typescript": {
+"sha": "1b6d727b15f59aa4",
+"wants": [
+"[18,[\"a\",\"b\",\"d\",\"e\"]]",
+"[3,[\"end\",\"x\",\"y\"]]",
+"[null,[]]",
+"[0,[]]"
+],
+"run": true
+}
+},
+"as:rent": {
+"go": {
+"sha": "f34ee1d077c7ad90",
+"wants": [
+"25",
+"47",
+"0",
+"1"
+],
+"run": true
+},
+"java": {
+"sha": "9ca0c221d5fd0aa8",
+"wants": [
+"25",
+"47",
+"0",
+"1"
+],
+"run": true
+},
+"javascript": {
+"sha": "1be4013cf409889f",
+"wants": [
+"25",
+"47",
+"0",
+"1"
+],
+"run": true
+},
+"rust": {
+"sha": "d614eba55edfdaba",
+"wants": [
+"25",
+"47",
+"0",
+"1"
+],
+"run": true
+},
+"typescript": {
+"sha": "7dddf3f26aff9e04",
+"wants": [
+"25",
+"47",
+"0",
+"1"
+],
+"run": true
+}
+},
+"buy": {
+"go": {
+"sha": "ac8200c7d97de991",
+"out": "fee grows   0% a year: after 5 years built   405,000  bought   249,000  building wins from month none\nfee grows  50% a year: after 5 years built   405,000  bought   642,000  building wins from month 43\nfee grows 100% a year: after 5 years built   405,000  bought 1,497,000  building wins from month 32\nbuilt late and with a full person of care: 702,000, building wins from month none",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c804e743a4db6272",
+"out": "fee grows   0% a year: after 5 years built   405,000  bought   249,000  building wins from month none\nfee grows  50% a year: after 5 years built   405,000  bought   642,000  building wins from month 43\nfee grows 100% a year: after 5 years built   405,000  bought 1,497,000  building wins from month 32\nbuilt late and with a full person of care: 702,000, building wins from month none",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "e4156c82c3522f17",
+"out": "fee grows   0% a year: after 5 years built   405,000  bought   249,000  building wins from month none\nfee grows  50% a year: after 5 years built   405,000  bought   642,000  building wins from month 43\nfee grows 100% a year: after 5 years built   405,000  bought 1,497,000  building wins from month 32\nbuilt late and with a full person of care: 702,000, building wins from month none",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "7a771420c72ff1f2",
+"out": "fee grows   0% a year: after 5 years built   405,000  bought   249,000  building wins from month none\nfee grows  50% a year: after 5 years built   405,000  bought   642,000  building wins from month 43\nfee grows 100% a year: after 5 years built   405,000  bought 1,497,000  building wins from month 32\nbuilt late and with a full person of care: 702,000, building wins from month none",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "f412499f831d3cd2",
+"out": "fee grows   0% a year: after 5 years built   405,000  bought   249,000  building wins from month none\nfee grows  50% a year: after 5 years built   405,000  bought   642,000  building wins from month 43\nfee grows 100% a year: after 5 years built   405,000  bought 1,497,000  building wins from month 32\nbuilt late and with a full person of care: 702,000, building wins from month none",
+"run": true,
+"step": true
+}
+},
+"plan": {
+"go": {
+"sha": "c94d6efb43c39e85",
+"out": "26 weeks: agree on the design > build the new login > pilot with payments > move the old app > switch off\nthree weeks late: agree on the design    the end moves by 3\nthree weeks late: build the new login    the end moves by 3\nthree weeks late: write the tool         the end moves by 0\nthree weeks late: pilot with payments    the end moves by 3\nthree weeks late: move seven easy teams  the end moves by 0\nthree weeks late: move the old app       the end moves by 3\nthree weeks late: switch off             the end moves by 3",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0279a23726eb4b74",
+"out": "26 weeks: agree on the design > build the new login > pilot with payments > move the old app > switch off\nthree weeks late: agree on the design    the end moves by 3\nthree weeks late: build the new login    the end moves by 3\nthree weeks late: write the tool         the end moves by 0\nthree weeks late: pilot with payments    the end moves by 3\nthree weeks late: move seven easy teams  the end moves by 0\nthree weeks late: move the old app       the end moves by 3\nthree weeks late: switch off             the end moves by 3",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "cd60d1964d751bbe",
+"out": "26 weeks: agree on the design > build the new login > pilot with payments > move the old app > switch off\nthree weeks late: agree on the design    the end moves by 3\nthree weeks late: build the new login    the end moves by 3\nthree weeks late: write the tool         the end moves by 0\nthree weeks late: pilot with payments    the end moves by 3\nthree weeks late: move seven easy teams  the end moves by 0\nthree weeks late: move the old app       the end moves by 3\nthree weeks late: switch off             the end moves by 3",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "14c5854bb495851e",
+"out": "26 weeks: agree on the design > build the new login > pilot with payments > move the old app > switch off\nthree weeks late: agree on the design    the end moves by 3\nthree weeks late: build the new login    the end moves by 3\nthree weeks late: write the tool         the end moves by 0\nthree weeks late: pilot with payments    the end moves by 3\nthree weeks late: move seven easy teams  the end moves by 0\nthree weeks late: move the old app       the end moves by 3\nthree weeks late: switch off             the end moves by 3",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "bfb2e424f5044648",
+"out": "26 weeks: agree on the design > build the new login > pilot with payments > move the old app > switch off\nthree weeks late: agree on the design    the end moves by 3\nthree weeks late: build the new login    the end moves by 3\nthree weeks late: write the tool         the end moves by 0\nthree weeks late: pilot with payments    the end moves by 3\nthree weeks late: move seven easy teams  the end moves by 0\nthree weeks late: move the old app       the end moves by 3\nthree weeks late: switch off             the end moves by 3",
+"run": true,
+"step": true
+}
+},
+"ratchet": {
+"go": {
+"sha": "cc5dde3cb3f6be8f",
+"out": "shop moves five pages\n  shop: 14 down to 9, and that is the new limit\n  merged\nsearch copies an old example\n  search: 7 old calls, allowed are 6. Use the new login instead.\n  stopped\na new team starts with the old way\n  coupons: 1 old calls, allowed are 0. Use the new login instead.\n  stopped\nbilling is finished\n  billing: 9 down to 0, and that is the new limit\n  merged\nshop goes back a little\n  shop: 11 old calls, allowed are 9. Use the new login instead.\n  stopped\nleft: 15 of 29",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "376057ecb1e1c457",
+"out": "shop moves five pages\n  shop: 14 down to 9, and that is the new limit\n  merged\nsearch copies an old example\n  search: 7 old calls, allowed are 6. Use the new login instead.\n  stopped\na new team starts with the old way\n  coupons: 1 old calls, allowed are 0. Use the new login instead.\n  stopped\nbilling is finished\n  billing: 9 down to 0, and that is the new limit\n  merged\nshop goes back a little\n  shop: 11 old calls, allowed are 9. Use the new login instead.\n  stopped\nleft: 15 of 29",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "3c1fefc5e13b5738",
+"out": "shop moves five pages\n  shop: 14 down to 9, and that is the new limit\n  merged\nsearch copies an old example\n  search: 7 old calls, allowed are 6. Use the new login instead.\n  stopped\na new team starts with the old way\n  coupons: 1 old calls, allowed are 0. Use the new login instead.\n  stopped\nbilling is finished\n  billing: 9 down to 0, and that is the new limit\n  merged\nshop goes back a little\n  shop: 11 old calls, allowed are 9. Use the new login instead.\n  stopped\nleft: 15 of 29",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "811a4ecd109e2f97",
+"out": "shop moves five pages\n  shop: 14 down to 9, and that is the new limit\n  merged\nsearch copies an old example\n  search: 7 old calls, allowed are 6. Use the new login instead.\n  stopped\na new team starts with the old way\n  coupons: 1 old calls, allowed are 0. Use the new login instead.\n  stopped\nbilling is finished\n  billing: 9 down to 0, and that is the new limit\n  merged\nshop goes back a little\n  shop: 11 old calls, allowed are 9. Use the new login instead.\n  stopped\nleft: 15 of 29",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "c914bf7f08e2ae54",
+"out": "shop moves five pages\n  shop: 14 down to 9, and that is the new limit\n  merged\nsearch copies an old example\n  search: 7 old calls, allowed are 6. Use the new login instead.\n  stopped\na new team starts with the old way\n  coupons: 1 old calls, allowed are 0. Use the new login instead.\n  stopped\nbilling is finished\n  billing: 9 down to 0, and that is the new limit\n  merged\nshop goes back a little\n  shop: 11 old calls, allowed are 9. Use the new login instead.\n  stopped\nleft: 15 of 29",
+"run": true,
+"step": true
+}
+}
+}

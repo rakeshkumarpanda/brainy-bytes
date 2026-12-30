@@ -1,0 +1,72 @@
+//== java
+void set(String key, byte[] value) {
+@app     long place = file.append(key, value);
+@dir     keydir.put(key, place);
+}
+
+byte[] get(String key) {
+@look     Long place = keydir.get(key);
+@miss     if (place == null) return null;
+@read     return file.readAt(place);
+}
+
+void delete(String key) {
+@tomb     file.append(key, TOMBSTONE);
+@rm     keydir.remove(key);
+}
+
+@merge // merge: copy the record that keydir points to, drop all others
+//== typescript
+function set(key: string, value: Buffer) {
+@app   const place = file.append(key, value);
+@dir   keydir.set(key, place);
+}
+
+function get(key: string): Buffer | undefined {
+@look   const place = keydir.get(key);
+@miss   if (place === undefined) return undefined;
+@read   return file.readAt(place);
+}
+
+function remove(key: string) {
+@tomb   file.append(key, TOMBSTONE);
+@rm   keydir.delete(key);
+}
+
+@merge // merge: copy the record that keydir points to, drop all others
+//== go
+func set(key string, value []byte) {
+@app 	place := file.Append(key, value)
+@dir 	keydir[key] = place
+}
+
+func get(key string) ([]byte, bool) {
+@look 	place, ok := keydir[key]
+@miss 	if !ok { return nil, false }
+@read 	return file.ReadAt(place), true
+}
+
+func remove(key string) {
+@tomb 	file.Append(key, tombstone)
+@rm 	delete(keydir, key)
+}
+
+@merge // merge: copy the record that keydir points to, drop all others
+//== rust
+fn set(&mut self, key: &str, value: &[u8]) {
+@app     let place = self.file.append(key, value);
+@dir     self.keydir.insert(key.to_string(), place);
+}
+
+fn get(&self, key: &str) -> Option<Vec<u8>> {
+@look     let place = self.keydir.get(key);
+@miss     let Some(&place) = place else { return None };
+@read     Some(self.file.read_at(place))
+}
+
+fn delete(&mut self, key: &str) {
+@tomb     self.file.append(key, TOMBSTONE);
+@rm     self.keydir.remove(key);
+}
+
+@merge // merge: copy the record that keydir points to, drop all others

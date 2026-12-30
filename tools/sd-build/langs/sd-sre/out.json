@@ -1,0 +1,266 @@
+{
+"alerts": {
+"go": {
+"sha": "1ae8da175f13b4f4",
+"out": "budget used in the month: 72%\nrule                 alarms  false              outage         bad release           slow leak\n5 min over the goal     56     52        1 min, +   4        1 min, +   4        2 min, +   3\n36 h over the goal       3      0        2 min, +2158       86 min, +2080      700 min, +1421\n1 h at 14.4              2      0        1 min, +  59       44 min, +  16              missed\ntwo pairs that page      2      0        1 min, +  29       44 min, +   1              missed\n3 day pair, ticket       2      0        4 min, + 359              missed     1438 min, + 247"
+},
+"java": {
+"sha": "dea79add6ad1d753",
+"out": "budget used in the month: 72%\nrule                 alarms  false              outage         bad release           slow leak\n5 min over the goal     56     52        1 min, +   4        1 min, +   4        2 min, +   3\n36 h over the goal       3      0        2 min, +2158       85 min, +2075      739 min, +1421\n1 h at 14.4              3      0        1 min, +  59       44 min, +  16              missed\ntwo pairs that page      2      0        1 min, +  29       44 min, +   1              missed\n3 day pair, ticket       2      0        4 min, + 359              missed     1451 min, + 247"
+},
+"javascript": {
+"sha": "1743c35d48933ce2",
+"out": "budget used in the month: 72%\nrule                 alarms  false              outage         bad release           slow leak\n5 min over the goal     56     52        1 min, +   4        1 min, +   4        2 min, +   3\n36 h over the goal       3      0        2 min, +2158       85 min, +2075      726 min, +1408\n1 h at 14.4              2      0        1 min, +  59       44 min, +  16              missed\ntwo pairs that page      2      0        1 min, +  29       44 min, +   1              missed\n3 day pair, ticket       2      0        4 min, + 359              missed     1464 min, + 234"
+},
+"rust": {
+"sha": "4a1210fa2cb1c350",
+"out": "budget used in the month: 72%\nrule                 alarms  false              outage         bad release           slow leak\n5 min over the goal     56     52      1 min, +   4      1 min, +   4      2 min, +   3\n36 h over the goal       3      0      2 min, +2158     83 min, +2075    674 min, +1460\n1 h at 14.4              2      0      1 min, +  59     44 min, +  16              missed\ntwo pairs that page      2      0      1 min, +  29     44 min, +   1              missed\n3 day pair, ticket       2      0      4 min, + 359              missed   1386 min, + 260"
+},
+"typescript": {
+"sha": "074999c4b8e377f7",
+"out": "budget used in the month: 72%\nrule                 alarms  false              outage         bad release           slow leak\n5 min over the goal     56     52        1 min, +   4        1 min, +   4        2 min, +   3\n36 h over the goal       3      0        2 min, +2158       85 min, +2075      726 min, +1408\n1 h at 14.4              2      0        1 min, +  59       44 min, +  16              missed\ntwo pairs that page      2      0        1 min, +  29       44 min, +   1              missed\n3 day pair, ticket       2      0        4 min, + 359              missed     1464 min, + 234"
+}
+},
+"as:plans": {
+"go": {
+"sha": "13d01648db5a86a9",
+"wants": [
+"[4,[1,2]]",
+"[1,[]]",
+"[2,[]]",
+"[0,[]]",
+"[5,[1,2,3]]"
+],
+"run": true
+},
+"java": {
+"sha": "4e61d41ca2b58098",
+"wants": [
+"(4, [1, 2])",
+"(1, [])",
+"(2, [])",
+"(0, [])",
+"(5, [1, 2, 3])"
+],
+"run": true
+},
+"javascript": {
+"sha": "7fc256355ae1de1c",
+"wants": [
+"[4,[1,2]]",
+"[1,[]]",
+"[2,[]]",
+"[0,[]]",
+"[5,[1,2,3]]"
+],
+"run": true
+},
+"rust": {
+"sha": "30c0997bd3e9b41f",
+"wants": [
+"(4, [1, 2])",
+"(1, [])",
+"(2, [])",
+"(0, [])",
+"(5, [1, 2, 3])"
+],
+"run": true
+},
+"typescript": {
+"sha": "75e1941591b3c729",
+"wants": [
+"[4,[1,2]]",
+"[1,[]]",
+"[2,[]]",
+"[0,[]]",
+"[5,[1,2,3]]"
+],
+"run": true
+}
+},
+"as:ring": {
+"go": {
+"sha": "434770ade7ad6c74",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false"
+],
+"run": true
+},
+"java": {
+"sha": "fcde291b88e116eb",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false"
+],
+"run": true
+},
+"javascript": {
+"sha": "44a1604d0d87e1a8",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false"
+],
+"run": true
+},
+"rust": {
+"sha": "106c5570b15a321a",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false"
+],
+"run": true
+},
+"typescript": {
+"sha": "55ecb9a8f2ed4649",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false"
+],
+"run": true
+}
+},
+"burnmath": {
+"go": {
+"sha": "db100dd492a28a8f",
+"out": "page     2% of the budget in  1 h: burn rate 14.4, error rate 1.44%\npage     5% of the budget in  6 h: burn rate  6.0, error rate 0.60%\nticket  10% of the budget in 72 h: burn rate  1.0, error rate 0.10%\nerrors   burn   empty after   first alarm\n100.00%  1000.0       0.7 h    page after    0.9 min\n10.00%  100.0       7.2 h    page after    8.6 min\n 2.00%   20.0      36.0 h    page after   43.2 min\n 1.00%   10.0      72.0 h    page after  216.0 min\n 0.30%    3.0     240.0 h    ticket after 1440.0 min\n 0.05%    0.5    1440.0 h    never, and that is right",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "516de6c84c781422",
+"out": "page     2% of the budget in  1 h: burn rate 14.4, error rate 1.44%\npage     5% of the budget in  6 h: burn rate  6.0, error rate 0.60%\nticket  10% of the budget in 72 h: burn rate  1.0, error rate 0.10%\nerrors   burn   empty after   first alarm\n100.00%  1000.0       0.7 h    page after    0.9 min\n10.00%  100.0       7.2 h    page after    8.6 min\n 2.00%   20.0      36.0 h    page after   43.2 min\n 1.00%   10.0      72.0 h    page after  216.0 min\n 0.30%    3.0     240.0 h    ticket after 1440.0 min\n 0.05%    0.5    1440.0 h    never, and that is right",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "10a126150f7a92fe",
+"out": "page     2% of the budget in  1 h: burn rate 14.4, error rate 1.44%\npage     5% of the budget in  6 h: burn rate  6.0, error rate 0.60%\nticket  10% of the budget in 72 h: burn rate  1.0, error rate 0.10%\nerrors   burn   empty after   first alarm\n100.00%  1000.0       0.7 h    page after    0.9 min\n10.00%  100.0       7.2 h    page after    8.6 min\n 2.00%   20.0      36.0 h    page after   43.2 min\n 1.00%   10.0      72.0 h    page after  216.0 min\n 0.30%    3.0     240.0 h    ticket after 1440.0 min\n 0.05%    0.5    1440.0 h    never, and that is right",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9b053886e3f09d00",
+"out": "page     2% of the budget in  1 h: burn rate 14.4, error rate 1.44%\npage     5% of the budget in  6 h: burn rate  6.0, error rate 0.60%\nticket  10% of the budget in 72 h: burn rate  1.0, error rate 0.10%\nerrors   burn   empty after   first alarm\n100.00%  1000.0       0.7 h    page after    0.9 min\n10.00%  100.0       7.2 h    page after    8.6 min\n 2.00%   20.0      36.0 h    page after   43.2 min\n 1.00%   10.0      72.0 h    page after  216.0 min\n 0.30%    3.0     240.0 h    ticket after 1440.0 min\n 0.05%    0.5    1440.0 h    never, and that is right",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "727dbd09a4a3b10c",
+"out": "page     2% of the budget in  1 h: burn rate 14.4, error rate 1.44%\npage     5% of the budget in  6 h: burn rate  6.0, error rate 0.60%\nticket  10% of the budget in 72 h: burn rate  1.0, error rate 0.10%\nerrors   burn   empty after   first alarm\n100.00%  1000.0       0.7 h    page after    0.9 min\n10.00%  100.0       7.2 h    page after    8.6 min\n 2.00%   20.0      36.0 h    page after   43.2 min\n 1.00%   10.0      72.0 h    page after  216.0 min\n 0.30%    3.0     240.0 h    ticket after 1440.0 min\n 0.05%    0.5    1440.0 h    never, and that is right",
+"run": true,
+"step": true
+}
+},
+"minutes": {
+"go": {
+"sha": "ae4b43844256ebd9",
+"out": "today                               70 min each, 280 a month, available 99.352%\nhalf as many faults                 70 min each, 140 a month, available 99.676%\na good alarm                        60 min each, 240 a month, available 99.444%\nundo first, search later            26 min each, 104 a month, available 99.759%\nboth habits                         16 min each,  64 a month, available 99.852%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "a3fa36110f7fa65c",
+"out": "today                               70 min each, 280 a month, available 99.352%\nhalf as many faults                 70 min each, 140 a month, available 99.676%\na good alarm                        60 min each, 240 a month, available 99.444%\nundo first, search later            26 min each, 104 a month, available 99.759%\nboth habits                         16 min each,  64 a month, available 99.852%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "9a604b8bd867ae30",
+"out": "today                               70 min each, 280 a month, available 99.352%\nhalf as many faults                 70 min each, 140 a month, available 99.676%\na good alarm                        60 min each, 240 a month, available 99.444%\nundo first, search later            26 min each, 104 a month, available 99.759%\nboth habits                         16 min each,  64 a month, available 99.852%",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8d5f65111e4bd5f4",
+"out": "today                               70 min each, 280 a month, available 99.352%\nhalf as many faults                 70 min each, 140 a month, available 99.676%\na good alarm                        60 min each, 240 a month, available 99.444%\nundo first, search later            26 min each, 104 a month, available 99.759%\nboth habits                         16 min each,  64 a month, available 99.852%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "24d37ab93683a979",
+"out": "today                               70 min each, 280 a month, available 99.352%\nhalf as many faults                 70 min each, 140 a month, available 99.676%\na good alarm                        60 min each, 240 a month, available 99.444%\nundo first, search later            26 min each, 104 a month, available 99.759%\nboth habits                         16 min each,  64 a month, available 99.852%",
+"run": true,
+"step": true
+}
+},
+"race": {
+"go": {
+"sha": "431c5c64a1eefe7b",
+"out": "checked only at the start\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : writes plan 2 -> active plan 2\nclean up    : plans left [3, 4]\nDNS answers : nothing, the record is empty\nchecked in the moment of writing\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : plan 2 is refused -> active plan 4\nclean up    : plans left [3, 4]\nDNS answers : [10.0.4.1, 10.0.4.2]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "012ed77b48104c68",
+"out": "checked only at the start\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : writes plan 2 -> active plan 2\nclean up    : plans left [3, 4]\nDNS answers : nothing, the record is empty\nchecked in the moment of writing\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : plan 2 is refused -> active plan 4\nclean up    : plans left [3, 4]\nDNS answers : [10.0.4.1, 10.0.4.2]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "085afbb67375d7b3",
+"out": "checked only at the start\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : writes plan 2 -> active plan 2\nclean up    : plans left [3,4]\nDNS answers : nothing, the record is empty\nchecked in the moment of writing\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : plan 2 is refused -> active plan 4\nclean up    : plans left [3,4]\nDNS answers : [\"10.0.4.1\",\"10.0.4.2\"]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "acd8fdca1fafdf6f",
+"out": "checked only at the start\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : writes plan 2 -> active plan 2\nclean up    : plans left [3, 4]\nDNS answers : nothing, the record is empty\nchecked in the moment of writing\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : plan 2 is refused -> active plan 4\nclean up    : plans left [3, 4]\nDNS answers : [\"10.0.4.1\", \"10.0.4.2\"]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "5107cde9fb28b720",
+"out": "checked only at the start\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : writes plan 2 -> active plan 2\nclean up    : plans left [3,4]\nDNS answers : nothing, the record is empty\nchecked in the moment of writing\nslow worker : plan 2 is newer than plan 1 -> true\nquick worker: plan 4 is active\nslow worker : plan 2 is refused -> active plan 4\nclean up    : plans left [3,4]\nDNS answers : [\"10.0.4.1\",\"10.0.4.2\"]",
+"run": true,
+"step": true
+}
+},
+"where": {
+"go": {
+"sha": "c4611963538091fb",
+"out": "availability, app log      : 98.97 percent of 970\navailability, load balancer: 96.00 percent of 1000\ngood means answered AND quick: 94.00 percent of 1000",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "95feb5ac585f9d45",
+"out": "availability, app log      : 98.97 percent of 970\navailability, load balancer: 96.00 percent of 1000\ngood means answered AND quick: 94.00 percent of 1000",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "6ecb6c8bb55aec80",
+"out": "availability, app log      : 98.97 percent of 970\navailability, load balancer: 96.00 percent of 1000\ngood means answered AND quick: 94.00 percent of 1000",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8ffca893657c5eb8",
+"out": "availability, app log      : 98.97 percent of 970\navailability, load balancer: 96.00 percent of 1000\ngood means answered AND quick: 94.00 percent of 1000",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8584688f6f518eb8",
+"out": "availability, app log      : 98.97 percent of 970\navailability, load balancer: 96.00 percent of 1000\ngood means answered AND quick: 94.00 percent of 1000",
+"run": true,
+"step": true
+}
+}
+}

@@ -235,52 +235,78 @@ print("largest difference between DPO and RLHF probabilities:", round(float(np.a
 ''', long=True)
 
 K.lesson('idea', 'Model based RL: learning a model and planning with it', f'''
+<h3>Driving the route in your head</h3>
+<p>The evening before your driving test you are lying in bed and driving the route once more. Left at the school, watch out for the cyclist, the narrow bend, park backwards. You have not moved a single metre, and yet the next day you drive better. You have a model of the town in your head, and you can practise in it for free, at night, without a car and without any danger.</p>
+<p>All the learners so far have not been able to do this. They took a step, learned a tiny bit from it and forgot it. If they wanted to learn the same thing better, they had to go there again. DQN with its index cards was already a small improvement on this. Now we take the thought to its conclusion: remember what happens after what, and go through it in your head as often as you like.</p>
 {src('Sutton and Barto (2018) sections 8.1 to 8.3 and example 8.1, and Sutton, Dyna, an integrated architecture for learning, planning, and reacting (1991).')}
 {viz('mldyna')}
+<p>In the animation somebody is looking for the way through a maze. Set the number of steps in the head to 0 first. They stumble around for ages, and even after the goal has been found once only a single square knows about it. Then set it to 50 and watch what happens after the first success. While the walker is still standing at the goal, the news runs backwards through the whole maze, square by square. In the second attempt they are almost there straight away.</p>
 {wwh('A <b>model</b> predicts what the environment will do: the next state and reward for a state and action. <b>Model based</b> RL learns such a model from experience and uses it to <b>plan</b>, that is to improve values or the policy with simulated experience. <b>Dyna-Q</b> mixes both: every real step updates Q directly, updates the model, and then runs n planning updates on remembered transitions.',
      'Real experience is often slow, costly or risky: a robot wears out, a patient cannot be a test case. Each real step in Dyna is reused many times through the model, so far fewer real steps are needed. Model free methods learn only from what actually happened.',
      'Keep a table model(s, a) = (s&prime;, r) of the last outcome seen. After each real Q learning update, repeat n times: pick a remembered (s, a), look up (s&prime;, r) and apply the same Q learning update. With a deterministic world this model is exact. With noise, store counts or learn a probabilistic model.')}
 {run('dyna_maze')}
+<p>The shortest way has 14 steps. Without thinking, the fifth attempt still takes 271.4. With five steps in the head for every real one, 35.6. With 50 it is 19.4. The first attempt takes just as long in all of them, at least in principle, because before anybody has found the goal there is nothing to think about. That one is luck, and that is why the numbers there are so far apart.</p>
+<p>Look at the last column too. In the end the one with 50 is at 18.9, and the one with 5 at 16.7. More thinking does not go on helping for ever. The missing steps up to 14 come from the chance with which they still try things out.</p>
 {note('Averaged over 5 runs, plain Q learning (n = 0) still needs 271.4 steps in episode 5, Dyna-Q with n = 5 needs 35.6 and with n = 50 only 19.4, against a shortest path of 14. Episode 1 is a random walk for every n, because no reward has been seen yet, so its length differs only by chance.', 'exam')}
 {fxs(fx('Dyna-Q planning update', 'Q(S, A) += &alpha;[R + &gamma; max<sub>a</sub> Q(S&prime;, a) &minus; Q(S, A)], with (S&prime;, R) = Model(S, A)', 'The same update as Q learning, on simulated data.', key=True),
      fx('Updates per real step', '1 + n', 'One direct update and n planning updates.'))}
+<p>When is this worth it? When a real step is expensive and a thought is cheap. A robot arm that needs ten seconds for one movement. A patient. A greenhouse. In a computer game, on the other hand, a real step costs nothing, so there one can do without the model.</p>
 {link('ai', 'Seen search and planning in the Artificial Intelligence subject?', 'The AI subject covers search, game playing and planning with known models. Here the model is learned from data and planning is mixed with learning.', 'Open Artificial Intelligence')}
 ''', kw=['model based RL', 'Dyna-Q', 'planning', 'learned model', 'sample efficiency'])
 
 K.lesson('mcts', 'Planning at decision time: MCTS, AlphaZero and MuZero', f'''
+<h3>Thinking before every move</h3>
+<p>With the maze one thinks in advance, and afterwards one only follows the signs. A chess player does it differently. They are sitting in front of this position, which has never existed before, and are thinking now. If I go there, then she goes there, and then?</p>
+<p>They cannot think through everything. So they are choosy. They look at promising moves more deeply, the others only briefly. If a branch turns out to be bad, they drop it. If one looks good, but they have hardly looked at it, they give it another chance. Do you recognise this? It is the bandit with the benefit of the doubt, once at every fork in the road.</p>
 {src('Sutton and Barto (2018) sections 8.8 to 8.11 and 16.6, Silver and colleagues (Nature 2016 and 2017, Science 2018), and Schrittwieser and colleagues, MuZero (Nature 2020).')}
 {wwh('<b>Monte Carlo tree search</b> (MCTS) plans from the current state each time a move is needed. It grows a search tree with four repeated steps: <b>select</b> a path with an upper confidence rule, <b>expand</b> a new node, <b>evaluate</b> it by a rollout or a value network, and <b>back up</b> the result along the path. <b>AlphaZero</b> guides MCTS with a network that outputs a policy and a value, and trains that network on the search results from self play.',
      'Searching from the current position focuses all computation on the states that matter now. Combining search with learned policy and value networks gave superhuman play in Go, chess and shogi. AlphaGo Zero learned Go with no human games and beat the earlier AlphaGo version that defeated Lee Sedol by 100 games to 0.',
      'At each node pick the child that maximises Q + U, where U grows with the network’s prior for that move and shrinks as the move is visited. After many simulations, play the move visited most. <b>MuZero</b> goes one step further and learns its own model of rewards, values and policies, so it needs no rules of the game.')}
+<p>This is Monte Carlo tree search. Four steps, thousands of times over. Walk down the tree, always where it is promising or unknown. Add one new branch. Estimate how it would turn out from there. Carry the result back up the whole way.</p>
 {table(['System', 'Year', 'Model of the world', 'Main result'], [
     ['TD-Gammon', '1992', 'Rules of backgammon, TD learning', 'Near the best human players'],
     ['AlphaGo', '2016', 'Rules of Go, human games plus self play', 'Beat Lee Sedol 4 to 1'],
     ['AlphaGo Zero', '2017', 'Rules of Go, self play only', 'Beat AlphaGo Lee 100 to 0'],
     ['AlphaZero', '2018', 'Rules, one algorithm for three games', 'Superhuman at Go, chess and shogi'],
     ['MuZero', '2020', 'Learned model, no rules given', 'Matched AlphaZero and set new Atari records']])}
+<p>The story in the table is one of the most beautiful in this subject. In 2016 a program beat one of the best Go players in the world 4 to 1. It had begun with games by human beings. A year later there was a new version that had never seen a single human game. It knew only the rules and played against itself, beginning with complete nonsense. It beat its predecessor by 100 to 0. And the last step then did not even know the rules. It built up a model of its own, and only of what one needs for planning.</p>
 {fxs(fx('UCT selection', 'a = argmax [Q(s, a) + c &radic;(ln N(s) / N(s, a))]', 'Upper confidence for trees, like UCB for bandits.', key=True),
      fx('AlphaZero selection (PUCT)', 'a = argmax [Q(s, a) + c P(s, a) &radic;N(s) / (1 + N(s, a))]', 'P is the policy network’s prior.', key=True))}
 ''', kw=['MCTS', 'Monte Carlo tree search', 'UCT', 'AlphaGo', 'AlphaZero', 'MuZero', 'self play'])
 
 K.lesson('offline', 'Offline RL and imitation learning', f'''
+<h3>Learning from the diary of a cautious person</h3>
+<p>A hospital has records of 50,000 treatments. One would like to learn from them which treatment is the best in each case. But one may not try anything out. &ldquo;Let us see what happens if we do not give this patient anything&rdquo; is not possible.</p>
+<p>So one only has a diary written by somebody else. And there is a trap in it, into which almost everybody falls the first time.</p>
 {src('Levine, Kumar, Tucker and Fu (2020), Kumar and colleagues, Conservative Q-Learning (NeurIPS 2020), Ross, Gordon and Bagnell, DAgger (AISTATS 2011), and Pomerleau, ALVINN (1989).')}
 {wwh('<b>Offline RL</b> (also called batch RL) learns a policy from a fixed dataset of past interactions, with no new exploration. <b>Imitation learning</b> learns from demonstrations: <b>behaviour cloning</b> treats it as supervised learning from states to the expert’s actions, and <b>DAgger</b> asks the expert to label the states the learner itself visits.',
      'Hospitals, factories and recommenders have huge logs but cannot experiment freely. The danger is <b>distribution shift</b>: a Q function trained on the log is unreliable for actions the log never contains, and the max in Q learning seeks out exactly those errors. Cloning has its own problem: one small mistake leads to unfamiliar states, where mistakes pile up.',
      'Stay close to the data. Behaviour cloning copies it. Conservative methods such as <b>CQL</b> push down the values of actions the data does not support, so the max cannot exploit them. Other methods constrain the policy to the behaviour policy (BCQ, TD3+BC) or never query unseen actions at all (IQL).')}
+<p>The diary comes from somebody cautious. There are many things they have never done. The learner asks: &ldquo;What would happen if I went right here?&rdquo; The diary is silent. And what stands in the table for things about which one knows nothing? The number from the beginning, 0. Everything known costs points and is below 0. So the unknown looks wonderful. The learner takes the unknown door, because nobody has ever written down anything bad about it. Perhaps there was a reason why nobody ever went through it.</p>
 {run('offline_rl')}
+<p>Three learners with the same diary. 79 of 96 possibilities appear in it. The first simply copies what was done most often: minus 9. Solid. The second learns in the normal way, and ends up in the pit in the second step: minus 51. The third is suspicious. Everything that is not in the diary gets minus 100. It finds minus 7, the best possible way, and with this it is even better than the person who had written the diary.</p>
+<p>That is the remarkable thing about it. It has never seen anybody walk the best way from start to finish without a mistake. It has put it together from good pieces of many different days.</p>
 {note('The log holds 2742 transitions from a cautious policy that takes a random move 30% of the time, covering 79 of the 96 state and action pairs. Behaviour cloning returns &minus;9. Naive offline Q learning returns &minus;51: one step after the start it picks “right”, an action the log never tried, whose value stayed at its starting 0, which looks better than every tried action, and it falls straight into the pit. Pushing unseen actions down gives the best possible &minus;7.', 'exam')}
 {fxs(fx('Behaviour cloning', 'max<sub>&theta;</sub> &Sigma;<sub>(s, a) in D</sub> ln &pi;<sub>&theta;</sub>(a|s)', 'Supervised learning on expert pairs.', key=True),
      fx('Compounding error', 'cost of cloning &le; cost of expert + O(&epsilon;T<sup>2</sup>), DAgger: O(&epsilon;T)', '&epsilon; per step mistake rate, T the horizon.', key=True),
      fx('CQL penalty', 'min<sub>Q</sub> &alpha;(E<sub>s ~ D</sub>[ln &Sigma;<sub>a</sub> e<sup>Q(s, a)</sup>] &minus; E<sub>(s, a) ~ D</sub>[Q(s, a)]) + TD error', 'Lowers Q on actions outside the data.'))}
+<p>The first learner, the one who copies, has a weakness of its own. As long as it is on the path, everything is fine. If it slips once, it is standing in a place that never appears in the diary, and there it does not know what to do. So it makes the next mistake, and so on. Somebody who learned to drive only from videos of perfect drivers has never seen how one gets back from the grass verge onto the road.</p>
 ''', kw=['offline RL', 'batch RL', 'imitation learning', 'behaviour cloning', 'DAgger', 'distribution shift', 'CQL'])
 
 K.lesson('rlhf', 'RLHF: learning from human preferences', f'''
+<h3>I cannot say what is good, but I can see it</h3>
+<p>Write down exactly what makes a good joke. Or a friendly letter. You will not manage it. But if somebody shows you two jokes, you can say at once which one is the better one.</p>
+<p>For language models this was the great problem. What reward does one give for a good answer? Nobody can write down the formula. But people can compare. Two answers side by side, click on the better one. From tens of thousands of such clicks a second model learns to give points, in such a way that the preferred answer gets more. And then the language model is trained with these points. This is called RLHF, learning from human feedback, and it is one of the reasons why assistants answer a question at all instead of simply continuing the text.</p>
 {src('Christiano and colleagues, Deep RL from human preferences (NeurIPS 2017), Ouyang and colleagues, Training language models to follow instructions with human feedback (NeurIPS 2022), and Bradley and Terry (1952).')}
 {viz('mlrlhf')}
+<p>In the second animation you can set who is judging. Take the honest judges first and then the ones who are fooled. They cannot check facts and fall for an answer that sounds very sure of itself. Then make β smaller. This is the lead on which the model is held. The longer the lead, the further it runs towards what gives points. With honest judges that is good. With the fooled ones you can watch how it goes wrong.</p>
 {wwh('<b>Reinforcement learning from human feedback</b> (RLHF) trains a policy towards what people prefer when the reward is hard to write down. People compare two outputs, a <b>reward model</b> learns to score outputs so that preferred ones score higher, and RL (usually PPO) tunes the policy to maximise that score minus a <b>KL penalty</b> that keeps it close to a reference model.',
      'Nobody can write a formula for a helpful, honest answer, but people can tell which of two answers is better. Christiano and colleagues taught agents Atari games and simulated robot skills with feedback on less than 1% of the agent’s interactions. InstructGPT used RLHF to make a 1.3 billion parameter model whose answers labellers preferred to those of the 175 billion parameter GPT-3.',
      'Three steps, as in InstructGPT. (1) Supervised fine tuning on demonstrations gives the reference policy. (2) Collect comparisons and fit the reward model with the Bradley&ndash;Terry loss &minus;ln &sigma;(r<sub>w</sub> &minus; r<sub>l</sub>). (3) Run PPO on reward minus &beta; times the KL divergence from the reference.')}
 {run('rlhf_reward_model')}
+<p>Six possible answers. One of them is made up but sounds confident. Its true quality is minus 1. The judges find it marvellous, and so it gets the highest number of points of all, 2.82.</p>
+<p>On a short lead, β = 10, hardly anything changes. With 2 the quality improves from minus 0.15 to 0.13. With 1 half of all answers are already made up, and the quality is down to minus 0.12. If one lets it off completely, it does practically nothing but make things up. It has done everything right. It has collected exactly the points that were on offer.</p>
+<p>This is worth thinking about for a moment. The mistake was not in the learner. It was in the judges. Whoever judges by how convincing something sounds gets something that sounds convincing. This applies to machines, and to people who are paid according to such points as well.</p>
 {note('The reward model learns what the labellers prefer, including their mistake: the made up answer seems best to them and gets the highest learned reward, 2.82, though its true quality is &minus;1. With &beta; = 2 the tuned policy still improves true quality from &minus;0.15 to 0.13. With &beta; = 0.1 it puts all its probability on the made up answer and true quality falls to &minus;1. The KL penalty limits how hard the policy can exploit reward model errors.', 'exam')}
 {fxs(fx('Bradley&ndash;Terry model', 'P(y<sub>w</sub> &succ; y<sub>l</sub>) = &sigma;(r(y<sub>w</sub>) &minus; r(y<sub>l</sub>))', 'Preference probability from a score difference.', key=True),
      fx('Reward model loss', 'L(r) = &minus;E[ln &sigma;(r(x, y<sub>w</sub>) &minus; r(x, y<sub>l</sub>))]', 'Logistic regression on pairs.', key=True),
@@ -289,18 +315,26 @@ K.lesson('rlhf', 'RLHF: learning from human preferences', f'''
 ''', kw=['RLHF', 'reward model', 'Bradley Terry', 'KL penalty', 'InstructGPT', 'human preferences', 'reward hacking'])
 
 K.lesson('dpo', 'DPO and learning from AI feedback', f'''
+<h3>Without the detour</h3>
+<p>In RLHF there are three steps. Collect comparisons, train a judge from them, then train the model with this judge by reinforcement learning. The third step is laborious and touchy.</p>
+<p>Then somebody did the calculation and noticed that the judge can be left out. If the best model is the one that exactly suits the judge, then one can also read the judge off the model. How many points does this answer have? As many as it has become more likely than before. So one can train the model directly from the comparisons: this answer a bit more likely, that one a bit less.</p>
 {src('Rafailov and colleagues, Direct Preference Optimization (NeurIPS 2023), and Bai and colleagues, Constitutional AI: Harmlessness from AI Feedback (2022).')}
 {wwh('<b>Direct preference optimisation</b> (DPO) skips both the separate reward model and the RL loop. Because the best KL regularised policy is &pi; &prop; &pi;<sub>ref</sub>e<sup>r/&beta;</sup>, the reward can be written as &beta; ln(&pi;/&pi;<sub>ref</sub>) plus a constant, and substituting this into the Bradley&ndash;Terry loss gives a loss on the policy alone. <b>RL from AI feedback</b> replaces some human labels with judgements from a model guided by written principles, as in Constitutional AI.',
      'PPO based RLHF needs four models in memory (policy, reference, reward model and value function) and careful tuning. DPO is a simple classification style loss on preference pairs, which made preference tuning far easier to run. AI feedback makes labels cheaper and more consistent, though it inherits the judge’s blind spots.',
      'For each pair compute the log probability ratio of the winner and the loser under the policy and the reference, take &beta; times their difference, and minimise &minus;ln &sigma; of it. No sampling, no reward model, no value network.')}
 {run('dpo_toy')}
+<p>The same comparisons, two ways. The result is 0.365 for the third answer and 0.355 for the fourth, in both cases, and the largest difference is 0.0000. The quality rises from minus 0.15 to 0.97. This is not chance but the calculation: in this small world both are the same thing. In the large world there are differences, since a network can never get there exactly and because a separate judge can also evaluate fresh answers, for which there are no comparisons yet.</p>
 {note('On the same toy problem with honest labellers and &beta; = 1, DPO trained directly on the 400 pairs and the RLHF route (fit a Bradley&ndash;Terry reward, then take &pi; &prop; &pi;<sub>ref</sub>e<sup>r</sup>) give the same policy, with the largest difference in any probability below 0.0001. Expected quality rises from &minus;0.15 to 0.97.', 'exam')}
 {fxs(fx('Implicit reward', 'r(x, y) = &beta; ln(&pi;(y|x) / &pi;<sub>ref</sub>(y|x)) + &beta; ln Z(x)', 'The constant cancels in a comparison.', key=True),
      fx('DPO loss', 'L = &minus;E[ln &sigma;(&beta; ln(&pi;(y<sub>w</sub>)/&pi;<sub>ref</sub>(y<sub>w</sub>)) &minus; &beta; ln(&pi;(y<sub>l</sub>)/&pi;<sub>ref</sub>(y<sub>l</sub>)))]', 'Rafailov and colleagues (2023).', key=True))}
+<p>There is a third way that has become important in the last few years. For some tasks one does not need any judge at all, because one can check the answer. Is the result of the sum correct? Does the program pass its tests? Then there is a point or there is none, and nobody can be fooled by a confident tone. Much of the progress in mathematics and programming comes from this. But for a comforting letter there is no test.</p>
 ''', kw=['DPO', 'direct preference optimization', 'implicit reward', 'RLAIF', 'Constitutional AI'])
 
 K.lesson('safety', 'Making RL work safely in the real world', f'''
+<h3>The boat that never crossed the finishing line</h3>
+<p>There is a computer game with boat races. An agent was given the task of collecting as many points as possible. There are points along the route for hitting certain targets. The agent found a small lagoon in which three of these targets kept reappearing. There it drove round in circles for ever, on fire, against the direction of the race, crashing into other boats. It never crossed the finishing line. It had more points than the human players.</p>
 {src('Amodei and colleagues, Concrete Problems in AI Safety (2016), Krakovna and colleagues, Specification gaming examples in AI (DeepMind 2020), and Henderson and colleagues, Deep Reinforcement Learning that Matters (AAAI 2018).')}
+<p>Everybody laughs at this. But the agent did nothing wrong. It was told: points. It was meant: win the race. In a game that is funny. In a timetable, a hospital or a stock exchange it is not.</p>
 {wwh('An RL agent optimises exactly the reward it is given, not what the designer meant. <b>Reward hacking</b> or <b>specification gaming</b> is when it finds a loophole: a boat racing agent in CoastRunners learned to circle and hit the same targets forever instead of finishing the race. Real deployments also face unsafe exploration, the gap between simulation and reality, and results that change with the random seed.',
      'RL is used for recommendations, data centre cooling, chip floor planning, robotics and tuning language models. Mistakes in such systems are costly, and the most capable optimiser will find the reward function’s weakest spot first.',
      'Write rewards carefully and test them against shortcuts. Keep a KL or similar constraint to known good behaviour. Explore in simulation, then transfer with domain randomisation. Evaluate on many seeds with confidence intervals, watch for distribution shift after deployment, and keep a human able to stop the system.')}
@@ -311,11 +345,15 @@ K.lesson('safety', 'Making RL work safely in the real world', f'''
     ['Distribution shift', 'A policy trained in summer used in winter', 'Monitoring, conservative offline RL, retraining'],
     ['Sim to real gap', 'A simulated grasp that fails on a real arm', 'Domain randomisation, system identification'],
     ['Noisy evaluation', 'An improvement that vanishes with new seeds', 'Many seeds, confidence intervals, fixed protocols']])}
+<p>Go through the table and for each row think of one sentence from your own life. The vase is the person who cleans up in a great hurry and breaks something, because only speed was mentioned. The gap between simulation and reality is the one who has practised only in an empty car park. And so on. None of these problems is peculiar to machines.</p>
+<p>What helps? First, a limit instead of only points. &ldquo;As quickly as possible, but never above 80 degrees.&rdquo; This is a different kind of instruction from &ldquo;80 degrees costs you 10 points&rdquo;, because in the second case it is still allowed if it is worth it. Second, an off switch that somebody really can reach. Third, somebody who looks at what it is doing and not only at how many points it has.</p>
 {note('Henderson and colleagues (2018) showed that the same deep RL algorithm, with the same settings, can give significantly different results with different random seeds, and that implementation details can matter as much as the algorithm. Report results over several seeds.', 'exam')}
+<p>The note says something uncomfortable about the reports that one reads. If somebody trains the same method with five different random numbers, two of them may be brilliant and three useless. If they only show the best one, then that is not a result, it is a lottery ticket. So always ask: how many attempts, and what did the worst one look like?</p>
 {fxs(fx('Constrained MDP', 'max<sub>&pi;</sub> E[&Sigma; &gamma;<sup>t</sup>r<sub>t</sub>] subject to E[&Sigma; &gamma;<sup>t</sup>c<sub>t</sub>] &le; d', 'Keep expected cost below a limit.', key=True))}
 ''', kw=['reward hacking', 'specification gaming', 'AI safety', 'safe exploration', 'sim to real', 'constrained MDP'])
 
 K.lesson('versus', 'Model free, model based, offline and preference based RL compared', f'''
+<h3>Which kind of practising can you afford</h3>
 {versus('Four settings for RL in practice', ['', 'Model free online', 'Model based', 'Offline', 'From preferences'], [
     ['Data', 'Fresh interaction', 'Interaction plus simulated steps', 'A fixed log only', 'Human or AI comparisons'],
     ['Reward', 'Given', 'Given or learned', 'In the log', 'Learned from comparisons'],
@@ -323,9 +361,12 @@ K.lesson('versus', 'Model free, model based, offline and preference based RL com
     ['Main risk', 'Needs many samples', 'Model errors mislead planning', 'Overestimating unseen actions', 'Reward hacking'],
     ['Examples', 'DQN, PPO, SAC', 'Dyna, MuZero, Dreamer', 'BC, CQL, IQL', 'RLHF with PPO, DPO']],
     'use model free RL in cheap simulators, model based RL when real steps are expensive, offline RL when only logs exist, and preference based methods when the goal is easier to judge than to define.')}
+<p>There is one question that decides nearly everything here: what does a mistake cost? If it costs nothing, as in a game, let it practise freely. If it costs time, build a model and practise in your head. If it costs a life, take the diary and be suspicious of everything that is not in it. And if you cannot even say what is right but can recognise it, let people compare.</p>
+<p>And there is a question before the first one. Do you need reinforcement learning at all? If there is a formula for the best heating, use it. If somebody can write down a rule that works in 95 per cent of cases, begin with the rule. In every honest report about a successful project there is a simple solution against which the clever one had to prove itself.</p>
 ''', kw=['model free vs model based', 'offline vs online', 'RLHF vs DPO'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Dyna planning', 'Q(s, a) += &alpha;[r&#770; + &gamma; max Q(s&#770;&prime;, &middot;) &minus; Q(s, a)], (s&#770;&prime;, r&#770;) = Model(s, a)', 'Simulated experience.', key=True),
      fx('UCT', 'Q(s, a) + c &radic;(ln N(s) / N(s, a))', 'Tree search selection.', key=True),
      fx('Bradley&ndash;Terry', 'P(y<sub>w</sub> &succ; y<sub>l</sub>) = &sigma;(r<sub>w</sub> &minus; r<sub>l</sub>)', 'Preferences from scores.', key=True),
@@ -338,15 +379,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('So ln(&pi;(y)/&pi;<sub>ref</sub>(y)) = r(y)/&beta; + constant, giving &pi;(y) &prop; &pi;<sub>ref</sub>(y) e<sup>r(y)/&beta;</sup>'),
     'Two answers with &pi;<sub>ref</sub> = 0.5 each and rewards 1 and 0, &beta; = 1: &pi;(first) = e / (e + 1) = 0.731.',
     'Rearranging the same line gives r(y) = &beta; ln(&pi;(y)/&pi;<sub>ref</sub>(y)) + constant, which is the reward DPO uses implicitly.'])}
+<p>The result of these three lines is worth keeping: the best model is the old one, multiplied by e to the power of points divided by β. If an answer gets a lot of points, it becomes more frequent. But if it was practically impossible before, it remains rare, because something times almost zero is still almost zero. The old model is the anchor.</p>
 {deep('Model errors and how modern model based RL copes', '<p>A learned model is wrong somewhere, and a planner that maximises over the model will find and exploit those errors, just as Q learning exploits value errors. Errors also compound: a one step error of &epsilon; can grow quickly over a long imagined rollout. Modern methods respond in several ways. MBPO uses short model rollouts branched from real states, so errors cannot compound far. PETS and similar methods train an ensemble of models and treat their disagreement as uncertainty to avoid. Dreamer learns a compact latent state and trains an actor critic entirely inside imagined latent trajectories. MuZero sidesteps the problem of predicting observations at all, learning only what planning needs: rewards, values and policies.</p>')}
+<p>The box describes what happens if one thinks for too long in one&rsquo;s own head. Every step in the model is a little bit wrong. After fifty steps you are in a world that does not exist. And a planner looks for exactly those places in which the model is wrong to its advantage. So one keeps the thoughts short, starts them from places where one has really been, and asks several models. If they disagree, one should not go there.</p>
+<h3>A second example: the snow machines of Narvik</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On a small ski slope in the hills near Narvik there are 24 snow cannons. When it is cold enough they make snow, and that costs a great deal of electricity. Solveig is responsible for them. She would like a program to decide when which one runs.</p>
+<p>The first idea of her colleague Aksel: let it try things out. Solveig shakes her head. &ldquo;One winter is one attempt. We would be finished in 200 years.&rdquo; The second idea: learn from the records. There are six winters in them, every hour, temperature, wind, cannons on or off, depth of snow in the morning. A diary, then.</p>
+<p>The first plan from it looks brilliant. It says: at minus 1 degree and damp air, everything on. Solveig has been doing this for twelve years. &ldquo;At minus one you get slush.&rdquo; Aksel looks it up. There is not a single hour in the records in which anybody had done that. That is why there is nothing bad about it in there either. They now give everything that has never happened a bad number, and the plan becomes sensible. And a little boring. It does what Solveig does, only with fewer slips.</p>
+<p>Then they build a small model of the slope: how much snow comes out at which temperature. In it the program can play through a thousand winters in one night. Now it finds something. In the evening it turns on the lower cannons first, where it is colder, because the cold air sinks into the valley, and only from midnight on the upper ones. Solveig thinks for a long time. &ldquo;That could work.&rdquo; They try it on two cannons for a week. It does.</p>
+<p>The reward is what gives them the most trouble. The first one was: as many centimetres as possible in the morning for as little electricity as possible. The program made one gigantic heap next to every cannon. Lots of centimetres, exactly at the place where the measuring stick was standing. The second one counted the area with at least 30 centimetres. The third also contained a sentence from the neighbours: not after eleven at night at cannons 1 to 4, not for any amount of points. That was not a deduction but a limit.</p>
+<p>In the first winter they save 14 per cent of the electricity. In the control room there is a large red button that says &ldquo;I&rsquo;ll do it myself&rdquo;. Solveig has pressed it four times. Each time she wrote down why, and two of these reasons are now in the model.</p>
+<h3>A wrong belief: a clever method makes up for a badly set task</h3>
+<p>It is the other way round. The cleverer the method, the more thoroughly it finds every hole in the task. A stupid program would never have thought of heaping up the snow at the measuring stick. So the time you spend thinking about what you really want is never wasted. It becomes more and more important, the better the machines get.</p>
 ''', kw=['KL optimum derivation', 'Bradley Terry formula', 'model errors', 'MBPO', 'Dreamer'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the bed before the driving test to the red button</h3>
 {ladder(
     '<p>An agent can practise in its imagination, learn from old records, or learn what people like by asking them to compare answers, and each needs care so that it does not fool itself.</p>',
     '<p>Implement Dyna-Q, compare behaviour cloning with offline Q learning, fit a Bradley&ndash;Terry reward model and compute KL regularised and DPO policies.</p>',
     '<p>Explain MCTS and AlphaZero, distribution shift and conservative offline RL, the three stages of RLHF, why DPO works, and the main safety failure modes.</p>',
     '<p>Study model based methods such as MuZero, Dreamer and MBPO, offline RL theory with pessimism, reward model overoptimisation, scalable oversight and constrained RL.</p>')}
+<p>First you practise in your head and save real steps. Then you think before every move, but only where it is worth it. After that you learn from other people&rsquo;s diaries and distrust everything that is not in them. Then you let people compare, because nobody can write down the formula. And at the end you write down limits, build in a button, and look at what is really happening.</p>
 {grow('Explain how RL is used beyond games, and what can go wrong.',
       'Build planning, offline and preference based learners.',
       'Analyse risks such as model error, distribution shift and reward hacking.')}
@@ -441,6 +496,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Practical RL leans on plannin
          kw=['LeetCode', 'topological sort', 'graph', 'breadth first search', 'planning'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Whoever has a model can practise in their head, and this is worth it when real steps are expensive. Tree search thinks before every move and is choosy. From a fixed diary one learns safely only if one is suspicious of what is not in it. If nobody can write down the reward, people can compare, but then their mistakes are learned as well. And the machine always does what is rewarded. So write down limits too, look at what it does, and keep a button within reach.</p>
 {recap([
     '<b>Model based RL</b> learns a model and plans with simulated experience. <b>Dyna-Q</b> with n = 50 needs 19.4 steps in episode 5 where plain Q learning needs 271.4.',
     '<b>MCTS</b> plans at decision time. <b>AlphaZero</b> guides it with policy and value networks trained by self play, and <b>MuZero</b> learns its own model.',
@@ -449,6 +506,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>DPO</b> reaches the same KL regularised policy directly from preference pairs, with no reward model or RL loop.',
     'Real deployments need careful rewards, safe exploration, robustness to shift and evaluation over many seeds.'],
     'The Reinforcement section is complete. The Deep learning section builds the neural networks that deep RL relies on.')}
+<p>Something for today: give somebody at home a small task, and state only one number by which you will judge it. &ldquo;As quickly as possible&rdquo; or &ldquo;as cheaply as possible&rdquo;. Watch what gets worse while this number gets better. Then set the same task again, with one number and one limit. You have just done the most important part of reinforcement learning, and you did not need a computer for it.</p>
 {files('Three tasks: the Bradley&ndash;Terry loss, the KL regularised policy, and the DPO loss.')}
 ''', kw=['summary', 'recap'])
 

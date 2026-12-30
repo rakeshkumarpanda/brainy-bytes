@@ -1,0 +1,54 @@
+//== java
+List<Machine> owners(String key, int copies) {
+@hash     int place = hash(key) % 360;
+    var found = new LinkedHashSet<Machine>();
+@walk     for (var machine : ring.clockwiseFrom(place)) {
+@diff         if (!found.contains(machine))
+@add             found.add(machine);
+@enough         if (found.size() == copies) break;
+@walk     }
+@enough     return List.copyOf(found);
+}
+
+@chg ring.add("machine 5");    // or ring.remove("machine 2")
+//== typescript
+function owners(key: string, copies: number): string[] {
+@hash   const place = hash(key) % 360;
+  const found: string[] = [];
+@walk   for (const machine of ring.clockwiseFrom(place)) {
+@diff     if (!found.includes(machine))
+@add       found.push(machine);
+@enough     if (found.length === copies) break;
+@walk   }
+@enough   return found;
+}
+
+@chg ring.add("machine 5");    // or ring.remove("machine 2")
+//== go
+func owners(key string, copies int) []string {
+@hash 	place := hash(key) % 360
+	var found []string
+@walk 	for machine := range ring.ClockwiseFrom(place) {
+@diff 		if !slices.Contains(found, machine) {
+@add 			found = append(found, machine)
+@diff 		}
+@enough 		if len(found) == copies { break }
+@walk 	}
+@enough 	return found
+}
+
+@chg ring.Add("machine 5")     // or ring.Remove("machine 2")
+//== rust
+fn owners(ring: &Ring, key: &str, copies: usize) -> Vec<&str> {
+@hash     let place = hash(key) % 360;
+    let mut found = vec![];
+@walk     for machine in ring.clockwise_from(place) {
+@diff         if !found.contains(&machine) {
+@add             found.push(machine);
+@diff         }
+@enough         if found.len() == copies { break; }
+@walk     }
+@enough     found
+}
+
+@chg ring.add("machine 5");    // or ring.remove("machine 2")

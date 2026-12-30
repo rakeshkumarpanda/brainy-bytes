@@ -1,0 +1,293 @@
+{
+"as:circle": {
+"go": {
+"sha": "a6f6fd7bf188f276",
+"wants": [
+"null",
+"[0,1,2]",
+"[2,1,0]",
+"[0,1]",
+"null",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "ef4216090d08aaac",
+"wants": [
+"null",
+"[0, 1, 2]",
+"[2, 1, 0]",
+"[0, 1]",
+"null",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "1caa52c0b732379f",
+"wants": [
+"null",
+"[0,1,2]",
+"[2,1,0]",
+"[0,1]",
+"null",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "cf5cec23e69f7568",
+"wants": [
+"\"None\"",
+"\"[0, 1, 2]\"",
+"\"[2, 1, 0]\"",
+"\"[0, 1]\"",
+"\"None\"",
+"\"None\""
+],
+"run": true
+},
+"typescript": {
+"sha": "89e68aff56dac2f1",
+"wants": [
+"null",
+"[0,1,2]",
+"[2,1,0]",
+"[0,1]",
+"null",
+"null"
+],
+"run": true
+}
+},
+"as:recover": {
+"go": {
+"sha": "75ecb177a2b0f698",
+"wants": [
+"\"commit\"",
+"\"abort\"",
+"\"wait\"",
+"\"commit\"",
+"\"abort\"",
+"\"abort\"",
+"\"broken\"",
+"\"broken\"",
+"\"broken\""
+],
+"run": true
+},
+"java": {
+"sha": "eafdea71bf2e5fc7",
+"wants": [
+"commit",
+"abort",
+"wait",
+"commit",
+"abort",
+"abort",
+"broken",
+"broken",
+"broken"
+],
+"run": true
+},
+"javascript": {
+"sha": "014663d43ed881b4",
+"wants": [
+"\"commit\"",
+"\"abort\"",
+"\"wait\"",
+"\"commit\"",
+"\"abort\"",
+"\"abort\"",
+"\"broken\"",
+"\"broken\"",
+"\"broken\""
+],
+"run": true
+},
+"rust": {
+"sha": "f301c5ebd5cd9d31",
+"wants": [
+"\"commit\"",
+"\"abort\"",
+"\"wait\"",
+"\"commit\"",
+"\"abort\"",
+"\"abort\"",
+"\"broken\"",
+"\"broken\"",
+"\"broken\""
+],
+"run": true
+},
+"typescript": {
+"sha": "b44ff39689959dc7",
+"wants": [
+"\"commit\"",
+"\"abort\"",
+"\"wait\"",
+"\"commit\"",
+"\"abort\"",
+"\"abort\"",
+"\"broken\"",
+"\"broken\"",
+"\"broken\""
+],
+"run": true
+}
+},
+"doctors": {
+"go": {
+"sha": "8d9f1da4fe674eda",
+"out": "REPEATABLE READ\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal goes home, COMMIT ok\n   on call tonight: NOBODY\nSERIALIZABLE\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal: ERROR 40001: could not serialize access due to read/write dependencies among transactions\n   Bilal counts 1 doctors on call\n   Bilal stays\n   on call tonight: Bilal"
+},
+"java": {
+"sha": "f6e31998feda76b4",
+"out": "REPEATABLE READ\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal goes home, COMMIT ok\n   on call tonight: NOBODY\nSERIALIZABLE\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal: ERROR 40001: could not serialize access due to read/write dependencies among transactions\n   Bilal counts 1 doctors on call\n   Bilal stays\n   on call tonight: Bilal"
+},
+"javascript": {
+"sha": "6203701ab908ac75",
+"out": "REPEATABLE READ\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal goes home, COMMIT ok\n   on call tonight: NOBODY\nSERIALIZABLE\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal: ERROR 40001: could not serialize access due to read/write dependencies among transactions\n   Bilal counts 1 doctors on call\n   Bilal stays\n   on call tonight: Bilal"
+},
+"rust": {
+"sha": "eab96e9e2fa54481",
+"out": "REPEATABLE READ\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal goes home, COMMIT ok\n   on call tonight: NOBODY\nSERIALIZABLE\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal: ERROR 40001: could not serialize access due to read/write dependencies among transactions\n   Bilal counts 1 doctors on call\n   Bilal stays\n   on call tonight: Bilal"
+},
+"typescript": {
+"sha": "7f47c33108b015ca",
+"out": "REPEATABLE READ\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal goes home, COMMIT ok\n   on call tonight: NOBODY\nSERIALIZABLE\n   Asha counts 2 doctors on call\n   Bilal counts 2 doctors on call\n   Asha goes home, COMMIT ok\n   Bilal: ERROR 40001: could not serialize access due to read/write dependencies among transactions\n   Bilal counts 1 doctors on call\n   Bilal stays\n   on call tonight: Bilal"
+}
+},
+"levels": {
+"go": {
+"sha": "6a4fbe9771936b26",
+"out": "                    dirty_read  second_look      phantom  lost_update   write_skew\nREAD UNCOMMITTED            no      happens      happens      happens      happens\nREAD COMMITTED              no      happens      happens      happens      happens\nREPEATABLE READ             no           no           no      refused      happens\nSERIALIZABLE                no           no           no      refused      refused"
+},
+"java": {
+"sha": "bf73458c7c192182",
+"out": "                    dirty_read  second_look      phantom  lost_update   write_skew\nREAD UNCOMMITTED            no      happens      happens      happens      happens\nREAD COMMITTED              no      happens      happens      happens      happens\nREPEATABLE READ             no           no           no      refused      happens\nSERIALIZABLE                no           no           no      refused      refused"
+},
+"javascript": {
+"sha": "3af18bccb9da4d13",
+"out": "                    dirty_read  second_look      phantom  lost_update   write_skew\nREAD UNCOMMITTED            no      happens      happens      happens      happens\nREAD COMMITTED              no      happens      happens      happens      happens\nREPEATABLE READ             no           no           no      refused      happens\nSERIALIZABLE                no           no           no      refused      refused"
+},
+"rust": {
+"sha": "7e34de777dac0212",
+"out": "                    dirty_read  second_look      phantom  lost_update   write_skew\nREAD UNCOMMITTED            no      happens      happens      happens      happens\nREAD COMMITTED              no      happens      happens      happens      happens\nREPEATABLE READ             no           no           no      refused      happens\nSERIALIZABLE                no           no           no      refused      refused"
+},
+"typescript": {
+"sha": "f49a19692da80838",
+"out": "                    dirty_read  second_look      phantom  lost_update   write_skew\nREAD UNCOMMITTED            no      happens      happens      happens      happens\nREAD COMMITTED              no      happens      happens      happens      happens\nREPEATABLE READ             no           no           no      refused      happens\nSERIALIZABLE                no           no           no      refused      refused"
+}
+},
+"percolator": {
+"go": {
+"sha": "f002b56dedf64694",
+"out": "open accounts: committed at 2 | asha 100, bilal 100\ntransfer 30:   committed at 5 | asha 70, bilal 130\ntransfer 20:   client dies before the commit point\n   (a reader takes back the lock on asha)\n   (a reader takes back the lock on bilal)\n   asha 70, bilal 130\ntransfer 10:   client dies right after the commit point\n   (a reader finishes bilal for a dead client)\n   asha 60, bilal 140\ntwo at once:   committed at 14 and conflict, try again",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "16ad901a0520815f",
+"out": "open accounts: committed at 2 | asha 100, bilal 100\ntransfer 30:   committed at 5 | asha 70, bilal 130\ntransfer 20:   client dies before the commit point\n   (a reader takes back the lock on asha)\n   (a reader takes back the lock on bilal)\n   asha 70, bilal 130\ntransfer 10:   client dies right after the commit point\n   (a reader finishes bilal for a dead client)\n   asha 60, bilal 140\ntwo at once:   committed at 14 and conflict, try again",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "3b8e077fb6d40635",
+"out": "open accounts: committed at 2 | asha 100, bilal 100\ntransfer 30:   committed at 5 | asha 70, bilal 130\ntransfer 20:   client dies before the commit point\n   (a reader takes back the lock on asha)\n   (a reader takes back the lock on bilal)\n   asha 70, bilal 130\ntransfer 10:   client dies right after the commit point\n   (a reader finishes bilal for a dead client)\n   asha 60, bilal 140\ntwo at once:   committed at 14 and conflict, try again",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "576eb6271487b7c2",
+"out": "open accounts: committed at 2 | asha 100, bilal 100\ntransfer 30:   committed at 5 | asha 70, bilal 130\ntransfer 20:   client dies before the commit point\n   (a reader takes back the lock on asha)\n   (a reader takes back the lock on bilal)\n   asha 70, bilal 130\ntransfer 10:   client dies right after the commit point\n   (a reader finishes bilal for a dead client)\n   asha 60, bilal 140\ntwo at once:   committed at 14 and conflict, try again",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "30bbf2d26a45ac46",
+"out": "open accounts: committed at 2 | asha 100, bilal 100\ntransfer 30:   committed at 5 | asha 70, bilal 130\ntransfer 20:   client dies before the commit point\n   (a reader takes back the lock on asha)\n   (a reader takes back the lock on bilal)\n   asha 70, bilal 130\ntransfer 10:   client dies right after the commit point\n   (a reader finishes bilal for a dead client)\n   asha 60, bilal 140\ntwo at once:   committed at 14 and conflict, try again",
+"run": true,
+"step": true
+}
+},
+"price": {
+"go": {
+"sha": "9dab4ebb50d6f350",
+"out": "REPEATABLE READ    40 wards: 2000 changes in  0.1 s, tried again   84 times, wards seen empty: 24\nSERIALIZABLE       40 wards: 2000 changes in  0.4 s, tried again 2463 times, wards seen empty: 0\nSERIALIZABLE    20000 wards: 2000 changes in  0.1 s, tried again   87 times, wards seen empty: 0"
+},
+"java": {
+"sha": "6b234e5e6d13cf03",
+"out": "REPEATABLE READ    40 wards: 2000 changes in  0.3 s, tried again  104 times, wards seen empty: 21\nSERIALIZABLE       40 wards: 2000 changes in  0.4 s, tried again 2232 times, wards seen empty: 0\nSERIALIZABLE    20000 wards: 2000 changes in  0.2 s, tried again   83 times, wards seen empty: 0"
+},
+"javascript": {
+"sha": "04e993229c64777e",
+"out": "REPEATABLE READ    40 wards: 2000 changes in  0.3 s, tried again   66 times, wards seen empty: 22\nSERIALIZABLE       40 wards: 2000 changes in  0.7 s, tried again 4320 times, wards seen empty: 0\nSERIALIZABLE    20000 wards: 2000 changes in  0.2 s, tried again  130 times, wards seen empty: 0"
+},
+"rust": {
+"sha": "1fc90436e7185fd2",
+"out": "REPEATABLE READ    40 wards: 2000 changes in  0.3 s, tried again   97 times, wards seen empty: 25\nSERIALIZABLE       40 wards: 2000 changes in  1.1 s, tried again 4442 times, wards seen empty: 0\nSERIALIZABLE    20000 wards: 2000 changes in  0.3 s, tried again  136 times, wards seen empty: 0"
+},
+"typescript": {
+"sha": "53b4aa6d2285c6d0",
+"out": "REPEATABLE READ    40 wards: 2000 changes in  0.3 s, tried again   66 times, wards seen empty: 21\nSERIALIZABLE       40 wards: 2000 changes in  0.8 s, tried again 4676 times, wards seen empty: 0\nSERIALIZABLE    20000 wards: 2000 changes in  0.2 s, tried again  112 times, wards seen empty: 0"
+}
+},
+"spanner": {
+"go": {
+"sha": "c230d4f901c74d73",
+"out": "proposed stamps: delhi 1003  london 998\ncommit stamp: 1007\na reader asks for the moment 1005 now: <nil> <nil> (both must wait)\nanswer to the client at true time 1009 after waiting 9 ms\nread at 999: delhi 100  london 100  sum 200\nread at 1006: delhi 100  london 100  sum 200\nread at 1007: delhi  70  london 130  sum 200\nread at 1020: delhi  70  london 130  sum 200",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "021bf8ec08810b37",
+"out": "proposed stamps: delhi 1003  london 998\ncommit stamp: 1007\na reader asks for the moment 1005 now: null null (both must wait)\nanswer to the client at true time 1009 after waiting 9 ms\nread at 999: delhi 100  london 100  sum 200\nread at 1006: delhi 100  london 100  sum 200\nread at 1007: delhi  70  london 130  sum 200\nread at 1020: delhi  70  london 130  sum 200",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "d26f643586da9568",
+"out": "proposed stamps: delhi 1003  london 998\ncommit stamp: 1007\na reader asks for the moment 1005 now: null null (both must wait)\nanswer to the client at true time 1009 after waiting 9 ms\nread at 999: delhi 100  london 100  sum 200\nread at 1006: delhi 100  london 100  sum 200\nread at 1007: delhi  70  london 130  sum 200\nread at 1020: delhi  70  london 130  sum 200",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "f69de75d21a28487",
+"out": "proposed stamps: delhi 1003  london 998\ncommit stamp: 1007\na reader asks for the moment 1005 now: None None (both must wait)\nanswer to the client at true time 1009 after waiting 9 ms\nread at 999: delhi 100  london 100  sum 200\nread at 1006: delhi 100  london 100  sum 200\nread at 1007: delhi  70  london 130  sum 200\nread at 1020: delhi  70  london 130  sum 200",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "47b0cf732ab3ea64",
+"out": "proposed stamps: delhi 1003  london 998\ncommit stamp: 1007\na reader asks for the moment 1005 now: null null (both must wait)\nanswer to the client at true time 1009 after waiting 9 ms\nread at 999: delhi 100  london 100  sum 200\nread at 1006: delhi 100  london 100  sum 200\nread at 1007: delhi  70  london 130  sum 200\nread at 1020: delhi  70  london 130  sum 200",
+"run": true,
+"step": true
+}
+},
+"twophase": {
+"go": {
+"sha": "383bf4e99ea34f2f",
+"out": "at the beginning\n   money {delhi: 100, london: 100}, sum 200, prepared {delhi: [], london: []}\nboth have promised, nothing is visible yet\n   money {delhi: 100, london: 100}, sum 200, prepared {delhi: [t1], london: [t1]}\nboth have carried it out\n   money {delhi: 70, london: 130}, sum 200, prepared {delhi: [], london: []}\nDelhi votes no, there is not enough money\nso London takes it back\n   money {delhi: 70, london: 130}, sum 200, prepared {delhi: [], london: []}\nthe coordinator dies after telling only Delhi\n   money {delhi: 50, london: 130}, sum 180, prepared {delhi: [], london: [t3]}\nanother customer in London: canceling statement due to lock timeout\nLondon crashes and starts again, and its promise is still there\n   money {delhi: 50, london: 130}, sum 180, prepared {delhi: [], london: [t3]}\na new coordinator reads the log and finishes\n   money {delhi: 50, london: 150}, sum 200, prepared {delhi: [], london: []}"
+},
+"java": {
+"sha": "33fe2b2e98783471",
+"out": "at the beginning\n   money {delhi: 100, london: 100}, sum 200, prepared {delhi: [], london: []}\nboth have promised, nothing is visible yet\n   money {delhi: 100, london: 100}, sum 200, prepared {delhi: [t1], london: [t1]}\nboth have carried it out\n   money {delhi: 70, london: 130}, sum 200, prepared {delhi: [], london: []}\nDelhi votes no, there is not enough money\nso London takes it back\n   money {delhi: 70, london: 130}, sum 200, prepared {delhi: [], london: []}\nthe coordinator dies after telling only Delhi\n   money {delhi: 50, london: 130}, sum 180, prepared {delhi: [], london: [t3]}\nanother customer in London: canceling statement due to lock timeout\nLondon crashes and starts again, and its promise is still there\n   money {delhi: 50, london: 130}, sum 180, prepared {delhi: [], london: [t3]}\na new coordinator reads the log and finishes\n   money {delhi: 50, london: 150}, sum 200, prepared {delhi: [], london: []}"
+},
+"javascript": {
+"sha": "38503104624130db",
+"out": "at the beginning\n   money {\"delhi\":100,\"london\":100}, sum 200, prepared {\"delhi\":[],\"london\":[]}\nboth have promised, nothing is visible yet\n   money {\"delhi\":100,\"london\":100}, sum 200, prepared {\"delhi\":[\"t1\"],\"london\":[\"t1\"]}\nboth have carried it out\n   money {\"delhi\":70,\"london\":130}, sum 200, prepared {\"delhi\":[],\"london\":[]}\nDelhi votes no, there is not enough money\nso London takes it back\n   money {\"delhi\":70,\"london\":130}, sum 200, prepared {\"delhi\":[],\"london\":[]}\nthe coordinator dies after telling only Delhi\n   money {\"delhi\":50,\"london\":130}, sum 180, prepared {\"delhi\":[],\"london\":[\"t3\"]}\nanother customer in London: canceling statement due to lock timeout\nLondon crashes and starts again, and its promise is still there\n   money {\"delhi\":50,\"london\":130}, sum 180, prepared {\"delhi\":[],\"london\":[\"t3\"]}\na new coordinator reads the log and finishes\n   money {\"delhi\":50,\"london\":150}, sum 200, prepared {\"delhi\":[],\"london\":[]}"
+},
+"rust": {
+"sha": "ab660780609d58b4",
+"out": "at the beginning\n   money {delhi: 100, london: 100}, sum 200, prepared {delhi: [], london: []}\nboth have promised, nothing is visible yet\n   money {delhi: 100, london: 100}, sum 200, prepared {delhi: [\"t1\"], london: [\"t1\"]}\nboth have carried it out\n   money {delhi: 70, london: 130}, sum 200, prepared {delhi: [], london: []}\nDelhi votes no, there is not enough money\nso London takes it back\n   money {delhi: 70, london: 130}, sum 200, prepared {delhi: [], london: []}\nthe coordinator dies after telling only Delhi\n   money {delhi: 50, london: 130}, sum 180, prepared {delhi: [], london: [\"t3\"]}\nanother customer in London: canceling statement due to lock timeout\nLondon crashes and starts again, and its promise is still there\n   money {delhi: 50, london: 130}, sum 180, prepared {delhi: [], london: [\"t3\"]}\na new coordinator reads the log and finishes\n   money {delhi: 50, london: 150}, sum 200, prepared {delhi: [], london: []}"
+},
+"typescript": {
+"sha": "6c59cffe7e44f87b",
+"out": "at the beginning\n   money {\"delhi\":100,\"london\":100}, sum 200, prepared {\"delhi\":[],\"london\":[]}\nboth have promised, nothing is visible yet\n   money {\"delhi\":100,\"london\":100}, sum 200, prepared {\"delhi\":[\"t1\"],\"london\":[\"t1\"]}\nboth have carried it out\n   money {\"delhi\":70,\"london\":130}, sum 200, prepared {\"delhi\":[],\"london\":[]}\nDelhi votes no, there is not enough money\nso London takes it back\n   money {\"delhi\":70,\"london\":130}, sum 200, prepared {\"delhi\":[],\"london\":[]}\nthe coordinator dies after telling only Delhi\n   money {\"delhi\":50,\"london\":130}, sum 180, prepared {\"delhi\":[],\"london\":[\"t3\"]}\nanother customer in London: canceling statement due to lock timeout\nLondon crashes and starts again, and its promise is still there\n   money {\"delhi\":50,\"london\":130}, sum 180, prepared {\"delhi\":[],\"london\":[\"t3\"]}\na new coordinator reads the log and finishes\n   money {\"delhi\":50,\"london\":150}, sum 200, prepared {\"delhi\":[],\"london\":[]}"
+}
+}
+}

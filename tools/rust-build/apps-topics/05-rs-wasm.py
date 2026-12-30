@@ -131,34 +131,80 @@ fn main() {
 ''', long=True)
 
 K.lesson('why', 'Rust in the browser', f'''
-{talk('Browsers have run JavaScript for decades. Since 2017 every major browser also runs WebAssembly, wasm for short, a compact binary format that runs at close to native speed. Rust can compile to it. That means heavy work like image editing, games, maps, video, or a whole physics engine can run inside a web page, written in Rust, while JavaScript handles the page itself.')}
+<h3>The guest performer</h3>
+<p>A theatre has its own company of actors. They play everything, comedy, tragedy, a children&rsquo;s play in the afternoon. For the evening with the difficult violin concerto somebody is invited who does nothing else. They come, play for twenty minutes better than anyone in the house, and leave again. They have no key to the building and do not know where the light switches are.</p>
+<p>In the browser JavaScript is the company. It knows the page, the buttons, the network. WebAssembly, wasm for short, is the guest. It can calculate, very fast and very evenly, and it can do nothing else. If it needs something from the page, it has to ask JavaScript.</p>
+<p>Technically it is a small machine that every browser has built in, with a language of its own that no human writes. Many languages can be translated into it. Rust is particularly well suited because it needs no large helper program running alongside. A module can weigh a few kilobytes.</p>
 {scene('Figma', '<p>Figma is a design tool that runs completely in the browser. Its rendering engine was compiled to WebAssembly, and in June 2017 the team wrote that this cut the load time of documents by 3 times. Since then many apps have done the same: Google Earth, AutoCAD on the web, Photoshop on the web, and Rust based tools such as the Ruff playground and parts of 1Password.</p>')}
+<h3>When it is worth inviting the guest</h3>
+<p>If something takes a noticeable amount of time to calculate: making pictures smaller, reading a file with 40 megabytes, searching for a route, making music, a game. A page with a form and three buttons does not need it, there JavaScript is faster than you can press.</p>
+<p>There is a second good reason that has nothing to do with speed: you already have the code. If your check for an insurance number is written in Rust on the server, then the same check can run in the browser. It exists once and not twice, and the two cannot differ.</p>
 {versus('JavaScript or WebAssembly', ['', 'JavaScript', 'WebAssembly from Rust'], [
     ['Good for', 'Pages, buttons, the DOM', 'Heavy maths, image and audio work, games'],
     ['Speed', 'Fast after warming up', 'Steady, close to native'],
     ['Can touch the page directly', 'Yes', 'Through JavaScript (web-sys does it for you)'],
     ['Download', 'Text', 'Compact binary'],
 ], 'WebAssembly 1.0 became a W3C Recommendation on 5 December 2019. It also runs outside browsers, in Node.js, Cloudflare Workers and tools like wasmtime.')}
+<h3>And how much faster is it</h3>
+<p>One cannot say it in one number. JavaScript in the browser is very good today, and with simple loops the two are often close to each other. The advantage is greatest with large amounts of data in close order, with bits and with whole numbers of 64 bits. Two to five times is usual, sometimes there is no difference at all.</p>
+<p>The more important advantage is often a different one: it is even. JavaScript warms up first, and now and then it stops to clear up its memory. With a sound that must be ready every 3 thousandths of a second you hear such a pause as a crack. With wasm it does not exist.</p>
 ''', kw=['WebAssembly', 'wasm', 'browser', 'Figma', 'W3C', 'near native speed'])
 
 K.lesson('first', 'Your first wasm module', f'''
-{talk('The simplest wasm module needs no extra tools at all. Mark functions no mangle and extern C so JavaScript can find them, and build for the wasm32 target. Below, the same Rust file was really compiled and run with Node.js when this page was built. Numbers cross the boundary directly. A u64 arrives in JavaScript as a BigInt, which is why 27n has an n.')}
+<h3>The first visit</h3>
 {show('lib.rs', WASM_SRC, {2: 'no_mangle keeps the name add so JavaScript can find it.', 3: 'extern "C" uses a calling convention that wasm understands.', 9: 'A u64 becomes a BigInt in JavaScript.', 19: 'Memory for the Vec lives inside the module’s own linear memory.'})}
 {show('run.mjs', JS_SRC, {3: 'Read the compiled file.', 4: 'Compile and start it.', 5: 'The Rust functions are now plain JavaScript functions.'}, 'javascript')}
 {term(['$ rustup target add wasm32-unknown-unknown', '$ rustc --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=s -C strip=symbols -C panic=abort lib.rs -o calc.wasm', '$ node run.mjs'] + OUT, 'Real output, built when this page was made')}
+<h3>What came out</h3>
+<p>Three functions in Rust, and JavaScript calls them as if they were its own. 2 plus 3 is 5. The second takes a number and halves it if it is even, or else multiplies it by 3 and adds 1, until it arrives at 1. Beginning with 27 this takes 111 steps, although 27 is so small. The third adds up all the prime numbers below one million.</p>
+<p>The small <code>n</code> behind <code>27n</code> and behind the last result means that these are large whole numbers. A normal number in JavaScript has only 53 bits for whole numbers, and a <code>u64</code> has 64. So the browser takes its own type for it, BigInt.</p>
+<h3>The two words above each function</h3>
+<p><code>extern "C"</code> says that the function should keep to a very old, simple agreement about how one passes on numbers. <code>no_mangle</code> says that its name should remain. Normally Rust makes something long out of <code>add</code>, so that two functions with the same name in different modules do not get in each other&rsquo;s way. JavaScript would never find it then. It says <code>unsafe</code> in it because two functions with the same name could now really collide, and nobody checks that.</p>
+<h3>What the target means</h3>
+<p><code>wasm32-unknown-unknown</code> is an address in three parts: the machine, the maker, the operating system. The last two are unknown, for in the browser there is no operating system. That is why several things are missing here: no files, no threads just like that, no clock, not even <code>println!</code> leads anywhere. If you call something of that kind, it either does nothing or it crashes. A package that needs files will not work here. With many of them there is a switch in the instructions, often called <code>wasm</code> or <code>js</code>.</p>
 {note(f'The whole module is only {SIZE} bytes. opt-level=s optimises for size, strip removes debug names, and panic=abort leaves out the unwinding code. Size matters on the web because every byte is downloaded.', 'tip')}
+<h3>Why every kilobyte counts</h3>
+<p>15,817 bytes for three functions and the memory for a list. That is less than a small picture. Over a mobile connection with 1 megabyte per second it takes a sixtieth of a second.</p>
+<p>It can quickly get larger. One single <code>format!</code> brings in the whole machinery for formatting numbers, perhaps 20 kilobytes. A large package brings along half a megabyte. A megabyte takes a second on this connection, and for the visitor that is a second in which nothing happens. So look at the size after each new package. The tool <code>twiggy</code> shows which function takes up how much, and <code>wasm-opt</code> often presses out another tenth.</p>
+<h3>Trying it out step by step</h3>
+<p>First run the module with Node, as in the example, and not in the browser. This leaves out a whole series of sources of error: no web server, no cache, no page. If the numbers are right there, go on.</p>
+<p>In the browser there are three usual stumbling blocks. If you open the page by double clicking on the file, the browser refuses to load the module, as it only does so from a server. A small one is enough, <code>python3 -m http.server</code>. If the server sends the file with the wrong kind of label, it says &ldquo;incorrect MIME type&rdquo;. And if you change something and nothing happens, the browser still has the old file. In the network tab there is a tick for switching off the cache.</p>
+<p>You also have to wait until the module has been loaded. <code>await init()</code> stands before the first call. If you forget it, it says that a function of <code>undefined</code> cannot be read, and this does not sound at all like the actual reason.</p>
 ''', kw=['wasm32-unknown-unknown', 'no_mangle', 'extern "C"', 'cdylib', 'WebAssembly.instantiate', 'BigInt', 'size'])
 
 K.lesson('memory', 'Linear memory and strings', f'''
-{talk('A wasm module has one big array of bytes called linear memory. Numbers can be passed directly, but a string or an array cannot. JavaScript must copy the bytes into the module’s memory, then pass where they start and how long they are. The result comes back the same way. Copying costs time, so fast apps keep big data, like the Game of Life grid, inside wasm memory and let JavaScript only read it to draw.')}
+<h3>The hatch between two rooms</h3>
+<p>The guest sits in a room of their own with a single hatch. Through this only slips with numbers fit. If you want to give them a book, you cannot push it through. But in the hatch there is a shelf that both can reach. You put the book on it and hand in a slip: &ldquo;Shelf place 8, 200 pages.&rdquo;</p>
+<p>This shelf is called linear memory. It is one long row of bytes, and both sides see the same one.</p>
 {viz('rswasm')}
+<h3>The word with the accent</h3>
+<p>In the animation &ldquo;hi café&rdquo; goes over to the other side. It has 7 characters but 8 bytes, since the é needs two. You know this from the chapter on texts. JavaScript turns the text into bytes, asks Rust for 8 places, puts them there, and then calls <code>shout(8, 8)</code>. Two numbers: where it begins and how long it is.</p>
+<p>Rust makes capital letters out of a to z. The é stays small, because its two bytes do not lie in this range. Then JavaScript reads the 8 bytes back, and at the end the place is released.</p>
+<p>Choose &ldquo;reverse the bytes&rdquo; and type in &ldquo;café&rdquo;. The é is torn into two halves, and out of it comes nonsense. Bytes are not letters. Then choose the counting: there only a number comes back, and nothing at all has to be copied.</p>
+<h3>What copying costs</h3>
+<p>Copying is fast, several gigabytes per second. A text of 10 kilobytes takes a few millionths of a second. That does not matter. A picture with 12 megapixels has 48 megabytes, and there it is 10 thousandths of a second there and as much again back. If you do this 60 times per second, then the time is gone before anything has been calculated.</p>
+<p>So the rule is: few calls with a lot of work, and not many calls with little work. If JavaScript calls a small function for each of the 12 million pixels, the hatch is opened 12 million times. If it says once &ldquo;do the whole picture&rdquo;, it is opened twice.</p>
 {run('life')}
+<h3>A world that stays on the other side</h3>
+<p>This is the Game of Life, a famous little world. Each cell lives or does not. A living one with two or three living neighbours stays alive. An empty place with exactly three living neighbours becomes alive. Everything else is empty.</p>
+<p>The five cells at the top are called a glider. Follow the three pictures: the shape changes, and after four generations it is the same again, one place further to the right and down. At the edge it comes in again on the other side.</p>
+<p>In the browser this world would live completely in the memory of the guest. JavaScript only says &ldquo;one step further&rdquo; and then looks at the shelf to see which cells to draw.</p>
 {mem('In the browser version of Game of Life, the Vec of cells lives in wasm memory. JavaScript asks for a pointer to it once and reads the bytes straight from memory.buffer each frame, so nothing is copied while the animation runs.')}
+<h3>A trap with the view</h3>
+<p>If the guest needs more memory, the shelf is extended. The view that JavaScript had of it becomes invalid at this moment and has the length 0. So do not keep the view for a long time, get it anew each time after a call. This mistake is nasty, because it only comes up when the list has become large enough.</p>
+<h3>Pictures as an example</h3>
+<p>Let us go through it with a picture. In the browser a picture that has been drawn consists of a long row of bytes, four for each point: red, green, blue and how see-through it is. For 1,000 by 800 points these are 3.2 million bytes.</p>
+<p>You reserve this many places on the shelf once. For each new picture JavaScript copies the row in, calls <code>make_grey(start, length)</code>, and draws what is on the shelf afterwards. In Rust this is one loop over <code>chunks_exact_mut(4)</code>, which takes four bytes at a time. The compiler can often calculate several points at once in one step here.</p>
+<p>If the guest needs 2 thousandths of a second for it and copying takes one there and one back, together it is 4. With 60 pictures per second there are 16.7 thousandths for each. So there is still plenty of room. This little calculation should be made before you begin: how many bytes per call, how many calls per second.</p>
 ''', kw=['linear memory', 'pointer', 'length', 'copying', 'Game of Life', 'memory.buffer', 'UTF-8'])
 
 K.lesson('bindgen', 'wasm-bindgen and wasm-pack', f'''
-{talk('Copying strings by hand gets tiring. wasm-bindgen writes that glue for you: mark a function with wasm bindgen and it can take and return Strings, structs and even JavaScript objects. wasm-pack builds the module and a small JavaScript package around it, ready for a web page or npm. web-sys gives typed access to browser APIs like the document, canvas and fetch.')}
+<h3>The interpreter who does the carrying</h3>
+<p>Encoding, reserving, copying, calling, reading, releasing: for each text these are six steps, and if you forget the last, memory leaks. This is work for a machine. <code>wasm-bindgen</code> is a procedural macro, as you know from chapter 3.7. You write one line above the function, and it builds the matching pieces for both sides.</p>
 {show('src/lib.rs with wasm-bindgen', 'use wasm_bindgen::prelude::*;\n\n#[wasm_bindgen]\npub fn greet(name: &str) -> String {\n    format!("Hello, {name}, from Rust!")\n}\n\n#[wasm_bindgen]\npub fn shout(text: &str) -> String {\n    text.to_uppercase()\n}', {3: 'This attribute generates the JavaScript glue.', 4: 'A &amp;str parameter: wasm-bindgen copies the text in for you.', 5: 'The returned String is copied back out as a JavaScript string.'})}
+<h3>What you no longer see</h3>
+<p><code>greet(name: &amp;str) -&gt; String</code>. A text goes in, a text comes out, as if there were no hatch. In JavaScript you call <code>greet("Asha")</code>. In the background exactly the six steps are taking place. Therefore the rule with the few large calls continues to apply, although it no longer shows.</p>
+<p>It can do more than texts. You can put <code>#[wasm_bindgen]</code> on a struct, and in JavaScript there is a class with this name. One thing has to be remembered with it: JavaScript clears up after itself whenever it feels like it, Rust does it at the end of the block. On such an object you should therefore call <code>free()</code> when you no longer need it.</p>
 {steps('Build it for a web page', [
     'Install the tool: <code>cargo install wasm-pack</code> (on Windows, macOS and Linux).',
     '<code>cargo new --lib hello-wasm</code>, then in Cargo.toml add <code>[lib]</code> with <code>crate-type = ["cdylib"]</code>.',
@@ -173,14 +219,39 @@ K.lesson('bindgen', 'wasm-bindgen and wasm-pack', f'''
     ['Leptos, Yew, Dioxus', 'Full front end frameworks in Rust', 'Whole web apps in Rust'],
     ['Trunk', 'Build tool and dev server for Rust web apps', 'Yew and Leptos apps'],
 ])}
+<h3>When something crashes</h3>
+<p>A <code>panic!</code> in wasm shows up in the browser as &ldquo;RuntimeError: unreachable&rdquo;, and nothing else. That does not help anyone. The small package <code>console_error_panic_hook</code> makes the real message out of it, with file and line, in the console of the browser. One line at the start. Put it in before you need it.</p>
+<p>After a crash, the module is in an uncertain state. It is best to load it again.</p>
+<h3>Do not block the page</h3>
+<p>If the guest plays for two seconds, the page stands still for two seconds, no button reacts. The browser has only one waiter for all of this, as you know it from async. For long calculations there is therefore a Web Worker, a second room with its own thread. The page sends it a message and can go on. Everything that takes longer than about 50 thousandths of a second belongs there.</p>
+<h3>Testing on both sides</h3>
+<p>The calculation itself you test as usual with <code>cargo test</code>, on your computer, without any browser. This is fast and covers nearly everything. For this it is wise to keep the calculation in an ordinary function and to let the one with <code>#[wasm_bindgen]</code> only call it.</p>
+<p>For the rest there is <code>wasm-pack test --headless --firefox</code>. It starts a real browser without a window and runs your tests in it. You need only a few of these: does a text with accents come through intact, does an empty one, does a very long one. These are the things that can go wrong at the hatch and not in the calculation.</p>
+<h3>Whole pages in Rust</h3>
+<p>With Leptos, Yew or Dioxus you can write the whole page in Rust, buttons included. That works, and there are teams that are happy with it. It is worth it if everyone on the team knows Rust, and if server and page share a lot. The download is larger than with a small JavaScript page, and there are fewer finished parts. For a first attempt take a normal page and invite the guest for a single heavy thing.</p>
+<h3>Outside the browser</h3>
+<p>A machine that lets strange code run and in doing so allows it nothing except what you give it is also useful elsewhere. Servers run small functions of their customers in it, programs load extensions this way. For this there is WASI, a set of agreements about how such a module can reach files, clocks and the network, if it has been allowed to. The start takes a few millionths of a second, whereas a container needs hundreds of thousandths.</p>
+<h3>A second example: the bird voices at Lake Neusiedl</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Reka looks after a website on which people can upload recordings of birds, at a lake on the border between Austria and Hungary. The page is to draw a picture of the sound, a spectrogram, on which one can see the song as lines.</p>
+<p>In the first version the recording goes to the server, is calculated there, and a picture comes back. With 3 megabytes over a mobile connection from the reeds this takes half a minute, and the server costs money every month.</p>
+<p>In the second version JavaScript calculates in the browser. For one minute of sound it takes 1.8 seconds, and in this time the page does not move. People press a second time.</p>
+<p>Reka already has the calculation in Rust, as the server used it. With <code>wasm-bindgen</code> it is in the browser after one afternoon. But it takes 2.4 seconds, longer than before. Disappointment. A look at the code: for each of the 5,000 small columns of the picture JavaScript calls the function, and each time the whole recording is copied over the hatch. 5,000 times 5 megabytes.</p>
+<p>After the change the recording goes over once, and the finished picture comes back once. 0.3 seconds. In a Web Worker, so that the page can be moved in the meantime.</p>
+<p>Two things are still to come. On older telephones the page crashes with recordings of one hour, because the shelf becomes too large. So it is calculated in pieces of one minute. And a teacher writes that the page is now slow to open on the school&rsquo;s network. The module had 1.9 megabytes. It contained a package for reading eleven kinds of sound files, of which only two occur. After that it is 240 kilobytes.</p>
+<p>The server is not needed for this any more. It only stores the recordings.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>WebAssembly runs fast binary code in the browser. Rust compiles to it.</p>',
     '<p>Export functions with no_mangle and extern "C", build for wasm32-unknown-unknown, load with WebAssembly.instantiate.</p>',
     '<p>Strings and arrays are copied through linear memory as pointer and length. wasm-bindgen and wasm-pack do it for you.</p>',
     '<p>Keep big data in wasm memory and read it from JavaScript without copying. WASI and the component model run wasm outside browsers with access to files and networks.</p>')}
+<h3>A wrong belief: WebAssembly will replace JavaScript</h3>
+<p>This was often said when it came out. It is not built for that. It has no button and no page. The two divide up the work, and most websites that use it have a few hundred kilobytes of it beside a normal page. If you ask &ldquo;which of the two&rdquo;, you have the wrong question. Ask: is there a place on my page at which people wait because something is being calculated.</p>
 ''', kw=['wasm-bindgen', 'wasm-pack', 'web-sys', 'Leptos', 'Yew', 'Dioxus', 'Trunk', 'WASI'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: open a website that does something heavy, a map, an editor for pictures, a game. Press F12, go to the network tab, load it again and filter by &ldquo;wasm&rdquo;. Look at whether there is something and how large it is. Then think about which part of the page it takes care of and which part surely remained with JavaScript.</p>
 {recap([
     '<b>WebAssembly</b> runs compiled code in every major browser at near native speed.',
     'Build with <b>--target wasm32-unknown-unknown</b> and <b>crate-type cdylib</b>.',

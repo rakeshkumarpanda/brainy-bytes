@@ -201,29 +201,54 @@ fn main() {
 ''', deps={'thiserror': '2', 'anyhow': '1'})
 
 K.lesson('kinds', 'Two kinds of error', f'''
-{talk('Rust splits problems into two groups. Some are bugs that should never happen, like reading item 99 of a three item list. For those, the program stops with a panic, prints a message and the line, and cleans up. Others are normal things that can go wrong, like a missing file or a user typing letters where a number was expected. For those, functions return a Result, and the caller decides what to do. Rust has no exceptions.')}
+<h3>The burnt fuse and the closed shop</h3>
+<p>You want to bake a cake. In the first case you drive to the shop, and there are no eggs. This is annoying but nothing unusual. You drive to another one, or you bake something without eggs. In the second case you switch on the oven, there is a bang, and the whole kitchen is dark. Now you do not go on baking. You stop and look for what is broken.</p>
+<p>Both are errors, but they need completely different answers. The first is a part of life and you can plan for it. The second should never have happened.</p>
+<p>Rust makes a clear distinction here. For the first kind there is <code>Result</code>, a value that says whether something worked. For the second there is <code>panic!</code>, which stops the program at that point.</p>
 {run('panic')}
+<h3>What a panic is</h3>
+<p>The list has three entries, and somebody asks for number 99. There is no sensible answer to this. A 0 would be a lie. So the program stops, says where it was and what the matter is, and the line after it, &ldquo;never printed&rdquo;, does not appear.</p>
+<p>While it stops, everything is tidied up. All the owners go, from the inside to the outside, files are closed, connections ended. This is called unwinding, like rolling a ball of wool back up. A panic is an orderly departure and not a crash in the way you know it from C.</p>
 {table(['', 'panic!', 'Result&lt;T, E&gt;'], [
     ['Meaning', 'A bug, a broken promise in the code', 'An expected failure the caller can handle'],
     ['Examples', 'Index out of bounds, unwrap on Err, overflow in debug', 'File not found, bad input, network down'],
     ['What happens', 'The thread stops and unwinds (or the process aborts)', 'A value is returned, nothing stops'],
     ['Visible in the type?', 'No', 'Yes, the signature says it can fail'],
 ])}
+<h3>The question that decides</h3>
+<p>Imagine that you have to explain the error to somebody. If you say &ldquo;I made a mistake there, that must not happen&rdquo;, it is a panic. If you say &ldquo;well, that can happen, the file just was not there&rdquo;, it is a <code>Result</code>.</p>
+<p>Nearly everything that comes from outside belongs to the second kind: input from people, files, the network, dates from other programs. The world outside does not have to stick to your ideas.</p>
 {note('Set RUST_BACKTRACE=1 to see the chain of function calls that led to a panic. In Cargo.toml, <code>panic = "abort"</code> under a profile stops the process at once instead of unwinding, which makes the binary smaller.', 'tip')}
 ''', kw=['panic!', 'unrecoverable', 'recoverable', 'RUST_BACKTRACE', 'unwinding', 'abort'])
 
 K.lesson('result', 'Result: Ok or Err', f'''
-{talk('Result is an enum with two variants, like Option. Ok holds the value when things worked. Err holds information about what went wrong. Opening a file returns a Result. Parsing text into a number returns a Result. You handle it with match, just like Option, and you can look inside the error to react differently, for example creating the file only when it was not found.')}
+<h3>The delivery note</h3>
+<p>A supplier brings a pallet. Before anybody unpacks, they look at the delivery note. It either says &ldquo;delivered: 40 boxes&rdquo; or &ldquo;not delivered, reason: lorry broken down&rdquo;. There is no third possibility, and nobody unpacks an imaginary pallet.</p>
+<p><code>Result</code> is this note. It has two forms: <code>Ok</code> with the goods and <code>Err</code> with the reason.</p>
 {run('result')}
+<h3>Three deliveries</h3>
+<p>First a file is to be opened that does not exist. <code>File::open</code> gives back an <code>Err</code>, and in it there is a precise reason. The inner <code>match</code> asks for the kind. <code>NotFound</code> is something that you can deal with, for example by creating the file. For all others there is a second line, since &ldquo;no permission&rdquo; needs a different answer.</p>
+<p>Then &ldquo;42&rdquo; is turned into a number, and <code>Ok(42)</code> comes out. With &ldquo;4x2&rdquo; it is <code>Err</code>, and the reason is <code>InvalidDigit</code>, an invalid digit. The last line shows the same error once more in a form for people: &ldquo;invalid digit found in string&rdquo;. So an error too has a packing list and a label, <code>Debug</code> and <code>Display</code>.</p>
 {wwh('<code>enum Result&lt;T, E&gt; {{ Ok(T), Err(E) }}</code>, in the prelude like Option.',
      'Failure becomes a normal value in the type, so no caller can forget that a call may fail. The compiler warns about an unused Result.',
      'Handle it with match, if let, the ? operator, or helpers such as map_err, unwrap_or, unwrap_or_else and ok().')}
+<h3>Why not exceptions</h3>
+<p>In Java, Python and many others an error flies up through the program until somebody catches it. This has one advantage: you can forget about it at first. And that is the disadvantage as well. You cannot tell from a line of code whether something can fly out of it. You notice when it happens for the first time.</p>
+<p>In Rust it is on the sign at the hatch: <code>-&gt; Result&lt;i32, ParseIntError&gt;</code>. Whoever calls the function sees that it can go wrong, and with what. And whoever ignores the result gets a warning from the compiler. Nothing flies. An error is a value like any other, and you can put it into a list, count it or pass it on.</p>
 ''', kw=['Result', 'Ok', 'Err', 'ErrorKind', 'File::open', 'parse'])
 
 K.lesson('unwrap', 'unwrap, expect and safe defaults', f'''
-{talk('unwrap says: I am sure this is Ok, give me the value, and panic if I am wrong. expect is the same but lets you write the panic message, which helps whoever reads the crash report. They are fine in tests, examples and quick scripts. In real programs, prefer to return the error with question mark, or use a default with unwrap or.')}
+<h3>Opening the parcel without shaking it</h3>
+<p>Sometimes you want to skip the looking. Just give me the goods, it will be all right. There is a function for this, <code>unwrap</code>, and it does precisely what you ask: if it is <code>Ok</code>, you have the value. If it is <code>Err</code>, the program stops.</p>
 {run('unwrap')}
+<h3>Four times the same question</h3>
+<p>&ldquo;8080&rdquo; is a number, <code>unwrap</code> hands it out. &ldquo;9&rdquo; as well, here with <code>expect</code>, which does the same but prints a sentence of yours in case of an accident. &ldquo;lots&rdquo; is not a number, but there was a plan B: <code>unwrap_or(3)</code>, and it goes on with 3. &ldquo;300&rdquo; would be a number but does not fit into a <code>u8</code>. And here it ends: &ldquo;level must be a number 0 to 255: ParseIntError {{ kind: PosOverflow }}&rdquo;.</p>
+<p>Look at how much more the third variant gives you. The program is still running.</p>
 {scene('One unwrap and a global outage', '<p>On 18 November 2025 a large part of the web went down for hours. Cloudflare’s post mortem explained that a database permissions change filled a bot detection feature file with duplicate rows, so it suddenly held more than 200 features. Normal use was about 60. Their new proxy, written in Rust, had room for 200 and called <code>unwrap()</code> on the Result that reported the file was too big. The panic took down the proxy on servers around the world. Rust prevented memory corruption, but it cannot stop a program from choosing to crash. That is a design choice you make each time you write unwrap.</p>')}
+<h3>What can be learned from this outage</h3>
+<p>The people at Cloudflare are not beginners. The place with the <code>unwrap</code> rested on an assumption: there will never be more than 200. For a long time this was true. Then something changed in a completely different place, in a database, and the assumption was wrong.</p>
+<p>Three things are worth taking away. An <code>unwrap</code> is an assumption written down, and assumptions grow old. What comes from a file, even one of your own, is input from outside. And a fallback, for example &ldquo;keep the old file and sound the alarm&rdquo;, would have made a worldwide outage into a note in a log.</p>
+<p>Rust behaved correctly here, by the way. It stopped instead of writing past the end of the memory. In C++ the same mistake might have led to something worse and much quieter.</p>
 {table(['Method', 'On Ok(v)', 'On Err(e)'], [
     ['<code>unwrap()</code>', 'v', 'Panics with the error'],
     ['<code>expect("msg")</code>', 'v', 'Panics with msg and the error'],
@@ -232,12 +257,22 @@ K.lesson('unwrap', 'unwrap, expect and safe defaults', f'''
     ['<code>unwrap_or_default()</code>', 'v', 'The type’s default, like 0 or ""'],
     ['<code>ok()</code>', 'Some(v)', 'None'],
 ])}
+<h3>When unwrap is in order</h3>
+<p>In a test, because there a crash is precisely the result you want. In a sketch that you throw away in the evening. And if you can prove that it cannot go wrong, for instance because the text is written two lines above. Then take <code>expect</code> and write the reason into it: not &ldquo;failed&rdquo; but &ldquo;the port was checked in line 12&rdquo;. Whoever finds this message at three in the morning will be grateful to you.</p>
 ''', kw=['unwrap', 'expect', 'unwrap_or', 'unwrap_or_else', 'Cloudflare outage'])
 
 K.lesson('question', 'The ? operator', f'''
-{talk('Writing a match after every call that can fail gets long. The question mark operator does it for you. Put it after a Result. If the Result is Ok, it gives you the value and the function goes on. If it is Err, the function returns that error right away. It also converts the error type with the From trait when needed. You can only use question mark inside a function that itself returns a Result or an Option.')}
+<h3>The chain of signatures</h3>
+<p>An application goes through three offices. At each one it is either stamped and passed on or it comes back with a reason. If the first office refuses, the second never sees it. And the reason arrives with you, the one who sent it in, not in some folder on the way.</p>
+<p>A function with several steps, each of which can fail, is just like this. Written out by hand you would need a <code>match</code> with four lines for each step, always the same: if good, go on, if not, back with it. In Rust this is a single character: <code>?</code>.</p>
 {viz('rsq')}
+<h3>Following an age through three offices</h3>
+<p>With the text &ldquo; 42 &rdquo; all three checks go well: not empty, a number, not older than 130. At the end there is <code>Ok(42)</code>.</p>
+<p>Then choose the tip with &ldquo;forty&rdquo;. The first office lets it through, since it is not empty. At the second it ends, and the third is never asked. Use the empty text and it already ends at the first. With 150 it only ends at the last one. Type in something yourself, for example <code>12.5</code>, and say beforehand where it will get stuck.</p>
 {run('question')}
+<h3>The five outputs</h3>
+<p>Read the function <code>read_age</code> once more. Four lines, and three of them end or continue with a question mark. It reads like the good case, from top to bottom. And yet each error is dealt with. The five lines of output show five different ends, each with a reason that you could show to a person.</p>
+<p>The part with <code>map_err</code> turns one kind of error into another. The function has promised that its errors are texts, but <code>parse</code> delivers a <code>ParseIntError</code>. So it is translated before the question mark passes it on.</p>
 {steps('What <code>expr?</code> does', [
     'Evaluate expr, which gives a Result.',
     'If it is <code>Ok(v)</code>, the whole expression becomes v.',
@@ -245,30 +280,70 @@ K.lesson('question', 'The ? operator', f'''
     'On an Option it works the same: Some(v) gives v, None returns None.',
 ])}
 {run('qopt')}
+<h3>The same with empty boxes</h3>
+<p>The question mark also works with <code>Option</code>. <code>text.lines().next()?</code> takes the first line or leaves with <code>None</code>. &ldquo;Hello, world&rdquo; ends in d. The empty text has no first line. And with the third there is a first line, but it is empty and has no last letter, so <code>None</code> as well.</p>
+<p>What does not work is mixing. In a function that gives back a <code>Result</code>, you cannot use a question mark on an <code>Option</code>, since there would be no reason to pass on. With <code>ok_or("no first line")</code> you turn an empty box into an error with a reason, and then it fits.</p>
+<h3>A whole basket of results</h3>
+<p>A common case: you have ten texts and want to turn all of them into numbers. Each one can fail. There are two sensible answers, and you have to choose.</p>
+<p>The strict one says: all or nothing. If you collect into <code>Result&lt;Vec&lt;i32&gt;, _&gt;</code>, you either get the complete list or the first error. That is right for an invoice, because an invoice with a missing line is wrong.</p>
+<p>The generous one says: take what is good and put the rest aside. With <code>filter_map(|t| t.parse().ok())</code> only the numbers remain. That is right for a search field in which people type in all sorts of things. But then count how many were thrown away, and say so. A list that silently lost 300 of 1,000 lines is a trap.</p>
+<p>Both take one line. The difference is not in the code but in the question of what a missing piece means for the people who use the result.</p>
 ''', kw=['? operator', 'question mark', 'propagate errors', 'early return', 'From'])
 
 K.lesson('mainres', 'main can return Result', f'''
-{talk('main itself can return a Result. Then you can use question mark directly in main. If main returns an Err, Rust prints the error with debug formatting and the program exits with code 1, which scripts and CI systems treat as a failure. Box of dyn Error means any kind of error, which is handy in main and in small programs.')}
+<h3>Reporting at the front door</h3>
+<p>If each function passes its errors on, where does it end. At the very top, in <code>main</code>. And <code>main</code> too may give back a <code>Result</code>. Then Rust prints the error and tells the operating system that something went wrong.</p>
 {run('mainresult')}
+<h3>Two sums</h3>
+<p>The first call adds 10, 25 and 7 and gives 42. In the second, &ldquo;oops&rdquo; is in the middle. <code>parse</code> fails, the question mark leaves <code>total</code>, the next one leaves <code>main</code>, and Rust writes <code>Error: ParseIntError {{ kind: InvalidDigit }}</code>. &ldquo;never printed&rdquo; keeps its word.</p>
+<p>The return type has <code>Box&lt;dyn Error&gt;</code> in it. Read it as &ldquo;some error or other&rdquo;. This is practical if several different kinds can occur in one function: one from reading the file, one from the number, one of your own. The question mark packs each of them into the same box by itself.</p>
+<p>What you do not see on the screen is a number that the program leaves behind when it ends. 0 means that everything is fine, and here it is 1. Other programs read this number. A script that first makes a backup and then deletes the old one looks at precisely this. So it matters that a program that has failed also says so.</p>
 {note('Box&lt;dyn Error&gt; accepts any error type through From, so ? can mix ParseIntError, io::Error and your own errors in one function. Libraries usually define their own error enum instead, so callers can match on the cases.', 'exam')}
 ''', kw=['main Result', 'Box<dyn Error>', 'exit code', 'Termination'])
 
 K.lesson('custom', 'Your own error types', f'''
-{talk('For a library or a bigger program, make an enum with one variant per kind of failure. Implement Display so it prints a friendly message, and the Error trait so it works with the rest of the ecosystem. Then callers can match on exactly what went wrong, like a bank that says not enough money differently from account locked.')}
+<h3>The form for complaints</h3>
+<p>&ldquo;Something went wrong&rdquo; is of no use to anybody. In a good workshop there is a form for complaints with different reasons, and behind each one a place for what is needed: spare part missing, which one. Customer not reached, when tried. With this somebody can go on working.</p>
+<p>For your own programs you make such reasons yourself. An error type is an enum, as in chapter 1.4, with the word error in its name.</p>
 {run('custom')}
+<h3>The bank with two reasons</h3>
+<p><code>BankError</code> knows two cases. If there is too little money, two numbers go with it: how much would be needed and how much is there. If the account is locked, there is nothing more to say.</p>
+<p>The first withdrawal of 30 works, and 70 are left. The second of 500 is refused, and the message gives both numbers. The third fails because the account has been locked in the meantime.</p>
+<p>The important thing is that the calling program can react differently. With too little money it offers to withdraw the 70. With a locked account it shows a telephone number. If the error were only a text, somebody would have to search the sentence for the word &ldquo;locked&rdquo;, and this breaks as soon as somebody improves the wording.</p>
+<p>The block with <code>Display</code> writes the sentence for people. The empty line <code>impl std::error::Error for BankError {{}}</code> says: this is an official error, and the box from the last lesson may take it.</p>
 {run('thiserr')}
+<h3>Less typing with two packages</h3>
+<p><code>thiserror</code> writes the sentences for you. You put them directly above each case, and the rest is generated.</p>
+<p><code>anyhow</code> adds an explanation at each level. Look at the last line of the output: &ldquo;could not read the server settings: bad number for port: invalid digit found in string&rdquo;. Read from left to right it goes from the large to the small. What did not work, why, and why that. Without the first part you would have an &ldquo;invalid digit&rdquo; and would search through the entire program for a digit.</p>
 {versus('Two popular crates', ['Crate', 'Use it in', 'What it gives'], [
     ['thiserror', 'Libraries', 'A derive that writes Display, Error and From for your error enum'],
     ['anyhow', 'Applications', 'One easy error type, plus .context() to add a sentence at each level'],
 ], 'A common rule: thiserror for code other people call, anyhow for the main program that just reports errors.')}
+<h3>How many cases an error type should have</h3>
+<p>You can overdo it. An enum with 40 cases, one for each line that could fail, does not help anyone. Ask yourself what the caller would do differently. If the answer is the same for five cases, then they are one case with a text in it.</p>
+<p>For a small program of your own two or three are often enough, or <code>anyhow</code> alone. For a library that strangers use you should take more care, because they cannot look into your head. There a case that you remove later breaks their programs. With <code>#[non_exhaustive]</code> above the enum you can keep the possibility of adding more.</p>
+<h3>A second example: the kiosk at the Drava</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Nenad has a kiosk with ice cream and newspapers by the river Drava in Osijek. In the evening a small program is to read the takings of the day from a file that the till writes and send them to the tax adviser.</p>
+<p>The first version had 30 lines and nine <code>unwrap</code>. It ran for three weeks. Then one evening there was only a red line on the screen, &ldquo;called Option::unwrap() on a None value&rdquo;, and nobody knew what to do. The next day neither.</p>
+<p>A friend goes through the nine places with Nenad and asks the same question each time: what should happen if this goes wrong.</p>
+<p>If the file is not there, the till was probably not closed. So the message is &ldquo;please close the till first&rdquo;. That is not a mistake in the program but an instruction. If there is an empty line in it, skip it, the till sometimes does that. If in one line there is no number, then stop and give the line number, as takings must not be guessed. If the internet is missing, try it again three times at intervals, and then put the file in a folder &ldquo;still to be sent&rdquo;. And with one of the nine Nenad says: that really can never happen, the till always writes a heading. There an <code>expect</code> with precisely this sentence stays.</p>
+<p>From this an enum with four cases comes about, and at the top a <code>match</code> that has a sentence for each one. The program is now 70 lines long. Half of it deals with things that go wrong, and that is quite a usual share.</p>
+<p>Since then the red line has not come any more. The sentence &ldquo;please close the till first&rdquo; comes about twice a month.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>Some errors are bugs and stop the program (panic). Others are expected and come back as a Result for you to handle.</p>',
     '<p>Result is Ok(T) or Err(E). unwrap and expect panic on Err. ? returns the error early. main can return Result.</p>',
     '<p>? converts errors with From. Box&lt;dyn Error&gt; holds any error. Custom error enums implement Display and Error. map_err and ok_or turn one kind into another.</p>',
     '<p>thiserror builds library errors with a source chain, anyhow adds context for applications. Panics unwind by default and can be caught at thread boundaries. In no_std, a #[panic_handler] decides what a panic does.</p>')}
+<h3>A wrong belief: good programs have no errors</h3>
+<p>Beginners often hide errors, because they feel like something embarrassing. They write <code>unwrap_or(0)</code> everywhere, and the program always runs through. But then there is a 0 in the tax return, and nobody knows that it is not a real one.</p>
+<p>A plan B is only good if it is right. For the brightness of a display you may take a default value. For an amount of money you may not. In such a case the honest answer is a visible error. A program that says &ldquo;I do not know&rdquo; can be repaired. One that quietly calculates on with something wrong will only be noticed when it is expensive.</p>
+<p>Let us estimate it. Suppose each of 200 files a day has a chance of one in a thousand of being damaged. That is one every five days, about 73 in a year. If they are reported, somebody has five minutes of work with each, together about six hours. If they are swallowed, there are 73 wrong days in the books, and finding only one of them afterwards takes longer than six hours.</p>
 ''', kw=['custom error', 'Display', 'Error trait', 'thiserror', 'anyhow', 'context'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: take a program or an app that you use and provoke a harmless error. Switch off the internet, enter a date in the wrong form. Look at the message. Does it say what happened, why, and what you can do now? Those three things are the measure for the messages in your own programs.</p>
 {recap([
     '<b>panic!</b> is for bugs. It stops the thread with a message. RUST_BACKTRACE=1 shows the call chain.',
     '<b>Result&lt;T, E&gt;</b> is Ok(T) or Err(E) for failures you expect. Handle it with match or helpers.',

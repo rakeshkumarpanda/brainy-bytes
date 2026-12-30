@@ -1,0 +1,42 @@
+//@note A Buffer turns the counter into 8 bytes and reads the 4 bytes of the number, with the largest part first. This is what struct does in the Python version.
+// The six digits in an authenticator app: a shared secret, the clock and one HMAC (RFC 6238).
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+const SECRET = "12345678901234567890";                        // the test secret of the RFC, never use it
+
+function code(secret, step, digits = 6) {
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(step));
+  const h = createHmac("sha1", secret).update(counter).digest();
+  const start = h[h.length - 1] & 15;                         // the last half byte says where to look
+  const number = h.readUInt32BE(start) & 0x7fffffff;
+  return String(number % 10 ** digits).padStart(digits, "0");
+}
+
+const stepAt = (second) => Math.floor(second / 30);
+
+console.log("test vector of the RFC at 59 s:", code(SECRET, stepAt(59), 8));
+
+let used = -1;
+
+function same(a, b) {
+  return a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
+
+function check(typed, now) {
+  for (const step of [stepAt(now), stepAt(now) - 1]) {        // now, or one step late
+    if (step > used && same(typed, code(SECRET, step))) {
+      used = step;                                            // each code opens the door once
+      return true;
+    }
+  }
+  return false;
+}
+
+const phone = code(SECRET, stepAt(1000));
+console.log("the app shows", phone, "at second 1000");
+console.log("typed at 1010:", check(phone, 1010));
+console.log("the same code again at 1012:", check(phone, 1012));
+const late = code(SECRET, stepAt(1030));
+console.log("a code from 1030, typed at 1055:", check(late, 1055));
+console.log("a code from 1000, typed at 1100:", check(phone, 1100));

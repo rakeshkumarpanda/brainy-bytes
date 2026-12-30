@@ -1,0 +1,41 @@
+//== java
+void insert(int key) {
+@find     var r = rangeFor(key);         // r.low <= key < r.high
+@put     r.rows.add(key);
+@full     if (r.rows.size() > CAPACITY) {
+@split         int middle = r.rows.get(r.rows.size() / 2);
+@new         var next = r.splitAt(middle); // from middle to r.high
+@place         next.machine = withFewestRows(machines);
+@full     }
+}
+//== typescript
+function insert(key: number) {
+@find   const r = ranges.find(r => r.low <= key && key < r.high)!;
+@put   r.rows.add(key);
+@full   if (r.rows.length > CAPACITY) {
+@split     const middle = r.rows.at(Math.floor(r.rows.length / 2));
+@new     const next = new Range(middle, r.high);
+@place     next.machine = withFewestRows(machines);
+@full   }
+}
+//== go
+func insert(key int) {
+@find 	r := rangeFor(key)              // r.Low <= key && key < r.High
+@put 	r.Rows.Add(key)
+@full 	if r.Rows.Len() > capacity {
+@split 		middle := r.Rows.At(r.Rows.Len() / 2)
+@new 		next := r.SplitAt(middle)   // from middle to r.High
+@place 		next.Machine = withFewestRows(machines)
+@full 	}
+}
+//== rust
+fn insert(&mut self, key: u32) {
+@find     let r = self.range_for(key);    // r.low <= key && key < r.high
+@put     r.rows.add(key);
+@full     if r.rows.len() > CAPACITY {
+@split         let middle = r.rows[r.rows.len() / 2];
+@new         let mut next = r.split_at(middle); // from middle to r.high
+@place         next.machine = self.with_fewest_rows();
+@place         self.ranges.push(next);
+@full     }
+}

@@ -1,0 +1,60 @@
+//== java
+var last = new HashMap<String, Long>();
+for (var e : log) {                    // first walk
+@map     last.put(e.key(), e.offset());
+}
+
+for (var e : log) {                    // second walk
+@old     if (e.offset() < last.get(e.key())) {
+@skip         continue;                      // a later one exists
+    }
+@tomb     if (e.value() == null && oldEnough(e.offset())) {
+@skip2         continue;                      // the grave is old
+    }
+@keep     newLog.append(e);
+}
+//== typescript
+const last = new Map<string, number>();
+for (const { offset, key } of log) {   // first walk
+@map   last.set(key, offset);
+}
+
+for (const { offset, key, value } of log) {  // second walk
+@old   if (offset < last.get(key)!) {
+@skip     continue;                          // a later one exists
+  }
+@tomb   if (value === null && oldEnough(offset)) {
+@skip2     continue;                          // the grave is old
+  }
+@keep   newLog.append(offset, key, value);
+}
+//== go
+last := map[string]int64{}
+for _, e := range log {                // first walk
+@map 	last[e.Key] = e.Offset
+}
+
+for _, e := range log {                // second walk
+@old 	if e.Offset < last[e.Key] {
+@skip 		continue                       // a later one exists
+	}
+@tomb 	if e.Value == nil && oldEnough(e.Offset) {
+@skip2 		continue                       // the grave is old
+	}
+@keep 	newLog.Append(e)
+}
+//== rust
+let mut last = HashMap::new();
+for e in &log {                        // first walk
+@map     last.insert(&e.key, e.offset);
+}
+
+for e in &log {                        // second walk
+@old     if e.offset < last[&e.key] {
+@skip         continue;                      // a later one exists
+    }
+@tomb     if e.value.is_none() && old_enough(e.offset) {
+@skip2         continue;                      // the grave is old
+    }
+@keep     new_log.append(e);
+}

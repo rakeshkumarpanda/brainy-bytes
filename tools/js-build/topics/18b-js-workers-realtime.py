@@ -231,55 +231,119 @@ await pub.publish("match:42", JSON.stringify({ runs: 187, wickets: 4, over: "18.
 
 PARTS = [
     part('why', '🧵', 'One thread, many jobs', '''
-<p>A JavaScript program runs your code on one main thread. While it is busy, nothing else happens: clicks wait, animations freeze, and a server stops answering every other user. Waiting for the network is fine, because <code>await</code> hands the thread back. Heavy <b>calculation</b> is the problem. {{Ch:js-expert}} showed the first worker. This chapter goes further: pools of workers, sharing memory safely, and connections that stay open for live updates.</p>
-<p>Starting a worker costs time and memory, so a busy server keeps a fixed <b>pool</b> of them and feeds jobs through a queue, the way a bank keeps a few counters open and customers take a token.</p>
+<h3>The village with one post office counter</h3>
+<p>In a village there is a post office with a single counter. Most matters take a minute. Then comes a man with a box full of 5,000 coins that need counting. The clerk begins to count. Behind him the queue grows. Nobody can buy a stamp, and nobody can fetch a parcel, although each of them would need only a moment.</p>
+<p>JavaScript has one counter, the <b>main thread</b>. As long as it calculates, nothing else happens. On a page the buttons do not react and the animation stands still. On a server all the other visitors wait. Waiting for the network is harmless, because <code>await</code> gives the counter free in the meantime. What hurts is counting coins.</p>
+<p>The solution is a second room with someone who does the counting. That is a <b>worker</b>, a thread of its own with its own memory. In {{ch:js-expert}} you see a first one. This chapter goes further.</p>
+<p>If you hired somebody new for each box of coins and dismissed them afterwards, you would spend more time on contracts than on counting. That is why a busy server has a fixed team, a <b>pool</b>. The tasks go into a queue, and whoever is free takes the next one.</p>
 [[pool]]
-<p>Libraries such as Piscina do exactly this for Node.js servers. In the browser the same idea keeps a photo editor or a spreadsheet smooth while it calculates.</p>
+<p>The task is deliberately slow: 20,000 times the same calculation, as is done in a similar way with passwords. <code>Pool</code> starts a fixed number of workers and keeps two lists: who is free, and what is waiting.</p>
+<p>Look at <code>next</code>. If nothing is waiting or nobody is free, it does nothing. Otherwise it takes a worker and a task out of the lists and sends the task. When the answer comes, the worker goes back on the list of those who are free, and <code>next</code> is called again. That is all there is to it. The queue empties itself.</p>
+<p>There were six tasks and four workers, so two had to wait. And still the results are in the order in which they were asked for. That is because <code>Promise.all</code> keeps the order of the promises, no matter which is finished first.</p>
+<p>For the number of workers there is a simple guide: about as many as the computer has cores. If you start a hundred for four cores, they only take turns and get in each other&rsquo;s way.</p>
+<p class="key">Waiting does not block JavaScript, calculating does. Give heavy work to a small fixed team of workers with a queue in front.</p>
 ''', qa=True, qa_why='Test runners use worker pools, and tests that share files, ports or globals break when workers run in parallel.',
         kw=['main thread', 'CPU bound', 'worker_threads', 'worker pool', 'task queue', 'Piscina', 'availableParallelism', 'blocking the event loop']),
     part('transfer', '📦', 'Copy, transfer or share', '''
-<p>Messages between threads are <b>copied</b> with the structured clone algorithm, the same one <code>structuredClone()</code> uses. Copying 8 MB takes time and doubles the memory. A <b>transfer</b> moves the bytes instead: the sender's buffer becomes empty (detached) and the receiver owns it, like handing over a parcel rather than photocopying it.</p>
+<h3>A photocopy, a parcel, a shared whiteboard</h3>
+<p>Two colleagues sit in different rooms, and one needs a thick folder of the other&rsquo;s. There are three ways. He can copy every page. That takes time, and then there are two folders. He can hand over the folder. That takes a moment, but then his own shelf is empty. Or they hang the pages on a whiteboard in the corridor that both can see. That needs no transport at all, but if both write on it at the same time, things get confusing.</p>
+<p>Between threads there are exactly these three ways. By default a message is <b>copied</b>. With a <b>transfer</b> the memory changes its owner. And with shared memory both look at the same bytes.</p>
 [[transfer]]
+<p>The photo has 8 MB. Before sending, there are 8,388,608 bytes on this side. The second argument of <code>postMessage</code> is the list of things that are to be handed over. Afterwards there are 0 bytes here, and <code>detached</code> says that the folder is gone. On the other side it has arrived complete, without a single byte being copied.</p>
+<p>The last three lines show what copying can do and what it cannot. A date stays a date, a set stays a set. A function cannot be sent. It is made of code and of surroundings, and the surroundings stay in the old room. The answer is a <code>DataCloneError</code>.</p>
 <div class="tw"><table class="jt"><tr><th>Way</th><th>Cost</th><th>After sending</th><th>Use for</th></tr>
 <tr><td>Copy (default)</td><td>time and memory grow with size</td><td>both sides have their own copy</td><td>small objects</td></tr>
 <tr><td>Transfer</td><td>almost free</td><td>the sender loses it</td><td>images, audio, big files</td></tr>
 <tr><td>SharedArrayBuffer</td><td>free</td><td>both sides see the same bytes</td><td>counters, ring buffers, WebAssembly threads</td></tr></table></div>
+<p>In practice the table boils down to a simple rule. For small things copy, and do not think about it. For big ones, pictures, sound, files, hand them over. Shared memory only if there is a reason you can name.</p>
+<p class="key">Messages between threads are copied. Large buffers can be handed over instead, and then the sender no longer has them.</p>
+<p>People often notice the empty buffer only when they want to use the picture again after sending it. The error message then speaks of a detached buffer. Now you know what that means.</p>
 ''', kw=['structured clone', 'structuredClone', 'postMessage', 'transferable', 'transfer list', 'detached ArrayBuffer', 'MessageChannel', 'MessagePort', 'copy cost']),
     part('atomics', '⚛️', 'Shared memory and Atomics', '''
-<p>A <b>SharedArrayBuffer</b> is memory that several threads see at the same time. That is fast, and also dangerous. <code>counter[0]++</code> looks like one step but is three: read the value, add one, write it back. Two threads can both read 41 and both write 42, and one update is lost. This is called a <b>race condition</b>.</p>
+<h3>Two brothers and one tally on the wall</h3>
+<p>Two brothers count the sheep that come through two gates. On the wall hangs a board with a number. The rule is: look at the board, add one in your head, write down the new number. The board says 41. Both look at the same moment. Both think 42. Both write 42. Two sheep have come in, and the board has grown by one.</p>
+<p>Neither of them did anything wrong. The mistake lies in the gap between looking and writing.</p>
+<p><code>counter[0]++</code> looks like one step in JavaScript. For the computer there are three: read, add, write. If two threads share the same memory, a <b>SharedArrayBuffer</b>, one can come in between. This is called a <b>race condition</b>, since the result depends on who is faster.</p>
 <div class="viz" data-viz="jsrace"></div>
+<p>Each of the two threads here increases the counter by one. You type the order in which they get their turns as letters. Begin with &ldquo;One after the other&rdquo;: A does all three steps, then B. The counter is at 2. Then &ldquo;Interleaved&rdquo;, ABABAB: both read 0, both write 1. Now switch to <code>Atomics.add</code> and try the same order again. The step can no longer be divided, and the 2 is right, whatever you type.</p>
 [[atomics]]
-<p><b>Atomics</b> make each step indivisible, so no other thread can cut in. <code>Atomics.wait</code> and <code>Atomics.notify</code> also let threads sleep until another one signals, which is how locks and queues are built. In browsers, SharedArrayBuffer is only allowed on <b>cross origin isolated</b> pages, served with the headers <code>Cross-Origin-Opener-Policy: same-origin</code> and <code>Cross-Origin-Embedder-Policy: require-corp</code>. This rule arrived after the Spectre attacks of 2018 showed that precise shared timers can leak memory between sites.</p>
+<p>Four threads each count to 200,000. That should make 800,000. With <code>++</code> some thousands are missing, and it is a different number each time. With <code>Atomics.add</code> it is exactly 800,000, always.</p>
+<p>What is nasty about it is that the wrong version is nearly right. If you test with ten sheep instead of 200,000, you will probably get ten. Such a mistake then sleeps for months and wakes up on the day when a lot is going on.</p>
+<p><b>Atomics</b> offers more besides: <code>wait</code> lets a thread sleep, and <code>notify</code> wakes it up. From these, locks and queues are built. In the browser there is a condition for shared memory. The page has to be isolated from others by two headers, <code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Embedder-Policy</code>, since otherwise it could be misused for spying by means of exact timing.</p>
+<p class="key">Read, add and write are three steps, and another thread can come between them. Atomics makes one indivisible step out of them.</p>
+<p>The best advice about shared memory is still to avoid it. If each brother has his own board and somebody adds the two up in the evening, there is nothing to fight about.</p>
 ''', kw=['SharedArrayBuffer', 'Atomics', 'Atomics.add', 'Atomics.wait', 'Atomics.notify', 'race condition', 'lost update', 'Int32Array', 'cross origin isolation', 'COOP', 'COEP', 'Spectre']),
     part('channels', '📻', 'Talking between tabs and frames', '''
-<p>Not every message needs a thread. A <b>MessageChannel</b> is a private pipe with two ends, used between a page and an iframe or a worker. A <b>BroadcastChannel</b> lets every tab and worker of the same site hear each other, so adding an item in one tab, or logging out, updates all the others at once.</p>
+<h3>The intercom in the block of flats</h3>
+<p>A block of flats has an intercom. If the caretaker presses the button for all, everybody hears: &ldquo;The water will be turned off at ten.&rdquo; He himself does not hear it from the loudspeaker, since he has just said it. In addition there is a direct line between the caretaker&rsquo;s flat and the boiler room that nobody else hears.</p>
+<p>A <code>BroadcastChannel</code> is the button for all. Every tab and every worker of the same website that has opened the same name hears each message. A <code>MessageChannel</code> is the direct line with two ends, for instance between a page and an embedded frame.</p>
 [[broadcast]]
+<p>Three channels with the name &ldquo;cart&rdquo; stand for three open tabs. Tab A reports that three pens have been added. B and C hear it, A does not. After that A reports the logout. The last line in the list comes from tab C.</p>
+<p>This is an everyday thing. Many people have a shop open in four tabs. In one they add something, in another they look at the basket. Without the intercom the second one shows the old state, and at the checkout there is a surprise.</p>
+<p>With logging out it becomes serious. Someone logs out in the library in one tab and leaves. In the second tab the account statement is still open.</p>
 <div class="qa-box">Multi tab bugs are common and rarely tested: log out in one tab and check the other tab stops showing private data, add to the cart in two tabs and check the count, and change the language in one tab.</div>
+<p class="key">BroadcastChannel reaches all tabs of a site at once. Use it for logout, basket and settings, and test with two open tabs.</p>
 ''', qa=['Playwright'], qa_why='Playwright can open several pages in one context, which is how multi tab behaviour is tested.',
         kw=['MessageChannel', 'BroadcastChannel', 'tabs in sync', 'cross tab logout', 'iframe messaging', 'postMessage targetOrigin']),
     part('rooms', '💬', 'WebSockets in production: rooms and heartbeats', '''
-<p>{{Ch:js-http-node}} opened a first WebSocket. Real chat and live score servers add two things. <b>Rooms</b> send a message only to the people who joined that match or that group. <b>Heartbeats</b> find dead connections: a phone that walked into a lift never says goodbye, so the server sends a ping every 30 seconds and closes sockets that did not answer the last one.</p>
+<h3>The interpreter&rsquo;s booths and the knock on the door</h3>
+<p>At a conference there are three halls. Whoever sits in hall one hears only the speaker in hall one. The technicians have divided the headphones into groups. If everybody heard everything, nobody would understand anything.</p>
+<p>In a chat it is the same. A message about the cricket match should go only to those who are following the match. A <b>room</b> is such a group: a name and a set of connections. The WebSocket itself, the open line between browser and server, you already know from {{ch:js-http-node}}.</p>
+<p>The second problem is quieter. In a guest house a caretaker knocks on each door every evening. If nobody answers, and nobody answers on the next evening either, the guest has probably left without checking out, and the room can be given to someone else. Connections also disappear without a goodbye. A phone goes into a lift, a laptop is closed. From the server&rsquo;s point of view the line still looks open. That is why it sends a <b>ping</b> at regular intervals. A living client answers automatically with a <b>pong</b>. This is called a <b>heartbeat</b>.</p>
 [[rooms]]
-<p>Load balancers and mobile networks often cut connections that are silent for a minute or two, which is another reason heartbeats exist.</p>
+<p>When a connection comes in, the server reads the name of the room from the address and puts the socket into the right set. A message goes to everybody in the same room except the sender. When someone leaves, they are taken out of the set.</p>
+<p>The heartbeat runs every 30 seconds. Look at the order. If <code>alive</code> is still false, there has been no answer since the last round, and the line is cut. Otherwise it is set to false and a ping is sent. If the pong comes, it becomes true again. So each connection has a whole round to reply.</p>
+<p>In the output only Ravi hears about the 99. Asha wrote it herself, and Meera sits in another room. Her own message disappears into nothing, as she is alone there.</p>
+<p>There is something else that the knocking is good for. Many devices along the way cut lines on which nothing happens for a minute or two. A small ping keeps them open.</p>
+<p class="key">Rooms limit who hears a message. A heartbeat finds connections that died without saying goodbye and keeps quiet ones open.</p>
+<p>What is missing in the example and must not be missing in a real server is a check at the door. Who is allowed into this room. Here anyone who knows the name gets in.</p>
 ''', qa=True, qa_why='Live features need tests for rooms, dropped clients and messages that go to the wrong people.',
         kw=['WebSocket server', 'ws library', 'rooms', 'channels', 'broadcast to room', 'heartbeat', 'ping pong', 'dead connections', 'idle timeout']),
     part('reconnect', '🔁', 'Reconnecting without a stampede', '''
-<p>Connections will drop. When a server restarts, every client tries to reconnect. If all of them retry every second, the fresh server is flattened again, a <b>thundering herd</b>. The fix is <b>exponential backoff</b> (wait 0.5 s, then 1 s, 2 s, 4 s, up to a ceiling) with <b>jitter</b>, a random part, so the retries spread out.</p>
+<h3>When the baker opens again</h3>
+<p>A bakery had to close for an hour. When the door opens again, forty people are standing outside and all want to go in at once. The first six get stuck in the doorframe. The baker closes the door again in fright. Everyone waits exactly one minute, and then all forty try again at the same moment.</p>
+<p>This happens when a server restarts. Thousands of clients lose their connection at the same second, and all try again in the same rhythm. The fresh server falls over once more. This is known as a <b>thundering herd</b>.</p>
+<p>Two things help. First, wait longer after each failed attempt: half a second, one, two, four, up to an upper limit. This is called <b>exponential backoff</b>. Second, chance. Everybody rolls a dice for how long they really wait within this time. This is called <b>jitter</b>, and it is the more important part. Without it everybody waits longer, but still in step.</p>
 <div class="viz" data-viz="jsbackoff"></div>
+<p>Six phones reconnect here after a restart. Start with &ldquo;No jitter&rdquo; and look at the timeline: all the points lie one above the other. Then choose &ldquo;Full jitter&rdquo;, and they spread out. &ldquo;New dice&rdquo; rolls again. You can change the first wait, the ceiling and the number of tries, and see how a low ceiling pushes everything together again.</p>
 [[backoff]]
-<p>Server-Sent Events have reconnecting built in. Each event carries an <code>id</code>, and on reconnect the browser sends the last one in a <code>Last-Event-ID</code> header, so the server sends only what was missed.</p>
+<p>The first line of output shows the waiting times without chance: 500, 1,000, 2,000 and so on, up to the ceiling of 30,000 milliseconds. The second shows the same eight attempts with dice. Each number lies somewhere between 0 and the value above it. That one of them is 0 is no mistake.</p>
+<p>The function <code>connect</code> shows how it is used. Three attempts fail, each with a longer pause, and the fourth succeeds. In the example the pauses are divided by 100, so that you do not have to wait. And after a certain number it gives up and says so. A client that keeps trying in silence for ever helps nobody.</p>
+<h3>Where were we</h3>
+<p>Somebody who comes back into the room during a football match does not want to hear the whole match again. They ask: &ldquo;What has happened since the penalty?&rdquo;</p>
+<p><b>Server-Sent Events</b>, SSE for short, have this question built in. The server sends a stream of events over an ordinary HTTP connection, and each has a number. If the connection breaks, the browser reconnects by itself and says which number it saw last, in the header <code>Last-Event-ID</code>.</p>
 [[resume]]
+<p>The first connection delivers events 0 to 2 and then ends. On the second visit the client says &ldquo;2&rdquo; and gets 3 and 4. Nothing twice, nothing missing. The line <code>retry: 2000</code> at the start tells the browser how long to wait before trying again.</p>
+<p>The server needs something for this, though: it has to keep the events for a while. If somebody comes back after two hours and the list goes back only ten minutes, it is more honest to send the complete current state.</p>
+<p class="key">Wait longer after each failure and add chance, so that not everyone comes back at once. With event numbers a client gets exactly what it missed.</p>
 ''', kw=['reconnect', 'exponential backoff', 'jitter', 'full jitter', 'thundering herd', 'retry ceiling', 'Server-Sent Events', 'Last-Event-ID', 'retry field', 'EventSource']),
     part('scenario', '🎬', 'Real world scenario: live scores for a final', '''
+<h3>The final</h3>
+<p>A final of a big tournament is played. Millions of people hold a phone in their hands and want to know the score at the same second. Some are sitting in the train and go through a tunnel. A few are chatting at the same time.</p>
 <div class="scenario"><b>The situation</b>A sports app shows ball by ball scores of a cricket final to millions of fans. Scores flow one way, from the scorer to the fans, and every phone must catch up after a tunnel.</div>
-<p>One way updates suit Server-Sent Events: plain HTTP, automatic reconnects and resume by id. The team keeps WebSockets for the chat beside the score. Many servers sit behind a load balancer, and a pub/sub channel makes sure a score update reaches fans on every server.</p>
+<p>The team first asks in which direction the messages go. The score comes from one place and goes to everybody. No fan sends anything back. For that SSE is enough, and it brings reconnecting and event numbers with it. For the chat, where all talk to each other, a WebSocket is needed.</p>
 [[scale]]
+<p>Then comes a problem that you do not see with only one server. Ten servers stand behind a distributor. The person who enters the score is connected to server 3. The fans are spread over all ten. How do those on server 7 find out about it. Through a common noticeboard in the background. Every server subscribes to it. Whoever has news pins it up once, and each server tells its own fans. This is called <b>publish and subscribe</b>, pub/sub for short, and here Redis does it.</p>
 <div class="tw"><table class="jt"><tr><th>Need</th><th>Choice</th></tr>
 <tr><td>Score updates, one way</td><td>SSE with event ids</td></tr>
 <tr><td>Chat, both ways</td><td>WebSocket with rooms and heartbeats</td></tr>
 <tr><td>Many servers</td><td>pub/sub (Redis, NATS or Kafka) behind the sockets</td></tr>
 <tr><td>Server restarts</td><td>backoff with jitter on every client</td></tr>
 <tr><td>Heavy stats on the server</td><td>a worker pool, so the event loop stays free</td></tr></table></div>
+<p>The table puts the chapter together. Each line is a need and the tool that belongs to it. Notice that no line says &ldquo;always WebSocket&rdquo;.</p>
+<h3>A second example: the avalanche bulletin of Kals</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Magdalena and Lukas look after an information page about avalanches for a valley near Kals. In winter 3,000 people have it open in the morning: guides, ski schools, the bus company. The page should show immediately if a road is closed.</p>
+<p>Lukas builds it with a WebSocket and is proud. In January there is a night with a metre of fresh snow. At six in the morning the server needs an update and restarts. At this moment 3,000 pages lose their connection and try again every second. The server comes up, gets 3,000 greetings at once, sends each one a map, and falls over. This goes on for twenty minutes. The road is closed at 6:10. The guides find out by telephone.</p>
+<p>They rebuild it over the following week. The messages go only in one direction, so they change to SSE. Each message gets a number. The waiting time grows with each attempt and is rolled with dice. And Magdalena wants something else. If the connection has been gone for longer than a minute, a yellow bar appears on the page: &ldquo;Status from 6:04. Connection interrupted.&rdquo; A page that looks up to date and is not would be the worst thing here.</p>
+<p>There was a second discovery. The map with the slopes was drawn anew on the server for each visitor, and each drawing took 40 milliseconds. During this time the server answered nobody. Now a small team of two workers draws it once after each change, and everyone gets the same picture.</p>
+<p>In February there is another restart in the morning. The curve of new connections rises gently over half a minute and falls again. The telephone does not ring.</p>
+<h3>A wrong belief: with more threads everything gets faster</h3>
+<p>A worker helps only if there is something to calculate. If your server spends its time waiting for a database, ten workers wait ten times. And each one costs memory and start-up time. Measure first where the time goes. In most web applications it is a slow query and not a lack of threads.</p>
+<p class="key">One direction is SSE, both directions is WebSocket, several servers need pub/sub, and heavy calculations go to workers. Always show how old the information is.</p>
+<h3>What you should take with you</h3>
+<p>There is one counter, and whoever counts coins there holds up everyone. A small team with a queue takes over the heavy work. Large things are handed over and not copied. If two write on the same board, read and write must be one step. Rooms keep conversations apart, knocking finds those who have left quietly. And after a breakdown nobody should come back in step with all the others.</p>
+<p>Something for today: open the backoff animation, set the ceiling to 1000 and the tries to 8, and compare &ldquo;No jitter&rdquo; with &ldquo;Full jitter&rdquo;. Then look in a project of your own for a place that repeats a request after an error, and check whether the pause grows and whether chance is involved.</p>
 ''', kw=['live scores', 'SSE against WebSocket', 'pub/sub', 'Redis', 'load balancer', 'sticky sessions', 'scaling WebSockets', 'fan out']),
 ]
 

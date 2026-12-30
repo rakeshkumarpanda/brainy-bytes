@@ -126,48 +126,74 @@ for r in range(4):
 ''', long=True)
 
 K.lesson('idea', 'The Markov property and Markov chains', f'''
+<h3>The board game that does not care where you came from</h3>
+<p>You are playing snakes and ladders with your niece. Your piece is on square 37. How did it get there? Perhaps you climbed a ladder, perhaps you slid down a snake twice. Your niece remembers every detail and is still outraged. The game does not care. From square 37 everything goes on in exactly the same way for everybody who is standing there. For the future only where you are now counts.</p>
+<p>Chess is like this too. If somebody shows you a position, you can go on playing without having seen the first twenty moves. The position contains everything you need. A card game with hidden hands is different. There it matters very much what was played three rounds ago.</p>
+<p>If the present contains everything that matters for the future, one says that the thing has the Markov property, after a mathematician who counted vowels and consonants in a novel in 1913. It is a simplification that is worth its weight in gold. Without it one would have to drag the whole past along for every decision.</p>
 {src('Sutton and Barto (2018) section 3.1, and Norris, Markov Chains (1997) chapter 1.')}
 {viz('mlmarkov')}
+<p>The simplest case is a chain in which nobody decides anything. Tomorrow&rsquo;s weather depends only on today&rsquo;s. In the animation you walk through it day by day and count. For the first few days the shares jump about wildly. After a hundred they calm down. Take a different random number and start again. It wanders along differently and arrives at the same shares. Then change the numbers in a row so that rain nearly always stays rain, and look at how the shares shift.</p>
 {wwh('A process has the <b>Markov property</b> when the future depends only on the present state, not on how it got there. A <b>Markov chain</b> is a set of states plus a <b>transition matrix</b> P, where P[i][j] is the chance of moving from state i to state j in one step. Each row adds up to 1.',
      'If the state holds everything that matters, the agent can decide using the state alone and forget the past. That makes planning possible. Markov chains also power PageRank, text generation by n grams, queueing models and MCMC sampling.',
      'Write the states, fill the transition matrix, and push a probability distribution forward with d<sub>next</sub> = d P. After many steps most chains settle into a <b>stationary distribution</b> &pi; with &pi; = &pi;P, whatever the start.')}
 {run('markov_chain')}
+<p>After a sunny day it is sunny again with 70 per cent, cloudy with 20, rainy with 10. Whoever walks for 10,000 days counts 46.8 per cent sunny days. Whoever calculates instead of walking gets 46.2. And the third way, with the word eigenvector, says 46.2 as well. Three ways, one answer.</p>
+<p>Chains like this are at work in more places than one would think. The predictive text on a phone began as one: after &ldquo;good&rdquo; comes &ldquo;morning&rdquo; with a certain chance. The first ranking of web pages by Google was one as well. An imaginary person clicks from page to page at random for ever, and a page is important if this person is often there. That is nothing other than our weather with billions of kinds of weather.</p>
+<p>This share has something remarkable about it. It does not depend on what the weather was like at the beginning. After fifty days the chain has forgotten its start. That is why tomorrow&rsquo;s forecast is good, next week&rsquo;s is so-so, and for a day in three months one can only say what it is usually like.</p>
 {note('Walking the chain for 10,000 days gives shares 0.468, 0.304 and 0.228. Pushing the starting distribution through P 50 times gives 0.462, 0.308 and 0.231, the same as the left eigenvector of P for eigenvalue 1. Two days ahead from rainy, sunny has chance 0.2 &times; 0.7 + 0.4 &times; 0.3 + 0.4 &times; 0.2 = 0.34.', 'exam')}
+<p>And what about a day after tomorrow, if it is raining today? Two steps, and you have to add up over all the ways in between: rain, sun, sun and rain, cloud, sun and rain, rain, sun. This gives 34 per cent. The computer does it with one multiplication of the table by itself.</p>
 {fxs(fx('Markov property', 'P(S<sub>t+1</sub> | S<sub>t</sub>, S<sub>t&minus;1</sub>, ..., S<sub>0</sub>) = P(S<sub>t+1</sub> | S<sub>t</sub>)', 'The present holds all that matters.', key=True),
      fx('k steps ahead', 'd<sub>t+k</sub> = d<sub>t</sub> P<sup>k</sup>', 'Row vector times matrix powers.', key=True),
      fx('Stationary distribution', '&pi; = &pi; P, &Sigma; &pi;<sub>i</sub> = 1', 'Left eigenvector for eigenvalue 1.', key=True))}
 ''', kw=['Markov property', 'Markov chain', 'transition matrix', 'stationary distribution', 'eigenvector', 'PageRank'])
 
 K.lesson('mdp', 'Markov reward processes and decision processes', f'''
+<h3>A day with points</h3>
+<p>Now each place gets a number. Imagine a day as a board game. You wake up. You go to the gym or lie down on the sofa. From the gym you go to work, or to the sofa after all. For every place that you leave there are points. Work gives plus 10, the sofa costs 1, the gym costs 2, because it is exhausting.</p>
+<p>How much is it worth to be in the gym? If one only looks at the points, it is the worst place of all, minus 2. But from there you usually go to work, and there are 10 points waiting. So the gym is a good place, although it hurts. And the sofa costs only 1, but from there you do not get anywhere.</p>
+<p>This is the difference between a reward and a value. The reward is what you get here. The value is what you can still expect from here on. A waiting room gives no pleasure, but if the doctor who can help you is behind the next door, then it is worth a great deal to be sitting there.</p>
 {src('Sutton and Barto (2018) sections 3.1 to 3.5, and Silver, UCL Course on RL lecture 2.')}
 {viz('mlbackup')}
+<p>The second animation calculates the values of these places. At first all are 0. Then every place asks its neighbours: &ldquo;What are you worth?&rdquo; and adds its own points. After one round only its own points are visible. After two the 10 from work has reached the gym. After a few more it has seeped through everywhere. Set the reward for work to minus 5 and see how the gym loses its shine. Then set gamma to 0. Now nobody asks their neighbours any more, and every value is just the reward.</p>
 {wwh('A <b>Markov reward process</b> (MRP) adds a reward R(s) to each state of a Markov chain and a discount &gamma;. The <b>value</b> V(s) is the expected discounted return starting from s. A <b>Markov decision process</b> (MDP) adds actions: the tuple (S, A, P, R, &gamma;), where P(s&prime; | s, a) depends on the action chosen. An MDP plus a fixed policy &pi; is again an MRP.',
      'The MDP is the standard language of RL. Every algorithm in this section, from dynamic programming to deep Q networks, solves an MDP or an estimate of one. Writing a problem as an MDP shows what the state must contain and what the agent controls.',
      'Values satisfy the <b>Bellman equation</b> V(s) = R(s) + &gamma; &Sigma;<sub>s&prime;</sub> P(s&prime; | s) V(s&prime;). In matrix form V = R + &gamma;PV, so V = (I &minus; &gamma;P)<sup>&minus;1</sup> R. For small problems solve this directly. For large ones, repeat the equation as an update until the values stop changing.')}
 {run('mrp_value')}
+<p>Work 9.179, gym 4.198, waking up minus 0.138, sofa minus 2.282. The gym costs 2 points and is still worth more than 4. Check the 9.179 yourself: 10 for work itself. After that with 40 per cent to the sofa, which is worth minus 2.282, and with 60 per cent the day is over, 0. So 10 plus 0.9 times 0.4 times minus 2.282. That is 9.18.</p>
+<p>This little sum is the Bellman equation, the heart of the whole subject. In words: what a place is worth is what I get here, plus gamma times what the next places are worth on average. It looks as though it goes round in circles, because each value needs the others. But one can simply begin with zeros and let everybody ask over and over again. After 20 rounds it is right to within a hundredth.</p>
 {note('Solving the linear system gives Work 9.179, Gym 4.198, Wake &minus;0.138 and Couch &minus;2.282. Repeating V &larr; R + &gamma;PV from all zeros reaches the same numbers: within 0.01 after 20 sweeps and exactly after 100. Check Work by hand: 10 + 0.9 &times; (0.4 &times; (&minus;2.282) + 0.6 &times; 0) = 9.179.', 'exam')}
 {table(['Model', 'Has', 'Answers'], [
     ['Markov chain', 'States, transitions', 'Where will I be?'],
     ['Markov reward process', '+ rewards, &gamma;', 'How good is each state?'],
     ['Markov decision process', '+ actions', 'What should I do in each state?'],
     ['Partially observable MDP', '+ observations that hide the state', 'What should I do when I cannot see the state?']])}
+<p>The third row of the table brings in what has been missing so far: somebody who decides. Up to now the places followed one another by chance. In a Markov decision process you choose an action in each place, and the world then answers with a new place and points. All the elements are now together: places, actions, chances, rewards, and gamma. If somebody can describe a task with these five things, then all the methods in the following chapters can be used on it.</p>
 ''', kw=['Markov reward process', 'Markov decision process', 'MDP tuple', 'value function', 'Bellman equation', 'linear system', 'POMDP'])
 
 K.lesson('values', 'State values and action values for a policy', f'''
+<h3>A house with two exits</h3>
+<p>A person with a blindfold is staggering through a building with sixteen rooms, four by four. At two corners there are exits. They choose one of four directions at random each time. Each step costs a point. How many steps will they need on average?</p>
 {src('Sutton and Barto (2018) section 3.5 and example 4.1, the 4 &times; 4 gridworld.')}
 {wwh('For a policy &pi;, the <b>state value</b> v<sub>&pi;</sub>(s) is the expected return from s when following &pi;. The <b>action value</b> q<sub>&pi;</sub>(s, a) is the expected return from s if you first take action a and then follow &pi;. They are linked: v is the &pi; weighted average of q, and q is the reward plus the discounted value of the next state.',
      'Values turn a long future into one number per state, so the agent can compare choices locally. The action value is especially useful: picking the action with the largest q needs no model of the environment, which is the key to Q learning.',
      'Build the MRP that the policy creates, then solve its Bellman equation. Here the policy moves in all four directions with chance 1/4 on a 4 &times; 4 grid with exits in two corners and a cost of &minus;1 per move.')}
 {run('gridworld_values')}
+<p>Directly next to an exit: 14. That is astonishing, isn&rsquo;t it? The door is one step away, and nevertheless it takes fourteen on average, because in three out of four cases they go somewhere else. From the far corners 22. These numbers do not say how far away the exit is. They say how badly this person walks. The value always belongs to a place and a way of behaving.</p>
 {note('These are the values from Sutton and Barto’s example 4.1. Next to an exit the random walker still needs 14 moves on average (value &minus;14), and in the far corners 22. Values are expected costs to finish, so they tell you how hopeless the random policy is, not how short the best path is.', 'exam')}
+<p>Now we take off the blindfold for a single step. The person may choose once and then has to stagger on again. Which direction would be best? For this one asks not about the value of a place but about the value of an action in a place. It is called Q, and you will come across this letter constantly.</p>
 {run('q_and_greedy')}
+<p>In room 6: up minus 21, down minus 19, left minus 19, right minus 21. So down or left. The average of the four is minus 20, exactly the value of the room, because the staggering person takes all four equally often. Everything fits together.</p>
+<p>And then something wonderful happens in the last picture. In each room one takes the best of the four directions and draws an arrow. All the arrows lead straight to the exit. We had measured nothing but the staggering of a blindfolded person. And yet these bad numbers contain the perfect way out. Whoever is even slightly closer to the door staggers there a little faster, and following this small difference is enough.</p>
 {note('In cell 6 the four action values are &minus;21, &minus;19, &minus;19 and &minus;21, and their average is &minus;20, exactly v<sub>&pi;</sub>(6). Picking the best action in every cell gives arrows that already lead straight to the exits. Acting greedily on the values of even a poor policy gives a better policy. This is policy improvement, the next chapter’s main idea.', 'tip')}
 {fxs(fx('State value', 'v<sub>&pi;</sub>(s) = E<sub>&pi;</sub>[G<sub>t</sub> | S<sub>t</sub> = s]', 'How good it is to be in s.', key=True),
      fx('Action value', 'q<sub>&pi;</sub>(s, a) = E<sub>&pi;</sub>[G<sub>t</sub> | S<sub>t</sub> = s, A<sub>t</sub> = a]', 'How good it is to take a in s.', key=True),
      fx('Links', 'v<sub>&pi;</sub>(s) = &Sigma;<sub>a</sub> &pi;(a|s) q<sub>&pi;</sub>(s, a), q<sub>&pi;</sub>(s, a) = &Sigma;<sub>s&prime;,r</sub> p(s&prime;, r | s, a)[r + &gamma; v<sub>&pi;</sub>(s&prime;)]', 'Average over actions, then over outcomes.', key=True))}
+<p>Why does one need Q at all, if V is there? With V you know which room is good. In order to use this, you also have to know which door leads to which room. With Q it says on the door itself what it is worth. If you do not have a plan of the building, that is a gigantic advantage. In the chapter on Q learning this will be the whole trick.</p>
 ''', kw=['state value function', 'action value function', 'Q function', 'gridworld', 'policy evaluation', 'greedy policy'])
 
 K.lesson('optimal', 'Optimal values and the Bellman optimality equation', f'''
+<h3>The best that is possible</h3>
+<p>So far we have asked: how good is this place if I behave like that? Now the more ambitious question: how good is it if I behave as well as at all possible?</p>
 {src('Bellman, Dynamic Programming (1957), and Sutton and Barto (2018) section 3.6.')}
 {wwh('The <b>optimal value</b> v*(s) is the largest value any policy can reach from s, and q*(s, a) the largest action value. They satisfy the <b>Bellman optimality equation</b>: v*(s) = max<sub>a</sub> &Sigma; p(s&prime;, r | s, a)[r + &gamma; v*(s&prime;)]. Any policy that is greedy with respect to q* is optimal.',
      'Every finite MDP has at least one deterministic optimal policy, and all optimal policies share the same v* and q*. So the whole problem of acting well reduces to finding q*, and then acting is just taking the argmax.',
@@ -177,14 +203,20 @@ K.lesson('optimal', 'Optimal values and the Bellman optimality equation', f'''
     'v*(s) = &minus;(number of moves to the nearer exit).',
     'Cell 6 (row 1, column 2) is 3 moves from both corners, so v*(6) = &minus;3, against &minus;20 for the random policy.',
     'q*(6, up) = &minus;1 + v*(2) = &minus;1 + (&minus;2) = &minus;3, and q*(6, right) = &minus;1 + v*(7) = &minus;3 as well. Several actions can be optimal.'])}
+<p>In the building with sixteen rooms this is easy. The best person walks straight to the nearest exit. So a room three steps away is worth minus 3. Not minus 20 as with the blindfold. The difference of 17 is what could still be learned here.</p>
+<p>The equation for this is nearly the same as before. Only one small word has changed. Before: the average over the neighbours. Now: the best of the neighbours. &ldquo;What this place is worth is what I get if I choose the best action, plus what the next place is worth if I go on choosing the best there as well.&rdquo;</p>
+<p>There is a beautiful thought in it. If the whole way is the best, then every remaining part of it is the best too. If the fastest route from Delhi to Jaipur goes through Neemrana, then the piece from Neemrana to Jaipur is also the fastest one from there. Otherwise one could replace it and would be faster overall. That is why one can put together large solutions from small ones, instead of comparing all routes.</p>
 {table(['Equation', 'Relates', 'Linear?', 'Solved by'], [
     ['Bellman expectation for v<sub>&pi;</sub>', 'A state and its successors under &pi;', 'Yes', 'Matrix solve or iterative evaluation'],
     ['Bellman optimality for v*', 'A state and its successors under the best action', 'No (max)', 'Value iteration, policy iteration'],
     ['Bellman optimality for q*', 'An action and the best next actions', 'No (max)', 'Q learning, DQN']])}
+<p>And the prize at the end: if you have the best values, you no longer need to plan. You stand in a place, look at the doors, take the one with the highest number, and look no further. All the foresight is already in the number.</p>
 {deep('Why the Bellman update always converges', '<p>Write the update as an operator T on value functions: (TV)(s) = max<sub>a</sub> &Sigma; p(s&prime;, r | s, a)[r + &gamma;V(s&prime;)]. For any two value functions U and V, the largest difference between TU and TV is at most &gamma; times the largest difference between U and V. So T is a <b>contraction</b> in the max norm when &gamma; &lt; 1, and by the Banach fixed point theorem it has exactly one fixed point, v*, which repeated updates reach from any start, with the error shrinking by a factor &gamma; each sweep. The same argument works for the expectation operator of a fixed policy. With &gamma; = 1 convergence needs every policy to reach a terminal state eventually, as in the gridworld.</p>')}
+<p>The box says why the asking round always comes to an end. Each time everything that is wrong is multiplied by gamma, so with 0.9 it becomes a tenth smaller. After 50 rounds of 100 only half a point is left. An error that keeps shrinking by the same factor has to disappear, no matter how badly one began.</p>
 ''', kw=['optimal value function', 'Bellman optimality equation', 'optimal policy', 'greedy policy', 'contraction mapping', 'Banach fixed point'])
 
 K.lesson('versus', 'Markov models compared', f'''
+<h3>Four ways of being on the move</h3>
 {versus('From chains to decisions', ['', 'Markov chain', 'Markov reward process', 'Markov decision process', 'Bandit'], [
     ['States', 'Many', 'Many', 'Many', 'One'],
     ['Actions', 'None', 'None', 'Yes', 'Yes'],
@@ -192,9 +224,12 @@ K.lesson('versus', 'Markov models compared', f'''
     ['Question', 'Long run behaviour', 'Value of each state', 'Best policy', 'Best arm'],
     ['Main equation', '&pi; = &pi;P', 'V = R + &gamma;PV', 'v* = max over actions of the Bellman backup', 'Q &larr; Q + (r &minus; Q)/N']],
     'write a decision problem as an MDP, check that the state is Markov, and use the matching Bellman equation.')}
+<p>The chain is a leaf in a stream. It goes where the water takes it. The second one is the leaf with a counter on its back. The third is a swimmer. And the bandit is somebody who is standing in the same place every day and only chooses the bait.</p>
+<p>If you have a task in front of you, go through three questions. What is a place, so what has to be written down so that the past no longer matters? What can I do? And what are the points? The first one is by far the most difficult. For a lift it is not enough to know which floor it is on. You also need to know whether it is going up or down, who has pressed a button, and perhaps what time it is. If you forget something, the machine will do strange things at certain moments, and you will not find any error in the code.</p>
 ''', kw=['Markov chain vs MDP', 'MRP vs MDP', 'bandit vs MDP'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('MDP', '(S, A, p, R, &gamma;), p(s&prime;, r | s, a) = P(S<sub>t+1</sub> = s&prime;, R<sub>t+1</sub> = r | S<sub>t</sub> = s, A<sub>t</sub> = a)', 'The four argument dynamics function.', key=True),
      fx('MRP solution', 'V = (I &minus; &gamma;P)<sup>&minus;1</sup> R', 'Cost O(n<sup>3</sup>), fine for small n.', key=True),
      fx('Bellman expectation', 'v<sub>&pi;</sub>(s) = &Sigma;<sub>a</sub> &pi;(a|s) &Sigma;<sub>s&prime;,r</sub> p(s&prime;, r | s, a)[r + &gamma; v<sub>&pi;</sub>(s&prime;)]', 'Linear in v<sub>&pi;</sub>.', key=True),
@@ -208,15 +243,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('q(s, a) = 1 + 0.9 &times; 10 = 10, q(s, b) = 0 + 0.9 &times; 4 = 3.6'),
     eq('v(s) = 0.5 &times; 10 + 0.5 &times; 3.6 = 6.8'),
     'The optimality backup would instead take the max: v*(s) = 10 if those next values were optimal.'])}
+<p>Work through it once. Action a gives 1 point and leads to a place worth 10. With gamma 0.9 this makes 1 plus 9, so 10. Action b gives nothing and leads to a place worth 4, that makes 3.6. If one tosses a coin between them, the place is worth 6.8. If one always takes a, it is 10. Between 6.8 and 10 lies the value of a good decision.</p>
 {deep('Partially observable MDPs', '<p>When the agent sees only an observation o that hides part of the state (a robot with noisy sensors, a card game with hidden hands), the process is a POMDP. The fix in theory is a <b>belief state</b>: the probability distribution over true states given all observations so far, updated with Bayes’ rule. The belief is Markov, so a POMDP is an MDP over beliefs, but that MDP has continuous states and is very hard to solve exactly. Practical agents approximate it by stacking recent observations (as DQN stacks 4 Atari frames) or by giving the policy a memory such as a recurrent network.</p>')}
+<p>The box is about what happens when you cannot see everything. A robot with a bad camera does not know for sure which room it is in. The usual way out in practice is simple: one gives it the last four pictures instead of one, or a memory. With this one tries to patch the hole that the Markov property has here.</p>
+<h3>A second example: the night bus in Nashik</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Nashik a small company runs a night bus for people coming home from the late shift. The driver, Prakash, decides at every stop: go straight on or wait for two more minutes? If he waits, somebody else may come running. If he waits too often, he arrives late at the railway station, and there his passengers miss the last train.</p>
+<p>His niece Sneha studies statistics and wants to make a plan of it. &ldquo;What&rsquo;s a place in your case?&rdquo; Prakash says: &ldquo;Well, the stop.&rdquo; She writes down ten stops, collects the numbers from four weeks, and calculates. The plan says: at stop 4, always wait. Prakash tries it out. On Tuesday it is wonderful. On Friday he misses the train by three minutes. &ldquo;Your plan knows nothing,&rdquo; he says. &ldquo;On Friday I was already five minutes late when I got to stop 4!&rdquo;</p>
+<p>So the past did matter after all. But that is not because the world is complicated. It is because the place was described too briefly. Sneha adds the delay. A place is now &ldquo;stop 4, three minutes late&rdquo;. That gives ten stops times eight steps of delay, 80 places instead of 10. And what happened before stop 4 is really of no importance any more. Whether the three minutes come from a red light or from a cow, from here on it is the same.</p>
+<p>Now each place gets a value. For each passenger who gets on 1 point. For each one who misses the train at the end minus 6, because they then stand there at one in the morning. She calculates backwards, from the station to the start. The result fits on one card. At stop 4 with up to one minute&rsquo;s delay: wait. With two minutes or more: drive. At stop 7, where hardly anybody ever comes: always drive. At stop 9 he should even wait at four minutes&rsquo; delay, which Prakash thinks is wrong.</p>
+<p>They look at the numbers. Stop 9 is by the hospital. Whoever comes running there comes every night at the same time, on average three people. Three points are certain, and behind it there is only one more stop. &ldquo;I always felt sorry for them in the mirror,&rdquo; says Prakash.</p>
+<p>In the following two months 41 people miss the train instead of 97 before. The card is stuck next to the steering wheel. In the rainy season they make a second one.</p>
+<h3>A wrong belief: good is what brings points</h3>
+<p>The places with the most points are easy to find. But the value of a place lies in what comes after it. The gym costs points and is good. The sofa costs only one and is bad. A great many mistakes in life and in programs come from people comparing rewards where they should have compared values. When something hurts, ask where it leads. When something is pleasant, ask that too.</p>
 ''', kw=['MDP definition', 'Bellman expectation equation', 'Bellman optimality equation', 'q star', 'contraction', 'POMDP', 'belief state'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the board game to the card at the steering wheel</h3>
 {ladder(
     '<p>An MDP describes a world where what happens next depends only on where you are now and what you do, and values say how good each place is.</p>',
     '<p>Build transition matrices, find stationary distributions, solve V = R + &gamma;PV for a small MRP, and compute v<sub>&pi;</sub> and q<sub>&pi;</sub> for a policy.</p>',
     '<p>Write the Bellman expectation and optimality equations for v and q, derive optimal values in simple MDPs, and explain greedy policy improvement.</p>',
     '<p>Prove the contraction property, study the linear programming formulation of MDPs, average reward and constrained MDPs, and POMDPs with belief states.</p>')}
+<p>First you understand that the present is enough, if you describe it well. Then places get points, and points become values when everybody asks their neighbours. After that you decide yourself, and each door gets its own number. And in the end you know that the best door is all you need to know, and that the real work lay in finding the right description of the place.</p>
 {grow('Explain the Markov property and what a value means.',
       'Model problems as MDPs and compute values.',
       'Analyse the Bellman equations and their solutions.')}
@@ -288,6 +337,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Bellman equations define a va
          kw=['LeetCode', 'dynamic programming', 'backward induction', 'grid DP', 'Markov chain counting'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>If the present contains everything that matters, one can forget the past. A value is what is still to come, not what there is now. The Bellman equation ties each value to its neighbours: what I get here, plus gamma times what comes next. V belongs to a place, Q to an action in a place. The best values say the best action without planning. And if a plan does strange things, something is probably missing from the description of the place.</p>
 {recap([
     '<b>Markov property</b>: the next state depends only on the current one. A chain is states plus a transition matrix P.',
     'Distributions move as d P<sup>k</sup>. Most chains settle at a <b>stationary distribution</b> &pi; = &pi;P.',
@@ -296,6 +347,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'The <b>Bellman optimality equation</b> uses a max. A policy greedy with respect to q* is optimal.',
     'The Bellman operator is a &gamma; contraction, so repeated backups converge to a unique answer.'],
     'Reinforcement 2.1 solves MDPs with dynamic programming: policy evaluation, policy iteration and value iteration.')}
+<p>Something for today: take a decision that you make often, such as whether you catch the bus or walk. Write down what somebody would have to know at this moment in order to decide as well as you do, without knowing anything about your day so far. Weather, time, heavy bag, tired legs. That list is your state. It is nearly always longer than one thinks.</p>
 {files('Three tasks: a distribution after k steps, MRP values by repeated backups, and a one step lookahead.')}
 ''', kw=['summary', 'recap'])
 

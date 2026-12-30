@@ -203,12 +203,21 @@ for act, init in [("sigmoid", "xavier"), ("tanh", "small"), ("tanh", "xavier"), 
 ''', long=True)
 
 K.lesson('idea', 'The chain rule on a computational graph', f'''
+<h3>Who put too much salt in the soup</h3>
+<p>The soup is too salty. Four people were involved. One cooked the stock, one added the vegetables, one put in the seasoning, and one let everything boil down at the end, which made it even saltier. Now each of them would like to know: how much was it my fault? And what should I do differently tomorrow?</p>
+<p>You cannot ask this from the front. You have to begin at the end. The one who boiled it down says: &ldquo;I made everything twice as strong. So whatever came in to me too salty came out doubled. I will pass that on: each pinch before me counts twice.&rdquo; The one with the seasoning hears &ldquo;counts twice&rdquo;, knows how much they put in, and does their sum. Then they pass it on to the front. In a single walk from the back to the front everybody has found out what their share was.</p>
+<p>This is backpropagation. A network consists of thousands of small steps one after the other. At the end stands the error. And then the blame goes back once through all the steps, and each one passes on what does not belong to it.</p>
 {src('Goodfellow, Bengio and Courville (2016) section 6.5, and the Stanford CS231n notes on backpropagation.')}
 {viz('mlcompgraph')}
+<p>In the animation a calculation is drawn as a chain of small boxes. Forwards, in green, the numbers run through. Backwards, in red, the blame comes back. Look at a plus box: it passes the blame on to both sides, unchanged. Then at a times box: it swaps. What goes to x is multiplied by the other number. Set z to 0 and look. Now nothing at all reaches x and y. That makes sense, because whatever is multiplied by zero does not matter.</p>
 {wwh('<b>Backpropagation</b> computes the gradient of the loss with respect to every weight by applying the <b>chain rule</b> backwards through a <b>computational graph</b>. The forward pass computes and stores every intermediate value. The backward pass starts from the loss with gradient 1 and, at each node, multiplies the incoming gradient by the node’s local derivative.',
      'Training needs the gradient of one number, the loss, with respect to millions of weights. Backpropagation gets all of them for roughly the cost of two forward passes, whatever the number of weights. Without it, deep learning would be impossibly slow.',
      'Learn three patterns. An <b>add</b> node passes its gradient unchanged to both inputs. A <b>multiply</b> node sends each input the gradient times the other input. A function node such as sigmoid multiplies by its own slope, &sigma;(1 &minus; &sigma;). When a value feeds several nodes, add up the gradients that come back.')}
 {run('chain_rule')}
+<p>Read the program in two directions. Forwards: 2 times minus 1 is minus 2, plus 3 is 1, times 0.5 is 0.5, through the bend it is 0.6225, and the error is 0.1425. Every intermediate result is kept, because it will be needed in a moment.</p>
+<p>Backwards: the error comes in, and each step multiplies by its own small slope. For x the result is 0.0887, for w it is minus 0.1774. In words: if you make x a little larger, the error becomes larger. If you make w a little larger, it becomes smaller. So w should be larger and x smaller. This is a complete instruction for tomorrow&rsquo;s soup.</p>
+<p>Notice how little each box has to know. The times box does not know that there is a bend after it, or that this is about an error at all. It only knows its two numbers and what is called to it from behind. It multiplies and passes it on. Nobody in the whole chain has an overview, and yet everybody gets the right answer at the end. That is why one can put together networks from ready-made parts like a toy train.</p>
+<p>Is it right? The program checks in the crudest way possible. It pushes x up and down by a hundred-thousandth and sees what happens. 0.0887. The same number.</p>
 {note('For f = (x y + z) w followed by a sigmoid and a squared error, the backward pass gives &part;L/&part;x = 0.0887 and &part;L/&part;w = &minus;0.1774. Nudging x and w by 0.00001 in each direction gives the same numbers to four decimals. This numerical check is how libraries test their gradients.', 'exam')}
 {fxs(fx('Chain rule', '&part;L/&part;x = (&part;L/&part;u)(&part;u/&part;x)', 'Multiply local slopes along the path.', key=True),
      fx('Add and multiply gates', 'u = a + b: &part;u/&part;a = 1. &nbsp; u = ab: &part;u/&part;a = b', 'Add passes, multiply swaps.', key=True),
@@ -217,12 +226,20 @@ K.lesson('idea', 'The chain rule on a computational graph', f'''
 ''', kw=['backpropagation', 'chain rule', 'computational graph', 'forward pass', 'backward pass', 'local gradient'])
 
 K.lesson('autograd', 'Automatic differentiation', f'''
+<h3>A kitchen that writes everything down itself</h3>
+<p>Nobody wants to work out these slopes by hand for a million weights. And nobody has to. It is enough to know the slope for each kind of small step, for plus, for times, for the bend. There are perhaps thirty of them. Everything else is putting them together.</p>
 {src('Linnainmaa (1970), Baydin, Pearlmutter, Radul and Siskind, Automatic differentiation in machine learning: a survey (JMLR 2018), and the PyTorch autograd documentation.')}
+<p>Imagine a kitchen in which a camera is running. Every time somebody does something, a note is made: &ldquo;Took A and B, multiplied them, got C.&rdquo; At the end one lets the film run backwards, and at each note one knows what to do. This is called automatic differentiation. You write down only the forward direction, quite normally, and the machine takes care of the way back.</p>
 {wwh('<b>Automatic differentiation</b> (autodiff) records each operation as it runs, building the graph on the fly, and then walks it backwards to compute exact gradients. Backpropagation is <b>reverse mode</b> autodiff. PyTorch, TensorFlow and JAX all work this way, so you write only the forward pass.',
      'Deriving gradients by hand for every new model is slow and error prone. Autodiff gives exact derivatives (not approximations like finite differences) at a cost of a small constant times the forward pass, for any program built from differentiable pieces.',
      'Each value stores its data, its gradient, its parents and a small function that pushes its gradient to the parents. backward() sorts the graph so every node comes after its inputs, sets the output gradient to 1, and calls those functions in reverse order. Reset gradients to 0 before each step, because they accumulate.')}
 {run('tiny_autograd')}
+<p>That is the whole machine, in forty lines. Do take the time to read it once. A <code>Value</code> is a number that remembers its parents and knows how it passes blame on to them. <code>backward</code> puts everything into the right order and goes from the back to the front.</p>
+<p>The first test is worth a look. x times x plus x, at 3. The answer should be 7. x appears three times here, twice in the multiplication and once in the addition. So blame comes from three sides: 3, 3 and 1. They are added up. This is where the plus sign in <code>self.grad += g</code> comes from. Whoever writes only an equals sign there gets 1, and looks for the mistake for a whole evening.</p>
+<p>Then a neuron learns with it. The error goes from 3.7673 to 0.0047 in fifty steps, and the outputs are at 0.98 and minus 0.935.</p>
 {note('In about forty lines, the engine gets d(x&middot;x + x)/dx = 7 at x = 3, adding the three contributions from the three uses of x. It then trains a tanh neuron from a loss of 3.7673 to 0.0047 in 50 steps, and the neuron outputs 0.98 and &minus;0.935 for targets +1 and &minus;1.', 'exam')}
+<p>Sometimes the adding up is useful, by the way. If your graphics card can only hold 8 examples at a time, but you would like to learn from 32, then let four small groups go through one after the other without wiping, and only then change the weights. The blame of all 32 has been added up by then. This is called gradient accumulation, and it only works because of this plus sign.</p>
+<p>The same plus sign is also the reason for the most famous beginner&rsquo;s mistake in PyTorch. The blame is added up, and it stays there until somebody wipes the slate clean. If you forget <code>zero_grad</code>, then in the second round you are still correcting the mistakes of the first. The program does not report an error. It simply learns badly.</p>
 {table(['Way to get gradients', 'Exact', 'Cost for n inputs, one output', 'Used for'], [
     ['By hand', 'Yes, if no mistakes', 'Human time', 'Small models, exams'],
     ['Finite differences', 'No, approximate', 'About n + 1 or 2n evaluations', 'Checking gradients'],
@@ -231,15 +248,23 @@ K.lesson('autograd', 'Automatic differentiation', f'''
     ['Reverse mode (backprop)', 'Yes', 'About 1 forward plus 1 backward pass', 'Neural networks: many inputs, one loss']])}
 {fxs(fx('Reverse mode cost', 'cost(&nabla;L) &le; c &middot; cost(L), c a small constant', 'The cheap gradient principle.', key=True),
      fx('Accumulation', '&part;L/&part;v += &part;L/&part;u &middot; &part;u/&part;v for every child u of v', 'Why gradients must be zeroed each step.', key=True))}
+<p>The first formula contains the real wonder. You have a million weights and want to know the share of the blame of every single one. One would think that costs a million times as much as one calculation. It costs about as much as two or three. One trip there and one back. Without this fact there would be no deep learning.</p>
 ''', kw=['automatic differentiation', 'autograd', 'reverse mode', 'forward mode', 'PyTorch', 'topological sort'])
 
 K.lesson('matrix', 'Backpropagation with matrices, and gradient checking', f'''
+<h3>The whole class at once</h3>
+<p>So far one example went through the network. In reality 32 or 1,000 go through at the same time, as a table. And then the blame is a table as well.</p>
 {src('Goodfellow, Bengio and Courville (2016) section 6.5.4, and the Stanford CS231n notes on gradient checks.')}
 {wwh('Real networks process a whole batch at once with matrix operations, and their gradients are matrix formulas too. For a dense layer Z = XW + <b>b</b>, the gradients are &part;L/&part;W = X<sup>T</sup>(&part;L/&part;Z), &part;L/&part;<b>b</b> = column sums of &part;L/&part;Z, and &part;L/&part;X = (&part;L/&part;Z)W<sup>T</sup>. A <b>gradient check</b> compares these with finite differences.',
      'Vectorised gradients run fast on CPUs and GPUs. A gradient check catches the most common bug in a hand written backward pass, and it is worth running whenever you write a new layer.',
      'Match shapes: a gradient always has the same shape as the thing it is a gradient of, which tells you where the transposes go. For softmax with cross entropy, the gradient of the scores is simply the probabilities minus the one hot labels, divided by the batch size. Check with the relative error |a &minus; n| / (|a| + |n|), which should be below about 1e&minus;7 in double precision.')}
+<p>One does not need to learn a new rule for this. There is a trick that people in this field really use: look at the shapes. The weights have the shape 2 by 16. So their blame has to have the shape 2 by 16 as well, since every weight gets exactly one number. You have the inputs, 90 by 2, and the blame from above, 90 by 16. There is only one way of multiplying them so that 2 by 16 comes out. Turn the first one round, then multiply. Done.</p>
 {run('backprop_mlp')}
+<p>First comes the check. The calculated blame is compared with the crude method of pushing. The largest deviation is 0.00000000079. If there had been a mistake in it, 0.1 or 0.5 would stand here. This check is worth its weight in gold whenever you write something of your own. But only ever try it on a few weights, since it is terribly slow.</p>
+<p>In the program there is one more line that deserves a look: <code>dh * (z1 &gt; 0)</code>. This is the bend of ReLU on the way back. Neurons that were silent on the way there, because their sum was below zero, get no blame at all. They did not say anything, so they cannot have been at fault. If a neuron is silent for every example, it never gets a message and never changes. That was the dead neuron.</p>
+<p>Then it learns. The error goes from 1.2295 to 0.3874, and 82.2 per cent are right. More is hardly possible, because the three clouds of points overlap.</p>
 {note('The hand written backward pass agrees with finite differences to a relative error of 7.9e&minus;10 for W1 and 5.6e&minus;10 for W2. Training on 90 overlapping points from 3 classes takes the loss from 1.2295 to 0.3874 and accuracy to 0.822.', 'exam')}
+<p>Look at the second formula in the box. When softmax and cross entropy stand together at the end, a long calculation collapses into something ridiculously simple: probability minus truth. It said 70 per cent cat, and it was a cat: minus 0.3, a bit more please. It said 20 per cent dog, and it was not one: plus 0.2, a bit less please. This is the message with which the whole journey back begins.</p>
 {fxs(fx('Dense layer gradients', '&part;L/&part;W = X<sup>T</sup>G, &nbsp; &part;L/&part;<b>b</b> = &Sigma;<sub>rows</sub> G, &nbsp; &part;L/&part;X = GW<sup>T</sup>', 'G = &part;L/&part;Z.', key=True),
      fx('Softmax with cross entropy', '&part;L/&part;<b>z</b> = <b>p</b> &minus; <b>y</b>', 'Probabilities minus one hot.', key=True),
      fx('ReLU backward', '&part;L/&part;z = &part;L/&part;h &middot; [z &gt; 0]', 'Blocks the gradient where the unit was off.', key=True),
@@ -247,29 +272,41 @@ K.lesson('matrix', 'Backpropagation with matrices, and gradient checking', f'''
 ''', kw=['matrix backpropagation', 'dense layer gradient', 'softmax cross entropy gradient', 'gradient check', 'finite differences'])
 
 K.lesson('vanish', 'Vanishing and exploding gradients', f'''
+<h3>Chinese whispers through twenty rooms</h3>
+<p>Twenty people are sitting in a row. The last one is told: &ldquo;It was too salty by three grams.&rdquo; They whisper it to the person in front, who whispers it on. If everybody speaks just a little more quietly than they have heard it, then by the tenth it is a breath, and the first one hears nothing. If everybody is a little louder, then at the end it is a roar.</p>
+<p>A deep network is like this. The blame is multiplied at every layer. If it is a bit less than 1 every time, it dies away. If it is a bit more, it explodes. And the fatal thing is that the front layers, the ones that look at the picture first, are the last to hear about it.</p>
 {src('Hochreiter (1991), Bengio, Simard and Frasconi (1994), Glorot and Bengio (AISTATS 2010), He and colleagues (ICCV 2015 and CVPR 2016), and Pascanu, Mikolov and Bengio (ICML 2013).')}
 {viz('mlvanish')}
+<p>In the second animation you see how loud the message still is in each layer. Choose the sigmoid first and watch the bars shrink towards the front. Then ReLU with the proper start. They stay about the same height. Try the other combinations as well and note which ones die away and which explode.</p>
 {wwh('Backpropagation multiplies by each layer’s weights and activation slope on the way down. If those factors are mostly below 1, the gradient shrinks exponentially with depth and early layers stop learning: <b>vanishing gradients</b>. If they are above 1, it grows exponentially: <b>exploding gradients</b>.',
      'This is why deep networks were hard to train before about 2010, and why recurrent networks struggle with long sequences. The fixes, careful initialisation, ReLU, normalisation and residual connections, are what make 100 layer networks possible.',
      'Initialise weights so the signal keeps its size: <b>Xavier</b> (Glorot) variance 2/(n<sub>in</sub> + n<sub>out</sub>) for tanh, <b>He</b> variance 2/n<sub>in</sub> for ReLU. Use ReLU family activations. Add normalisation layers and residual connections (chapter 1.3 and 2.1). <b>Clip</b> the gradient norm to stop explosions.')}
 {run('vanishing')}
+<p>Twenty layers. With sigmoid 0.18 arrives at the top layer. At the first one it is 0.00000000000009. That is not &ldquo;less&rdquo;. That is nothing. Tanh with weights that are too small is even worse, a zero with 22 zeros after the point.</p>
+<p>And then the last line. ReLU with the start by He: 1.1 at the top, 3.2 at the bottom. Practically the same all the way through. The only difference from the line above is a factor of 1.4 in the initial random numbers. In twenty layers 1.4 becomes about a thousand. So a tiny detail at the beginning decides whether a deep network learns at all.</p>
+<p>Where does this factor come from? ReLU throws away everything negative, on average half. So half of the strength is lost at each layer. To balance this out one makes the weights a little larger. Twice as much variance, and the volume stays the same. This is the whole derivation.</p>
 {note('With 20 layers, sigmoid with Xavier initialisation shrinks the gradient from 1.8e&minus;1 at the top to 9.0e&minus;14 at layer 1. Tanh with tiny weights (0.01) is even worse, 6.0e&minus;23. ReLU with Xavier shrinks it about 250 times. ReLU with He initialisation keeps it between 1.1 and 3.3 at every layer.', 'exam')}
 {fxs(fx('Gradient through L layers', '&part;L/&part;<b>h</b><sub>1</sub> = &Pi;<sub>l</sub> (W<sub>l</sub><sup>T</sup> diag(&phi;&prime;(<b>z</b><sub>l</sub>))) &part;L/&part;<b>h</b><sub>L</sub>', 'A product of L factors.', key=True),
      fx('Xavier initialisation', 'Var(W) = 2 / (n<sub>in</sub> + n<sub>out</sub>)', 'Glorot and Bengio (2010).', key=True),
      fx('He initialisation', 'Var(W) = 2 / n<sub>in</sub>', 'For ReLU: half the units are off, so double the variance.', key=True),
      fx('Gradient clipping', '<b>g</b> &larr; <b>g</b> &middot; min(1, c / ||<b>g</b>||)', 'Pascanu and colleagues (2013).'))}
+<p>Besides the right start there are two inventions that keep the message alive, and you will meet both of them in the next chapters. One of them brings the numbers back to a normal volume after every layer. The other lays a second line past the rooms, straight from the back to the front, so that whoever is sitting at the front can always hear the original as well. Only with this second line did networks with more than a hundred layers become possible.</p>
+<p>If it gets too loud, there is a crude but good remedy. One sets a maximum volume. If the blame is larger than that, it is scaled down as a whole. The direction stays, only the shouting stops. It is called gradient clipping, and it is found in nearly every program for training large models.</p>
 ''', kw=['vanishing gradient', 'exploding gradient', 'Xavier initialisation', 'He initialisation', 'gradient clipping', 'depth'])
 
 K.lesson('versus', 'Ways to compute gradients compared', f'''
+<h3>Four ways to the same number</h3>
 {versus('Four ways to get a derivative', ['', 'Finite differences', 'Symbolic', 'Forward mode', 'Reverse mode (backprop)'], [
     ['Accuracy', 'Approximate, rounding errors', 'Exact', 'Exact', 'Exact'],
     ['Cost for n parameters', 'About 2n loss evaluations', 'Can blow up', 'n passes', 'About 2 to 3 passes'],
     ['Memory', 'Small', 'Large expressions', 'Small', 'Stores all forward values'],
     ['Best for', 'Testing gradients', 'Formulas on paper', 'Few inputs', 'Neural networks']],
     'use reverse mode autodiff for training, finite differences only to test a new backward pass.')}
+<p>Pushing and looking is what you do to check something. By formula is for exams. Forwards is good if there is one knob and many results. Backwards is good if there are many knobs and one result. And networks have a million knobs and one error. That is why everybody goes backwards.</p>
 ''', kw=['finite differences vs autodiff', 'forward vs reverse mode'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Chain rule', 'dL/dx = (dL/du)(du/dx)', 'One path.', key=True),
      fx('Multivariable chain rule', '&part;L/&part;x = &Sigma;<sub>i</sub> (&part;L/&part;u<sub>i</sub>)(&part;u<sub>i</sub>/&part;x)', 'Sum over every child u<sub>i</sub>.', key=True),
      fx('Sigmoid derivative', '&sigma;&prime;(z) = &sigma;(z)(1 &minus; &sigma;(z))', 'Reuses the forward value.', key=True),
@@ -282,15 +319,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Example: p = (0.7, 0.2, 0.1) and k = 0.',
     eq('&part;L/&part;<b>z</b> = (0.7 &minus; 1, 0.2, 0.1) = (&minus;0.3, 0.2, 0.1)'),
     'The correct class’s score is pushed up, the others down, in proportion to how much probability they wrongly hold.'])}
+<p>The example at the end: the machine says 70, 20 and 10 per cent, and the first was right. The blame is minus 0.3, plus 0.2, plus 0.1. Add the three up: 0. This is always so. What the right answer receives is taken away from the others in exactly the same amount. If you want to test a program of your own, this sum is a very quick check.</p>
 {deep('Memory, checkpointing and higher derivatives', '<p>Reverse mode needs the values from the forward pass, so its memory grows with the depth of the network and the batch size. For very deep or long models this, not compute, is often the limit. <b>Gradient checkpointing</b> (Chen and colleagues 2016) stores only some activations and recomputes the others during the backward pass, cutting memory for an n layer network from O(n) to O(&radic;n) at the cost of about one extra forward pass. Autodiff can also be applied to itself: differentiating a gradient gives Hessian vector products in about the cost of two gradients, which second order methods and some meta learning algorithms use. JAX exposes this directly with jvp, vjp, grad and hessian transforms.</p>')}
+<p>The box is about the price. In order to go backwards one has to have kept everything from the way there. With a large model this fills the memory of the graphics card long before the arithmetic becomes too much. The way out is to throw away part of the notes and calculate it again when it is needed. This costs a third more time and saves a great deal of space. It is like not carrying every shopping receipt home but knowing which shop you can ask.</p>
+<h3>A second example: the paper mill near Deventer</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Deventer a small mill makes handmade paper. Pulp, water, pressing, drying, cutting. On Friday Floor holds a sheet up to the light. It is 14 grams too heavy. There are five people in the workshop, and everybody has already begun to suspect somebody.</p>
+<p>Floor stops this. &ldquo;We&rsquo;ll go from the back to the front. Nobody says who it was. Everybody just says how much they pass on.&rdquo; She begins with Joris, who cuts. &ldquo;If a sheet comes in ten per cent heavier, how much heavier does it leave you?&rdquo; &ldquo;Ten per cent. I just cut.&rdquo; So he passes everything on.</p>
+<p>Then Marit at the drying. &ldquo;Heavier sheets dry worse with me. So whatever comes in ten per cent heavier leaves me twelve per cent heavier.&rdquo; So with her the blame becomes a bit larger. Then comes the press. &ldquo;With me it&rsquo;s the other way round,&rdquo; says Teun. &ldquo;I press thick ones harder. Of ten per cent only four are left.&rdquo; So he dampens it.</p>
+<p>Now Floor calculates from the back to the front. 1 times 1.2 times 0.4, that is 0.48. So one gram too much pulp at the front only makes about half a gram at the end. For 14 grams at the end it would take 29 grams at the front. &ldquo;Nobody makes a mistake that big,&rdquo; says the man at the pulp. And he is right.</p>
+<p>So it has to be somewhere where it has a strong effect. What comes in new at Marit&rsquo;s reaches the end at 1.2 times its strength, undamped. They look at the dryer. The thermostat has been showing eight degrees too much for a week, so it was heating too little, and 12 grams of water had stayed in the paper.</p>
+<p>Joris is fascinated by the method. &ldquo;And if we had twenty stations, each of which passes on half?&rdquo; Floor works it out on the edge of the sheet. A half, twenty times over: a millionth. &ldquo;Then the one at the front could do whatever they liked. We&rsquo;d never notice.&rdquo; &ldquo;And they&rsquo;d never learn it,&rdquo; says Teun. That is the disappearance of the gradient, discovered in a paper mill on a Friday afternoon.</p>
+<h3>A wrong belief: backpropagation is the learning</h3>
+<p>Backpropagation only says who had how much of a share. It hands out slips of paper with numbers on them. What one does with them is another matter: how large the step is, whether one remembers the last direction, whether one becomes more careful. That is the business of the optimiser, and it gets the next chapter to itself. The accountant calculates. The boss decides.</p>
 ''', kw=['chain rule formula', 'softmax gradient derivation', 'gradient checkpointing', 'Hessian vector product'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the soup to the twentieth room</h3>
 {ladder(
     '<p>To learn, a network needs to know which way to nudge each weight. Backpropagation works this out by passing blame backwards from the error, layer by layer.</p>',
     '<p>Backpropagate by hand through small graphs, write a tiny autograd engine, implement matrix backprop for an MLP and check it with finite differences.</p>',
     '<p>Derive dense layer and softmax gradients, explain reverse against forward mode, and diagnose vanishing and exploding gradients with initialisation and clipping.</p>',
     '<p>Study autodiff theory and the cheap gradient principle, checkpointing, Hessian vector products, dynamical isometry and signal propagation in deep networks.</p>')}
+<p>First you divide up the blame for a soup and go from the back to the front. Then a machine writes everything down for you, and you only have to remember to wipe the slate. After that you do it for a whole class at once and check the shapes. And finally you make sure that the message still arrives in the first row at the right volume.</p>
 {grow('Explain how a network finds out which way to change each weight.',
       'Implement and test backpropagation.',
       'Analyse gradient flow through deep networks.')}
@@ -388,6 +439,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Backpropagation is dynamic pr
          kw=['LeetCode', 'tree', 'DAG', 'post order', 'memoisation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Forwards calculate and keep everything, backwards hand out the blame. Plus passes it on, times swaps, and where several paths meet, it is added up. That costs only about as much as two or three forward runs, no matter how many weights there are. Check your own code by pushing. In deep networks the message dies away or roars, and the right start, the right bend and a maximum volume help against that.</p>
 {recap([
     '<b>Backpropagation</b> applies the <b>chain rule</b> backwards through a computational graph: store values going forward, multiply local slopes coming back.',
     'Add passes gradients through, multiply swaps its inputs, sigmoid multiplies by &sigma;(1 &minus; &sigma;), and gradients <b>add up</b> where a value branches.',
@@ -395,6 +448,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Matrix form: &part;L/&part;W = X<sup>T</sup>G, &part;L/&part;X = GW<sup>T</sup>, and softmax with cross entropy gives <b>p</b> &minus; <b>y</b>. Always <b>gradient check</b> a new layer.',
     'Deep products of slopes cause <b>vanishing</b> or <b>exploding</b> gradients. Use ReLU, <b>He</b> or <b>Xavier</b> initialisation, and gradient clipping.'],
     'Deep learning 1.3 covers training in practice: optimisers, normalisation, dropout and learning rate schedules.')}
+<p>Something for today: the next time something turns out a little wrong, a cake, a journey, a meeting, walk through the steps from the back to the front. At each one ask only: &ldquo;If something comes in wrong here, does it come out larger, smaller or the same?&rdquo; You will often find that the loudest step is not where the mistake was made, but it is where it was made large.</p>
 {files('Three tasks: gradients of (x + y) z, a numerical gradient, and the softmax cross entropy gradient.')}
 ''', kw=['summary', 'recap'])
 

@@ -424,7 +424,7 @@ IQ_SETS["genai"] = {
    "lv": "m",
    "q": "How does prompt caching cut cost, and what can break it?",
    "hint": "Same prefix, cheaper reads.",
-   "answer": "A long prefix that repeats, such as a system prompt, tool list or document, is cached on the first call, and later calls read it at a fraction of the normal input price, 0.1 times on Claude, with writes at 1.25 times for a 5 minute cache. Any change in the prefix, even a timestamp or a reordered tool, creates a new cache entry, so keep changing parts after the cached part and check the cache read counts in usage.",
+   "answer": "A long prefix that repeats, such as a system prompt, tool list or document, is cached on the first call, and later calls read it at a fraction of the normal input price, 0.05 to 0.1 times on Claude depending on the model, with writes at 1.25 times for a 5 minute cache. Any change in the prefix, even a timestamp or a reordered tool, creates a new cache entry, so keep changing parts after the cached part and check the cache read counts in usage.",
    "explain": "<p>Caching also lowers time to first token for long prompts.</p>"
   },
   {

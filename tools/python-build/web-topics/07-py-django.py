@@ -384,11 +384,15 @@ def play(cls, ops, args):
 '''
 
 K.lesson('idea', 'What Django is and why it has so much built in', f'''
+<h3>The furnished flat</h3>
+<p>You can move into a flat in two ways. In the first there are four bare walls. You choose every lamp, every cupboard and every tap yourself. In the end everything is just as you wanted it, and it has taken months. In the second everything is already there. Beds, kitchen, washing machine, even the coffee cups. You hang up your jacket and can begin to live. In return the sofa stands where it stands.</p>
+<p>Flask was the flat with the bare walls. Django is the furnished one. There is a place for the database and an office for administration, there are locks on the doors and a system for users. All of it comes from the same manufacturer and fits together. For very many projects this is precisely what one wants.</p>
 {src('Django 6.1 documentation: tutorial parts 1 to 7, URL dispatcher, views, class based views, templates, models, the admin site, settings, middleware, CSRF protection and the deployment checklist.')}
 {wwh('<b>Django</b> is a Python web framework with everything a website needs in one package: URL routing, views, a template language, an <b>ORM</b> that turns Python classes into database tables, <b>migrations</b>, users and logins, forms, an <b>admin site</b> and strong security defaults.',
      'With a small framework you choose and connect many libraries yourself: one for the database, one for migrations, one for logins, one for forms, one for an admin page. Each choice takes time, and the parts do not always fit together. Most business websites need all of these parts.',
      'Django gives one tested way to do each job, and all parts know each other. A model you write is used by migrations, forms, the admin and the ORM at the same time. You write models.py, views.py, urls.py and templates, and Django does the rest of the work around them.')}
 {viz('pydjango')}
+<p>Start with the project and look at how the parts are connected. Then choose the way of a request through the house. Compare it with Flask. The idea is the same, there are only more stations, and each has a fixed place.</p>
 {versus('Three popular Python web frameworks', ['', 'Flask', 'Django', 'FastAPI'], [
     ['Style', 'Small core, add what you need', 'Everything built in', 'Built for JSON APIs, uses type hints'],
     ['Database', 'Your choice (sqlite3, SQLAlchemy)', 'The Django ORM with migrations', 'Your choice (SQLAlchemy, SQLModel)'],
@@ -397,11 +401,20 @@ K.lesson('idea', 'What Django is and why it has so much built in', f'''
     ['Good for', 'Small apps, services, learning', 'Shops, news sites, internal tools, big projects', 'Fast APIs with automatic docs'],
     ['Used by', 'Pinterest (early), many services', 'Instagram, Mozilla, Disqus', 'Many new API services']],
     'Pick Django when the site has users, data and an admin team. Pick Flask or FastAPI for a small service or an API without pages. Step 5 shows Django REST framework and FastAPI.')}
+<h3>Why there is so much in it</h3>
+<p>Django was created at a newspaper in Kansas. There one had to build a new page for the evening edition within hours: results of the elections, the weather, the football league. Nobody had time to choose a library for logging in. So everything that one needed again and again was put into the box. This origin can still be felt today. Django is at its best when there are many different things, people who maintain them, and little time.</p>
 {note('Django calls its pattern <b>MTV</b>: the <b>Model</b> holds the data, the <b>Template</b> shows it, and the <b>View</b> decides what to show. It is the same idea as MVC, only the names differ: the Django view does the job of an MVC controller.', 'exam')}
+<h3>Three roles</h3>
+<p>Imagine a newspaper. The model is the archive: that is where the facts are. The view is the editor: it decides which facts are wanted for this page. The template is the layout: it decides what it looks like. If you keep these three apart, somebody can change the layout without touching the facts. In almost every web framework in the world you will find these three again, sometimes with other names.</p>
 ''', kw=['Django', 'framework', 'ORM', 'migrations', 'admin', 'MTV', 'MVC', 'Flask', 'FastAPI', 'batteries included'])
 
 K.lesson('project', 'A project and its apps', f'''
+<h3>One house, many shops</h3>
+<p>A shopping centre is one building. It has one address, one power supply, one closing time. In it there are shops, each with its own staff and its own shelves. A shop could also move to a different centre.</p>
+<p>In Django the building is called a project, and the shops are called apps. The settings apply to the building. Books, accounts and payments are shops.</p>
 {local('real_project', 'It runs the real django-admin and manage.py commands in a temporary folder. Install Django first with <code>pip install django</code>.')}
+<p>The program types in the commands that you would type at the terminal and shows what happens each time.</p>
+<ul><li><code>startproject</code> builds the empty centre: a folder with settings and a file with addresses.</li><li><code>startapp books</code> sets up a shop: files for models, views, administration and tests, all still nearly empty.</li><li>Then a model is written, <code>Book</code>, with a title and a year.</li><li><code>makemigrations</code> compares your classes with the last known state and writes down a plan for the rebuilding.</li><li><code>sqlmigrate</code> shows which SQL this plan consists of. <code>CREATE TABLE "books_book"</code>. Nobody had to write it.</li><li><code>migrate</code> carries it out.</li></ul>
 {table(['File', 'What it is for'], [
     ['manage.py', 'Runs every command: runserver, startapp, makemigrations, migrate, createsuperuser, shell, test'],
     ['mysite/settings.py', 'All settings: INSTALLED_APPS, MIDDLEWARE, DATABASES, TEMPLATES, DEBUG, SECRET_KEY, ALLOWED_HOSTS'],
@@ -419,10 +432,20 @@ K.lesson('project', 'A project and its apps', f'''
     '<code>python manage.py shell</code> opens Python with your project loaded, which is handy to try ORM queries.',
     '<code>python manage.py check --deploy</code> lists settings that are not safe for production.'])}
 {note('A <b>project</b> is the whole website with its settings. An <b>app</b> is one feature, such as books, accounts or payments. A good app does one thing, so you could even reuse it in another project.', 'tip')}
+<h3>The line that everybody forgets</h3>
+<p>After <code>startapp</code> the shop exists, but the centre does not know about it. It has to be entered in <code>INSTALLED_APPS</code>. If you forget this, <code>makemigrations</code> says &ldquo;No changes detected&rdquo;, and you spend half an hour looking for the error in your model. Remember this sentence. When you see it although you have changed something, the app is not in the list.</p>
+<h3>What happens when you type runserver</h3>
+<p><code>python manage.py runserver</code> looks like magic, and there are only four steps behind it. Django reads the settings. It loads each app that is listed there. It checks whether everything fits together, and if a name is written wrongly, it tells you now and not only when somebody visits. Then it waits on port 8000, and if you save a file, it restarts by itself.</p>
+<p>Look at the first lines that appear. &ldquo;You have 18 unapplied migration(s)&rdquo; is not an error. It means: the plan for the tables is there, but nobody has built them yet. <code>python manage.py migrate</code> does that. Many people read past this line and are then surprised by a message saying that a table does not exist. It had been announced beforehand.</p>
+<p>And remember what the output itself says: this server is for development. For real visitors one takes a different one, as with Flask.</p>
 ''', kw=['startproject', 'startapp', 'manage.py', 'settings.py', 'INSTALLED_APPS', 'project', 'app', 'runserver', 'makemigrations', 'migrate', 'createsuperuser'])
 
 K.lesson('urls', 'URLs and views', f'''
+<h3>The directory by the entrance</h3>
+<p>At the entrance of the centre hangs a directory. &ldquo;Books: first floor, on the left.&rdquo; In Django this directory is a file of its own, <code>urls.py</code>. With Flask the address stood directly above the function. Here they are separate. That seems laborious at first. With two hundred pages you will be glad that you can see all the addresses on one sheet.</p>
 {run('urls_views')}
+<p>Go through the visits.</p>
+<ul><li><code>/hello/Ann/?lang=fr</code> finds the gap for the name and the wish for the language. &ldquo;Bonjour, Ann!&rdquo;</li><li><code>/books/9/</code> finds the function, but the book does not exist. <code>raise Http404</code> turns it into a decent answer.</li><li><code>/books/seven/</code> does not even get to the function, because &ldquo;seven&rdquo; is not a number.</li><li><code>/hello/Ann</code> without the stroke at the end is redirected to the address with the stroke, 301. Django is particular about this. One address for each thing, not two.</li><li>GET on <code>/books/add/</code> gives 405, because only POST is permitted there.</li></ul>
 {table(['Path converter', 'Matches', 'Gives the view'], [
     ['&lt;str:name&gt; (the default)', 'Any text without a slash', 'str'],
     ['&lt;int:book_id&gt;', '0 or a positive whole number', 'int'],
@@ -430,6 +453,8 @@ K.lesson('urls', 'URLs and views', f'''
     ['&lt;uuid:token&gt;', 'A UUID such as 075194d3-6885-417e-a8a8-6c931e272f00', 'uuid.UUID'],
     ['&lt;path:file&gt;', 'Any text, slashes too', 'str'],
     ['re_path(r"...")', 'A regular expression, for special cases', 'str for each group']])}
+<h3>Names instead of addresses</h3>
+<p>Each entry has a name, <code>book-detail</code>. When you need a link, you ask for the name: <code>reverse("book-detail", args=[42])</code>. If the management decides tomorrow that the books are to live under <code>/library/</code>, you change one line, and all the links in the whole house are right. Whoever has typed in addresses by hand will be searching for days.</p>
 {versus('Two ways to write a view', ['', 'Function based view', 'Class based view'], [
     ['Looks like', 'def book_list(request): ...', 'class BookList(ListView): model = Book'],
     ['HTTP methods', 'if request.method == "POST": ... or @require_http_methods', 'A method for each: get(), post()'],
@@ -443,10 +468,21 @@ K.lesson('urls', 'URLs and views', f'''
     '<b>redirect("book-detail", book_id=3)</b> sends a 302 to the new page. This is the Post, Redirect, Get pattern again.',
     '/hello/Ann without the last slash gets a <b>301</b> to /hello/Ann/, because CommonMiddleware with APPEND_SLASH adds it.'])}
 {note('The test client does not check CSRF tokens unless you ask it to, so the POST in the example works without one. In a real project CsrfViewMiddleware is on, and every POST form needs <code>&#123;% csrf_token %&#125;</code>. The animation above shows what happens without it.', 'exam')}
+<h3>A class instead of a function</h3>
+<p>At the bottom there is <code>StatusView</code>, a class with a method <code>get</code>. If a page has to do different things for GET and POST, this is tidier than an <code>if</code>. And Django has finished classes for common cases: show a list, show one thing, a form for creating. With <code>ListView</code> a page with a list is two lines long. Begin with functions nevertheless. When you have written the same function for the third time, you will understand what the finished classes are good for.</p>
+<h3>One path for reading Django code of others</h3>
+<p>If you open a Django project by somebody else, there are fifty files, and one does not know where to begin. There is a fixed path, and it is the same in every project, because Django prescribes the places.</p>
+<p>Begin with <code>urls.py</code> in the main folder. It is the table of contents. Follow one address, for example <code>/orders/</code>, into the <code>urls.py</code> of the app. There stands the name of a view. Open it. It asks a model and names a template. Open both. After four files you have seen one complete way through the house, and all the others go the same way.</p>
+<p>This is the real advantage of a framework with firm habits. Whoever has understood one project finds their way around in the next one after an hour. In a kitchen the forks are in the top drawer in most flats, too.</p>
 ''', kw=['urlpatterns', 'path', 'path converters', 'reverse', 'view', 'HttpRequest', 'HttpResponse', 'JsonResponse', 'Http404', 'redirect', 'class based views', 'APPEND_SLASH', 'CSRF'])
 
 K.lesson('templates', 'Templates', f'''
+<h3>The printed form, Django edition</h3>
+<p>You know templates from the last chapters: a sheet with blanks. Django has a language of its own for this, and it looks almost like Jinja.</p>
 {run('templates')}
+<p><code>{{{{ user_name|default:'guest'|title }}}}</code> shows how filters are lined up like beads. First: if there is nothing there, take &ldquo;guest&rdquo;. Then: capital letters at the beginning. In the first call it becomes &ldquo;Ann Lee&rdquo; and in the second &ldquo;Guest&rdquo;.</p>
+<p><code>{{% empty %}}</code> takes care of the case that the list is empty. <code>floatformat:2</code> turns 5 into 5.00. And <code>{{% url 'home' %}}</code> asks for an address by its name.</p>
+<p>At the very bottom there is a text with angle brackets in it, as somebody could type it into a field for comments. On the page it says <code>&amp;lt;script&amp;gt;</code>. It is shown and not carried out. Django does this with every blank without being asked.</p>
 {table(['Template code', 'What it does'], [
     ['<code>&#123;&#123; book.title &#125;&#125;</code>', 'Shows a value. The dot tries a dict key, then an attribute, then a list index'],
     ['<code>&#123;&#123; name|default:"guest"|title &#125;&#125;</code>', 'Filters change a value, and you can chain them'],
@@ -456,6 +492,8 @@ K.lesson('templates', 'Templates', f'''
     ['<code>&#123;% extends "base.html" %&#125;</code> and <code>&#123;% block content %&#125;</code>', 'Template inheritance: a page fills the blocks of a base layout'],
     ['<code>&#123;% csrf_token %&#125;</code>', 'The hidden token that every POST form needs'],
     ['<code>&#123;# a comment #&#125;</code>', 'A comment that never reaches the browser']])}
+<h3>Why so little is allowed in there</h3>
+<p>In a Django template you cannot call a function with arguments and cannot calculate anything complicated. This annoys people. It is intentional. The layout should not make any decisions. If you miss something in the template, it is usually a sign that it should have been prepared in the view.</p>
 {versus('Django templates and Jinja', ['', 'Django template language', 'Jinja (used by Flask)'], [
     ['Calling functions', 'No arguments allowed, keeps logic out of the page', 'Full expressions such as f(x, y)'],
     ['Speed', 'Fast enough for most sites', 'Faster for heavy templates'],
@@ -466,7 +504,13 @@ K.lesson('templates', 'Templates', f'''
 ''', kw=['templates', 'render', 'context', 'filters', 'tags', 'for', 'if', 'url tag', 'extends', 'block', 'template inheritance', 'escaping', 'Jinja'])
 
 K.lesson('models', 'Models: Python classes that become tables', f'''
+<h3>The index card describes itself</h3>
+<p>In the chapter on databases you wrote SQL: a table with columns, and into it rows. In Django you write a class. The class is the table, each attribute is a column, each object is a row.</p>
 {run('models_intro')}
+<p>Follow the program.</p>
+<p><code>Author</code> and <code>Book</code> are two tables. <code>ForeignKey(Author)</code> says that each book belongs to one author. <code>related_name="books"</code> gives the opposite direction a name, and therefore you can write <code>herbert.books.all()</code>: all the books by Herbert.</p>
+<p>Then things are created, with <code>create</code> in one step, or with <code>save</code> in two. Read, filtered, changed, deleted. <code>year__gte=1900</code> with the two underscores reads as &ldquo;year, greater than or equal to 1900&rdquo;.</p>
+<p>And at the very end there is the SQL that Django has written for you. An <code>INNER JOIN</code> across two tables, with the conditions in the right place. You could have written it yourself. You did not have to.</p>
 {table(['Field', 'Column in SQLite', 'Use it for'], [
     ['CharField(max_length=200)', 'varchar(200)', 'Short text such as a title'],
     ['TextField()', 'text', 'Long text such as a description'],
@@ -482,11 +526,18 @@ K.lesson('models', 'Models: Python classes that become tables', f'''
     'Lookups such as <b>year__gte=1900</b> or <b>author__name__startswith="Frank"</b> become WHERE clauses. The double underscore can even follow a ForeignKey into the other table.',
     'related_name="books" gives the other direction: herbert.books.all().',
     'update() and delete() on a QuerySet change many rows with one SQL statement. str(queryset.query) shows the SQL Django wrote.'])}
+<h3>What happens to the books when the author goes</h3>
+<p><code>on_delete=models.CASCADE</code> is a decision that Django demands from you. If an author is deleted, are all their books to be deleted as well? With comments under an article, probably yes. With invoices of a customer, under no circumstances. There <code>PROTECT</code> is right: &ldquo;This customer cannot be deleted as long as there are invoices.&rdquo; Do not write CASCADE out of habit. Think for a moment of the day on which somebody deletes the wrong one.</p>
 {note('In a project you never call schema_editor yourself. You change models.py, run makemigrations to write a migration file, and migrate to run it. Chapter 4.2 goes much deeper into the ORM and migrations.', 'exam')}
 ''', kw=['models', 'fields', 'CharField', 'ForeignKey', 'DecimalField', 'manager', 'objects', 'QuerySet', 'filter', 'get', 'lookups', 'related_name', 'ORM', 'SQL'])
 
 K.lesson('admin', 'The admin site', f'''
+<h3>The office behind the shop</h3>
+<p>Every shop has a room at the back that customers do not see. There the prices are changed, new goods are entered and complaints are looked up. Somebody has to build this room, and it is usually more work than the shop itself.</p>
+<p>With Django it is already there.</p>
 {run('admin_site')}
+<p>Three lines, <code>list_display</code>, <code>list_filter</code>, <code>search_fields</code>, and there is a page with a table, a filter at the side and a search box. In addition there are forms for creating and changing, checking of the input, a history of who has changed what, and rights for each person.</p>
+<p>The output shows it. Without logging in there is a 302 to the login page. After that the list. A search for &ldquo;dune&rdquo; finds two.</p>
 {table(['ModelAdmin option', 'What it changes'], [
     ['list_display = ["title", "year"]', 'The columns of the list page'],
     ['list_filter = ["in_stock"]', 'A filter box at the side'],
@@ -496,10 +547,15 @@ K.lesson('admin', 'The admin site', f'''
     ['readonly_fields, fields, fieldsets', 'What the edit form shows and how'],
     ['inlines = [ReviewInline]', 'Edit related rows, such as reviews, on the same page']])}
 {scene('a small shop with an office team', '<p>A bookshop keeps its stock in Django. The developers write the models and three lines of admin.py for each. The office team logs in at /admin/, searches books, fixes prices and adds new titles. Each person gets only the permissions they need, for example "can change book" but not "can delete book", and the admin keeps a history of every change.</p>')}
+<p>For many small projects this is the reason to take Django. On the first day there is a tool with which the people in the office can work, while you are still building the pages for the customers.</p>
 {note('The admin is for trusted staff, not for customers. Use a long random password for the superuser, keep DEBUG off in production, and consider a less obvious address than /admin/.', 'tip')}
+<h3>A wrong belief: Django is too large for small things</h3>
+<p>&ldquo;I only want to build a small page, Django is overkill.&rdquo; Count what your small page needs. Logging in. A database. A form or two. Somebody who maintains the contents. Protection against the usual attacks. With Flask you now choose five extensions and connect them. With Django you have it. What is not used does not get in the way. The other way round is just as true: for one single address that returns three numbers you do not need a furnished flat. It is not the size that decides but how much of the furniture you would have bought anyway.</p>
 ''', kw=['admin', 'ModelAdmin', 'admin.register', 'list_display', 'search_fields', 'list_filter', 'createsuperuser', 'is_staff', 'permissions'])
 
 K.lesson('maths', 'The maths: URL matching, pages, queries and hashing', f'''
+<h3>Fifty small journeys</h3>
+<p>A page shows fifty books with their authors. In the template it says <code>{{{{ book.author.name }}}}</code>, quite innocently. What nobody sees: for each book the program goes to the database once more and asks for the author. One journey for the list and fifty for the authors.</p>
 {fxs(fx('URL matching', 'checks for a URL &le; number of patterns', 'Django tries patterns from the top: with 40 patterns the worst case is 40 checks, still well under a millisecond.'),
      fx('Number of pages', 'pages = &lceil; n / per page &rceil;', '1,234 books at 50 a page: &lceil;24.68&rceil; = 25 pages.', key=True),
      fx('OFFSET of a page', 'OFFSET = (page &minus; 1) &times; per page', 'Page 3 at 50 a page: LIMIT 50 OFFSET 100.', key=True),
@@ -512,9 +568,15 @@ K.lesson('maths', 'The maths: URL matching, pages, queries and hashing', f'''
     'At 2 ms a query that is 51 &times; 2 = 102 ms only for the database.',
     'Book.objects.select_related("author") joins the two tables, so one query reads everything: about 3 ms.',
     eq('51 queries &rarr; 1 query, about 34 times faster')])}
+<p>Each journey takes only a few milliseconds. But 51 of them add up, and with five hundred books the page hangs. The remedy is one word, <code>select_related</code>, and the next chapter tells you all about it. For now only remember the feeling: if a page gets slower and slower the more data there is, count the journeys.</p>
+<h3>Three commands with which you try things out</h3>
+<p>Three commands belong to everyday life with Django, and not every introduction mentions them.</p>
+<ul><li><code>python manage.py shell</code> opens Python with your entire project already loaded. You type <code>Book.objects.count()</code> and get an answer. Here you try out queries before you write them into a view.</li><li><code>python manage.py check</code> looks through everything without starting anything. With <code>--deploy</code> it also names settings that would be dangerous on a real server.</li><li><code>python manage.py createsuperuser</code> makes the first person who may enter the admin.</li></ul>
+<p>And you can write commands of your own, in the folder <code>management/commands</code>. &ldquo;Send all the reminders&rdquo; or &ldquo;delete everything older than a year&rdquo; are typical ones. A nightly job then calls them, and they have the whole of Django at their disposal without a browser being involved.</p>
 ''', kw=['URL matching', 'pagination', 'OFFSET', 'N+1 problem', 'select_related', 'PBKDF2', "Little's law", 'workers'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From moving in to running a house</h3>
 {ladder(
     '<p>Make a project and an app, write views and URL patterns, and show data with templates.</p>',
     '<p>Write models, run migrations, use QuerySets with lookups, and register the models in the admin.</p>',
@@ -523,6 +585,17 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Pages from URLs, views and templates.', 'Data from models and the admin.', 'A project you can deploy and grow.')}
 {deep('How Django starts', '<p>django.setup() reads the settings, then fills the <b>apps registry</b>: it imports each app in INSTALLED_APPS, then each app&#39;s models module. Only after that can you use models, which is why the programs on this page import models after django.setup(). manage.py and wsgi.py do the same thing for you, using the DJANGO_SETTINGS_MODULE environment variable to find settings.py.</p>')}
 {deep('Middleware is an onion', '<p>Each middleware wraps the next one. A request passes them from the top of MIDDLEWARE to the bottom, and the response passes them from the bottom to the top. A middleware can also answer at once, as CommonMiddleware does with the 301 and CsrfViewMiddleware with the 403. That is why the order in settings.MIDDLEWARE matters: SessionMiddleware must come before AuthenticationMiddleware, which needs the session.</p>')}
+<h3>A second example: the allotment gardens of Leipzig</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Leipzig there is an association with 212 allotment gardens. Who rents which plot, who has paid, who is on the waiting list, is in three spreadsheets, and the treasurer Ingrid is the only one who understands them. She is 74 and would like to stop.</p>
+<p>Her nephew Tobias sits down with her for an evening and asks what there is. Plots, tenants, payments. He writes three models and registers them in the admin. At the end of the evening Ingrid can type in the first plots. There is no beautiful page yet, not even a start page. &ldquo;This is all I need,&rdquo; she says.</p>
+<p>After a week she rings up. When she looked for a tenant, there were two Müllers and she could not tell them apart, because it only said &ldquo;Tenant object (14)&rdquo;. Tobias had forgotten <code>__str__</code>. One line, and now it says &ldquo;Müller, Hans, plot 88&rdquo;.</p>
+<p>In spring somebody gives up his garden. The board member who is helping deletes the tenant. With him all his payments of the last nine years disappear. CASCADE. Fortunately there is a copy from the night before. Tobias changes it to PROTECT and adds a field &ldquo;until&rdquo;, because a tenant is not deleted, he moves out.</p>
+<p>Only in May does he build a page for everybody: which plots are free. It has one view and one template. On the first Sunday it is opened four hundred times and is slow. 212 plots, and with each one a journey for the tenant.</p>
+<p>In autumn Ingrid hands over her office. The new treasurer needs an hour and not a year.</p>
+<h3>What you should take with you</h3>
+<ul><li>Django is the furnished flat. Database, administration, logging in and protection are already there.</li><li>One project, many apps. Do not forget <code>INSTALLED_APPS</code>.</li><li>The model holds the facts, the view chooses, the template shows.</li><li>Addresses stand in <code>urls.py</code> and have names. Build links via the name.</li><li>One class is one table. After a change <code>makemigrations</code>, then <code>migrate</code>.</li><li>Think about <code>on_delete</code>. PROTECT is often the better answer.</li><li><code>__str__</code> for every model, otherwise nobody can tell them apart in the admin.</li><li>The admin is for your staff and not for your customers.</li></ul>
+<p>Something for today: create a project with one app and one model for something that you have at home, records, plants, tools. Register it in the admin and type in five of them. You will be surprised how far you have got after twenty minutes.</p>
 ''', kw=['beginner', 'expert', 'apps registry', 'django.setup', 'DJANGO_SETTINGS_MODULE', 'middleware order', 'request cycle', 'ASGI'])
 
 lc(257, 'Binary Tree Paths', 'binary-tree-paths', 'e', 'Depth first search that carries the path so far', 'Like listing every URL of a project whose urls.py files include each other. Walk down the tree, add each value to the path, and save the path at every leaf.', r'''
@@ -744,6 +817,7 @@ def find_all_concatenated_words_in_a_dict(words):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Problems that match the work of a Django project: paths in a tree of URL files, ranges for page links, joining two lists, writing operations like makemigrations, checking that tags close in order, unique upload names, a small ORM with ordered queries, scoped template variables and slugs made of words.</p>'), kw=['LeetCode', 'trees', 'stack', 'hash map', 'dynamic programming', 'parsing', 'design'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Django includes routing, views, templates, an ORM with migrations, users and an admin site. Its MTV pattern is MVC with other names.',
     'startproject makes the project, startapp makes each app, and manage.py runs every command. Add each app to INSTALLED_APPS.',

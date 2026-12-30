@@ -1,0 +1,65 @@
+//== java
+Answer answer(Answer copy, Instant now) {
+@age     var age = copy == null ? null : since(copy.time(), now);
+@fresh     if (copy != null && age < MAX_AGE)
+@fresh2         return copy;
+@swr     if (copy != null && age < MAX_AGE + SWR) {
+@swr2         renewInBackground();
+@swr3         return copy;
+@swr     }
+@ask     var fresh = askOrigin();
+@ok     if (fresh.ok()) { store(fresh); return fresh; }
+@sie     if (copy != null && age < MAX_AGE + STALE_IF_ERROR)
+@sie2         return copy;
+@err     return ERROR;
+}
+//== typescript
+async function answer(copy: Answer | null, now: number) {
+@age   const age = copy ? now - copy.time : Infinity;
+@fresh   if (copy && age < MAX_AGE)
+@fresh2     return copy;
+@swr   if (copy && age < MAX_AGE + SWR) {
+@swr2     renewInBackground();
+@swr3     return copy;
+@swr   }
+@ask   const fresh = await askOrigin();
+@ok   if (fresh.ok) { store(fresh); return fresh; }
+@sie   if (copy && age < MAX_AGE + STALE_IF_ERROR)
+@sie2     return copy;
+@err   return error;
+}
+//== go
+func answer(old *Answer, now time.Time) (*Answer, error) {
+@age 	var age time.Duration
+@age 	if old != nil { age = now.Sub(old.Time) }
+@fresh 	if old != nil && age < maxAge {
+@fresh2 		return old, nil
+@fresh 	}
+@swr 	if old != nil && age < maxAge+swr {
+@swr2 		go renew()             // in the background
+@swr3 		return old, nil
+@swr 	}
+@ask 	fresh, err := askOrigin()
+@ok 	if err == nil { store(fresh); return fresh, nil }
+@sie 	if old != nil && age < maxAge+staleIfError {
+@sie2 		return old, nil
+@sie 	}
+@err 	return nil, err
+}
+//== rust
+async fn answer(copy: Option<Answer>, now: Instant) -> Result<Answer> {
+@age     let age = copy.as_ref().map(|c| now - c.time);
+@fresh     if age.is_some_and(|a| a < MAX_AGE) {
+@fresh2         return Ok(copy.unwrap());
+@fresh     }
+@swr     if age.is_some_and(|a| a < MAX_AGE + SWR) {
+@swr2         tokio::spawn(renew()); // in the background
+@swr3         return Ok(copy.unwrap());
+@swr     }
+@ask     let new = ask_origin().await;
+@ok     if let Ok(new) = new { store(&new); return Ok(new); }
+@sie     if age.is_some_and(|a| a < MAX_AGE + STALE_IF_ERROR) {
+@sie2         return Ok(copy.unwrap());
+@sie     }
+@err     Err(Error::OriginDown)
+}

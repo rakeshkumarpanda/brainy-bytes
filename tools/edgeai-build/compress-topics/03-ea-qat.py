@@ -45,56 +45,80 @@ K.code('qat', r'''
 import numpy as np
 
 rng = np.random.default_rng(0)
-X = rng.normal(size=(500, 4))
-w_true = np.array([0.9, -0.4, 0.25, 0.6])
-y = X @ w_true + rng.normal(0, 0.05, 500)
+base = rng.normal(size=(500, 2))
+X = np.column_stack([base[:, 0], base[:, 0] + rng.normal(0, 0.1, 500), base[:, 1]])   # inputs 1 and 2 are almost the same
+w_true = np.array([0.14, 0.14, 0.3])
+y = X @ w_true + rng.normal(0, 0.02, 500)
 
-def q(w, s=0.3, bits=2):                       # 2 bits: only the levels -s, 0, +s
-    qmax = 2 ** (bits - 1) - 1
-    return np.clip(np.round(w / s), -qmax, qmax) * s
+def q(w, s=0.3):                               # 2 bits: only the levels -s, 0, +s
+    return np.clip(np.round(w / s), -1, 1) * s
+
+def loss(w):
+    return ((X @ w - y) ** 2).mean()
 
 def train(qat, steps=300, lr=0.05):
-    w = np.zeros(4)
+    w = np.zeros(3)
+    best = w
     for _ in range(steps):
-        wf = q(w) if qat else w                 # QAT: the forward pass uses the quantised weights
-        grad = X.T @ (X @ wf - y) / len(X)      # STE: use this gradient for the float weights
-        w -= lr * grad
-    return w
+        used = q(w) if qat else w              # QAT: the forward pass uses the rounded weights
+        w = w - lr * X.T @ (X @ used - y) / len(X)     # straight through: the gradient moves the hidden float weights
+        if loss(q(w)) < loss(q(best)):         # keep the hidden weights that work best after rounding
+            best = w
+    return best if qat else w
 
-for name, flag in [("float training, then quantise (PTQ)", False), ("quantisation aware training", True)]:
+for name, flag in [("float training, then round (PTQ)", False), ("quantisation aware training", True)]:
     w = train(flag)
-    mse = ((X @ q(w) - y) ** 2).mean()
-    print(f"{name:38s} 2 bit weights {q(w)}  error {mse:.4f}")
+    print(f"{name:34s} hidden {np.round(w, 3)}  used {q(w)}  error {loss(q(w)):.4f}")
 ''', long=True)
 
 K.lesson('why', 'Why train with quantisation', f'''
-{talk('Post training quantisation works well at 8 bits. At 4 bits and below it often breaks, because the model never learned to live with such coarse numbers. Quantisation aware training, QAT, fixes this by letting the model practise. During training, the weights and activations are rounded in the forward pass, exactly as they will be on the device. The model feels the rounding errors and adjusts its weights to work well despite them. It is like a singer who rehearses with the same small microphone they will use on stage, rather than a studio one.')}
+<h3>Practising with the wrong shoes</h3>
+<p>A dancer practises for months in soft trainers. On the evening of the performance she gets stiff boots. She knows every step, and she stumbles all the same. If she had practised in the boots, she would have learned to take smaller steps at the difficult places.</p>
+<p>A network is trained with fine numbers of 32 bits. Afterwards we put it into 4 bits. At 8 bits that is like a slightly tighter shoe, hardly noticeable. At 4 and below it is the boots. Quantisation aware training, QAT, lets the network practise in the boots.</p>
 {wwh('Quantisation aware training simulates quantisation during training or fine tuning, so the model learns weights that still work after rounding.',
      'Below 8 bits, or for sensitive models, PTQ can lose a lot of accuracy. QAT usually recovers most of it.',
      'Insert fake quantisation (quantise then dequantise) in the forward pass, pass gradients straight through the rounding, and fine tune for a short while.')}
+<p>What does &ldquo;practise&rdquo; mean? During training all the weights are rounded before they are used, exactly as they will be on the device later. The network makes mistakes because of this, notices it, and adjusts its weights so that they still work well after rounding. It finds places at which rounding does not hurt.</p>
 {table(['Who used QAT', 'Result'], [
     ['Google, Gemma 3 QAT models (April 2025)', 'int4 versions with quality close to BF16. The 27B model went from 54 GB to 14.1 GB.'],
     ['Apple on device model (2025 report)', 'About 3 billion parameters trained to work at 2 bits per weight.'],
     ['Google, integer only MobileNets (2018)', 'QAT with frozen batch norm statistics for 8 bit phones.'],
     ['BitNet b1.58 (2024)', 'Models trained from scratch with weights of only -1, 0 and +1.']])}
+<p>Look at the first line. A model with 27 billion parameters needs 54 gigabytes in the usual format. With 4 bits it is 14.1, and that fits onto one good graphics card at home. With ordinary rounding afterwards it would have become noticeably worse. Because it had practised, it stayed close to the original. The second line is even more extreme: at Apple a language model works with 2 bits per weight, so with only four different values, on a telephone.</p>
 ''', kw=['quantisation aware training', 'QAT', 'low bit', 'Gemma 3 QAT', 'BitNet', 'fine tuning'])
 
 K.lesson('fake', 'Fake quantisation', f'''
-{talk('In QAT the weights are still stored as floats during training, so they can change by tiny amounts. But before they are used, each weight is quantised and immediately dequantised. The result is still a float, but it sits exactly on the integer grid. This is called fake quantisation, or simulated quantisation. Activations get the same treatment, usually with a range learned during training. So every layer sees exactly the values the device will compute, and the loss reflects the real, rounded model.')}
+<h3>A dress rehearsal</h3>
+<p>There is a practical problem. While learning, a weight has to be changed in tiny steps: from 0.3100 to 0.3104. But if it is stored with 4 bits, it can only be 0.3 or 0.4. From 0.3 a step of 0.0004 leads nowhere. It would remain at 0.3 for ever.</p>
+<p>The solution: each weight gets two forms. In secret there is an exact one with 32 bits, which is changed in tiny steps. Whenever it is needed for calculating, one takes a rounded copy. The network sees only the copy. The hidden one collects the small pushes until at some point it crosses the border, and then the copy jumps to the next value.</p>
 {fx('Fake quantisation', 'fq(x) = s &middot; clamp( round( x / s ), q<sub>min</sub>, q<sub>max</sub> )', 'Quantise and dequantise in one step. Output is a float on the grid.', key=True)}
+<p>This is called fake quantisation. &ldquo;Fake&rdquo;, because the number is rounded to the grid but is still stored as a normal number with 32 bits. So nothing is saved during training. It is a dress rehearsal: the costume is real, the audience is missing.</p>
 {run('fake')}
+<p>The program rounds four weights to a grid with a step of 0.1. 0.31 becomes 0.3, −0.07 becomes −0.1, 0.52 becomes 0.5. From now on the next layer sees exactly the values that it will see on the telephone.</p>
 {viz('eaqat')}
+<p>The animation follows a single weight. It has to hit 0.6, but the grid has only 0.5 and 0.75. The hidden weight starts at −0.9. In the first step it makes a leap to 0.06, then to 0.42, 0.48, 0.54, 0.60. All this time the network uses 0.5, and the loss stays the same. If you looked only at the loss, you would think that nothing was happening. But below the surface the hidden weight is moving. At 0.66 it crosses the border, and the copy jumps to 0.75. Now it is too large, and it is pushed back.</p>
+<p>This to and fro at the border is no mistake in the animation. It really happens, and it has a name, oscillation. At the end of the training one therefore holds such weights fast so that they come to rest.</p>
+<p>Take the second suggestion, a target that lies exactly on the grid. There the loss becomes zero. Then the coarse grid, and you see how large the remaining error becomes.</p>
 ''', kw=['fake quantisation', 'simulated quantisation', 'quantise dequantise', 'grid', 'shadow weights'])
 
 K.lesson('ste', 'The straight through estimator', f'''
-{talk('There is a problem. Rounding is a staircase. Its slope is zero almost everywhere and undefined at the jumps. Gradient descent needs slopes, so with honest gradients nothing would ever change. The trick, described by Yoshua Bengio and colleagues in 2013, is the straight through estimator, STE. In the backward pass we pretend the rounding was not there, and pass the gradient straight through, as if the function were the identity. We only block it outside the clipping range, where the value is stuck at the end of the grid. It is a white lie, but it works remarkably well.')}
+<h3>A staircase has no slope</h3>
+<p>A network learns by asking: if I make this weight slightly larger, does the error become smaller? It feels which way is downhill, like somebody walking down a mountain in the fog. This feeling for the slope is called the gradient.</p>
+<p>But rounding is a staircase. If you are standing in the middle of a step and move your foot a little, you do not get any lower. The slope is zero. And right at the edge it suddenly goes down vertically. If you ask honestly, the answer is nearly always: &ldquo;It makes no difference in which direction you go.&rdquo; Then nobody learns anything.</p>
+<h3>A useful white lie</h3>
+<p>The solution of 2013 is so simple that one hardly dares to believe it. When calculating forwards one rounds. When going backwards, when asking about the slope, one pretends that there had been no rounding. Instead of the staircase one imagines the smooth ramp that runs along it. A staircase does lead downwards on the whole, after all.</p>
 {fx('Straight through estimator', frac('&part; fq(x)', '&part; x') + ' &asymp; 1 if q<sub>min</sub> &le; x / s &le; q<sub>max</sub>, else 0', 'Treat rounding as the identity inside the range.', key=True)}
+<p>This is called the straight through estimator, STE. The gradient is simply passed straight through the rounding. There is one exception: if the weight is already beyond the last drawer, one stops pushing it even further out.</p>
 {run('ste')}
+<p>The output shows six places. Everywhere the true slope is 0, and with the trick it is 1. With 1 one can learn.</p>
+<p>Is that allowed? Strictly speaking it is wrong. But look at the animation again: the hidden weight moved in the right direction every time, and in the end it was where it belonged. In mathematics one would like to have a proof. In engineering people often take what has worked for more than ten years.</p>
 {note('Learned Step Size Quantization (LSQ, Esser et al., ICLR 2020) also learns the scale s itself by gradient descent, which helps a lot at 2 to 4 bits.', 'tip')}
+<p>What does this note mean? So far the step width was fixed. With LSQ the network learns it too. So it may choose the size of its own boots. With 8 bits it hardly matters, and with 2 or 3 it makes a clear difference.</p>
 ''', kw=['straight through estimator', 'STE', 'gradient', 'rounding', 'LSQ', 'learned step size'])
 
 K.lesson('practice', 'QAT in practice', f'''
-{talk('You rarely train from scratch with QAT. Instead you take the trained float model, insert fake quantisation, and fine tune for a small share of the original training, often a few percent of the epochs, with a small learning rate. Start from good PTQ ranges. Freeze batch norm statistics after a while, because they keep changing otherwise and the folded weights jump around. Then export the quantised model. In PyTorch the torchao library prepares and converts models for QAT, and TensorFlow has the Model Optimization toolkit for LiteRT models.')}
+<h3>Not from the beginning</h3>
+<p>You do not have to train the model again from the start. It already knows everything. It only needs a few rehearsals in the boots. Usually a few per cent of the original training time are enough.</p>
 {steps('A QAT fine tuning recipe', [
     'Start from the trained float model and its PTQ ranges.',
     'Insert fake quantisation for weights and activations (torchao QAT prepare, or TF Model Optimization quantize_model).',
@@ -102,21 +126,36 @@ K.lesson('practice', 'QAT in practice', f'''
     'Freeze batch norm statistics and observers for the last part.',
     'Convert to a real quantised model and export it.',
     'Compare accuracy against the float model and the PTQ model on the same test set.'])}
+<p>Two of these steps deserve a reason. Step three, the small learning rate: the network is almost right. If you give it large pushes now, it will forget what it knew. You do not repair a watch with a hammer. Step four, freezing: batch normalisation keeps recalculating averages. As these are folded into the weights, the weights would twitch with every step and jump from one drawer to another. So after some time one holds them fast, and everything becomes calm.</p>
+<h3>Why rehearsing beats rounding</h3>
 {run('qat')}
+<p>This program shows the core of the matter with three weights, and it is worth going through slowly. There are only three permitted values: −0.3, 0 and 0.3. The first two inputs are almost the same, as with two thermometers that hang side by side. The right weights would be 0.14, 0.14 and 0.3.</p>
+<p>First the ordinary way. The training finds 0.14, 0.14 and 0.3, perfect. Then rounding. 0.14 is nearer to 0 than to 0.3, so 0. Twice. Now both thermometers are switched off, and the network has lost this information completely. The error is 0.0779.</p>
+<p>Now the rehearsal. During training the network notices: if both are rounded to 0, the result is wrong. So it tries out other things and finds that one of the two may be 0 if the other is 0.3. 0.3 in place of 0.14 + 0.14 = 0.28, that is almost the same, since both show the same thing. The error is 0.0011, about 70 times smaller. And with the same three permitted values.</p>
+<p>No rounding rule in the world would have found that, since it looks at each weight by itself. The network looks at the result. This is precisely the difference between shortening the sleeves and learning to move in the suit.</p>
 {tradeoff([
     ['PTQ', 'Minutes, no training pipeline, a little data', 'May lose accuracy at low bits'],
     ['QAT', 'Best accuracy at 4 bits and below', 'Needs the training data, code and GPU time'],
     ['QAT plus distillation', 'Even better: the float model teaches the quantised one', 'More engineering']])}
+<h3>What it costs, honestly</h3>
+<p>You need the training data, the code of the training, and computing time. If you downloaded the model from the internet, you often have none of these. A picture model takes hours to a day, a language model with a few billion parameters several days on expensive machines.</p>
+<p>This is why the order is always: first round afterwards. Measure. If it loses less than you can put up with, you are finished. Only otherwise comes the rehearsal. In practice at 8 bits it is needed in perhaps one of ten cases, at 4 bits often, and at 2 bits always.</p>
 ''', kw=['QAT recipe', 'fine tuning', 'learning rate', 'freeze batch norm', 'torchao', 'TensorFlow Model Optimization'])
 
 K.lesson('lowbit', 'Very low bits', f'''
-{talk('With QAT, models can go surprisingly low. Apple reported its roughly three billion parameter on device model was trained to work at 2 bits per weight. BitNet b1.58 from Microsoft Research in 2024 trained language models from scratch whose weights are only minus one, zero or plus one, about 1.58 bits each, because log base 2 of 3 is about 1.58. With such weights, matrix multiplication needs only additions and subtractions. These methods need full training or long fine tuning, but they show where edge AI is heading.')}
+<h3>With three words</h3>
+<p>Can one write a novel if one knows only the words &ldquo;yes&rdquo;, &ldquo;no&rdquo; and &ldquo;does not matter&rdquo;? With a network it nearly works. In 2024 a team at Microsoft Research trained language models whose weights can only be −1, 0 or 1.</p>
 {fx('Bits for 3 levels', 'log<sub>2</sub> 3 &asymp; 1.58 bits', 'Weights in -1, 0, +1.')}
+<p>Where does 1.58 come from? With 1 bit you can store 2 values and with 2 bits 4. For 3 values one needs something in between. If you pack five such weights together, there are 3⁵ = 243 combinations, and these fit into 8 bits with their 256 values. 8 ÷ 5 = 1.6 bits for each. So you get very close to the theoretical limit.</p>
+<p>The most beautiful thing about it is the calculating. Times 1 means leaving it as it is. Times −1 means turning the sign round. Times 0 means leaving it out. So the chip does not have to multiply at all any more. It only adds and subtracts.</p>
+<h3>The catch</h3>
+<p>You cannot convert a finished model to it afterwards. If you round 0.14 to 0 and 0.6 to 1, hardly anything is left. It has to learn with it from the start. And it needs more weights for the same ability. Three words are few, so one needs more sentences. A model with 1.58 bits and 3 billion weights takes up about as much space as one with 4 bits and 1.2 billion. Which of the two is the better one has not been decided for good. It depends on which chips are built in the next few years.</p>
+<p>For you this means: keep it in mind, try one out if you are curious, and for your next product take 4 or 8 bits.</p>
 {see('edge-ai', 'ea-llmquant', 'LLM quantisation: GPTQ, AWQ and GGUF', 'Compression 2.1 covers the 4 bit methods used for language models without retraining.')}
 ''', kw=['2 bit', 'ternary', 'BitNet b1.58', '1.58 bit', 'low bit training'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows the model can practise with rounding during training. A student writes fake quantisation and the straight through estimator. A professional runs QAT fine tuning to rescue a 4 bit model. An expert designs learned scales and very low bit training.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Let the model practise with rounded numbers, so it is not surprised on the phone.</p>',
     '<p>fq(x) = s round(x/s), STE gradient of 1 inside the range.</p>',
@@ -124,9 +163,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>LSQ, mixed precision search, 2 bit and ternary training, quantised training of LLMs.</p>')}
 {grow('Know why QAT helps.', 'Write fake quant and STE.', 'Train at very low bits.')}
 {deep('why STE works', '<p>The rounded value is never more than s/2 from the float value, so the float weights and the rounded weights are close neighbours. Following the gradient of the loss with respect to the rounded weights, and applying it to the float weights, moves both in roughly the right direction. Over many steps the float weights cross rounding boundaries when it helps.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;During QAT the network is trained with 4 bits, so the training is faster.&rdquo; It is slower. The hidden weights still have 32 bits, and in addition there is the rounding in each step. The gain comes later, on the device, a billion times.</p>
 ''', kw=['beginner', 'expert', 'STE intuition'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the hidden weight 0.36 with a grid of 0.25. What is used? 0.25, since 0.36 is nearer to it than to 0.5. Now it is pushed up by 0.01 in every step. After how many steps does the used value jump? The border is at 0.375, so after two. And what would you see from outside in the first step? Nothing. If you can explain this to somebody, you have understood fake quantisation.</p>
 {recap([
     '<b>QAT</b>: simulate quantisation while training so the model learns to cope with rounding.',
     '<b>Fake quant</b>: fq(x) = s &middot; clamp(round(x/s)). Floats on the grid.',

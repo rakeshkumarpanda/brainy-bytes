@@ -186,16 +186,32 @@ console.log({ valid: valid.length, rejected, failed, slowest: slowest?.name });
 
 PARTS = [
     part('why', '🔷', 'What TypeScript is and how it runs', '''
-<p><b>TypeScript</b> is JavaScript with type annotations. The compiler <code>tsc</code> reads the types and reports mistakes before the code runs. The types are then <b>erased</b>: at run time it is plain JavaScript. Node.js 23.6 and later can run <code>.ts</code> files directly by stripping the types, without checking them, so you use both: <code>tsc</code> to check, Node.js to run.</p>
+<h3>The proofreader before the printing press</h3>
+<p>A small publisher prints a cookbook. Before the pages go to press, a proofreader reads them. She does not cook anything. She only sees that on page 40 it says &ldquo;bake for 180 minutes at 25 degrees&rdquo;, and circles it in red. Time and temperature have been swapped. If she had not read it, 2,000 copies would now be in the shops.</p>
+<p>But she cannot stop anybody. If the printer presses the button in spite of the red circles, the machine prints everything exactly as it stands there. The machine does not read. It prints.</p>
+<p><b>TypeScript</b> is JavaScript with such a proofreader. You write next to the values what they are supposed to be: this is a number, this is a text. These notes are called <b>types</b>. The program <code>tsc</code> reads everything and circles contradictions in red before anything runs. After that the notes are removed, and what remains is ordinary JavaScript.</p>
 [[first]]
-<p>Notice that Node.js ran the file even with two type errors. Types never change what code does. They are a safety net that only works if <code>tsc</code> runs in your editor and in CI.</p>
+<p><code>lineTotal</code> wants two numbers. In line 7 somebody hands it the text &ldquo;40&rdquo;. In line 8 a number is to go into a variable for text. The proofreader finds both and gives the line, the column and the reason.</p>
+<p>And now look at the second half of the output. Node.js runs the same file and prints three times 120. It has simply left the types out. This is the most important thing to understand at the beginning: types do not change what the program does. They are notes in the margin. If nobody reads them, they are of no use.</p>
+<p>So there are always two steps. <code>tsc</code> checks, Node.js or a build tool runs. Newer versions of Node.js can start <code>.ts</code> files directly, by cutting out the types. In your editor the proofreader reads along while you type, and that is where you will meet her most often.</p>
 [[tsconfig]]
+<p>This file tells her how strict to be. You do not need to understand each line today. <code>strict</code> is the most important one, and it is always on. <code>noEmit</code> says: only check, do not produce any files. <code>erasableSyntaxOnly</code> forbids the few parts of TypeScript that cannot simply be cut out. You will meet one of them later in this chapter.</p>
 <div class="tip">Playwright, Vitest, Jest (with a transform), Cypress and WebdriverIO all accept TypeScript tests. Most new automation projects are written in TypeScript because locators, fixtures and API responses become typed and the editor completes them.</div>
+<p class="key">TypeScript checks before the program runs and is then removed. Types do not change what the program does, so tsc must run in the editor and in the build.</p>
+<p>The advantage grows with the size. In a file with twenty lines you see everything yourself. In a project with 300 files, somebody changes a function, and the proofreader lists all 41 places that no longer fit.</p>
 ''', qa=['Playwright', 'Cypress', 'WebdriverIO'], qa_why='Most modern automation frameworks are written and used in TypeScript.',
         kw=['TypeScript', 'tsc', 'type annotation', 'type erasure', 'type stripping', 'tsconfig.json', 'strict', 'noEmit', 'erasableSyntaxOnly', '@types/node', 'tsx']),
     part('everyday', '🧱', 'Everyday types', '''
-<p>Most of the time TypeScript <b>infers</b> the type from the value, so you annotate function parameters, public APIs and empty containers, not every variable. Use <code>readonly</code> for data that must not change, <code>?</code> for optional properties, and tuples for fixed length lists.</p>
+<h3>Labels on the jars</h3>
+<p>In a kitchen with many cooks there are labels on the jars: sugar, salt, flour. Nobody sticks a label on the salt cellar in their hand, because everybody can see what it is. Labels belong where one person puts something down and another picks it up.</p>
+<p>It is the same with types. When you write <code>let retries = 3</code>, TypeScript sees by itself that it is a number. This is called <b>inference</b>: the type is worked out from the value. You write it down where a value comes in from outside, at the inputs of functions, and with empty containers.</p>
 [[everyday]]
+<p>The first three lines get by without labels. There is a subtle difference between <code>let</code> and <code>const</code>. For <code>browser</code> TypeScript does not remember &ldquo;some text&rdquo; but exactly the text &ldquo;chromium&rdquo;, as a <code>const</code> can never be anything else.</p>
+<p>Then come shapes with labels. <code>number[]</code> is a list of numbers. <code>[string, number]</code> is a pair with fixed places, first a text and then a number. This is called a <b>tuple</b>. An object has its fields described one by one. The question mark in <code>email?</code> means that this field may be missing. <code>readonly</code> means that it may be read but not altered.</p>
+<p>The proofreader circles two things: the <code>id</code> is to be changed although it is <code>readonly</code>, and a text is to go into <code>retries</code>.</p>
+<h3>The jar without a label</h3>
+<p>Sometimes something comes in from outside, and nobody knows what it is. A sensible cook smells it before putting it in the soup. A careless one simply tips it in.</p>
+<p>For this there are two types with very different characters. <code>any</code> means: do not check anything here. That is the careless cook. <code>unknown</code> means: I do not know what this is, so nobody may use it before having had a look. At the end of the example you see how it is done. Is it an object. Is it not <code>null</code>. Does it have a field <code>status</code>. Only then may you read it.</p>
 <div class="tw"><table class="jt"><tr><th>Type</th><th>Use it for</th></tr>
 <tr><td><code>string number boolean bigint symbol</code></td><td>the primitive values</td></tr>
 <tr><td><code>null undefined</code></td><td>"no value", checked strictly with <code>strict</code></td></tr>
@@ -206,37 +222,96 @@ PARTS = [
 <tr><td><code>any</code></td><td>switches checking off, avoid it</td></tr>
 <tr><td><code>never</code></td><td>a value that cannot exist, such as the return of a function that always throws</td></tr>
 </table></div>
+<p class="key">Let TypeScript work out what is obvious, and write types where values arrive from outside. Take unknown for unknown data and never any, since any switches the check off.</p>
+<p><code>any</code> is catching, too. A value that comes from an <code>any</code> is itself an <code>any</code>. One such jar at the entrance, and half of the kitchen cooks without labels.</p>
 ''', qa=True, qa_why='Typed test data and typed API responses catch typos in field names before a test even starts.',
         kw=['type inference', 'string', 'number', 'boolean', 'array type', 'tuple', 'object type', 'optional property', 'readonly', 'literal type', 'unknown', 'any', 'never', 'const inference']),
     part('functions', '🧩', 'Functions', '''
-<p>Annotate parameters, and let the return type be inferred or write it for public functions. Optional parameters use <code>?</code>, defaults give both a type and a value, and rest parameters are typed as arrays. Function types describe callbacks, and <b>overloads</b> give one function several typed call shapes.</p>
+<h3>The order form of the carpenter</h3>
+<p>A carpenter has a form for window frames. Width and height must be filled in. &ldquo;Colour&rdquo; has a printed remark: if nothing is given, white. &ldquo;Special wishes&rdquo; may stay empty. And at the bottom stands what you will get: one frame. If somebody forgets the width, he does not begin to saw. He sends the form back.</p>
+<p>The first line of a function is such a form. For each input it says what belongs there, and at the end what comes out.</p>
 [[functions]]
+<p><code>greet</code> has all three kinds. The name is required. The greeting has a default, <code>"Hello"</code>, and from that the type follows as well. The third with the question mark may be left out. After the bracket stands <code>: string</code>, the promise about the result.</p>
+<p><code>sum</code> takes as many numbers as you like and collects them in a list. <code>startsWith</code> is a function that builds another one. The type <code>Matcher</code> describes what this looks like: one text in, yes or no out. Such types are useful for <b>callbacks</b>, functions that you hand over to be called later.</p>
+<p><b>Overloads</b> are for a special case. If you give <code>find</code> a number, you get an object with <code>id</code>. If you give it a text, you get one with <code>email</code>. The two upper lines describe this for the outside, the third does the work. It is like a counter at which you show either your number or your name and get something suitable in each case.</p>
+<p><code>void</code> says that nothing useful comes back. <code>never</code> says that nothing comes back at all, for the function always throws an error.</p>
+<p>The two red circles: <code>greet()</code> without a name, and a text among the numbers in <code>sum</code>. Notice that the call itself is circled, exactly at the place where you made the mistake. In pure JavaScript you would have got &ldquo;Hello, undefined!&rdquo; and would have wondered.</p>
+<p class="key">Write types for the inputs of every function, and for public ones the output too. A question mark means may be missing, a default gives type and value at once.</p>
 ''', kw=['function types', 'parameter types', 'return type', 'optional parameter', 'default parameter', 'rest parameter', 'overloads', 'void', 'never', 'callback type', 'type assertion', 'as']),
     part('shapes', '📐', 'interface and type', '''
-<p>Both <code>interface</code> and <code>type</code> name an object shape. Interfaces can be extended with <code>extends</code> and are merged when declared twice, which suits public object shapes. Type aliases can name anything: unions, tuples, functions and combinations with <code>&amp;</code>. Teams usually pick one style for objects and use <code>type</code> for everything else.</p>
+<h3>The outline on the tool wall</h3>
+<p>In some workshops the outlines of the tools are painted on the wall. Here hangs the hammer, there the saw. You see at a glance what belongs where, and also what is missing. Whether the hammer has a red or a blue handle does not matter. If it fits the outline, it may hang there.</p>
+<p>In TypeScript an <b>interface</b> is such an outline. It says which fields an object must have and of what kind they are. When comparing, only the shape counts and not the name or the origin. If something has all the fields, it fits.</p>
 [[shapes]]
+<p><code>TestResult</code> describes a test result with name, status and duration. For the status only three words are allowed, and this is one of the nicest things in TypeScript. Instead of &ldquo;some text&rdquo; you say &ldquo;one of these three&rdquo;, and a typing mistake is noticed at once.</p>
+<p><code>RetriedResult</code> takes everything over and adds a field. That is <code>extends</code>.</p>
+<p>The second way is called <b>type</b>. It gives a name to anything at all, not only to objects. <code>Browser</code> is a choice of three words. <code>WithBrowser</code> combines two outlines with <code>&amp;</code>: it must fit both. <code>Record&lt;string, TestResult&gt;</code> is a register: any names, and behind each one a result.</p>
+<p>The proofreader finds &ldquo;safari&rdquo;. The list has only chromium, firefox and webkit. That is a real mistake, by the way, which happens easily, because WebKit is the engine inside Safari.</p>
+<p>Whether to take <code>interface</code> or <code>type</code> is something teams like to argue about. For the shape of objects both are fine. An interface can be extended later in another place. A <code>type</code> can do unions and combinations. Agree on one for objects and move on.</p>
+<p class="key">An interface or a type describes the outline of an object. What counts is whether the fields fit. Use fixed words instead of any text where only a few are allowed.</p>
 ''', qa=True, qa_why='Interfaces describe API responses, test data and page object options in typed test projects.',
         kw=['interface', 'type alias', 'extends', 'intersection', '&', 'Record', 'index signature', 'declaration merging', 'object shape']),
     part('narrowing', '🔍', 'Unions and narrowing', '''
-<p>A <b>union</b> such as <code>string | number</code> means "one of these". Before you use a union, you <b>narrow</b> it with a check that TypeScript understands: <code>typeof</code>, <code>instanceof</code>, <code>in</code>, equality, or a shared literal field. Inside each branch, TypeScript knows the exact type.</p>
+<h3>Letter or parcel</h3>
+<p>A postman takes something out of his bag. It is either a letter or a parcel. As long as he does not know which, he can do only what is possible with both: look at the address. As soon as he has felt that it is a parcel, he knows: it does not fit through the slot, I have to ring.</p>
+<p>A type such as <code>string | number</code> means &ldquo;one of the two&rdquo; and is called a <b>union</b>. As long as it is open, TypeScript allows only what works with both. If you check, it learns along with you. Within the branch it knows exactly what it has before it. This is called <b>narrowing</b>.</p>
 [[narrowing]]
+<p><code>formatId</code> shows it step by step. The input can be text, a number or <code>null</code>. First <code>null</code> is dealt with. After this line it is out of the question. Then numbers are dealt with. What remains in the last line can only be text, and so <code>toUpperCase</code> is allowed there. You do not have to tell TypeScript this. It follows your logic.</p>
+<p><code>retryable</code> shows further ways of feeling the parcel: <code>instanceof</code> asks which class an error comes from, and <code>in</code> asks whether a field exists.</p>
+<p>The best way stands at the top. <code>ApiResult</code> consists of two shapes that share a field <code>ok</code>. In one it is always <code>true</code>, in the other always <code>false</code>. If you check it, everything is clear: with <code>true</code> there are data, with <code>false</code> there are an error and a status. Nobody can by mistake read the data of a failed request.</p>
 <div class="note">A union of objects with a common literal field, such as <code>ok: true</code> or <code>ok: false</code>, is a <b>discriminated union</b>. It is the best way to type API results, test outcomes and state machines, and {{ch:ts-advanced}} makes it exhaustive.</div>
+<p class="key">A union says one of these. Check with typeof, in, instanceof or a common field, and in each branch TypeScript knows which one it is.</p>
+<p>Compare this with a shape where everything is optional: <code>{ data?, error?, status? }</code>. There, nonsense would be possible, such as both data and an error, or neither. With the union such states cannot even be written down.</p>
 ''', qa=True, qa_why='API responses are usually "success or error", which discriminated unions model exactly.',
         kw=['union type', 'narrowing', 'typeof', 'instanceof', 'in operator', 'equality narrowing', 'discriminated union', 'control flow analysis', 'type guard']),
     part('enums', '🏷️', 'Enums and their modern alternative', '''
-<p>An <code>enum</code> creates a real object at run time, so it is not erasable and fails with <code>erasableSyntaxOnly</code> and with Node.js type stripping. The modern alternative is a plain object marked <code>as const</code> plus a union type made from its values. It works everywhere and accepts both <code>Browser.Firefox</code> and the string <code>"firefox"</code>.</p>
+<h3>The menu with three soups</h3>
+<p>In a small restaurant there are three soups. The waiter does not write &ldquo;something with tomato&rdquo; on his pad but one of three abbreviations that the kitchen knows. If he writes a fourth, the cook comes out and asks.</p>
+<p>For a fixed set of values many languages have an <b>enum</b>, a list with names. TypeScript has it too. But it has a drawback that goes back to the very beginning of this chapter. An enum is not a note in the margin. It produces real code. If you simply cut out the types, something is missing afterwards. That is why Node.js cannot run such a file directly, and why the check in our configuration forbids it.</p>
 [[enums]]
+<p>The first red circle is about <code>enum Status</code>. The second is about &ldquo;edge&rdquo;, a browser that is not on the menu.</p>
+<p>In between stands the modern way. <code>Browser</code> is an ordinary object with three entries. <code>as const</code> says: these values are fixed, not just some text. The line below it looks strange and is worth reading slowly from the inside out. <code>typeof Browser</code> is the shape of the object. <code>keyof</code> gives its keys. And the whole thing says: any of the values that stand behind these keys. So the type becomes &ldquo;chromium&rdquo; or &ldquo;firefox&rdquo; or &ldquo;webkit&rdquo;.</p>
+<p>That the object and the type have the same name is allowed, since one lives in the program and the other only in the margin.</p>
+<p>The gain: you may write <code>Browser.Firefox</code>, and the editor completes it. But you may also simply write <code>"webkit"</code>. If a fourth browser is added, you write it in one place, and both know about it.</p>
+<p class="key">Instead of an enum take an object with as const and a type made of its values. It stays ordinary JavaScript and accepts names and texts.</p>
+<p>If you need only the type and not the object, it is even shorter: <code>type Browser = "chromium" | "firefox" | "webkit"</code>. In everyday life this is enough most of the time.</p>
 ''', kw=['enum', 'const enum', 'as const', 'keyof typeof', 'erasableSyntaxOnly', 'literal union', 'string enum']),
     part('strict', '🛡️', 'Strict options', '''
-<p><code>"strict": true</code> turns on a family of checks. The two that catch the most bugs are <b>strictNullChecks</b>, which makes you handle <code>undefined</code> and <code>null</code>, and <b>noImplicitAny</b>, which stops untyped parameters. <code>noUncheckedIndexedAccess</code> goes further: reading an array element or a record key may give <code>undefined</code>.</p>
+<h3>The ladder with a missing rung</h3>
+<p>A painter climbs a ladder every day without looking. If one rung is missing, it is discovered at the worst possible moment. A careful colleague checks each rung in the morning before anybody goes up. It costs him two minutes, and some find it a nuisance.</p>
+<p><code>strict</code> is this colleague. It is a bundle of checks, and two of them find most of the mistakes. The first is about things that may be missing. The second is about things of which nobody has said what they are.</p>
 [[strict]]
+<p>Three red circles. In the first the list has two names, and somebody reads the third. In JavaScript this gives <code>undefined</code>, and <code>undefined.toUpperCase()</code> crashes. The switch <code>noUncheckedIndexedAccess</code> reminds you that behind every number in square brackets there may be nothing.</p>
+<p>In the second an input has no type. TypeScript does not guess, it asks. In the third the field <code>timeout</code> may be missing but is to go into a variable that needs a number.</p>
+<p>How do you answer the proofreader. Not by silencing her, but by saying what should happen in that case. <code>config.timeout ?? 5000</code>: if it is missing, take 5,000. Or <code>if (!third) return</code>. The question &ldquo;what if there is nothing&rdquo; would have come up in any case. Now it comes on your screen and not at a customer&rsquo;s.</p>
 <div class="warn">A project without <code>strict</code> lets most of these bugs through, so TypeScript gives a false sense of safety. Turn it on from day one. When moving an old JavaScript project, turn on <code>checkJs</code> and fix files one folder at a time ({{ch:ts-projects}}).</div>
+<p class="key">Turn strict on from the first day. It asks what should happen if something is missing, and it does not accept values without a type.</p>
+<p>There is a tempting short cut: an exclamation mark after a value, <code>third!</code>. It means &ldquo;trust me, there is something&rdquo;. Sometimes that is true. But each exclamation mark is a rung that you have promised to be there without looking.</p>
 ''', qa=True, qa_why='Strict null checks catch the "cannot read properties of undefined" errors that make tests crash.',
         kw=['strict', 'strictNullChecks', 'noImplicitAny', 'noUncheckedIndexedAccess', 'exactOptionalPropertyTypes', 'tsconfig options', 'undefined', 'null']),
     part('scenario', '🎬', 'Real world scenario: typed results from untyped JSON', '''
+<h3>The delivery note is only a piece of paper</h3>
+<p>On the delivery note it says: 40 boxes of apples, grade one. The warehouseman could sign and put the boxes in the store. An experienced one opens a few. In one there are pears. The note was all right. It was just that nobody had compared it with the contents.</p>
 <div class="scenario"><b>The situation</b>A dashboard script reads test results from a JSON file written by another tool. Some rows have typos such as "pased" or a duration stored as a string.</div>
+<p><code>JSON.parse</code> returns something of which TypeScript knows nothing. You could write <code>as Result[]</code> behind it, and the red circles would be gone. That is signing the delivery note without opening a box. TypeScript believes you, and in the middle of the report everything falls apart.</p>
 [[scenario]]
-<p><code>JSON.parse</code> really returns unknown data, whatever its declared type. A <b>type predicate</b> such as <code>x is Result</code> checks it at run time and tells TypeScript the result, so everything after the filter is fully typed and the bad rows are counted instead of breaking the report. {{Ch:ts-testing}} does the same with Zod.</p>
+<p>The function <code>isResult</code> opens each box. Is it an object. Is the name a text. Is the status one of the two allowed words. Is the duration a number. The special thing is the promise in the first line, <code>x is Result</code>. It says to TypeScript: if this function returns true, you may treat the thing as a <code>Result</code> from now on. This is called a <b>type predicate</b>.</p>
+<p>After <code>raw.filter(isResult)</code> the list is properly typed. The editor completes <code>ms</code> and <code>status</code>, and typing mistakes are noticed.</p>
+<p>Two of the four rows are rejected. In one it says &ldquo;pased&rdquo;, in the other the duration is a text. They are counted and not swallowed. In the report stands <code>rejected: 2</code>, and somebody can look after the program that writes this file.</p>
+<h3>A second example: the seed bank of Svaneti</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ketevan and Levan collect seeds of old kinds of wheat in the valleys of Svaneti in Georgia. For each sample there is an entry: village, height above sea level, year, number of grains, and the temperature of storage. Four people enter data, and a program prints a list each spring of what has to be sown again.</p>
+<p>In the third year something is missing. The wheat from one village at 2,000 metres is not on the list, although it is nine years old. Levan searches in the program. The rule is simple: older than eight years means sow. He finds nothing.</p>
+<p>Ketevan opens the file itself. In the entry it says <code>"year": "2017 "</code>, a text with a space behind it. In another the height is &ldquo;2100 m&rdquo;. The program had calculated with it, had got <code>NaN</code>, and <code>NaN</code> is never greater than eight. No error, no message, only a line that was missing.</p>
+<p>Levan rewrites it in TypeScript. He describes a sample as an outline: the village is text, the year a number, the temperature a number or missing. When he switches on <code>strict</code>, eleven red circles appear. Nine are trifles. One is a place that had assumed that there is always a temperature, and for 40 samples there is none. In the old report 0 degrees had stood there.</p>
+<p>But he does not leave it at that. Types alone would not have helped with the file, as it comes from outside. So he writes a check for each entry. On the first run it rejects 23 out of 612. Ketevan spends an evening with the four people and the 23 slips of paper. Then the check is built into the input form, and you can no longer save &ldquo;2100 m&rdquo; at all.</p>
+<p>In April they sow. The wheat from the village at the top is there.</p>
+<h3>A wrong belief: if it compiles, it is right</h3>
+<p>The proofreader checks whether time and temperature have been swapped. Whether the cake tastes good she does not know. A function <code>lineTotal</code> that adds instead of multiplying passes without a red circle, because numbers go in and a number comes out. Types take a whole class of mistakes off your hands. Tests are needed for the rest.</p>
+<p class="key">Data from outside must be checked while the program runs. A type predicate checks and at the same time tells TypeScript what it is from then on.</p>
+<h3>What you should take with you</h3>
+<p>The proofreader reads before printing, and the machine prints regardless. Put labels where things change hands. A function is a form with required and optional boxes. An outline decides by shape. If it could be a letter or a parcel, feel it first. A small menu is better than any text at all. Have the rungs checked, and open a few boxes even when the delivery note looks good.</p>
+<p>Something for today: take a JavaScript file of your own, rename a copy to <code>.ts</code> and have it checked with <code>strict</code>. Do not repair anything yet. Read the red circles one after the other, and for each write down whether it is only a missing note or whether something could really happen there.</p>
 ''', qa=True, kw=['unknown', 'JSON.parse', 'type predicate', 'is', 'runtime validation', 'type guard', 'filter', 'test results']),
 ]
 

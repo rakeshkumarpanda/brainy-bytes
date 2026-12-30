@@ -61,10 +61,15 @@ for budget in (800, 1500, 2500, 4000):
 ''')
 
 K.lesson('what', 'What a small language model is', f'''
-{talk('Big chatbots in the cloud use models with hundreds of billions of parameters. A small language model, often called an SLM, has from about a hundred million to a few billion parameters, small enough to run on a phone or laptop. For years people thought small meant useless. Then three things changed. Researchers trained small models on far more and far better text. They distilled knowledge from big models into small ones. And they used smarter designs that save memory. In 2024 Microsoft reported that its 3.8 billion parameter phi-3-mini, quantised to 4 bits, ran at about 12 tokens per second on an iPhone 14, fully offline. Today every phone maker ships one.')}
+<h3>The pocket dictionary</h3>
+<p>In a library there is a dictionary in twenty volumes. It knows every word. On your journey you have a pocket dictionary with you. It lacks many words, and it has one advantage that the twenty volumes can never have: it is there when you are standing in the market and want to ask what the melon costs.</p>
+<p>A large language model is the twenty volumes. It has hundreds of billions of parameters and lives in a data centre. A small language model, SLM for short, has between a hundred million and a few billion. It fits onto your telephone.</p>
+<p>What does such a model do in general? It has read an enormous number of texts, and from them it learned to guess the next word. &ldquo;The sun rises in the...&rdquo; and then &ldquo;east&rdquo;. Out of this one ability, repeated word by word, come summaries, translations and answers.</p>
 {wwh('A small language model is a transformer language model with roughly 0.1 to 8 billion parameters, built to run on a device.',
      'It gives private, offline, instant text features such as summaries, smart replies, rewriting and simple assistants, with no cloud bill.',
      'Train long on high quality data, distil from bigger teachers, share weights, use grouped query attention, then quantise to 4 bits.')}
+<h3>Why they were useless for a long time and no longer are</h3>
+<p>A few years ago models of this size wrote grammatically correct nonsense. Three things have changed. They read more and better texts. They learn from larger models, as an apprentice from a master. And they are built more economically. Each of these three has a lesson here or in the next chapter.</p>
 {table(['Model (release)', 'Sizes', 'Notes'], [
     ['Llama 3.2 (Sep 2024)', '1B, 3B', 'Pruned and distilled from Llama 3.1 8B and 70B, 128K context'],
     ['SmolLM2 (Nov 2024)', '135M, 360M, 1.7B', 'Fully open data and recipe, 1.7B trained on 11T tokens'],
@@ -74,46 +79,80 @@ K.lesson('what', 'What a small language model is', f'''
     ['Gemma 3n (Jun 2025)', 'E2B, E4B', 'Per layer embeddings so only part sits in fast memory'],
     ['Gemma 4 (Apr 2026)', 'E2B, E4B for phones', '128K context, audio input, Apache 2.0 licence'],
     ['Apple on device model (2025)', 'about 3B', 'Trained to work at 2 bits per weight']])}
+<p>Look at the sizes. 135M are 135 million parameters. At 4 bits that is 68 megabytes, less than many games. 3.8B are 3.8 billion, so 1.9 gigabytes. In 2024 Microsoft reported that such a model ran on an iPhone 14 at about 12 words or parts of words per second, without any internet. This is faster than most people read.</p>
+<p>Many of these names will be outdated when you read this. That is normal in this field, since new ones appear every few weeks. So do not learn the names. Learn how to look at a line: how many parameters, how long a text can it take in, under which licence may I use it, and what is special about it?</p>
 ''', kw=['small language model', 'SLM', 'Llama 3.2', 'SmolLM2', 'Gemma', 'Phi', 'Qwen3', 'on-device LLM'])
 
 K.lesson('data', 'Training longer on better data', f'''
-{talk('In 2022 DeepMind’s Chinchilla paper said that for a fixed training budget, a model should see about 20 tokens of text per parameter. That is the cheapest way to reach a given quality during training. But for edge AI, training happens once and inference happens billions of times on phones. So it pays to train a small model far beyond 20 tokens per parameter. Meta trained the 1 billion parameter Llama 3.2 on up to 9 trillion tokens, about seven thousand per parameter. Quality of data matters too. Microsoft’s phi-1 paper in 2023, called Textbooks Are All You Need, showed a small model trained on clean, textbook like data can beat much bigger models on coding.')}
+<h3>How much should somebody read</h3>
+<p>A child who reads the same three books over and over again learns less than one who reads three hundred. But at some point you have to stop reading and begin to live. For models there was a well-known rule about this.</p>
+<p>In 2022 a team at DeepMind asked: I have a fixed amount of computing time for training. Is it better to make the model larger or to let it read more? The answer, known by the name Chinchilla: about 20 tokens of text for each parameter. For a model with 1 billion parameters that is 20 billion tokens, about 150,000 thick books.</p>
 {fx('Tokens per parameter', 'ratio = ' + frac('training tokens', 'parameters'), 'Chinchilla optimal is about 20. Small models often use thousands.', key=True)}
+<h3>Why small models ignore this rule</h3>
+<p>The rule answers the question of how to train most cheaply. But a small model on 100 million telephones is trained once and used billions of times. So the training is not what matters.</p>
+<p>Let us calculate it. Suppose that you train for ten times as long, and it costs 5 million instead of 500,000. In exchange a model with 1 billion parameters becomes as good as one with 2 billion would have been otherwise. Now every answer costs half as much electricity on every telephone, and the model fits onto devices onto which the other one would not have fitted at all. With 100 million users the extra cost is 4.5 cents each, once.</p>
 {run('tokens')}
+<p>The program shows how far people go. Chinchilla itself: 20 tokens per parameter. The small Llama: 9 trillion ÷ 1.24 billion = 7,258. That is 363 times as much as the rule recommends. SmolLM2 is similar. The small Phi is lower at 868, since it relied on particularly good texts instead of on particularly many.</p>
+<h3>Better books</h3>
+<p>Which brings us to the second lever. In 2023 a team at Microsoft wrote a paper with the title &ldquo;Textbooks Are All You Need&rdquo;. They trained a small model not with everything that is on the internet but with clean, textbook-like explanations and exercises for programming. The model with 1.3 billion parameters could keep up with ones ten times larger.</p>
+<p>It is the same as with people. A hundred pages of a good textbook teach you more about calculating than ten thousand pages of forum discussions. Today many of these textbook texts are written by larger models. This works well and has a danger: if the large model has a wrong idea, all the small ones will learn it too. So there is always a careful selection behind it.</p>
 {note('Over training a small model is a trade: spend more compute once, get a model that is cheaper for every user, every day.', 'tip')}
 ''', kw=['Chinchilla', 'tokens per parameter', 'over training', 'data quality', 'phi-1', 'textbooks'])
 
 K.lesson('design', 'Design tricks that save memory', f'''
-{talk('Small language models use several design tricks. Grouped query attention, GQA, lets many query heads share a few key and value heads, which shrinks the KV cache. Tied embeddings use the same table for reading tokens in and writing them out. That matters because in a small model the embedding table can be a fifth or more of all the parameters. Gemma 3n added per layer embeddings, parts of the model that can stay in slower storage and be streamed in, so a model with about 5 billion raw parameters uses the fast memory of a 2 billion one, which Google calls E2B, effective 2 billion. And some models are built to be sliced: one trained model contains smaller working sub models inside it.')}
+<h3>Where is the weight</h3>
+<p>Before you make something lighter, put it on the scales in parts. A language model consists of two parts. The first is a huge table, the embedding. For every token that it knows there is a row of numbers in it, the meaning of this word as a list of numbers. The second are the layers in which the thinking happens.</p>
 {viz('easlm')}
+<p>In the animation you can see it being weighed. The table: 128,000 tokens, 2,048 numbers for each. 128,000 × 2,048 = 262 million parameters. Then one layer. For the attention, which looks at what belongs together in the sentence, 8 million and 2 million. For the thinking afterwards, the feed forward part, 50 million. So 61 million for one layer, and 973 for 16. Together about 1.24 billion.</p>
+<p>And now the point: the table alone is a fifth of this. In a large model the layers are so numerous that the table hardly matters. In a small one it is a heavy piece. Try the second suggestion with a vocabulary of 262,000, and watch how the share climbs. A large vocabulary is useful for many languages, and a small model pays dearly for it.</p>
 {run('params')}
+<p>The program confirms it for three sizes: 21.0, 21.3 and 16.7 per cent.</p>
+<h3>Four tricks</h3>
+<p>The first trick: use one table for two things. A model needs it at the entrance, to turn words into numbers, and at the exit, to turn numbers into words. In the past there were two. If you take the same one for both, you save 262 million parameters here. In the animation it is the tick at &ldquo;tie&rdquo;. Take it out and see what happens.</p>
+<p>The second trick is about the notebook, the KV cache that you know from the chapter on budgets. In attention many heads work side by side, for example 32, and each one looks at something different. Each used to have its own notes. Now four of them share one notebook. So the notebook has only a quarter of the size, and the answers are hardly worse. This is called grouped query attention, GQA.</p>
 {table(['Trick', 'What it saves', 'Used in'], [
     ['Grouped query attention (GQA)', 'KV cache memory, by sharing key and value heads', 'Llama 3.2, Gemma, Qwen3, SmolLM2'],
     ['Tied input and output embeddings', 'One vocab sized matrix instead of two', 'Most small models'],
     ['Per layer embeddings', 'Fast memory, by streaming some weights from storage', 'Gemma 3n, Gemma 4 E2B and E4B'],
     ['Nested sub models (MatFormer)', 'One download that can run at several sizes', 'Gemma 3n'],
     ['Pruning and distillation from a bigger model', 'Training cost and quality at small size', 'Llama 3.2 1B and 3B']])}
+<p>The third trick is that of a clever cook. Not all the spices have to stand on the worktop. Some may stay in the cupboard and be fetched when needed. In Gemma 3n a part of the parameters lies in the slower storage of the telephone and is fetched layer by layer. So the model really has 5 billion parameters and only takes up the fast memory of one with 2 billion.</p>
+<p>The fourth is like a Russian doll: in the large model there is a smaller one that works by itself. If the battery is low, the app uses only the inner doll. You download one file and have two models.</p>
 ''', kw=['grouped query attention', 'GQA', 'tied embeddings', 'per layer embeddings', 'effective parameters', 'MatFormer', 'vocabulary'])
 
 K.lesson('choose', 'Choosing and running an SLM', f'''
-{talk('To pick a small language model, start from the memory budget, as in the budgets chapter. At 4 bits each billion parameters needs about half a gigabyte, plus room for the KV cache and the runtime. Then test it on your own task, not just public leaderboards. A 1 billion parameter model can be great at rewriting a message or pulling out a date, and poor at open questions about the world. For those, a hybrid design sends the hard questions to a cloud model. To try one today, install Ollama and run ollama run llama3.2:1b, or use LM Studio, or llama.cpp directly.')}
+<h3>From the memory to the name</h3>
+<p>How do you choose? Not according to who is at the top of a list this week. Begin with your budget.</p>
 {run('pick')}
+<p>The program calculates simply: billions of parameters times 4 bits divided by 8, plus 400 megabytes for the notebook and everything around it. With 800 megabytes the largest that fits is one with 0.6 billion: 300 + 400 = 700. With 1,500 it is 1.7 billion. With 2,500 it is 3.8 billion: 1,900 + 400 = 2,300. With 4,000 the answer is the same, since there is nothing larger in this small catalogue.</p>
+<p>&ldquo;The largest that fits&rdquo; is a beginning, and not always the best choice. A larger one is slower and uses more battery. If one with 1 billion solves your task in 95 of 100 cases, then you do not need one with 4.</p>
+<h3>Your own exam</h3>
+<p>Public rankings test school knowledge, mathematics and programming. You want to have a date read out of a message. These are different things. So make your own exam, 50 examples from real life, and let three candidates take it.</p>
+<p>Here is an example. Task: find the date in messages such as &ldquo;let&rsquo;s meet the Thursday after next&rdquo;. Model A with 0.6 billion: 31 of 50. Model B with 1.2 billion: 44. Model C with 3.8 billion: 47. Then you look at the 6 mistakes of B. In 4 of them it does not know what today is. You write today&rsquo;s date into the instruction, and B has 48. So a better sentence was worth more than three times as many parameters.</p>
 {scene('Smart replies in a messaging app', '<p>A team wants three short reply suggestions for every incoming message, offline. They pick a 1 billion parameter model at 4 bits, about 0.6 GB, and fine tune it on anonymised example replies with LoRA. Replies are short, so even 15 tokens per second feels instant. For anything that needs facts or long answers, the app offers a button that asks the cloud assistant instead.</p>')}
+<p>Look at the numbers in this story. A suggestion for a reply has about 8 words, perhaps 12 tokens. At 15 tokens per second that is less than a second, and the first words are there at once. For the same model an essay of 600 words would take almost a minute. The task fits the device because it is short.</p>
 {see('genai', 'ga-local', 'Open models and running LLMs locally', 'The Generative AI subject shows Ollama, LM Studio and llama.cpp step by step. This subject explains what makes them fit and run fast.')}
 {gotcha('Trusting a leaderboard score for your use case. Small models vary a lot between tasks. Build a small test set of your own prompts and score candidates on it.')}
 ''', kw=['model choice', 'Ollama', 'LM Studio', 'llama.cpp', 'evaluation', 'hybrid', 'LoRA'])
 
 K.lesson('limits', 'What small models cannot do well', f'''
-{talk('Small models are not magic. They know fewer facts, because facts take parameters to store. They make more mistakes on long multi step reasoning. They follow complex instructions less reliably. And they invent things, which is called hallucination, at least as often as big models. Good products work with these limits: they give the small model a narrow job, feed it the facts it needs in the prompt, check its output with simple rules, and keep a person or a bigger model in the loop for important decisions.')}
+<h3>What does not go into the pocket</h3>
+<p>A pocket dictionary does not lack words by accident. They had to be left out so that it fits into the pocket. With a small model it is above all facts that are missing. Facts need room. That Paris is the capital of France stands in millions of texts, and even the smallest knows it. Who was the mayor of a small town in 1923 is written in one book, and this has no room.</p>
+<p>The unpleasant thing is that it does not say so. Asked about the mayor it gives you a name, in a full sentence, in a tone of certainty. It is made up. A pocket dictionary simply has a gap at this point. A language model fills the gap with something that sounds right.</p>
+<p>The second weakness is long trains of thought. If a task needs seven steps and each one succeeds with 95 per cent, then 0.95⁷ = 0.70. In three of ten cases the end is wrong. A large one with 99 per cent per step reaches 0.93. A small difference in the single step becomes a large one at the end.</p>
 {tradeoff([
     ['Small model on the device', 'Private, offline, instant, free per call', 'Fewer facts, weaker reasoning, more hallucination on open questions'],
     ['Big model in the cloud', 'Knowledge and reasoning', 'Latency, cost, needs a network, data leaves the device'],
     ['Small model plus retrieval', 'Facts from your own documents, still on the device', 'More engineering, a local index to keep fresh']])}
+<h3>Working with a specialist</h3>
+<p>So how does one build something good with it? Treat the small model like a new employee who is quick and willing and knows little.</p>
+<p>Give it a narrow task: not &ldquo;help the customer&rdquo; but &ldquo;sort this message into one of five groups&rdquo;. Give it the facts to read: the opening hours go into the instruction, it does not have to know them. That is what the third line in the table is about, looking up things in your own documents. Check the result with simple rules: if the answer has to be a date, then test whether it is one, and otherwise ask again. And let it say &ldquo;I am not sure&rdquo;, so that the difficult cases go to a larger model or to a human being.</p>
+<p>With these four things a model with 1 billion parameters can do work for which people believed two years ago that they needed one with 100.</p>
 {see('genai', 'ga-rag', 'RAG end to end', 'Retrieval gives a small model the facts it lacks. The Generative AI subject builds it end to end.')}
 ''', kw=['limitations', 'hallucination', 'reasoning', 'narrow task', 'retrieval', 'guardrails'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs a small model with Ollama. A student sizes models with params times bits over eight. A professional picks, fine tunes and evaluates an SLM for one job and ships it quantised. An expert trains SLMs: data mixtures, distillation from teachers and designs such as per layer embeddings.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Small chat models can now run on your phone and keep your words private.</p>',
     '<p>Tokens per parameter, GQA, tied embeddings, memory at 4 bits.</p>',
@@ -121,9 +160,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Data mixtures, logit distillation, pruning large models into small ones, effective parameter designs.</p>')}
 {grow('Run an SLM.', 'Choose and fine tune one.', 'Train one.')}
 {deep('pruning plus distillation', '<p>NVIDIA’s Minitron work (2024) and Llama 3.2 both made small models by cutting a bigger trained model, removing layers, heads or neurons that matter least, then training the smaller model to copy the bigger one. This reached good quality with a small fraction of the training tokens of starting from scratch.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;A small model is a bad large one.&rdquo; Then a bicycle would be a bad lorry. For a short, clearly defined task that has to work offline, privately and at once, it is the right tool, and the large one is the wrong one. The mistake is to ask it questions for which it was not built.</p>
 ''', kw=['beginner', 'expert', 'Minitron', 'pruning', 'distillation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Install Ollama and start a model with about 1 billion parameters. Ask it three things: to shorten a paragraph that you give it, to translate a sentence, and who was the mayor of your town 100 years ago. The first two will surprise you, and the third will as well, in a different way. After this you have understood the chapter better than by reading it twice.</p>
 {recap([
     '<b>SLM</b>: about 0.1 to 8 billion parameters, runs on phones and laptops. Llama 3.2, SmolLM2, Gemma 3 and 4, Phi-4-mini, Qwen3.',
     '<b>Training</b>: far beyond Chinchilla’s 20 tokens per parameter, on high quality data, often distilled.',

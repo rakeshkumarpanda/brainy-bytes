@@ -134,39 +134,71 @@ res.cookie("session", id, { httpOnly: true, secure: true, sameSite: "lax" });'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'CSRF: requests the user never meant to send', f'''
-{talk('Browsers attach a site’s cookies to every request sent to that site, no matter which page started the request. For years that meant a page on one website could make your browser send a request to another website where you were signed in, and that site would think you sent it yourself. This is cross site request forgery, CSRF. The other page cannot read the answer, but it does not need to: changing an email address or a setting is enough to cause harm. A famous case from December 2007 showed the cost. Gmail then had a CSRF weakness in its filter settings. A web designer named David Airey had a filter silently added to his account that forwarded his mail, and his domain name was then transferred away using those forwarded emails. OWASP has mapped CSRF, known as CWE-352, to A01 Broken Access Control since 2021. The good news is that modern defences are strong and mostly built into frameworks and browsers.')}
+<h3>The signature on the blank sheet</h3>
+<p>A company has a very practical system. Whoever has the blue stamp of the management on a letter gets what is written there. On the desk of the managing director there is the stamp, and he is a busy man. His assistant puts a pile of letters in front of him, he stamps, she puts down the next one.</p>
+<p>One day somebody from outside slips a letter into the pile. &ldquo;Please change the delivery address to...&rdquo; The managing director stamps it. He has never read it. In the warehouse it is carried out, for the stamp is genuine! Nobody forged it. The right man pressed it on the right letterhead. He only never wanted it.</p>
+<p>Your browser is the managing director. The cookie is the stamp. When you are logged in to a shop, the browser presses it on every request that goes to this shop, without asking you. For a long time it did not even matter which page had caused the request. This is called cross site request forgery, CSRF. The attacker cannot see your stamp and cannot steal it. They only get you to press it on something.</p>
 {risk('If a site accepts a state changing request based only on the session cookie, a page on another website can make a signed in user’s browser send that request, and the site will act as if the user asked.')}
 {wwh('CSRF is when another website makes your browser send a request to a site where you are signed in, and that site trusts it because your cookie came along.',
      'It can change settings, emails or passwords, or make purchases, without the user meaning to, and the user often never notices.',
      'Use SameSite cookies, check Fetch Metadata or the Origin header, use framework CSRF tokens on every state changing form, and never change state with GET.')}
+<h3>The designer and his address</h3>
+<p>In December 2007 the web designer David Airey was on holiday. While he was logged in to Gmail, he had at some time visited a page which sent a request in the background. In his mailbox there had been a small new rule since then. Forward certain mail to another address. He noticed nothing of this. With the forwarded mail somebody managed to transfer his internet address to themselves, the one from which he earned his living. He got it back after a lot of trouble.</p>
+<p>It was one single click that never happened. This is what is so unpleasant about this kind: there is no strange login, no wrong password. In the logbook it says, &ldquo;David has set up a rule,&rdquo; and this is what it looks like.</p>
 {viz('ehcsrf')}
+<h3>Asha reads something else</h3>
+<p>Play the animation without protection. In a second tab Asha has some page open. It sends a request to the shop. The browser adds the cookie. The shop thinks, &ldquo;Ah, Asha,&rdquo; and changes the setting. At three points it could have been noticed, and at each one nobody was there.</p>
+<p>Now switch on the protection one after the other. With <code>SameSite</code> the browser leaves the stamp at home. With the other two the shop itself notices that something is wrong. And at the end the most important test: choose all three and let the request come from the shop&rsquo;s own page, with Asha really clicking. It goes through. A protection that also stops the real Asha is not one.</p>
 ''', kw=['CSRF', 'cross site request forgery', 'CWE-352', 'A01:2025', 'session cookie', 'state changing request', 'Gmail filter', 'David Airey'])
 
 K.lesson('samesite', 'Layer one: SameSite cookies', f'''
-{talk('The SameSite cookie attribute tells the browser when to leave a cookie at home. With SameSite=Strict, the cookie is sent only when the request starts on the same site. With SameSite=Lax, it is also sent when a user clicks an ordinary link from another site to yours, but not with form posts, images or scripts from other sites. With SameSite=None, it is always sent, and the cookie must also be marked Secure. Since 2020, starting with Chrome 80, Chromium based browsers treat cookies with no SameSite attribute as Lax, which removed a lot of CSRF risk across the web. Still, set the attribute yourself, every time, because browsers differ and because Lax does not protect actions that wrongly use GET. A useful extra is the __Host- name prefix, which forces the cookie to be Secure, host only and with Path=/.')}
+<h3>The house key and the neighbours</h3>
+<p>You have a key that opens your front door. It makes no sense for it to jump into the lock by itself whenever somebody out on the street says your address aloud. But this is how cookies worked for 25 years. No matter who said the address, the key came along.</p>
+<p><code>SameSite</code> is a small sentence on the key. &ldquo;Only come along if I am setting off from home.&rdquo;</p>
 {run('samesite')}
+<h3>Five journeys</h3>
+<p>First line, <code>None</code>: a foreign page sends a form, and the cookie comes along. This is the old behaviour. Second line, <code>Lax</code>: the same request, and the cookie stays at home. This has solved the problem from the animation.</p>
+<p>Third line, <code>Lax</code> again. This time Asha clicks on an ordinary link to the shop in a newspaper article. The cookie comes along, and she is logged in as usual. This is why Lax is so popular. Fourth line, <code>Strict</code>: the same click on the link, and the cookie does not come along. Asha arrives and is not logged in. She wonders. She reloads the page and suddenly is. For a bank this is acceptable, for a shop it is annoying.</p>
+<p>And the fifth: Asha is on the shop&rsquo;s own page. With Lax the cookie of course comes along there. Everything as always.</p>
 {table(['SameSite value', 'Sent on cross site form post', 'Sent on cross site link click', 'Use it for'], [
     ['Strict', 'No', 'No', 'Banking style apps where users rarely arrive from links'],
     ['Lax', 'No', 'Yes', 'Most session cookies, the sensible default'],
     ['None (with Secure)', 'Yes', 'Yes', 'Only cookies that truly must work inside other sites, such as embedded widgets']])}
+<h3>The trap with GET</h3>
+<p>Lax has one gap, and it is one that you make yourself. Suppose that in your shop one can delete an account through a simple link, <code>/account/delete</code>. Links are allowed to take the cookie along. So one single link in an email is enough.</p>
+<p>The rule is as old as the web and nevertheless it is broken every day. With a link one looks at something. Whoever wants to change something sends a form. If somebody opens all the links on a page in advance, as some browsers and all search engines do, then nothing may happen.</p>
 {note('SameSite works per site, not per origin. Two subdomains of the same registered domain count as the same site, so a weak subdomain can still send same site requests. Tokens and Origin checks cover that gap.', 'warn')}
 ''', kw=['SameSite', 'Lax', 'Strict', 'None', 'Secure', 'Chrome 80', '__Host- prefix', 'cookie attributes', 'same site', 'subdomain'])
 
 K.lesson('token', 'Layer two: CSRF tokens done by the framework', f'''
-{talk('The classic defence is a CSRF token, also called the synchroniser token pattern. The server makes a long random secret for each session and puts it in every form it serves, usually as a hidden field, or in a header for JavaScript apps. When a form comes back, the server checks the token matches. Another website cannot read your pages, so it cannot learn the token, and its forged request fails. You rarely need to write this yourself. Django, Rails, Laravel, Spring Security, ASP.NET Core and many others do it automatically. The common real world mistakes are switching it off for one endpoint to fix a bug, forgetting it on JSON endpoints, and comparing tokens in a way that leaks timing.')}
+<h3>The cloakroom ticket</h3>
+<p>At the theatre you hand in your coat and get a number. Half of it hangs on the coat, the other half you hold in your hand. When you come back, the two are compared. Somebody who only knows that you have a brown coat here does not get it.</p>
+<p>The CSRF token is such a ticket. The shop puts a long random number into every form that it hands out. When the form comes back, it looks whether the number is right. The foreign page can send a request, and it can get the browser to stamp it. But it has never seen the shop&rsquo;s form. So it does not know the number.</p>
 {run('csrf_token')}
+<h3>Three people at the cloakroom</h3>
+<p><code>real form post -&gt; True</code>. The person has the ticket. <code>post with no token -&gt; False</code>. This was our foreign page. <code>post with a guess -&gt; False</code>. Somebody has thought up a number. With a random number of this length they would need longer than the universe has existed.</p>
+<p>At one place in the code it does not say <code>==</code> but a special function for comparing. An ordinary comparison stops at the first wrong character. So for a guess whose first three characters are right it takes a tiny bit longer. Whoever can measure this can feel their way forward. The special function always takes the same time.</p>
 {show('the framework does the work, in a Django template', DJANGO, {3: 'This tag adds the hidden token field.', 1: 'Django’s CSRF middleware checks every POST automatically.'}, 'html')}
+<h3>It is already there</h3>
+<p>In Django it is one single line in the form, and in many others not even that. The frameworks have had this built in for many years and it is switched on.</p>
 {table(['Framework', 'Built in CSRF protection', 'Common way it gets weakened'], [
     ['Django', 'CsrfViewMiddleware and the csrf_token tag', '@csrf_exempt on a view'],
     ['Ruby on Rails', 'protect_from_forgery, on by default', 'skip_forgery_protection'],
     ['Spring Security', 'CSRF protection on by default', 'http.csrf().disable() for convenience'],
     ['ASP.NET Core', 'Antiforgery tokens with ValidateAntiForgeryToken', 'IgnoreAntiforgeryToken'],
     ['Laravel', 'VerifyCsrfToken middleware and @csrf', 'Adding routes to the except list']])}
+<p>Read the right column. This is a collection of the most frequent sentences from a Friday afternoon. &ldquo;The form does not work with the new app. Ah, if I switch this off, it does.&rdquo; Nobody writes down that it is off. If you want to do something useful in ten minutes, then search for these five words in your code. For every hit there should be a reason beside it, and mostly there is none.</p>
 ''', kw=['CSRF token', 'synchroniser token', 'hidden field', 'double submit cookie', 'Django', 'Rails', 'Spring Security', 'ASP.NET Core', 'Laravel', 'csrf_exempt', 'hmac.compare_digest'])
 
 K.lesson('fetchmeta', 'Layer three: Fetch Metadata and Origin checks', f'''
-{talk('Modern browsers add Fetch Metadata headers to every request, and the most useful one is Sec-Fetch-Site. It says whether the request came from the same origin, the same site, another site, or straight from the user, for example by typing the address. A server can refuse any state changing request marked cross-site, while still allowing normal links from other sites. This is called a resource isolation policy, and Google’s web.dev guide describes it. The older Origin header gives similar information for POST requests. Both are cheap to check, need no changes to forms, and make a strong extra layer next to SameSite and tokens.')}
+<h3>The postmark</h3>
+<p>On a letter there is a postmark. The sender can write on the envelope what he wants, &ldquo;from the tax office&rdquo; for example. The stamp comes from the post office, and it says where the letter was posted. A letter from the tax office that was posted in a holiday resort is worth a second look.</p>
+<p>Modern browsers put such a postmark on every request. <code>Sec-Fetch-Site</code> says where it comes from. From your own page, from a sister page, from a completely foreign one, or the person typed the address themselves. No page can change it. It is the browser that does the stamping.</p>
 {run('fetch_meta')}
+<h3>Five letters</h3>
+<p>The first is from our own page and wants to change something. Allowed. The second is from a foreign page and wants to change something. Refused, that was the attack. The third comes from a foreign page as well, but it is an ordinary click on a link. Of course this is allowed, otherwise nobody could link to us any more.</p>
+<p>The fourth is interesting. A foreign page wants to include one of our pictures. Here it is refused. One does not have to do that, but it prevents somebody from finding out through such inclusions whether you are logged in with us.</p>
+<p>The fifth has no postmark, <code>None</code>. This is a very old browser or a program without a browser. The rule lets it through. This is a decision. If one refused it, then one would shut out old devices. Since the other two layers still exist, one can afford it here.</p>
 {show('a resource isolation check in Express', EXPRESS, {3: 'The browser sets this header. Pages cannot fake it.', 5: 'Refuse unsafe methods that came from other sites.', 10: 'Cookie flags as a second layer.'}, 'javascript')}
 {steps('A complete CSRF defence plan', ['Never change anything with GET. Use POST, PUT, PATCH or DELETE.',
        'Session cookies with SameSite=Lax (or Strict), Secure and HttpOnly.',
@@ -174,11 +206,20 @@ K.lesson('fetchmeta', 'Layer three: Fetch Metadata and Origin checks', f'''
        'Refuse cross-site state changing requests using Sec-Fetch-Site, falling back to the Origin header.',
        'Ask for the password again, or a second factor, before very sensitive changes such as email or password.',
        'Log refused cross site attempts so you can spot the page sending them.'])}
+<h3>Which of the three</h3>
+<p>People like to ask which one is the best. SameSite is a line of settings and catches almost everything. The token is already in your framework. The postmark is ten lines at a central place and then applies to every form, including the one that somebody will write next year. None of them costs anything worth mentioning. So take all three.</p>
+<p>The fifth point in the plan is the fourth layer. If somebody wants to change their email address, then ask for the password again. No foreign page can type that in. It is a nuisance, but one that people understand, since it happens rarely and at something important.</p>
 ''', kw=['Fetch Metadata', 'Sec-Fetch-Site', 'Sec-Fetch-Mode', 'Origin header', 'resource isolation policy', 'Express', 're-authentication', 'GET must be safe'])
 
 K.lesson('click', 'Clickjacking and how to stop it', f'''
-{talk('Clickjacking is a cousin of CSRF. Another website loads your real page inside an invisible frame and places it under something tempting, so a user who thinks they are clicking a harmless button actually clicks a button on your page. Jeremiah Grossman and Robert Hansen named it in 2008, and in February 2009 a Twitter worm used a hidden frame with a button labelled “Don’t Click” to make users post the same message. The fix is simple and belongs on almost every page: tell browsers that other sites may not put your pages in frames. The modern way is the CSP directive frame-ancestors. The older X-Frame-Options header still helps old browsers, so many sites send both.')}
+<h3>The sheet of glass</h3>
+<p>Imagine that somebody lays a sheet of glass on your bank form. On the glass is painted, &ldquo;Click here and win a bicycle.&rdquo; The glass is transparent only for your finger, so to speak. You press on the bicycle, and beneath it is the button &ldquo;Transfer&rdquo;.</p>
+<p>On the web this works by loading your page inside another one, in an invisible frame. This is called clickjacking. In 2009 there was a button on Twitter with the label &ldquo;Don&rsquo;t Click&rdquo;. Naturally everybody clicked. Underneath lay the real Twitter button, and so everybody spread the same message.</p>
+<p>None of the three layers from before is a certain protection here. The click is real. The person sits on the real page of the shop, only they do not see it.</p>
 {run('frame_check')}
+<h3>Which page may be put under glass</h3>
+<p><code>/login</code> says, &ldquo;Nobody may show me in a frame.&rdquo; <code>/settings</code> says, &ldquo;Only my own house may.&rdquo; And <code>/delete</code> says nothing at all. Of all pages it is the one with the delete button.</p>
+<p>That is not a coincidence in this example. It often is like this in real life. Somebody adds the header by hand to the pages that they think of. So set it for all of them at one central place and then allow exceptions, and not the other way round.</p>
 {table(['Header', 'Value', 'Meaning'], [
     ['Content-Security-Policy', '<code>frame-ancestors &#39;none&#39;</code>', 'No site may frame this page'],
     ['Content-Security-Policy', '<code>frame-ancestors &#39;self&#39;</code>', 'Only this same origin may frame it'],
@@ -189,18 +230,25 @@ K.lesson('click', 'Clickjacking and how to stop it', f'''
 ''', kw=['clickjacking', 'UI redressing', 'frame-ancestors', 'X-Frame-Options', 'DENY', 'SAMEORIGIN', 'iframe', 'frame busting', 'Twitter Don’t Click worm', 'Grossman', 'Hansen'])
 
 K.lesson('setup', 'Setting it up on common stacks', f'''
-{talk('Here is how teams switch these defences on. Most of it is configuration, not new code.')}
+<h3>Ten minutes with a checklist</h3>
 {setup('CSRF and clickjacking settings', [
     ['Django', 'Keep <code>django.middleware.csrf.CsrfViewMiddleware</code> and <code>XFrameOptionsMiddleware</code>. Set <code>SESSION_COOKIE_SAMESITE = "Lax"</code>, <code>SESSION_COOKIE_SECURE = True</code>, <code>CSRF_COOKIE_SECURE = True</code>'],
     ['Express', '<code>npm install helmet</code>, then <code>app.use(helmet())</code>, which sends frame-ancestors and X-Frame-Options. Add the Fetch Metadata check and cookie flags shown above'],
     ['Spring Security', 'Leave CSRF protection on. Use <code>CookieCsrfTokenRepository</code> for single page apps. Headers support adds X-Frame-Options by default'],
     ['Nginx', '<code>add_header Content-Security-Policy "frame-ancestors &#39;self&#39;" always</code> and <code>add_header X-Frame-Options SAMEORIGIN always</code>'],
     ['Check it', 'Browser developer tools, Network tab: look at Set-Cookie for SameSite and at the response headers for frame-ancestors']])}
+<h3>What you see in the browser</h3>
+<p>Open your own app, press F12, and choose the network tab. Log in. Now click on the answer and look for the line <code>Set-Cookie</code>. There should be three words in it, <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>. If one of them is missing, then you know what you are doing this afternoon.</p>
+<p>Then look for <code>frame-ancestors</code> in the headers of the page. If it is not there, then make yourself a small test file on your own computer with a single line that loads your page in a frame. If it appears, then anybody can do that. After the repair the frame stays empty, and in the console there is a message about why.</p>
+<p>There is one mistake to avoid when copying settings. The cookie flag <code>Secure</code> means that it is only sent over https. On your own computer without https it may be that you can then no longer log in. Browsers make an exception for <code>localhost</code>, but not for an address in the home network. Many people then switch the flag off &ldquo;for a moment&rdquo;. Make it depend on where the program is running, and not on somebody&rsquo;s memory.</p>
 ''', kw=['setup', 'Django settings', 'SESSION_COOKIE_SAMESITE', 'Helmet', 'Spring Security', 'CookieCsrfTokenRepository', 'Nginx add_header'])
 
 K.lesson('detect', 'Detecting CSRF and clickjacking problems', f'''
-{talk('Most detection here happens before release. Scanners and code review look for state changes on GET, CSRF protection switched off, cookies missing SameSite and pages missing frame protection. In production, refused cross site requests are worth logging: many refusals for one endpoint from one outside origin usually means a page somewhere is sending them, and that page may be targeting your users. Users reporting settings they did not change is another signal, especially email or password changes followed by a password reset.')}
+<h3>The returned letters</h3>
+<p>Most of these mistakes one finds before anything happens, by searching. In operation the refused requests are interesting. If a letter with a strange postmark comes back, then this means two things. The protection is working. And somewhere there is somebody who is posting such letters.</p>
 {run('origin_log')}
+<p><code>/settings/email from https://other.example x3</code>. Three attempts to change the email address, all from the same foreign page. So this page is running at the moment and is visited by people who are customers of ours. Perhaps it is a partner who has built something in wrongly. Or it is something else. In both cases one opens it, carefully and in a separate environment, and looks.</p>
+<p><code>from null x1</code> says less. Some browsers do this for data protection reasons. One single one is nothing.</p>
 {detect('Where CSRF and clickjacking show up', [
     ['State change on a GET endpoint', 'Code review, SAST, API inventory', 'Change to POST and add protection'],
     ['csrf_exempt or csrf disabled', 'Code search in pull requests', 'Remove or justify in writing'],
@@ -208,29 +256,53 @@ K.lesson('detect', 'Detecting CSRF and clickjacking problems', f'''
     ['Pages without frame-ancestors or X-Frame-Options', 'Header scanners such as the frame_check program', 'Add the headers site wide'],
     ['Bursts of refused cross site POSTs', 'Application logs, SIEM', 'Find the sending page, warn users if needed'],
     ['Email change followed quickly by a password reset', 'Account audit logs', 'Hold the change, alert the user on the old address']])}
+<h3>Two things shortly after each other</h3>
+<p>The last line in the table is the strongest sign. First the email address is changed. Four minutes later somebody presses &ldquo;Forgot password&rdquo;, and the link goes to the new address. For the real owner this order makes no sense. If they have just changed their address, then they are logged in and know their password.</p>
+<p>So one builds in a pause. The new address only becomes valid after a day, and until then a message goes to the old one, &ldquo;Was this you?&rdquo; David Airey would have had one day.</p>
 {attck([
     ['Account Manipulation (T1098)', 'Prevent: tokens, SameSite, re-authentication. Detect: audit logs of email and password changes.'],
     ['Email Collection: email forwarding rule (T1114.003)', 'Detect: new forwarding rules, as in the 2007 Gmail case. Respond: remove and notify.']])}
 ''', kw=['detection', 'SAST', 'header scanner', 'audit log', 'forwarding rule', 'T1098', 'T1114.003', 'account manipulation'])
 
 K.lesson('teams', 'Red, Blue and Purple on CSRF and clickjacking', f'''
+<h3>A test page with one form</h3>
 {teams('With written permission, lists every state changing endpoint and checks each one for token, SameSite, Origin and frame protection, reporting gaps with the exact endpoint.',
        'Keeps framework protection on, sets cookie flags and frame headers site wide, adds Fetch Metadata checks, and logs refused cross site requests.',
        'Agrees a harmless test on a test account, such as changing a newsletter setting from a test page on another origin, and checks that it is refused and logged.')}
+<p>For this test Purple needs one single file on another computer in the laboratory. In it there is a form that wants to switch the newsletter of a test account on or off. Nothing that could hurt anybody. They log in with the test account in one tab and open the file in the other.</p>
+<p>Expected: refused, with a line in the logbook and the origin in it. What came out at the first attempt in many teams is, &ldquo;Refused, yes. In the logbook there is nothing.&rdquo; The framework had thrown the request away long before the own code for writing the log was reached. One can live with this until one day one wants to know which page is attacking the customers. So one adds it.</p>
 {lab('In PortSwigger Web Security Academy, read the free learning material on CSRF, SameSite restrictions and clickjacking, and for each lab note which of the three layers in this chapter would have stopped it. In your own Juice Shop, use the browser developer tools to look at the Set-Cookie and frame related headers it sends.')}
 ''', kw=['red team', 'blue team', 'purple team', 'PortSwigger Web Security Academy', 'Juice Shop'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that a cookie alone does not prove the user meant to act. A student sets SameSite and keeps framework tokens on. A professional adds Fetch Metadata checks, frame headers and logging across many services. An expert designs platforms where every service gets these protections by default.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Never change state with GET. Cookies get SameSite=Lax, Secure, HttpOnly.</p>',
     '<p>Framework CSRF tokens on every form and JSON endpoint. frame-ancestors on every page.</p>',
     '<p>Fetch Metadata resource isolation, Origin checks, re-authentication for sensitive changes, logging of refusals.</p>',
     '<p>Platform level defaults in gateways and frameworks, and measuring coverage across hundreds of services.</p>')}
 {grow('Spot GET endpoints that change things.', 'Configure tokens, SameSite and frame headers.', 'Roll out Fetch Metadata and logging across a platform.')}
+<h3>Three nets with holes</h3>
+<p>Suppose each of the three layers has a gap in one request out of a hundred. An old browser, a forgotten form, an exception. If you only have one of them, then one in a hundred attempts gets through. With 10,000 customers who visit a bad page that would be 100.</p>
+<p>With two layers that do not depend on each other it is one in ten thousand, that is one customer. With three it is one in a million. So the sum is multiplied and not added, and this is the whole secret behind layers.</p>
+<p>But notice the condition, &ldquo;that do not depend on each other&rdquo;. If all three are switched off by the same line, then you have one layer in three coats. With <code>@csrf_exempt</code> and an old address that uses GET, this is quickly the case. So when you count your layers, ask yourself for each pair whether there is a single mistake that switches off both of them.</p>
+<h3>A second example: the mill in the Alentejo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a village in the south of Portugal there is an olive mill to which 80 families bring their harvest. In the office sits Dona Conceição. When a family wants to do something, take out oil, sell it, change the account, then she puts a slip of paper in front of them, and they sign it. The signature is what counts.</p>
+<p>In the harvest there is a queue out to the road. People sign quickly. One evening Rui, the son of the Matos family, had signed five slips. Four were delivery notes. The fifth said that the proceeds were to go into a different account in future. A man whom nobody knew had put it into the pile that lay on the counter. &ldquo;This is my signature,&rdquo; said Rui, when he saw it. &ldquo;But I have never decided that.&rdquo;</p>
+<p>Dona Conceição did not sleep well that night. The next day she changed three things.</p>
+<p>First: slips are only signed if she herself has fetched them out of the drawer in this conversation. On each there is a number that she writes in her book beforehand. If somebody comes with a signed slip whose number is not in the book, then it is a piece of paper with a nice signature.</p>
+<p>Second: she now asks, &ldquo;Where do you come from with this?&rdquo; If someone says, &ldquo;It was lying outside on the counter,&rdquo; then this is sufficient for a delivery note that somebody wants to read. For the account it is not.</p>
+<p>Third: for everything that concerns the account the family has to be there with an identity card. On the same day a message goes to the old telephone number. &ldquo;Somebody wants to change your account from the 15th onwards. If it was not you, call us.&rdquo; In four years it has been necessary once. It was a grandmother who had really wanted it and had not told the others. &ldquo;That was an interesting Sunday for this family,&rdquo; says Dona Conceição.</p>
+<p>There was one more thing. On the counter there used to be a sheet of blotting paper with an advertisement printed on it. Somebody pointed out to her that one could lay it over a slip so that only the line for the signature was still showing. Nobody had ever done it. But she threw it away. &ldquo;A slip lies open on the table,&rdquo; she says. &ldquo;Nothing on top of it. Then whoever signs sees what they are signing.&rdquo;</p>
+<p>In winter, when there is little going on, she goes through the book and looks for numbers that never came back, and for slips without a number. There are always a few. Mostly it is coffee.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We only use JSON and no forms, so this does not concern us.&rdquo; The browser does not mind what is in the letter. As long as the cookie comes along by itself, the question is always the same: did the person want this? Only if your app does not use cookies at all but adds a key itself to every request does the problem disappear. Then others come in its place, for instance where the key is kept. Whoever has decided against cookies has not finished the subject. They have changed it.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Look at what you signed in the last month. A parcel, a school letter, a contract, a tick at the bottom of a form. For which of them could you say today what it said? Your browser is just as absent-minded as you are when it is raining and the courier is in a hurry.</p>
+<p>Then watch how the bank does it when you change something important. It asks again. It sends a code, and in the message there is what the code is for, &ldquo;To change your address&rdquo;. This small half-sentence is the best protection against the pile of letters, as it lets you read what you are signing.</p>
 {recap([
     '<b>CSRF</b>: another site makes the signed in user’s browser send a request. CWE-352, mapped to A01. Gmail filter case 2007.',
     '<b>SameSite</b>: Lax by default in Chromium since 2020, but set it yourself. Strict, Lax, None plus Secure. __Host- prefix.',

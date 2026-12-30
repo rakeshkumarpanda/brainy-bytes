@@ -1,0 +1,59 @@
+//== java
+void timerRunsOut() {
+@cand     term++;
+@self     votedFor = me;
+@self     votes = 1;
+@ask     askAllForVotes(term);
+}
+
+boolean asked(String candidate, int theirTerm) {
+@once     if (votedFor == null || votedFor.equals(candidate)) {
+@yes         votedFor = candidate;
+@yes         return true;
+    }
+@no     return false;
+}
+//== typescript
+function timerRunsOut(): void {
+@cand   term += 1;
+@self   votedFor = me;
+@self   votes = 1;
+@ask   askAllForVotes(term);
+}
+
+function asked(candidate: string, theirTerm: number): boolean {
+@once   if (votedFor === null || votedFor === candidate) {
+@yes     votedFor = candidate;
+@yes     return true;
+  }
+@no   return false;
+}
+//== go
+func (n *Node) timerRunsOut() {
+@cand 	n.term++
+@self 	n.votedFor, n.votes = n.me, 1
+@ask 	n.askAllForVotes(n.term)
+}
+
+func (n *Node) asked(candidate string, theirTerm int) bool {
+@once 	if n.votedFor == "" || n.votedFor == candidate {
+@yes 		n.votedFor = candidate
+@yes 		return true
+	}
+@no 	return false
+}
+//== rust
+fn timer_runs_out(&mut self) {
+@cand     self.term += 1;
+@self     self.voted_for = Some(self.me);
+@self     self.votes = 1;
+@ask     self.ask_all_for_votes(self.term);
+}
+
+fn asked(&mut self, candidate: NodeId, their_term: u64) -> bool {
+@once     if self.voted_for.is_none_or(|v| v == candidate) {
+@yes         self.voted_for = Some(candidate);
+@yes         return true;
+    }
+@no     false
+}

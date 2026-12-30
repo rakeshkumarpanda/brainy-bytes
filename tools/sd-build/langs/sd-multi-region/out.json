@@ -1,0 +1,241 @@
+{
+"as:plan": {
+"go": {
+"sha": "52bbaa08fbb0b18a",
+"wants": [
+"[1440,1999]",
+"[1440,1700]",
+"[1440,1999]",
+"[0,1439]",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "ca1dc40749b15098",
+"wants": [
+"(1440, 1999)",
+"(1440, 1700)",
+"(1440, 1999)",
+"(0, 1439)",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "a97e2066baedf7ff",
+"wants": [
+"[1440,1999]",
+"[1440,1700]",
+"[1440,1999]",
+"[0,1439]",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "4675ce41b86255bb",
+"wants": [
+"\"(1440, 1999)\"",
+"\"(1440, 1700)\"",
+"\"(1440, 1999)\"",
+"\"(0, 1439)\"",
+"\"None\""
+],
+"run": true
+},
+"typescript": {
+"sha": "2b740ac513d85fb4",
+"wants": [
+"[1440,1999]",
+"[1440,1700]",
+"[1440,1999]",
+"[0,1439]",
+"null"
+],
+"run": true
+}
+},
+"as:strings": {
+"go": {
+"sha": "ad18502c7ddb9f7b",
+"wants": [
+"[\"login\"]",
+"[\"login\",\"dns\"]",
+"[]",
+"[\"b\"]"
+],
+"run": true
+},
+"java": {
+"sha": "3067fba23c4575e5",
+"wants": [
+"[login]",
+"[login, dns]",
+"[]",
+"[b]"
+],
+"run": true
+},
+"javascript": {
+"sha": "09d953c97c36f5a1",
+"wants": [
+"[\"login\"]",
+"[\"login\",\"dns\"]",
+"[]",
+"[\"b\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "daa93f8cbc842a26",
+"wants": [
+"[\"login\"]",
+"[\"login\", \"dns\"]",
+"[]",
+"[\"b\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "40eda97c757b4e74",
+"wants": [
+"[\"login\"]",
+"[\"login\",\"dns\"]",
+"[]",
+"[\"b\"]"
+],
+"run": true
+}
+},
+"cells": {
+"go": {
+"sha": "9b93ae0e6f2c6a63",
+"out": " 1 cells: smallest 5000, largest 5000 customers\n          shop-777 is poisonous and takes down 5000 of 5000 = 100.0%\n10 cells: smallest  463, largest  519 customers\n          shop-777 is poisonous and takes down  517 of 5000 = 10.3%\n50 cells: smallest   88, largest  115 customers\n          shop-777 is poisonous and takes down  113 of 5000 = 2.3%"
+},
+"java": {
+"sha": "54cbf00605a131f0",
+"out": " 1 cells: smallest 5000, largest 5000 customers\n          shop-777 is poisonous and takes down 5000 of 5000 = 100.0%\n10 cells: smallest  463, largest  519 customers\n          shop-777 is poisonous and takes down  517 of 5000 = 10.3%\n50 cells: smallest   88, largest  115 customers\n          shop-777 is poisonous and takes down  113 of 5000 = 2.3%"
+},
+"javascript": {
+"sha": "4feca0932ea0d730",
+"out": " 1 cells: smallest 5000, largest 5000 customers\n          shop-777 is poisonous and takes down 5000 of 5000 = 100.0%\n10 cells: smallest  463, largest  519 customers\n          shop-777 is poisonous and takes down  517 of 5000 = 10.3%\n50 cells: smallest   88, largest  115 customers\n          shop-777 is poisonous and takes down  113 of 5000 = 2.3%"
+},
+"rust": {
+"sha": "49815c69a87ec509",
+"out": " 1 cells: smallest 5000, largest 5000 customers\n          shop-777 is poisonous and takes down 5000 of 5000 = 100.0%\n10 cells: smallest  463, largest  519 customers\n          shop-777 is poisonous and takes down  517 of 5000 = 10.3%\n50 cells: smallest   88, largest  115 customers\n          shop-777 is poisonous and takes down  113 of 5000 = 2.3%"
+},
+"typescript": {
+"sha": "d895c03ac643d059",
+"out": " 1 cells: smallest 5000, largest 5000 customers\n          shop-777 is poisonous and takes down 5000 of 5000 = 100.0%\n10 cells: smallest  463, largest  519 customers\n          shop-777 is poisonous and takes down  517 of 5000 = 10.3%\n50 cells: smallest   88, largest  115 customers\n          shop-777 is poisonous and takes down  113 of 5000 = 2.3%"
+}
+},
+"drill": {
+"go": {
+"sha": "49b839686d5ea1a0",
+"out": "good.dump     exists: yes   not empty: yes   drill: PASS  20000 orders worth 8920200 cents\nbroken.dump   exists: yes   not empty: yes   drill: FAIL  pg_restore: could not read from input file: end of file\npartial.dump  exists: yes   not empty: yes   drill: FAIL  the table orders is missing"
+},
+"java": {
+"sha": "7c290f607cec29a5",
+"out": "good.dump     exists: yes   not empty: yes   drill: PASS  20000 orders worth 8920200 cents\nbroken.dump   exists: yes   not empty: yes   drill: FAIL  pg_restore: could not read from input file: end of file\npartial.dump  exists: yes   not empty: yes   drill: FAIL  the table orders is missing"
+},
+"javascript": {
+"sha": "70843a526b90ff6c",
+"out": "good.dump     exists: yes   not empty: yes   drill: PASS  20000 orders worth 8920200 cents\nbroken.dump   exists: yes   not empty: yes   drill: FAIL  pg_restore: could not read from input file: end of file\npartial.dump  exists: yes   not empty: yes   drill: FAIL  the table orders is missing"
+},
+"rust": {
+"sha": "6000b3036f91f664",
+"out": "good.dump     exists: yes   not empty: yes   drill: PASS  20000 orders worth 8920200 cents\nbroken.dump   exists: yes   not empty: yes   drill: FAIL  pg_restore: could not read from input file: end of file\npartial.dump  exists: yes   not empty: yes   drill: FAIL  the table orders is missing"
+},
+"typescript": {
+"sha": "b708b45884521c6e",
+"out": "good.dump     exists: yes   not empty: yes   drill: PASS  20000 orders worth 8920200 cents\nbroken.dump   exists: yes   not empty: yes   drill: FAIL  pg_restore: could not read from input file: end of file\npartial.dump  exists: yes   not empty: yes   drill: FAIL  the table orders is missing"
+}
+},
+"objectives": {
+"go": {
+"sha": "f4474078a51ead27",
+"out": "work lost: 11.3 hours\n  until noticed     15 min\n  until decided     35 min\n  copying          120 min\n  checking          30 min\nclosed for: 3.3 hours\npromise of 1 hour lost work kept:  false\npromise of 4 hours closed kept:    true",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "9dc599bd0cdab23f",
+"out": "work lost: 11.3 hours\n  until noticed     15 min\n  until decided     35 min\n  copying          120 min\n  checking          30 min\nclosed for: 3.3 hours\npromise of 1 hour lost work kept:  false\npromise of 4 hours closed kept:    true",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "7aa587d09efa4ba7",
+"out": "work lost: 11.3 hours\n  until noticed     15 min\n  until decided     35 min\n  copying          120 min\n  checking          30 min\nclosed for: 3.3 hours\npromise of 1 hour lost work kept:  false\npromise of 4 hours closed kept:    true",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9a23b0c217c06b43",
+"out": "work lost: 11.3 hours\n  until noticed     15 min\n  until decided     35 min\n  copying          120 min\n  checking          30 min\nclosed for: 3.3 hours\npromise of 1 hour lost work kept:  false\npromise of 4 hours closed kept:    true",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "81c8e45a5abe09cd",
+"out": "work lost: 11.3 hours\n  until noticed     15 min\n  until decided     35 min\n  copying          120 min\n  checking          30 min\nclosed for: 3.3 hours\npromise of 1 hour lost work kept:  false\npromise of 4 hours closed kept:    true",
+"run": true,
+"step": true
+}
+},
+"pitr": {
+"go": {
+"sha": "d50e0b681cac8a2e",
+"out": "night:     base backup taken with 1000 orders\nday:       the shop has 1250 orders\naccident:  the shop has 0 orders, the replica has 0\nrestored:  the new server has 1250 orders\nand it takes new orders again: 1251"
+},
+"java": {
+"sha": "95e579d1ba2441a0",
+"out": "night:     base backup taken with 1000 orders\nday:       the shop has 1250 orders\naccident:  the shop has 0 orders, the replica has 0\nrestored:  the new server has 1250 orders\nand it takes new orders again: 1251"
+},
+"javascript": {
+"sha": "c7aab14a64545849",
+"out": "night:     base backup taken with 1000 orders\nday:       the shop has 1250 orders\naccident:  the shop has 0 orders, the replica has 0\nrestored:  the new server has 1250 orders\nand it takes new orders again: 1251"
+},
+"rust": {
+"sha": "7e07daf37ce22ac5",
+"out": "night:     base backup taken with 1000 orders\nday:       the shop has 1250 orders\naccident:  the shop has 0 orders, the replica has 0\nrestored:  the new server has 1250 orders\nand it takes new orders again: 1251"
+},
+"typescript": {
+"sha": "0d1f6411ab96a755",
+"out": "night:     base backup taken with 1000 orders\nday:       the shop has 1250 orders\naccident:  the shop has 0 orders, the replica has 0\nrestored:  the new server has 1250 orders\nand it takes new orders again: 1251"
+}
+},
+"spare": {
+"go": {
+"sha": "fe424163346c483b",
+"out": "regions   load each   room each needs   bought in all   idle on a normal day\n   2          450            900            1800               50%\n   3          300            450            1350               33%\n   4          225            300            1200               25%\n   6          150            180            1080               17%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "edddc2e4e725fb7e",
+"out": "regions   load each   room each needs   bought in all   idle on a normal day\n   2          450            900            1800               50%\n   3          300            450            1350               33%\n   4          225            300            1200               25%\n   6          150            180            1080               17%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5fea730dbbed9fd2",
+"out": "regions   load each   room each needs   bought in all   idle on a normal day\n   2          450            900            1800               50%\n   3          300            450            1350               33%\n   4          225            300            1200               25%\n   6          150            180            1080               17%",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "44cf844c76f7289c",
+"out": "regions   load each   room each needs   bought in all   idle on a normal day\n   2          450            900            1800               50%\n   3          300            450            1350               33%\n   4          225            300            1200               25%\n   6          150            180            1080               17%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a171db34c0dbb6a7",
+"out": "regions   load each   room each needs   bought in all   idle on a normal day\n   2          450            900            1800               50%\n   3          300            450            1350               33%\n   4          225            300            1200               25%\n   6          150            180            1080               17%",
+"run": true,
+"step": true
+}
+}
+}

@@ -1,0 +1,44 @@
+//== java
+int read(Copy copy) {
+@wait     while (copy.version() < token) waitAMoment();
+@get     int v = copy.version();
+@token     token = Math.max(token, v);
+@ret     return v;
+}
+
+void write(String value) {
+@write     token = primary.write(value);
+}
+//== typescript
+async function read(copy: Copy): Promise<number> {
+@wait   while (copy.version < token) await waitAMoment();
+@get   const v = copy.version;
+@token   token = Math.max(token, v);
+@ret   return v;
+}
+
+async function write(value: string): Promise<void> {
+@write   token = await primary.write(value);
+}
+//== go
+func (s *Session) Read(copy *Copy) int {
+@wait 	for copy.Version() < s.token { waitAMoment() }
+@get 	v := copy.Version()
+@token 	s.token = max(s.token, v)
+@ret 	return v
+}
+
+func (s *Session) Write(value string) {
+@write 	s.token = primary.Write(value)
+}
+//== rust
+fn read(&mut self, copy: &Copy) -> u64 {
+@wait     while copy.version() < self.token { wait_a_moment(); }
+@get     let v = copy.version();
+@token     self.token = self.token.max(v);
+@ret     v
+}
+
+fn write(&mut self, value: &str) {
+@write     self.token = primary.write(value);
+}

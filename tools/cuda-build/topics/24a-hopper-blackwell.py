@@ -160,13 +160,18 @@ print("tiles of this size that fit at once:", cols // alloc)
 ''', stdin='128\n256\n')
 
 K.lesson('hopper', 'What Hopper added', f'''
-<p>Every GPU generation adds a few tricks that change how the fastest kernels are written. Hopper (the H100, compute capability 9.0, 2022) added more of them than any generation before it, all aimed at one problem: the tensor cores had become so fast that ordinary code could not feed them data quickly enough.</p>
+<h3>A workshop that has become too fast for itself</h3>
+<p>A carpenter buys a new planing machine. It is ten times as fast as the old one. In the first week he is delighted. In the second he notices that it stands still most of the time. The boards are in the shed across the yard, and somebody has to carry them over. The apprentice who carries can&rsquo;t also stack the finished ones. And the door between the two rooms is so narrow that nobody can get past anybody else.</p>
+<p>So he rebuilds. Not the machine, but everything around it. A hatch in the wall. A trolley. One person who does nothing but bring.</p>
+<p>This is the story of the H100, whose architecture is called Hopper. With the generation before, the tensor cores had already become extremely fast. In chapter 9.3 you saw how much effort it takes to feed them. Hopper is NVIDIA&rsquo;s answer to this, and nearly everything that was added serves only this one purpose.</p>
 {table(['Feature', 'What it does', 'Why it matters'], [
     ['Thread block clusters', 'a group of up to 8 blocks (16 with an opt in) that the GPU runs at the same time on SMs close to each other', 'blocks can now cooperate without going through global memory'],
     ['Distributed shared memory (DSMEM)', 'a block can read and write the shared memory of other blocks in its cluster', 'NVIDIA reports about 7 times faster exchange than through global memory'],
     ['Tensor Memory Accelerator (TMA)', 'one thread hands a copy descriptor to a hardware unit that moves a whole tile between global and shared memory', 'the other threads are free to compute, and the address maths is done in hardware'],
     ['wgmma', 'an asynchronous matrix multiply issued by a warp group (4 warps, 128 threads) that reads its inputs from shared memory', 'bigger tensor core steps that overlap with everything else'],
     ['FP8 and the Transformer Engine', 'E4M3 and E5M2 tensor core inputs, with software that picks a scale per tensor', 'twice the BF16 rate: 1,979 TFLOPS dense FP8 on an H100 SXM']])}
+<p>There are five new things. Let&rsquo;s give each a name from the workshop, then they are easier to remember.</p>
+<ul><li>Clusters: neighbouring rooms begin work at the same time and are allowed to agree with each other.</li><li>Distributed shared memory: a hatch in the wall, through which you can reach onto the neighbour&rsquo;s table.</li><li>TMA: a trolley that drives by itself. One person says what they need, and it brings it.</li><li>wgmma: four teams together operate one large machine and go on working while it runs.</li><li>FP8: thinner boards, so that twice as many go on the trolley.</li></ul>
 {table(['H100 SXM number', 'Value', 'Source'], [
     ['SMs', '132', 'Hopper in-depth blog'],
     ['L1 and shared memory per SM', '256 KB in total, up to 228 KB as shared memory', 'Hopper in-depth blog'],
@@ -174,13 +179,17 @@ K.lesson('hopper', 'What Hopper added', f'''
     ['L2 cache', '50 MB', 'Hopper in-depth blog'],
     ['HBM3', '80 GB at 3.35 TB/s', 'H100 product page'],
     ['BF16 tensor core', '989 TFLOPS dense (1,979 with sparsity)', 'H100 product page']])}
-<p>Notice the pattern. Clusters and DSMEM make the unit of cooperation bigger than one SM. TMA and wgmma make data movement and maths <b>asynchronous</b>, so one part of the chip can load the next tile while another part multiplies the current one. FP8 halves the bytes per number. Together they are why chapter 9.3 needed TMA, wgmma and pipelines to climb from 317 to over 700 TFLOP/s.</p>
+<p>The second table gives you the measurements of the workshop. In every room there is a table with up to 228 kilobytes. That sounds a lot, but a tile of 128 by 128 in the BF16 format already takes up 32. Between all the rooms there are 50 megabytes, and outside in the yard 80 gigabytes. The further out you go, the more room there is, and the longer the way.</p>
 {scene('a school that joins classrooms', '<p>Until now each classroom (an SM) worked alone, and the only way to share notes with the next room was to post them through the school office (global memory). Hopper adds doors between neighbouring rooms (clusters and DSMEM), a trolley that carries a whole box of books on its own (TMA), and a group of four teachers who mark a whole stack of papers together (wgmma).</p>')}
 ''', kw=['Hopper', 'H100', 'sm_90', 'cluster', 'DSMEM', 'TMA', 'wgmma', 'FP8', 'Transformer Engine'])
 
 K.lesson('clusters', 'Clusters and distributed shared memory in code', f'''
-<p>A <b>thread block cluster</b> is a new level between the block and the grid. You ask for it either with the <code>__cluster_dims__</code> attribute on the kernel or with a launch attribute at run time. The GPU then promises that all blocks of a cluster run at the same time, on SMs inside one GPC (a group of SMs that sit next to each other on the chip). Because they run together, they can wait for each other with <code>cluster.sync()</code> and read each other\'s shared memory.</p>
+<h3>A hatch in the wall</h3>
+<p>Two neighbours in a terraced house bake for a street party. One has the oven with two shelves, the other the large table. Every time a tray is ready, somebody goes out of the front door, along the pavement, in at the other door and back again. After an hour somebody opens the window to the garden and passes the tray through. It is the same tray. The way is three metres instead of thirty.</p>
+<p>Up to now, two blocks could only exchange something through the big memory outside. One writes it there, the other fetches it. That is the pavement. A cluster is the window.</p>
+<p>For it to work, one thing must be certain: that the neighbour is at home. That is what is new about it. A cluster is a group of blocks of which the card promises that they all run at the same time and are close together. In chapter 8.2 you learned never to wait for a different block, since it may not even be in the building. Inside a cluster you may.</p>
 {viz('cluster')}
+<p>Play the first example. Four blocks each have a partial sum on their table. Everybody waits until all four are ready, and then block 0 reaches through the window to the other three tables and adds up. Nobody goes outside. Then choose 16 blocks with 227 kilobytes each. Together that is more than 3.5 megabytes of fast memory for one group.</p>
 {cu('cluster_sum.cu', CLUSTER, {
     7: '__cluster_dims__(4, 1, 1) fixes the cluster size at compile time. The grid must be a multiple of 4 blocks.',
     8: 'The cluster calls only exist on sm_90 and newer. The guard lets the same file also compile for older GPUs, where the body is empty.',
@@ -190,25 +199,32 @@ K.lesson('clusters', 'Clusters and distributed shared memory in code', f'''
     17: 'map_shared_rank turns the address of my shared variable into the address of the same variable in block r. Reading it goes over the SM to SM network.',
     20: 'The second sync stops a block from exiting while another block still reads its shared memory. Leaving early would free that memory.'},
     out='no error')}
-<p>The second way is to choose the cluster size when you launch. This is handy when the size depends on the problem.</p>
+<p>Follow the four stations. In line 7 it says that four blocks belong together. In line 13 they wait for each other. In line 17 you ask where a certain variable is on the neighbour&rsquo;s table, and get back an address that you can read from in the ordinary way. In line 20 they wait once more, and that is easily forgotten. When a block has finished, its table is cleared away. If the neighbour is still reading at that moment, they are reaching into nothing. So nobody leaves until everybody has fetched what they need.</p>
+<p>NVIDIA gives a number for what the window is worth. Exchanging something through it is about seven times as fast as the way through the big memory. That is a lot, but only if you really have something to exchange. If each of your blocks works on its own piece of a picture and never asks anybody anything, a cluster brings you nothing at all, and you only make it harder for the card to find a place for it. So first ask what a block would like to know from its neighbour. If nothing occurs to you, leave the window shut.</p>
 {cu('cluster_launch.cu', LAUNCH, {
     8: 'cudaLaunchConfig_t holds the grid, the block and a list of extra launch attributes.',
     13: 'The cluster dimension attribute. 8 is the largest size every cluster capable GPU must accept.',
     18: 'cudaLaunchKernelEx is the launch call that understands attributes. It replaces the triple angle brackets.',
     21: 'Sizes above 8 are non portable. H100 accepts 16 after this opt in.'},
     out='launch: no error')}
+<p>You can also decide on the size only when launching. For that there is a longer way of starting a kernel, in which additional wishes can be written down in a list. Up to eight blocks are possible on every card with this ability. Sixteen are possible on an H100 if you explicitly say that you know that it won&rsquo;t run everywhere.</p>
 {fxs(
     fx('Shared memory a cluster can reach', 'cluster KB = blocks per cluster × KB per block', '8 × 227 KB ≈ 1.8 MB of fast memory for one cooperating group.', key=True),
     fx('Portable size', 'cluster size ≤ 8 (16 with the non portable opt in)', 'From the Hopper tuning guide.'))}
 {code('smem')}
+<p>Look at the last line of the output. If each block uses 227 kilobytes, only one fits in a room, and a cluster of eight needs eight neighbouring rooms, all free at the same time. If there aren&rsquo;t that many next to each other, the whole group has to wait. So large clusters are like large tables in a restaurant. Lovely if you get one.</p>
 {note('A cluster only helps if the blocks really exchange data, for example in a split K matmul, a big reduction, or attention where neighbouring tiles share keys. TMA multicast uses clusters to load one tile once and deliver it to every block of the cluster.', 'tip')}
 ''', kw=['__cluster_dims__', 'cudaLaunchKernelEx', 'this_cluster', 'map_shared_rank', 'cluster.sync', 'GPC', 'non portable cluster'])
 
 K.lesson('async', 'TMA, wgmma and warp specialisation', f'''
-<p>On older GPUs every thread of a block helped to copy a tile from global to shared memory, then every thread helped to multiply. Hopper splits those jobs. <b>TMA</b> (Tensor Memory Accelerator) is a copy engine inside each SM. Your host code first builds a <b>tensor map</b> (a descriptor with the base address, the shape, the strides and the tile size, made with <code>cuTensorMapEncodeTiled</code>). In the kernel a single thread says "copy tile (i, j) into this shared buffer and tell this barrier when you are done". The hardware works out every address, handles the edges of the matrix, and can swizzle the tile so later reads have no bank conflicts (chapter 9.3).</p>
-<p><b>wgmma</b> is the matching maths instruction. A <b>warp group</b> of 4 warps (128 threads) issues one asynchronous matrix multiply whose inputs come straight from shared memory, then keeps going and waits for the result only when it needs it.</p>
-<p>With both of these, a fast kernel uses <b>warp specialisation</b>: some warps become <b>producers</b> that only issue TMA loads, the rest become <b>consumers</b> that only run wgmma. They pass tiles through a ring of shared memory buffers (the pipeline stages), using barriers in shared memory to say "this buffer is full" and "this buffer is free again".</p>
+<h3>The trolley that drives by itself</h3>
+<p>In the kernels up to now, everybody in a block helped with carrying. 256 workers each fetched a few numbers, then all of them waited, then all of them calculated. That is fair, but it means that for half of the time nobody is calculating.</p>
+<p>On Hopper one single worker gives an order: this tile, onto that place on the table, and ring the bell when it is there. Everything else is done by the TMA unit. It works out the addresses, notices when a tile sticks out over the edge of the table, and stores the rows in such a way that there will be no queue at the windows later. Before that, you describe your matrix to it once on the CPU: where it starts, how wide it is, how large the tiles are. This description is called a tensor map.</p>
+<p>And the calculating is given as an order too. Four warps together say to the tensor cores: multiply these two tiles. Then they do something else and collect the result when they need it.</p>
+<p>So carrying and calculating no longer depend on each other. Then you can also give them to different people. A few warps only order, the others only calculate. This is called warp specialisation.</p>
 {viz('warpspec')}
+<p>Begin with one stage. The two rows take turns, as in the carpenter&rsquo;s workshop with the narrow door. Six tiles, three for loading, four for multiplying, that is 42. Then take two stages. The loading disappears behind the multiplying, and it is 27: three for the first load, then six times four without a pause. Then choose the third example, in which loading takes twice as long as multiplying. Four stages, and it still isn&rsquo;t any better than two. If the yard is the bottleneck, it is no use to have more shelves.</p>
+<p>You can also work out how many producers are needed. If loading takes 3 units and multiplying 4, one person who only orders is easily enough, because ordering itself takes hardly any time. The trolley does the driving. That is why usually one single warp or one group orders, and all the others calculate. If both had to do half of everything, each would have to have room in their registers for both jobs. This way the one group needs hardly any registers, and the other can use nearly all of them for its running totals.</p>
 {steps('One trip around the ring with 2 stages', [
     'The producer asks TMA to load tile 0 into buffer 0 and tile 1 into buffer 1.',
     'Buffer 0 fills. Its barrier flips, so the consumers start wgmma on tile 0.',
@@ -216,31 +232,43 @@ K.lesson('async', 'TMA, wgmma and warp specialisation', f'''
     'When the consumers finish tile 0 they mark buffer 0 free. The producer loads tile 2 into it.',
     eq('time ≈ first load + K × max(load, multiply)')])}
 {fxs(fx('Pipelined time', 'T ≈ t<sub>load</sub> + K × max(t<sub>load</sub>, t<sub>mma</sub>)', 'Without overlap it is K × (t<sub>load</sub> + t<sub>mma</sub>). The slower of the two sets the pace.', key=True))}
+<p>Compare this formula with the one from chapter 7.4. It is the same one. It was the same with the streams in chapter 7.2 as well. It comes up everywhere in this subject because it always is the same thought: two things that don&rsquo;t need each other should happen at the same time, and then the slower of them sets the pace.</p>
 {note('You rarely write raw TMA and wgmma by hand. CUTLASS and CuTe (chapter 11.3), Triton and the newer Python DSLs generate them. Knowing the picture lets you read their code and their profiles.', 'tip')}
+<p>You will probably never write such a kernel yourself. But if you open the profile of a modern program, you will see warps that seem to do nothing and others that never stop. Now you know that this isn&rsquo;t a mistake but a division of labour.</p>
 ''', kw=['TMA', 'tensor map', 'cuTensorMapEncodeTiled', 'wgmma', 'warp group', 'warp specialisation', 'producer consumer', 'pipeline'])
 
 K.lesson('fp8', 'FP8 and the Transformer Engine', f'''
-<p>Hopper tensor cores accept two 8 bit float formats. <b>E4M3</b> has 4 exponent bits and 3 mantissa bits, so it is more precise but its largest value is 448. <b>E5M2</b> has 5 exponent bits and 2 mantissa bits, so it covers a much wider range with less detail. A common recipe uses E4M3 for weights and activations in the forward pass and E5M2 for gradients, which can be very large or very small.</p>
-<p>Because the range is so small, FP8 values are always stored with a <b>scale</b>: real value = stored value × scale. NVIDIA\'s <b>Transformer Engine</b> library keeps a history of the largest value of each tensor and picks the scale so the numbers use the range well. This is the "per tensor" scaling of Hopper. Blackwell goes further with a scale per small block (next lesson).</p>
+<h3>Two kinds of small measuring spoon</h3>
+<p>You have already met the narrow numbers in chapter 9.1. Hopper is the first card whose tensor cores accept 8 bits as a floating point number. There are two kinds of them, and the names say how the bits are divided. E4M3 has four for the reach and three for the detail. E5M2 has five and two.</p>
+<p>Think of two measuring spoons. One is finely marked, but at 448 it is full. The other holds up to 57,344, but only has a few marks. For the weights of a network and for what flows through it, you take the finely marked one. For the corrections when learning you take the large one, since some of them are tiny and some huge.</p>
 {cu('fp8_round.cu', FP8, {8: '__nv_fp8_e4m3 is the FP8 type from cuda_fp8.h. Building it from a float rounds to the nearest E4M3 value.', 9: 'Turning it back into float shows exactly what an FP8 tensor core would have received.'})}
+<p>In line 8 a normal number is made into one with 8 bits, in line 9 it is turned back. In between is everything that gets lost. A little program like this is worth writing whenever you use a new format. You see with your own eyes what the card sees.</p>
 {viz('formats', x=300.7)}
+<p>Type in 300.7 and look at the last rows. Then something larger than 448, such as 500. Then something small, 0.001. You will notice how quickly you get to the edge. That is why such a number practically never travels alone. There is always a scale with it.</p>
 {fxs(
     fx('FP8 rate on H100 SXM', '1,979 TFLOPS dense = 2 × BF16', 'Half the bytes per number and twice the multiplies per clock.', key=True),
     fx('Scaled value', 'x ≈ q × s', 'q is the stored 8 bit number, s is the scale kept in higher precision.'))}
+<p>And who decides on the scale? If you choose it too large, the small numbers become zero. If you choose it too small, the large ones are cut off. NVIDIA&rsquo;s Transformer Engine solves this like an experienced cook who adjusts the heat. It remembers how large the largest value was in the last few rounds, and sets the scale so that this one just fits. In the next round it looks again.</p>
 {setup('try FP8 in PyTorch without an FP8 GPU', [
     ('Install', '<code>pip install torch</code> (any recent version has <code>torch.float8_e4m3fn</code>).'),
     ('Round trip', '<code>x = torch.tensor([1.0, 3.14159, 300.7, 1000.0])</code>, then <code>x.to(torch.float8_e4m3fn).float()</code>. The conversion runs on the CPU too.'),
     ('Real FP8 matmuls', 'Need an H100, H200, B200 or RTX 40 or 50 series card, through Transformer Engine or <code>torch._scaled_mm</code>.')])}
+<p>You can try out the second step on any computer, even without a graphics card. The converting works everywhere. Only the fast multiplying needs the card.</p>
 ''', kw=['FP8', 'E4M3', 'E5M2', 'Transformer Engine', 'per tensor scale', '__nv_fp8_e4m3', 'cuda_fp8.h'])
 
 K.lesson('blackwell', 'What Blackwell added', f'''
-<p>Blackwell (B200, compute capability 10.0, CUDA 12.8 was the first toolkit with support) keeps everything Hopper added and goes further in four directions.</p>
-<p><b>Two dies, one GPU.</b> A B200 is two chips at the edge of what can be made, joined by a 10 TB/s link (NV-HBI), with 208 billion transistors in total. CUDA sees one GPU.</p>
-<p><b>Fifth generation tensor cores with tensor memory.</b> On Hopper the wgmma result lived in registers, which used up many registers per thread. Blackwell adds <b>TMEM</b>, a 256 KB tensor memory in each SM (128 lanes × 512 columns of 32 bits). The new <code>tcgen05.mma</code> instructions read inputs from shared memory and write the accumulator into TMEM. A kernel asks for TMEM columns with <code>tcgen05.alloc</code> (32, 64, 128, 256 or 512 columns) and must free them before it exits. With <code>cta_group::2</code> two blocks on a pair of SMs work on one bigger tile together.</p>
-<p><b>Smaller numbers with block scales.</b> Blackwell tensor cores take FP6 and FP4 as well as FP8. Four bits can only hold 16 values, so every small block of numbers gets its own scale. The OCP <b>MX</b> formats (MXFP8, MXFP6, MXFP4) use blocks of 32 and a power of two scale (E8M0). NVIDIA\'s <b>NVFP4</b> uses blocks of 16 with an FP8 E4M3 scale, plus one FP32 scale for the whole tensor.</p>
+<h3>The next conversion</h3>
+<p>In our carpenter&rsquo;s workshop two years have gone by. Now the planing machine is even faster, and the same thing starts all over again. Blackwell is the generation after Hopper, and it goes further in four directions.</p>
+<p>First, two workshops become one. The B200 consists of two chips, each as large as can be manufactured at all, with an extremely wide passage between them. From the outside you don&rsquo;t notice anything of it. There is one card.</p>
+<p>Second, the finished pieces get their own shelf. With Hopper the running totals were still in the hands of the workers, that is, in the registers, and there wasn&rsquo;t much room for anything else. Blackwell gives each room a tensor memory of 256 kilobytes only for these totals. The program reserves columns in it and has to give them back at the end.</p>
+{code('tmem')}
+<p>The program calculates it for you. 128 rows by 512 columns with 4 bytes each are 256 kilobytes. A tile that is 256 columns wide takes up half. So two fit in. You calculate with one while the other is still being written away.</p>
+<p>Third, even thinner boards. 6 and 4 bits. With 4 bits there are only 16 values, as you saw in chapter 9.1. That only works if you write a scale on every small bag.</p>
 {viz('blockscale')}
+<p>Go through the four examples in order. With NVFP4 16 numbers get one common scale, and it is chosen so that the largest lands exactly on 6. With MXFP4 the scale may only be a power of two, 0.25 or 0.5 or 1. That is simpler but fits less well. Without any scale nearly everything becomes 0 or 0.5. And then the last, the most instructive one. Among eight small numbers there is a 50. The scale adapts to it, and all of the others are flattened. One loud person at a table, and nobody understands the others any more. The smaller the table, the fewer people he bothers. That is the whole reason for the small bags.</p>
 {code('nvfp4')}
-<p><b>Faster links.</b> NVLink 5 gives each GPU 1.8 TB/s (18 links of 100 GB/s), twice Hopper.</p>
+<p>Follow one number. The largest is 2.4, so the scale is 0.4. A number that has become 2 on the way comes back as 0.8. A number that became 0 stays 0. On average the error is 0.07, and it costs 4.5 bits per number, half a bit of it for the share in the scale.</p>
+<p>Fourth, wider roads to other cards. More about this in chapter 10.1.</p>
 {table(['', 'H100 SXM', 'B200 (HGX)', 'Blackwell Ultra'], [
     ['Transistors', '80 billion', '208 billion, two dies', '208 billion, two dies'],
     ['Memory', '80 GB HBM3, 3.35 TB/s', '180 GB HBM3e, 8 TB/s (64 TB/s for 8 GPUs)', '288 GB HBM3e, 8 TB/s'],
@@ -248,11 +276,11 @@ K.lesson('blackwell', 'What Blackwell added', f'''
     ['Dense FP4', 'not supported', '9 PFLOPS', '15 PFLOPS NVFP4'],
     ['NVLink per GPU', '900 GB/s', '1.8 TB/s', '1.8 TB/s'],
     ['Power', 'up to 700 W', '1000 W', 'up to 1,400 W']])}
-<p>Sources: H100 product page, HGX and DGX B200 pages, Lenovo Press LP2226 for the B200 power and memory, and NVIDIA\'s Blackwell Ultra blog. The blog compares against a Blackwell part at up to 1,200 W with 10 PFLOPS of dense NVFP4, which is a faster configuration than the 1000 W HGX B200.</p>
-{code('tmem')}
+<p>Read this table with the question of what has grown the most. Not the number of rooms, not the clock. The calculating with narrow numbers has grown ninefold, from about 1 quadrillion with BF16 to 9 with FP4. The road to the memory has only grown a little more than twofold. So the gap that this whole chapter is about has become even wider. And you can already guess what the next generation will bring: even more things that make sure that nobody waits.</p>
 ''', kw=['Blackwell', 'B200', 'sm_100', 'tcgen05', 'TMEM', 'tensor memory', 'CTA pair', 'NVFP4', 'MXFP4', 'MXFP8', 'NVLink 5', 'two dies'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Everything for the one who mustn&rsquo;t wait</h3>
 {ladder(
     '<p>New GPUs let groups of workers share their desks, have a trolley that fetches boxes on its own, and use smaller numbers so more fit in each trip.</p>',
     '<p>Hopper: clusters of up to 8 blocks, DSMEM, TMA, wgmma, FP8 at twice the BF16 rate. Blackwell: two dies, TMEM, tcgen05, CTA pairs, FP6 and FP4 with block scales, NVLink 5.</p>',
@@ -260,6 +288,18 @@ K.lesson('levels', 'From intuition to research', f'''
     '<p>Research is about keeping these units fed at low precision without losing accuracy: microscaling formats, outlier handling, and DSLs (CuTe, Triton, Gluon) that expose TMA, warp specialisation and TMEM without raw PTX.</p>')}
 {deep('compile for the right GPU', '<p>Hopper only features need <code>-arch=sm_90a</code> (the a means architecture specific: wgmma and some TMA features exist only there). Blackwell data centre parts are <code>sm_100a</code>. Code built for plain sm_90 runs on later GPUs but cannot use the a only instructions. Ship a fat binary with several <code>-gencode</code> targets when users have different GPUs.</p>')}
 {sh('Build for Hopper and Blackwell', 'nvcc -arch=sm_90a cluster_sum.cu -o cluster_sum\nnvcc -gencode arch=compute_90a,code=sm_90a -gencode arch=compute_100a,code=sm_100a kernel.cu -o kernel\nnvidia-smi --query-gpu=name,compute_cap --format=csv')}
+<h3>A second example: the carnival floats of Viareggio</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Viareggio on the Tuscan coast large figures of papier-mâché are built for the carnival every winter. Loredana leads a small team in one of the halls. Her nephew Nico does the painting with a new spray gun that covers in one minute what used to take him a quarter of an hour.</p>
+<p>In the first week he mostly stands about. The pieces to be painted are drying in the hall next door, and for every single one somebody goes out of the gate, across the yard and in at the neighbour&rsquo;s gate. On Monday the two halls agree to open the old connecting door. &ldquo;But only if you&rsquo;re there as well,&rdquo; says the neighbour. &ldquo;I&rsquo;m not leaving it open for a hall in which there&rsquo;s nobody.&rdquo; So they start at the same time in the mornings, and in the evenings nobody locks up until both have fetched everything.</p>
+<p>Then there is the question of who carries. Up to now everybody has done a bit of everything. &ldquo;Then everybody stops painting whenever something has to be fetched,&rdquo; says Loredana. From then on Tullio only brings. He has three trestles in front of Nico. On one there is what is being painted, the second is ready, the third is being filled. On the first morning there was only one trestle, and Tullio stood there with a papier-mâché ear in his hands, waiting until it was free.</p>
+<p>For the colours Nico has a chart with only sixteen tones. For a face this isn&rsquo;t enough. But Loredana writes on each piece which range is meant: &ldquo;Here from cream to pink.&rdquo; &ldquo;Here from grey to black.&rdquo; Within a small piece sixteen are plenty. Once somebody puts a bright red nose on the same sheet as a pale cheek, and the cheek becomes one single flat patch. After that noses are given a sheet of their own.</p>
+<p>In February the float is finished two weeks early. &ldquo;Is the spray gun really that good?&rdquo; asks a visitor. &ldquo;It was that good in November,&rdquo; says Nico. &ldquo;But in November I was waiting for ears.&rdquo;</p>
+<h3>A wrong belief: a new card makes my old program fast</h3>
+<p>If you put an old kernel on a new card, it becomes somewhat faster, because there are more rooms and the road is wider. But the big numbers on the data sheet are about things that your kernel doesn&rsquo;t use at all. No cluster, no trolley, no narrow numbers. It is like the planing machine across the yard. That is why it is worthwhile to renew the libraries together with the card. In them somebody has already done the rebuilding. An old version of the library on a new card gives away most of what you paid for.</p>
+<h3>What you should take with you</h3>
+<p>Hopper and Blackwell don&rsquo;t mainly calculate faster, they make sure that calculating doesn&rsquo;t have to wait. Clusters let neighbouring blocks work together and reach onto each other&rsquo;s tables. TMA carries by itself, wgmma calculates in the background, and different warps take on different roles. FP8 needs a scale per table, FP4 one per small bag. Blackwell has its own memory for the running totals. And all of it follows the same formula as ever: first load, then as many times as necessary the slower of the two.</p>
+<p>Something for today: watch the kitchen of a snack bar through the hatch. Who only fetches, who only cooks, who only hands out? How many plates are ready in between? Then imagine that everybody did everything. You will see at once why the queue would be longer.</p>
 ''', kw=['ladder', 'sm_90a', 'sm_100a', 'gencode', 'persistent kernel'])
 
 K.quiz('e', 'A thread block cluster is', ['A group of warps', 'A group of blocks that run at the same time and can share shared memory', 'A group of GPUs', 'A kind of memory'], 1, 'Between block and grid.', 'New in Hopper.')

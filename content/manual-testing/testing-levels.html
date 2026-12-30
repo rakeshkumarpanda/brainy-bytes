@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🎯 Testing types</span><span>›</span><span>Testing levels</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🪜</span><div><h1>Functional, Integration and System Testing</h1><p class="lead">A tester first checks each field and button on its own, then the data that flows between modules, then the whole journey from login to logout. Around those three levels sit quick smoke checks, random ad hoc checks and the customer's own acceptance test. This page walks through all of them with the amount transfer and Gmail examples from the notes.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 12 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 16 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 30 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 16 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#black-box"><span>⬛</span>Black box testing and the amount transfer example</a><a href="#functional"><span>🧩</span>Functional testing</a><a href="#integration"><span>🔗</span>Integration testing</a><a href="#it-types"><span>🌲</span>Types of integration testing, stubs and drivers</a><a href="#system"><span>🌐</span>System testing</a><a href="#smoke"><span>💨</span>Smoke testing</a><a href="#adhoc"><span>🐒</span>Ad hoc and exploratory testing</a><a href="#uat"><span>🤝</span>User acceptance testing, alpha and beta</a><a href="#levels"><span>📶</span>The levels of testing at a glance</a><!-- mt2 toc -->
 <a href="#pos-neg"><span>➕</span>Positive, negative and end to end testing</a><a href="#api-level"><span>🔌</span>Testing below the screen: APIs and system integration</a>
@@ -1143,7 +1143,9 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="black-box" data-say="black-box"><div class="sec-num">Part 1</div><h2><span class="sec-em">⬛</span><span>Black box testing and the amount transfer example</span></h2>
-<p>A black box tester never looks at the code. Everything starts from the requirement, and every object on the screen is tested against it. The notes use an amount transfer page:</p>
+<h3>The vending machine at the station</h3>
+<p>At a station there is a vending machine for drinks. You want to know whether it works. You haven&rsquo;t got a key and can&rsquo;t look inside. So you put in a coin and press the button for water. Then you press water without a coin. Then you put in a foreign coin. Then you press the button for return. After ten minutes you know a great deal about the machine, although you have never seen a single gear wheel in it.</p>
+<p>This is black box testing. Nothing is known about the inside, only what is supposed to happen, and that is written in the requirement. Here is one for a page with which money is sent from one account to another:</p>
 <pre class="pseudo">5     Amount transfer
 5.1   FAN (from account number) text box
 5.1.1   Accepts only 10 digits
@@ -1153,7 +1155,9 @@ h2 .vx-say{flex:none}
 5.3.1   Accepts at most 4 digits (in the original notes)
 5.4   Transfer button is enabled
 5.5   Cancel button is enabled</pre>
+<p>FAN is the account from which the money comes, TAN is the account to which it goes. Every numbered line is a promise. Your work consists of taking each promise and seeing whether it is kept, both when somebody does everything right and when somebody does everything wrong.</p>
 <div class="viz" data-viz="fieldlab" data-k="transfer"></div>
+<p>Now test it yourself. First press Transfer with the values that are already there. Then change only one box, for example FAN to &ldquo;12345&rdquo;, and press again. Look at the message. Put FAN back and take the next box. In the test log below you can see a line for each attempt, and this list is already the beginning of a proper test report.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Field</th><th>Test value</th><th>Expected</th></tr>
 <tr><td>FAN</td><td>1234567890 (an existing account)</td><td class="yes">Accept</td></tr>
 <tr><td>FAN</td><td>1234567899 (right format, no such account)</td><td class="no">Error: account does not exist</td></tr>
@@ -1163,18 +1167,24 @@ h2 .vx-say{flex:none}
 <tr><td>Transfer</td><td>Valid FAN, TAN and amount</td><td class="yes">"Amount transferred successfully"</td></tr>
 <tr><td>Cancel</td><td>Any filled form</td><td class="yes">Every box is cleared</td></tr>
 </table></div></div>
+<p>In the row for the amount you can see that 9999 is accepted and 10000 isn&rsquo;t. The two lie right next to each other, and between them runs the border. The row with Cancel is forgotten most often. Nobody thinks of testing the button that does nothing, until somebody presses it and an old amount is still in the box.</p>
 <div class="tip">The notes also warn: do not <b>assume</b> anything the requirement does not say. Is 0 allowed? Is 99.99 allowed? Is 099 the same as 99? If the requirement is silent, ask the BA instead of guessing.</div>
+<p>The question about 0 is a good example. You can say &ldquo;of course nobody sends zero&rdquo;. Somebody else says &ldquo;why not, it doesn&rsquo;t hurt&rdquo;. As long as nobody has decided it, both are right, and it isn&rsquo;t your task to decide. It is your task to notice that nobody has decided.</p>
+<p class="key">In black box testing you only know what should happen and check it from the outside. Every line of the requirement becomes a check with right and wrong values, and gaps in it become questions.</p>
 </section>
 
 <section class="card reveal jsec" id="functional" data-say="functional"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧩</span><span>Functional testing</span></h2>
-<p><b>Functional testing (also called component testing) checks each component of a module, or each module, individually and independently.</b></p>
+<h3>Checking the stalls one by one</h3>
+<p>Before a school fair opens, a teacher walks from stall to stall. At the waffles she asks: &ldquo;Does the iron get hot? Is there batter? What do you do if somebody pays with a fifty?&rdquo; Then she goes on to the tombola. She doesn&rsquo;t look at how people get from one stall to the next. That comes later. First each one has to work on its own.</p>
+<p>This is functional testing. Every part of a module, and every module, is checked alone.</p>
 <div class="rule">Five rules from the notes:
 <ol><li>While testing one component, keep every other component <b>valid</b>, so a failure points at the right field.</li>
 <li>Start with <b>positive</b> values (valid data), then move to <b>negative</b> values.</li>
 <li>Never <b>over test</b>: once one value represents a group, testing ten similar values adds nothing.</li>
 <li>Never <b>assume</b> an unclear requirement. Ask.</li>
 <li>Stop when <b>maximum test coverage</b> is reached.</li></ol></div>
-<h3>Functional testing of Gmail compose</h3>
+<p>The first of these rules sounds harmless and saves the most time. Suppose that you type in a wrong FAN and a wrong amount, and an error appears. Which of the two set it off? You don&rsquo;t know. If everything else was right and only one thing was wrong, then you know straight away. A doctor who tests for allergies also puts only one substance on each spot of skin.</p>
+<p>The third rule protects you from working for nothing. If 500 is accepted, then 501, 502 and 503 will be as well. You don&rsquo;t have to try the numbers one by one.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Component</th><th>Accept</th><th>Error message</th></tr>
 <tr><td>To, CC, BCC</td><td>Dinga@gmail.com, Dinga_12@gmail.com, upper case, other domains, .co.in, several addresses, copy and paste, blank CC or BCC when To is filled</td><td>dingagmail.com (no @), "Ding Dong@gmail.com" (a space)</td></tr>
 <tr><td>Subject (up to 200 characters)</td><td>200 characters, 1 character, blank, a URL, copy and paste</td><td>More than 200 characters, pasted images</td></tr>
@@ -1182,7 +1192,9 @@ h2 .vx-say{flex:none}
 <tr><td>Body (up to 2,000 characters)</td><td>2,000 characters, 1 character, blank, a URL, images, formatting, a signature</td><td>More than 2,000 characters</td></tr>
 <tr><td>Send, Save as draft, Cancel</td><td>"Mail sent successfully", "Mail saved in Draft", every field reset</td><td></td></tr>
 </table></div></div>
-<p>The FAN values a tester enters and the message each one must show:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>FAN entered</th><th>Expected message</th></tr>
+<p>Go down the column &ldquo;Error message&rdquo; and you will notice something. For every box somebody has considered what a person could do wrong there: leave out the @, put a space in the middle, drag a picture into the subject. A good tester has a feeling for the small clumsinesses of other people. It isn&rsquo;t mean. It is caring.</p>
+<p>And here is what it looks like when one single box, the FAN, is tested thoroughly:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>FAN entered</th><th>Expected message</th></tr>
 <tr><td>1234567890</td><td>Accepted</td></tr>
 <tr><td>1234567899</td><td>FAN A/C# doesn't exist</td></tr>
 <tr><td>5555555555</td><td>FAN A/C# is blocked</td></tr>
@@ -1191,11 +1203,16 @@ h2 .vx-say{flex:none}
 <tr><td>12345abcde</td><td>FAN accepts only digits</td></tr>
 <tr><td>1234567891 (same as TAN)</td><td>FAN and TAN can't be the same</td></tr>
 <tr><td>(blank)</td><td>FAN can't be blank</td></tr></table></div></div>
+<p>Eight values, and seven of them end in an error. Each has its own message. If the page wrote only &ldquo;Error&rdquo; for all of them, a person who has forgotten one digit would think that their account was blocked. The message is a part of the function. Test the words as well.</p>
+<p class="key">Functional testing checks each part on its own, with one thing wrong at a time while everything else is right. One value stands for its whole group, and the text of the error message is tested too.</p>
 </section>
 
 <section class="card reveal jsec" id="integration" data-say="integration"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔗</span><span>Integration testing</span></h2>
-<p><b>Integration testing checks the data flow, or interface, between two or more modules.</b> After user A transfers 5,000 to user B, A's balance must drop by 5,000 and B's must grow by 5,000. Each module can pass functional testing while the money still gets lost between them.</p>
+<h3>The parcel that got lost between two offices</h3>
+<p>A woman hands in a parcel at a post office. The clerk weighs it, sticks on a label, everything is perfect. In the town of the recipient the postwoman is waiting with her bicycle, she is punctual and friendly, also perfect. Only the parcel never arrives. It is lying somewhere in between, in a van whose driver hadn&rsquo;t been told about the new office. Both offices were tested. The way between them wasn&rsquo;t.</p>
+<p>Integration testing checks these ways. What data leaves one module, and does it arrive in the next one just as it was?</p>
 <div class="viz" data-viz="flow" data-k="ftit"></div>
+<p>The three steps of the picture show the difference clearly. In the first, each box lights up by itself. In the second it is about the lines between the boxes. In the third it is about one long path from the entrance to the exit.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Action in Gmail</th><th>Where the data must arrive</th></tr>
 <tr><td>Compose and send</td><td>Sender's sent items and receiver's inbox</td></tr>
 <tr><td>Send to a wrong but valid looking address</td><td>A bounce mail in the sender's inbox</td></tr>
@@ -1205,119 +1222,184 @@ h2 .vx-say{flex:none}
 <tr><td>Restore from trash</td><td>The folder it came from</td></tr>
 <tr><td>Chat with an offline user</td><td>The user's inbox</td></tr>
 </table></div></div>
+<p>Notice in this table that one action often leads to two places. If you send a mail, it must arrive in the inbox of the other person, and at the same time a copy must lie in your own sent items. Many people only look in one. The mistake is in the other.</p>
 <ul><li>Functional testing comes first: each module must work on its own.</li>
 <li>You must know how data flows between modules, and test module by module in order.</li>
 <li>Integration testing applies only where data actually flows. Help and logout, for example, have no integration test.</li></ul>
-<p>An integration check looks at both balances after each transfer:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Transfer</th><th>Message shown</th><th>A's balance</th><th>B's balance</th><th>Result</th></tr>
+<p>Then there is an example that every tester should know, because it shows how a page can lie without meaning to:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Transfer</th><th>Message shown</th><th>A's balance</th><th>B's balance</th><th>Result</th></tr>
 <tr><td>5,000</td><td>Amount transferred successfully</td><td>20,000 to 15,000</td><td>5,000 to 10,000</td><td class="yes">Pass</td></tr>
-<tr><td>10,000</td><td>Amount transferred successfully</td><td>15,000 to 5,000</td><td class="no">10,000 to 10,000</td><td class="no">Fail</td></tr></table></div></div><p>The second transfer shows success and takes the money from A, but B never receives it. Each module looks fine on its own, so only an integration test catches this.</p>
+<tr><td>10,000</td><td>Amount transferred successfully</td><td>15,000 to 5,000</td><td class="no">10,000 to 10,000</td><td class="no">Fail</td></tr></table></div></div>
+<p>Do the sums. In the second row 10,000 leave A, from 15,000 to 5,000. That is right. The message is friendly and green. But B had 10,000 before and has 10,000 afterwards. The money is gone. Somebody who only looks at the message notes &ldquo;Pass&rdquo;. Only somebody who opens the second account sees it.</p>
+<p>From this comes a habit for your whole working life: never believe the message alone. Go to the place where the thing should have arrived and look there.</p>
+<p class="key">Integration testing checks whether data arrives completely and correctly from one module in the next. A success message is not proof. Always look at both ends.</p>
 </section>
 
 <section class="card reveal jsec" id="it-types" data-say="it-types"><div class="sec-num">Part 4</div><h2><span class="sec-em">🌲</span><span>Types of integration testing, stubs and drivers</span></h2>
+<h3>Putting up a tent alone</h3>
+<p>If you put up a large tent alone, you need something that holds the pole while you go to the other side. You jam a chair against it. The chair isn&rsquo;t part of the tent. When the other pole is standing, you take it away.</p>
+<p>When software is put together piece by piece, there is always something missing as well. The chair has two names here. If the lower part is missing, the one that is supposed to be called, you put in a stub. It answers something simple so that the upper part can go on. If the upper part is missing, the one that is supposed to call, you use a driver. It does the calling in its place.</p>
+<p>A small bridge to remember them by: a driver drives, so it sits on top and gives orders. A stub is what is left when something has been cut off, so it sits at the bottom.</p>
 <div class="viz" data-viz="flow" data-k="ittypes"></div>
+<p>In the picture is a firm with a boss, managers, team leads and employees, and each of them has a page in the program. Go through the four orders. From the top to the bottom, from the bottom to the top, all at once, and from both sides at the same time until they meet in the middle like two teams digging a tunnel.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Type</th><th>How modules are added</th><th>Use when</th><th>Example</th></tr>
 <tr><td>Top down (incremental)</td><td>From the top module downwards</td><td>The data flow is clear and the top drives the rest</td><td>IRCTC: registration → login → home → select train → book → payment → logout</td></tr>
 <tr><td>Bottom up (incremental)</td><td>From the lowest modules upwards</td><td>Low level modules are ready first</td><td>An HRMS approval moving from employee to team lead to manager to CEO</td></tr>
 <tr><td>Sandwich (hybrid)</td><td>Top down and bottom up together, meeting in the middle</td><td>Large systems with many layers</td><td>Both directions in the HRMS</td></tr>
 <tr><td>Big bang (non incremental)</td><td>All modules at once, in no fixed order</td><td>The relationships are not clear or the system is small</td><td>Gmail modules tested in any order</td></tr>
 </table></div></div>
-<h3>Stubs and drivers</h3>
-<p>When a module is missing during incremental testing, a stand in is used. A <b>stub</b> is a dummy <b>called</b> module (top down: the top module calls a lower module that is not built yet). A <b>driver</b> is a dummy <b>caller</b> (bottom up: the lower module is ready but the module that calls it is not).</p>
-<p>For an HRMS with a CEO, two managers (M1, M2), three team leads (TL1 to TL3) and three employees (E1 to E3):</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Approach</th><th>Order of testing</th></tr>
+<p>The last way, all at once, sounds tempting. No chairs, no waiting. But if the tent falls down in the end, you don&rsquo;t know which pole it was. With two or three small parts that is bearable. With thirty it means a week of searching.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Approach</th><th>Order of testing</th></tr>
 <tr><td>Top down</td><td>CEO, M1, M2, TL1, TL2, TL3, E1, E2, E3</td></tr>
-<tr><td>Bottom up</td><td>E3, E2, E1, TL3, TL2, TL1, M2, M1, CEO</td></tr></table></div></div><p>If only the CEO module is ready, stubs stand in for M1 and M2. If only the employee modules are ready, drivers stand in for the team leads above them, here TL1 and TL3.</p>
+<tr><td>Bottom up</td><td>E3, E2, E1, TL3, TL2, TL1, M2, M1, CEO</td></tr></table></div></div>
+<p>Read both rows and notice that the second is exactly the first one backwards. If you understand that, you don&rsquo;t have to learn anything by heart.</p>
+<p>In real life you will seldom write stubs yourself as a manual tester. But you will hear the sentence &ldquo;The payment part is only a stub for now&rdquo;, and then you know: a chair is standing there. What you are testing at the moment isn&rsquo;t the real pole. So test it once more when the chair has gone.</p>
 <div class="exam">The notes add: do not volunteer the types of integration testing in an interview unless you are asked. Explain integration testing itself first.</div>
+<p class="key">Modules can be joined from above, from below, from both sides or all at once. A stub stands in for a missing part that is called, a driver for a missing part that does the calling.</p>
 </section>
 
 <section class="card reveal jsec" id="system" data-say="system"><div class="sec-num">Part 5</div><h2><span class="sec-em">🌐</span><span>System testing</span></h2>
-<p><b>System testing checks the end to end flow of the whole application</b>: every module a real user would pass through, from logging in to logging out. Functional testing usually takes the longest, integration testing less, and system testing is the final check of complete journeys.</p>
+<h3>A whole day at the swimming pool</h3>
+<p>A new swimming pool is being opened. The turnstile has been tested, so have the lockers, the showers and the slide. Now the manager asks her brother-in-law to spend a whole day there. He buys a ticket, gets changed, swims, eats chips, slides, showers, gets dressed and goes home. In the evening he says: &ldquo;Everything works. But the locker takes a coin, and I had put my purse in the locker.&rdquo; Nobody had noticed this, because everybody had tested only their own bit.</p>
+<p>System testing is this whole day. From signing in to signing out, just as a real person would do it, with everything on the way.</p>
 <div class="viz" data-viz="flow" data-k="od"></div>
-<p>The overdraft (OD) feature from the notes: a customer may borrow two months of salary as an advance (2 × 20,000 = 40,000). The money is credited 30 days after approval and is repaid with 500 interest plus a 500 processing fee, and the fee is waived from the second OD onwards. One system test follows the whole journey: the customer applies, the manager approves, 30 days pass, the balance is checked, and the OD is repaid.</p>
-<p>The journey as one system test:</p><ol><li>Day 1: Dinga logs in. The balance is 10,000.</li>
+<p>The example is an advance on the salary, called an overdraft, OD for short. A person earns 20,000 a month and may borrow two months of that: 2 × 20,000 = 40,000. Follow the journey step by step. Two people take part in it, the customer and the manager, and there are 30 days in between.</p>
+<ol><li>Day 1: Dinga logs in. The balance is 10,000.</li>
 <li>Day 1: apply for 50,000. Rejected, because the OD can be at most 40,000.</li>
 <li>Day 1: apply for 40,000. Applied successfully, then log out.</li>
 <li>Day 1: the manager logs in, approves the OD and logs out.</li>
 <li>Day 31: the OD is credited and Dinga's balance is 50,000.</li>
 <li>First OD: repay 41,000 (interest and fee). The balance is 9,000.</li>
 <li>Second OD: repay 40,500 (the fee is waived). The balance is 8,500.</li></ol>
+<p>Check the sums on the way. The balance is 10,000. With the advance it is 10,000 + 40,000 = 50,000. What has to be paid back is 40,000 plus 500 interest plus a 500 fee, so 41,000, and 50,000 - 41,000 = 9,000. For the second advance the fee is waived: 9,000 + 40,000 - 40,500 = 8,500. If you work the numbers out by hand beforehand, you will notice a wrong one immediately. If you only look at the screen, you will nod at it.</p>
+<p>You may be asking yourself who waits for 30 days. Nobody. In the test database the date is set back, and the program believes that a month has gone by. You will find out more about this in the chapter about environments.</p>
 <div class="rule">System testing is done in an environment as close to production as possible, so that the results reflect what real users will see.</div>
+<p>A pool without water, with the lights off and at five degrees, tells you nothing about a day in August. So the test server should be as similar as possible to the real one.</p>
+<p class="key">System testing goes through whole journeys as real people do, with all the roles and all the waiting times. Work out the expected numbers beforehand on paper.</p>
 </section>
 
 <section class="card reveal jsec" id="smoke" data-say="smoke"><div class="sec-num">Part 6</div><h2><span class="sec-em">💨</span><span>Smoke testing</span></h2>
-<p>Imagine a new build arrives and the testers start deep testing module by module. On day five they reach compose and find it completely broken: a <b>blocker</b>. Inbox and sent items cannot be tested without it, so the testers sit idle while developers rush a fix under pressure.</p>
-<p><b>Smoke testing</b> (also called build verification testing, BVT, dry run or skim testing) avoids this. As soon as a build is installed, testers check only the <b>basic and critical features</b> with one positive flow each. If something basic is broken, the build is rejected at once.</p>
+<h3>Turn on the tap before you unpack</h3>
+<p>A family is moving into a holiday flat. The father wants to unpack the suitcases straight away. The mother turns on the tap, presses the light switch and looks at whether the bed is there. Two minutes. There is no water. They ring the landlord before a single jumper is lying in the wardrobe. If they had unpacked first, they would have packed everything up again in the evening.</p>
+<p>This is a smoke test. As soon as a new version has arrived, you check the few things without which everything else is pointless, each with a single simple attempt. If one of them fails, the version goes back. Nobody begins with the details.</p>
 <div class="viz" data-viz="smokesim"></div>
+<p>Play it through and compare both teams day by day. Team B tries everything briefly on day one and finds that Compose is broken. The developer has two calm days for the repair, and in the meantime the team tests Login, Home and Help. Team A begins thoroughly with Login. It doesn&rsquo;t notice until day five. Then it sits idle for two days, while the developer hurries. In the end team B is finished on day nine, when team A still has a module to go. Both have done the same work. Only the order was different.</p>
 <div class="grid2"><div class="box"><h4>Why it is called smoke</h4><p>Smoke comes before fire. A quick check catches the first sign of a serious problem.</p></div>
 <div class="box"><h4>When</h4><p>On every new build, and whenever a build is installed somewhere new: the test server, the UAT server and production (in front of the customer, using a customer login).</p></div></div>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Formal smoke testing</th><th>Informal smoke testing</th></tr>
 <tr><td>The lead's mail says "start with smoke testing, then FT, IT and ST"</td><td>The mail says only "start testing", but a good tester smoke tests anyway</td></tr></table></div></div>
+<p>The right column is a piece of good advice. Even if nobody says it, do it. Nobody will be cross with you because you turned on the tap first.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Smoke result</th><th>Next step</th></tr>
 <tr><td>B001</td><td class="yes">Accepted after 7 quick checks</td><td>Start functional, integration and system testing</td></tr>
 <tr><td>B002</td><td class="no">Rejected: Compose fails its basic flow (blocker)</td><td>Sent back before any deep testing</td></tr>
 <tr><td>B003</td><td class="yes">Accepted after 7 quick checks</td><td>Start functional, integration and system testing</td></tr></table></div></div>
+<p>Look at B002. It isn&rsquo;t a disgrace to send a version back. It is a service. The sentence for it should be short and exact: &ldquo;B002 rejected, Compose can&rsquo;t send a mail, first attempt with valid data.&rdquo; With this the developer can start immediately.</p>
 <div class="tip">Is smoke testing mandatory? No, but it is always a good approach. It costs minutes and can save days.</div>
+<p class="key">A smoke test checks the most important functions once and briefly as soon as a version is installed. If something basic fails, the version goes back before anybody has put in days of work.</p>
 </section>
 
 <section class="card reveal jsec" id="adhoc" data-say="adhoc"><div class="sec-num">Part 7</div><h2><span class="sec-em">🐒</span><span>Ad hoc and exploratory testing</span></h2>
-<p>Real users never read the manual. <b>Ad hoc testing</b> (also called monkey testing) uses the application <b>randomly</b>, the way an unpredictable user would, usually at the end once the planned testing is done. The notes show what it finds on the amount transfer page:</p>
+<h3>Grandson Emil and the new radio</h3>
+<p>The grandparents have a new radio. They have read the instructions and use it as it says there. Then Emil comes to visit, who is four. He presses two buttons at the same time. He turns the knob while it is searching for a station. He pulls out the plug and puts it back in. After five minutes the radio is speaking Danish, and nobody knows how to get it back again. Emil has found something that wasn&rsquo;t in any set of instructions.</p>
+<p>Ad hoc testing is testing like Emil. Without a plan, criss-cross, and somewhat cheeky.</p>
 <ul><li>A slow transfer, so the user clicks Cancel, but the money is still sent. Fix: disable Cancel once Transfer is pressed.</li>
 <li>The user closes the window in the middle. Fix: ask for confirmation before closing.</li>
 <li>The user clicks Transfer three times. Fix: disable the button after the first click, so the money moves only once.</li></ul>
+<p>All three examples have the same cause: people are impatient. The page is slow, so they press again. They press something else. They close it. Every page that has to do with money has to put up with this. For this reason the button should turn grey after the first click, so that three clicks don&rsquo;t become three transfers.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Smoke testing</th><th>Ad hoc testing</th></tr>
 <tr><td>Basic and critical features</td><td>Random, unplanned use</td></tr>
 <tr><td>As soon as a build is installed</td><td>At the last stage</td></tr>
 <tr><td>Positive flows only</td><td>Mostly negative scenarios</td></tr>
 <tr><td>A good way to start</td><td>Only if time permits</td></tr></table></div></div>
-<h3>Exploratory testing</h3>
-<p>When the requirement is missing or unclear, testers use <b>exploratory testing</b>: explore the application in every possible way, understand its flow, write down the scenarios so they are not forgotten, then test. It is slow, a bug can be mistaken for intended behaviour (or the other way round), and coverage is never guaranteed. A professional tester uses it only when requirements are not available, and it is best done by a domain expert who knows similar applications.</p>
+<p>The two kinds of testing in this table are opposites. The smoke test comes first and is well behaved. Ad hoc testing comes last and is naughty. If you began with it, you would find a hundred small oddities and overlook the fact that nobody can sign in.</p>
+<p>Exploratory testing is related, but it isn&rsquo;t the same. Here you go through an unknown town with a notebook. You have no map because nobody has drawn one, that is, the requirement is missing. So you walk, look, write down, form an idea and walk on where it is getting interesting. Afterwards you have a map. It takes time, and you can never be sure that you have seen every alley. And sometimes you take something for a mistake that was meant that way. So it is best done by somebody who knows similar towns.</p>
+<p>Whichever you do, write down what you pressed. &ldquo;The radio is speaking Danish&rdquo; doesn&rsquo;t help anybody. &ldquo;Pressed the third and the fifth button at the same time during the search&rdquo; can be repaired.</p>
+<p class="key">Ad hoc testing tries out without a plan what impatient people do, and it comes at the end. Exploratory testing explores and learns at the same time, and it helps when the requirement is missing.</p>
 </section>
 
 <section class="card reveal jsec" id="uat" data-say="uat"><div class="sec-num">Part 8</div><h2><span class="sec-em">🤝</span><span>User acceptance testing, alpha and beta</span></h2>
-<p><b>UAT is testing done by the customer before accepting the product</b>, to make sure it suits their real business. Buying shoes is the same: you check for damage, try them on, and walk a few steps before paying. UAT focuses on business scenarios and real time use, often for about 15 days, in a UAT environment or at the customer's place.</p>
+<h3>The bride tries on the dress</h3>
+<p>The dressmaker has measured every seam. Everything is correct. And yet the bride comes for a fitting, for she doesn&rsquo;t only want to know whether the seams are right. She wants to know whether she can sit down in it, whether she can dance, whether she can hug her grandmother. She checks her own life, not the dressmaker&rsquo;s list.</p>
+<p>This is the acceptance test by the customer, UAT for short. The testers have asked: &ldquo;Does it match what is written?&rdquo; The customer asks: &ldquo;Can I work with it?&rdquo;</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Who performs UAT</th><th>When</th></tr>
 <tr><td>Domain expert testers on behalf of the customer</td><td>The customer has no testers but pays for experts</td></tr>
 <tr><td>One tester from the team with the best product knowledge, at the customer's site</td><td>The customer cannot afford domain experts. The tester combines the customer's business knowledge with product knowledge</td></tr>
 <tr><td>A few internal employees</td><td>The product is used inside the company, for example a courier company's internal tool</td></tr></table></div></div>
+<p>There are three ways, depending on who has the time and the money. The second is interesting for you, because it could be you who is sent. For two weeks you sit next to the people who will be working with the program, and you see how they really do it. Many testers say afterwards that they learned more there than in the whole year before.</p>
 <div class="viz" data-viz="flow" data-k="alphabeta"></div>
+<p>In the picture the upper row belongs to firms that build for one customer, the lower row to those that build for many. In the lower row there isn&rsquo;t one bride who could try something on. So first your own people test, this is called alpha, and then volunteers from outside get a trial version, this is called beta.</p>
 <div class="grid2"><div class="box"><h4>Alpha testing</h4><p>Done by the company's testers at the <b>developer's site</b>, covering all functional and non functional testing.</p></div>
 <div class="box"><h4>Beta testing</h4><p>Done by <b>end users at their own site</b> with a trial version, sending feedback to the developers. It plays the role that UAT plays in service companies.</p></div></div>
+<p>You have probably taken part in a beta yourself without calling it that: &ldquo;Try the new version before everybody else.&rdquo; You are then the bride, together with ten thousand others.</p>
+<p>A piece of advice for the acceptance test: don&rsquo;t write the steps for the customer too exactly. If you say to the bride &ldquo;Now please walk three metres straight ahead&rdquo;, she will do that, and nobody will find out that she can&rsquo;t sit down.</p>
+<p class="key">In the acceptance test the customer checks whether they can do their real work with it. Where there are many unknown customers, alpha testing in house and beta testing with volunteers take its place.</p>
 </section>
 
 <section class="card reveal jsec" id="levels" data-say="levels"><div class="sec-num">Part 9</div><h2><span class="sec-em">📶</span><span>The levels of testing at a glance</span></h2>
+<h3>Four circles around a stone</h3>
+<p>If you throw a stone into a pond, there are circles, each one larger than the one before. The levels of testing are arranged like this. In the innermost circle there is a single box on a page. In the next, two modules that pass something on to each other. In the third, a whole journey. And in the outermost, the life of the customer.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Level</th><th>Checks</th><th>By</th></tr>
 <tr><td>Unit (component) testing</td><td>Each component or module alone</td><td>Developers (white box) and testers (functional testing)</td></tr>
 <tr><td>Integration testing</td><td>Data flow between modules</td><td>Testers</td></tr>
 <tr><td>System testing</td><td>End to end journeys</td><td>Testers</td></tr>
 <tr><td>Acceptance testing (UAT)</td><td>Business scenarios</td><td>The customer</td></tr></table></div></div>
+<p>It is useful to ask with every mistake in which circle it could have been found first. If the FAN accepts letters, then the innermost would have been enough. If the money disappears on the way to B, the second. If the locker needs the coin that is locked inside it, the third. If the nurse needs both hands and the program needs a mouse, only the fourth.</p>
+<p>The further out a mistake is found, the more people have already been busy with it. So one tries to catch it as far in as possible. But one doesn&rsquo;t leave out the outer circles, for there are mistakes that simply don&rsquo;t exist further in.</p>
 <div class="grid2"><div class="box"><h4>Functional testing</h4><p>Does the application do what the requirement says? Unit, integration, system and UAT. Results can be fully documented as pass or fail.</p></div>
 <div class="box"><h4>Non functional testing</h4><p>How well does it do it? Performance, usability, compatibility, security. Covered in its own lesson.</p></div></div>
+<p>These two words will accompany you everywhere. Functional means what it does. Non functional means how well it does it. A lift that takes you to the fifth floor has done what it should. If it needs four minutes for it and shakes, it has still failed. The chapter about non functional testing deals with the shaking.</p>
+<p class="key">The levels go from the single part through the connection and the whole journey to the customer&rsquo;s life. Look for each mistake as far in as possible, and don&rsquo;t leave out any circle.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="pos-neg" data-say="pos-neg"><div class="sec-num">Part 10</div><h2><span class="sec-em">➕</span><span>Positive, negative and end to end testing</span></h2>
-<p>Every level of testing mixes two attitudes:</p>
+<h3>The key that fits, and the key that doesn&rsquo;t</h3>
+<p>If you have a new lock fitted, you put your key in and turn it. It opens. Good. But the lock isn&rsquo;t there for that. It is there for all the other keys. So try the neighbour&rsquo;s key too, and the old one, and a hairgrip. If it opens with those as well, then it is a very bad lock, although the first test was passed.</p>
+<p>The first is positive testing, the rest is negative.</p>
 <div class="grid2">
 <div class="box"><h4>✅ Positive testing</h4><p>Valid input, normal steps: does the feature do what it should? Transfer ₹5,000 to a valid account with enough balance and see it succeed.</p></div>
 <div class="box"><h4>❌ Negative testing</h4><p>Invalid input or wrong steps: does the feature refuse safely, with a clear message? Transfer ₹0, a negative amount, letters, more than the balance, or to your own account.</p></div>
 </div>
-<p>A rough rule many teams use: for every positive test there are several negative ones, because there are many more ways to be wrong than to be right. Negative tests find the bugs that real users hit when they make mistakes.</p>
-<h3>End to end testing</h3>
-<p><b>End to end (E2E) testing</b> follows one complete user journey through every connected part of the system, including outside services, the way a real customer would:</p>
+<p>Many beginners only test with the right key. They mean well, they want it to work. But nobody rings up because the right key fits. Try to get used to asking after each successful attempt: &ldquo;And now, how could it go wrong?&rdquo;</p>
+<p>There are always more wrong keys than right ones. That is why there are several negative tests for each positive one. For the amount: zero, less than zero, letters, more than there is, nothing at all.</p>
+<p>Then there is the long path, end to end:</p>
 <div class="viz" data-viz="flow" data-k="e2e"></div>
+<p>Count how many different firms take part in it when somebody pays their electricity bill on the phone. The bank, the electricity supplier, the one that sends the SMS. Each could say: &ldquo;It works at our end.&rdquo; But the customer doesn&rsquo;t have an end. For them it is one thing. If the SMS says 500 and the bill says 50, all of them have failed together.</p>
 <div class="tw"><table class="jt"><tr><th>Kind</th><th>What it checks</th><th>Example</th></tr>
 <tr><td>Monkey testing</td><td>Random input with no plan, to see if the app crashes</td><td>Tapping randomly on every screen of a phone app</td></tr><tr><td>Gorilla testing</td><td>One module tested again and again very hard</td><td>Hitting the login page with every kind of input for a whole day</td></tr><tr><td>Sanity testing</td><td>A quick, narrow check of one fixed area in a new build</td><td>After a fix to the OTP, check OTP and login only</td></tr><tr><td>End to end testing</td><td>A full real journey across all systems</td><td>Sign up, add money, pay a bill, see the SMS and the statement</td></tr></table></div>
+<p>In the table there are also a few words that you will meet in interviews. The apes stand for how somebody goes about it: the monkey presses wildly here and there, the gorilla keeps hammering on one single spot. Sanity testing is the small quick look after a repair: is the one thing right again and is what is next to it still standing?</p>
+<p class="key">Positive tests show that the right thing works, negative ones that the wrong thing is refused kindly and safely. End to end tests follow one person through all the systems that take part.</p>
 </section>
 
 <section class="card reveal jsec" id="api-level" data-say="api-level"><div class="sec-num">Part 11</div><h2><span class="sec-em">🔌</span><span>Testing below the screen: APIs and system integration</span></h2>
-<p>Modern applications are built from many services that talk through <b>APIs</b> (application programming interfaces). The screen is only the last step. A manual tester who can check the API layer finds bugs earlier and pinpoints them faster.</p>
+<h3>The kitchen hatch</h3>
+<p>In a restaurant there is a hatch between the dining room and the kitchen. The waiter pushes a note through: table 4, soup, no cream. The kitchen pushes back the soup. If a guest gets soup with cream, it helps to look at the note. Was it written wrongly, or was it read wrongly? Without a look at the hatch, the waiter and the cook will quarrel.</p>
+<p>Modern applications consist of many such kitchens, and the hatches are called APIs. The page that you see is only the dining room. A tester who can read the notes doesn&rsquo;t only say &ldquo;The soup is wrong&rdquo;, they say &ldquo;The note is right, it&rsquo;s the kitchen.&rdquo;</p>
 <div class="tw"><table class="jt"><tr><th>Level</th><th>What is connected</th><th>A typical defect</th></tr>
 <tr><td>Component integration</td><td>Modules inside one application, such as the transfer module and the balance module</td><td>Balance not reduced after a transfer</td></tr><tr><td>System integration</td><td>Our system and outside systems: payment gateway, SMS provider, credit bureau, another bank</td><td>Payment succeeds at the gateway but our order still shows "pending"</td></tr><tr><td>API testing</td><td>One service checked directly, without the screen</td><td>The API accepts a negative amount that the screen would block</td></tr></table></div>
+<p>The third row is important. The page has a rule: no negative amounts. But this rule is hanging in the dining room, so to speak. If somebody goes directly to the hatch and pushes through a note with &ldquo;minus 500&rdquo;, the kitchen should refuse too. If it doesn&rsquo;t, then the rule was only decoration.</p>
 <div class="grid2">
 <div class="box"><h4>🧰 Tools a manual tester uses</h4><p>Postman, Insomnia or Bruno to send requests by hand, the browser developer tools Network tab to watch the requests a page makes, and Swagger or OpenAPI pages that list every endpoint.</p></div>
 <div class="box"><h4>🧪 What to check</h4><p>Status codes (200, 400, 401, 403, 404, 500), the response fields and values, error messages, required and optional fields, and that the API enforces the same rules as the screen.</p></div>
 </div>
+<p>Among the numbers in the right box, three are enough for the beginning. 200 means: done. Something with 4 at the front means: you asked for something wrong. Something with 5 at the front means: something broke at our end. If a customer types in a wrong date and gets a 500, then you have found a mistake, for the kitchen shouldn&rsquo;t collapse because of a badly written note.</p>
 <div class="tip">The Network tab is the easiest start. Open it, do something on the page, and look at the request and response. You will often see that a field the screen hides is still sent, or that an error is swallowed silently. The Manual API Testing subject covers this in depth.</div>
+<p>Try it out today on any page that you like. You don&rsquo;t have to understand everything. Just watch how many notes go back and forth when you press one single button.</p>
+<h3>A second example: the river market of Valdivia</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Valdivia in the south of Chile there is a market right on the river. Fishermen and women sell hake and mussels there, and sea lions wait for the leftovers. Marisol runs a stall with her cousin Nicanor. They want to take orders from restaurants through a small website that Nicanor&rsquo;s daughter Antonella has made. Before it goes online, Marisol&rsquo;s friend Ulises, who used to be a bus inspector, is to test it.</p>
+<p>Ulises first does the shortest thing. He opens the page, orders one kilo of hake and looks at whether something appears at the stall. Nothing. &ldquo;Back to you,&rdquo; he says to Antonella. It took three minutes. In the evening the second version is there, and an order arrives.</p>
+<p>On the next day he takes one box after another. The quantity takes half a kilo, one, twenty. It also takes minus two. &ldquo;Then we owe them fish,&rdquo; says Marisol. It takes &ldquo;a lot&rdquo; too. Antonella writes a rule for it.</p>
+<p>On the third day he looks at the ways. He orders five kilos of mussels. The page says thank you. On the list at the stall there are five kilos. But in the stock that Nicanor keeps on the same page, there are still as many mussels as before. &ldquo;So ten restaurants can order the same five kilos,&rdquo; says Ulises. Each page had been right on its own.</p>
+<p>On the fourth day they play a whole morning. A cook from the restaurant El Coihue takes part. She orders at six, changes it at half past seven, Nicanor packs, she comes to collect it, pays, gets a receipt. Everything works. Only one thing doesn&rsquo;t. She wipes her hands and says: &ldquo;I was standing in the cold store when I ordered. I had gloves on. I had to take them off for this tiny button.&rdquo; Nobody had written that down, because nobody had been standing in a cold store.</p>
+<p>Antonella makes the button large. On the first real Saturday there are eleven orders. A sea lion gets hold of the twelfth, because Nicanor had put it down too close to the edge. &ldquo;I couldn&rsquo;t have tested for that,&rdquo; says Ulises. Marisol considers it. &ldquo;Yes you could,&rdquo; she says. &ldquo;You&rsquo;ve known the sea lions for thirty years.&rdquo;</p>
+<h3>A wrong belief: if every part works, then the whole works</h3>
+<p>It sounds so logical, and yet it is the most expensive mistake on this page. The parcel, the swimming pool, the mussels: every part had passed its test. The gaps are between the parts, and nobody feels responsible for a gap. If you are ever short of time, then don&rsquo;t leave out all the ways between them in order to test the twentieth value in one box. It is better to follow one mussel from the order to the stock.</p>
+<h3>What you should take with you</h3>
+<p>First turn on the tap and see whether anything comes at all. Then test each part alone, with one mistake at a time. Then the ways between them, always at both ends. Then a whole day, as a real person would live it. Then let the person themselves have a go. Along the way ask about the wrong keys and not only about the right one. And if there is still time at the end, be Emil for half an hour.</p>
+<p>Something for today: take an app that you use often, and go through one thing in all the circles. One box, one way between two places, one whole journey. And then ask somebody whose life is different from yours to use it, and don&rsquo;t say a word.</p>
+<p class="key">Beneath the page, systems talk to each other through APIs, and a look there shows on which side the mistake lies. Rules must hold there as well and not only on the page.</p>
 </section>
 
 <!-- /mt2 parts -->

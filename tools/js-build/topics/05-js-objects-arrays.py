@@ -268,44 +268,88 @@ describe("product listing", () => {
 
 PARTS = [
     part('objects', '🗃️', 'Objects', '''
-<p>An <b>object</b> groups related values under names called <b>keys</b> or <b>properties</b>. Almost everything you test is an object: a user, an API response, a configuration, a page element.</p>
+<h3>The card in the card file</h3>
+<p>At the vet’s every animal has a card. Name: Bruno. Kind: dog. Weight: 14 kilos. Owner: Mrs Nowak, and below it her telephone number. If Bruno puts on weight, the 14 is crossed out. If he gets a chip, a new line is added. The card holds together what belongs together.</p>
+<p>An <b>object</b> in JavaScript is such a card. Each line has a <b>key</b> on the left and a <b>value</b> on the right. A value can be a number, a text, a list or another card, just like the owner with her own number.</p>
 [[objects]]
+<p>The product has an id, a name, a list of tags and a seller, who is an object himself. The last entry is a function. A function in an object is called a <b>method</b>. It can use <code>this</code> to read the other lines of its own card.</p>
+<p>There are two ways to read. With a dot when the key is an ordinary word: <code>product.name</code>. With square brackets when it is unusual, like <code>"list-price"</code> with its hyphen, or when the key itself stands in a variable. In the example <code>field</code> contains the word &ldquo;id&rdquo;, so <code>product[field]</code> reads the line id and gives 101.</p>
+<p>Then the card is changed. A new line is added simply by writing to it. An existing one is overwritten. <code>delete</code> removes one. At the end the keys are listed, and <code>tags</code> is gone while <code>stock</code> has appeared.</p>
 <ul>
 <li>Use dot notation (<code>user.name</code>) for normal keys and brackets (<code>user["list-price"]</code>, <code>user[field]</code>) for unusual keys or keys held in a variable.</li>
 <li>Reading a missing key gives <code>undefined</code>, not an error. Reading a key <i>of</i> a missing object is the error.</li>
 <li><code>Object.hasOwn(obj, key)</code> checks whether the object itself has the key.</li>
 </ul>
+<p>The second point in the list is the most important in everyday life. If you ask for a line that is not there, you get <code>undefined</code> and no error. The error comes only when you want to go on from there. Bruno&rsquo;s card without a line for insurance is no problem. Asking for the telephone number of the insurance that does not exist is one.</p>
+<p class="key">An object keeps values under names. Read a normal key with a dot, a key from a variable with brackets, and remember that a missing key gives undefined.</p>
+<h3>Working with the whole card</h3>
 [[object-tools]]
+<p>The first lines save writing. If the variable has the same name as the key, you write the name once. <code>[key]</code> in square brackets uses the content of the variable as the key.</p>
+<p>Then <code>Object.values</code> gives all values, and <code>Object.entries</code> gives pairs of key and value. The part with the prices shows what this is good for. Objects have no <code>map</code>. So you turn the object into pairs, work on the pairs, and put them together again with <code>Object.fromEntries</code>. Twenty rupees for a pen become 24 with 18 percent tax, rounded.</p>
+<p>At the end the configuration is laminated with <code>Object.freeze</code>. The attempt to set <code>retries</code> to 99 has no effect. In strict code it would even be an error, and that is better, because then you notice it.</p>
 <div class="tip"><code>Object.entries</code> and <code>Object.fromEntries</code> together let you use every array method on an object: turn it into pairs, transform them, turn them back.</div>
 ''', qa=True, kw=['object', 'property', 'key', 'dot notation', 'bracket notation', 'computed key', 'shorthand', 'Object.keys', 'Object.values', 'Object.entries', 'Object.fromEntries', 'Object.hasOwn', 'Object.freeze', 'delete']),
     part('destructuring', '✂️', 'Destructuring', '''
-<p><b>Destructuring</b> pulls values out of objects and arrays into variables in one line. It can rename, give defaults, skip items and collect the rest.</p>
+<h3>Unpacking the shopping bag</h3>
+<p>You come home, put the bag on the table and take things out: the milk goes in the fridge, the bread in the bread bin. You do not go back to the bag every time you want milk and say &ldquo;bag dot milk&rdquo;. You unpack once.</p>
+<p><b>Destructuring</b> is this unpacking. On the left side of the equals sign you draw the shape of the bag and write names in the places that interest you.</p>
 [[destructure]]
-<p>Test runners use destructuring all the time, so it is worth being fluent in it.</p>
+<p>The first line looks wild, so take it slowly. The answer from the server contains <code>status</code> and <code>data</code>. In <code>data</code> there is a <code>user</code>, and in it <code>name</code> and <code>email</code>. The left side copies exactly this structure. At the end there are five simple variables: 200, Asha, her address, the first role &ldquo;admin&rdquo;, and with three dots the rest of the roles as a list.</p>
+<p>Below that come the small extras. <code>timeout = 5000</code> means: if it is missing, take this. <code>retries: maxRetries</code> means: take the value from <code>retries</code>, but call it <code>maxRetries</code> in my code. The swap of <code>a</code> and <code>b</code> works without a third variable. In a list you can skip places by leaving out the name and only writing the comma.</p>
+<p>The last line is a trick that you will see often. <code>const { id, ...withoutId }</code> takes one thing out and keeps the rest. That is how you remove a password from a user before you send the user on.</p>
+<p class="key">Destructuring unpacks an object or a list into variables in one line. It can rename, set defaults, skip places and collect the rest.</p>
+<p>Do not overdo it. If somebody needs a minute to understand the left side, two short lines are better than one clever one.</p>
+<h3>Where you have seen it without knowing</h3>
 [[fixture-shape]]
+<p>The two curly brackets in <code>async ({ page }) =&gt;</code> puzzle everybody who opens a Playwright test for the first time. They are nothing special. Playwright hands over one single bag with everything it has, and the test takes out only what it needs. The outer round brackets are those of the function, the inner curly ones unpack.</p>
 <div class="qa-box">In Playwright, <code>async ({ page })</code> is destructuring: the runner passes one object of fixtures and you pick the ones you need. Only the fixtures you name are set up, which keeps tests fast.</div>
+<p>It is a bit like a hotel buffet at which the dish is cooked only when somebody orders it. If no test asks for <code>request</code>, it is not prepared.</p>
 ''', qa=['Playwright', 'Jest', 'Vitest'], qa_why='Playwright fixtures and test.each rows arrive as objects you destructure.',
         kw=['destructuring', 'object destructuring', 'array destructuring', 'default values', 'rename', 'rest in destructuring', 'swap', 'fixtures', 'test.each']),
     part('spread', '🧬', 'Spread, copies and immutability', '''
-<p>The <b>spread</b> syntax <code>...</code> copies the items of an array or the keys of an object into a new one. When keys repeat, the later one wins, which makes it perfect for "defaults plus overrides".</p>
+<h3>Last year&rsquo;s form</h3>
+<p>Every spring a sports club needs a letter to its members. Nobody writes it anew. They take last year&rsquo;s letter, make a copy and change the date and the fee. The old letter remains in the folder as it was.</p>
+<p>With three dots you make such a copy. <code>{ ...defaults, retries: 2 }</code> means: take everything from the defaults, and then retries is 2. If a key occurs twice, the later one wins. So the changes always stand on the right.</p>
 [[spread]]
+<p>The first output shows the settings for the test machine. Browser and headless come from the defaults, retries is new. The second shows the same with a list: a 0 in front, a 4 behind, and in between everything that was there.</p>
+<p>Then follows a surprise. The program copies an order and changes the quantity in the copy to 99. And in the original it now also says 99.</p>
 <div class="viz" data-viz="lanes" data-k="copies"></div>
+<p>The animation shows why. In step 2 a second outer object appears. But its line <code>items</code> holds an arrow, and the arrow leads to the same list. The copying machine has copied the slip that says &ldquo;see folder 12&rdquo;. It has not copied folder 12. This is called a <b>shallow copy</b>.</p>
+<p><code>structuredClone</code> also goes through all the folders inside. That is a <b>deep copy</b>. After that you can change what you like, and the original stays untouched. The last output shows 99 in the original and 1 in the copy.</p>
 <div class="exam">Spread makes a <b>shallow</b> copy: the outer object is new, but nested objects and arrays are shared. Use <code>structuredClone</code> for a full deep copy.</div>
+<p class="key">Three dots copy only the outer layer, and later keys win. Nested objects are still shared, and structuredClone copies everything down to the bottom.</p>
+<h3>Why people prefer copying to changing</h3>
+<p>You may think that all this copying is laborious. Simply changing the object would be shorter. But then it changes for everybody who has the key to it. If you copy, the old state still exists and nobody is surprised. Libraries such as React even rely on it. They look only at whether it is a new object, and if not, they do not draw anything.</p>
 <div class="qa-box">Shared nested test data is a common cause of tests that pass alone and fail together. Give each test its own copy with <code>structuredClone(baseOrder)</code>, or build data with a factory function as in {{ch:js-functions}}.</div>
 ''', qa=True, kw=['spread', 'shallow copy', 'deep copy', 'structuredClone', 'immutability', 'defaults and overrides', 'object merge']),
     part('arrays', '📚', 'Arrays', '''
-<p>An <b>array</b> is an ordered list. Indexes start at 0, <code>length</code> is the number of items and <code>at(-1)</code> reads from the end.</p>
+<h3>The queue at the bakery</h3>
+<p>On Saturday morning people are standing in front of the bakery. The first one is served and leaves at the front. New ones join at the back. Now and then somebody lets a friend in. An <b>array</b> is such a queue: a list in which the order matters.</p>
+<p>There is one thing to get used to. Counting begins at 0. The first person has number 0, the second number 1. Imagine the number as the answer to the question: how many people are standing in front of me.</p>
 [[arrays]]
+<p><code>push</code> joins at the back, <code>unshift</code> pushes in at the front. <code>pop</code> takes from the back, <code>shift</code> from the front. <code>at(-1)</code> reads the last one without your having to know how many there are.</p>
+<p>The pair <code>slice</code> and <code>splice</code> sounds alike and does very different things. <code>slice(1, 3)</code> takes a photograph of places 1 and 2. The queue remains as it is. <code>splice(1, 2, 99)</code> reaches in: from place 1 remove two and put a 99 in their place. You can see it in the output. The removed ones are 20 and 30, and the list is now 10, 99, 40, 50.</p>
+<p>Then come three questions: is 99 in it, at which place is 40, and please join everything with a line between. <code>Array.from</code> makes a new list by a rule, here the squares of 0 to 3. <code>flat</code> presses nested lists into one single level.</p>
 <div class="tw"><table class="jt"><tr><th>Changes the array</th><th>Returns a new array or value</th></tr>
 <tr><td><code>push pop shift unshift splice sort reverse fill</code></td><td><code>slice concat map filter flat flatMap toSorted toReversed toSpliced with</code></td></tr>
 </table></div>
+<p class="key">An array is an ordered list that starts at 0. Some methods change the list itself and others give back a new one, and you must know which is which.</p>
+<h3>Sorting and a very old surprise</h3>
+<p>The left column of the table deserves respect. Whoever sorts a list that others are using too changes it for all of them.</p>
 [[non-mutating]]
+<p>In the first half <code>toSorted</code>, <code>toReversed</code> and <code>with</code> deliver new lists, and the original stays 72, 95, 61, 88. In the second half <code>sort</code> changes it.</p>
+<p>Then look at the last two lines. <code>[10, 9, 100, 1].sort()</code> gives 1, 10, 100, 9. That looks like nonsense, but it follows a rule: without instructions <code>sort</code> compares texts, letter by letter as in a dictionary. &ldquo;100&rdquo; begins with a 1, so it stands before &ldquo;9&rdquo;. For numbers you have to say how to compare. <code>(a, b) =&gt; a - b</code> means: if the result is negative, a comes first.</p>
 <div class="warn"><code>sort()</code> without a compare function sorts as <b>text</b>, so <code>100</code> comes before <code>9</code>. For numbers always pass <code>(a, b) =&gt; a - b</code>. It also changes the original array. ES2023 added <code>toSorted</code>, <code>toReversed</code>, <code>toSpliced</code> and <code>with</code>, which leave the original alone.</div>
 ''', kw=['array', 'index', 'length', 'at', 'push', 'pop', 'shift', 'unshift', 'splice', 'slice', 'includes', 'indexOf', 'join', 'Array.from', 'flat', 'sort', 'compare function', 'toSorted', 'toReversed', 'with']),
     part('array-methods', '⚙️', 'Array methods: map, filter, reduce and friends', '''
-<p>These methods replace most hand written loops. Each one takes a function and calls it for every item.</p>
+<h3>The conveyor belt with stations</h3>
+<p>In a small juice factory apples come along a belt. At the first station a woman takes out the rotten ones. At the second each apple is washed. At the third a machine presses them all into one jug. There are fewer after the first station, just as many after the second, and at the end there is only one thing.</p>
+<p>These three stations have names in JavaScript: <code>filter</code>, <code>map</code> and <code>reduce</code>. You hand a function to each, and it says what should happen to a single apple. The belt runs by itself.</p>
 <div class="viz" data-viz="arr"></div>
+<p>Enter your own numbers, choose a method and step through. With <code>map</code> a new number appears below for every number above. With <code>filter</code> some places stay empty. With <code>reduce</code> one single value grows. And with <code>find</code>, <code>some</code> and <code>every</code> you see the belt stop early, as soon as the answer is certain.</p>
 [[methods]]
+<p>A cart with four items. <code>map</code> takes the names, so four names. <code>filter</code> keeps what is in stock, three of them. <code>reduce</code> adds up: 899 times 2, plus 2499, plus 299 times 3. That is 1798 and 2499 and 897, together 5194. The <code>0</code> at the end is the empty jug with which the calculation begins. Never leave it out, because with an empty list <code>reduce</code> would otherwise fail.</p>
+<p><code>find</code> delivers the first match, <code>findIndex</code> its place, <code>some</code> asks whether at least one matches, and <code>every</code> whether all do.</p>
 <div class="tw"><table class="jt"><tr><th>Method</th><th>Returns</th><th>Typical use</th></tr>
 <tr><td><code>map</code></td><td>new array, same length</td><td>turn elements into their text, products into prices</td></tr>
 <tr><td><code>filter</code></td><td>new array, only matching items</td><td>failed tests, items in stock</td></tr>
@@ -315,20 +359,37 @@ PARTS = [
 <tr><td><code>some</code>, <code>every</code></td><td>true or false, and they stop early</td><td>"any error shown", "all prices positive"</td></tr>
 <tr><td><code>flatMap</code></td><td>map, then flatten one level</td><td>one row per quantity</td></tr>
 </table></div>
+<p class="key">map changes every item, filter keeps some, reduce makes one value out of all. find, some and every stop as soon as the answer is known.</p>
+<h3>Several stations in a row</h3>
 [[chain]]
+<p>Read a chain like this from top to bottom, like a recipe. Only delivered orders. The most expensive first. Of these the first two. Turn each into a line of text. The words are so close to the sentence you would say aloud that no comment is needed. A loop with the same task would have three variables and two <code>if</code> lines.</p>
+<p>It is not true that you must always write it this way. If a step needs <code>await</code>, or if you want to stop in the middle, <code>for...of</code> is the better choice.</p>
 <div class="qa-box">Playwright's <code>locator.allTextContents()</code> and Cypress's <code>.then($els =&gt; [...$els].map(el =&gt; el.innerText))</code> hand you an array of strings. From there it is plain JavaScript: <code>map</code> to numbers, <code>every</code> to check sorting, <code>filter</code> to find bad rows.</div>
 ''', qa=['Playwright', 'Cypress', 'Selenium'], qa_why='Lists of element texts are arrays, and checking them is map, filter and every.',
         kw=['map', 'filter', 'reduce', 'find', 'findIndex', 'findLast', 'some', 'every', 'flatMap', 'method chaining', 'allTextContents', 'array of elements']),
     part('grouping', '🧺', 'Grouping, counting and unique values', '''
-<p>Reports need data grouped and counted. ES2024 added <code>Object.groupBy</code> and <code>Map.groupBy</code>. <code>reduce</code> still handles any custom shape, and a <code>Set</code> removes duplicates.</p>
+<h3>Sorting the washing</h3>
+<p>Before you wash, you make piles: white, dark, coloured. You take one piece after the other from the basket and throw it onto the pile where it belongs. If there is no pile yet, you start one. Afterwards you can answer questions that were difficult before. How many dark things are there. Which pile is the largest.</p>
+<p>Reports consist almost entirely of such piles.</p>
 [[group]]
+<p><code>Object.groupBy</code> gets the list and a function that names the pile. The result is an object with one list for each suite. There are three suites, and in &ldquo;auth&rdquo; there are 2 results.</p>
+<p>Then <code>reduce</code> counts. The line <code>(acc[r.status] ?? 0) + 1</code> is the moment when there is no pile yet: take the number that is there, or 0 if there is none, and add one. In the end it says 3 passed and 2 failed.</p>
+<p>A <code>Set</code> is a bag that refuses to take the same thing twice. If you throw five suites in, three remain. And the last block combines everything: make pairs out of the piles, keep those in which at least one test has failed, and take only the name. Auth and checkout, there the team has to look.</p>
+<p class="key">Group with Object.groupBy, count with reduce and remove duplicates with a Set. With these three you can build almost every report.</p>
 <div class="tip"><code>[...new Set(list)]</code> is the shortest way to remove duplicates from a list of strings or numbers. For objects, compare a key, as the scenario below does.</div>
+<p>Why not count in a loop. You can, and for a beginner it is a good exercise. The advantage of the short forms is that they carry their intention in their names. Whoever reads <code>groupBy</code> knows what is coming, before looking at the details.</p>
 ''', qa=True, kw=['Object.groupBy', 'Map.groupBy', 'group by', 'count', 'reduce to object', 'unique values', 'Set', 'remove duplicates']),
     part('scenario', '🎬', 'Real world scenario: verify a sorted product listing', '''
+<h3>Checking the shelf with your own eyes</h3>
+<p>A supermarket advertises: &ldquo;Sorted by price, cheapest first.&rdquo; A tester does not believe it and walks along the shelf with a notepad. She writes down every price, compares each with the one before, and makes a mark when something stands there twice.</p>
 <div class="scenario"><b>The situation</b>A shop's "Price: low to high" sort has had bugs before. You read the text of every product card on the page and must check three things: the prices really go up, no product is listed twice, and the cheapest and dearest prices are right.</div>
 [[scenario]]
-<p>The check found two real problems in this data: the second USB Hub at ₹1,299 comes after Keyboard at ₹2,499, so the order breaks at position 3, and USB Hub is listed twice. Both point to the same bug, a duplicated card, which is the kind of finding a good report makes obvious. In a real suite the parsing lives in a helper module with its own unit tests, and the matchers for arrays and objects make the assertions short.</p>
+<p>First each text is taken apart into a name and a price. The pattern in <code>match</code> means: any text, then the rupee sign, then digits and commas. The comma has to go, otherwise <code>Number</code> would not be able to do anything with it.</p>
+<p><code>outOfOrder</code> looks for the first place where a price is smaller than the one before. That is place 3, because 2499 is followed by 1299. If there were none, the answer would be -1, and the list would be sorted.</p>
+<p>For the duplicates a <code>Set</code> serves as memory. For each product the question is: have I seen you before. If not, it is entered. &ldquo;USB Hub&rdquo; is already in it the second time and ends up on the list.</p>
+<p>Two findings, one cause. The second hub should not be there at all. A good report says that, instead of describing two separate problems.</p>
 [[vitest-arrays]]
+<p>In a real project the taking apart lives in a file of its own and has its own small tests. Look at the names of the tests in the output. One of them says that <code>isSortedAsc([])</code> is true. The empty list counts as sorted. That is a decision that somebody has to make, and here it is written down.</p>
 <div class="tw"><table class="jt"><tr><th>Matcher</th><th>Passes when</th></tr>
 <tr><td><code>toEqual(list)</code></td><td>same items, same order, compared deeply</td></tr>
 <tr><td><code>toContainEqual(item)</code></td><td>at least one item deeply equals <code>item</code></td></tr>
@@ -336,6 +397,17 @@ PARTS = [
 <tr><td><code>expect.objectContaining({...})</code></td><td>the listed keys match, other keys allowed</td></tr>
 <tr><td><code>toHaveLength(n)</code></td><td>the length is <code>n</code></td></tr>
 </table></div>
+<h3>A second example: the lost property list in Kalamata</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Dimitra works in the lost property office of the bus company in Kalamata. Every evening the drivers send her a list. Umbrella, line 2. Phone, line 5. Umbrella, line 2. She types it all into one long table, and when somebody calls, she scrolls.</p>
+<p>Her colleague Nikos builds her something. He groups the things by kind, and suddenly she sees: of 41 things 17 are umbrellas. He groups by line, and it turns out that 12 of the umbrellas come from line 2, which goes to the beach. Dimitra asks the driver to make an announcement at the last stop. The next week there are 4.</p>
+<p>Then something strange happens. Nikos sorts the list by date for his own report, with <code>sort</code>. An hour later Dimitra calls: &ldquo;My list is in the wrong order. I had it by line.&rdquo; Both of them had the same array. Nikos had changed it for both without meaning to. He replaces <code>sort</code> with <code>toSorted</code>, one word with two more letters, and from then on each has their own order.</p>
+<h3>A wrong belief: copying costs too much</h3>
+<p>Many people avoid copies because they sound slow. For lists with a few hundred or a few thousand entries you will not be able to measure the difference. What you will be able to measure is the hour you spend looking for the place that changed your data behind your back. Only when a list is really large and a measurement shows it is it worth thinking about changing something in place.</p>
+<p class="key">Turn the texts from the page into objects first. Then checking order, duplicates and extremes takes one short line each.</p>
+<h3>What you should take with you</h3>
+<p>An object is a card with names, an array is a queue with an order. You unpack both in one line, you copy both with three dots, and with both you have to remember that nested things are still shared. The great majority of the work with lists consists of keeping, changing and summing up. And before you sort anything, ask yourself who else is looking at this list.</p>
+<p>Something for today: write down ten things from your fridge as objects with <code>name</code>, <code>kind</code> and <code>days</code> left until they expire. Then find with one chain everything that expires in the next three days, sorted by urgency, and print only the names. You will probably know afterwards what there is for dinner.</p>
 ''', qa=['Vitest', 'Jest', 'Playwright'], kw=['sorted listing', 'sort check', 'duplicates', 'toEqual', 'toContainEqual', 'arrayContaining', 'objectContaining', 'test.each', 'Vitest']),
 ]
 

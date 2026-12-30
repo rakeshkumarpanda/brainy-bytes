@@ -1,0 +1,48 @@
+//== java
+// session number
+@look var user = store.get(number);  // one question each time
+@none if (user == null) return 401;
+
+// signed token
+@seal if (!sealIsRight(token)) return 401;
+@exp if (!now.isBefore(token.expires())) return 401;
+
+// logout
+@del store.delete(number);
+@cook browser.deleteCookie();
+//== typescript
+// session number
+@look const user = await store.get(number); // one question each time
+@none if (!user) return 401;
+
+// signed token
+@seal if (!sealIsRight(token)) return 401;
+@exp if (Date.now() >= token.expires) return 401;
+
+// logout
+@del await store.delete(number);
+@cook browser.deleteCookie();
+//== go
+// session number
+@look user := store.Get(number)      // one question each time
+@none if user == nil { return 401 }
+
+// signed token
+@seal if !sealIsRight(token) { return 401 }
+@exp if !now.Before(token.Expires) { return 401 }
+
+// logout
+@del store.Delete(number)
+@cook browser.DeleteCookie()
+//== rust
+// session number
+@look let user = store.get(number);  // one question each time
+@none let Some(user) = user else { return 401 };
+
+// signed token
+@seal if !seal_is_right(&token) { return 401; }
+@exp if now >= token.expires { return 401; }
+
+// logout
+@del store.delete(number);
+@cook browser.delete_cookie();

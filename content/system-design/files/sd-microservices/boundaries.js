@@ -1,0 +1,43 @@
+// 6.8 Monolith to microservices and back
+// Program "boundaries" in JavaScript, from the Brainy Bytes System Design subject.
+// Run it with node boundaries.js (Node.js 22 or newer).
+
+// A guard for a modular monolith. It reads the imports and compares them with what the teams have agreed.
+const program = {
+  "orders/api.py":        "from catalogue.api import price\nfrom orders.rules import check",
+  "orders/rules.py":      "import datetime",
+  "catalogue/api.py":     "from catalogue.tables import Book",
+  "catalogue/tables.py":  "import json",
+  "payment/api.py":       "from orders.api import total",
+  "reports/monthly.py":   "from payment.tables import Card\nfrom orders.api import total",
+};
+const mayUse = {
+  orders: ["catalogue"], catalogue: [], payment: ["orders"], reports: ["orders"],
+};
+
+function imports(source) {
+  return [...source.matchAll(/^(?:from|import) ([\w.]+)/gm)].map((match) => match[1]);
+}
+
+function check(program) {
+  const found = [];
+  for (const [path, source] of Object.entries(program)) {
+    const me = path.split("/")[0];
+    for (const target of imports(source)) {
+      const [other, inside] = target.split(".");
+      if (other === me || !(other in mayUse)) continue;      // own module, or a library
+      if (inside !== "api") {
+        found.push(`${path}: ${target} is private, use ${other}.api`);
+      }
+      if (!mayUse[me].includes(other)) {
+        found.push(`${path}: ${me} may not use ${other}`);
+      }
+    }
+  }
+  return found;
+}
+
+for (const line of check(program)) console.log(line);
+program["orders/rules.py"] = "from payment.api import paid";     // somebody is in a hurry
+console.log("--- after the next commit");
+for (const line of check(program)) console.log(line);

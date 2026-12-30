@@ -133,46 +133,83 @@ app.get("/files/:id", async (req, res) => {
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why uploads need special care', f'''
-{talk('Letting people upload files is normal: profile photos, CVs, invoices, support screenshots. But an uploaded file is a whole bundle of things a stranger chose: its name, its claimed type, its size and every byte inside. If a server stores a file inside its own website folder under the name the user chose, and the server is set up to run certain file types as programs, a file can turn into code on that server. This weakness is CWE-434, unrestricted upload of a file with a dangerous type. Uploads also feed other programs. In May 2016 a group of flaws in ImageMagick, a very popular image library, nicknamed ImageTragick, CVE-2016-3714, showed that simply processing an uploaded picture could be dangerous. In June 2018 Snyk described Zip Slip, where archive file names that climb out of the target folder let extraction overwrite files across thousands of projects. Each of these has a clear, well known defence.')}
+<h3>The gift at the birthday party</h3>
+<p>At a children&rsquo;s birthday party there is a table for presents. Everybody puts theirs down. The parents know most of the guests, but not all. In a parcel there may be a teddy bear. There may also be a live frog in it, because somebody thought it was funny. On the outside it says &ldquo;Teddy bear&rdquo;. That is what somebody has written on it.</p>
+<p>No sensible person leaves all the parcels to the children unopened in the bedroom. One takes them from the guests, looks at what is really inside, and puts away what does not belong in a nursery.</p>
+<p>An upload is such a parcel. The name, the statement about what it is, the size, each single byte, all of this has been chosen by somebody else. A server that simply puts it down where it keeps its own things has brought the frog into the bedroom. In the worst case the file is a small program, and the server happens to be set up in such a way that it starts programs which are lying in this folder.</p>
 {risk('If a site stores uploads under user chosen names inside its web folder, trusts the claimed file type, or unpacks archives without checking paths, a single file can overwrite other files, fill the disk, carry malware to other users or even run as code on the server.')}
 {wwh('A safe upload pipeline treats every part of a file as untrusted and checks it before storing.',
      'Upload features are everywhere, and a weak one can lead to code running on the server, malware spreading to staff, or full disks.',
      'Allow list extensions, check the real content, limit size, rename and store outside the web root, scan, and serve files as downloads.')}
+<h3>Two cases that surprised people</h3>
+<p>In May 2016 it became known that a very popular program for editing pictures could be tricked by a picture. One uploaded something that called itself a photograph, and the program that was only supposed to make it smaller did something else. It was given the name ImageTragick. The website itself had done nothing wrong. It had only passed the parcel on without looking into it.</p>
+<p>In June 2018 came Zip Slip. In an archive each file has a name, and in this name there may also be a path. Thousands of projects unpacked such archives and put each file precisely where its name said. Even if the name said, &ldquo;Two floors up, please, in the boss&rsquo;s office.&rdquo;</p>
 {viz('ehupload')}
+<h3>A photograph through five checks</h3>
+<p>In the animation there is a file called <code>My Photo.JPG</code>, with a real picture and 2 megabytes. It goes through five stations. The name, the content, the size, the place where it is stored, and a scan. In the end it lies there as <code>7f3a9c2e.jpg</code>, in a store outside the website.</p>
+<p>Now leave the name and choose a plain text as the content. At the second station it is over. On the outside it says JPG, inside there is something else. Then try the name <code>../../notes.pdf</code> with a real PDF. The two dots mean &ldquo;one floor up&rdquo;. The station simply throws away everything in front of the last part of the name. What remains is <code>notes.pdf</code>, and even this is only a label. In the store the file gets a name of our own.</p>
 ''', kw=['file upload', 'CWE-434', 'unrestricted upload', 'web root', 'ImageTragick', 'CVE-2016-3714', 'ImageMagick', 'Zip Slip', 'Snyk'])
 
 K.lesson('checks', 'The five checks: name, content, size, storage, scan', f'''
-{talk('The OWASP File Upload Cheat Sheet lists the core checks, and they fit in a simple pipeline. First the name: take only the final part, so folder names are thrown away, and check the extension against a short allow list of what the feature really needs. Second the content: read the first few bytes, called the magic number, and check they match the extension. A JPEG always starts with the bytes FF D8 FF, and a PDF with the letters %PDF. Third the size: set a limit in the web server and in the app, so huge files are refused early. Fourth storage: give the file a new random name and keep it outside the website folder, or better in separate object storage, so it can never be run. Fifth scanning: pass files to an antivirus engine before anyone else opens them.')}
+<h3>Five questions at the cloakroom</h3>
+<p>At a museum one hands in one&rsquo;s bag. What is in it? Is this true? Is it too big for the locker? Which locker does it go into? And at a few museums it goes through a machine. After that one gets a number, and on the shelf there is only this number and not &ldquo;Bag of Mr Kowalski with the camera&rdquo;.</p>
 {run('magic')}
+<h3>Looking inside</h3>
+<p>Every kind of file begins with a kind of signature. A JPEG always begins with the same three bytes, <code>FF D8 FF</code>. A PDF with <code>%PDF</code>. It is like with fruit. Somebody may stick a label with &ldquo;apple&rdquo; on it, but with a banana you can tell.</p>
+<p>Go through the four lines. <code>photo.JPG</code> is accepted, although the ending is written in capitals. The program first makes everything small. <code>cv.pdf</code> is all right. The third one is also called <code>photo.jpg</code>, but inside there is nothing that is known. Refused, and the message says why. And <code>notes.txt</code> is not on the list at all. It is probably an honest text. But if a page needs photos and CVs, then it does not need text files. The list says what is needed and not what is dangerous.</p>
+<p>A warning belongs here. The first bytes can be imitated. Somebody can write <code>FF D8 FF</code> in front of anything. So this check sorts out mistakes and simple tricks. It is one of five and not the only one.</p>
 {run('safe_name')}
+<h3>The name is only a label</h3>
+<p>Look at the second line. <code>../../notes.pdf</code> was sent. For display only <code>notes.pdf</code> is left. And it is stored as <code>06e2788eb5e5...bin</code>, 32 random characters and an ending with which no server does anything.</p>
+<p>The third line is the Windows version of the same thing, with a backslash. The fourth has spaces and a dot in front, which on some systems makes a file invisible. All four end up equally boring. This is precisely what one wants from a store.</p>
+<p>The original name is not lost. It stands in the database, next to the random one. When Mr Kowalski downloads his photo again, it is called <code>My Photo.JPG</code> once more.</p>
 {show('a Flask upload handler', FLASK, {6: 'The framework refuses anything bigger than 10 MB.', 13: 'Look at the real first bytes, not the name.', 15: 'Wrong extension or wrong content: 415 Unsupported Media Type.', 16: 'Random name, stored outside the website folder.'}, 'python')}
 {note('The Content-Type header sent with an upload is chosen by the browser or the user, so it proves nothing. Never base a decision on it alone.', 'warn')}
 ''', kw=['allow list', 'extension', 'magic number', 'file signature', 'Content-Type', 'size limit', 'MAX_CONTENT_LENGTH', 'random file name', 'outside web root', 'object storage', 'Flask', 'path traversal', 'CWE-22'])
 
 K.lesson('archives', 'Images, documents and archives', f'''
-{talk('Some files are processed after upload, and processing is where many problems hide. Images are often resized. Run image processing with a well patched library, limit image dimensions so a tiny file cannot unpack into a gigantic picture, and consider re-encoding every image, which also drops hidden data such as location tags. Documents such as Office files and PDFs can carry macros or links, so scan them and open them only in protected viewers. Archives need two extra checks. Every path inside must stay inside the target folder, which is the Zip Slip defence, and the total unpacked size and number of files must have limits, which stops zip bombs, small archives that unpack into enormous amounts of data.')}
+<h3>The suitcase with a false bottom</h3>
+<p>A photograph is a single thing. A zip file is a suitcase with many things in it. And at the customs one has to look at each of them, not only at the suitcase.</p>
 {run('zip_slip')}
+<h3>Two that may and one that may not</h3>
+<p><code>report/summary.txt</code> and <code>report/data.csv</code> are to be unpacked into the target folder. <code>../outside.txt</code> wants to go one floor up. The program calculates for each file where it would end up, and then compares: is this still below our folder? It does not look for two dots. It looks at the result. This is better, since there are many ways of describing a path and only one place at which one arrives.</p>
+<p>And note what it does with the third file. It is refused, and it says so. Whoever builds an archive with such a name in it did not do it by mistake. So this belongs in the log.</p>
+<h3>The small suitcase with the large contents</h3>
+<p>There is a second trick, the zip bomb. A file with nothing but zeros can be compressed enormously. Ten megabytes become ten kilobytes. If one packs such files inside one another, then a small attachment turns into more data than fits on any disk.</p>
+<p>Suppose that somebody sends 5 megabytes, and the ratio is 1,000 to 1. Then this is 5 gigabytes after unpacking. With ten uploads at the same time the disk is full, and the app stands still for everybody.</p>
+<p>The remedy is to count while unpacking. After 100 megabytes or 1,000 files one stops, no matter what the archive says about itself. In its table of contents there is also a size, but this was written by the sender as well.</p>
 {table(['File kind', 'Main risk', 'Defence'], [
     ['Images', 'Bugs in image libraries, huge dimensions, hidden location data', 'Patched libraries, dimension limits, re-encode, strip metadata'],
     ['SVG images', 'SVG is XML and can hold script', 'Treat as a document, not an image. Sanitise or refuse'],
     ['Office documents', 'Macros and links', 'Scan, open in protected view, block macros from the internet by policy'],
     ['PDF', 'Script and links inside', 'Scan, serve as download, render in a sandboxed viewer'],
     ['ZIP and other archives', 'Zip Slip paths, zip bombs', 'Check every path, limit file count and unpacked size']])}
+<h3>What a photograph gives away</h3>
+<p>In many photographs from a telephone there is the place at which they were taken, precise to a few metres. Somebody sells an old bicycle, takes a photo in the garage, and with it the page publishes where the garage is. If you save each picture anew, then this information is gone. At the same time everything that somebody could have hidden in the file disappears. So you protect the visitors from the sender, and the sender from themselves.</p>
 ''', kw=['image processing', 're-encode', 'EXIF', 'metadata', 'SVG', 'macros', 'PDF', 'Zip Slip', 'zip bomb', 'decompression bomb', 'archive'])
 
 K.lesson('serve', 'Serving files back safely', f'''
-{talk('Storing safely is half the job. When a file is shown or downloaded again, the browser must never treat it as part of your site’s pages. Serve user files from a separate domain or from object storage, so they do not share your main site’s cookies. Send Content-Disposition: attachment for anything that is not meant to be displayed inline, so the browser saves it instead of opening it. Send X-Content-Type-Options: nosniff so the browser trusts your declared type instead of guessing. A restrictive CSP with the sandbox directive on file responses adds one more layer. And always check access first: a user should only be able to download their own files, which is the access control lesson from chapter 1.1 again.')}
+<h3>Handing out the bag again</h3>
+<p>The bag was well looked after. Now Mr Kowalski wants it back. Here too things can go wrong. Is it really Mr Kowalski? And does one hand him the bag closed, or does one tip it out in the middle of the foyer?</p>
+<p>If a browser gets a file, it likes to be helpful. It has a look at what it might be, and displays it. If a customer has uploaded something that looks like a page, then the browser shows it as a page, under the address of your shop. After that it is part of your shop, with everything from the last chapter but one.</p>
 {show('serving uploads in Express', SERVE_JS, {3: 'Access check first: is this the user’s file.', 5: 'Stop the browser from guessing the type.', 6: 'A sandboxed, script free response.', 7: 'Download, do not display inside the site.'}, 'javascript')}
+<h3>Four lines that make it boring</h3>
+<p>Line 3: does this file belong to this person? This is the chapter on access control once more, and it is forgotten remarkably often with files, since &ldquo;nobody can guess the link anyway&rdquo;. Line 5: do not guess what it is. Line 6: if it is a page after all, then nothing in it may run. Line 7: do not show it, but save it.</p>
+<p>With this the browser puts it in the downloads folder, and there it is a file like any other.</p>
 {table(['Header or choice', 'Value', 'Why'], [
     ['Separate domain', 'For example usercontent.example', 'Files never share the main site’s cookies'],
     ['Content-Disposition', '<code>attachment; filename="cv.pdf"</code>', 'Browser saves instead of opening'],
     ['X-Content-Type-Options', 'nosniff', 'No type guessing'],
     ['Content-Security-Policy', '<code>default-src &#39;none&#39;; sandbox</code>', 'Nothing in the file can run as the site'],
     ['Access check', 'Owner or allowed role only', 'Stops users reading others’ files']])}
+<h3>A house of its own for foreign things</h3>
+<p>The first line of the table is the most thorough solution. Large providers keep everything that comes from users under a completely different address. Pictures from users of GitHub, for example, do not come from github.com. If in spite of all the checks something once runs, then it runs in a house in which there is nothing to be had. No cookies, no accounts. The browser separates different addresses strictly from each other, and one can use this for nothing.</p>
+<p>For small apps a store in the cloud with its own address does the same thing. There files are only files. There is no program there that could start them.</p>
 ''', kw=['Content-Disposition', 'attachment', 'nosniff', 'X-Content-Type-Options', 'sandbox', 'separate domain', 'user content domain', 'object storage', 'signed URL', 'access check'])
 
 K.lesson('setup', 'Setting up scanning and limits', f'''
-{talk('Here are concrete settings for a typical Linux server. ClamAV is a free, open source antivirus engine that many upload pipelines use. Test it with the EICAR test file, a harmless text string that every antivirus product agrees to detect, made exactly for testing. Never test scanners with real malware.')}
+<h3>The quarantine shelf</h3>
+<p>In a plant nursery new plants stand apart for two weeks. Nobody thinks that they are ill. But if one of them has aphids, then it is only this shelf and not the entire greenhouse.</p>
 {setup('Upload limits and scanning', [
     ['Install ClamAV (Debian or Ubuntu)', '<code>sudo apt install clamav clamav-daemon</code>, then <code>sudo systemctl enable --now clamav-freshclam clamav-daemon</code>'],
     ['Update signatures', '<code>freshclam</code> runs as a service and updates signatures several times a day'],
@@ -180,17 +217,26 @@ K.lesson('setup', 'Setting up scanning and limits', f'''
     ['Test the scanner safely', 'Use the EICAR test file from eicar.org. It is harmless text that scanners report as a test detection'],
     ['Nginx size limit', '<code>client_max_body_size 10m</code> in the server block'],
     ['Quarantine flow', 'Save to a quarantine folder, scan, then move to final storage only when clean']])}
+<h3>How it hangs together</h3>
+<p>A new file first goes onto the quarantine shelf. The scanner looks at it. If the answer is 0, then it is moved to the real store. If it is 1, then something was found. Between &ldquo;uploaded&rdquo; and &ldquo;available&rdquo; there is thus a short time in which the person sees, &ldquo;Your file is being checked.&rdquo; Many apps forget this message, and then people upload the same photo four times.</p>
+<p>For testing one never takes anything real. For this there is the EICAR file, a harmless line of text that all the manufacturers have agreed to report. It is the test button of the smoke detector. If the scanner does not react to it, then it would not react to anything else either.</p>
 {run('upload_log')}
+<h3>Reading the log</h3>
+<p><code>u22</code> had four files refused, partly because of the content, partly because of the ending. One mistake happens to everybody. Four different kinds one after the other, this is somebody who is trying out what gets through. <code>u31</code> had a file that was too large. This is a person with a new camera. And <code>u45</code> had the EICAR file. Either a colleague was testing, or somebody was testing whether we test.</p>
 ''', kw=['ClamAV', 'clamdscan', 'freshclam', 'EICAR', 'quarantine', 'client_max_body_size', 'Nginx', 'setup'])
 
 K.lesson('detect', 'Detecting upload problems', f'''
-{talk('Upload features give defenders good signals. Count refusals per account: one wrong file is a mistake, many content mismatches and refused extensions in a row look like probing. Watch the storage area itself: new files appearing in the website folder, rather than in upload storage, should never happen, and file integrity monitoring catches it. Watch processes too. A web server process starting a shell or an unexpected program is a strong sign that something uploaded has run, and Sysmon or an EDR tool shows it. Antivirus detections in the upload pipeline should go to the SIEM, along with the account and IP address.')}
+<h3>Four places to listen</h3>
 {detect('Where upload abuse shows up', [
     ['Many refused uploads from one account', 'Application logs', 'Review the account, slow it down'],
     ['New files in the website folder', 'File integrity monitoring (Wazuh syscheck, AIDE)', 'Compare with the release, remove, investigate'],
     ['Web server process starts a shell', 'Sysmon event ID 1, EDR', 'Treat as a likely compromise, isolate'],
     ['Antivirus detection on an upload', 'ClamAV logs into the SIEM', 'Quarantine, check other uploads from the same source'],
     ['Very large or very many files', 'Storage metrics', 'Check limits, look for abuse']])}
+<p>The second line is the one with the best ratio of effort to benefit. In the folder of the website there are only files that came with the last version. Nothing is ever added there by itself. So one takes the list of the last version and compares it every few minutes. If there is one file more, then the alert is almost certainly right.</p>
+<p>It becomes even simpler if the app is not allowed to write in this folder at all. The website runs under an account that may only read there. Then a file that has slipped through cannot be put there in the first place. One setting, and an entire class of attacks has no place to stand on.</p>
+<h3>If the scanner finds something</h3>
+<p>Somebody uploads an invoice, and the scanner strikes. The first thought is, &ldquo;An attacker!&rdquo; In most cases it is a customer whose computer is infected and who knows nothing about it. So one does two things. One refuses the file and says so in a friendly way. And one looks at what this account has uploaded in the last few weeks, since at that time the scanner perhaps did not yet know the thing. Scan the store again from time to time, with today&rsquo;s knowledge.</p>
 {attck([
     ['Persistence: server software component, web shell (T1505.003)', 'Prevent: storage outside the web root, no execute rights. Detect: file integrity monitoring, process alerts.'],
     ['Initial Access: exploit public facing application (T1190)', 'Prevent: patched image and document libraries, the five checks.'],
@@ -198,23 +244,45 @@ K.lesson('detect', 'Detecting upload problems', f'''
 ''', kw=['detection', 'file integrity monitoring', 'Wazuh syscheck', 'AIDE', 'Sysmon', 'EDR', 'web shell', 'T1505.003', 'T1190', 'T1204.002'])
 
 K.lesson('teams', 'Red, Blue and Purple on uploads', f'''
+<h3>A renamed text file</h3>
 {teams('With written permission and on a test copy, checks every upload feature against each of the five checks and how files are served back, and reports which checks are missing.',
        'Builds the five check pipeline, stores outside the web root, scans with ClamAV, serves with attachment and nosniff, and watches file integrity and process alerts.',
        'Agrees a harmless test such as uploading the EICAR test file and a text file renamed to .jpg, then checks both are refused, logged and alerted as expected.')}
+<p>For the test one needs two files. A letter to grandmother with the ending <code>.jpg</code>. And the EICAR file. Neither of them can do anybody any harm.</p>
+<p>One runs them through every place at which one can upload something. The profile photo, the attachment to a support enquiry, the import of a table, the logo for the invoice. In most apps the profile photo is in excellent condition. Somebody has put effort into that. The import for the table was built by somebody else in an afternoon, &ldquo;It is only for our business customers.&rdquo; There the letter to grandmother is accepted, and the app then crashes because it is trying to read a table in it.</p>
+<p>A crash is a result as well. One does not have to go any further. The entry in the report says, &ldquo;Import: content is not checked, see the photo upload for how it is done.&rdquo;</p>
 {lab('In your own DVWA, open the File Upload page at the impossible security level and read its source code. List which of the five checks it performs. Then install ClamAV on your Ubuntu lab machine, save the EICAR test string to a file, and confirm clamdscan reports it.')}
 ''', kw=['red team', 'blue team', 'purple team', 'DVWA', 'EICAR', 'ClamAV'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that a file name proves nothing. A student builds the five checks. A professional runs scanning, quarantine, separate domains and monitoring. An expert designs content isolation for whole platforms, such as separate sandboxed domains and processing in throwaway containers.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Never trust the file name or the claimed type. Allow only the file types you need.</p>',
     '<p>Allow list, magic bytes, size limits, random names, storage outside the web root.</p>',
     '<p>Quarantine and ClamAV scanning, attachment and nosniff, separate user content domain, file integrity and process alerts.</p>',
     '<p>Process files in isolated, short lived sandboxes, rewrite content into safe formats, and design platform wide content isolation.</p>')}
 {grow('Spot uploads stored under user names.', 'Build the five check pipeline.', 'Run isolated processing and monitoring at scale.')}
+<h3>A calculation about disk space</h3>
+<p>A job portal allows 10 megabytes per file. One account may upload as many as it likes. How long does it take until the disk with 500 gigabytes is full? 500,000 divided by 10 are 50,000 files. A script manages two per second. After seven hours the portal stands still, and all of the files were within the limit.</p>
+<p>So one needs three numbers and not one. How large may one file be, 10 megabytes. How much may one account have altogether, let us say 100. And how many per hour, perhaps 20. With this one account can occupy at most 100 megabytes, and to fill the disk one would need 5,000 accounts.</p>
+<p>Then add up what this costs an honest person. A CV has 300 kilobytes, a photo 3 megabytes. They never notice the limits. This is the sign of a good limit: whoever uses the thing in the way it is intended does not learn that it exists.</p>
+<h3>A second example: the lost property office of the Bosphorus ferries</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Istanbul the ferries carry several hundred thousand people a day across the Bosphorus, and they lose everything that one can lose. In an office at the quay in Kadıköy Nermin Şahin takes it in. Umbrellas, a cello, false teeth, once a wedding dress.</p>
+<p>In the past things were put on the shelf with whatever was written on them. If a box said &ldquo;books&rdquo;, then it was put with the books. One hot week there was a smell in the section for books. In the box there had been fish.</p>
+<p>Since then Nermin opens everything that is closed, on a metal table by the window. &ldquo;What it says on it,&rdquo; she says, &ldquo;is the opinion of the box.&rdquo;</p>
+<p>If something fits, it gets a number. Not a name! There was once an elegant bag with a label, &ldquo;Property of the director&rdquo;. A colleague had put it into the director&rsquo;s office. It had stood there for four days until somebody noticed that nobody knew whose it was. Now everything goes into the store at the back, behind the grille, and in the book it says, &ldquo;Number 4471, brown bag, label says property of the director.&rdquo;</p>
+<p>Animals, food and things that are ticking do not go to the back. They have a corner of their own, and somebody else comes for that. What is too big does not get in at all. &ldquo;The rowing boat,&rdquo; says Nermin, &ldquo;stayed outside.&rdquo;</p>
+<p>When suitcases came in with smaller suitcases inside them, she had at first opened only the outermost one. Then there was one that had eleven, one inside the other, and in the last one there was a bird in good health. Since then it has been the rule that one goes down to the bottom, but after five one stops and calls somebody.</p>
+<p>Giving things back is a chapter in itself. Someone comes and says, &ldquo;I have lost a black umbrella.&rdquo; There are 340 of them. &ldquo;What is broken on it?&rdquo; asks Nermin. Whoever owns an umbrella knows this. And she never opens a bag on the counter in front of the queue. She hands it over closed. Once she did open one, because she wanted to be helpful, and what then lay on the counter belonged to nobody&rsquo;s business but the owner&rsquo;s.</p>
+<p>In the evenings she looks at the book. A young man had handed in something five times in one week, each time a closed box, each time from a different ferry. Everything in the boxes was harmless, newspaper. &ldquo;He wanted to see where I put them,&rdquo; she thought. She told her colleague at the grille about it. After that he did not come again.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We only allow pictures, so it is safe.&rdquo; On the outside every file is allowed to call itself a picture. And even a real picture is work for a program that may have mistakes. There is also a kind of picture, SVG, which is in truth a text with instructions and can contain a small program. So &ldquo;only pictures&rdquo; is a good first station. After it there are four more.</p>
 ''', kw=['beginner', 'expert', 'content disarm and reconstruction', 'sandbox processing'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Choose an app into which you upload something, the health insurance for example, or the school. Think about what it would have to ask. May this be a PDF or only a photo? How large? Who may look at it later? After how long is it deleted? If somewhere it says, &ldquo;maximum 5 MB, JPG or PDF&rdquo;, then you see the first and the third station with your own eyes.</p>
+<p>Then change the ending of a file on your own computer from <code>.txt</code> to <code>.jpg</code> and try to open it. The picture program complains. It has looked inside. A program for holiday photos does by itself what many websites forget.</p>
 {recap([
     '<b>Risk</b>: CWE-434. A file’s name, type, size and bytes are all user chosen. ImageTragick 2016, Zip Slip 2018.',
     '<b>Five checks</b>: allow listed extension, magic bytes, size limit, random name outside the web root, antivirus scan.',

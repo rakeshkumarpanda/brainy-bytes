@@ -1,0 +1,245 @@
+=== parts
+## The restaurant and its three rooms
+
+When you go to a restaurant, you see the dining room: tables, menu, a friendly face. You don't see the kitchen, where people know that the fish must stay in the pan for four minutes and that children get half portions. And you see even less of the storeroom, where the flour, the oil and the potatoes are lying on shelves.
+
+Every application has these three rooms. The dining room is the user interface, UI for short. The kitchen is the business logic, with all the rules. The storeroom is the database, where everything is kept.
+
+[[table]]
+
+Go through the three rows with a transfer. You type the amount into a form, that is the dining room. A rule says that you can't send more than you have, that is the kitchen. And afterwards there are two new numbers on a shelf, that is the storeroom.
+
+For you as a tester this is the most useful picture in the entire chapter. If something is wrong, ask: in which room? If the wrong sum is shown but the right one is on the shelf, then the waiter has made a mistake while carrying it. If the wrong one is on the shelf, it was the kitchen. The guest can't tell the difference. You can.
+
+The dining room can look very different, by the way:
+
+[[grid2]]
+
+The one is a counter with pictures of the dishes. The other is a slot through which you push a note with an order in the right spelling. The second isn't friendly, but it is fast, and it hardly needs any light. That is why the large computers in the cellars are operated like that.
+
+KEY: Every application consists of the interface that you see, the rules behind it and the store of data. When there is a mistake, first ask in which of the three it is.
+
+=== app-types
+## The kitchen at home, the canteen and the delivery service
+
+You can cook at home. Everything is with you, the stove, the food, the plate. Nobody can take it away from you. But only you can eat there, and if the stove is broken, somebody has to come to you.
+
+You can eat in a canteen. The kitchen is in one place, and you bring your own cutlery. Many people eat at the same time. If the kitchen catches fire, everybody stays hungry.
+
+And you can use a delivery service. You need nothing except a phone. No cutlery, no pots.
+
+[[viz]]
+
+Those are the three kinds of application. Step through the picture and see where the three rooms are each time. With the first, everything is on your computer. With the second, there is a small program with you and the rest is somewhere else. With the third you have only a browser.
+
+[[table]]
+
+Read the row "Installation" from left to right. It explains why almost everything has moved to the third column. If a firm has a thousand customers and finds a mistake, then in the first case it has to look after a thousand stoves. In the third it repairs one, and in the morning everybody has the new one.
+
+For testing there is something different to watch out for each time. With the first: can it be installed, does it also run on an old computer, does it leave rubbish behind when it is removed? With the second: what happens if ten people change the same thing at the same time, and do the program at your place and the one over there fit together? With the third: which browser, how fast is the line, and what if it breaks off in the middle?
+
+[[tip]]
+
+The borders aren't as sharp as in the table. Many apps on your phone are the second kind, although they feel like the first. Try it out: switch off the internet and see what still works. Whatever still works is on your phone.
+
+KEY: A standalone application lives completely on your computer, with client and server it is divided, and a web application only needs a browser. Each kind has its own typical weak points.
+
+=== web-arch
+## Three counters in the town hall
+
+In the town hall there are three counters. At the first somebody hands out forms. If you only want a form, you never get further than there. At the second sits a woman who knows the rules: are you allowed to do this, are you old enough, have you paid? And if she needs to know something about you, she sends somebody down to the archive in the cellar.
+
+A web application has the same three counters, and they are called servers. The web server hands out pages. The application server knows the rules. The database server keeps the data.
+
+[[viz]]
+
+Walk along the picture and pay attention to who is woken up each time. When you open the page, only the first. When you sign in, all three, because somebody has to look in the cellar whether your password is right. When you click on "Compose", again only the first, for an empty form needs neither rules nor an archive.
+
+[[table]]
+
+Count the last column. The web server is there 5 times, the application server 3 times, the database twice. The archive in the cellar is the slowest and most precious, so one is glad about every way that doesn't lead there.
+
+What is this good for when you are testing? It tells you where to look. If the page looks crooked, it is the first counter. If the page is there but the sum is wrong, the second. If yesterday's mail isn't there, perhaps the third. And if everything is slow, but the empty form comes quickly, then the first counter is innocent.
+
+[[table2]]
+
+You don't have to know these names by heart. But if a developer says "Tomcat is down", you know: the woman with the rules isn't there. Forms will still be handed out. Signing in won't work.
+
+KEY: The web server hands out pages, the application server checks rules, and the database server keeps the data. Not every click needs all three, and that helps in narrowing down a mistake.
+
+=== environments
+## The rehearsal room, the stage without an audience and the evening
+
+A theatre group rehearses in a cold gym with marks on the floor. There things may go wrong, somebody may shout "Stop!" and nail another door onto the scenery. Then comes the rehearsal on the real stage, with the real light and the real costumes, but without an audience. And then comes the evening.
+
+Nobody would nail a door in the middle of the evening. And nobody would dare to do the first rehearsal in front of an audience.
+
+[[table]]
+
+Four rooms, and each one is for something else. In the first the developers hammer. In the second you test. In the third everything is as it is in the evening, only without guests. In the fourth are the real people with their real money. Look at the last column: the first two are modest computers. The third is just as strong as the fourth, and that is the whole reason why it exists.
+
+[[viz]]
+
+Follow the bug through the picture. You find it in your room. The developer doesn't come into your room to repair it, but does that in his own. Then the repaired thing takes the official way back to you.
+
+[[rule]]
+
+Why is this so strict? Imagine that you are testing with an account in which there are exactly 500. A developer quickly changes it to 0 for an attempt of his own. Now something goes wrong for you, and you spend an hour looking for a bug that doesn't exist. This is why nobody hammers in somebody else's room.
+
+And please get into the habit of looking at the address at the top of the browser before you test. Otherwise one day you will "test" a transfer in the fourth room.
+
+KEY: Development, test, staging and production are separate rooms with their own purpose. Staging is as similar as possible to production, and nobody changes anything in somebody else's room.
+
+=== sql
+## The calendar in the bakery
+
+A bakery has a rule: whoever has been a customer for 30 days gets a free cake. The apprentice is supposed to try out whether the till knows this. He can wait for 30 days. He can also put the clock in the shop forward, but then all the other deadlines will be wrong, and the baker will think that it is Sunday. Or he takes the card of a customer who doesn't exist, "Mr Test", and writes in it: customer since the first of last month. Then he goes to the till with it.
+
+The third is what testers do. The advance on the salary is paid out 30 days after it has been approved, and nobody waits a month for it.
+
+[[table]]
+
+Go through the three bad ideas, because each of them is well meant and sounds sensible at first. The clock on your own computer: the server doesn't look at it. The clock on the server: everybody else looks at it as well. Changing the rule to two seconds: then you are testing a different rule from the one that the customer will get. Only the fourth leaves everything real except for one single card.
+
+[[cmdline]]
+
+The language in this box is called SQL, and it can almost be read like English. UPDATE od: in the table with the advances. SET: write this date there. WHERE user = 'Dinga': but only for this one. This third line is the most important. If you leave out the WHERE, the date is changed for every customer in the table. Always read it twice before you press Enter. The second command only looks: show me who, when and whether.
+
+[[table2]]
+
+There are two people in the table, and the second is there on purpose. Dinga's card was changed, and during the night the money was paid. Manga's card wasn't changed, and nothing happened. Only with the second do you know that the program looks at the date and doesn't simply pay everybody. An example that isn't supposed to change belongs to every such test.
+
+You need SQL for something else as well: to look on the shelf. The page says "Saved". Is it really in the storeroom, with the right name and only once? One line of SELECT and you know.
+
+KEY: With SQL a tester changes one test record instead of waiting for a month, and looks up whether something has really been saved. Never change anything without WHERE, and keep a second record for comparison.
+
+=== builds
+## From the sewing room into the shop
+
+A small fashion label works like this. Three women sew. Each hangs her finished pieces on a rail with a tag, so that it is always clear which version of the sleeve is the latest. In the evening somebody collects everything, irons it, folds it and packs it into one box. The box gets a number. The next morning it is unpacked in the fitting room, last week's things are taken away, and a friend tries everything on.
+
+The rail is the version control. The box is the build. The fitting room is your test server.
+
+[[viz]]
+
+Play it and look at the loop at the end. Whatever doesn't fit goes back to the sewing room with a note, and in the next box there is a better one. This goes on until your friend finds nothing more.
+
+[[steps]]
+
+[[fun]]
+
+Why do you have to know all this? Because of a sentence that you will hear and say every day: "In which build?" If you find something in B003 that was good in B002, then the mistake is in what was added in between. This is a small pile of changes, and the developer finds it in minutes. Without the number they would search through the whole wardrobe.
+
+And because of a second sentence: "I've already repaired that." Yes, but is it in the box? It is hanging on the rail, perhaps, and will be packed tonight. Always look at which number is installed before you test it again.
+
+[[table]]
+
+Read this table as a small story. The first box has five new things and stays for a week. Then the boxes come faster and there is less that is new in them and more that has been repaired. The last two contain nothing new at all. You can see how a product becomes calm. If on day 13 there were still three new features in the box, you would have every reason to be worried.
+
+KEY: A build is the installable state of the software with a number. Always say in which build you found something, and make sure that a repair is really in the build that you are testing.
+
+=== respin
+## The button on the wedding jacket
+
+An hour before the wedding a button comes off the groom's jacket. There are two ways. The tailor could make the jacket again. It would be perfect, and the wedding would be over. Or the best man takes a safety pin. It holds, nobody sees it. And on Monday the tailor sews it on properly.
+
+If a mistake stops the whole testing, a blocker, then there are the same two ways.
+
+[[grid2]]
+
+[[viz]]
+
+Look at the clock in the picture. At nine everything is standing still in both cases. Above, the testers wait until eleven, but then they have something clean. Below, they go on at ten past nine, with a safety pin. Eight testers waiting for two hours are 8 × 2 = 16 hours of work, two whole days. You can understand why somebody likes to reach for the pin.
+
+But the pin has a catch. It is easily forgotten. Everything works, nobody thinks about it, and the next box is packed from what is hanging on the rail, without the pin. And there the mistake is again. So write it down in the bug report: "Repaired in B001 with a patch, has to be checked in B002." When the next build comes, this is the first thing that you look at.
+
+While you are waiting, there is always something to do as well. Prepare data, write test cases, look again at bugs that have been repaired in other parts. A blocker stops one path and seldom all of them.
+
+KEY: A respin is a complete new build and lasts, a patch is a quick temporary repair in the installed one. After a patch, check in the next build whether the real repair is in it.
+
+=== release
+## The book is in the shop window
+
+A writer has revised her novel eleven times. Her editor has read, her sister has read, somebody has looked for commas. All those piles of paper were drafts. One day the book is in the shop window. From now on nobody can quickly change a sentence.
+
+This day is called the release. The builds before it were the piles of paper.
+
+[[table]]
+
+The two words get mixed up. Think of a book again. A new novel is a new release. The same novel in a second edition with corrected mistakes is a new version. The numbers of programs show this too: 1.0 becomes 2.0 when a lot has changed.
+
+[[viz]]
+
+Follow the road and count how many people have looked at the thing before it reaches the shop window. The developers themselves. You, on several levels. The customer. And then, on the last evening, once more briefly you.
+
+The last station surprises many people. Everything has been tested, why again? Because it is a different room. The box was unpacked on a different computer, with different settings, by somebody who was perhaps tired. A smoke test in production takes ten minutes. It checks that the shop window is lit and the door opens. Only take care that you don't leave any traces: use a login that has been agreed upon, and don't order anything that somebody will then deliver.
+
+KEY: A release is what goes to the customer, builds are the steps on the way there. After the installation in production there is one more short check, because it is a different room.
+
+=== test-data
+## Practising with other people's letters
+
+A school for postmen needs letters to practise sorting. Somebody has an idea: "We'll take real ones from last week." They would be wonderfully real, with bad handwriting and wrong postcodes. But would you like it if thirty strangers read who is writing to you?
+
+Good tests need good data. And the best data belongs to real people. This is the problem that this part deals with.
+
+[[table]]
+
+There are four ways, and each has something that is good and something to watch out for. You type it in yourself: it fits exactly, but takes time. You copy the real data: wonderful variety, but you must make it unrecognisable. You have it invented by a tool: safe, but a tool doesn't get the idea of having a comma in a surname. You take only a small slice: quick, but the slices have to fit together, no order without a customer.
+
+[[viz]]
+
+Click through the five ways of dealing with it and look at the three people. In the raw copy you know everything about Priya. With masking there are only stars, safe, but now you can't search for a name any more. With substitution other names are there that look real, and this is often the best. With shuffling only the columns have been mixed up. Look at the names and the mail addresses: with a little patience you can work out who belongs to whom. And in the last one there is somebody with strange letters and an apostrophe in the address, because an invented one is allowed to be as difficult as you like.
+
+[[grid2]]
+
+The box with the edge data is a gift for you. Make yourself a small collection of difficult people and keep it. Somebody called O'Brien. Somebody whose name has only two letters. Somebody who was born on the 29th of February. Somebody with a balance of zero. Whenever a new page arrives, you send this group through. They find more than a hundred ordinary customers.
+
+The law has something to say about this as well. In many countries it isn't allowed to use real personal data for tests without protecting it. "It's only the test server" doesn't count. Test servers are often less well guarded than the real ones.
+
+KEY: Test data should look real but belong to nobody. Replace or invent personal data, give everybody their own accounts, and keep a collection of difficult cases.
+
+=== cloud-envs
+## The tent instead of the village hall
+
+A village had one hall. Everybody wanted to use it, the choir, the gymnasts, the card players. Whoever came in found the chairs of the people before them, and somebody had always moved the piano. Now the village has tents that can be put up in ten minutes. The choir gets its own, sings, and afterwards it is taken down. Nobody bumps into anybody else's chairs.
+
+For a long time a team had one test server, and it was the village hall. "Who has deleted my data?" was the most frequent sentence. Today a room of one's own is put up for a single change and thrown away after use.
+
+[[table]]
+
+The word in the fourth row, the one that is the hardest to say, is the most important, ephemeral. It means short lived, like a mayfly. For you it means: you test one change by itself, before it has been mixed with anything else. If something is wrong, then you know what it was.
+
+A container is the tent bag in which everything is included: poles, pegs, lamp. Wherever it is unpacked, it looks the same. With this one of the oldest excuses disappears, "It works on my computer".
+
+And mocks are cardboard cut-outs. If you want to test how your page deals with a rejected payment, you don't need a real bank that rejects something. You put up a cardboard bank that always says no. But don't forget that cardboard isn't a bank. Before the release you have to test with the real one at least once.
+
+[[viz]]
+
+[[tip]]
+
+## A second example: the canal boats of Ghent
+
+In Ghent in Belgium a family runs six small boats on the canals. Up to now Marieke has written the bookings in a thick book. Her son Wannes has built a page for it. He shows it to her on his laptop. She books, it works, she is delighted. "Then put it on the internet," she says.
+
+Wannes's godmother Godelieve has been testing software for a hospital for twenty years. "Where is it running?" she asks. "On my laptop." "And where are the bookings?" "Also on my laptop." "So if you close it, all the boats are gone." Everything is in one place, the dining room, the kitchen and the storeroom.
+
+Wannes rents two small servers. One is for trying out, one is real. Godelieve insists that they look different: the one for trying out gets a bright orange bar at the top. "So that nobody books a real boat by mistake," she says. Two days later exactly this happens to Wannes, only the other way round. He deletes all the test bookings and is on the real page. There were only three, and one was from Marieke herself. The next day the orange bar is twice as high.
+
+There is a rule: if you haven't paid 14 days before the trip, the booking lapses. Wannes wants to set the clock of the server forward. "And the other bookings?" asks Godelieve. She takes one single booking, for a Mr Proef who doesn't exist, and puts back its date. Next to it she leaves a Mrs Test with today's date. In the morning Mr Proef has gone and Mrs Test is still there. "Now I believe it," she says.
+
+For the big test they need many customers. Marieke offers her thick book, twelve years, with telephone numbers. Godelieve puts her hand on it. "No." They invent two hundred. Wannes has them all called Jan. Godelieve adds a few herself: Mrs D'Hondt with an apostrophe, a Mr O, and a school class with 61 children, although the largest boat takes 40. The class gets a boat. Wannes needs an evening for that.
+
+In the spring they open the real page. Marieke watches as the first booking comes in from somebody she doesn't know. She writes it in the thick book as well. "Only until I've got used to it," she says. She is still doing it in September.
+
+## A wrong belief: if it works at my place, it works everywhere
+
+It is the most honest sentence and the most dangerous. At your place there is your browser, your data, your settings, your strong computer, your right to do everything. Every one of these things can be different for the customer. That is why there is a room of its own for testing, another that is like the real one, and in the end a brief look at the real one itself. If you hear this sentence, don't argue. Ask: "What is different at your place from the others?" Then the search begins, and mostly it is short.
+
+## What you should take with you
+
+There are three rooms in every application: the one that you see, the one with the rules, and the one with the shelves. Ask of each mistake in which it lives. There are four stages on the way to the customer, and nobody hammers in somebody else's. The box that you are testing has a number. Say it every time. If you don't want to wait for a month, change one card and leave one next to it as it is. Practise with invented people, and invent difficult ones. And before you press on anything, look at the address at the top.
+
+Something for today: switch off the internet on your phone for two minutes and open five apps. For each one consider what is on your phone and what is somewhere else.
+
+KEY: Environments can be put up for one single change today and deleted again. Always write into the report in which environment and with which build you saw something.

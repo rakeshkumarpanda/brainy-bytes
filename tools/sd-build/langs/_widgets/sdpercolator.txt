@@ -1,0 +1,56 @@
+//== java
+long start = oracle.next();
+@pre for (var key : keys) {              // phase 1
+@pre     checkNoNewerWriteAndNoLock(key);
+@pre     data.put(at(key, start), value);
+@pre     lock.put(key, firstKey);
+@pre }
+@num long commit = oracle.next();
+@com write.put(at(firstKey, commit), start);
+@com unlock(firstKey);
+@rest for (var key : others) {
+@rest     write.put(at(key, commit), start);
+@rest     unlock(key);
+@rest }
+//== typescript
+const start = await oracle.next();
+@pre for (const key of keys) {           // phase 1
+@pre   await checkNoNewerWriteAndNoLock(key);
+@pre   data.set(at(key, start), value);
+@pre   lock.set(key, firstKey);
+@pre }
+@num const commit = await oracle.next();
+@com write.set(at(firstKey, commit), start);
+@com unlock(firstKey);
+@rest for (const key of others) {
+@rest   write.set(at(key, commit), start);
+@rest   unlock(key);
+@rest }
+//== go
+start := oracle.Next()
+@pre for _, key := range keys { // phase 1
+@pre 	checkNoNewerWriteAndNoLock(key)
+@pre 	data[Cell{key, start}] = value
+@pre 	lock[key] = firstKey
+@pre }
+@num commit := oracle.Next()
+@com write[Cell{firstKey, commit}] = start
+@com unlock(firstKey)
+@rest for _, key := range others {
+@rest 	write[Cell{key, commit}] = start
+@rest 	unlock(key)
+@rest }
+//== rust
+let start = oracle.next();
+@pre for key in &keys {                  // phase 1
+@pre     check_no_newer_write_and_no_lock(key)?;
+@pre     data.insert((key, start), value);
+@pre     lock.insert(key, first_key);
+@pre }
+@num let commit = oracle.next();
+@com write.insert((first_key, commit), start);
+@com unlock(first_key);
+@rest for key in &others {
+@rest     write.insert((key, commit), start);
+@rest     unlock(key);
+@rest }

@@ -1,0 +1,192 @@
+=== security
+## The letter boxes in the hall
+
+In an apartment house there are twelve letter boxes in the hall. A key fits each of them, so everybody can get at their own post. One day the postman notices that the key for number 4 also opens number 7. Nobody had complained. The people from number 4 had never tried it. Why should they have? Their own box had always worked.
+
+This is the difference between ordinary testing and security testing. The ordinary tester asks: "Can the person from number 4 get at their letters?" Yes, wonderful. The security tester asks a second question: "And what else does this key open?"
+
+For what has to be protected there are three words, and together they are called the CIA triad, after the first letters.
+
+[[grid2]]
+
+With the letter box, confidentiality means that nobody else reads your letter. Integrity means that nobody changes the amount in it. Availability means that the hall is open when you want to fetch your post. If somebody walls up the front door, then all the letters are wonderfully safe, and yet nobody is satisfied.
+
+The fourth box contains two long words that sound alike. Authentication is the question "Who are you?" At the entrance of an office building this is the identity card. Authorisation is the question "What are you allowed to do?" That is the list of the rooms into which your card lets you. Someone who has come in through the entrance is by no means allowed into the archive. Many bad mistakes come from the second question having been forgotten because the first was answered so well.
+
+[[viz]]
+
+Press Play and follow a login. The password is hidden while it is being typed and travels only over a protected line. The server checks it and doesn't allow endless attempts. A session begins, and it has to end some day, at the latest when you sign out. After that, for each page the question comes again whether it belongs to you. And look at the last remark: the error messages should say little. "Wrong password for this user" would already tell a stranger that this user exists.
+
+[[warn]]
+
+Please take this warning literally. You may rattle at the doors of your own house. At those of your neighbour you may not, not even to tell them afterwards that one was open. Get the permission in writing, stay on the test system, and stop as soon as you have proved the mistake.
+
+KEY: Ask not only whether it works for the right person but also what the wrong one could do. Identity and permission are two different questions, and both must be checked.
+
+=== owasp
+## The list of the most frequent break-ins
+
+The police of a town publish a list every few years: how do burglars get in? Tilted windows are at the top. Then come balcony doors, then keys under the flowerpot. Nobody has to learn how to break in for this. You go through your own flat with the list and shut the window.
+
+For web applications the organisation OWASP makes such a list. It evaluates data from a great many applications and names the ten most serious kinds of risk. The newest edition is from 2025.
+
+[[table]]
+
+You don't need to be a programmer to test a good part of this table. The checks are ordinary actions carried out by a person who is a bit distrustful. Sign out and then press the back button. Enter a wrong password ten times. Read what an error message gives away. Look at whether something appears in the address line that has no business being there.
+
+At the very top is broken access control. This is the key that also opens number 7. It is so frequent because it can't be seen. The page looks perfect. The link to somebody else's data isn't there. The programmer thinks: where there is no link, nobody can go.
+
+[[viz]]
+
+Here you can try it out on a make-believe bank. You are Asha, and your number, 1042, is in the address line. With build 7 you type in 1041 and press "Go". If a stranger's statement appears, you have found the most frequent serious mistake there is, and it took you four seconds. Then switch to build 8 and do the same. Now the server asks with every request: "Is this yours?" and refuses. The page looks exactly the same in both.
+
+Notice what the correct repair was. The number wasn't hidden, and it wasn't made longer either. The server simply checks. Hiding is no protection.
+
+[[tip]]
+
+With two test accounts of your own on the test system you can do this check on every page that has a number in its address. If you find something, report it at once and only to those who have to know. Don't put it into a list that the whole company can read, and don't keep any of the data that you saw.
+
+KEY: Use the OWASP list as a round through your own house. The most important check costs nothing: as one user, try to open what belongs to another.
+
+=== a11y
+## The ramp in front of the town hall
+
+A town builds a ramp next to the steps of the town hall, for people in wheelchairs. In the first week the caretaker counts who uses it. Two wheelchairs. Fourteen prams. The postwoman with her trolley. A boy with his leg in plaster. An old man who doesn't trust the steps any more. And almost everybody who has a heavy bag. The ramp was built for a few. It helps half the town.
+
+Accessibility means that people with disabilities can use a product too. Somebody who can't see has the page read aloud. Somebody whose hands tremble can't hit tiny buttons. Somebody who can't hear needs the words under the film. According to an estimate by the World Health Organization, about 1.3 billion people live with a significant disability, that is around one person in six. And the others at some point have a broken arm, the sun on their screen or a sleeping baby next to them.
+
+[[table]]
+
+These four principles are the skeleton of the rules that hold practically everywhere. The rules are called WCAG and come from the W3C, which also looks after the other standards of the web. The current version, 2.2, is from October 2023. Among other things it added a minimum size for touch areas and the rule that nobody should have to solve a puzzle in order to sign in. Every rule has a level: A is the least, AA is what most laws ask for, AAA is the highest.
+
+[[grid2]]
+
+So today it isn't only a question of kindness. In many places it is a duty. In the EU this has applied to many online shops, banks and ticket services since 28 June 2025. But nobody should do it out of fear alone. Every person who can't get through your order form is a customer who wanted to give you money.
+
+[[viz]]
+
+This exercise is worth five minutes. Choose "Before the fix" and press Tab. Don't look at the picture on the left, only read what the box on the right says, for this is all that a blind person gets. "logo.png". A field without a name. "Click here." And the button for paying isn't mentioned at all, because it only looks like a button. Then switch to "After the fix". On the left hardly anything has changed. On the right there is suddenly a page that you can use.
+
+KEY: Accessible means that everybody can perceive, operate and understand a page, and that aids such as screen readers can work with it. What helps a few in this way helps almost everybody at some point.
+
+=== a11y-how
+## An evening with the light off
+
+Once a year a museum invites people to a dinner in the dark. The guests know what a fork is. And yet it takes them ten minutes to find the bread. Afterwards nobody says "Blind people do have a hard time" in the same general way as before. They say: "The glass was standing on the left, and nobody had told me."
+
+You can do the same with a web page, without any special equipment. Put the mouse in the drawer.
+
+[[table]]
+
+The first two rows bring the most for the least effort. Press the Tab key and look at where you are. Can you see it? Can you reach everything? Can you get out of the menu again after opening it? If the answer is no, then somebody who can't hold a mouse is locked out of here.
+
+There are tools that look through a page in seconds, for example axe, Lighthouse and WAVE. Use them, they are quick and free of charge. But they only find a part. A tool sees whether a picture has a description. It doesn't see that the description is "image123". It sees that a button has a name. It doesn't see that the name leads people the wrong way.
+
+One of the rules can be worked out exactly, and that is contrast. Light grey on white is hard to read, black on white is easy. For every colour there is a number L between 0 for black and 1 for white. From the lighter one and the darker one this results:
+
+[[eq]]
+
+For normal text the ratio has to be at least 4.5 to 1 at level AA, for large text 3 to 1 is enough.
+
+[[viz]]
+
+At the start there is a grey with the code #767676 on white. This gives 4.54, so it has just passed. Let's work it out: (1 + 0.05) ÷ (0.18 + 0.05) = 1.05 ÷ 0.23, that is roughly 4.5. Now load "Light grey on white". To a designer with a new screen this may look elegant. To your father in the garden it is an empty page. And try "Yellow on white" next to "Black on yellow": the same yellow, once unreadable and once better than almost anything else.
+
+[[m2-deep]]
+
+KEY: Put the mouse away and go through a page with the Tab key. Then zoom in, turn on a screen reader and check the contrast. A tool finds only a part of the barriers.
+
+=== l10n
+## When do we meet on 04/03?
+
+A woman from Pune arranges to meet a business partner in Chicago. "On 04/03," she writes. She means 4 March. He writes 3 April in his diary. Both are absolutely sure of themselves. In March she sits in front of an empty video call and thinks that he is unreliable. Four weeks later he thinks the same of her.
+
+Whoever sells a product in several countries has a thousand such misunderstandings in it. Two long words belong to this, and because nobody likes to write them out, they are abbreviated. The number says how many letters have been left out: i18n stands for internationalization, l10n for localization.
+
+[[grid2]]
+
+Think of a stage for a travelling theatre. Internationalization is building the stage so that any set can be put on it. That is done once. Localization is the set for tonight's town. That is done again every time. If the stage is built wrongly, the best painter can't help.
+
+[[table]]
+
+Three of the rows cause trouble particularly often. The first is numbers: in Germany the full stop separates the thousands, and the comma comes before the cents. If a program reads "1.200" as one point two, somebody gets a very cheap washing machine. The second is length: "Pay" has three letters, in German "Jetzt bezahlen" may be written there, and the button cuts it off. The third is names. If José can't find himself in his own customer account, he feels that this shop wasn't made for him.
+
+[[viz]]
+
+Leave the amount and the date as they are and go through the countries one by one. In India the commas are in different places from those in America: 12,34,567.50. In Japan there are no decimals at all. With Egypt everything flips over, because Arabic is read from right to left. Look at where the button is then. The short date is worth a look too. America puts the month first, India and Germany put the day first.
+
+As a tester you don't need to speak Arabic or Japanese to find a great deal here. You can see that a box is overflowing. You can see that an arrow is pointing the wrong way. You can see ??? instead of a letter. For whether the sentence is polite, you ask somebody who grew up with it.
+
+[[tip]]
+
+KEY: Build once so that every language fits, then test every country separately. Dates, numbers, long words, direction and names are where the real bugs are.
+
+=== mobile
+## The phone rings while you are paying
+
+You are standing at a tram stop in the rain and want to buy a ticket quickly. You have chosen it, you have pressed "Pay", the circle is turning. At this moment your mother rings. You push her away, the tram arrives, you get on, the phone loses the wireless network of the café and looks for a new one. The circle is gone. Have you got a ticket now? Have you paid twice? The inspector is coming.
+
+Nobody experiences anything like this at a desk. A phone isn't a small computer. It is a device that is carried around, interrupted, turned and dropped, and that has 6 percent of its battery left.
+
+[[table]]
+
+It is useful to know which of the three kinds you have in front of you, because it changes what you have to look at. With a native app the operating system matters. With a web page in the phone's browser it is the browser that matters. With an app that was written once for both worlds you have to look at both, because the same sentence can be displayed differently in each.
+
+[[grid2]]
+
+These eight boxes are a complete checklist. If you only have an hour, take network, interruptions and permissions. On these three it is most often forgotten that somebody can say no. Somebody refuses access to the camera. Then the app mustn't simply show a black picture. It has to say what is missing and offer another way.
+
+An emulator, a phone that only exists as a program on the computer, is good for quick looks. But it has no battery that grows warm and no thumb that covers the button. Before a release, at least two or three real devices belong in the hand, and one of them should be old and cheap, because many people have one like that.
+
+[[viz]]
+
+Here you can interrupt a payment six times. Press one after another and read what is expected each time. Behind all the answers there is the same double question: Has anything been lost? And has anything happened twice? With money the second is even worse than the first.
+
+KEY: Interrupt the app wherever it hurts most, above all when paying. Afterwards nothing may be lost, and nothing may have happened twice.
+
+=== privacy
+## The guest book in the doctor's waiting room
+
+In a doctor's practice there is a list at the reception. Everybody writes down their name, their date of birth and why they have come. It is practical. It is also lying there open. The next person can read that their neighbour from the second floor has come because of his nerves. Nobody meant any harm. Somebody had only not thought about who else can read it.
+
+Personal data is everything that points to a particular person: name, address, telephone number, but also the place where somebody is at the moment. Such data doesn't belong to the company. It has only been lent it. In many countries there are laws for this.
+
+[[table]]
+
+You don't have to be a lawyer to test this. From each of the rights comes a perfectly ordinary test case.
+
+[[table2]]
+
+Take the fourth row, the right to be forgotten. Create a customer, order something, write a review. Then delete the account. Now go looking for this person as if you had lost them. Do they still turn up in the search? Is their name still standing under the review? Do they still get the newsletter on Friday? Do they appear in the monthly list? Usually they turn up somewhere, because somebody has thought of the main page only. Some data has to be kept by law, for example invoices. Then the policy has to say so.
+
+The first row is easily tested too. Count the clicks. If "Accept all" takes one click and "Reject all" takes four, then the second is not as easy as the first.
+
+[[rule]]
+
+This rule catches out even careful people. You photograph a mistake on the screen, attach the picture to a bug report, and on it can be read the name, the address and the diagnosis of a real person. 60 people can open the report. So use invented people for testing, and if that isn't possible for once, cover the data before you save the picture.
+
+## A second example: the bus tickets of Llanes
+
+In Llanes, on the coast of Asturias in northern Spain, a small bus company drives hikers to the Picos de Europa and to the beaches. Maite has had a new ticket page built. Her nephew Xuan has tested it. Everything works: choose, pay, get a ticket. He has 41 test cases, and all of them are green.
+
+Before it goes online, his aunt invites three people to coffee. "Try it out," she says, "I'll bake something." The first is her old school friend Covadonga, who has hardly been able to see anything for six years. She has her phone read the page aloud to her. "Button. Button. Button. Image zero seven." She laughs. "Which one of them goes to the beach?" Xuan turns red. The three buttons are pictures with a bus, a mountain and a wave. He had found them very pretty.
+
+The second is Paul, a teacher from Dortmund who is walking here for two weeks. He sets the page to German. The button for buying now says "Fahrkarten jetzt kaufen", and of that he can see "Fahrkarten je". As the date of the trip he reads 07/03. "In March?" he asks. It was meant to be the third of July, written the American way.
+
+The third is Maite's granddaughter Lúa, who is twelve. She buys a ticket for the mountains, and while she is paying she turns on aeroplane mode, just because she wants to see what happens. The page says: "Error." She turns it off again and presses once more. In the evening Maite finds two tickets and two payments.
+
+And over the washing up Covadonga asks casually what it says in the address line after buying. Xuan reads it out: "ticket, number 218." "And what's 217?" He types it in. A ticket for a man from Oviedo appears, with his name and his telephone number. Nobody eats any more cake.
+
+They need nine days. The buttons get names. The date is written with the month as a word. A second attempt to pay first asks whether the first one arrived. And the server checks to whom a ticket belongs. Xuan now has 63 test cases. He has written the first names of the guests next to the 22 new ones.
+
+## A wrong belief: that's for specialists
+
+It is true that there are experts for security, for accessibility and for data protection, and for the difficult things you need them. But everything that happened at Maite's table was found by people without any special knowledge. A key was pressed, a language was changed, a number was made smaller by one. You can do these simple checks yourself from tomorrow on, and they find the mistakes that hurt the most. Then the specialists can spend their expensive time on what is really difficult.
+
+## What you should take with you
+
+A product isn't finished when it works for you. Ask what somebody could open that doesn't belong to them. Put the mouse in the drawer and listen to your page. Send it round the world and look at the date, the number and the longest word. Interrupt it in the middle of paying. And treat the data of other people as if it were lying in an open book in the waiting room.
+
+Something for today: open any web page, put the mouse away and try to get to the search box with the Tab key and to search for something. Count how many times you press. Then you know whether somebody thought of you there.
+
+KEY: Test with the eyes, hands, languages and phones of other people. The most painful mistakes are often found by a very simple check that nobody had thought of making.

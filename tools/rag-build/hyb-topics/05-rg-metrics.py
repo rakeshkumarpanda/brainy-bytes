@@ -123,16 +123,41 @@ print(evaluate(qrels, run, ["precision@3", "recall@3", "mrr", "ndcg@3"]))'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'If you cannot measure it, you are guessing', f'''
-{talk('Every chapter so far offered a choice: chunk size, embedding model, HNSW settings, hybrid or not, a re-ranker, a query rewrite. The only honest way to choose is to measure. You need a set of test questions, a note of which pages answer each one, and a few numbers that say how well a search did. A school exam works the same way. The teacher has an answer key and marks each paper against it. The animation lets you type how good each result was and watch the four common scores appear.')}
+<h3>The cook who never tastes</h3>
+<p>A cook changes the recipe for a soup. A little more salt, less garlic, a different kind of tomato. Then the soup is served, and nobody tastes it. The next day the cook changes something again. After a month the soup is a completely different one, and no one can say whether it has become better or worse.</p>
+<p>Many search systems are built like this. Somebody hears that pieces of 500 characters are better than those of 1,000. They change it, try three questions, and the results look good. Whether they were just as good before, nobody knows. And whether ten other questions have become worse, nobody notices until a customer complains.</p>
+<p>You have met many possibilities in the last chapters: other index settings, hybrid search, re-ranking, rewritten questions. Each of them can help, and each can do harm. There is only one way of finding out. You have to taste, with the same spoon every time.</p>
+<h3>An examination with an answer key</h3>
+<p>In school the teacher has a sheet with the right answers. They compare each paper with this sheet and count the points. It does not matter whether they like the pupil, or whether the handwriting is beautiful. Two teachers with the same sheet reach the same mark.</p>
+<p>For a search you need three things for this. First, a list of real questions. Second, for each question a note of which pages answer it. That is the answer key. Third, a rule for how a result becomes a number. Such a rule is called a metric.</p>
 {wwh('Retrieval metrics compare a ranked result list with relevance judgments: precision@k, recall@k, hit rate, reciprocal rank and nDCG@k.',
      'Without numbers, a change that feels better can quietly make search worse. The answer step of RAG can never fix a page that was not retrieved.',
      'Build a golden set of questions with judged pages, run each retriever, compute the metrics, and keep the change only if the numbers improve.')}
+<h3>Give marks yourself</h3>
+<p>In the animation you are the teacher. There are five results, and you decide for each whether it is useless with 0, partly helpful with 1 or fully helpful with 2. In the given example the marks are 0, 2, 1, 0, 2.</p>
 {viz('rgmetrics')}
+<p>Four numbers come out of the same list, and they do not agree. Three of five results are useful, so precision is 0.6. All three useful pages that exist were found, so recall is 1.0. The first useful one is in second place, so the reciprocal rank is 0.5. And nDCG says 0.659, because the good pages are not quite at the front.</p>
+<p>So is this search good or bad? That depends on what you need. For a language model that reads all five pages, it is good, since nothing is missing. For a person who only looks at the first result, it is poor. That is why there are several metrics, and why you choose one before you measure.</p>
+<p>Now swap the first two marks, so that the list begins with 2. Precision and recall remain as they are. Only the other two get better. This tells you which of them look at the order and which do not.</p>
 ''', kw=['retrieval evaluation', 'retrieval metrics', 'golden set', 'relevance judgments'])
 
 K.lesson('scores', 'Precision, recall, MRR and nDCG', f'''
-{talk('Precision at k asks how much of the top k was useful. Recall at k asks how much of all the useful pages made it into the top k. For RAG, recall usually matters more, because a missing page cannot be used at all, while one extra page only costs a little prompt space. Reciprocal rank looks only at the first useful result: 1 if it is first, one half if second, one third if third. Averaged over many questions it is called MRR. nDCG, from Järvelin and Kekäläinen in 2002, allows grades such as partly and fully relevant, rewards good pages near the top, and divides by the best possible order so the score sits between 0 and 1.')}
+<h3>Mushrooms in the basket</h3>
+<p>You come home from the forest with a basket of ten mushrooms. Six are edible. Your precision is 6 out of 10: how much of what I brought is good. But in the forest there were twenty edible ones. Your recall is 6 out of 20: how much of the good did I find.</p>
+<p>The two pull in different directions. If you pick everything you see, you have all the edible ones and many poisonous ones too: high recall, low precision. If you only take the one mushroom of which you are absolutely sure, precision is 100 percent and the basket is nearly empty.</p>
+<p>For RAG, recall is usually more important. If a page is missing, the language model cannot use it, and the answer is wrong or incomplete. If there is one page too many, the model usually ignores it. But &ldquo;usually&rdquo; is not &ldquo;always&rdquo;. With many wrong pages the model gets confused, and so precision should not be forgotten completely.</p>
+<h3>The place counts</h3>
+<p>Precision and recall treat place 1 and place 5 equally. The reciprocal rank only looks at the first useful result. In first place it gives 1, in second 1/2, in third 1/3, and if there is none it gives 0. The average over all questions is called MRR. It fits when one good page is enough, for example with &ldquo;What is the telephone number of the branch in Pune?&rdquo;.</p>
+<h3>nDCG, step by step</h3>
+<p>nDCG has the most complicated name and is the one that you will find most often in tables. Kalervo J&auml;rvelin and Jaana Kek&auml;l&auml;inen introduced it in 2002. It can do two things that the others cannot: it knows degrees, and it takes every place into account. Let us calculate it for the marks 0, 2, 1, 0, 2.</p>
+<p>First each mark becomes a gain: 2<sup>rel</sup> − 1. A 0 gives 0, a 1 gives 1, and a 2 gives 3. So a page that helps fully counts three times as much as one that helps partly.</p>
+<p>Then the gain is reduced according to its place. We divide by log<sub>2</sub>(place + 1). In place 1 this is 1, in place 2 it is 1.585, in place 3 it is 2, and in place 5 it is 2.585. The farther down, the less it counts, since fewer people get that far.</p>
+<p>Place 2: 3 ÷ 1.585 = 1.893. Place 3: 1 ÷ 2 = 0.5. Place 5: 3 ÷ 2.585 = 1.161. Together this is 3.553, the DCG.</p>
+<p>Is 3.553 much? That can only be said if you know what would have been possible. The best order of the same marks is 2, 2, 1, 0, 0. It gives 3 + 1.893 + 0.5 = 5.393. We divide: 3.553 ÷ 5.393 = 0.659. This is the nDCG. The n stands for normalised, so the value always lies between 0 and 1.</p>
 {run('metrics')}
+<p>The program confirms all four numbers from the animation. If you change the list <code>rels</code>, you can check your own calculations.</p>
+{ts('ndcg.ts', NDCG_TS, {2: 'Gain 2^rel - 1 makes fully relevant pages count much more than partly relevant ones.', 7: 'The ideal order sorts all judged results, best first.', 8: 'If nothing is relevant the score is 0, not a division by zero.'})}
+<p>The TypeScript program shows three lists. The first is ours, with 0.659. The second has the best order and gets exactly 1. In the third the useful pages are at the bottom, and it gets 0.438. It contains only two useful results, but they were still found, and nDCG never becomes 0 for that.</p>
 {table(['Metric', 'Question it answers', 'Grades?', 'Good for'], [
     ['Precision@k', 'How much of the top k is relevant?', 'No', 'Prompt space, noise'],
     ['Recall@k', 'How many relevant pages did we find?', 'No', 'RAG, where a miss is fatal'],
@@ -140,44 +165,80 @@ K.lesson('scores', 'Precision, recall, MRR and nDCG', f'''
     ['MRR', 'How high is the first relevant page?', 'No', 'Single answer lookups'],
     ['nDCG@k', 'Are the best pages near the top?', 'Yes', 'Graded judgments, benchmarks']])}
 {note('BEIR and the MTEB retrieval leaderboard both report nDCG@10. When you read a model card that quotes one retrieval number, it is usually that one.', 'exam')}
-{ts('ndcg.ts', NDCG_TS, {2: 'Gain 2^rel - 1 makes fully relevant pages count much more than partly relevant ones.', 7: 'The ideal order sorts all judged results, best first.', 8: 'If nothing is relevant the score is 0, not a division by zero.'})}
+<p>One detail that often causes confusion: what is the number after the @ sign. It says how far down you look. nDCG@10 looks at the first ten. If you put five pieces into your prompt, then measure @5. A recall@100 is beautiful but does not help you if only five get through.</p>
 ''', kw=['precision@k', 'recall@k', 'hit rate', 'MRR', 'mean reciprocal rank', 'nDCG', 'DCG', 'graded relevance'])
 
 K.lesson('golden', 'Building a golden set', f'''
-{talk('A golden set is a list of real questions with the pages that answer them. Start with 50 to 100 questions taken from search logs or support tickets, not ones you invented while looking at the documents, because invented questions copy the document wording and make keyword search look too good. Mark each returned page 0, 1 or 2. Nobody can judge every page in a large library, so judge the top results from several systems together. Information retrieval calls this pooling. A language model can help label at scale, and tools such as Ragas offer context precision and context recall, but check a sample of its labels by hand before trusting them.')}
+<h3>Where good questions come from</h3>
+<p>The list of questions with their answers is called a golden set. It is the most valuable file in your whole project, more valuable than the program. The program can be written again in a week.</p>
+<p>The worst source for questions is you yourself, sitting in front of the documents. You read &ldquo;Refunds are credited within 7 working days&rdquo; and write the question &ldquo;Within how many working days are refunds credited?&rdquo;. This question has nearly every word in common with the text. Any word search finds it. Real people write &ldquo;wheres my money&rdquo;.</p>
+<p>So take questions from logs, from e-mails to the support team, from what people type into the search field. Leave the typing errors in. Take questions with only one word and questions with three sentences. Also add some that have no answer in your documents at all. Then you can check whether your system admits it.</p>
+<p>Between 50 and 100 questions are enough to begin with. With 50, one single question makes a difference of 2 percent. If two methods are 1 percent apart, you cannot say anything. With 500 you see finer differences.</p>
+<h3>Who decides what is right</h3>
+<p>For each question you mark the pages with 0, 1 or 2. But you cannot look through 10,000 pages for every question. The trick is called pooling. You let all methods that you want to compare answer the question, throw their first ten results into one pot and judge only these. What none of them has found is taken as not relevant. That is not quite fair, but it is the same for all of them.</p>
+<p>If you later test a new method, it may find pages that nobody has judged yet. They count as wrong, although they may be good. So look at the unjudged ones among its results and judge them too, before you say that the new method is worse.</p>
+<p>It is also worth letting two people judge 20 questions independently of each other. If they agree in only 60 percent of the cases, the task was not clear enough. Then write down with examples what a 1 is and what a 2 is.</p>
 {steps('Make a golden set', [
     '<b>Collect.</b> Take 50 to 100 real questions from logs or tickets, including follow ups and typos.',
     '<b>Pool.</b> Run every retriever you want to compare and merge their top 10 results per question.',
     '<b>Judge.</b> Mark each pooled page 0, 1 or 2. Two people on a sample show how much judges agree.',
     '<b>Freeze.</b> Save it with a version number. Never tune on the same questions you report.',
     '<b>Grow.</b> Add every question that a user reported as a bad answer.'])}
+<h3>Compare two methods</h3>
 {run('compare')}
+<p>There are four questions with one right page each. The word search has the right page among the first three in 3 of 4 cases, so the hit rate is 0.75. In one case it was only in second place, so the MRR is (1 + 0 + 1 + 0.5) ÷ 4 = 0.625. The hybrid search has every one in first place and gets 1.0 twice.</p>
+<p>More interesting than the two averages is the one question where the word search failed: &ldquo;money back card&rdquo;. The page says refund. With this look at the single cases you learn why one method is better. The average only tells you that it is.</p>
 {note('Split the golden set. Tune chunk size, k and weights on one half, then report the numbers on the other half. Otherwise you fit the test.', 'warn')}
+<p>This warning is easily underestimated. If you try out twenty settings and take the best for exactly these questions, then part of its lead is pure luck. The setting fits these questions, not all questions. So divide the list in half. You turn the dials on one half, and with the other you measure once at the end.</p>
+<h3>May a language model judge</h3>
+<p>A language model can judge a thousand pages overnight, for which people would need two weeks. For this you give it the question, the page and the description of what 0, 1 and 2 mean. That works better than you would think, but not without control. Take a hundred of its judgements at random and check them by hand. If it agrees with people about as often as people agree with each other, then you can use it. Do not use the same model that wrote the answers. It tends to like itself.</p>
+<h3>How sure can you be of a number</h3>
+<p>You toss a coin ten times and get heads seven times. Is the coin bent? Probably not. With ten tosses this happens quite often. If you had 700 heads in 1,000 tosses, the matter would be clear.</p>
+<p>Your golden set is such a series of tosses. If your search finds the right page for 40 of 50 questions, the hit rate is 80 percent. But these fifty questions are only a sample of everything that people could ask. With fifty other questions you might have got 76 or 86.</p>
+<p>There is a simple formula for how much such a share varies. For a share p and n questions, the uncertainty is about 1.96 × &radic;(p × (1 − p) ÷ n). Let us put in our values: 0.8 × 0.2 = 0.16, divided by 50 that is 0.0032, the square root of it is 0.057, and times 1.96 we get 0.11. So the true value probably lies somewhere between 69 and 91 percent. That is a wide range. With 200 questions it is ±5.5 percentage points, and with 500 it is ±3.5.</p>
+<p>This looks discouraging, but there is good news. When you compare two methods, you use the same questions for both. Most questions are answered equally by both, and these tell you nothing about the difference. You only look at those in which they differ. Suppose the new method solves 8 questions that the old one did not, and loses 1. If both were equally good, each of these nine questions would be like a coin toss. Getting 8 or more out of 9 on one side has a probability of about 4 percent, counting both directions. So the improvement is probably real.</p>
+<p>If, on the other hand, it is 6 to 4, the probability is 75 percent that something like this arises purely by chance. Then you know nothing, although the average has risen by 4 points with 50 questions. This method is called the sign test, and you can do it with a pencil.</p>
+<p>The practical rule is therefore: do not only write down &ldquo;from 80 to 84 percent&rdquo;. Write down &ldquo;6 questions better, 4 worse&rdquo;. The second sentence shows at once that there is nothing to celebrate yet.</p>
 ''', kw=['golden set', 'test set', 'pooling', 'relevance labels', 'LLM judge', 'Ragas', 'context recall', 'context precision'])
 
 K.lesson('sql', 'Metrics in SQL and in a library', f'''
-{talk('If your results and judgments already live in PostgreSQL, a short query gives the per question scores. A LEFT JOIN keeps results that have no judgment, which count as not relevant. For larger evaluations, a library saves mistakes. ranx and pytrec_eval read the standard qrels and run format used by TREC and compute dozens of metrics the same way every time.')}
+<h3>The marks are already in the database</h3>
+<p>If you keep results and judgements in two tables, then one query is enough.</p>
 {pg('Precision, recall and reciprocal rank per question', METRICS_SQL, {3: 'Each result row, with its judged relevance if there is one.', 4: 'LEFT JOIN: an unjudged result gets rel NULL, which count() skips.', 9: 'Divide by the number of relevant pages that exist for that question.', 10: 'FILTER keeps only relevant rows, so min(rank) is the first hit.'}, setup_sql=EVAL_TABLES)}
+<p>The most important word is LEFT JOIN. It keeps every result, even if there is no judgement for it. In such rows <code>rel</code> is empty, and <code>count(rel)</code> does not count empty values. With an ordinary JOIN the wrong results would disappear, and precision would look much better than it is.</p>
+<p>Read the output. For question 1, two of the first three results are relevant, and both that exist were found. The first one is in place 2, so 0.5. For question 2 there is only one relevant page, and it is in first place. Precision is only 0.333 there, and it could not be any better, because there is no second one. This shows why precision is unfair for questions with only one right page. For question 3 everything is 0. The two relevant pages exist, d1 and d9, but they were not found.</p>
+<p>This third line is the one with which you should begin to work.</p>
 {pglab('Hit rate per question', 'Using <code>results</code> and <code>judgments</code>, return <b>qid</b> and <b>hit</b>, which is 1 if at least one result ranked 3 or better has a judgment, else 0. Order by qid.',
        "SELECT qid, 0 AS hit\nFROM results\nGROUP BY qid\nORDER BY qid;",
        "SELECT r.qid, CASE WHEN count(j.rel) > 0 THEN 1 ELSE 0 END AS hit\nFROM results r\nLEFT JOIN judgments j ON j.qid = r.qid AND j.doc = r.doc\nWHERE r.rank <= 3\nGROUP BY r.qid\nORDER BY r.qid;",
        setup_sql=EVAL_TABLES, hint='LEFT JOIN judgments on qid and doc, keep rank 3 or better, and count the joined rel values.')}
+<p>For the exercise you only need the hit rate: 1 if there is at least one hit among the first three, otherwise 0.</p>
+<h3>Leave the calculating to a library</h3>
+<p>The formulas are short, but there are many small traps. How do you count two pages with the same number of points? What happens to questions without any relevant page? Which logarithm is used? If two teams answer these questions differently, their numbers cannot be compared.</p>
 {show('evaluate_with_ranx.py', RANX_PY, {4: 'Qrels: the judged pages and grades for each question.', 5: 'Run: what your retriever returned, with scores.', 9: 'Metric names follow the usual name@k form.'}, 'python')}
+<p>The library ranx takes this off your hands. It receives the judgements, called qrels, and the results, called run. These names come from TREC, a series of competitions for search engines that has been running since 1992. Many tools use the same format, so you can exchange your data easily.</p>
 ''', kw=['SQL evaluation', 'LEFT JOIN', 'FILTER', 'ranx', 'pytrec_eval', 'qrels', 'TREC run format'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners know that a test with an answer key beats a feeling. Intermediate learners compute recall, MRR and nDCG on a golden set. Professionals freeze the set, split it, run it on every change and watch the numbers in a dashboard. Experts design graded judgments, check judge agreement, and test whether a gain is bigger than chance before shipping.')}
+<h3>From a feeling to a habit</h3>
+<p>The first step is the largest: having a list at all. With 30 questions and a hit rate you are already ahead of most projects.</p>
+<p>After that it becomes a habit. The measurement runs automatically with every change, just like the tests of a program. Nobody has to think of it. If the recall falls by more than 2 percent, the change is not taken over before somebody has looked at it.</p>
+<p>Experts ask one more question: could the difference be chance? If method A is better for 26 of 50 questions and B for 24, this says nothing. There are statistical tests for this, which compare the results question by question. You do not have to know the formulas. ranx calculates them for you. But you must know that you should ask.</p>
 {ladder(
     '<p>An answer key and a score for each search.</p>',
     '<p>Precision, recall, hit rate, MRR and nDCG at k.</p>',
     '<p>Pooled golden sets, held out halves, metrics on every change.</p>',
     '<p>Judge agreement, LLM labelling checked by people, significance tests across questions.</p>')}
+<p>A wrong belief to finish with: if the retrieval metrics are good, the answers are good. They are only the condition for it. The right page can be in first place, and the language model may still misread it. This is why there is a second kind of measurement, which examines the answer itself. You will find it in the chapter on evaluation.</p>
 {grow('Explain the four scores in plain words.', 'Build a 50 question golden set and compare two retrievers.', 'Run retrieval evaluation in CI for a product.')}
+<h3>Judge for once yourself</h3>
+<p>The lab is a bit of a chore, and it is worth it. After judging 150 results by hand you will know your own search better than any chart could show you. Pay attention to the cases where you hesitate. They show what your users mean differently from you.</p>
 {lab('Measure your own search', 'Take 30 questions from the lab in the RAG lab chapter. Judge the top 5 results of keyword search and of hybrid search. Report hit rate@5, MRR and nDCG@5 for both.')}
 {see('genai', 'ga-rageval', 'Generative AI: evaluating RAG', 'Answer quality metrics such as faithfulness, which sit on top of retrieval metrics.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Anyone who changes a search without measuring is guessing. A golden set consists of real questions and judged pages. Precision asks how much of what was found is good, and recall asks how much of the good was found. MRR looks at the first hit, and nDCG at degrees and places. For RAG, recall at the number of pieces in the prompt is the most important. Tune on one half of the questions, and report on the other.</p>
 {recap([
     '<b>Precision@k</b> is the share of the top k that is relevant. <b>Recall@k</b> is the share of relevant pages found.',
     '<b>Hit rate</b> and <b>MRR</b> care about the first relevant page.',

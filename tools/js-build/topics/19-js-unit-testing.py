@@ -599,12 +599,12 @@ jobs:
         node: [22, 24, 26]          # the same tests on three Node.js versions
         shard: [1, 2]               # each version split over two machines
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "${{ matrix.node }}", cache: npm }
       - run: npm ci
       - run: npx vitest run --shard=${{ matrix.shard }}/2 --coverage --reporter=junit --outputFile=junit.xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()                # keep the report even when tests fail
         with: { name: "junit-${{ matrix.node }}-${{ matrix.shard }}", path: junit.xml }
 ''', 'Running unit tests in CI', lang='yaml', note='Reference', result='Six jobs run in parallel: three Node.js versions times two shards. The JUnit files feed the test report in the pull request.'),
@@ -675,31 +675,63 @@ LANES = {
 
 PARTS = [
     part('basics', '🧱', 'What a unit test is', '''
-<p>A <b>unit test</b> checks one small piece of code, usually one function or one class, on its own. It runs in milliseconds, needs no browser, server or database, and tells you exactly which piece broke. A good suite has many unit tests, fewer API or integration tests, and a small number of slow end to end tests. This shape is called the <b>test pyramid</b>.</p>
+<h3>Tasting the sauce before the guests arrive</h3>
+<p>A cook who has twenty guests in the evening does not wait until everybody is at the table to find out whether the food is good. She tastes the sauce by itself. She pricks a potato. She cuts into one slice of the roast. If the sauce is too salty, she knows immediately that it is the sauce and not the potato, and there is still time to do something.</p>
+<p>If instead she put everything on the plates and served it, a guest would at some point say: &ldquo;Something tastes odd.&rdquo; Then the search would begin, with twenty hungry people looking on.</p>
+<p>A <b>unit test</b> is tasting one single thing. It takes a small piece of code, usually one function, gives it something and checks what comes out. It needs no browser, no server and no database. It is over in milliseconds. And if it fails, you know which pot to look into.</p>
+<p>Of course somebody also has to try the whole meal. That is why there are other kinds, and people like to draw them as a pyramid.</p>
 <div class="viz" data-viz="flow" data-k="pyramid"></div>
-<p>Every test follows the same three steps: <b>Arrange</b> the input, <b>Act</b> by calling the code, <b>Assert</b> that the result is right. Node.js has a test runner built in, so the first suite needs nothing installed.</p>
+<p>At the bottom of the picture lie the many small tests, in the middle the tests of interfaces, at the top a few that go through the entire application in a real browser. Click on the boxes to read which tools belong to them. The higher up, the more realistic, and also the slower and more delicate. That is the reason for the shape: a lot of what is cheap, a little of what is expensive.</p>
+<h3>Three steps, always the same</h3>
+<p>Every test does the same three things. <b>Arrange</b>: get the ingredients ready. <b>Act</b>: call the function once. <b>Assert</b>: compare the result with what you expected. If you cannot find these three in a test, it is probably trying to do too much.</p>
 [[first]]
-<p>Most suites also need set up and clean up. <b>Hooks</b> run code around the tests, and their order is the same in every popular runner. Getting it wrong is a common cause of tests that pass alone and fail together.</p>
+<p><code>cartTotal</code> adds up a shopping cart, and <code>freeShipping</code> says whether delivery is free. The first test marks the three steps with comments: two items, one call, one comparison with 310.</p>
+<p>Look at which cases were chosen. An ordinary cart. An empty one, because empty lists like to cause trouble. One with a voucher. And one in which somebody hands in nonsense, and the function is supposed to refuse clearly.</p>
+<p>For free delivery there is a small loop with three numbers: 498.99, 499 and 500. The limit is 499, and mistakes love to sit on limits. Whoever wrote <code>&gt;</code> instead of <code>&gt;=</code> would be caught by the middle one alone.</p>
+<p>In the output each line is a sentence. You could read it out to somebody who cannot program, and they would know what the cart does.</p>
+<h3>Laying the table and clearing it</h3>
+<p>Before each course the table is laid, and afterwards it is cleared. In the morning somebody unlocks, and in the evening somebody locks up. In test suites there are four such moments, called <b>hooks</b>: <code>beforeAll</code> once at the start, <code>beforeEach</code> before each test, <code>afterEach</code> after each test, <code>afterAll</code> once at the end.</p>
 <div class="viz" data-viz="lanes" data-k="hooks"></div>
+<p>The animation shows step by step what is running now and what has been so far. Watch how <code>seedData</code> and <code>clearData</code> come twice, once for each test, while the server is started and stopped only once. If something is laid out in <code>beforeAll</code> and one test changes it, the next test finds a dirty table. That is the most common reason for tests that pass alone and fail together.</p>
 <div class="tip">Good unit tests are fast, independent of each other and of the order they run in, repeatable on any machine, and named so that a failure explains itself: "takes 10% off with SAVE10" beats "test 3".</div>
+<p class="key">A unit test checks one small piece alone: arrange, act, assert. Name it like a sentence, so that a failure explains itself, and test at the limits.</p>
 ''', qa=['node:test'], qa_why="Testers who read and write unit tests can review developers' tests and spot missing cases early.",
         kw=['unit test', 'test pyramid', 'Arrange Act Assert', 'AAA', 'node:test', 'describe', 'it', 'assert', 'assert.equal', 'assert.throws', 'deepEqual']),
     part('doubles', '🎭', 'Mocks, spies, stubs and fake timers', '''
-<p>Real code calls other things: an email service, the clock, the network. A unit test swaps them for <b>test doubles</b> so the test is fast and predictable and never sends a real email.</p>
+<h3>The stunt double</h3>
+<p>In a film the leading actress jumps from a burning roof. It is not her. It is a double, in the same coat, who takes over for this one scene. Nobody wants the real actress to jump, and nobody wants to burn down a real house every time the scene is repeated.</p>
+<p>Code also has scenes that you do not want to play for real. It sends an email. It asks a payment service. It waits ten minutes. In a test somebody jumps in for these parts, and that is why they are called <b>test doubles</b>.</p>
 <div class="tw"><table class="jt"><tr><th>Double</th><th>What it does</th><th>Example</th></tr>
 <tr><td>Stub</td><td>returns a fixed answer</td><td>the stock service always says 7</td></tr>
 <tr><td>Spy</td><td>records how it was called</td><td>was <code>send</code> called once, with which arguments</td></tr>
 <tr><td>Mock</td><td>a stub and a spy together, often replacing a whole module</td><td><code>jest.mock("./mailer")</code></td></tr>
 <tr><td>Fake</td><td>a small working version</td><td>an in memory database, a fake clock</td></tr>
 </table></div>
+<p>People mix up these words all the time, so do not worry about it. The useful question is only: do I need an answer from the double, or do I want to know afterwards how it was called.</p>
 [[node-mocks]]
+<p>A person registers and receives a six digit code by email. The code is valid for ten minutes. A test must not send an email, and nobody wants to wait ten minutes.</p>
+<p>So two doubles jump in. The <code>mailer</code> is replaced by <code>mock.fn</code>, a function that does nothing but writes down every call. And the clock is stopped at a fixed moment. This works so easily because <code>createSignup</code> gets both handed in from outside. It does not fetch them for itself.</p>
+<p>The first test then looks into the notebook. There was exactly one call, with this address and with the code 123456. The code is known, since it comes from the time, and the time stands still.</p>
+<p>The second moves the clock forward by nine minutes. That takes no time at all. The code is still accepted. The third moves it by ten minutes and one millisecond, and the code has expired. There it is again, the limit.</p>
+<p><code>afterEach</code> lets the real time run again. If you forget this, the next test file wonders why it is always the same afternoon.</p>
 <div class="warn">Mock what is slow or outside your control, not the code under test itself. A test where everything is mocked only proves that the mocks work.</div>
+<p class="key">Replace what is slow, expensive or random, such as mail, network and clock. Never replace the code you want to test.</p>
+<p>The warning describes a trap that you do not notice from inside. If everything is a double, the film is only doubles talking to each other. The test is green, and the real mailer has long expected a third input.</p>
 ''', qa=True, qa_why='Mocks and fake timers are how tests cover error paths and time based rules without waiting or breaking real systems.',
         kw=['mock', 'spy', 'stub', 'fake', 'test double', 'mock.fn', 'mock.timers', 'fake timers', 'dependency injection', 'beforeEach', 'callCount']),
     part('jest', '🃏', 'Jest', '''
-<p><b>Jest</b> is the most used JavaScript test runner. It has matchers built in (<code>expect(x).toBe(y)</code>), table driven tests with <code>test.each</code>, mocks for whole modules, fake timers, snapshots and coverage. By default it uses CommonJS.</p>
+<h3>The big toolbox</h3>
+<p>In many workshops there is one big toolbox that everybody knows. It is not the lightest. But there is everything in it, and a new colleague finds the right spanner without asking.</p>
+<p>For JavaScript this box is called <b>Jest</b>. It runs the tests, compares, provides doubles, moves clocks and measures how much of the code was touched at all.</p>
 [[jest-basics]]
+<p>The way of writing is a little different from <code>assert</code>. You say <code>expect(…)</code> and then what you expect, as in a sentence. This second part is called a <b>matcher</b>.</p>
+<p>Notice <code>toBeCloseTo</code> in the table of cases. Three times 0.1 does not make exactly 0.3 in a computer but 0.30000000000000004. You know this from {{ch:js-values-types}}. For decimals you therefore ask whether it is close enough.</p>
+<p><code>test.each</code> turns one description into several tests. You write down a table of inputs and expected results, and each line becomes a test of its own with its own name. If a new case comes up, you add one line. In the second form, with the vertical bars, the table even looks like one.</p>
+<p>The last test shows matchers for objects. Often you do not want to compare everything. The time in <code>at</code> is different each time. So you say only: it contains this, and there is some number there.</p>
 [[jest-mocks]]
+<p>The first line of the test file replaces an entire module. Whoever calls <code>mailer.send</code> now reaches a double. After that every kind of behaviour can be played through: the mail goes out, the cart is empty and no mail may be sent, the mail server is down.</p>
+<p><code>spyOn</code> is something different. It leaves the real method as it is and only watches. And in the last test a whole day passes in one moment: after 23 hours nothing has happened, one hour later the reminder goes off.</p>
+<p>Before each test the notebooks are emptied with <code>clearAllMocks</code>. Otherwise the second test would still count the calls of the first.</p>
 <div class="tw"><table class="jt"><tr><th>Matcher</th><th>Passes when</th></tr>
 <tr><td><code>toBe(x)</code></td><td>same value, or same object (<code>Object.is</code>)</td></tr>
 <tr><td><code>toEqual(x)</code></td><td>same contents, deeply</td></tr>
@@ -709,13 +741,21 @@ PARTS = [
 <tr><td><code>resolves</code>, <code>rejects</code></td><td>for promises, always with <code>await</code></td></tr>
 <tr><td><code>toHaveBeenCalledWith(...)</code></td><td>a mock was called with these arguments</td></tr>
 </table></div>
+<p class="key">Jest brings runner, matchers, mocks, timers and coverage in one package. Use toEqual for contents, toBeCloseTo for decimals and test.each for many cases.</p>
+<p>One line of the table is easily overlooked: with promises there must be an <code>await</code> in front of <code>expect</code>. Without it the test is over before the answer comes, and it is green no matter what the answer says.</p>
 ''', qa=['Jest'], qa_why='Jest is the default runner in many company projects, and its expect API is reused by Playwright and Vitest.',
         kw=['Jest', 'expect', 'toBe', 'toEqual', 'toMatchObject', 'toThrow', 'test.each', 'jest.fn', 'jest.mock', 'jest.spyOn', 'mockResolvedValue', 'useFakeTimers', 'advanceTimersByTime']),
     part('vitest-mocha', '⚡', 'Vitest and Mocha', '''
-<p><b>Vitest</b> has almost the same API as Jest (<code>vi.fn</code> instead of <code>jest.fn</code>) but runs ES modules and TypeScript with no set up and is very fast. It is the natural choice for Vite, Vue and modern React projects.</p>
+<h3>Another box, nearly the same handles</h3>
+<p>If you change from one car to another, you find the steering wheel, the pedals and the indicator without thinking. The lights are perhaps on the other side. After a day you no longer notice it.</p>
+<p>It is like that between Jest and <b>Vitest</b>. <code>describe</code>, <code>it</code> and <code>expect</code> are the same. <code>jest.fn</code> is called <code>vi.fn</code>. What is different lies under the bonnet: Vitest understands modern modules and TypeScript straight away and is very quick. For new projects, above all with Vite, it is the obvious choice.</p>
 [[vitest]]
-<p><b>Mocha</b> is older and smaller: it only runs tests. You add an assertion library such as <b>Chai</b> and a mocking library such as <b>Sinon</b>. WebdriverIO and many Selenium suites use Mocha style <code>describe</code> and <code>it</code>.</p>
+<p>The first tests check a currency converter. For rupees it must not ask the rate service at all, and this too is an expectation that you can write down: <code>not.toHaveBeenCalled</code>.</p>
+<p>The test for <code>debounce</code> is a nice example of what clocks are for. A search field should not ask the server after each letter but only when the person has stopped typing for 300 milliseconds. Three letters are typed. After 299 milliseconds nothing has happened yet. After one more, exactly one search is started, with the last text.</p>
+<h3>The kit made of single parts</h3>
 [[mocha]]
+<p><b>Mocha</b> is older and does only one thing: it runs tests. For comparing you add Chai, for doubles Sinon. So you put your tools together yourself. Chai reads like English, <code>to.equal</code>, <code>to.throw</code>. You will meet Mocha mainly in older projects and in the world of Selenium and WebdriverIO.</p>
+<p>In the second command <code>--grep @smoke</code> picks only the tests with this word in their name. &ldquo;Smoke test&rdquo; comes from electronics: switch on and see whether smoke rises. It means the handful of tests that say whether it is worth going on at all.</p>
 <div class="tw"><table class="jt"><tr><th></th><th>node:test</th><th>Jest</th><th>Vitest</th><th>Mocha</th></tr>
 <tr><td>Install</td><td>nothing</td><td>one package</td><td>one package</td><td>plus Chai and Sinon</td></tr>
 <tr><td>Assertions</td><td><code>node:assert</code></td><td><code>expect</code></td><td><code>expect</code></td><td>Chai</td></tr>
@@ -723,13 +763,20 @@ PARTS = [
 <tr><td>ES modules and TS</td><td>yes</td><td>needs set up</td><td>yes</td><td>yes</td></tr>
 <tr><td>Seen in</td><td>libraries, small tools</td><td>React, Node.js APIs</td><td>Vite, Vue, new projects</td><td>WebdriverIO, Selenium suites</td></tr>
 </table></div>
+<p class="key">The four runners share the same ideas and nearly the same words. Take what the project already uses, for something new node:test or Vitest.</p>
+<p>Do not spend a week on this choice. If you have understood arranging, acting and asserting, you will change from one to another in an afternoon.</p>
 ''', qa=['Vitest', 'Mocha', 'WebdriverIO'], qa_why='You will meet all of these in real projects, and WebdriverIO tests use the Mocha style by default.',
         kw=['Vitest', 'vi.fn', 'vi.useFakeTimers', 'Mocha', 'Chai', 'Sinon', 'expect', 'spy', 'stub', 'mocharc', 'debounce', 'concurrent']),
     part('running', '🏃', 'Running tests in different ways', '''
-<p>The same suite is run differently depending on the moment: everything before a merge, one file while you fix it, only smoke tests after a deploy, split across machines in CI. Every runner has options for this.</p>
+<h3>The fire drill, the smoke detector and the yearly inspection</h3>
+<p>In a big building the smoke detector checks itself every minute. Once a month somebody goes through the corridor and presses the test buttons. Once a year there is an inspection with a report, stamps and three people. It is always about fire, but nobody does the yearly inspection every minute.</p>
+<p>You also run your tests differently, depending on the moment. While you are repairing something, only the one file, again and again. Before you hand over, all of them. After publishing, only the smoke tests. At night in the build with everything and a report.</p>
 [[ways-node]]
+<p>Here the same suite is started in seven ways. Go through them from top to bottom. A dot for each test, when you only want to know whether everything is all right. Only tests with &ldquo;checkout&rdquo; in their name. Only one file. Only those with the tag &ldquo;smoke&rdquo;. Only the first half, so that a second machine can do the other. As an XML file for the build server. And finally with a measurement of what was covered.</p>
+<p><code>skip</code> and <code>todo</code> are honest notes. The one says &ldquo;switched off on purpose&rdquo;, the other &ldquo;we still have to write this&rdquo;. Both appear in the report and cannot be forgotten so easily as a commented-out test.</p>
 [[ways-jest]]
-<p>The last command failed on purpose. No Jest test passes something that is not an array, so the error branch on line 2 of cart.js never ran. A coverage threshold turns that gap into a failing build, which is how teams stop coverage from slowly dropping.</p>
+<p>The last command here fails, and it is supposed to. <b>Coverage</b> says which lines and branches were run by any test at all. Here 80 per cent of the branches were visited, and 100 were demanded. The reason stands in the last column: line 2. That is the place that rejects bad input. No test had ever handed in anything bad.</p>
+<p>Treat the number with care. It tells you what was not tested, and that is valuable. It does not tell you that the rest was tested well. A test without any comparison also covers lines.</p>
 <div class="tw"><table class="jt"><tr><th>Goal</th><th>node:test</th><th>Jest</th><th>Vitest</th><th>Mocha</th></tr>
 <tr><td>one file</td><td><code>node --test file</code></td><td><code>jest path</code></td><td><code>vitest run path</code></td><td><code>mocha file</code></td></tr>
 <tr><td>by name or tag</td><td><code>--test-name-pattern</code>, tags</td><td><code>-t "name"</code></td><td><code>-t "name"</code></td><td><code>--grep</code></td></tr>
@@ -742,31 +789,70 @@ PARTS = [
 <tr><td>coverage</td><td><code>--experimental-test-coverage</code></td><td><code>--coverage</code></td><td><code>--coverage</code></td><td>with <code>c8</code></td></tr>
 </table></div>
 [[ci]]
+<p>This file tells the build server what to do with every change. Two lists are combined, three versions of Node.js and two halves, which makes six jobs side by side. The report is uploaded with <code>if: always()</code>, for the report is most interesting exactly when something has failed.</p>
 <div class="warn">A <code>test.only</code> committed by mistake silently skips the rest of the suite in some runners. Add a lint rule or run CI with <code>--forbid-only</code> (Mocha, Playwright) to block it.</div>
+<p class="key">Run one file while repairing, everything before handing over, the smoke tests after publishing. Coverage shows what nobody has tested, not what is tested well.</p>
 ''', qa=True, qa_why='Choosing which tests run where, and reading coverage and JUnit reports, is daily work for test automation engineers.',
         kw=['run tests', 'filter', 'grep', 'test-name-pattern', '-t', 'tags', 'only', 'skip', 'todo', 'watch', 'shard', 'bail', 'reporter', 'junit', 'coverage', 'coverage threshold', 'CI', 'GitHub Actions', 'matrix']),
     part('web', '🖼️', 'Unit testing web (UI) code', '''
-<p>UI components can be unit tested without a real browser. <b>jsdom</b> is a browser written in JavaScript that runs inside Node.js: it has <code>document</code>, events and forms, but draws nothing. <b>Testing Library</b> adds queries that find elements the way a user does, by role, label and text, and <b>user-event</b> types and clicks like a person.</p>
+<h3>The puppet stage in the living room</h3>
+<p>Before a theatre group moves into the big hall, they play the piece in the living room. There is no curtain, no light and no sound. But you notice whether everyone knows their lines and whether the letter in act two is really handed over. What you do not notice is that the pillar in the hall hides half of the stage.</p>
+<p><b>jsdom</b> is the living room for web pages. It is a browser that exists only as a program in Node.js. It has a document, buttons, forms and events. But it draws nothing. No colours, no positions, no real scrolling.</p>
+<p>In addition there is <b>Testing Library</b>. It searches for elements as a person would: &ldquo;the field with the label coupon code&rdquo;, &ldquo;the button on which it says Apply&rdquo;. Not &ldquo;the third div with the class x7&rdquo;.</p>
 [[web-unit]]
+<p>The component is a small form for a voucher. It checks the code, asks a server and shows a message. The server is a double, <code>applyCoupon</code>.</p>
+<p>In the first test somebody types &ldquo;ab&rdquo; and clicks on the button. The message says that at least four characters are needed. And just as important: the server was not asked at all.</p>
+<p>In the second there are spaces and small letters, <code> save10 </code>, as real people type. The form tidies this up, and the server gets <code>SAVE10</code>. As the answer takes a moment, the test waits with <code>waitFor</code> until the text is there, instead of sleeping for a fixed time.</p>
+<p>In the third the coupon has expired. <code>findByText</code> waits by itself.</p>
 [[web-jest]]
+<p>The same thing in Jest, with a comment at the top of the file that switches on the simulated browser only for it. The badge on the shopping cart shows the number of items. The three cases are worth looking at: 0, where the badge is hidden, 3, and 120, where &ldquo;99+&rdquo; is to be shown. For blind people, <code>aria-label</code> always gives the exact number.</p>
 <div class="vs"><div><b>Unit test with jsdom</b>Milliseconds per test. Great for logic, validation messages, states such as disabled buttons. Cannot see layout, CSS, real scrolling or browser differences.</div><div><b>Browser test with Playwright</b>Seconds per test. Real rendering, real network, every browser. Keep these for the journeys that matter most.</div></div>
 <div class="qa-box">The query priority of Testing Library, role first, then label, then text, then test id, is the same advice Playwright gives for locators. Learn it once and use it in both kinds of test.</div>
+<p class="key">With jsdom you test the logic of a page in milliseconds. Look for elements by role and label. Layout and real browsers need a real browser test.</p>
+<p>Searching by role has a side effect that costs nothing. If a test cannot find a button because it has no name, then a person with a screen reader cannot find it either.</p>
 ''', qa=['Jest', 'Vitest', 'Testing Library'], qa_why='Component tests cover UI rules at unit speed and use the same locator thinking as Playwright.',
         kw=['jsdom', 'Testing Library', 'user-event', 'screen', 'getByRole', 'getByLabelText', 'findByText', 'waitFor', 'component test', 'testEnvironment', 'jest-environment-jsdom', 'environment jsdom']),
     part('api', '🔌', 'Unit testing API code', '''
-<p>API code has two sides to test. <b>Incoming</b>: your routes. <b>supertest</b> sends requests straight into an Express app, without opening a port, and checks the status, headers and body. <b>Outgoing</b>: calls your code makes to other services. <b>nock</b> intercepts them and answers with whatever the test needs, including errors that are hard to produce for real.</p>
+<h3>The switchboard with two sides</h3>
+<p>In an old telephone exchange an operator sits in front of a wall of sockets. On one side the calls come in. On the other side she puts them through. If you want to know whether she works well, you have to look at both. Does she answer correctly. And does she dial correctly when she passes something on.</p>
+<p>Code on a server has the same two sides. Requests come in from outside, and it has to give the right answer. And it calls other services itself, and has to cope with whatever they say.</p>
 [[api-unit]]
+<p>For the incoming side there is <b>supertest</b>. It puts a request straight into the Express application without opening a port. The stock service behind it is a double. Three situations are played through: there are four pieces, the product is unknown, the service does not answer. For each of them the status is laid down, 200, 404 and 503.</p>
+<p>The third is the most interesting one. In real life you would have to switch off the stock service of another team to try this out. Here one line is enough.</p>
+<p>For the outgoing side there is <b>nock</b>. It lies in wait at the exit and catches the request before it leaves the computer. The client believes it is talking to <code>stock.internal.example</code>. In truth nock answers with whatever the test wants. <code>scope.isDone()</code> checks at the end that the request was really made.</p>
+<p>The two parts fit together. The client throws an error at a 500, and the route turns an error into a 503. Each half is tested, and also the agreement between them.</p>
 <div class="tip">Passing <code>stockService</code> into <code>createApp</code> is what makes the route easy to test. Code that creates its own clients inside every function is much harder to test, so testable design starts with how dependencies are passed in.</div>
 <div class="dev-box">{{Ch:js-api-testing}} goes further: tests against a running server, JSON Schema validation, contract checks and Playwright's API testing.</div>
+<p class="key">Test both sides of server code: what comes in with supertest, what goes out with nock. If dependencies are handed in from outside, both are easy.</p>
+<p>What remains open, though, is whether the other service really answers as you imagine. If it changes its field from <code>available</code> to <code>qty</code>, all your tests stay green. For this there are the checks in the next chapter.</p>
 ''', qa=['supertest', 'nock', 'Jest', 'Vitest'], qa_why='Most API test frameworks start from supertest and nock, and their ideas carry over to every other tool.',
         kw=['API unit test', 'supertest', 'nock', 'Express', 'route test', 'status code', 'mock HTTP', 'outgoing request', 'dependency injection', '503', '404']),
     part('scenario', '🎬', 'Real world scenario: turn a bug report into a test', '''
+<h3>The missing cent</h3>
+<p>Three friends pay 100 together. The program says 33.33 for each. They put the money on the table and count 99.99. One cent is missing. That is a small thing, and it is also a mistake that an accountant will find after four weeks.</p>
 <div class="scenario"><b>The situation</b>A customer reports that splitting ₹100 between 3 friends shows ₹33.33 each, so ₹0.01 vanishes. You must fix it and make sure it never comes back.</div>
-<p>First write a test that reproduces the bug and watch it fail. A failing test proves the test can see the bug.</p>
+<p>The first impulse is to open the code and repair it. Do something else first. Write a test that shows the mistake, and look at how it fails.</p>
 [[regression-red]]
-<p>Then fix the code. The cure is to work in whole paise and give the leftover paise to the first people.</p>
+<p>This red cross is good news. It says two things: the mistake is really there, and the test can see it. A test that you write only after the repair is green straight away. You then never know whether it would have been red before.</p>
+<p>Notice that a second test stands beside it, that the shares differ by no more than one cent. It passes. It is there for the repair. Otherwise somebody could have the bright idea of giving the first friend everything that is missing, no matter how much.</p>
 [[regression-green]]
-<p>This red then green cycle is the heart of <b>test driven development</b> (TDD). The test now stays in the suite as a <b>regression test</b>, named after the bug, so anyone who breaks it again sees the history.</p>
+<p>The repair counts in the smallest unit, in whole paise. 10,000 divided by 3 is 3,333, and one is left over. It goes to the first person. So one pays 33.34 and two pay 33.33, and together that makes 100.</p>
+<p>The test keeps the number of the report in its name. It stays in the suite for good and is called a <b>regression test</b>. If somebody &ldquo;simplifies&rdquo; the function in two years&rsquo; time, it turns red and tells them why it looks like that.</p>
+<p>Red, green, and then tidy up in peace. If you do this from the beginning, even before the code exists, it is called <b>test driven development</b>.</p>
+<h3>A second example: the tide clock of Cancale</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Maëlle and Yann run a small school for mussel fishing near Cancale in Brittany. There the sea goes out several kilometres and comes back faster than many people walk. On a tablet at the entrance it says: &ldquo;Back on shore by 14:20 at the latest.&rdquo; Yann wrote the program. It takes the time of low water and adds something.</p>
+<p>One day in March it says 15:20. Maëlle knows the sea and calls the group back in time. Nobody gets wet. But in the evening they sit down together.</p>
+<p>Yann finds nothing at first. If he starts the program, the time is right. He tries it five times. Then Maëlle says: &ldquo;It was the last Sunday in March.&rdquo; The night on which the clocks were changed.</p>
+<p>They write a test with a stopped clock. Low water at 12:50 on the Sunday of the clock change, back by 14:20 at the latest. The test fails: 15:20. Now they can see the mistake whenever they like and not only once a year. The program had calculated the hours since midnight, and this day had only 23.</p>
+<p>Then Yann adds further cases to the table: the Sunday in October with 25 hours, New Year&rsquo;s Eve, 29 February, low water shortly before midnight. The last one fails too. It says &ldquo;back by 00:35&rdquo;, without a word about the day. Nobody had ever noticed, as no one goes out at night.</p>
+<p>At the beginning of every season Maëlle now looks at the list of tests. She cannot program. But she can read the sentences, and in April she writes one more on a slip of paper: &ldquo;On days with a storm warning no time is shown at all.&rdquo;</p>
+<h3>A wrong belief: tests cost time that we do not have</h3>
+<p>They do cost time, on the day you write them. But somebody tries out your code in any case. Either by hand, clicking, each time anew, or once written down and then for free. Yann had tried it by hand five times and had seen nothing. The slowest way is the one in which customers do the testing.</p>
+<p class="key">First a test that shows the bug and fails, then the repair. The test stays, with the number of the report in its name.</p>
+<h3>What you should take with you</h3>
+<p>Taste the sauce by itself. Arrange, act, assert, one thing for each test. Send in doubles where it would be dangerous, slow or random, but leave the leading part to the real one. Pay attention to the limits. The four tools are siblings. Run little while you are working and everything before you hand over. And when a mistake turns up, catch it first in a red test before you repair it.</p>
+<p>Something for today: take the last mistake you repaired, in whatever program. Write a test that would have shown it. Then undo the repair for a moment and check that the test really turns red.</p>
 ''', qa=True, kw=['regression test', 'bug report', 'TDD', 'test driven development', 'red green refactor', 'rounding', 'money', 'paise']),
 ]
 

@@ -16,7 +16,8 @@ shift = 0
 while M < 0.5:                                               # write M as M0 x 2^-shift with M0 in [0.5, 1)
     M *= 2; shift += 1
 M0 = int(round(M * 2 ** 31))                                 # M0 as a 31 bit integer
-y = np.clip((acc.astype(np.int64) * M0) >> (31 + shift), -128, 127).astype(np.int8)
+half = 1 << (30 + shift)                                     # added first, so that the shift rounds instead of cutting off
+y = np.clip((acc.astype(np.int64) * M0 + half) >> (31 + shift), -128, 127).astype(np.int8)
 print("int32 sums:", acc, " multiplier:", M0, "x 2^-", 31 + shift)
 print("int8 output:", y, " means", y * s_y)
 print("float check:", (w * s_w) @ (x * s_x))

@@ -328,7 +328,7 @@
     ],
     tips: [
       { t: 'Sigmoid at z = 5: the output is 0.993 but the slope is only 0.0066. A saturated neuron barely learns.', set: { fn: 'sigmoid', z: 5, cmp: 'none' } },
-      { t: 'Sigmoid against tanh: tanh is zero centred and twice as steep at 0 (slope 1 against 0.25), because tanh(z) = 2·sigmoid(2z) − 1.', set: { fn: 'sigmoid', cmp: 'tanh', z: 0 } },
+      { t: 'Sigmoid against tanh: tanh is zero centred and four times as steep at 0 (slope 1 against 0.25), because tanh(z) = 2·sigmoid(2z) − 1.', set: { fn: 'sigmoid', cmp: 'tanh', z: 0 } },
       { t: 'ReLU at z = −2: output 0 and slope 0. If a neuron is always negative it never updates again, a dead neuron.', set: { fn: 'relu', z: -2, cmp: 'none' } },
       { t: 'Leaky ReLU with a = 0.1 keeps a small slope for negative inputs, so the neuron can recover.', set: { fn: 'leaky', z: -2, a: 0.1, cmp: 'relu' } },
       { t: 'GELU against ReLU: GELU bends smoothly and even lets small negative values through. Transformers like BERT use it.', set: { fn: 'gelu', cmp: 'relu', z: -0.5 } },
@@ -823,7 +823,7 @@
     ],
     tips: [
       { t: 'The slide example "where" with n = 3 to 6. The trigram <her> of "her" is different from the trigram her inside "where", thanks to the marks.', set: { word: 'where', lo: 3, hi: 6, other: 'her' } },
-      { t: 'The fastText slide "playing" with trigrams only. The suffix ing> is shared with every -ing word.', set: { word: 'playing', lo: 3, hi: 3, other: 'running' } },
+      { t: 'The fastText slide "playing" with trigrams only. The pieces ing and ng> are shared with every -ing word.', set: { word: 'playing', lo: 3, hi: 3, other: 'running' } },
       { t: 'cat against cats: most pieces are shared, so their vectors start out close even if cats was rare.', set: { word: 'cats', lo: 3, hi: 4, other: 'cat' } },
       { t: 'An unseen word such as "catsy" still gets a vector from its pieces. Word2vec would have nothing for it.', set: { word: 'catsy', lo: 3, hi: 4, other: 'cats' } }
     ],

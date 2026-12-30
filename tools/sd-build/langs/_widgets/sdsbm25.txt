@@ -1,0 +1,40 @@
+//== java
+for (var word : question)
+@idf     weight.put(word, Math.log(1 + (N - n + 0.5) / (n + 0.5)));
+for (var page : pages) {
+@size     double size = 1 - b + b * page.length() / average;
+    for (var word : question)
+@part         score += weight.get(word) * f * (k1 + 1) / (f + k1 * size);
+}
+@sort pages.sort(comparing(Page::score).reversed());
+//== typescript
+for (const word of question)
+@idf   weight.set(word, Math.log(1 + (N - n + 0.5) / (n + 0.5)));
+for (const page of pages) {
+@size   const size = 1 - b + b * page.length / average;
+  for (const word of question)
+@part     score += weight.get(word)! * f * (k1 + 1) / (f + k1 * size);
+}
+@sort pages.sort((x, y) => y.score - x.score);
+//== go
+for _, word := range question {
+@idf 	weight[word] = math.Log(1 + (N-n+0.5)/(n+0.5))
+}
+for _, page := range pages {
+@size 	size := 1 - b + b*page.Length/average
+	for _, word := range question {
+@part 		score += weight[word] * f * (k1 + 1) / (f + k1*size)
+	}
+}
+@sort slices.SortFunc(pages, highestScoreFirst)
+//== rust
+for word in question {
+@idf     weight.insert(word, (1.0 + (N - n + 0.5) / (n + 0.5)).ln());
+}
+for page in &pages {
+@size     let size = 1.0 - b + b * page.length / average;
+    for word in question {
+@part         score += weight[word] * f * (k1 + 1.0) / (f + k1 * size);
+    }
+}
+@sort pages.sort_by(|x, y| y.score.total_cmp(&x.score));

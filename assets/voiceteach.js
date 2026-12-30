@@ -4,12 +4,12 @@
       of that step is read aloud. The choice is remembered for the whole site. While Play runs with the voice on,
       the animation waits for the voice to finish explaining a step before it moves to the next one
       (window.__vtHold, asked by assets/cvviz.js and assets/viz.js before each automatic step).
-   2. Every lesson gets a "Listen to this lesson" bar under its title, with a Speed choice. It first reads the
-      lesson's background talk (div.vt-talk, hidden on the page). The Cybersecurity builder writes it into the page.
-      Every other subject keeps it in data/talk/<subject>/<page>.js, loaded from here, so a rebuild never loses it.
-      After the talk it reads
-      then the lesson's explanations in order (headings, paragraphs, boxes, scenarios, notes and summary points) and marks the part
+   2. Every lesson gets a "Listen to this lesson" bar under its title, with a Speed choice. It reads the lesson's
+      explanations in order (headings, paragraphs, boxes, scenarios, notes and summary points) and marks the part
       being read. Code, tables and the animations themselves are skipped, because they are read by the eye.
+   3. Many lessons carry a background story (div.vt-talk). It is shown as normal paragraphs at its place in the lesson,
+      also in a browser without speech. Some builders write it into the page. The other subjects keep it in
+      data/talk/<subject>/<page>.js, loaded from here, so a rebuild never loses it.
    It works on both page families of the site:
      the chapter pages built by tools/cv-build (article.cv-lesson lessons, .cvz animations from assets/cvviz.js)
      the older chapter pages laid out by assets/pathskin.js (section.jsec lessons, .viz players from assets/viz.js)
@@ -26,6 +26,66 @@
 /* the question, rule, notepad and takeaway panels around every animation (assets/whypanels.js) */
 (() => { const me = document.currentScript; if (!me || !me.src || window.__whyLoad) return; window.__whyLoad = true;
   const s = document.createElement('script'); s.src = new URL('whypanels.js', me.src).href; document.head.appendChild(s); })();
+/* ---------- the background stories, shown as paragraphs ---------- */
+(() => {
+  if (window.VT_TALK) return;
+  const me = document.currentScript, here = me && me.src;
+  const LESSONS = 'article.cv-lesson, section.jsec.ps-lesson';
+  const pm = decodeURIComponent(location.pathname).match(/\/content\/([^/]+)\/([^/]+)\.html$/);
+  const pageKey = pm ? pm[1] + '/' + pm[2] : '';
+  const sentences = t => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(t)].map(x => x.segment) : t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t];
+  /* one long talk becomes paragraphs of about sixty words */
+  function paragraphs(t) {
+    const out = [''], words = x => x.split(/\s+/).filter(Boolean).length;
+    let left = words(t);
+    sentences(t).forEach(x => {
+      const last = out[out.length - 1];
+      if (words(last) >= 50 && left >= 25 && !/\b(v|vs|al|Mr|Mrs|Ms|Dr|St|No|Inc|e\.g|i\.e)\.\s*$/.test(last)) out.push('');
+      out[out.length - 1] += x;
+      left -= words(x);
+    });
+    return out.map(x => x.trim()).filter(Boolean);
+  }
+  function show(d) {
+    if (d.dataset.shown) return;
+    d.dataset.shown = '1';
+    if (!d.querySelector('p')) {
+      if (d.children.length) d.innerHTML = '<p>' + d.innerHTML + '</p>';
+      else {
+        const ps = paragraphs((d.textContent || '').replace(/\s+/g, ' ').trim());
+        d.textContent = '';
+        ps.forEach(t => { const p = document.createElement('p'); p.textContent = t; d.appendChild(p); });
+      }
+    }
+    d.hidden = false;
+  }
+  function place(map) {
+    document.querySelectorAll(LESSONS).forEach(l => {
+      const t = l.id && map[l.id];
+      if (!t || l.querySelector(':scope > .vt-talk')) return;
+      const d = document.createElement('div');
+      d.className = 'vt-talk';
+      d.textContent = t;
+      let at = l.querySelector(':scope > .vt-lbar') || l.querySelector('h2');
+      while (at && at.parentElement !== l) at = at.parentElement;
+      if (at) at.insertAdjacentElement('afterend', d); else l.prepend(d);
+      show(d);
+    });
+  }
+  const ready = f => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); };
+  /* data/talk/<subject>/<page>.js calls window.VT_TALK('<subject>/<page>', { 'lesson id': 'talk', ... }) */
+  window.VT_TALK = (key, map) => { if (key === pageKey) ready(() => place(map)); };
+  ready(() => {
+    const inPage = document.querySelectorAll('.vt-talk');
+    inPage.forEach(show);
+    if (inPage.length || !pageKey || !here || !document.querySelector(LESSONS)) return; /* a page without lessons has no stories */
+    const s = document.createElement('script');
+    s.src = new URL('../data/talk/' + pageKey + '.js', here).href;
+    s.async = true;
+    s.onerror = () => s.remove();
+    document.head.appendChild(s);
+  });
+})();
 (() => {
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
   if (!synth || window.__voiceTeach) return;
@@ -41,7 +101,6 @@
   let rate = +(store.get('vt-voice-rate') || store.get('ml-voice-rate') || 0.95);
   if (!(rate >= 0.6 && rate <= 1.4)) rate = 0.95;
   let lessonRun = 0;
-  const here = (document.currentScript && document.currentScript.src) || '';
 
   /* ---------- look ---------- */
   const css = `
@@ -214,19 +273,17 @@ button.vt-vb.on::before{content:"\\1F50A  "}
       const up = n.parentElement && n.parentElement.closest(BOX + ', li, .note');
       if (up && lesson.contains(up)) return;
       const t = (n.innerText || '').replace(/\s+/g, ' ').trim();
-      if (t.length > 1 && spoken(t)) out.push({ n, t });
+      if (t.length < 2 || !spoken(t)) return;
+      if (!n.closest('.vt-talk')) { out.push({ n, t }); return; }
+      /* long speech is cut short by some browser voices, so a story is spoken a few sentences at a time */
+      const parts = [];
+      (t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t]).forEach(x => {
+        const last = parts[parts.length - 1];
+        if (last && last.length + x.length < 260) parts[parts.length - 1] = (last + ' ' + x.trim()).trim(); else parts.push(x.trim());
+      });
+      parts.filter(Boolean).forEach(x => out.push({ n, t: x }));
     });
-    /* a lesson may carry a background talk (div.vt-talk, hidden on the page): the story behind the lesson, read
-       first, while the lesson title is marked */
-    const h = lesson.querySelector(':scope > h2') || lesson.querySelector('h2');
-    const talks = [...lesson.querySelectorAll(':scope > .vt-talk')].map(n => (n.textContent || '').replace(/\s+/g, ' ').trim()).filter(t => t && spoken(t));
-    /* long speech is cut short by some browser voices, so the talk is spoken a few sentences at a time */
-    const parts = [];
-    talks.forEach(t => (t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t]).forEach(x => {
-      const last = parts[parts.length - 1];
-      if (last && last.length + x.length < 260) parts[parts.length - 1] = (last + ' ' + x.trim()).trim(); else parts.push(x.trim());
-    }));
-    return parts.filter(Boolean).map(t => ({ n: h || lesson, t })).concat(out);
+    return out;
   }
   function addListen(lesson) {
     if (lesson.querySelector(':scope > .vt-lbar')) return;
@@ -236,7 +293,7 @@ button.vt-vb.on::before{content:"\\1F50A  "}
     bar.className = 'vt-lbar';
     bar.innerHTML = '<button type="button" class="vt-listen" aria-pressed="false">Listen to this lesson</button>' +
       '<label class="vt-rate">Speed <select><option value="0.8">Slow</option><option value="0.95">Normal</option><option value="1.15">Fast</option></select></label>' +
-      '<span class="vt-lnote">' + (lesson.querySelector(':scope > .vt-talk') ? 'Starts with the background story of this lesson, then reads the explanations aloud. Code and tables are skipped.' : 'Reads the explanations aloud. Code and tables are skipped.') + '</span>';
+      '<span class="vt-lnote">Reads the explanations aloud. Code and tables are skipped.</span>';
     h.insertAdjacentElement('afterend', bar);
     const sel = bar.querySelector('select');
     sel.value = String(RATES.reduce((a, b) => Math.abs(b - rate) < Math.abs(a - rate) ? b : a, 0.95));
@@ -272,38 +329,8 @@ button.vt-vb.on::before{content:"\\1F50A  "}
     if (lesson) lesson.querySelectorAll('.vt-reading').forEach(x => x.classList.remove('vt-reading'));
   }
 
-  /* the background talks of a page that keeps them outside the page: data/talk/<subject>/<page>.js calls
-     window.VT_TALK('<subject>/<page>', { 'lesson id': 'talk', ... }) */
-  function placeTalks(map) {
-    document.querySelectorAll(LESSONS).forEach(l => {
-      const t = l.id && map[l.id];
-      if (!t || l.querySelector(':scope > .vt-talk')) return;
-      const d = document.createElement('div');
-      d.className = 'vt-talk';
-      d.hidden = true;
-      d.textContent = t;
-      l.appendChild(d);
-      const note = l.querySelector(':scope > .vt-lbar .vt-lnote');
-      if (note) note.textContent = 'Starts with the background story of this lesson, then reads the explanations aloud. Code and tables are skipped.';
-    });
-  }
-  const TALKS = {};
-  window.VT_TALK = (key, map) => { TALKS[key] = map; if (key === pageKey) placeTalks(map); };
-  const pm = decodeURIComponent(location.pathname).match(/\/content\/([^/]+)\/([^/]+)\.html$/);
-  const pageKey = pm ? pm[1] + '/' + pm[2] : '';
-  function loadTalks() {
-    if (!pageKey || !here || document.querySelector('.vt-talk') || !document.querySelector(LESSONS)) return; /* a page without lessons has no talks */
-    const s = document.createElement('script');
-    s.src = new URL('../data/talk/' + pageKey + '.js', here).href;
-    s.async = true;
-    s.onerror = () => s.remove();
-    document.head.appendChild(s);
-  }
-
   function start() {
     document.querySelectorAll(LESSONS).forEach(addListen);
-    loadTalks();
-    if (TALKS[pageKey]) placeTalks(TALKS[pageKey]);
     scanWidgets();
     /* animations mount when their lesson opens, so look again whenever new controls appear */
     new MutationObserver(ms => {

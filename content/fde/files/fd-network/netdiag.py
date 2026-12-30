@@ -25,7 +25,7 @@ def diagnose(env, host):
     for name, tool in [("REQUESTS_CA_BUNDLE", "Python requests"), ("SSL_CERT_FILE", "Python ssl and OpenSSL"),
                        ("NODE_EXTRA_CA_CERTS", "Node.js"), ("CURL_CA_BUNDLE", "curl")]:
         value = env.get(name, "")
-        print(f"{tool:20s}{'uses ' + value if value else 'uses its built in roots only'}")
+        print(f"{tool:24s}{'uses ' + value if value else 'uses its built in roots only'}")
     if proxy and not any(env.get(n) for n in ["REQUESTS_CA_BUNDLE", "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS"]):
         print("Warning: a proxy is set but no company CA bundle. If the proxy inspects TLS, expect 'certificate verify failed'.")
 

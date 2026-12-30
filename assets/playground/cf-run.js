@@ -239,7 +239,7 @@
           break;
         }
         case 'x': case 'X': case 'o': {
-          let n = typeof v === 'bigint' ? BigInt.asUintN(64, v) : (toNum(v) >>> 0);
+          let n = typeof v === 'bigint' ? BigInt.asUintN(64, v) : (lang === 'java' && ty && ty.n === 'byte' ? toNum(v) & 255 : toNum(v) >>> 0);
           if (typeof v === 'bigint' && lang !== 'java') n = BigInt.asUintN(64, v);
           let body = n.toString(conv === 'o' ? 8 : 16);
           if (conv === 'X') body = body.toUpperCase();
@@ -948,7 +948,13 @@
     runCtor(ci, o, args, argTys, argNodes, line, recvRefs) {
       const L = this.lang;
       let k = null;
-      if (ci.ctors.length) {
+      const lastP = ci.record && ci.recParams[ci.recParams.length - 1];
+      if (lastP && lastP.ty && lastP.ty.varargs && args.length >= ci.recParams.length - 1 && !(args.length === ci.recParams.length && args[args.length - 1] instanceof Arr)) {
+        const at = ci.recParams.length - 1, ty = Object.assign({}, lastP.ty, { dim: lastP.ty.dim - 1, varargs: false });
+        args = args.slice(0, at).concat([new Arr(args.slice(at).map(x => this.conv(x, ty)), ty)]);
+      }
+      const canon = ci.record && args.length === ci.recParams.length && !ci.ctors.some(c => c.params.length === args.length);
+      if (ci.ctors.length && !canon) {
         k = this.pick(ci.ctors, args, argTys, line, 'constructor');
         if (!k) throw new CF.CompileError(`No constructor of ${ci.name} takes ${args.length} argument${args.length === 1 ? '' : 's'} like this`, line || this.lastLine);
       } else if (ci.record && args.length === ci.recParams.length) {
@@ -1369,14 +1375,15 @@
     }
     execSwitch(s, env) {
       const v = this.ev(s.e, env);
-      if (v === null && this.lang === 'java') throw this.ex('NullPointerException', null);
+      const isNull = t => t && t.k === 'lit' && t.v === null;
+      if (v === null && this.lang === 'java' && !s.cases.some(c => c.tests && c.tests.some(isNull))) throw this.ex('NullPointerException', null);
       const vty = s.e.ty;
       const se = new Env(env);
       let start = -1;
       for (let i = 0; i < s.cases.length && start < 0; i++) {
         const c = s.cases[i];
         if (c.tests === null) continue;
-        for (const t of c.tests) { if (t && this.caseMatches(t, v, vty, se, se) && (!c.tests.guard || this.truthy(this.ev(c.tests.guard, se)))) { start = i; break; } }
+        for (const t of c.tests) { if (isNull(t) && this.lang === 'java' ? v === null : t && (v !== null || this.lang !== 'java') && this.caseMatches(t, v, vty, se, se) && (!c.tests.guard || this.truthy(this.ev(c.tests.guard, se)))) { start = i; break; } }
         if (c.tests.includes(null) && start < 0) { /* case null, default */ }
       }
       if (start < 0) start = s.cases.findIndex(c => c.tests === null || c.tests.includes(null));
@@ -1500,6 +1507,7 @@
       ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException', StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', NullPointerException: 'RuntimeException',
       IllegalArgumentException: 'RuntimeException', NumberFormatException: 'IllegalArgumentException', IllegalStateException: 'RuntimeException', ClassCastException: 'RuntimeException',
       UnsupportedOperationException: 'RuntimeException', ConcurrentModificationException: 'RuntimeException', NoSuchElementException: 'RuntimeException', InputMismatchException: 'NoSuchElementException',
+      GeneralSecurityException: 'Exception', NoSuchAlgorithmException: 'GeneralSecurityException', InvalidKeyException: 'GeneralSecurityException', UncheckedIOException: 'RuntimeException',
       NegativeArraySizeException: 'RuntimeException', IOException: 'Exception', FileNotFoundException: 'IOException', InterruptedException: 'Exception', CloneNotSupportedException: 'Exception',
       StackOverflowError: 'Error', OutOfMemoryError: 'Error', AssertionError: 'Error', IllegalFormatConversionException: 'IllegalArgumentException', MissingFormatArgumentException: 'IllegalArgumentException',
       DateTimeException: 'RuntimeException', EmptyStackException: 'RuntimeException' },

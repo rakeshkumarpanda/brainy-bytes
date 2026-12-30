@@ -1,0 +1,50 @@
+//== java
+String commit(Order order) {
+@log     long lsn = myLog.append(order);
+@sync     if (synchronous)
+@wait         standby.waitUntilFlushed(lsn);
+@ok     return "confirmed";
+}
+
+@ship // in the background: send new records to the standby
+
+@dead // the primary is gone
+@prom standby.promote();       // it accepts writes from now on
+//== typescript
+async function commit(order: Order): Promise<string> {
+@log   const lsn = await myLog.append(order);
+@sync   if (synchronous)
+@wait     await standby.untilFlushed(lsn);
+@ok   return "confirmed";
+}
+
+@ship // in the background: send new records to the standby
+
+@dead // the primary is gone
+@prom await standby.promote(); // it accepts writes from now on
+//== go
+func commit(order Order) string {
+@log 	lsn := myLog.Append(order)
+@sync 	if synchronous {
+@wait 		standby.WaitUntilFlushed(lsn)
+@sync 	}
+@ok 	return "confirmed"
+}
+
+@ship // in the background: send new records to the standby
+
+@dead // the primary is gone
+@prom standby.Promote()        // it accepts writes from now on
+//== rust
+async fn commit(order: Order) -> &'static str {
+@log     let lsn = my_log.append(order).await;
+@sync     if synchronous {
+@wait         standby.wait_until_flushed(lsn).await;
+@sync     }
+@ok     "confirmed"
+}
+
+@ship // in the background: send new records to the standby
+
+@dead // the primary is gone
+@prom standby.promote().await; // it accepts writes from now on

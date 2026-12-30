@@ -75,15 +75,24 @@ print("If your debt were", d, "instead of", debt, "you would be approved.")
 ''')
 
 K.lesson('what', 'What explainability means', f'''
-{talk('When a model says no to a loan, a job or a treatment, people deserve to know why. Explainability is about making a model’s reasons understandable to the people who build it, use it, check it and are affected by it. It also catches mistakes. In 2015 Caruana and colleagues found that a pneumonia model had learned that patients with asthma were lower risk. The real reason was that asthma patients were sent straight to intensive care and got better treatment. Without an explanation, that model could have sent asthma patients home. In the 2016 LIME paper, a model that seemed to tell huskies from wolves was really looking for snow in the background.')}
+<h3>&ldquo;Because I say so&rdquo;</h3>
+<p>A child asks why it is not allowed to go outside. &ldquo;Because I say so&rdquo; ends the conversation, and the child learns nothing. &ldquo;Because there is a thunderstorm&rdquo; is something different. The child can look out of the window and check it. And if the storm is over, it can come back and say so.</p>
+<p>An explanation makes three things possible: you can check it, you can object, and you can do something differently next time. If a machine only says &ldquo;refused&rdquo;, all three are missing.</p>
 {wwh('Explainability is the set of methods that show which inputs drove a model’s output, overall and for one decision, in words people can act on.',
      'To find hidden mistakes and shortcuts, to give people affected a fair chance to understand and challenge decisions, and to meet legal duties to explain.',
      'Prefer simple models for high stakes decisions where possible, and use tools like feature importance, SHAP, LIME and counterfactuals for complex ones.')}
+<h3>Right for the wrong reason</h3>
+<p>There is one more reason, and it concerns those who build the thing. A model can give the right answer and still have understood nothing.</p>
+<p>Researchers trained a program to distinguish huskies from wolves. It did this well. Then they had it show them what it was looking at. It was not looking at the ears or the snout. It was looking at the snow in the background. In the photographs for training, wolves were standing in the snow. Put a husky in the snow, and it says wolf.</p>
+<p>The case of the lung patients is more serious. A program was to say which patients with pneumonia were in danger. It had learned that asthma lowers the risk. Every doctor knows that the opposite is true. What had happened? In this hospital people with asthma were sent to intensive care at once, and therefore they survived more often. The program saw only the good result. If one had followed it, one would have sent precisely these people home.</p>
+<p>The error was found because one of the models that had been tried out was simple enough for people to read. With the more accurate one, a neural network, nobody would have noticed it.</p>
 {risk('A model can be right for the wrong reason, like spotting snow instead of wolves. If nobody can see its reasons, such shortcuts reach production and fail in the real world, often hurting the people who were already disadvantaged.')}
 ''', kw=['explainability', 'interpretability', 'XAI', 'pneumonia asthma model', 'husky wolf', 'shortcut learning'])
 
 K.lesson('kinds', 'Global and local explanations', f'''
-{talk('A global explanation describes how the model behaves overall, such as “debt matters more than age”. A local explanation describes one decision, such as “your application was declined mainly because of your debt”. Some models are interpretable by design: a short decision tree, a scorecard or a linear model can be read directly. Cynthia Rudin argued in 2019 that for high stakes decisions we should use such models when they perform about as well, instead of explaining a black box after the fact. When a complex model is truly needed, post hoc methods explain it from the outside.')}
+<h3>The map and the way home</h3>
+<p>There are two kinds of questions. &ldquo;How does this town work?&rdquo; is answered by a map. &ldquo;How do I get from here to the station?&rdquo; is answered by a description of a route. Both are correct, and neither replaces the other.</p>
+<p>A global explanation is the map: in general, debts matter most to this model, then income. A local explanation is the route: in your case it was the debts. A person who has been refused does not want a map. An auditor from the authority does.</p>
 {table(['Method', 'Type', 'Plain idea'], [
     ['Interpretable model', 'Global and local', 'The model itself is simple enough to read'],
     ['Permutation importance', 'Global', 'Shuffle one column, see how much accuracy drops'],
@@ -91,34 +100,69 @@ K.lesson('kinds', 'Global and local explanations', f'''
     ['LIME', 'Local', 'Fit a simple model around one example'],
     ['Counterfactual', 'Local', 'The smallest change that would flip the decision'],
     ['Saliency, Grad-CAM', 'Local, for images', 'Highlight the pixels that mattered']])}
+<h3>The simplest model that will do</h3>
+<p>Before you explain something complicated, ask whether it has to be complicated. A small decision tree with six questions can be read by anybody. &ldquo;Debt over 40? Then in the job for less than two years? Then no.&rdquo; No additional explanation is needed for this, since the model is the explanation.</p>
+<p>The researcher Cynthia Rudin has been pointing out for years that with tables of numbers, as in banks or hospitals, simple models are often just about as good as the complicated ones. So try the simple one first. If it achieves 88 per cent and the complicated one 89, consider whether this one point is worth it that nobody understands it any more. For pictures and language it is different, since there the simple ones really are far behind.</p>
 {run('perm')}
+<p>The program shows a method that works with any model at all. You take one column, for example the debts, and mix it up at random among the people. Then you look at how much worse the answers become. For the income the accuracy falls by 0.19, for the debts by 0.38. So the debts are twice as important to this model. The idea is familiar from the kitchen: leave out the salt and taste whether anybody notices.</p>
+<p>Pay attention to one thing. This says what is important to the model. It does not say what is important in the world. In the case of the huskies the snow would have come out on top.</p>
+<h3>Which explanation for whom</h3>
+<p>One and the same decision needs different explanations, according to who is asking. Let us take the refused loan again.</p>
+<p>The customer needs one sentence with a way out: &ldquo;The debts were too high, with 25,000 it would have worked.&rdquo; The clerk who is on the telephone with them needs a little more: the three most important reasons, and how sure the model was. If it was 49.8 with a limit of 50, they will look at the case themselves.</p>
+<p>The developer who is looking for a mistake wants to see all the columns, for many cases side by side. They notice, for example, that the postcode has suddenly become important. The auditor wants to know what counts in general, whether this makes sense, and whether it has changed since last year. And the management wants to know one thing: is there anything in it that we would not like to read in the newspaper?</p>
+<p>Five people, five answers from one model. The usual mistake is to build one single diagram and show it to everybody. For the customer it is too complicated, and for the developer it is too coarse. So before you choose a method, write down the name of a real person who will read the explanation, and what they will do afterwards. If you do not know what somebody will do with it, you do not need it.</p>
 ''', kw=['global explanation', 'local explanation', 'interpretable models', 'Rudin', 'permutation importance', 'post hoc'])
 
 K.lesson('shap', 'SHAP: sharing the credit fairly', f'''
-{talk('SHAP, from Lundberg and Lee (2017), borrows an idea from game theory. In 1953 Lloyd Shapley showed how to split a team’s prize fairly by averaging each player’s added value over every order in which players could join. SHAP treats features as players and the prediction as the prize. It starts from the average prediction and shows how much each feature pushed this person’s score up or down. The pushes always add up exactly to the final score, which makes SHAP easy to read as a waterfall chart.')}
+<h3>Who earned how much of the tip</h3>
+<p>Three waiters share a tip of 90. Who gets how much? You could divide by three. But Ana was there for eight hours, Ben came only for the last one, and Cara took care of the most difficult table.</p>
+<p>In 1953 the mathematician Lloyd Shapley found a fair answer to such questions. You imagine that the three come to work one after another, in every possible order, and each time you look at how much the takings rise when somebody joins. The average over all the orders is their share. With three people there are 6 orders, with ten already over 3 million.</p>
+<p>SHAP uses this idea for models. The waiters are the columns: income, debt, years in the job. The tip is the prediction. For every column you get a push, upwards or downwards.</p>
 {fx('SHAP adds up', 'prediction = average prediction + &phi;<sub>1</sub> + &phi;<sub>2</sub> + &hellip; + &phi;<sub>n</sub>', '&phi; is each feature’s push, up or down. For a linear model, &phi; = weight &times; (value &minus; average value).', key=True)}
 {viz('asexplain')}
+<p>Go through the animation step by step. The average person has 50 points, which is just on the line. Income 45 where the average is 50: minus 2.5. Debt 50 where the average is 30: minus 12. Three years in the job, average five: minus 3. In the end 50 − 2.5 − 12 − 3 = 32.5. Everything adds up exactly, and nothing is left over. This is the great advantage of the method.</p>
+<p>In this simple model you can check each push by hand. The debts have a weight of −0.6, and the distance to the average is 20, so −0.6 × 20 = −12. Now push the debt down to 20 and watch how the bar turns round: suddenly it helps.</p>
 {run('shapley')}
+<p>The program calculates it in the thorough way, over all the orders, and comes to the same numbers. With simple models both ways lead to the same result. With complicated ones only the second is possible, and since there are far too many orders, clever shortcuts are used.</p>
 {setup('SHAP in Python', [
     ['Install', '<code>pip install shap scikit-learn</code> New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Explain', '<code>explainer = shap.Explainer(model, X_background)</code> then <code>sv = explainer(X_test)</code>.'],
     ['One decision', '<code>shap.plots.waterfall(sv[0])</code> shows each feature’s push for one row.'],
     ['Overall', '<code>shap.plots.beeswarm(sv)</code> shows which features matter across all rows.'],
     ['Careful', 'Pick a background dataset that represents normal cases, because SHAP measures pushes away from it.']])}
+<h3>Compared with whom</h3>
+<p>The last point in the list is often passed over. SHAP always measures compared with an average. If you take all applicants as a comparison, then a debt of 50 is a lot. If you take only entrepreneurs, for whom 80 is normal, then the same debt is suddenly an advantage. Neither is wrong. But you have to state it, or else two people will argue about one number and mean two different questions.</p>
+<h3>When two columns say the same thing</h3>
+<p>There is a case in which the fair division of the tip becomes confusing. Suppose that your data contain both &ldquo;yearly income&rdquo; and &ldquo;monthly income&rdquo;. Both say the same thing. How is the push to be divided between them?</p>
+<p>Some methods give each half. Then the income appears twice as minus 1.25 instead of once as minus 2.5, and both bars look unimportant. The reader thinks that income hardly matters. Other methods give everything to the first and nothing to the second, and with the next training it is the other way round.</p>
+<p>In real data it is seldom so obvious. Age and years in the job belong together, and so do the size of the flat and the rent. So before you interpret a diagram, look at which columns rise and fall together. Put such columns into one group and show their pushes added up: &ldquo;Income in total: minus 2.5.&rdquo; This is honest, and besides it is easier to read.</p>
 ''', kw=['SHAP', 'Shapley values', 'game theory', 'waterfall plot', 'feature attribution', 'Lundberg'])
 
 K.lesson('counter', 'LIME and counterfactuals', f'''
-{talk('LIME, from Ribeiro and colleagues (2016), explains one prediction by making many small changes to that example, watching how the model reacts, and fitting a simple model to those reactions. Counterfactual explanations, described by Wachter, Mittelstadt and Russell in 2017, answer the question people most often have: what would I need to change to get a different result? “If your debt were 25 thousand instead of 50 thousand, you would be approved” is something a person can act on. Good counterfactuals only suggest changes that are possible. Suggesting that someone become younger is useless.')}
+<h3>&ldquo;What would I have to do?&rdquo;</h3>
+<p>A person has been refused and is given a waterfall diagram with 14 bars. They do not want that. They want to know: what would have to be different?</p>
+<p>A counterfactual is the answer to this. It describes the smallest change with which it would have turned out differently.</p>
 {run('counter')}
+<p>The program takes the debt and lowers it by one again and again until the score reaches 50. The result: with 25 instead of 50 it would have been a yes. This is one sentence. A person can do something with it. They can pay off, they can come back next year, and they can also say: &ldquo;The 50 is wrong, I have only 20.&rdquo;</p>
+<p>A good counterfactual has three qualities. It changes as little as possible. It changes only what can be changed, so &ldquo;be five years younger&rdquo; does not count. And it is realistic: &ldquo;earn three times as much&rdquo; is no help. If there are several ways, then name two or three, because for one person it is easier to pay off debts and for another to wait another year.</p>
+<h3>Feeling around in the dark</h3>
+<p>LIME works differently. Imagine that you are standing in the dark on a hill and want to know in which direction it slopes. You feel around with your foot, a little to the left, a little to the right. You do not learn what the entire mountain looks like. But you know how it slopes here.</p>
+<p>LIME takes the one case, changes it a little a thousand times, asks the model each time and draws a straight line through the answers. It applies only here, in this one place. If you feel around again with other random changes, a slightly different line may come out. So repeat it a few times. If the explanations contradict one another, do not trust any of them.</p>
 {note('Explanations can be gamed or can mislead. Research has shown that a model can be built to hide a biased feature from LIME and SHAP. Treat explanations as evidence to check, not as proof that a model is fair.', 'warn')}
+<p>This warning is meant seriously. Researchers built a model that decided according to skin colour and which, as soon as it noticed that it was being asked by an explaining program, behaved harmlessly. An explanation is a witness. One listens to it, and one checks it.</p>
 ''', kw=['LIME', 'counterfactual explanations', 'actionable recourse', 'Wachter', 'local surrogate', 'explanation limits'])
 
 K.lesson('law', 'Explanations and the law', f'''
-{talk('Several laws expect explanations. Under the GDPR, people must get meaningful information about the logic involved when important decisions about them are fully automated (Articles 13 to 15), and Article 22 gives them rights around such decisions. The EU AI Act, Article 86, gives people affected by decisions based on certain high risk AI systems a right to a clear explanation of the AI’s role. In US lending, the Equal Credit Opportunity Act requires lenders to give specific reasons when they deny credit, and the CFPB said in Circular 2022-03 that using a complex model is no excuse. So explanations are not a nice extra. They must be designed in.')}
+<h3>The right to a real answer</h3>
+<p>In several places in the world &ldquo;the computer said no&rdquo; is no longer a permitted answer.</p>
+<p>In the United States a bank has to name the specific reasons if it refuses a loan. When banks said that their new models were too complicated for that, the supervisory authority answered in May 2022: then you may not use them. In Europe people are entitled under the GDPR to meaningful information about the logic involved if a machine decides on its own about something important. And the EU AI Act adds a right to an explanation of the role of the AI for certain high risk systems.</p>
 {law([
     ['2018', 'GDPR applies: information about automated decisions (Articles 13 to 15), rights under Article 22'],
     ['May 2022', 'US CFPB Circular 2022-03: specific reasons for credit denials even with complex models'],
     ['2026 to 2027', 'EU AI Act Article 86: right to an explanation for decisions using listed high risk AI, as the high risk rules phase in']])}
+<h3>What a good letter looks like</h3>
+<p>Compare two letters. The first: &ldquo;Your application was assessed by means of a statistical procedure and could unfortunately not be considered.&rdquo; The second: &ldquo;We have refused your application. The most important reason was your existing debt of 50,000. With a debt of 25,000 or less the result would have been different. If this figure is wrong, or if you would like a person to look at it once more, call Meera Rao, telephone number below.&rdquo;</p>
+<p>The second is shorter to read and contains everything: the result, the reason, what one can do, how one objects. It does not contain a single technical term. If you can write such letters automatically from your model, then you have fulfilled the spirit of these laws. If you cannot, then the model is not finished, no matter how accurate it is.</p>
 {controls([
     ['Interpretable model first', 'Readable reasons by design', 'Model choice'],
     ['Reason codes', 'Top factors for each decision, in plain words', 'Decision letters and screens'],
@@ -127,7 +171,7 @@ K.lesson('law', 'Explanations and the law', f'''
 ''', kw=['GDPR Article 22', 'right to explanation', 'EU AI Act Article 86', 'ECOA', 'adverse action notice', 'CFPB Circular 2022-03', 'reason codes'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows people deserve to know why a model decided something. A student uses feature importance, SHAP and counterfactuals. A professional chooses interpretable models for high stakes uses, writes reason codes and checks explanations against the law. An expert researches faithful explanations and their limits.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A model should be able to say why it decided something.</p>',
     '<p>Global and local explanations, permutation importance, SHAP waterfalls.</p>',
@@ -135,9 +179,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Faithfulness, explanation attacks, mechanistic interpretability of large models.</p>')}
 {grow('Ask why.', 'Explain with SHAP and counterfactuals.', 'Design explainable systems.')}
 {deep('explaining large language models', '<p>For LLMs, asking the model to explain itself is not reliable, because the written reason may not match what happened inside. Research on mechanistic interpretability tries to find the actual circuits and features inside the network. Until those methods mature, explain LLM systems through their sources (retrieved documents), their rules, and testing.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;If I have an explanation, then I know the cause.&rdquo; SHAP says that debts pushed the score of the model down. It does not say that debts are the reason why people do not pay back. Both may have a third cause, for example that somebody lost their job. An explanation of the model is an explanation of the model. The world is another matter.</p>
 ''', kw=['beginner', 'expert', 'faithfulness', 'mechanistic interpretability'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write the good letter for a decision from your own life, for example why a child is not allowed to have a dog. A reason, what would have to change, and how to object. If you can do that, you know what we demand from machines.</p>
 {recap([
     '<b>Why</b>: catch shortcuts (asthma 2015, huskies and snow 2016) and give people a fair chance to understand and challenge decisions.',
     '<b>Kinds</b>: global and local, interpretable models first for high stakes (Rudin 2019).',

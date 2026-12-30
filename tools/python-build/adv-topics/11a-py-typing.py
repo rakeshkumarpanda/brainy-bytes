@@ -355,30 +355,54 @@ reveal_type(b.get())
 text: str = b.get()'''
 
 K.lesson('idea', 'Type hints in depth: why types help a dynamic language', f'''
+<h3>The labels on the moving boxes</h3>
+<p>You are moving house. Forty boxes stand in the hall, all brown, all the same size. Without labels you have to open each one to find the coffee machine. With labels it says &ldquo;Kitchen, fragile&rdquo;, and everybody who helps knows where the box goes without having to ask.</p>
+<p>But a label does not do anything. If somebody packs books into the box marked &ldquo;Bed linen&rdquo;, nothing beeps. The label only helps if somebody reads it and compares.</p>
+<p>Type hints in Python are such labels. In the chapter on clean code you saw them for the first time. Here you will learn the complete language of labels, and above all you will meet the helper who goes through all the boxes and compares: the type checker.</p>
 {src('The Python 3.14 typing documentation, the typing specification at typing.python.org, PEP 484, 544, 586, 589, 591, 612, 649, 655, 673, 695, 698, 705, 742 and 749, the mypy and pydantic documentation. Checker outputs are real runs of mypy 2.4.1.')}
 {wwh('A <b>type hint</b> is a note in your code that says what kind of value a name holds, such as <code>age: int</code> or <code>-&gt; str</code>. Python itself ignores the notes when it runs. Separate tools called <b>type checkers</b> (mypy, pyright, and newer ones such as ty and Pyrefly) read them and find mistakes <b>before</b> the program runs.',
      'Python lets any name hold any value, which is quick for small scripts. In a large program one wrong value, such as None where a name was expected, travels far before it crashes, often in front of a customer. Hints catch that class of bug while you type, make editors autocomplete correctly, and act as documentation that cannot go out of date because the checker tests it.',
      'Add hints to function parameters and return values first, run mypy or pyright in your editor and in CI, then add generics, Protocols and TypedDicts where the data has a shape. Use a runtime validator such as pydantic where data comes from outside (forms, JSON, files), because hints alone never check real input.')}
 {scene('Dropbox and four million lines', '<p>Dropbox wrote its desktop and server code in Python. As the code grew to millions of lines, engineers spent more and more time just working out what each function expected. In 2019 the company described how it added type hints to about 4 million lines and checked them with mypy. New engineers could read the code faster, and whole groups of bugs were found before release. Instagram, Microsoft and many others took the same path.</p>')}
 {viz('pytyping')}
+<p>Choose the first case, &ldquo;Order or None&rdquo;, and step through. At each line you see what the checker knows about each name at that moment. After the question <code>if order is None</code> its knowledge changes. That is the most important idea in this chapter, and here you can watch it happen. In the last case you may type in a value of your own for <code>greet()</code>.</p>
 {run('ty_basics')}
+<p>Three things in the output deserve attention. The labels are stored in <code>__annotations__</code> and can be read. <code>count: int = "three"</code> runs through, and count is a str, although it says int beside it. Python has seen the label and did not look into the box. And at the end <code>Parcel</code> is used as a label before the class exists. Since Python 3.14 that is allowed, because labels are only read when somebody asks for them.</p>
 {note('From Python 3.14 annotations are <b>deferred</b> (PEP 649): Python stores them and works them out only when asked. That is why <code>later(x: Parcel)</code> works even though Parcel is defined below it. Read them with annotationlib.get_annotations.', 'tip')}
+<h3>Who has something to gain from it</h3>
+<p>You are writing a program of fifty lines alone. Then labels are a nuisance. You are working with six people on fifty thousand lines. Then they are what holds it together. In between lies a wide area, and there the question is: how often do you have to look up what a function expects? If the answer is &ldquo;several times a day&rdquo;, labels are worthwhile. The editor reads them and tells you as you type.</p>
 ''', kw=['type hints', 'annotations', 'type checker', 'mypy', 'pyright', 'static typing', 'dynamic typing', 'PEP 484', 'PEP 649', 'deferred annotations', 'annotationlib'])
 
 K.lesson('checker', 'Running a type checker: mypy finds four bugs', f'''
+<h3>The inspector who never starts the engine</h3>
+<p>A car inspector goes round the car with a torch. He does not drive it. Nevertheless he finds the worn tyre, the loose cable and the missing screw. A type checker does the same. It reads your program from top to bottom, never starts it, and compares every label with every use.</p>
 {show('orders.py', ORDERS, {31: 'A typo: "shiped" is not one of the three Literal values.', 32: 'Address has no "phone" key, so this would raise KeyError at run time.', 44: 'find may return None, and None has no .status. This is the most common bug a checker finds.', 45: 'pin must be a str, but 411001 is an int.'})}
+<p>Look for a moment before you read on. There are four mistakes in this file, and all four look harmless.</p>
 {term(['$ pip install mypy', '$ mypy orders.py', 'orders.py:31: error: Incompatible types in assignment (expression has type "Literal[\'shiped\']", variable has type "Literal[\'placed\', \'shipped\', \'delivered\']")  [assignment]', 'orders.py:32: error: TypedDict "Address" has no key "phone"  [typeddict-item]', 'orders.py:44: error: Item "None" of "Order | None" has no attribute "status"  [union-attr]', 'orders.py:45: error: Incompatible types (expression has type "int", TypedDict item "pin" has type "str")  [typeddict-item]', 'Found 4 errors in 1 file (checked 1 source file)'], 'mypy 2.4.1 on orders.py (a real run)')}
+<ul><li>A typing mistake: &ldquo;shiped&rdquo; instead of &ldquo;shipped&rdquo;. For Python a text like any other. The checker knows that only three texts are permitted.</li><li>The address is asked for a key &ldquo;phone&rdquo; that it does not have.</li><li><code>find</code> may come back with nothing, and nobody checked.</li><li>In the last line the postal code is given as the number 411001, and the address demands a text.</li></ul>
 {note('All four bugs would only show up at run time, one at a time, and maybe only for some customers. The checker found them in under a second without running anything.', 'tip')}
+<p>Think about when you would have noticed these mistakes without a checker. The first perhaps after weeks, when somebody asks why so few parcels are marked as sent. The third on the day on which a customer types in a wrong number.</p>
 {table(['Setting', 'What it does'], [
     ['mypy file.py', 'Checks annotated functions. Unannotated functions are skipped by default'],
     ['mypy --strict', 'Also demands hints everywhere, forbids Any leaks and implicit Optional'],
     ['reveal_type(x)', 'Asks the checker to print the type it worked out for x'],
     ['# type: ignore[code]', 'Silences one error on one line. Always give the code'],
     ['[tool.mypy] in pyproject.toml', 'Settings for the whole project, such as strict = true']])}
+<h3>Switching it on without drowning</h3>
+<p>If you let a strict checker loose on an old program, it reports 1,400 mistakes, and you close the window again. Begin differently. Take one single file, the most important one. Put labels on its functions and check only this one file. Then the next. Most checkers only look closely at functions that have labels anyway, so the rest does not disturb you. After a few months the most important third is covered, and that is where most of the benefit lies.</p>
+<h3>Reading a message from the checker</h3>
+<p>At first the messages look forbidding. They are always built in the same way: file, line, what is wrong, and in square brackets a short name for the kind of mistake. Take this one: &ldquo;Argument 1 to greet has incompatible type int, expected str&rdquo;. Read it from the back. A text was expected. A whole number was given. It is about the first argument of greet.</p>
+<p>If you do not understand why the checker believes something, ask it. Write <code>reveal_type(x)</code> in the line before, and it will tell you what it takes x to be at this point. Nearly always you then see at once where your thinking and its thinking parted company. Afterwards delete the line again.</p>
 ''', kw=['mypy', 'pyright', 'strict mode', 'reveal_type', 'type: ignore', 'union-attr', 'CI', 'pyproject.toml', 'ty', 'Pyrefly'])
 
 K.lesson('generics', 'Generics: one function or class for many types', f'''
+<h3>The cloakroom for everything</h3>
+<p>Whoever hands in a coat at the cloakroom gets a coat back. Whoever hands in an umbrella gets an umbrella back. The attendant does not care what it is. But you do: you do not want to get &ldquo;something&rdquo; back but what you handed in.</p>
+<p>With a label &ldquo;list in, something out&rdquo; this information would be lost. Generics preserve it. You say: a list of T goes in, and a T comes out. What T is is decided each time it is used.</p>
 {run('ty_generics')}
+<p><code>first[T](items: list[T]) -&gt; T</code> reads: for any kind T. With <code>first([5, 6])</code> the checker knows that a whole number comes out, with <code>first_old(["a"])</code> a text.</p>
+<p><code>Stack[int]()</code> is a stack on which only whole numbers belong. If you write <code>s.push("tea")</code>, the checker objects. Python itself would put it on top without a word.</p>
+<p><code>[N: (int, float)]</code> restricts it: only these two kinds. <code>[S: str]</code> says: a text or something that descends from it.</p>
 {table(['Syntax', 'Means'], [
     ['def first[T](xs: list[T]) -> T', 'Whatever type the list holds, the result has the same type'],
     ['class Stack[T]: ...', 'Stack[int] holds ints, Stack[str] holds strs'],
@@ -386,6 +410,8 @@ K.lesson('generics', 'Generics: one function or class for many types', f'''
     ['[N: (int, float)]', 'Constraints: N is exactly int or exactly float'],
     ['type Pair[K, V] = tuple[K, V]', 'A generic alias, worked out lazily'],
     ['T = TypeVar("T")', 'The older spelling from before 3.12, still common in libraries']])}
+<h3>The odd story with the dogs and the animals</h3>
+<p>A dog is an animal. So a list of dogs should also be a list of animals. That seems obvious, and it is wrong.</p>
 {show('shelf.py', SHELF)}
 {term(['$ mypy shelf.py', 'shelf.py:17: error: Argument 1 to "feed_all" has incompatible type "list[Dog]"; expected "list[Animal]"  [arg-type]', 'shelf.py:17: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance', 'shelf.py:17: note: Consider using "Sequence" instead, which is covariant', 'shelf.py:30: note: Revealed type is "shelf.Box[int]"', 'shelf.py:31: note: Revealed type is "int"', 'shelf.py:32: error: Incompatible types in assignment (expression has type "int", variable has type "str")  [assignment]', 'Found 2 errors in 1 file (checked 1 source file)'], 'Variance and generics in mypy (a real run)')}
 {steps('Why a list of dogs is not a list of animals', [
@@ -393,21 +419,33 @@ K.lesson('generics', 'Generics: one function or class for many types', f'''
     'Inside, it appends a plain Animal. That is allowed for a list[Animal].',
     'If you could pass your list[Dog], your dog list would now hold a non dog, and code that expects every item to bark would crash.',
     'So list is <b>invariant</b>: list[Dog] and list[Animal] do not mix. Sequence is read only, so it is <b>covariant</b>: a Sequence[Dog] is a Sequence[Animal].'])}
+<p>Picture a kennel with the sign &ldquo;Dogs only&rdquo;. Somebody arrives with a permit for &ldquo;any place for animals&rdquo; and puts a cat into your kennel. According to his permit he is in the right. Afterwards there is a cat in the dog kennel, and at the next <code>bark()</code> something goes wrong. That is why the checker does not hand over the list of dogs as a list of animals. If the function only wants to look and not to put anything in, one writes <code>Sequence[Animal]</code>, and then it is allowed.</p>
+<h3>When you really need generics</h3>
+<p>Not as often as one thinks. If a function takes a list and gives back its length, <code>list[int]</code> or simply <code>list</code> is enough, because nothing of what was in it comes out. Generics are needed when what goes in and what comes out belong together. The first element of a list. A dictionary that remembers results. A stack, a queue, a box with one thing in it.</p>
+<p>A test question: does the same unknown kind appear at least twice in the first line of the function? Once going in and once coming out, or in two inputs that have to match? If yes, take <code>T</code>. If it appears only once, you do not need it.</p>
 ''', kw=['generics', 'TypeVar', 'PEP 695', 'type parameter', 'bound', 'constraints', 'type alias', 'variance', 'invariant', 'covariant', 'contravariant', 'Sequence'])
 
 K.lesson('protocol', 'Protocols: duck typing that a checker understands', f'''
+<h3>Whoever has a driving licence may drive</h3>
+<p>A courier company does not ask who your parents are. It asks whether you can drive. In the chapter on inheritance this was the socket: what counts is whether the plug fits. A protocol is the way to write this on a label.</p>
 {run('ty_protocol')}
+<p><code>Sender</code> describes a condition: there must be a <code>send</code> that takes two texts and says yes or no. <code>Sms</code> and <code>Email</code> have one. Neither of them mentions <code>Sender</code> anywhere. They fit nevertheless. The pigeon can fly but cannot send, and so it does not fit.</p>
 {versus('Two ways to say "it can send"', ['', 'Abstract base class (ABC)', 'Protocol'], [
     ['How a class joins', 'It must inherit from the ABC', 'It only needs the right methods'],
     ['Checked', 'At run time, when you make an object', 'By the type checker, before running'],
     ['Good for', 'Your own class families', 'Code from other libraries you cannot change'],
     ['Called', 'Nominal typing (by name)', 'Structural typing (by shape)']],
     'use a Protocol to describe what a function needs, an ABC when you want to share code with subclasses.')}
+<p>This is particularly useful with other people&rsquo;s classes. You cannot write a parent into a class from somebody else&rsquo;s library. But you can describe what you need from it, and that is enough.</p>
 {note('@runtime_checkable lets isinstance work with a Protocol, but it only checks that the method NAMES exist, not their parameters or return types.', 'warn')}
 ''', kw=['Protocol', 'structural typing', 'duck typing', 'nominal typing', 'runtime_checkable', 'ABC', 'PEP 544', 'interface'])
 
 K.lesson('shapes', 'Shapes of data: TypedDict, Literal, Final and NewType', f'''
+<h3>Labels for what is inside</h3>
+<p>&ldquo;A dictionary&rdquo; on a label is like &ldquo;a box&rdquo;. It would be more helpful to know what is in it.</p>
 {run('ty_dicts')}
+<p><code>Address</code> says: a dictionary with city and pin, both texts, and perhaps a landmark. <code>NotRequired</code> stands for &ldquo;perhaps&rdquo;. <code>Literal</code> lists the permitted texts, like a form with three little boxes to tick. <code>Final</code> means: this one stays as it is.</p>
+<p><code>NewType</code> is the most inconspicuous and perhaps the most useful tool. The number of a customer and the number of an order are both whole numbers. If you mix them up, Python does not notice, and you delete order 42 instead of customer 42. With <code>UserId = NewType("UserId", int)</code> they become two different kinds for the checker, although at run time nothing has changed. The output says so: <code>int</code>.</p>
 {table(['Tool', 'Use it when'], [
     ['TypedDict', 'A dict always has the same keys, such as JSON from an API'],
     ['NotRequired[X], Required[X]', 'One key may be missing (or must be there in a total=False dict)'],
@@ -419,17 +457,32 @@ K.lesson('shapes', 'Shapes of data: TypedDict, Literal, Final and NewType', f'''
 ''', kw=['TypedDict', 'NotRequired', 'Required', 'ReadOnly', 'Literal', 'Final', 'NewType', 'JSON shape', 'PEP 589', 'PEP 655', 'PEP 705', 'PEP 728'])
 
 K.lesson('narrow', 'Narrowing: None, isinstance, TypeIs and assert_never', f'''
+<h3>Ruling out, one thing after another</h3>
+<p>A detective has three suspects. The first was abroad. Now there are two. The second is left-handed, the culprit was right-handed. Now there is only one. With every clue the circle gets smaller.</p>
+<p>The checker reads your code in exactly this way. It is called narrowing.</p>
 {run('ty_narrow')}
+<p>In <code>shout</code> the name is at first &ldquo;a text or nothing&rdquo;. After <code>if name is None: return</code> only one possibility is left, and so <code>name.upper()</code> is permitted. If you take away the <code>if</code>, the checker complains at this line. It has not invented anything, it simply followed your clues.</p>
 {steps('How a checker narrows a type, line by line', [
     'name starts as str | None: it could be either.',
     'if name is None: inside this branch the checker knows name is None, and that branch returns.',
     'After the if, only one possibility is left, so name is str and .upper() is safe.',
     'isinstance, match with class patterns, and your own TypeIs functions narrow in the same way.',
     'assert_never(value) only type checks if every case was handled. Add a new type to the union and the checker points at the match you forgot to update.'])}
+<p><code>assert_never</code> at the end of <code>describe</code> is a sentence addressed to the checker: &ldquo;I claim that nobody ever gets here.&rdquo; If tomorrow a fourth possibility is added at the top and you forget the case for it, the claim is no longer true, and the checker reports it. In this way it finds all the places that have to be extended. In a large program with twenty such places this is worth a great deal.</p>
+<h3>None, the billion-dollar mistake</h3>
+<p>The person who invented the empty reference in the 1960s later called it his billion-dollar mistake. So many programs have crashed since then because somebody expected a thing and got nothing. In Python it reads: <code>'NoneType' object has no attribute ...</code>. You have certainly already seen it.</p>
+<p>With <code>Order | None</code> on the label this mistake becomes almost impossible. The checker does not let you through until you have dealt with the case of nothing. That alone is reason enough for many teams to use labels.</p>
+<h3>The three ways of ruling something out</h3>
+<p>The checker understands more clues than one would expect. You do not have to learn anything new for it, because you use these lines anyway.</p>
+<ul><li><code>if x is None: return</code>, and the None is gone.</li><li><code>if isinstance(x, str):</code>, and within the branch it is a text.</li><li><code>if order.status == "placed":</code>, and of three possible texts there is one left.</li></ul>
+<p>What it does not understand are clues in your head. &ldquo;This can never be None, because above I have already...&rdquo; It does not see that. Then you may help with an <code>assert x is not None</code>. That is honest, because it is really checked at run time. Less good is <code># type: ignore</code>. That puts a piece of tape over the warning lamp. Sometimes it is needed, but write next to it why.</p>
 ''', kw=['narrowing', 'Optional', 'None check', 'isinstance', 'TypeIs', 'TypeGuard', 'PEP 742', 'assert_never', 'exhaustiveness', 'match'])
 
 K.lesson('callables', 'Functions as values: Callable, ParamSpec, overload, Self and override', f'''
+<h3>Labels for functions</h3>
+<p>Functions can be handed over like things, and so they too need labels.</p>
 {run('ty_callables')}
+<ul><li><code>Callable[[int, str], bool]</code> describes a function that takes a number and a text and answers yes or no.</li><li>With a decorator the outer office should have the same visiting hours as the manager. <code>[**P, R]</code> hands on the entire signature unchanged. Without it <code>pay</code> would be, for the checker, a function that takes anything at all.</li><li><code>@overload</code> is for a function that gives different things depending on what you put in: a number for a number, a text for a text.</li><li><code>Self</code> stands for &ldquo;one of my own kind&rdquo;. That is why <code>Query().where(...).where(...)</code> can be strung together, and with children as well.</li><li><code>@override</code> is a promise: this method replaces one from the parent. If the parent renames its method, the promise is broken and is reported.</li></ul>
 {table(['Tool', 'Solves'], [
     ['Callable[[int, str], bool]', 'A parameter that is a function taking int and str and returning bool'],
     ['[**P, R] with Callable[P, R]', 'A decorator that keeps the exact signature of the function it wraps'],
@@ -437,21 +490,32 @@ K.lesson('callables', 'Functions as values: Callable, ParamSpec, overload, Self 
     ['Self (3.11+)', 'A method that returns its own object, correct for subclasses too'],
     ['@override (3.12+)', 'Mark a method that must replace a parent method, so renames do not silently break'],
     ['Never, NoReturn', 'A function that never returns, such as one that always raises']])}
+<p>You will not need these tools in the first months. They are mainly for people who write libraries that others use. It is enough to recognise them.</p>
 ''', kw=['Callable', 'ParamSpec', 'decorator typing', 'overload', 'Self', 'override', 'PEP 612', 'PEP 673', 'PEP 698', 'Never', 'NoReturn'])
 
 K.lesson('runtime', 'Types at run time: validation with dataclasses and pydantic', f'''
+<h3>And who looks inside the box</h3>
+<p>All that has been said so far happens before the start. But data also come from outside: from a form, from a file, from another computer. No checker has read them beforehand. Here somebody really has to look into the box.</p>
 {run('ty_runtime')}
+<p><code>Signup("Ben", "fifteen")</code> is accepted by the dataclass without a murmur. The small function <code>validate</code> reads the labels at run time and compares: &ldquo;age: expected int, got str&rdquo;. So labels can also be used for real checking, if somebody writes the check.</p>
+<p>In practice nobody writes it by hand. There is a library for it that is used in a great many web services.</p>
 {local('ty_pydantic', 'pydantic is a compiled package from PyPI. Install it with pip install pydantic.')}
+<p>pydantic makes 15 out of &ldquo;15&rdquo;, because in a form everything arrives as text, and it refuses &ldquo;fifteen&rdquo; with a message that also names the field.</p>
 {versus('Where checking happens', ['', 'mypy or pyright', 'pydantic, msgspec, attrs validators'], [
     ['When', 'Before running, on your source code', 'While running, on real data'],
     ['Catches', 'Your own mistakes in the code', 'Bad input from users, files and APIs'],
     ['Cost', 'None at run time', 'A little time per object'],
     ['Used by', 'Every typed project', 'FastAPI, settings files, data pipelines']],
     'use both: the checker for your code, a validator at the edges where outside data comes in.')}
+<p>So remember the division of labour. Inside your program labels and a checker are enough. At the border, where data come in, there has to be a real check. After the border you may trust the labels.</p>
 {deep('Typing in test automation', '<p>Typed page objects and API clients make test code safer to change: rename a method and the checker lists every test that used it. Typed fixtures in pytest tell the editor what each fixture returns. A TypedDict or pydantic model for each API response turns "the response looks wrong" into a precise failure that names the missing field.</p>')}
+<h3>A wrong belief: with types Python becomes slow and rigid</h3>
+<p>The labels are not looked at while running, so they cost nothing. And nobody forces you to use them everywhere. You can put labels on five functions and leave the rest. This is called gradual typing, and it is the reason why it caught on in Python: one could begin without throwing anything away. If a label becomes so long that nobody can read it, leave it out or write <code>Any</code>. A label that nobody understands is worse than none.</p>
 ''', kw=['runtime validation', 'get_type_hints', 'dataclass', 'pydantic', 'BaseModel', 'ValidationError', 'FastAPI', 'msgspec', 'page objects'])
 
 K.lesson('maths', 'The maths: types as sets', f'''
+<h3>Sets of possibilities</h3>
+<p>A label is a set: all the values that are permitted. <code>bool</code> has two of them. <code>Literal["placed", "shipped", "delivered"]</code> has three. With <code>| None</code> one more is added, that makes four.</p>
 {fxs(fx('A type is a set of values', 'bool &sub; int, because True and False are ints', 'A value of a subtype can go wherever the bigger type is expected.', key=True),
      fx('A union is a set union', 'int | None = int &cup; {{None}}', 'Narrowing removes part of the set: after "is not None" only int is left.', key=True),
      fx('Literal sizes', '|Literal["a", "b", "c"]| = 3', 'A union of Literals is a small, finite set, which makes match statements checkable.'),
@@ -463,15 +527,28 @@ K.lesson('maths', 'The maths: types as sets', f'''
     'None adds 1 more value.',
     'The union of two disjoint sets has 3 + 1 values.',
     eq('4 possible values')])}
+<p>With this picture everything becomes simple. A value fits if its set is contained in the permitted one. Two values true and false are contained in the whole numbers, that is why a bool may go where an int is demanded. And narrowing means crossing out part of the set. After <code>if x is None: return</code> the None is crossed out.</p>
 ''', kw=['type theory', 'subtyping', 'set of values', 'union', 'covariance', 'contravariance', 'invariance', 'Liskov'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the label to the proof</h3>
 {ladder(
     '<p>Add hints to parameters and returns, use list[int], dict[str, int] and X | None, and read what your editor shows.</p>',
     '<p>Run mypy or pyright, fix Optional errors with narrowing, write TypedDicts, Literals and simple generics.</p>',
     '<p>Design with Protocols, generic classes with bounds, ParamSpec decorators, overloads and Self, and run the checker in strict mode in CI.</p>',
     '<p>Understand variance, the typing spec, how checkers infer types, gradual typing and Any, and write stub files (.pyi) for untyped libraries.</p>')}
 {grow('Write hints.', 'Run a checker and fix what it finds.', 'Design typed APIs for others.')}
+<h3>A second example: the blood bank in Tartu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Tartu in Estonia Liis works on a program for a laboratory. It manages samples. Each has a number, a blood group and a status.</p>
+<p>In spring something happens that fortunately is noticed at once. In a function the order of two arguments was swapped: <code>move(sample, shelf)</code> became <code>move(shelf, sample)</code>. Both are whole numbers. Sample 14 on shelf 2 became sample 2 on shelf 14. A colleague wondered why a shelf with number 14 existed at all.</p>
+<p>Liis introduces <code>SampleId</code> and <code>ShelfId</code> with <code>NewType</code>. It takes an hour. The checker then finds another place where they are swapped, in a report that hardly anybody reads.</p>
+<p>For the blood groups there had been a text until then. In the database she finds &ldquo;A+&rdquo;, &ldquo;a+&rdquo;, &ldquo;A pos&rdquo; and in one case &ldquo;A +&rdquo; with a space. She makes a <code>Literal</code> with eight permitted values and one function at the entrance that sorts out everything that comes in from outside. After the entrance there are only the eight.</p>
+<p>Her colleague Rein thinks labels are superfluous. &ldquo;I know what&rsquo;s in there.&rdquo; Then he has to change something in a file that Liis had written a year earlier. The function returns <code>Sample | None</code>. He asks the checker, and it tells him the three places at which he had not thought of the None. He changes them and says nothing more on the subject. On the next day there are labels in his files too.</p>
+<p>At first they had tried to switch on the strict mode for everything and had given up after two days. Now there is a rule: whoever changes a file puts labels on what they touch. After half a year two thirds have been covered without anybody having set aside time for it.</p>
+<h3>What you should take with you</h3>
+<ul><li>Labels do nothing by themselves. A checker reads them and compares.</li><li><code>X | None</code> is the most important label. It reminds you of the case that there is nothing.</li><li><code>list[T]</code> in and <code>T</code> out: generics keep the information about what it was.</li><li>A protocol asks what somebody can do and not who their parents are.</li><li><code>Literal</code> for few permitted values, <code>NewType</code> against mixing up numbers.</li><li>At the border you need a real check, inside labels are enough.</li><li>Begin with one file.</li></ul>
+<p>Something for today: take a function that sometimes returns None and write <code>-&gt; ... | None</code> on it. Then let mypy run over the file and look at how many places had not thought of it.</p>
 ''', kw=['beginner', 'expert', 'gradual typing', 'Any', 'stub files', 'pyi'])
 
 TREE = '''
@@ -686,6 +763,7 @@ class TaskManager:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Trees and linked lists are where type hints help most, because every child or next pointer is "TreeNode | None" and forgetting the None case is the classic crash. Write each solution with hints and run mypy on it. The design problems practise typed fields such as dict[str, int], Counter[tuple[int, int]] and a typed heap.</p>'), kw=['LeetCode', 'binary tree', 'linked list', 'Optional', 'design', 'typed solutions'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Hints are notes for tools. Python ignores them at run time, mypy and pyright check them before.',
     'Generics (def f[T], class Box[T]) keep the link between input and output types. list is invariant, Sequence is covariant.',

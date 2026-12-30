@@ -1,0 +1,40 @@
+//== java
+void plan(int lengthMin, Map<String, Double> shares) {
+@clk     int clock = 0;
+@loop     for (var step : shares.entrySet()) {
+@mins         long minutes = Math.round(lengthMin * step.getValue());
+@add         clock += minutes;
+@say         System.out.printf("%-10s %2d min, done by minute %d%n",
+@say             step.getKey(), minutes, clock);
+    }
+}
+//== typescript
+function plan(lengthMin: number, shares: Record<string, number>) {
+@clk   let clock = 0;
+@loop   for (const [step, share] of Object.entries(shares)) {
+@mins     const minutes = Math.round(lengthMin * share);
+@add     clock += minutes;
+@say     console.log(step.padEnd(10), String(minutes).padStart(2),
+@say       "min, done by minute", clock);
+  }
+}
+//== go
+func plan(lengthMin float64, shares []Share) {
+@clk 	clock := 0
+@loop 	for _, s := range shares {
+@mins 		minutes := int(math.Round(lengthMin * s.Part))
+@add 		clock += minutes
+@say 		fmt.Printf("%-10s %2d min, done by minute %d\n",
+@say 			s.Step, minutes, clock)
+	}
+}
+//== rust
+fn plan(length_min: f64, shares: &[(&str, f64)]) {
+@clk     let mut clock = 0;
+@loop     for (step, share) in shares {
+@mins         let minutes = (length_min * share).round() as u32;
+@add         clock += minutes;
+@say         println!("{step:10} {minutes:2} min, \
+@say                   done by minute {clock}");
+    }
+}

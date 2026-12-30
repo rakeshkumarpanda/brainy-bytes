@@ -1,0 +1,60 @@
+//== java
+String deliver(int port, Map<Integer, String> listening,
+               Pool pool, Queue<Integer> backlog) {
+@look     String process = listening.get(port);
+@none     if (process == null) {
+@ref         return "connection refused";
+    }
+@web     if (process.equals("web server")) {
+@free         if (pool.hasFreeWorker()) {
+@take             return pool.start(port);
+        }
+@wait         backlog.add(port);           // waits for a worker
+    }
+@other     return process + " handles it";
+}
+//== typescript
+function deliver(port: number, listening: Map<number, string>,
+                 pool: Pool, backlog: number[]): string {
+@look   const process = listening.get(port);
+@none   if (process === undefined) {
+@ref     return "connection refused";
+  }
+@web   if (process === "web server") {
+@free     if (pool.hasFreeWorker()) {
+@take       return pool.start(port);
+    }
+@wait     backlog.push(port);            // waits for a worker
+  }
+@other   return process + " handles it";
+}
+//== go
+func deliver(port int, listening map[int]string,
+	pool *Pool, backlog chan<- int) string {
+@look 	process, ok := listening[port]
+@none 	if !ok {
+@ref 		return "connection refused"
+	}
+@web 	if process == "web server" {
+@free 		if pool.HasFreeWorker() {
+@take 			return pool.Start(port)
+		}
+@wait 		backlog <- port // waits for a worker
+	}
+@other 	return process + " handles it"
+}
+//== rust
+fn deliver(port: u16, listening: &HashMap<u16, String>,
+           pool: &mut Pool, backlog: &mut VecDeque<u16>) -> String {
+@look     let process = listening.get(&port);
+@none     let Some(process) = process else {
+@ref         return "connection refused".into();
+    };
+@web     if process == "web server" {
+@free         if pool.has_free_worker() {
+@take             return pool.start(port);
+        }
+@wait         backlog.push_back(port);     // waits for a worker
+    }
+@other     format!("{process} handles it")
+}

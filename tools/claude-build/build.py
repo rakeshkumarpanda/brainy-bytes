@@ -280,7 +280,7 @@ def build(T, chapters):
   {'<section class="card reveal" id="practice" data-say="practice"></section>' if T['ex'] else '<section id="practice" hidden></section>'}
   <section class="card reveal" id="quiz"{'' if T['ex'] else ' data-say="practice"'}></section>
   <section class="card reveal" id="numbers"></section>
-  <p class="cl-checked">📖 {T.get("checked", "Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in October 2026.")}</p>
+  <p class="cl-checked">📖 {T.get("checked", "Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in December 2026.")}</p>
   {pager}
 </div>
 <script src="../../assets/fun.js"></script>

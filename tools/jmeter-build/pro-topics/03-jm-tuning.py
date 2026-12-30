@@ -57,26 +57,57 @@ jmeter.save.saveservice.thread_counts=true
 summariser.interval=30'''.split('\n')
 
 K.lesson('why', 'The load generator can be the bottleneck', f'''
-{talk('JMeter is a program on a real machine with limited CPU, memory, network and open connections. If that machine is overloaded, the timings it records include its own delays, and the server looks slower than it is. A tuned JMeter machine stays calm while it makes the load. The cloud services say the same thing: Azure Load Testing calls an engine healthy when its average CPU and memory stay below 75 percent, and suggests fewer than 250 threads per engine. In the animation, budget one machine for your test.')}
+<h3>The referee who is out of breath</h3>
+<p>In a race over five kilometres the referee runs alongside in order to measure the times. For the slow runners this is no problem. Then the quick ones come. The referee gasps, falls behind, and arrives at the finish 20 seconds after the winner. He presses the stopwatch. In the results it says that everybody was slow today. The only one who was slow was the referee.</p>
+<p>JMeter is this referee. It runs on a quite ordinary computer, and this computer also has only so many arms and legs. If it has too much to do, then an answer comes in, lies there, and waits until somebody looks at the clock. This waiting is added to the time of the server. And nobody sees it in the numbers.</p>
+<p>This is why this chapter is not about the server at all. It is about your own computer.</p>
 {viz('jmheap')}
+<h3>The budget in the animation</h3>
+<p>You have a computer with four cores and 1 GB for JMeter. It is supposed to carry 1,000 users.</p>
+<p>JMeter itself needs about 200 MB before anybody comes. Each user costs 0.25 MB: 250. Altogether 450 of 1,024 MB, 44%. Fine.</p>
+<p>500 requests per second, each costs 1 ms of arithmetic: 500 ms per second. Spread over four cores 13%. Fine.</p>
+<p>Now the second suggestion: 2,000 users with 2 MB each, since the pages are large and are being kept. 200 + 4,000 = 4,200 MB. It is four times too much. JMeter would die after a few minutes with OutOfMemoryError. Then slide the heap up until it fits. You need 6 GB for it to stay under 75%.</p>
+<p>And the third: 2,000 per second on two cores. 2,000 ms of work, 2,000 ms available. 100%. It would work just about, and every single number would be wrong.</p>
 {table(['Sign that JMeter is the problem', 'Check'], [
     ['CPU of the JMeter machine near 100 percent', 'top or Task Manager during the run'],
     ['java.lang.OutOfMemoryError in jmeter.log', 'Heap too small, too much saved data or listeners'],
     ['Throughput lower than Little’s Law predicts', 'Threads are held back by the generator'],
     ['Connect time high while server metrics are calm', 'Ports, file handles or network of the generator'],
     ['Long pauses in the summary lines', 'Garbage collection, see the GC log']])}
+<h3>Why 75 and not 100</h3>
+<p>A computer that is at 75% on average is at 100% now and then for a moment. In these moments something is already waiting. Above 75 these moments get more and more frequent. It is like a road: at three quarters full traffic still flows, and then one person brakes. Azure, which runs such machines as a business, uses the same number. Up to 75% they call an engine healthy.</p>
 ''', kw=['load generator', 'bottleneck', '75 percent', 'OutOfMemoryError', 'engine health'])
 
 K.lesson('measured', 'Real measurements: what costs what', f'''
-{talk('We measured these on a 4 core Linux machine with JMeter 5.6.3 against Brainy Shop. Each of the first four runs used 10 threads for 10 seconds on the small health check page. Look at the bytes per sample: XML is more than twice the size of CSV, and saving response data makes it bigger still, even though this page body is tiny. Five assertions and a View Results Tree writing to a file used about one second more CPU for the same number of samples. And 1000 waiting threads needed about 200 MB more memory than 100.')}
+<h3>Weighing the luggage at home</h3>
+<p>Before a flight you can guess how heavy the suitcase is, or you can put it on the scales. Guessing is quicker, and at the counter it gets expensive.</p>
+<p>Everybody has an opinion about what makes JMeter slow. &ldquo;XML is slow.&rdquo; &ldquo;Assertions cost a lot.&rdquo; Here it was put on the scales. The same computer, the same page, ten users for ten seconds, each time with one thing changed.</p>
 {table(['Run', 'Samples', 'Results file bytes', 'Bytes per sample', 'Peak memory MB', 'CPU seconds'], [[str(x) for x in r] for r in MEASURED])}
+<h3>Six rows, read slowly</h3>
+<p>The first is the normal case: 2,196 samples, 98 bytes each, 196 MB, 4.2 seconds of processor time.</p>
+<p>XML: 229 bytes. More than double. The number of samples is the same, so with ten users it does not get any slower yet. But the file grows, and the processor had a bit more to do as well, 4.9 seconds.</p>
+<p>XML with the content of the answers: 322. And this was a tiny page of about a hundred characters. With a real page of 100 KB it would not be 322 but over 100,000 bytes each.</p>
+<p>Five checks and a View Results Tree: 98 bytes as before, but 5.2 seconds in place of 4.2. One second more of work for the same 2,171 samples, about a quarter. With ten users nobody notices. With a thousand it is the quarter that you are short of.</p>
+<p>100 waiting users: 204 MB. 1,000 waiting users: 416 MB. So 900 more users cost 212 MB. This is the most useful line of all.</p>
+<h3>What the results file weighs</h3>
 {run('size')}
+<p>3.6 million samples, this is an hour with 1,000 per second. As CSV 0.33 GB. As XML 0.77. With the contents 1.08, for the tiny page. For real pages multiply by a hundred. Then the hard disk is full, and a test that was supposed to run overnight stops at half past two.</p>
+<h3>What a user weighs</h3>
 {run('perthread')}
+<p>212 MB ÷ 900 = about 0.24 MB per user. Then JMeter without any users is about 180 MB.</p>
+<p>With 1 GB of heap, of which one uses 75%, so 768 MB: 768 minus 180 leaves 588, divided by 0.24 gives about 2,500 users. With 2 GB 5,754, with 4 GB 12,275.</p>
+<p>Do not copy these numbers. They are for a plan with one small page. Copy the way: measure with 100, measure with 1,000, subtract, divide. This takes five minutes and gives you the number for your plan.</p>
 {note('These numbers are for a light plan with tiny responses. Your plan will be different. Measure your own with a short run of 100 and 1000 threads before the big test, the same way.', 'tip')}
+<h3>What the processor says about a single request</h3>
+<p>You can get a second useful number out of the table. In the first row there were 2,196 samples and 4.2 seconds of processor time. But a good part of it is only the starting of Java, which costs about the same each time, whether the test is small or large.</p>
+<p>So take the last two rows, in the same way as with the memory. 5,435 samples cost 8.5 seconds, 541 cost 4.2. The difference: 4,894 samples and 4.3 seconds. This is about 0.9 ms per sample.</p>
+<p>Now you can calculate in advance. One core has 1,000 ms per second. At 0.9 ms each, it manages about 1,100 requests per second, four cores about 4,400, and with 75% of that you are at 3,300. A plan with long scripts may need 5 ms each, and then it is only 600. Put your own number into the animation at &ldquo;CPU ms per sample&rdquo;, and you get your own answer.</p>
 ''', kw=['CSV', 'XML', 'response data', 'memory per thread', 'measurement'])
 
 K.lesson('lean', 'A lean plan and lean results', f'''
-{talk('The JMeter best practices page has a short list that fixes most problems. Run in CLI mode. Use as few listeners as possible, because the minus l file already keeps every result. Never use View Results Tree or View Results in Table in a load test. Save results as CSV, not XML, and only save the fields you need. Use as few assertions as possible. Use the fastest scripting language, which means JSR223 with Groovy. And use one sampler in a loop with a CSV Data Set instead of many copies of the same sampler.')}
+<h3>The rucksack for the mountain</h3>
+<p>Before a long hike an experienced walker empties the rucksack on to the floor. Everything. Then she picks up each thing and asks, &ldquo;Do I need you up there?&rdquo; The hairdryer, the second book, three jars of jam. It is not each single thing that is heavy. It is all of them together.</p>
+<p>A plan that you have built and tested for weeks is full of jam jars. The View Results Tree with which you looked for errors. The table. The graph that somebody once wanted to see. Five checks on each page. For building they were right. For the big run they have to go.</p>
 {steps('Make a plan lean before the big run', [
     'Disable View Results Tree, View Results in Table, graphs and every listener except what you really need.',
     'Keep assertions only where a wrong page would fool the test, for example one text check per page.',
@@ -84,56 +115,114 @@ K.lesson('lean', 'A lean plan and lean results', f'''
     'Inside Groovy, read variables with <code>vars.get("name")</code>, never <code>${name}</code>, so the cache works.',
     'Put the save settings below in <b>bin/user.properties</b>, which wins over jmeter.properties.',
     'Run with <code>jmeter -n -t plan.jmx -l results.jtl</code> and make the dashboard afterwards.'])}
+<h3>Going through the six points</h3>
+<p>The listeners first, since they bring the most. The results are in the file anyway. Switching off is enough, right mouse button, &ldquo;Disable&rdquo;. You need not delete them. Next month you will want them again.</p>
+<p>Then the checks. Not all of them! One per page has to stay, one which notices whether it is the right page. Otherwise you may measure how quickly the server says &ldquo;Error&rdquo;, and be pleased. But &ldquo;contains A&rdquo;, &ldquo;contains B&rdquo; and &ldquo;contains C&rdquo; on the same page are two too many.</p>
+<p>BeanShell out, Groovy in. BeanShell reads and translates its script afresh every time. Groovy does it once and remembers it.</p>
+<p>And inside Groovy never write ${{name}}. JMeter would put the value in before the script is translated. So with every user it is a new script for Groovy, and the memory for the finished ones is of no use. With vars.get(&ldquo;name&rdquo;) the script always stays the same.</p>
 {cfg('bin/user.properties', LEAN)}
+<h3>What is in the small file</h3>
+<p>It says what is to be written into the results. Format CSV. No contents of the answers. No headers. Yes to the time, the name, the code, success, the bytes, the number of threads. This is what the report needs, and nothing more.</p>
+<p>Write it into user.properties and not into jmeter.properties. The latter belongs to the makers and is overwritten with each new version. The first is yours.</p>
 {see('jmeter', 'jm-groovy', 'Groovy and the script cache', 'Data 2.1: why inline ${} compiles a new script each time.')}
+<h3>Before and after</h3>
+<p>Do not just believe that a plan has become leaner. Measure it. Run the old one for one minute with 50 users and note down three numbers from the task manager: processor, memory, size of the results file. Then switch off one thing, and run it again.</p>
+<p>You will be surprised, and in both directions. Some things that everybody complains about bring hardly anything. And then there is the one innocent-looking element, a script that reads a file afresh for each user, or a check with a complicated regular expression over a page of 2 MB, and it alone eats up half the processor.</p>
+<p>Write the three numbers next to each version. Three lines in a notebook, and next year you will still know why the checks were taken out.</p>
 ''', kw=['best practices', 'listeners', 'CSV output', 'user.properties', 'Groovy', 'BeanShell', 'assertions'])
 
 K.lesson('jvm', 'Java memory and garbage collection', f'''
-{talk('The start script of JMeter 5.6.3 sets the heap to 1 GB, uses the G1 garbage collector with a goal of 100 millisecond pauses, and writes a heap dump file if memory runs out. For bigger tests raise the heap, but leave room for the operating system. Keep minimum and maximum the same, so Java does not waste time growing the heap during the test. If the summary lines show strange gaps, turn on the GC log and look for long pauses.')}
+<h3>The table in the workshop</h3>
+<p>A carpenter works at a table. During work shavings and offcuts pile up. From time to time she stops and sweeps the table clean. With a small table she has to sweep every five minutes. With a large one every hour, but then it takes longer. And while she is sweeping, she does not saw.</p>
+<p>Java works like this. The table is the heap. The sweeping is called garbage collection. While it is going on, everything stands still for a moment, and an answer that arrives at just this moment has to wait. In your numbers it looks as if the server had been slow.</p>
 {table(['Setting in bin/jmeter (5.6.3)', 'Default', 'When to change'], [
     ['HEAP', '<code>-Xms1g -Xmx1g -XX:MaxMetaspaceSize=256m</code>', 'More threads or big responses. Keep Xms equal to Xmx'],
     ['GC_ALGO', '<code>-XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:G1ReservePercent=20</code>', 'Rarely. G1 suits most runs'],
     ['DUMP', '<code>-XX:+HeapDumpOnOutOfMemoryError</code>', 'Keep it, the dump shows what filled the memory'],
     ['VERBOSE_GC', 'empty', 'Set to <code>-Xlog:gc:gc.log</code> to log GC pauses'],
     ['JVM_ARGS', 'empty', 'Extra options added last, they override earlier ones']])}
+<h3>What it says there</h3>
+<p>HEAP: the size of the table. 1 GB is preset. Xms is the size at the start, Xmx the greatest size. Set both to the same value. Otherwise Java begins small and gets a larger table every few minutes in the middle of the test, and carrying it in costs time.</p>
+<p>GC_ALGO: how one sweeps. The kind called G1 sweeps often and briefly and tries not to need more than 100 ms at a time. Leave it as it is.</p>
+<p>DUMP: if the memory is full, then a picture of it is saved. Afterwards one can look at what was lying on the table. It is nearly always the contents of answers that a listener has kept.</p>
+<p>VERBOSE_GC: write down when you sweep and for how long.</p>
 {term(['$ export HEAP="-Xms4g -Xmx4g -XX:MaxMetaspaceSize=256m"', '$ export VERBOSE_GC="-Xlog:gc:gc.log"', '$ jmeter -n -t plan.jmx -l results.jtl'], 'Linux and macOS, one terminal session')}
+<h3>Three lines for the big day</h3>
+<p>4 GB, both values the same. A log of the sweeping. Then the test.</p>
+<p>Afterwards look into gc.log. Each line is one pause. If it says &ldquo;3.2ms&rdquo;, &ldquo;5.1ms&rdquo;, &ldquo;4.8ms&rdquo;, everything is fine. If there is a &ldquo;1,850ms&rdquo; in between, then your whole test stood still for nearly two seconds, and you will find a peak in the dashboard at just this moment which has nothing to do with the server.</p>
+<h3>Bigger is not always better</h3>
+<p>If your computer has 8 GB, do not give 8 to JMeter. The operating system needs some, and so do the browser and the network. If there is too little, the computer begins to put things on the hard disk, and then everything becomes a hundred times slower. Half is a good value. 4 of 8, 8 of 16.</p>
 {note('On Windows put the same lines in <code>bin\\setenv.bat</code> as <code>set HEAP=-Xms4g -Xmx4g -XX:MaxMetaspaceSize=256m</code>. On Linux and macOS use <code>bin/setenv.sh</code> with export lines.', 'tip')}
 ''', kw=['HEAP', 'G1GC', 'MaxGCPauseMillis', 'heap dump', 'VERBOSE_GC', 'JVM_ARGS'])
 
 K.lesson('os', 'The operating system and the network', f'''
-{talk('Every connection uses a file handle and a local port on the JMeter machine. Thousands of threads can run out of either. On Linux, check the open file limit with ulimit minus n and the port range in ip local port range. Our build machine showed 20000 open files and ports 32768 to 60999, which is 28232 ports. A closed connection waits in TIME WAIT for a while before its port can be used again, so very fast tests with new connections can run out. Keep alive in the HTTP Request, which is on by default, reuses connections and avoids most of this.')}
+<h3>The hotel with 28,000 room keys</h3>
+<p>A hotel has a board with keys. Each guest gets one. When they leave, the room has to be aired for a minute before the key is hung up again. With 28,000 keys this is never a problem, one would think. Until a coach company lets a new group come every second, and each guest stays for only ten seconds. At some point the board is empty, although hardly anybody is in the hotel. All the rooms are being aired.</p>
+<p>Each connection that JMeter opens needs such a number, a port. On the computer on which this was built there are the ones from 32768 to 60999, so 28,232. After a connection has been closed, the number is blocked for a while, usually for 60 seconds. This is called TIME_WAIT.</p>
+<h3>Calculating it once</h3>
+<p>28,232 numbers, 60 seconds of airing: 28,232 ÷ 60 = 470 new connections per second. More is not possible in the long run to the same address. With 500 per second it goes well for the first minute, and then the errors begin, &ldquo;Cannot assign requested address&rdquo;. Everybody looks at the server. It is bored.</p>
 {table(['Limit', 'Check on Linux', 'Raise it'], [
     ['Open files', '<code>ulimit -n</code>', '<code>ulimit -n 65535</code> in the shell, or nofile in /etc/security/limits.conf'],
     ['Local ports', '<code>cat /proc/sys/net/ipv4/ip_local_port_range</code>', '<code>sysctl -w net.ipv4.ip_local_port_range="1024 65535"</code>'],
     ['Reuse ports in TIME_WAIT', '<code>sysctl net.ipv4.tcp_tw_reuse</code>', '<code>sysctl -w net.ipv4.tcp_tw_reuse=1</code>'],
     ['Network card', '<code>sar -n DEV 1</code> during the run', 'A faster network, or more machines']])}
-{note('Windows uses the dynamic port range 49152 to 65535 by default. See it with <code>netsh int ipv4 show dynamicport tcp</code>.', 'tip')}
+<h3>The simplest solution is already switched on</h3>
+<p>Keep-Alive: the guest keeps the key and goes in and out as often as they like. A connection is opened once and used for a hundred requests. In JMeter the tick is set by default. Leave it there.</p>
 {gotcha('Use KeepAlive ticked in the HTTP Request (the default) unless you really want a new connection every time. New connections cost ports, CPU and TLS handshakes on both sides.')}
+<h3>The other limit</h3>
+<p>&ldquo;Open files&rdquo;. On Linux nearly everything is a file, also a connection. ulimit -n tells you how many you may have at the same time. On some systems it says 1024 there. With 2,000 users the half of them get &ldquo;Too many open files&rdquo;. On the computer here there were 20,000.</p>
+<p>This has to be checked before the test and not in the middle of it. Two commands, ulimit -n and the one for the ports, ten seconds. Put them on to your list for the day.</p>
+{note('Windows uses the dynamic port range 49152 to 65535 by default. See it with <code>netsh int ipv4 show dynamicport tcp</code>.', 'tip')}
 ''', kw=['ulimit', 'file handles', 'ephemeral ports', 'TIME_WAIT', 'tcp_tw_reuse', 'KeepAlive'])
 
 K.lesson('scale', 'How many threads per machine', f'''
-{talk('There is no fixed number. A light plan with think time can run a few thousand threads on one machine. A heavy plan with big pages, many assertions and no think time may manage only a few hundred. The honest way is to measure. Run 10 minutes with a part of the load on one machine, watch CPU, memory and GC, and compare the response times with a tiny run of a few threads. If they match and the machine stays under 75 percent, add threads. When it stops being calm, that is your number per machine, and the rest goes to more machines.')}
+<h3>How many people does the lift carry</h3>
+<p>In the lift it says, &ldquo;8 persons or 630 kg.&rdquo; Somebody determined this. They did not guess, and they did not ask in a forum, &ldquo;How many people does a lift carry?&rdquo; They tried it out with weights, with this lift.</p>
+<p>&ldquo;How many users can JMeter do on one computer?&rdquo; is asked every day, and every day somebody answers &ldquo;500&rdquo; or &ldquo;10,000&rdquo;. Both are right, for them. For you only one thing helps: trying it out with your plan on your computer.</p>
 {steps('Find the number for your plan', [
     'Run 10 threads and note the median response time of each label.',
     'Run 25 percent of the target load on one machine for 10 minutes. Watch CPU, memory and GC.',
     'Raise the threads in steps while the machine stays under 75 percent CPU and memory.',
     'If medians grow while server metrics stay calm, the generator is the limit. Stop there.',
     'Divide the total users by this number to know how many machines you need.'])}
+<h3>An example of the way</h3>
+<p>You need 5,000 users. With 10 threads the search takes 40 ms in the median. Note this number, it is your ruler.</p>
+<p>Then 1,250 for ten minutes. Processor 30%, memory 40%, search 41 ms. Good. 2,000: processor 48%, 41 ms. Good. 2,500: 61%, 42 ms. 3,000: 78%, 47 ms. The server says that it has not become any slower. So the 5 additional ms come from you. Stop. Your number is 2,500.</p>
+<p>5,000 ÷ 2,500 = 2 computers. Better take three. Then each of them is at 40%, and if one fails, you can still finish the test.</p>
+<h3>The trick with the second small test</h3>
+<p>There is a very elegant way of checking during the big test whether the referee is out of breath. Take a second, bored computer and let it run the same plan with a single user at the same time. If the big one says 900 ms and the small one also says 900, then the server really is slow. If the small one says 45, then the server is quick, and the big one is lying.</p>
+<p>This costs you nothing but an old laptop. In arguments between those who test and those who run the server it is worth more than any dashboard.</p>
 {see('jmeter', 'jm-distributed', 'More machines', 'Run 2.1: one controller and many load servers.')}
 {see('jmeter', 'jm-cloud', 'Cloud load generators', 'Pro 4: Docker, Kubernetes and managed services.')}
 ''', kw=['threads per machine', 'calibration', 'scale out'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs a heavy plan in the GUI and trusts the numbers. A student uses CLI mode and drops View Results Tree. A professional sets HEAP, saves lean CSV results, uses Groovy with the cache and watches the generator during the run. An expert measures the cost per thread and per sample, tunes the operating system, and knows exactly how many threads one machine can drive honestly.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>CLI mode instead of the GUI.</p>',
     '<p>No heavy listeners, CSV results, few assertions.</p>',
     '<p>HEAP, GC log, Groovy with cache, user.properties for save settings.</p>',
     '<p>Measured cost per thread and sample, OS limits raised, calibrated threads per machine.</p>')}
 {grow('Disable heavy listeners and run in CLI.', 'Move the save settings to user.properties.', 'Measure 100 and 1000 threads and find your number per machine.')}
+<h3>A second example: Mrs Tanaka counts passengers</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A transport company wants to know how many people get on at the central station. Mrs Tanaka gets a folding chair, a clipboard and a pencil. For each person a stroke. In the morning at six it is easy. At half past seven a train comes with 900 people. She makes strokes, does not look up any more, makes strokes. In the evening it says, &ldquo;07:30 to 07:35: 212 people.&rdquo;</p>
+<p>In the office they are surprised. &ldquo;Only 212? Then we can shorten the train.&rdquo; The driver of this train laughs so loudly that he can be heard in the corridor.</p>
+<p>Mrs Tanaka is annoyed. She had worked as fast as she could, and this was precisely the mistake. The number did not say how many had come. It said how quickly she can draw strokes.</p>
+<p>On the next day she thinks about it. What was she carrying around with her? On the form there were eight columns: man, woman, child, luggage, hat, umbrella, direction, time. &ldquo;Who needs the hats?&rdquo; Nobody knew. It had been there since 1987. She crosses out six columns. Only the stroke and the time remain. Now she manages 70 per minute in place of 42.</p>
+<p>Next, the pencil. It broke, she sharpened it, and in the meantime 30 people went past. This happened every ten minutes. In the results there were small holes, very regular ones, and somebody in the office had made a theory out of them, &ldquo;The passengers come in waves.&rdquo; She puts five sharpened pencils next to her and sharpens in the break.</p>
+<p>And the paper: one sheet had room for 400 strokes, and then she had to fetch a new one from the cupboard. She lays out 20 sheets.</p>
+<p>Then she wants to know for certain. She asks her nephew Kenji to sit beside her for an hour with a small clicker which he only has to press. Up to 90 per minute they have the same number. At 110 Kenji has 110 and she has 96. &ldquo;Ninety,&rdquo; she writes on the first page of her pad and underlines it. &ldquo;One person can do 90 per minute. Above that, two.&rdquo;</p>
+<p>At half past seven 180 people come per minute. So she asks for two colleagues, and on the third day they are sitting there, each at one staircase, and each is well below 90. Together they count 871.</p>
+<p>In the office a young man says, &ldquo;Yesterday it was 212, and today 871. The number of passengers has quadrupled!&rdquo; Mrs Tanaka puts on her coat. &ldquo;No,&rdquo; she says. &ldquo;The pencil has got better.&rdquo;</p>
+<p>The train was not shortened. In the following year it got two more carriages.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;The computer has 64 GB, it can take anything.&rdquo; The memory is only one of four things. The processor, the ports, and the network card are the others, and the smallest one decides. A strong computer with a limit of 1,024 open files is a computer for 1,000 users. And a computer in a home office with a slow line reaches its limit after 40 users, if each loads 200 KB, no matter how much memory it has. Calculate all four, and do it before you buy anything.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Measure the weight of a user in your own plan. Run it with 100 threads and look at the memory, then with 1,000. Subtract, divide by 900. Then calculate for 75% of your heap how many would fit.</p>
+<p>After that ask your computer two questions: how many open files are allowed, and how many ports are there? On Windows the command for the second is netsh int ipv4 show dynamicport tcp. Which of the three numbers, memory, files or ports, is the smallest for you? This one is your real limit.</p>
 {recap([
     '<b>The generator</b> must stay under about 75 percent CPU and memory, or its delays end up in your results.',
     '<b>Lean</b>: CLI, few listeners, CSV results with only needed fields, few assertions, Groovy with cache.',

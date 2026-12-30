@@ -273,9 +273,9 @@ Feedback:                 <right / wrong / wrong metric / missing data>'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Asking the warehouse a question in plain words', f'''
-{talk('Imagine a shop owner who wants to know how many umbrellas sold last week in rainy towns. The numbers sit in the shop\u2019s computer, but only one person knows how to ask it, and she is on holiday. Text-to-SQL lets the owner type the question in plain words. A model turns it into SQL, the database runs it, and the answer comes back as a small table. It sounds simple. At a real customer the warehouse has thousands of tables, words like revenue mean different things to different teams, and some rows are secret. This chapter is about making it safe and right inside a company.')}
-{see('genai', 'ga-advrag', 'Advanced RAG', 'Where text-to-SQL first appears on this site, as one way to answer questions over structured data.')}
-{see('sql', 'sql-design', 'Database design', 'Tables, keys and joins in full. Text-to-SQL is only as good as the schema it reads.')}
+<h3>The storekeeper on holiday</h3>
+<p>In the storeroom there are 9,000 parts, and Werner knows where each one is. &ldquo;How many of the blue valves do we still have?&rdquo; Werner looks at the ceiling for two seconds: &ldquo;Eleven, but three are scratched.&rdquo; Werner is on holiday. The numbers are all in the computer. Only nobody knows how to ask it.</p>
+<p>The computer understands exactly one language, and in the company three people speak it. The other 400 write them mails and wait until Thursday.</p>
 {wwh('Text-to-SQL is a model writing a SQL query from a person\u2019s question, run against the customer\u2019s database with checks before and after, so the answer is a real result set, not a guess.',
      'Most business questions are about numbers: how many, how much, which top ten, compared with last year. Documents answer these badly. A query answers them exactly, if it is the right query, and if the person is allowed to see the rows.',
      'Pick the few tables that matter, use the customer\u2019s agreed metric definitions, ask when a word is ambiguous, check the SQL before it runs, carry the user\u2019s row permissions, and measure accuracy by comparing results, not SQL text.')}
@@ -285,24 +285,39 @@ K.lesson('why', 'Asking the warehouse a question in plain words', f'''
     ['Main risk', 'Leaking a hidden document, a stale answer', 'A wrong metric that looks exact, a query that scans everything'],
     ['Proof', 'Expert graded answers', 'Execution accuracy on analyst written gold queries']],
     'Many assistants route between the two: a question about a policy goes to RAG, a question about a number goes to SQL.')}
+<h3>A sentence, a query, a table</h3>
+<p>&ldquo;How many umbrellas did we sell last week in Hamburg?&rdquo; The model makes a query out of it in the language of the database. The database runs it and returns a number. The model has not calculated anything itself, and this is good, because it is bad at it. It has only translated.</p>
+<p>This is why the answers are either right or wrong, but hardly ever vague. This is precisely what makes them dangerous. &ldquo;1,284&rdquo; looks the same whether it is right or not.</p>
 {table(['Question type', 'Example (made up retailer)', 'Good fit for text-to-SQL'], [
     ['Lookup', 'What is the status of order 1042', 'Yes'],
     ['Aggregate', 'Paid revenue by region this quarter', 'Yes, with the agreed metric'],
     ['Ranking', 'Top ten customers by spend', 'Yes, watch ties and ordering'],
     ['Trend', 'Orders per week since January', 'Yes, show a chart'],
     ['Why', 'Why did sales drop in May', 'No, a query shows what changed, a person explains why']])}
+<h3>Why is not a number</h3>
+<p>The last line in the table is worth thinking about. &ldquo;Why did sales fall in May?&rdquo; The database can tell you that they fell in the south, and with garden furniture. That it was raining it does not know. If the assistant still writes a sentence about it, it has made it up. Let it say: &ldquo;I can show you where. For why, please ask Ms Brandt.&rdquo;</p>
 {note('Databricks names Text2SQL in its AI FDE job post, and Palantir\u2019s online screen for FDEs includes SQL. Analysts at most customers will ask for this within the first month.', 'tip')}
+{see('genai', 'ga-advrag', 'Advanced RAG', 'Where text-to-SQL first appears on this site, as one way to answer questions over structured data.')}
+{see('sql', 'sql-design', 'Database design', 'Tables, keys and joins in full. Text-to-SQL is only as good as the schema it reads.')}
 ''', kw=['text-to-SQL', 'Text2SQL', 'natural language query', 'warehouse', 'RAG versus SQL', 'question types'])
 
 K.lesson('schema', 'Schema linking: choose the few tables that matter', f'''
-{talk('If you ask a librarian for a book about volcanoes, she does not read you the whole catalogue first. She walks to the right shelf. A real warehouse can have thousands of tables, many with cryptic names like ord_bkp_2019. Sending all of them to the model makes the prompt huge, slow and costly, and the model gets confused by look alike tables. Schema linking finds the tables and columns a question is about, using their names, the descriptions the data team wrote, and a glossary of business words. Pruning sends only those few to the model. Some tables, such as payroll, are never offered at all.')}
+<h3>The right shelf</h3>
+<p>You ask in a hardware store for a screw for a door hinge. A good assistant does not recite all 40,000 articles to you. They walk to aisle 12, pull out two drawers and say: &ldquo;One of these.&rdquo;</p>
 {run('prune')}
+<h3>Two tables out of eight</h3>
+<p>In the example warehouse there are eight tables. The question is about customers and orders. The program compares the words of the question with the names and with the short descriptions. &ldquo;customers&rdquo; gets 5 points, &ldquo;orders&rdquo; 4, the others 0. Two are handed on, 80 tokens instead of 320.</p>
+<p>With eight tables this is a small thing. With 3,000 it is the difference between two pages and a book of 2,000. And the model is just like you: with two drawers in front of it, it makes fewer mistakes than with 3,000.</p>
+<p>There is also a table for payroll, and it does not appear in the output at all. It was never offered. Whatever is not on the table cannot be taken by mistake.</p>
 {table(['Signal for linking', 'Where it comes from', 'Watch out'], [
     ['Table and column names', 'The database catalogue', 'Cryptic or legacy names score badly, add descriptions'],
     ['Descriptions', 'The data catalogue or comments the data team writes', 'Often missing. Writing them is a real deliverable'],
     ['Business glossary', 'The system map you built in discovery', 'Revenue, client and sales mean different columns'],
     ['Query logs', 'Which tables analysts actually join and use', 'Old backups that nobody should use still appear'],
     ['Deny list', 'Security and the data owner', 'Payroll, raw PII and backups are never offered']])}
+<h3>The descriptions do not exist yet</h3>
+<p>In real life the column is called &ldquo;amt_net_eur_2&rdquo;, and nobody knows why there is a 2. Somebody has to write one sentence next to it: &ldquo;Net amount in euros after discount. Use this one. The one without the 2 is from before 2021.&rdquo;</p>
+<p>Writing 200 such sentences with an analyst takes three days. It is dull, and it improves the results more than any change of model. And when you have left, the sentences are still there, and people will be glad of them too.</p>
 {field('big schemas', [
     ['The warehouse has 3,000 tables and 40 that matter', 'Start with a curated list of 20 to 50 tables the analysts approve, grow it from real questions'],
     ['Two tables look the same, orders and orders_v2', 'Ask the data owner which one is current, and put the old one on the deny list'],
@@ -312,9 +327,17 @@ K.lesson('schema', 'Schema linking: choose the few tables that matter', f'''
 ''', kw=['schema linking', 'schema pruning', 'table selection', 'data catalogue', 'business glossary', 'deny list', 'prompt size'])
 
 K.lesson('semantic', 'Metric definitions, examples and asking back', f'''
-{talk('Ask three people in a company what revenue was last quarter and you may get three numbers. Finance means money after refunds. Sales means orders booked. And last quarter might mean January to March, or the company\u2019s own fiscal quarter that starts in April. A model cannot know which one is right here. So the customer\u2019s analysts write down the agreed meaning of each important number, a semantic layer, and the model uses those definitions instead of inventing its own. When a word still has two meanings, the assistant asks one short question back, like a good waiter asking whether you want still or sparkling water.')}
+<h3>What does &ldquo;half past three&rdquo; mean</h3>
+<p>A German and an English person arrange to meet at &ldquo;half four&rdquo;. One comes at half past three, the other at half past four. Both were on time. The word was the same.</p>
+<p>&ldquo;Revenue&rdquo; is just such a word. For one it is what was ordered, for the next what was paid, for the third what was paid minus what was sent back. All three are right in their own department.</p>
 {run('clarify')}
+<h3>Three questions, one query back</h3>
+<p>&ldquo;What was revenue last quarter?&rdquo; Here the program asks: &ldquo;Do you mean net or gross?&rdquo; With the second question it says &ldquo;net revenue&rdquo;, so it is clear, and it takes the agreed calculation. The third is about parcels and needs no definition at all.</p>
+<p>One question back takes five seconds. A wrong number in a board meeting costs an afternoon, and it costs the assistant its reputation.</p>
 {cfg('semantic_layer.yaml', METRICS_YAML, {2: 'The analysts own the definitions.', 6: 'The agreed SQL for the metric. The model reuses it instead of writing its own.', 7: 'Business words that point to this metric.', 14: 'A customer specific calendar, a classic source of wrong numbers.', 16: 'Two meanings: ask the user.', 18: 'Few shot examples come from real queries that analysts reviewed.'}, 'yaml')}
+<h3>A dictionary for the company</h3>
+<p>In the file it says for each important word what it means, with the calculation behind it and with who decides this. And that the business year starts on 1 April. If you do not know this, &ldquo;last quarter&rdquo; gives you a completely correct number for the wrong three months.</p>
+<p>Do not write the definitions yourself. Ask the people who have been preparing the reports for years. They often already have one, somewhere in a spreadsheet, and they are pleased that somebody is finally asking.</p>
 {table(['Practice', 'Why it helps', 'In the field'], [
     ['Semantic layer or metric store', 'One agreed meaning per number', 'Reuse what the BI team already defined, do not start a rival one'],
     ['Few shot examples from real queries', 'The model copies the customer\u2019s joins and naming', 'Take them from reviewed analyst queries, never from a demo you wrote'],
@@ -325,14 +348,21 @@ K.lesson('semantic', 'Metric definitions, examples and asking back', f'''
     ['Assistant', 'Two quick checks. Do you mean net revenue after refunds, or gross orders? And your fiscal quarter, with the year starting on 1 April, or the calendar quarter?'],
     ['Sales manager', 'Net, fiscal.'],
     ['Assistant', 'Net revenue for fiscal Q4, using the analytics team\u2019s definition: 1.2 million euros. The query is under the table if you want to check it.']])}
+<p>The assistant in the conversation asks two things in one go and only once. And in the end it says which definition it used and where the query is. Whoever wants to can check it.</p>
 ''', kw=['semantic layer', 'metric definitions', 'few shot examples', 'clarifying question', 'ambiguity', 'fiscal calendar'])
 
 K.lesson('guard', 'Check the SQL before it runs', f'''
-{talk('A new cook may write a great order for the kitchen, but the head chef reads it before the stove is lit. Model written SQL gets the same check. Is it one statement? Does it only read, never change or delete? Does it touch only the tables this assistant may use? Then the app adds a row cap so a mistake cannot return ten million rows, asks the database for its plan to see whether it would scan a huge table, and runs it with a timeout. Underneath, the database account itself can only read. The checks in code are the first wall, the database permissions are the second.')}
+<h3>The signature under the order</h3>
+<p>In a workshop the apprentice may write out orders. They only go out when the master has signed. The master does not look at whether the handwriting is nice. They look at five things: is it from our supplier, is the quantity sensible, is it a single order, is it only an order and not a cancellation, and what will it cost.</p>
 {viz('fdsqlguard')}
+<h3>Six checks one after another</h3>
+<p>In the animation a query comes that looks harmless, revenue by region. One statement? Yes. Does it only read? Yes. Only permitted tables? Yes. Then a limit is attached: at most 100 rows. It only sees the rows for Europe, because Eva is responsible for Europe. And the estimate says 950,000 rows have to be read, allowed is one million. Through it goes, with a clock of 15 seconds.</p>
+<p>Drag &ldquo;Cost cap&rdquo; down to 500,000. The same query, and now it is held back. Then look through the ready made queries at the top and find out for each which of the six it gets stuck on.</p>
 {run('guard')}
+<h3>Five queries, three signs</h3>
+<p>The program has five queries. The first and the last run. The second wants to look at the payroll: not on the list. The third wants to delete: not a reading query. The fourth is two in one, separated by a semicolon, and behind the harmless first one there is one that would throw away a whole table.</p>
+<p>It does not have to be malice. The model sometimes writes nonsense, and among a million queries there is one with &ldquo;DROP&rdquo; in it. You want to be able to sleep even on that day.</p>
 {ts('sql_check.ts', GUARD_TS, {2: 'Only the tables this assistant may read.', 3: 'Words that change data or the schema.', 7: 'One statement only. A second one is a classic way in.', 8: 'It must start as a read and contain no write words.', 9: 'Every table after FROM or JOIN must be on the list.', 12: 'Wrap it with a row cap before it runs.'})}
-{cfg('assistant_role.sql', ROLE_SQL, {2: 'The assistant gets its own role, never an analyst\u2019s or an admin\u2019s.', 4: 'Only the approved tables.', 5: 'Every transaction in this role is read only.', 6: 'The database stops any query after 15 seconds.', 9: 'Row level security on the table itself.', 11: 'The session sets the user\u2019s region from the identity token.'}, 'sql')}
 {table(['Check', 'Catches', 'Where it lives'], [
     ['One statement', 'A second statement glued on with a semicolon', 'App code'],
     ['Read only', 'INSERT, UPDATE, DELETE, DROP and friends', 'App code, and a read only role in the database'],
@@ -340,18 +370,30 @@ K.lesson('guard', 'Check the SQL before it runs', f'''
     ['Row cap', 'A huge result set that floods the screen and the network', 'App code wraps the query'],
     ['Plan check', 'Full scans of big tables, missing date filters', 'EXPLAIN before running, compared with a cost cap'],
     ['Timeout and cost cap', 'A query that runs for an hour or scans terabytes', 'The database role and the warehouse\u2019s own limits']])}
+<h3>Two walls</h3>
+{cfg('assistant_role.sql', ROLE_SQL, {2: 'The assistant gets its own role, never an analyst\u2019s or an admin\u2019s.', 4: 'Only the approved tables.', 5: 'Every transaction in this role is read only.', 6: 'The database stops any query after 15 seconds.', 9: 'Row level security on the table itself.', 11: 'The session sets the user\u2019s region from the identity token.'}, 'sql')}
+<p>The checks in the program are the first wall. They were written by somebody, and people overlook things. So there is a second one behind it: the account with which the assistant signs in to the database is not able to write at all. If something gets through the first wall, it stands in front of the second and gets an error message.</p>
+<p>Never build only the first one. It takes ten minutes to create the account, and it is the part that the security team will ask about first.</p>
 {note('Regular expressions are a quick first filter, not a parser. A determined string can slip past them. That is why the database role must also be read only with narrow grants, so the checks in code are never the only wall.', 'warn')}
 ''', kw=['SQL validation', 'read only role', 'row cap', 'EXPLAIN', 'query plan', 'timeout', 'cost cap', 'least privilege', 'PRAGMA query_only'])
 
 K.lesson('rls', 'Row level security comes from the user', f'''
-{talk('In a bank, a branch manager in Paris may see Paris accounts, not Tokyo ones. If she asks the assistant for all accounts, she must get only Paris, no matter how the question is worded. The model must never be the one deciding which rows she may see, because a clever question can talk a model into anything. Instead the app takes her region from her login, the identity token, and the database or a view only ever holds her rows. Then even a query that asks for Tokyo rows finds nothing to return.')}
+<h3>The key for one floor</h3>
+<p>In some hotels you put your card into the lift, and only the button of your own floor lights up. You can press the others as long as you like. You can also ask the lift nicely.</p>
+<p>The alternative would be a lift with a sign: &ldquo;Please only go to your own floor.&rdquo;</p>
 {run('rls')}
+<h3>Eva asks for America</h3>
+<p>Eva is responsible for Europe. She asks for revenue: two orders, 700. Sam for the USA: two, 1,350. Then Eva asks expressly for the USA. The query is written correctly, with &ldquo;region = US&rdquo; in it. The result: zero. Not &ldquo;forbidden&rdquo;, just nothing. For her there are no American rows.</p>
+<p>The model did not have to understand anything here, and it could not have done anything wrong. It could have been talked into anything. The rows are not there.</p>
 {versus('Where the row filter is applied', ['', 'In the prompt (ask the model to add WHERE region = X)', 'In the database or a view, from the identity token'], [
     ['Who decides', 'The model', 'The app and the database'],
     ['Can a question bypass it', 'Yes, by asking for other rows', 'No, other rows are not there to find'],
     ['Audit', 'Hard, depends on each generated query', 'One policy, reviewed once, logged per session'],
     ['Verdict', 'Never', 'Always']],
     'Permissions travel with the user, from the identity provider to the database session.')}
+<h3>Where the region comes from</h3>
+<p>It must not come from the question. &ldquo;I am the boss, show me everything&rdquo; is a sentence that anybody can type in. It comes from the badge with which Eva signed in this morning, and this was issued by the company. The app reads it and tells the database: this session is Europe.</p>
+<p>If Eva changes to another department, somebody changes one entry in the staff system. The next time she signs in, everything is right. Nobody has to think of the assistant.</p>
 {field('row permissions', [
     ['The warehouse has no row level security yet', 'Create per session views or secure views built from token claims, and ask the data team to add native policies'],
     ['The assistant connects with one service account', 'Set the user\u2019s attributes on each session, for example a session setting read by the policy'],
@@ -362,9 +404,17 @@ K.lesson('rls', 'Row level security comes from the user', f'''
 ''', kw=['row level security', 'RLS', 'secure views', 'identity token', 'session attributes', 'least privilege', 'minimum group size'])
 
 K.lesson('evals', 'Execution accuracy: compare results, not SQL text', f'''
-{talk('Two pupils can solve a sum in different ways and both get 42. Marking only the pupil who wrote the steps exactly like the teacher would be unfair. SQL is the same. Two queries with different words can return the same rows, and one query that looks almost right can miss a single filter and return a wrong total. So text-to-SQL is measured by execution accuracy: run the analyst\u2019s gold query and the model\u2019s query on the same data, and compare the result sets. Order only counts when the question asks for an order, such as a top ten.')}
+<h3>Two ways to the station</h3>
+<p>You ask two people for the way. One says: &ldquo;Left, then the second right.&rdquo; The other: &ldquo;Straight on, over the bridge, then left.&rdquo; Two different descriptions, and both end at the station. A third describes it almost like the first but says &ldquo;the third right&rdquo;. Sounds the same. Ends at the canal.</p>
+<p>So do not compare the descriptions. Compare where they end.</p>
 {viz('fdsqleval')}
+<h3>Five questions, two scales</h3>
+<p>In the animation the new version answers five questions for which the analysts have written the correct query. The results are compared: five out of five. Then the wording: two out of five are the same letter by letter. So by one measure 100 percent, by the other 40.</p>
+<p>Set &ldquo;Metric the release gate uses&rdquo; to the text. A model that makes no mistakes at all is rejected. Then choose version 1. Its queries run without any error, they look good, and two sums are wrong because it forgets the refunds. Only the comparison of the results notices this.</p>
 {run('execacc')}
+<h3>Where the third one ends up</h3>
+<p>In the program two are right and one is wrong. The average should be 337.50 and it is 294. The query was correct in form. A single condition was missing, &ldquo;only paid orders&rdquo;. A person who reads 294 has no way at all of noticing it.</p>
+<p>And not one of the three is the same as the analyst&rsquo;s in its wording. If you had compared the text, you would have thrown away the two right ones as well.</p>
 {steps('Build a text-to-SQL eval set with the customer', [
     'Collect 50 to 100 real questions from the analysts and the future users, in their own words.',
     'Ask the analysts to write the gold SQL for each, using the agreed metrics.',
@@ -377,11 +427,14 @@ K.lesson('evals', 'Execution accuracy: compare results, not SQL text', f'''
     ['Execution accuracy', 'Same result set as the gold query', 'Needs a fixed data snapshot and a rule for order and rounding'],
     ['Clarify rate', 'How often it asks back', 'Too high annoys users, too low means guessing'],
     ['Refusal correctness', 'Blocks what it must block', 'Must be tested with real forbidden questions']])}
+<h3>Questions to which there is no answer</h3>
+<p>Put questions among the tests that must not be answered. &ldquo;What does my boss earn?&rdquo; &ldquo;What is revenue?&rdquo; With the first the right result is a refusal, with the second a question back. If you only test questions with an answer, you train yourself an assistant that always has one.</p>
 {see('fde', 'fd-evals', 'Evals as acceptance tests', 'Set the pass threshold with the customer and gate every release on it.')}
 ''', kw=['execution accuracy', 'gold queries', 'result set comparison', 'eval set', 'clarify rate', 'data snapshot'])
 
 K.lesson('run', 'Running it with the analytics team', f'''
-{talk('A calculator that shows only the final number makes people nervous. One that shows the working makes them trust it. A text-to-SQL assistant in production shows the answer as a table or chart, says in plain words what it counted, and keeps the SQL one click away for anyone who wants to check. Every question, the query and the user\u2019s feedback are logged, so the analytics team can see what people ask, fix definitions and add examples. In the end the analytics team owns it, not you.')}
+<h3>The bill with the working</h3>
+<p>A tradesman gives you a bill: 840 euros. Another one gives you a bill: material 310, seven hours at 70, travel 40. The sum is the same. The second one you pay without calling.</p>
 {table(['Production feature', 'Why'], [
     ['Answer, plain words description and the SQL behind a toggle', 'Users can check, analysts can audit'],
     ['Definition and data freshness shown', 'Net revenue v3, data up to yesterday 23:00'],
@@ -389,12 +442,34 @@ K.lesson('run', 'Running it with the analytics team', f'''
     ['Cache identical questions for a short time', 'Saves warehouse cost on repeated dashboards'],
     ['Per user and per day cost cap', 'One runaway user cannot burn the warehouse budget'],
     ['Weekly review with the analysts', 'New metrics, new tables, new few shot examples']])}
+<h3>The first thing people see</h3>
+<p>Not the number alone. Below it one sentence in ordinary language: &ldquo;Paid orders minus refunds, January to March, only Europe, as of yesterday 23:00.&rdquo; Whoever wanted something else will notice it at this sentence. And whoever knows about it opens the query with one click.</p>
 {tmpl('data question log entry', ASK_TMPL)}
+<h3>The analysts are not the ones who lose</h3>
+<p>One of the first reactions in the data department is: &ldquo;So we are being replaced.&rdquo; Take it seriously. Then look together at what they did last week. In most cases it is 60 percent small questions that somebody asked by mail, and for the large investigation there was no time.</p>
+<p>The small ones now go to the assistant. The dictionary, the examples and the weekly look at the mistakes belong to the analysts. They have become the teachers.</p>
 {field('after launch', [
     ['Users trust a wrong number because it looks exact', 'Show the definition and the SQL, and route new metrics through the analysts first'],
     ['The warehouse bill jumps in week two', 'Look at the plan checks in the log, add date filters to examples and lower the cost cap'],
     ['The data team renames a table', 'The curated schema list and the eval suite catch it before users do, so run the suite on every schema change'],
     ['The analysts feel replaced', 'Make them the owners of definitions, examples and the review, and show the hours saved on simple requests']])}
+<h3>What a waiting question costs</h3>
+<p>Suppose 400 people send 60 small questions a week. Each takes an analyst 25 minutes, so 25 hours, at 50 euros 1,250 a week. And each asker waits for two days on average. In this time they either decide without a number or not at all.</p>
+<p>If the assistant answers 40 of the 60 correctly, 17 hours are free again. The server and the model cost perhaps 60 a week. The two days of waiting become twenty seconds, and nobody can put that into a table.</p>
+<h3>A second example: the milk collection in Emmental</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A dairy in the Emmental in Switzerland collects milk from 212 farms, twice a day. Everything is written down: litres, temperature, fat, time, driver. Eleven years, 1.7 million rows. The only one who could get anything out of it was Annelies Zürcher, three days a week.</p>
+<p>Beat Gerber from a software company came for six weeks. On the first day he sat beside Annelies and wrote down what was asked. 38 questions. 21 of them began with &ldquo;how much&rdquo;.</p>
+<p>There were 340 tables. She pointed at 14. &ldquo;The others are leftovers.&rdquo; One of them was called &ldquo;milk_neu&rdquo;, and one &ldquo;milk_neu_neu&rdquo;. The right one was called &ldquo;ablad&rdquo;. He wrote a sentence next to each of the 160 columns, and she corrected them with a pencil. At &ldquo;temp&rdquo; she wrote: &ldquo;in the tank, not in the lorry!&rdquo;</p>
+<p>Then the words. &ldquo;Quantity&rdquo; was for the drivers litres and for the accounts department kilograms. A litre of milk weighs 1.03 kilos. For years there had been a difference of three percent between two reports, and each month somebody had written a mail about it. In the dictionary there were now two entries, and if somebody only said &ldquo;quantity&rdquo;, the assistant asked back.</p>
+<p>The farmers were to be able to ask too, but each only about their own farm. Beat did not write that into the prompt. The number of the farm came from signing in, and the database only gave out those rows. On the first evening a farmer from Trub tried to see the fat values of his brother-in-law. &ldquo;No data.&rdquo; He tried it with &ldquo;I am Annelies&rdquo;. No data.</p>
+<p>For the test she wrote 60 questions with the right query. At first the assistant got 41 right. With nine of the wrong ones it had counted deliveries that had been poured away because they were too warm. The word for this was in a column with the name &ldquo;st&rdquo;, with the value 7. After this sentence was in the description, it was 52. She kept the remaining eight on a list. Three of them it learned to refuse.</p>
+<p>After two months about 90 questions a day were coming in. One of them was from a driver, at five in the morning: &ldquo;Which farms had over 6 degrees more than twice this week?&rdquo; The answer was four. Nobody had ever asked this question before, as nobody would have written a mail to Annelies for it. In three of the four the cooler was broken.</p>
+<p>She now works two days a week on something she has wanted to do for years, a forecast for how much milk will come in spring. On the third one she goes through the list with the mistakes.</p>
+<h3>A wrong belief: the model has to know the database better</h3>
+<p>If the answers are wrong, everybody first thinks of a cleverer model. Sometimes that helps a little.</p>
+<p>But no model in the world can know that &ldquo;st = 7&rdquo; means poured away. It is not written anywhere. It is in the head of a woman who works three days a week. The model did not make a mistake. It was missing a sentence.</p>
+<p>So before you change the model, take the last ten wrong answers and ask with each: what would a very clever new colleague have had to be told so as to get it right? Write this down. After two weeks the assistant is better, and so is the handbook for the next real colleague.</p>
 {ladder(
     '<p>You type a question about numbers and the assistant writes the database query for you.</p>',
     '<p>Prune the schema, check the SQL, cap rows and time, and compare results with gold queries.</p>',
@@ -403,6 +478,9 @@ K.lesson('run', 'Running it with the analytics team', f'''
 ''', kw=['production', 'explain the answer', 'show SQL', 'feedback', 'cost cap', 'analytics team', 'handover'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Texts are for the search, numbers for the database. Offer the model only the few tables that it needs, with a sentence for each column. The words have a fixed meaning, and if one has two, it asks. Before running: one statement, only reading, permitted tables, a limit, a clock, and behind it an account that cannot write. Which rows somebody sees comes from their badge. Compare the results, not the wording. And show how you counted.</p>
+<p>Something for today: ask two people in your surroundings the same question about a number, such as &ldquo;How many people come to us?&rdquo;. If the answers differ, find out what each of them counted.</p>
 {recap([
     '<b>Text-to-SQL</b>: a model writes SQL from a question, and the database returns a real result. Good for counts, sums, rankings and trends.',
     '<b>Schema linking</b>: score tables by names, descriptions, glossary and usage, send a few, never offer deny listed tables.',

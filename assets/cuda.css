@@ -42,10 +42,13 @@
 .ck-flow{list-style:none; counter-reset:gf; display:flex; flex-wrap:wrap; gap:10px; padding:0; margin:14px 0}
 .ck-flow li{counter-increment:gf; flex:1 1 150px; min-width:0; border:1px solid var(--cv-line); background:var(--cv-soft); border-radius:12px; padding:8px 10px 10px; position:relative}
 .ck-flow li::before{content:counter(gf); position:absolute; top:-9px; left:-6px; width:22px; height:22px; border-radius:50%; background:var(--cv); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center}
-.ck-flow li b{display:block; font-size:14px} .ck-flow li span{display:block; font-size:13.5px; color:var(--ink2); line-height:1.45}
+.ck-flow li b{display:block; font-size:14px} .ck-flow li span{overflow-wrap:anywhere; display:block; font-size:13.5px; color:var(--ink2); line-height:1.45}
 
 /* animation readouts */
 .cudap .cvz .z-read pre{white-space:pre-wrap; font-family:var(--font-mono); font-size:12.5px; background:var(--surface2); border-radius:8px; padding:8px 10px; margin:6px 0; max-height:260px; overflow:auto}
 .cudap .cvz .z-read .ok{color:var(--green); font-weight:800}
 .cudap .cvz .z-read .bad{color:var(--red); font-weight:800}
 .cudap .cvz .z-read .warn{color:var(--orange); font-weight:800}
+
+/* long commands inside a sentence wrap on a phone */
+.cv-lesson li code,.cv-lesson p code,.cv-lesson td code{overflow-wrap:anywhere}

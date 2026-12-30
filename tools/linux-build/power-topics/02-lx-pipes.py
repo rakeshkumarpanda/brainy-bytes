@@ -9,20 +9,27 @@ from lxkit import run, sample, lab, play, talk, cmdtable
 K = Kit()
 
 K.lesson('pipe', 'The pipe: one command feeds the next', f'''
-<p>The <b>pipe</b> <code>|</code> connects the stdout of one command to the stdin of the next. No temporary file is needed: data flows straight from one program into the other while both run.</p>
+<h3>The bucket chain</h3>
+<p>A barn is on fire, and the pond is a hundred metres away. If one person runs back and forth with a bucket, the barn will burn down. So the village forms a chain. The first scoops, the second passes on, the third passes on, the last pours. Nobody runs. Everybody makes one small movement, and nobody needs to know what the others are doing. And above all: all of them work at the same time. The first is already scooping the tenth bucket while the last is pouring out the second.</p>
+<p>The vertical line <code>|</code> on the command line forms such a chain. It is called a pipe. It takes what the left command gives out, and hands it to the right one as input. In the last chapter you saw that every program has an opening for in and a chute for out. The pipe puts one under the other.</p>
 {fxs(fx('A | B', 'pipe', 'The output of A becomes the input of B. Errors (stream 2) still go to the terminal.', key=True),
      fx('A | B | C | D', 'pipeline', 'Any number of commands. Each one does a small job.'),
      fx('A 2>&1 | B', 'errors too', 'Send stderr into the pipe as well. Bash also accepts A |& B.'))}
+<p>Before 1973 this did not exist. If you wanted to sort something and then count it, you wrote the intermediate result into a file, then the next one, and at the end you deleted all of them. Doug McIlroy had been asking for years for programs to be joined together like garden hoses. One night Ken Thompson built it in, and the next day, people say, everybody in the building was making chains.</p>
 {run('Your first pipelines', """ls /etc | head -n 5
 cat fruits.txt | sort
 sort fruits.txt | uniq
 ls /usr/bin | wc -l""", note='ls /usr/bin | wc -l counts the programs in /usr/bin of the machine that built this page, so your number will differ.')}
+<p>Read the last line aloud: &ldquo;List the programs, and count the lines.&rdquo; Two words that you already know, and together they are a new question. Nobody has ever written a command called &ldquo;how many programs are there&rdquo;. It is not needed.</p>
+<p>The third block is worth a second look. <code>sort</code> puts the same names one beneath the other, and <code>uniq</code> then removes the repetitions. They are a couple, and the order is not a matter of taste. You will see why in the next lesson.</p>
 {play('lx-pipe')}
+<p>Let the chain in the animation run step by step. After each stage it shows what is in the bucket. This is also exactly the way in which you should build a chain yourself: never the whole line at once. First the first command, look at it. Arrow up, add <code>| sort</code>, look at it. Arrow up, add the next one. If something looks strange, you know at once which member of the chain it was.</p>
 {note('A command that reads a file name never needs cat in front of it: sort fruits.txt does the same as cat fruits.txt | sort with one process less. cat is still handy to start a long pipeline in a readable way.', 'tip')}
-{talk('The pipe is the single most famous idea in Unix. The vertical bar takes the output of one command and feeds it directly into the next one, with no file in between. Doug McIlroy at Bell Labs pushed for this for years, and Ken Thompson added pipes to Unix in 1973, reportedly in a single night. Overnight, the small tools that already existed could be combined into new ones. McIlroy later summed up the Unix way of thinking: write programs that do one thing and do it well, and write programs that work together. A pipeline is exactly that. ls lists, head keeps the first lines, sort sorts, wc counts. None of them knows about the others, yet together they answer questions nobody planned for. Notice that error messages are not sent down the pipe. They still go to your screen, so you see problems while the data keeps flowing.')}
 ''', kw=['pipe', '|', 'pipeline', 'stdout to stdin', 'Unix philosophy', 'McIlroy', '|&'])
 
 K.lesson('sort', 'Sorting and counting: sort, uniq, wc', f'''
+<h3>Books by height or by number</h3>
+<p>If you put books on a shelf by height, volume 10 may stand beside volume 2. If you put them by number, it does not. Neither is wrong. You only have to say what you mean.</p>
 {cmdtable([
     ('sort', 'Sort lines by text', 'sort names.txt'),
     ('sort -n', 'Sort by number, so 9 comes before 10', 'sort -n sizes.txt'),
@@ -38,15 +45,27 @@ K.lesson('sort', 'Sorting and counting: sort, uniq, wc', f'''
 sort nums.txt
 sort -n nums.txt
 sort -rn nums.txt""", note='Plain sort compares characters from the left, so "100" comes before "25" and "9" comes last. sort -n compares numbers.')}
+<p>Look at the first output. 10, 100, 25, 9. That looks like a mistake and is not one. <code>sort</code> compares from the left, character by character, as in a telephone directory. The 1 comes before the 2, and the 2 before the 9. That 100 is larger than 25 it does not see, because it does not see any numbers at all. It sees characters. With <code>-n</code> you say: these are numbers.</p>
+<p>This trap is well hidden. With the numbers 3, 5 and 8 both give the same result, and everything looks fine. Only when the first two digit number arrives does the order topple. If there are numbers in it, always write the <code>-n</code>.</p>
+<p>There is a third order that few people know and that many need. If file names or versions contain numbers in the middle, for instance <code>photo2</code>, <code>photo10</code>, <code>photo9</code>, then neither of the two helps. The version sort <code>sort -V</code> reads the letters as letters and the numbers as numbers, and so puts 2, 9 and 10 in the order in which a person would put them. And for sizes with units, such as <code>4K</code>, <code>2M</code> and <code>1G</code>, there is <code>sort -h</code>, h for human. You will like it when you want to know which folder takes up the most space.</p>
+<h3>The counting trick</h3>
+<p>Now to one of the most useful chains in the whole of Linux. The question is: what occurs how often?</p>
 {run('Counting things', """uniq fruits.txt
 sort fruits.txt | uniq -c
 sort fruits.txt | uniq -c | sort -rn | head -n 2
 sort -t, -k3 -rn marks.csv | head -n 3""", note='uniq only removes repeats that sit next to each other, so on the unsorted file it removes nothing. Sort first. The last line sorts the CSV by its third field, the score.')}
+<p>First <code>uniq</code> alone on the unsorted list. Nothing has disappeared, although apple occurs three times. <code>uniq</code> is a very short sighted clerk. It only compares each line with the one directly before it. If they are the same, it leaves out the second one. If there is something else in between, it does not notice anything.</p>
+<p>So you first let the list be sorted. Now the three apples stand one beneath the other, and the short sighted clerk manages it. With <code>-c</code> it also writes down how many there were. Then sort again, this time by the number, with the largest on top: <code>sort -rn</code>. And of these the first ones: <code>head</code>.</p>
+<p><code>sort | uniq -c | sort -rn | head</code>. Learn this chain like a rhyme. It answers a surprising number of questions. Which error occurs most often. Which visitor calls the most pages. Which word appears most often in a text. Which street has the most deliveries. All that changes is what you pour in at the front.</p>
+<p>The last line of the box sorts a table by its third column. <code>-t,</code> says that the columns are separated by commas, and <code>-k3</code> that the third one counts.</p>
 {note('sort uses the rules of your language setting (locale), which can put capitals and small letters together. Scripts that need the same order everywhere run LC_ALL=C sort, which compares plain byte values.', 'tip')}
-{talk('sort and uniq are a famous pair. sort puts lines in order. By default it compares text from the left, letter by letter, which surprises people with numbers: one hundred comes before twenty five, because the character one comes before two. Add dash n to sort by numeric value, dash r to reverse, and dash k to pick a column. uniq removes repeated lines, but only when the repeats are next to each other. That is why you almost always see sort followed by uniq. With dash c, uniq counts how many times each line appeared. Then a final sort dash r n puts the most common at the top. This short recipe, sort, uniq dash c, sort dash r n, head, is used every day to find the most frequent visitors in a web log, the commonest errors, or the most popular products.')}
 ''', kw=['sort', 'sort -n', 'sort -r', 'sort -k', 'sort -t', 'sort -u', 'sort -h', 'uniq', 'uniq -c', 'uniq -d', 'top N', 'locale'])
 
 K.lesson('cut', 'Slicing and changing text: cut and tr', f'''
+<h3>Scissors and a rubber stamp</h3>
+<p>You have a list with name, street, town and telephone number, and you need only the names. You could copy them out. Or you take a pair of scissors and cut the sheet vertically.</p>
+<p><code>cut</code> is the pair of scissors. With <code>-d</code> you say what the columns are separated by, with <code>-f</code> which one you want.</p>
+<p><code>tr</code> is a stamp. It goes through the text character by character and replaces one with another, or deletes it. It knows nothing of words or lines. &ldquo;Every small letter becomes a capital letter.&rdquo; &ldquo;Delete all the vowels.&rdquo;</p>
 {cmdtable([
     ('cut -d, -f1', 'Field 1 of comma separated lines', 'cut -d, -f1 marks.csv'),
     ('cut -d: -f1,7', 'Fields 1 and 7, separated by colons', 'cut -d: -f1,7 /etc/passwd'),
@@ -61,19 +80,37 @@ cut -d: -f1,7 /etc/passwd | head -n 3
 cut -c12-19 logs/app.log | head -n 3
 tr a-z A-Z < notes.txt
 tr -d aeiou < notes.txt""", note='tail -n +2 drops the header line before counting names. In /etc/passwd field 1 is the user name and field 7 the login shell.')}
+<p>The second chain is a nice little thought in four steps. Take the first column. Leave out the heading. Sort. Each name only once. <code>sort -u</code> does the last two in one go. What comes out is the list of the pupils, although it stands nowhere in the file. It was only hidden in it.</p>
+<p>In <code>/etc/passwd</code> the columns are separated by colons. Field 1 is the name, field 7 the shell. In this way you can see at a glance who can sign in at all. Those with <code>nologin</code> are not people but services.</p>
 {run('Word frequency in one line', """tr ' ' '\\n' < poem.txt | tr A-Z a-z | sort | uniq -c | sort -rn | head -n 3""", note='Split into words, make them lower case, sort, count, sort by count, keep the top three.')}
+<p>This line deserves a minute. The poem goes in. <code>tr</code> replaces each space with a line break, so now every word stands on its own line. The second <code>tr</code> makes everything small, so that Twinkle and twinkle are the same. Then comes the rhyme from the last lesson. You have just written a program for analysing texts, in one line, from parts of which each is fifty years old.</p>
+<p>In the 1980s Doug McIlroy answered a famous programmer in a journal in this way. The other had solved precisely this task in an elegant program with many pages. McIlroy admired it, and then showed a pipeline with six commands. Both were right. But one of them was finished after two minutes.</p>
 {note('cut uses exactly one character as the separator. Columns separated by several spaces, as in ps or ls -l output, need squeezing with tr -s first, or awk, which is covered two chapters later.', 'warn')}
-{talk('cut and tr are small tools that do one job each. cut picks columns. Tell it the separator with dash d and the field numbers with dash f, and it pulls out, for example, just the names from a spreadsheet file, or the user names from the system password file. tr translates characters one for one. tr with a to z and capital A to Z shouts everything in capitals. With dash d it deletes characters, and with dash s it squeezes repeated characters into one. Put them together with sort and uniq and you can count word frequencies in a whole book with one line. In 1986 the computer scientist Donald Knuth wrote a long, carefully crafted program for exactly that task, for a magazine column. Doug McIlroy reviewed it and showed that a six command Unix pipeline gave the same answer. Both approaches have their place, but the story shows how much power small tools have when combined.')}
+<h3>A second example: the lost umbrellas</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the lost property office of a bus company in the north of Spain Nerea types into a table what has been found: date, line, object. After a year there are 3,100 rows. Her boss asks: &ldquo;On which line do people leave the most umbrellas?&rdquo;</p>
+<p>She does not open a spreadsheet. She thinks of the bucket chain and builds it up member by member.</p>
+<p><code>grep umbrella found.csv</code> gives her only the umbrellas, 412 lines. She looks: yes, they are umbrellas. She adds <code>| cut -d, -f2</code>. Now there are only the numbers of the lines. She adds <code>| sort | uniq -c</code>. A little table, how often each line. And finally <code>| sort -rn | head -n 3</code>. Line 7 with 96, line 2 with 61, line 12 with 44.</p>
+<p>This took her three minutes, and most of that was looking. She writes the line down in a text file. The next year, when the boss asks again, it takes four seconds.</p>
+<p>One more thing about her way of working is worth copying. At the second step she did not simply believe the numbers. She counted: the sum of all lines in the little table had to be 412 again, since that was the number of umbrellas. It was 409. Three rows had no line filled in, and the drivers had left the field empty. For her question that did not matter. But she knew it, and could say so when the boss asked. A chain gives you an answer quickly, and just as quickly it gives you a wrong one, if the data has holes. Counting at the beginning and at the end costs ten seconds.</p>
+<p>There is a small second part of the story. Line 7 passes the hospital. People come out relieved or sad, and in either case they do not think of their umbrella. The company has put up a sign at the stop. The number had only been the beginning of the question.</p>
 ''', kw=['cut', 'cut -d', 'cut -f', 'cut -c', 'tr', 'tr -d', 'tr -s', 'columns', 'word frequency', 'Knuth McIlroy'])
 
 K.lesson('status', 'Did the pipeline work: exit status and pipefail', f'''
-<p>Every command ends with an <b>exit status</b>, a number from 0 to 255. 0 means success, anything else means a problem. The shell keeps the last one in <code>$?</code>. A pipeline reports the status of its <b>last</b> command only, which can hide an early failure.</p>
+<h3>The quiet nod</h3>
+<p>You ask a colleague to post a letter. He comes back. You do not ask him to tell you everything. You look at him, and he nods. If he shakes his head, you ask.</p>
+<p>Each command on Linux gives you such a nod when it has finished. It is a number from 0 to 255 and is called the exit status. <code>0</code> means: all right. Everything else means: something was wrong. You do not see it. You can ask for it with <code>$?</code>.</p>
+<p>At first it seems strange that zero is supposed to be good. But there is only one way for something to succeed and many ways for it to fail. So the one zero is kept for success, and the other 255 numbers are free for the reasons.</p>
 {cmdtable([
     ('echo $?', 'Status of the last command or pipeline', 'ls nothere; echo $?'),
     ('echo ${PIPESTATUS[@]}', 'Bash: the status of every command in the last pipeline', 'false | true; echo ${PIPESTATUS[@]}'),
     ('set -o pipefail', 'The pipeline fails if any command in it fails', 'set -o pipefail'),
     ('A && B', 'Run B only if A succeeded', 'mkdir out && cd out'),
     ('A || B', 'Run B only if A failed', 'cd out || echo "no folder"')])}
+<p>With <code>&amp;&amp;</code> and <code>||</code> you react to the nod. <code>mkdir out &amp;&amp; cd out</code> means: only if the first worked, do the second. <code>cd out || echo "could not enter"</code> means: only if it did not work, say this. Between them they are a small &ldquo;if&rdquo; in the middle of the line.</p>
+<p>A few numbers have a fixed meaning, and it pays to recognise them. <code>127</code> means that the shell did not find the command at all, so usually a typing error. <code>126</code> means that it was found but may not be run. <code>130</code> means that somebody pressed Ctrl+C. And <code>grep</code> uses the number in a clever way: 0 means found, 1 means nothing found, 2 means a real error. So a 1 from grep is not a breakdown. It is an answer. Remember this when a script stops for no apparent reason at a place where grep simply had nothing to report.</p>
+<h3>The chain that kept something quiet</h3>
+<p>Now back to the bucket chain, for there is a hole in it. If the first person has no water and hands on empty buckets, the last one still empties them carefully. If you ask the last one whether everything went well, they say: &ldquo;I have poured everything that I received.&rdquo;</p>
 {run('Hidden failures', """cat nothere | sort
 echo "status: $?"
 cat nothere | sort
@@ -84,6 +121,9 @@ echo "with pipefail: $?"
 mkdir -p out && echo "made out"
 cd nothere || echo "could not enter"
 yes | head -n 3""", note='Without pipefail the pipeline reports 0 because sort succeeded, even though cat failed with status 1. yes prints y for ever, but stops quietly once head has its three lines, because writing to a closed pipe ends it with the signal SIGPIPE.')}
+<p>Look at the first case. The file <code>nothere</code> does not exist. <code>cat</code> complains and fails. But <code>sort</code> received nothing, sorted it, and was satisfied. The status of the whole chain is 0. The nod of the last one counts, and the first is not asked.</p>
+<p>In a script that runs alone at night this is dangerous. The backup reports success and has saved nothing. There are two remedies. <code>PIPESTATUS</code> shows the nod of every member. And with <code>set -o pipefail</code> the chain only counts as successful if everybody nodded. In every serious script this is one of the first lines.</p>
+<p>The last command in the box shows something nice. <code>yes</code> writes y without end. By itself it would never stop. But <code>head</code> takes three lines and goes home. When <code>yes</code> then wants to hand over the fourth, there is nobody there any more. The kernel tells it so, and it stops too. A chain therefore ends as soon as the last person has enough. That is why you may even look at the first ten lines of a gigantic file without having to wait for the rest.</p>
 {lab('Build data pipelines', [
     ('Show the fruits in sorted order.', 'sort fruits.txt', [{'cmd': r'sort'}, {'out': '^apple\\napple\\napple\\nbanana'}]),
     ('Count how many times each fruit appears (sort, then uniq -c).', 'sort fruits.txt | uniq -c', [{'cmd': r'sort.*\|\s*uniq\s+-c'}, {'out': '3 apple'}]),
@@ -92,17 +132,27 @@ yes | head -n 3""", note='Without pipefail the pipeline reports 0 because sort s
     ('Count the number of different subjects in <code>marks.csv</code>.', 'cut -d, -f2 marks.csv | tail -n +2 | sort -u | wc -l', [{'cmd': r'cut.*-f\s*2.*wc\s+-l'}, {'out': '^3$'}]),
     ('Show the poem in capital letters.', 'tr a-z A-Z < poem.txt', [{'cmd': r'tr\s+'}, {'out': 'TWINKLE TWINKLE'}]),
     ('Count how many files are in <code>/etc</code>.', 'ls /etc | wc -l', [{'cmd': r'ls\s+/etc\s*\|\s*wc\s+-l'}, {'out': '^\\d+$'}])])}
-{talk('How do you know whether a command worked. Every command finishes with a number called its exit status. Zero means success, and any other number means something went wrong. The shell stores it in dollar question mark. Pipelines have a trap. Their status is the status of the last command only. If cat fails because a file is missing, but sort after it runs happily on empty input, the whole pipeline reports success. In a backup script that can mean a failure nobody notices for months. Bash offers two fixes. The PIPESTATUS array holds the status of every command in the last pipeline, and set dash o pipefail makes the pipeline fail when any part fails. Careful scripts turn pipefail on at the top, as you will see in the scripting section.')}
 ''', kw=['exit status', '$?', 'PIPESTATUS', 'pipefail', '&&', '||', 'SIGPIPE', 'yes | head'])
 
 K.lesson('levels', 'Pipes from school to research', f'''
+<h3>Somebody has to wait</h3>
+<p>What happens if the first person in the chain is much quicker than the second. Buckets pile up. Between two commands there is room for a certain amount, 64 kilobytes as a rule. When it is full, the kernel stops the left one until the right one has caught up. When it is empty, the right one waits. Nobody has to arrange this. The chain adapts by itself to its slowest member.</p>
+<p>From this you can see where it is worth making something quicker. If the third member is slow, it is of no use to speed up the first. That is why experienced people put the member that throws the most away as far forward as possible. First <code>grep</code>, then <code>sort</code>. Sorting a hundred lines is quicker than sorting a million and then throwing almost all of them away.</p>
 {ladder(
     '<p>The | symbol sends the output of one command into the next. sort orders lines, uniq -c counts repeats, cut picks columns, tr changes letters and wc -l counts lines. Joined together they answer questions in one line.</p>',
     '<p>A pipeline connects stdout of each command to stdin of the next and runs all of them at the same time. Filters read stdin and write stdout. The pipeline status is that of the last command unless pipefail is set, and PIPESTATUS holds every status.</p>',
     '<p>The shell calls pipe() to get a pair of descriptors, forks one child per command and uses dup2() to wire them. The kernel buffers data in the pipe, 65,536 bytes by default on Linux, and blocks a fast writer until the reader catches up, which gives natural flow control. When the reader exits, the next write sends SIGPIPE to the writer. Bash runs each part of a multi command pipeline in a subshell, so echo hi | read x sets x only in a child, unless shopt -s lastpipe is used.</p>',
     '<p>The pipe and filter style influenced software architecture (Shaw and Garlan), stream processing systems such as Apache Kafka and Apache Flink, and dataflow languages. Research on shell performance, such as the PaSh project (EuroSys 2021), automatically turns ordinary pipelines into parallel ones that use many CPU cores while giving the same output.</p>')}
 {scene('the slow website', '<p>A site slows down and the engineer suspects a single visitor. One line answers it: <code>cut -d" " -f1 access.log | sort | uniq -c | sort -rn | head -n 5</code>. It prints the five IP addresses with the most requests. One address with 400,000 requests in an hour stands out, and a firewall rule blocks it.</p>')}
-{talk('Inside the computer, a pipe is a small buffer in the kernel with two ends, one for writing and one for reading. The shell creates the pipe, starts both programs at the same time, and connects the writer to one end and the reader to the other. On Linux the buffer holds sixty four kilobytes. If the writer is faster, the kernel pauses it until the reader catches up, so memory never fills up. When the reader stops early, as head does, the writer receives a signal called SIGPIPE and ends quietly. The pipe and filter idea spread far beyond the shell. Large data systems such as Apache Kafka are built on the same thinking: small steps connected by streams. Researchers have even built tools, such as the PaSh project presented in 2021, that take an ordinary shell pipeline and run it in parallel on many processor cores automatically.')}
+<h3>The idea behind it, in three sentences</h3>
+<p>The people who built Unix wrote down how they wanted to work. Write programs that do one thing and do it well. Write programs that work together. Write programs that handle text, because that is a language that everybody understands.</p>
+<p>Think of building bricks with which children have been building castles for decades. The bricks have hardly changed. There are not many kinds of them. But because every brick fits on every other one, the number of possible castles is endless. A finished plastic castle would be more beautiful on the first day, and on the second day boring.</p>
+<p>This is why it pays to learn twelve small commands well instead of looking for the one great program. <code>sort</code> does not know that it is counting umbrellas. It does not have to know. Whoever put the chain together knows.</p>
+<h3>A wrong belief: for real data you need a real program</h3>
+<p>A pipeline looks like a makeshift solution, and people think that a proper tool has to follow. Often that is not true. <code>sort</code> can sort files that are larger than the memory, by writing intermediate results to the disk. A pipeline spreads itself over several processors, because every member is a program of its own. Files with many millions of lines are processed in this way every day. There are limits, for example if a text itself contains commas or line breaks. Then you should take a tool that knows about tables. But you will be surprised how rarely you reach them.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>|</code> hands the output of the left command to the right one, and both work at the same time.</li><li>Build a chain up member by member and look at the result each time.</li><li><code>sort | uniq -c | sort -rn | head</code> answers &ldquo;what occurs most often&rdquo;.</li><li>Numbers need <code>sort -n</code>. <code>uniq</code> only sees neighbours, so sort first.</li><li>0 means success. In a chain only the last one counts, unless you set <code>pipefail</code>.</li></ul>
+<p>Something for today: take a text of your own, a letter or a longer mail, save it as a file, and find out with the line from this chapter which ten words you use most often. The first places are boring, the words that everybody uses. Somewhere around place eight something appears that surprises you. That is your word.</p>
 ''', kw=['pipe()', 'pipe buffer', '65536', 'flow control', 'SIGPIPE', 'subshell', 'lastpipe', 'PaSh', 'stream processing'])
 
 K.quiz('e', 'What does the | symbol do?', ['Ends a command', 'Sends the output of one command into the next', 'Runs a command as root', 'Saves output to a file'], 1, 'Pipe.', 'The pipe connects stdout of the left command to stdin of the right one.')

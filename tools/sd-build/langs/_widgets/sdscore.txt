@@ -1,0 +1,49 @@
+//== java
+List<Score> allowed(List<Score> history, String promise, int n) {
+    int size = history.size();
+    return switch (promise) {
+@strong         case "strong" -> history.subList(size - 1, size);
+@bound         case "bounded" -> history.subList(size - 1 - n, size);
+@mono         case "monotonic" -> history.subList(n, size);
+@prefix         case "prefix" -> history;
+@event         default -> homes.stream().flatMap(h ->
+@event             aways.stream().map(a -> new Score(h, a))).toList();
+    };
+}
+//== typescript
+type Score = [home: number, away: number];
+
+function allowed(history: Score[], promise: string, n: number) {
+@strong   if (promise === "strong") return history.slice(-1);
+@bound   if (promise === "bounded") return history.slice(-1 - n);
+@mono   if (promise === "monotonic") return history.slice(n);
+@prefix   if (promise === "prefix") return history;
+@event   return homes.flatMap(h => aways.map(a => [h, a]));
+}
+//== go
+func allowed(history []Score, promise string, n int) []Score {
+	size := len(history)
+	switch promise {
+@strong 	case "strong": return history[size-1:]
+@bound 	case "bounded": return history[size-1-n:]
+@mono 	case "monotonic": return history[n:]
+@prefix 	case "prefix": return history
+	}
+	var all []Score
+@event 	for _, h := range homes {
+@event 		for _, a := range aways { all = append(all, Score{h, a}) }
+@event 	}
+	return all
+}
+//== rust
+fn allowed(history: &[Score], promise: &str, n: usize) -> Vec<Score> {
+    let size = history.len();
+    match promise {
+@strong         "strong" => history[size - 1..].to_vec(),
+@bound         "bounded" => history[size - 1 - n..].to_vec(),
+@mono         "monotonic" => history[n..].to_vec(),
+@prefix         "prefix" => history.to_vec(),
+@event         _ => homes.iter().flat_map(|&h|
+@event             aways.iter().map(move |&a| (h, a))).collect(),
+    }
+}

@@ -43,11 +43,11 @@ def count_matches(lines, iocs):
 
 # ================================================================== task 2: ATT&amp;CK tactic coverage
 # rules is a list of tactic names, one per rule (a tactic may repeat). Write tactic_coverage(rules,
-# total=14) that returns the percent of tactics with at least one rule, rounded to 1 decimal.
+# total=15) that returns the percent of tactics with at least one rule, rounded to 1 decimal.
 # Why it works: Counting techniques gives a much harder and more honest picture, since a tactic can
 # have dozens of techniques.
 
-def tactic_coverage(rules, total=14):
+def tactic_coverage(rules, total=15):
     covered = len(set(rules))
     return round(covered / total * 100, 1)
 
@@ -68,7 +68,7 @@ def posterior(prior, ratios):
 if __name__ == "__main__":
     results = []
     results.append(check("Task 1: Count log lines that match indicators", [('count_matches(["a 1.2.3.4", "b evil.example", "c ok"], ["1.2.3.4", "evil.example"])', 2), ('count_matches(["x 1.2.3.4 evil.example"], ["1.2.3.4", "evil.example"])', 1), ('count_matches([], ["1.2.3.4"])', 0), ('count_matches(["clean"], [])', 0)]))
-    results.append(check("Task 2: ATT&amp;CK tactic coverage", [('tactic_coverage(["Execution", "Impact"])', 14.3), ('tactic_coverage(["Execution", "Execution"])', 7.1), ('tactic_coverage([])', 0.0), ('tactic_coverage(["A", "B", "C", "D"], total=4)', 100.0)]))
+    results.append(check("Task 2: ATT&amp;CK tactic coverage", [('tactic_coverage(["Execution", "Impact"])', 13.3), ('tactic_coverage(["Execution", "Execution"])', 6.7), ('tactic_coverage([])', 0.0), ('tactic_coverage(["A", "B", "C", "D"], total=4)', 100.0)]))
     results.append(check("Task 3: Bayes with likelihood ratios", [('posterior(0.2, [4])', 0.5), ('posterior(0.2, [4, 4])', 0.8), ('posterior(0.2, [4, 9, 1])', 0.9), ('posterior(0.01, [9])', 0.0833), ('posterior(0.5, [])', 0.5)]))
     if all(results):
         print("Every task passes. Well done!")

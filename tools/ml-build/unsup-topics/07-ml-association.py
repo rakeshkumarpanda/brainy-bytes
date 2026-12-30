@@ -106,14 +106,28 @@ print("rules with lift below 1:", int((rules["lift"] < 1).sum()), "of", len(rule
 ''', long=True)
 
 K.lesson('idea', 'Items that go together: support, confidence and lift', f'''
+<h3>The baker who knows what you want</h3>
+<p>At the counter you say: &ldquo;Four rolls, please.&rdquo; The baker&rsquo;s wife is already reaching for the butter and looks at you questioningly. You nod. How did she know? She has been standing there for twenty years. She has never written down a statistic. But she has seen ten thousand people buying rolls, and most of them wanted butter as well.</p>
+<p>A computer can learn the same thing from the till receipts. It is given a pile of shopping baskets, nothing else. No names, no questions, no answers. And it is supposed to find out which things go together.</p>
+<p>That sounds easy. Count what often appears together, and you are finished. But if you do this, you first discover that rolls go with plastic bags, since plastic bags go with everything. So one needs a way of telling real friends from things that are simply everywhere. For this there are three numbers. They are the core of the chapter.</p>
 {src('Agrawal, Imielinski and Swami (SIGMOD 1993), Brin, Motwani, Ullman and Tsur (SIGMOD 1997), and Tan, Steinbach and Kumar, Introduction to Data Mining chapter 5.')}
 {viz('mlrules')}
+<p>Ten baskets. At the top you choose &ldquo;if this&rdquo; and &ldquo;then that&rdquo;. Begin with bread and butter. Then bread and milk, and look at the third number. It is close to 1, although many people buy both. Then take tea and biscuits. Few people do it, but whoever takes the one takes the other. Try to guess the third number each time before you look.</p>
 {wwh('<b>Association rule mining</b> finds rules of the form "if a basket has A, it often also has B" in lists of transactions. Three numbers judge a rule: <b>support</b> (how often A and B appear together), <b>confidence</b> (how often B appears when A does) and <b>lift</b> (confidence compared with how common B is anyway).',
      'Shops use rules for shelf layout, bundles and "frequently bought together" offers. The same idea finds symptoms that occur together, web pages visited in the same session, and features of software that are used together. It needs no labels.',
      'Count baskets. support(A &rArr; B) = count(A and B) / n, confidence = support(A and B) / support(A), lift = confidence / support(B). Keep rules with enough support to matter, enough confidence to act on, and lift clearly above 1.')}
+<p>Support: how often does it happen at all, both together? If it is 1 basket in 10,000, it can be as interesting as it likes, nobody will rearrange a shelf for it.</p>
+<p>Confidence: of those who bought bread, how many also took butter? This is the nod at the counter.</p>
+<p>Lift: is this more than among everybody else? This is the question about the plastic bag.</p>
 {run('measures')}
+<p>7 of 10 baskets have bread, 5 have butter, and 5 have both. Confidence 0.714, that is 5 of 7. Without knowing anything about the bread, butter would be in half of the baskets. 0.714 divided by 0.5 is 1.429. So whoever has bread is almost one and a half times as likely to have butter as somebody chosen at random.</p>
+<p>Take the case of the plastic bag once more with numbers. Suppose the bag is in 90 of 100 baskets. &ldquo;If bread, then bag&rdquo; has a confidence of about 90 per cent, which looks like a law of nature. But without knowing anything about the bread it would be 90 as well. 90 divided by 90 is 1. So the bread has told you nothing about the bag. Between 0.9 and 1.1 there is usually nothing to discover.</p>
+<p>And notice something: all five who bought butter also bought bread. In the other direction the confidence is therefore 100 per cent. &ldquo;If butter, then bread&rdquo; is a much more certain sentence than &ldquo;if bread, then butter&rdquo;. The lift, however, is the same in both directions. It only says how strongly two things attract each other, not who is pulling whom.</p>
 {note('Bread is in 7 of 10 baskets, butter in 5, and both in 5. So every basket with butter also has bread. Confidence(bread &rArr; butter) = 0.5 / 0.7 = 0.714, and lift = 0.714 / 0.5 = 1.43: buying bread makes butter 43% more likely than in a random basket.', 'exam')}
+<h3>The rule that sounds good and is wrong</h3>
 {run('lift_trap')}
+<p>&ldquo;72 per cent of the people who buy cereal also buy milk!&rdquo; Somebody will put that on a slide in a meeting, and everybody will nod. Of course, cereal and milk.</p>
+<p>But 80 per cent of all customers buy milk. So cereal buyers buy it less often than the rest. Lift 0.9. Perhaps they eat it with yoghurt. The rule with the high percentage says exactly the opposite of what everybody thinks when they hear it. Whenever somebody tells you &ldquo;so and so many per cent of the X also do Y&rdquo;, ask back immediately: &ldquo;And how many of the others?&rdquo;</p>
 {note('72% of cereal buyers also buy milk, which sounds like a strong rule. But 80% of all shoppers buy milk. Cereal buyers are slightly less likely to buy milk than everyone else, so the lift is 0.9. Confidence alone can mislead whenever the right hand side is very common.', 'exam')}
 {fxs(fx('Support', 'supp(A &rArr; B) = P(A &cap; B)', 'Share of baskets with both.', key=True),
      fx('Confidence', 'conf(A &rArr; B) = P(B | A) = supp(A &cap; B) / supp(A)', 'Not symmetric.', key=True),
@@ -121,22 +135,34 @@ K.lesson('idea', 'Items that go together: support, confidence and lift', f'''
 ''', kw=['association rules', 'market basket analysis', 'support', 'confidence', 'lift', 'itemset'])
 
 K.lesson('apriori', 'Apriori: finding frequent itemsets fast', f'''
+<h3>If nobody likes the soup, nobody orders soup with bread</h3>
+<p>A large supermarket has 30,000 products. How many pairs are there? 450 million. How many groups of three? Four and a half trillion. Nobody can count that, not even a computer. At first this looks hopeless.</p>
+<p>Then there is a thought that is so simple that one laughs. In a restaurant hardly anybody orders the lentil soup, three people a week. How often does &ldquo;lentil soup and bread&rdquo; appear? At most three times. Certainly not more often. And &ldquo;lentil soup, bread and wine&rdquo;? At most three times as well. So one does not need to count any combination with lentil soup at all. What is rare on its own cannot become frequent in company.</p>
+<p>This is the Apriori rule. One counts the single products first and throws out everything that is rare. Only from those that are left does one form pairs. Count, throw out. Only from the pairs that are left, threes. At every level the pile becomes smaller, and at the end nothing is left over.</p>
 {src('Agrawal and Srikant, Fast Algorithms for Mining Association Rules (VLDB 1994).')}
 {viz('mlapriori')}
+<p>How low should the limit be? Turn the question round: how many baskets do you need in order to believe a rule? With 3 it could be a single family that shops here three times. With 50 or 100 it is a habit. So think in numbers of baskets, not in per cent, and work out the percentage afterwards. And if the computer has not finished after ten minutes, the limit is too low.</p>
+<p>In the animation you set how often something has to appear to count as frequent. With 1 nearly everything survives, and there is a great deal to count. With 5 hardly anything is left after the first round. Look for the point at which the list is just the right length to read.</p>
 {wwh('Rules come from <b>frequent itemsets</b>: sets of items that appear in at least a minimum share of baskets. <b>Apriori</b> finds them level by level. Its key fact, the <b>Apriori property</b>, is that every subset of a frequent itemset is also frequent, so a set with any infrequent subset can be skipped without counting.',
      'With d items there are 2<sup>d</sup> &minus; 1 possible itemsets, far too many to count for a shop with 10,000 products. The Apriori property cuts the search down to the few sets that could still be frequent.',
      'Count single items and keep the frequent ones. Join frequent sets of size k into candidates of size k + 1, drop any candidate with an infrequent size k subset, count the rest, and repeat until no candidates remain. Then split each frequent itemset into rules and keep those with high confidence.')}
 {run('apriori')}
+<p>Follow it on paper, there are only ten baskets. Six products, one of them appears only twice, the biscuits, so out it goes. Five products give ten pairs. Four of them survive. From these a single group of three is still possible, bread with butter and milk, and it is in three baskets. Finished.</p>
+<p>Why was &ldquo;bread, butter, jam&rdquo; not counted? Bread with butter is frequent, and bread with jam too. But butter with jam is only in two. So the three together cannot be in more than two. Struck off without looking into a single basket.</p>
 {note('With a minimum of 3 baskets, 5 of the 6 items are frequent (biscuits is in only 2). The 5 frequent items give 10 candidate pairs, and 4 pairs survive. Joining those pairs gives triples such as bread, butter and jam, but butter and jam appear together only twice, so that triple is skipped without counting. Only bread, butter and milk is counted, and it is frequent.', 'exam')}
 {run('matrix_counts')}
+<p>If there are not many products, there is a table that does it all at once. In every cell it says how often the row and the column were in the same basket. On the diagonal is how often each one was there on its own, bread 7, butter 5. A single multiplication, and all the pairs are counted.</p>
 {note('For pairs, one matrix product does all the counting: with X the basket by item table of 0s and 1s, X<sup>T</sup> X holds the number of baskets containing each pair of items, with single item counts on the diagonal. Bread and butter appear together in 5 baskets, a support of 0.5.', 'tip')}
 ''', kw=['Apriori', 'frequent itemsets', 'Apriori property', 'candidate generation', 'minimum support', 'pruning'])
 
 K.lesson('rules', 'From itemsets to a table of rules', f'''
+<h3>A list that somebody can read</h3>
+<p>Now one has the frequent groups. Each one can be turned into several sentences. From &ldquo;tea and biscuits&rdquo; one gets &ldquo;if tea, then biscuits&rdquo; and &ldquo;if biscuits, then tea&rdquo;. Each one gets its numbers, and one sorts.</p>
 {wwh('Each frequent itemset can be split into a left side and a right side to make rules. Each rule then gets its support, confidence and lift, plus <b>leverage</b> (supp(A &cap; B) &minus; supp(A) supp(B)) and <b>conviction</b> ((1 &minus; supp(B)) / (1 &minus; confidence)). Sorting the table by lift shows the strongest links.',
      'A real shop produces thousands of rules, most of them obvious, rare or caused by chance. Filtering by support, confidence and lift, and reading the top of the table with domain knowledge, turns that into a few useful actions.',
      'Put the transactions in a one hot table (one column per item), compute supports with column means, then confidence and lift for each candidate rule. In Python the mlxtend package offers apriori, fpgrowth and association_rules, but the core is just this counting, which runs here with pandas alone.')}
 {run('rules_table')}
+<p>A thousand invented purchases, and three habits had been hidden inside. Whoever has bread often takes butter. Tea, biscuits. Coffee, sugar. And exactly these three are at the top, with a lift of 1.97, 1.82 and 1.79. All the other 38 rules have a lift below 1. So the method found the three needles, and nothing else stood out.</p>
 {note('The three habits built into the simulation come out on top: bread with butter (lift 1.97), tea with biscuits (1.82) and coffee with sugar (1.79). Each pair appears in both directions with the same lift but different confidence, because lift is symmetric and confidence is not. 38 of the 44 rules with support of at least 5% have lift below 1, so support alone is a poor filter.', 'exam')}
 {table(['Measure', 'Formula', 'Reads as'], [
     ['Support', 'P(A &cap; B)', 'How often the rule applies'],
@@ -144,13 +170,19 @@ K.lesson('rules', 'From itemsets to a table of rules', f'''
     ['Lift', 'P(A &cap; B) / P(A)P(B)', 'Times more likely than chance'],
     ['Leverage', 'P(A &cap; B) &minus; P(A)P(B)', 'Extra share of baskets beyond chance'],
     ['Conviction', '(1 &minus; P(B)) / (1 &minus; P(B | A))', 'How much more often the rule would be wrong if A and B were independent']])}
+<p>Now somebody has to decide what to do with it. This is where it becomes interesting, because there are two opposite answers. Bread and butter belong together. Put them next to each other, so that nobody forgets the butter. Or put them as far apart as possible, so that everybody walks past everything else. The numbers do not say which is right. They only say that these two belong together.</p>
+<p>There are two more columns in the table that you can look at later. Leverage says how many additional baskets this friendship brings, as a share of all of them. A rule with a lift of 40 that concerns three customers a year has almost no leverage. If you want to earn money with it, look here. If you want to understand people, look at lift.</p>
+<p>A good list also contains things one already knows. Do not be annoyed about it. If &ldquo;coffee and sugar&rdquo; were not on it, you would have to suspect that something is wrong with the data. The expected rules are the check, and the unexpected ones are the reward.</p>
 ''', kw=['rule generation', 'leverage', 'conviction', 'one hot encoding', 'mlxtend', 'ranking rules'])
 
 K.lesson('fpgrowth', 'FP-Growth, big data and pitfalls', f'''
+<h3>Order the shelves before you search</h3>
 {src('Han, Pei and Yin, Mining Frequent Patterns without Candidate Generation (SIGMOD 2000), and Leskovec, Rajaraman and Ullman, Mining of Massive Datasets chapter 6.')}
 {wwh('<b>FP-Growth</b> compresses all baskets into a prefix tree (the FP-tree) where shared beginnings of baskets share a path, then mines frequent itemsets from the tree without generating candidates. On very large data, algorithms such as PCY and SON count pairs with hashing or in parallel chunks.',
      'Apriori scans the data once per level and can generate huge numbers of candidates when the minimum support is low. FP-Growth usually needs only two scans and is much faster on dense data. Knowing the costs helps choose settings that finish.',
      'Start with a minimum support that keeps the result small, raise it if mining is slow, and use FP-Growth for large or dense data. Be careful with rules that only reflect popular items, rules found by testing thousands of pairs (some will look strong by chance), and correlation that is not causation.')}
+<p>Apriori walks past all the baskets again at every level. With a billion baskets on a disk each walk is expensive. FP-Growth only walks past twice.</p>
+<p>The trick is a family tree of the baskets. If one sorts each basket so that the most frequent product comes first, then very many baskets begin the same: bread, bread and milk, bread and milk and butter. These common beginnings are written down only once, with a number for how many people went this way. A billion baskets turn into a tree that fits into memory. From then on one only asks the tree.</p>
 {steps('How an FP-tree is built', [
     'Scan once and count every item. Drop the infrequent items.',
     'Sort the items in each basket by overall frequency, most frequent first.',
@@ -158,9 +190,13 @@ K.lesson('fpgrowth', 'FP-Growth, big data and pitfalls', f'''
     'Link all nodes of the same item with a list, so each item’s paths can be found quickly.',
     'For each item, collect the paths that end in it (its conditional pattern base) and mine them recursively.'])}
 {note('A rule found in the data is a pattern, not a cause. "Diapers and beer" type stories need a test, such as an experiment with shelf placement, before acting on them.', 'tip')}
+<p>You have surely heard the story of beer and nappies. Young fathers are sent to fetch nappies on Friday evening and take beer with them. It is told in nearly every lecture. How much of it is true is disputed, and the tellers rarely mention that. Take it as a reminder of two things: that such lists are fun, and that a good story is not a proof.</p>
+<p>One more trap concerns time. The receipts of a whole year contain Christmas, Easter and the barbecue season. &ldquo;Charcoal and sun cream&rdquo; have a gigantic lift, simply because both are only bought in summer. The two have nothing to do with each other. If you look at the summer months alone, the friendship is suddenly gone. So calculate the best rules once more within a single season.</p>
+<p>Even if two things really do occur together, you do not know why. If you put the beer next to the nappies and sales rise, then you know it. But only if you leave it as it was in a second shop at the same time.</p>
 ''', kw=['FP-Growth', 'FP-tree', 'PCY', 'SON algorithm', 'multiple testing', 'correlation vs causation'])
 
 K.lesson('versus', 'Association rules compared', f'''
+<h3>Not every &ldquo;together&rdquo; is the same</h3>
 {versus('Association rules against nearby methods', ['', 'Association rules', 'Clustering', 'Collaborative filtering', 'Classification'], [
     ['Labels needed', 'No', 'No', 'No (uses ratings or clicks)', 'Yes'],
     ['Finds', 'Items that co-occur', 'Groups of similar records', 'Items a person may like', 'A label for each record'],
@@ -168,9 +204,13 @@ K.lesson('versus', 'Association rules compared', f'''
     ['Personal', 'No, the same for everyone', 'No', 'Yes', 'Per record'],
     ['Readable', 'Very', 'Fairly', 'Less', 'Depends on the model']],
     'use association rules for readable store wide patterns, and collaborative filtering (next chapter) for personal recommendations.')}
+<p>People confuse this chapter with the next one. &ldquo;Customers who bought this also bought&rdquo; sounds like a rule from the basket. The difference is you. The rule does not know you. It says: with bread goes butter, for everybody. The recommender in the next chapter knows what you liked in the past and says something different to you than to your neighbour.</p>
+<p>Rules have a great advantage, however. One can read them out loud. &ldquo;If tea, then biscuits, 67 per cent, 1.8 times as often as usual.&rdquo; Nobody has to believe a machine here. They can go and count.</p>
+<p>And they work wherever there are baskets, even if nobody calls them that. Which symptoms appear together? Which error messages come in the same minute? Which books are borrowed together? Which ingredients are in the same recipes? Each time there is a pile of small lists, and the question is what goes with what.</p>
 ''', kw=['association rules vs clustering', 'association rules vs recommender systems'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Support', 'supp(X) = |{{t : X &sube; t}}| / n', 'Share of transactions t containing itemset X.', key=True),
      fx('Confidence', 'conf(A &rArr; B) = supp(A &cup; B) / supp(A)', 'A &cup; B here means both itemsets in the basket.', key=True),
      fx('Lift', 'lift(A &rArr; B) = supp(A &cup; B) / (supp(A) supp(B))', '1 = independent.', key=True),
@@ -183,15 +223,31 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Lift = 0.6 / 0.3 = 2: butter is twice as likely in a bread basket.',
     eq('Leverage = 0.12 &minus; 0.2 &times; 0.3 = 0.06'),
     'Conviction = (1 &minus; 0.3) / (1 &minus; 0.6) = 0.7 / 0.4 = 1.75.'])}
+<p>Try it in your head once. 1,000 baskets, bread in 200, butter in 300, both in 120. If the two had nothing to do with each other, then of the 200 with bread 30 per cent would have butter by chance, so 60. In fact it is 120. Twice as many. This is all that lift says: how many times more than by chance.</p>
 {deep('Why rule counts explode, and how many rules an itemset gives', '<p>d items give 2<sup>d</sup> &minus; 1 non empty itemsets and 3<sup>d</sup> &minus; 2<sup>d+1</sup> + 1 possible rules, because each item can be on the left, on the right or absent, minus the cases with an empty side. One frequent itemset of size k gives 2<sup>k</sup> &minus; 2 rules. Confidence has a useful partial monotonicity: for a fixed itemset, moving items from the left side to the right side can only lower confidence, so rule generation can prune too. Lift is symmetric and does not have that property. When thousands of rules are tested, some will show high lift by chance, so serious analyses use significance tests or hold out data, as in any multiple testing problem.</p>')}
+<p>Then the two other formulas. Leverage is here 0.12 minus 0.06, so 0.06. In 60 baskets out of 1,000 butter lies next to the bread that would not be there by chance. And conviction asks how often the rule would be wrong if there were no connection, compared with how often it really is wrong. 0.7 against 0.4, that gives 1.75. The larger, the more reliable.</p>
+<p>The box contains a warning that is worth remembering. From ten products one can already make more than 57,000 rules. If you look at 57,000 rules, some of them will look sensational by pure chance, as when 57,000 people toss a coin ten times. That is why one demands a minimum number of baskets, and checks the best rules again with next month&rsquo;s receipts.</p>
+<h3>A second example: the hardware shop in Middelburg</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Middelburg Pieter runs a small hardware shop. Six thousand products, most of them small. He has all the receipts of three years, 88,000 of them, and his daughter Roos runs a search over them on a Sunday.</p>
+<p>First she takes a minimum support of 5 per cent, because that was the number in the example. The answer is a single line. &ldquo;Screws, plastic bag.&rdquo; She laughs. In a shop with 6,000 products hardly anything is in every twentieth basket. She goes down to 0.1 per cent, that is 88 baskets. Now she gets 212 rules.</p>
+<p>She sorts by confidence. At the top: &ldquo;If wallpaper paste, then plastic bag, 91 per cent.&rdquo; &ldquo;If a rubbish bin, then plastic bag.&rdquo; The whole first page is bags. So she sorts by lift, and the bags disappear.</p>
+<p>Now there is: wallpaper and paste, 31. Obvious. Tile adhesive and tile spacers, 44. Pieter nods. Then: mousetraps and steel wool, lift 19. Both stare at it. &ldquo;What do people want with that?&rdquo; Pieter thinks about it and slaps his forehead. &ldquo;They stuff the holes with it. Mice can&rsquo;t gnaw through steel wool.&rdquo; He has been selling both for thirty years, in two different aisles.</p>
+<p>He puts a small basket of steel wool next to the mousetraps, with a slip of paper: &ldquo;For the holes.&rdquo; In the following months three times as many people take both. Is that proof? Roos asks about it. Perhaps there were simply more mice this winter. But the sales of traps have stayed the same. Only the steel wool went up. That is fairly convincing.</p>
+<p>In spring they let the search run again, but this time only on the last three months. Of the best twenty rules, 14 are there again. The other six have disappeared, among them &ldquo;bicycle pump and candles&rdquo;, on which Roos had already written a slip of paper. Eight people in three years, and pure coincidence. Since then nothing gets a slip that has not been found twice.</p>
+<p>One rule they do not use. &ldquo;If rat poison, then rubber gloves, lift 23.&rdquo; It would be easy to hang the gloves next to it. Pieter shakes his head. &ldquo;They should be there anyway, whether they sell or not.&rdquo; And he hangs them up there and writes: &ldquo;Please never without.&rdquo;</p>
+<h3>A wrong belief: the rule says that the one causes the other</h3>
+<p>&ldquo;If tea, then biscuits&rdquo; is written like an instruction, with an arrow. But the arrow is only a way of counting. It might be that the tea makes people want biscuits. It might be the other way round. Or there is a third thing, visitors on Sunday, and both are bought because of them. If you take the tea off the shelf, will fewer biscuits be sold? The receipts do not know that.</p>
 ''', kw=['support formula', 'lift formula', 'Apriori property', 'number of rules', 'multiple testing'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the counter to the tree</h3>
 {ladder(
     '<p>Association rules find things that are often bought or done together, like bread and butter, and say how strong each link is.</p>',
     '<p>Compute support, confidence and lift, run Apriori with a sensible minimum support, read a rule table sorted by lift, and avoid the high confidence trap.</p>',
     '<p>Explain the Apriori property and candidate pruning, build an FP-tree, count rules from itemsets, and use leverage and conviction.</p>',
     '<p>Study closed and maximal itemsets, sequential pattern mining, PCY and SON for massive data, significance testing of rules, and causal checks of mined patterns.</p>')}
+<p>At first you learn the three numbers and never forget to ask about the others. Then you see that rare things remain rare in company, and that this saves you nearly all the work. After that you sort, and look at the list with somebody who knows the shop. And in the end you know that the best rules have to stand up to next month as well.</p>
 {grow('Explain what support, confidence and lift mean.',
       'Mine and filter rules from transaction data.',
       'Analyse the algorithms and the statistics of rules.')}
@@ -269,6 +325,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Association mining is countin
          kw=['LeetCode', 'hash map', 'sets', 'subsets', 'combinations', 'bitmask'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Support says how often. Confidence says how often if. Lift says how much more often than usual, and it is the one that protects you from plastic bags. What is rare on its own is rare in company, so one builds up from small to large. A rule is an observation and not a cause. And the list only becomes valuable when somebody who knows the shop reads it.</p>
 {recap([
     'Rules "if A then B" are judged by <b>support</b> P(A &cap; B), <b>confidence</b> P(B | A) and <b>lift</b> P(A &cap; B) / P(A)P(B).',
     'High confidence can mislead when B is common anyway. Lift below 1 means the items avoid each other.',
@@ -277,6 +335,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Leverage and conviction add views of the same link. Sort rules by lift, filter by support, and read them with domain knowledge.',
     'Mined rules are correlations found among many tests. Check them before acting.'],
     'Unsupervised 3.3 covers recommender systems: content based, collaborative filtering and matrix factorisation.')}
+<p>Something for today: take the last five receipts out of your wallet or your bag and look for two things that appear together at least twice. Then ask yourself whether they really belong together, or whether you simply always buy one of them.</p>
 {files('Three tasks: support of an itemset, the support, confidence and lift of a rule, and all frequent pairs.')}
 ''', kw=['summary', 'recap'])
 

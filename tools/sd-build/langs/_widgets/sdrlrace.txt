@@ -1,0 +1,39 @@
+//== java
+@g1 var count = Long.parseLong(redis.get(key)); // three steps
+@g2 if (count < LIMIT)
+@g3     redis.set(key, String.valueOf(count + 1));
+
+@i1 var count = redis.incr(key);     // one step, then compare
+@i2 allowed = count <= LIMIT;
+
+@l1 allowed = takeToken(redis, key); // the script decides
+//== typescript
+let count: number;
+@g1 count = Number(await redis.get(key)); // three steps
+@g2 if (count < LIMIT)
+@g3   await redis.set(key, count + 1);
+
+@i1 count = await redis.incr(key);   // one step, then compare
+@i2 allowed = count <= LIMIT;
+
+@l1 allowed = await redis.takeToken(key); // the script decides
+//== go
+@g1 count, err := rdb.Get(ctx, key).Int64() // three steps
+@g2 if count < limit {
+@g3 	rdb.Set(ctx, key, count+1, 0)
+@g2 }
+
+@i1 count, err := rdb.Incr(ctx, key).Result() // one step, then compare
+@i2 allowed = count <= limit
+
+@l1 allowed, err = takeToken.Run(ctx, rdb, []string{key}).Bool() // the script decides
+//== rust
+@g1 let count: i64 = redis.get(key)?;  // three steps
+@g2 if count < LIMIT {
+@g3     let _: () = redis.set(key, count + 1)?;
+@g2 }
+
+@i1 let count: i64 = redis.incr(key, 1)?; // one step, then compare
+@i2 allowed = count <= LIMIT;
+
+@l1 allowed = take_token.key(key).invoke(&mut redis)?; // the script decides

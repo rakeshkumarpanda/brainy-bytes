@@ -93,16 +93,28 @@ After:
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why incident response is planned before it is needed', f'''
-{talk('Sooner or later every organisation has a security incident: a lost laptop, a stolen password, malware, a data leak or ransomware. Incident response is the planned way of handling it: find out what happened, stop it spreading, remove it, recover, and learn. The plan matters most before the incident, because in a crisis people do what they have practised. Norsk Hydro, a large aluminium company, was hit by the LockerGoga ransomware in March 2019. It switched many plants to manual operation, refused to pay, restored from backups, and gave open updates to the public and its staff throughout. It is still cited as an example of calm, transparent response. NIST updated its incident response guide in April 2025 as SP 800-61 Revision 3, which links response to the whole Cybersecurity Framework 2.0, because good response depends on governance, preparation and recovery as much as on the response team itself.')}
+<h3>A child is lost at the funfair</h3>
+<p>It is Saturday afternoon and the funfair is full. A father turns round, and his daughter is no longer there. He runs to the left. Then to the right. He calls out. He asks a stranger. He runs back to where he started, in case she has returned. After five minutes he has been everywhere and nowhere, and nobody else knows that he is looking.</p>
+<p>At the same funfair there is a woman in a yellow vest who has worked there for years. When the father reaches her, she does not run at all. She asks three questions. What is she wearing, how old is she, where did you last see her. She speaks into her radio. At each of the four exits somebody now stands and looks out for a girl in a red jacket. Somebody else walks to the merry-go-round, because children nearly always go back to what they liked best. The father is told to stay at one spot, so that at least one of the two can be found.</p>
+<p>The difference between the two is not that the woman cares more. It is that she thought about this afternoon in the spring, when no child was missing.</p>
+<p>This is incident response. It is a plan for a bad day, written on a good one. An incident is anything that harms the information of a company or threatens to: a lost laptop, a stolen password, a program that locks files, a list of customers that has turned up somewhere it should not be.</p>
 {risk('Without a plan, incidents last longer, evidence is lost, the wrong systems are switched off, legal deadlines are missed, and the same weakness is used again later.')}
 {wwh('Incident response is the prepared process for detecting, containing, eradicating and recovering from security incidents, and learning from them.',
      'Speed and calm decisions limit damage, protect evidence and meet legal deadlines, and they only come from preparation.',
      'Write playbooks, keep contact lists offline, practise with tabletop exercises, collect evidence in the right order, communicate clearly, and review every incident without blame.')}
+<h3>A factory that kept talking</h3>
+<p>In March 2019 the aluminium company Norsk Hydro was hit by a program that locked its computers, on many sites in many countries. The company did three things that are still taught today. It went over to working by hand, with paper lists and people who still knew how. It did not pay, and restored its systems from backups. And it told everybody, its staff, its customers and the press, what was going on, day after day, including the things it did not know yet.</p>
+<p>It was an expensive year for them. But nobody had to guess, and nobody had to invent the plan while the machines were standing still.</p>
 {viz('ehir')}
+<h3>The same accident twice</h3>
+<p>In the animation you choose an incident and whether the team was prepared. Begin with the stolen password and a prepared team. Half an hour for finding out, half an hour for stopping it, two hours of cleaning up, four hours of watching carefully, one hour of talking about it. About eight hours altogether, and the next day is an ordinary one.</p>
+<p>Now switch to &ldquo;Nothing prepared&rdquo;. It is the same email and the same password. But now somebody has to look for the telephone number of the person who can reset it. Nobody knows who may decide. The bars become long, and the last one, learning from it, disappears completely, because by then everybody is exhausted. That missing bar is the reason why the same thing will happen again in the autumn.</p>
 ''', kw=['incident response', 'IR', 'NIST SP 800-61 Rev 3', 'CSF 2.0', 'Norsk Hydro', 'LockerGoga', 'transparency', 'preparation'])
 
 K.lesson('lifecycle', 'The lifecycle: from preparation to lessons learned', f'''
-{talk('Most guides describe the same cycle. NIST’s earlier Revision 2 named four phases: preparation, detection and analysis, containment eradication and recovery, and post incident activity. SANS teaches six steps, often remembered as PICERL: preparation, identification, containment, eradication, recovery and lessons learned. Revision 3 keeps these activities but places them inside the CSF 2.0 functions, so preparation lives in Govern, Identify and Protect, and recovery in Recover. Whatever names you use, the phases overlap in real incidents, and you may loop back to analysis many times as you learn more.')}
+<h3>Water under the washing machine</h3>
+<p>You come into the kitchen and there is water on the floor. What happens now is something you have probably done yourself, and it has six parts.</p>
+<p>Before it ever happened, you knew where the tap for the water is. That was preparation. You look: is it the washing machine, or did somebody spill a glass? That is analysis. You turn off the tap, before you have understood everything. That is containment. Then you find the hose with the crack and change it. That is eradication. You mop up, dry the cupboard, and run the machine once while standing beside it. That is recovery. And in the evening you say, &ldquo;These hoses are nine years old, let us look at the one in the bathroom as well.&rdquo; That is learning from it.</p>
 {table(['Phase', 'Key questions', 'Typical actions'], [
     ['Preparation', 'Who decides? Who do we call? What tools and backups do we have?', 'Playbooks, contact lists, logging, tested backups, exercises'],
     ['Detection and analysis', 'Is this real? How bad? What is affected?', 'Triage alerts, assign severity, start a timeline'],
@@ -110,37 +122,84 @@ K.lesson('lifecycle', 'The lifecycle: from preparation to lessons learned', f'''
     ['Eradication', 'How did they get in, and is every foothold gone?', 'Remove malware and persistence, fix the entry point, reset credentials'],
     ['Recovery', 'How do we return to normal safely?', 'Restore from clean backups, rebuild, monitor closely'],
     ['Lessons learned', 'What should change so it does not happen again?', 'Blameless review, tracked fixes, updated playbooks']])}
+<h3>The order that people get wrong</h3>
+<p>Two mistakes are made again and again, and both of them can be seen in the kitchen.</p>
+<p>The first is mopping before turning off the tap. In a company it looks like this: a server is infected, somebody restores it from last night&rsquo;s copy, and an hour later it is infected again, because the stolen password still works. Recovery came before eradication.</p>
+<p>The second is changing the hose before turning off the tap. Somebody spends an hour finding out exactly how the intruder got in, and in this hour the intruder reaches six more computers. Understanding came before stopping.</p>
+<p>In practice you will go round several times. You stop something, look more closely, discover a second computer, and stop that as well. The six words are not stairs that you climb once. They are more like a checklist that you keep in your hand.</p>
+<p>There are two well known versions of this list. One comes from the American standards institute NIST, whose guide was renewed in April 2025. The other comes from the training organisation SANS and is remembered by its first letters, PICERL. The words differ slightly and the kitchen is the same.</p>
 {run('severity')}
+<h3>How loudly to shout</h3>
+<p>Not every puddle is a flood. The program multiplies two numbers from 1 to 3. How bad would it be, and how fast does it have to be dealt with?</p>
+<p>A lost laptop whose disk is encrypted gets 1 times 1. That is annoying, somebody has to order a new one, and it can wait until the next working day. An email with a false link that reached twelve people gets 2 times 2, so 4. Somebody deals with it within the hour. A locked file server gets 3 times 3, so 9. Now people are woken up.</p>
+<p>The multiplication itself is simple. What makes it valuable is that it was agreed beforehand. At two in the morning nobody wants to think about whether they are allowed to call the managing director. The number says so, and nobody has to be brave.</p>
 ''', kw=['incident lifecycle', 'preparation', 'detection and analysis', 'containment', 'eradication', 'recovery', 'lessons learned', 'PICERL', 'SANS', 'severity', 'priority', 'triage'])
 
 K.lesson('roles', 'Roles, communication and playbooks', f'''
-{talk('Clear roles stop confusion. An incident commander makes decisions and keeps everyone on track. Technical leads investigate and act. A scribe records every decision and action with the time. A communications lead handles staff, customers and the press, and legal and privacy advisers handle regulators and contracts. Communicate out of band when systems may be compromised: use phones or a separate chat, not the company email the intruder might read. A playbook is a short, practical checklist for one kind of incident, and a runbook gives the detailed technical steps for one task, such as isolating a device. Keep printed copies, because during a big incident the wiki may be down too.')}
+<h3>The wedding cake falls down</h3>
+<p>At a wedding the cake falls off the table, an hour before it is to be cut. In the kitchen there are nine people. If all nine of them shout ideas, then after half an hour there are nine ideas and no cake.</p>
+<p>At a well-run party something else happens. One person says, &ldquo;I will take this.&rdquo; She does not bake. She stands in the middle and shares out the work. You two save what can be saved. You drive to the bakery in the next village. You go to the bride&rsquo;s mother and tell her, calmly, and nobody else says anything to the guests. And you write down what we have promised to whom.</p>
+<p>These are precisely the roles in an incident. The one in the middle is the incident commander. She decides, and she does not touch a keyboard, because somebody who is deep in a log file no longer sees the whole room. The ones who save the cake are the technical leads. The one with the notepad is the scribe. The one who goes to the bride&rsquo;s mother is responsible for communication.</p>
+<h3>The person with the notepad</h3>
+<p>The scribe seems to be the least important, and people like to do without them. Then after three days nobody can remember whether the server was switched off before or after the password was changed. Every line needs a time, a name and a sentence. &ldquo;14:20, Ravi, disabled the account svc_backup.&rdquo; With this list you can write the report, answer the insurance company, and find out what took so long.</p>
 {show('A short ransomware playbook', PLAYBOOK, {4: 'Isolate, do not switch off. Memory may hold keys and evidence.', 6: 'A backup channel in case email or chat is compromised.', 9: 'Legal deadlines can start within hours.', 13: 'Blameless means the review looks for causes, not people to punish.'}, 'text')}
+<h3>A page that one can use at night</h3>
+<p>Read the example through once as if it were ten past three and you had just been woken up. Line 4 says to isolate and not to switch off. A computer that is switched off forgets what was in its memory, and sometimes the very key that you need was there. Line 6 names a second way of talking to each other. If somebody is sitting in your mail system, then an email about how you intend to catch them is a gift. Line 9 reminds you that the lawyers have to be called within hours and not when everything is over. And line 13 has the word &ldquo;blameless&rdquo; in it, which comes up again later.</p>
+<p>It is one page long. A plan of 80 pages is written in order to be shown to an auditor. A plan of one page is written in order to be used. Print it out and put it in a drawer, because on the day on which you need it, the place where it is stored may be exactly what has broken.</p>
 ''', kw=['incident commander', 'scribe', 'communications lead', 'legal', 'out of band communication', 'playbook', 'runbook', 'printed binder', 'blameless review'])
 
 K.lesson('evidence', 'Evidence and timelines', f'''
-{talk('Evidence answers what happened, and it may be needed later by insurers, regulators or courts. Collect the most volatile evidence first, because it disappears soonest: memory and running processes before files on disk, and files on disk before old archives. This is called the order of volatility, described in RFC 3227. Isolate a device rather than switching it off, so memory survives. Record every item you collect, who collected it, when, how and where it is stored: that record is the chain of custody. Build one timeline in UTC from every source, because logs from different systems often use different time zones.')}
+<h3>Footprints in melting snow</h3>
+<p>In the morning there are footprints in the garden. The sun is coming out. The broken window will still be broken this evening, and the witness next door will still live there tomorrow. The prints will be gone at eleven. So you photograph them first.</p>
+<p>On a computer some traces melt faster than others. What is in the memory is gone the moment somebody pulls the plug. What is on the disk stays for days. What has already been sent to the central log collection stays for a year.</p>
 {run('volatility')}
+<h3>Seven traces, from fast to slow</h3>
+<p>The list in the output has an order, and the order is the message. Memory at the top, then the running programs and open connections, down to the disk, and at the very bottom the things that are already lying somewhere safe. If you have only ten minutes, then you begin at the top.</p>
+<p>This is why &ldquo;Have you tried switching it off and on again?&rdquo; is the worst possible advice on such a day. It is well meant and it is the sun on the snow.</p>
+<h3>Who has had it in their hands</h3>
+<p>The last line of the output speaks of the chain of custody. The term comes from the police. If a knife is to be shown in court, then it must be possible to say for every hour where it was and who had it. If there is a gap, then somebody can claim that it was exchanged.</p>
+<p>For a copy of a disk it is the same. You write down when it was made, by whom, and where it lies. In addition you calculate its fingerprint, a hash, straight away. If somebody calculates it again two years later and gets the same value, then not a single character has changed. Most incidents never come before a court. But on the first day you do not know that yet.</p>
 {run('timeline')}
+<h3>Four lines that tell a story</h3>
+<p>Look at the output. Four different systems have contributed, mail, VPN, the company directory and the monitoring of the computers. Each of them on its own is a small thing. One below the other they are a story.</p>
+<p>At 02:03 Asha received an email with an invoice. At 08:55 the account for the backups logged in from outside. Seven and a half minutes later it was made an administrator of everything. And not quite nine minutes after that, files began to be renamed.</p>
+<p>From the login to the damage it took 16 minutes. This is worth writing on the wall of any company that says, &ldquo;We look at the alerts once a day.&rdquo; And look at the gap between 02:03 and 08:55. Almost seven hours, about which you know nothing. How did somebody get from Asha&rsquo;s email to the password for the backup? The timeline does not only show you what you know. It shows you exactly where you have to go on looking.</p>
+<p>All four times are in UTC. If one of the systems had written local time, then the administrator would have been appointed before the login, and you would have been searching in the wrong direction for a day.</p>
 ''', kw=['evidence', 'order of volatility', 'RFC 3227', 'memory capture', 'chain of custody', 'timeline', 'UTC', 'time zones', 'forensics'])
 
 K.lesson('legal', 'Legal clocks and who to tell', f'''
-{talk('Many laws require organisations to report certain incidents quickly. Under the EU GDPR, a personal data breach must normally be reported to the supervisory authority within 72 hours of becoming aware of it. In India, CERT-In’s 2022 directions require many kinds of cyber incidents to be reported within 6 hours of noticing them. The EU NIS2 Directive asks covered organisations for an early warning within 24 hours, a notification within 72 hours and a final report within a month. In the United States, listed companies must disclose material incidents within four business days of deciding they are material. These rules change and depend on your sector and country, so the legal team owns this list, but the incident team must start the clock and give them facts quickly.')}
+<h3>The neighbours below</h3>
+<p>Back to the water on the floor. While you are mopping, it is dripping through the ceiling at the neighbours&rsquo; below. Of course you can ring their bell when everything is dry and you know precisely what it was. But they would like to have known an hour ago, so that they could have carried their piano to one side.</p>
+<p>This is what the laws on reporting are about. If data about people has been lost, then these people and the authorities should learn about it soon enough to be able to do something.</p>
 {run('deadlines')}
+<h3>Four clocks that run at the same time</h3>
+<p>In the example somebody noticed the incident on Wednesday, 2 December, at 09:30. The first clock belongs to India. There many kinds of incidents have to be reported to CERT-In within six hours, so by 15:30 on the same day. The next one belongs to the European directive NIS2, an early warning within 24 hours. Then the data protection authority, 72 hours, so by Saturday. And in the last line there is a trap. In the case of the American stock exchange authority it is four working days, but they do not count from noticing. They count from the day on which the company decided that the matter is important for its shareholders.</p>
+<p>Saturday is a day like any other for the 72 hours. The weekend does not stop this clock.</p>
+<p>Two things follow from this. Firstly, write down the minute at which somebody first said, &ldquo;This is real.&rdquo; All the clocks depend on this minute. Secondly, the first report does not have to be complete. &ldquo;We noticed something, we are investigating, here is what we know&rdquo; is allowed and expected. People miss the deadline because they want to deliver a perfect report.</p>
 {note('This chapter is not legal advice. Keep an up to date list of the reporting rules that apply to your organisation in the playbook, agreed with your legal team.', 'warn')}
+<p>These rules are different in every country and for every branch, and they change. Which of them apply to you is decided by a lawyer and not by a course. Your task is to make sure that the lawyer finds out in the first hour.</p>
 ''', kw=['breach notification', 'GDPR 72 hours', 'CERT-In 6 hours', 'NIS2', '24 hours', 'SEC four business days', 'Form 8-K', 'regulators', 'legal team'])
 
 K.lesson('improve', 'Lessons learned and measuring response', f'''
-{talk('The lessons learned meeting is where incidents turn into improvements. Hold it within a couple of weeks, invite everyone involved, and keep it blameless, which means asking what made the mistake easy rather than who made it. Write down what went well, what did not, and concrete actions with owners and dates. Track metrics over time, such as mean time to detect, contain and recover, and the number of actions still open. Practise between incidents with tabletop exercises, where the team talks through a realistic scenario around a table, and with technical drills such as restoring a server from backup.')}
+<h3>Monday, in front of the video</h3>
+<p>A football team that has lost sits down in front of the video on Monday. The good trainer does not ask, &ldquo;Who let the goal in?&rdquo; Everybody saw that. The trainer stops the picture ten seconds earlier and asks, &ldquo;Why was there nobody standing here?&rdquo; Then it turns out that two players each believed that it was the other one&rsquo;s job.</p>
+<p>This is meant by a blameless review. It is not politeness. If somebody has to be afraid of being the guilty one, then they will tell you a nice story, and you will repair something that was not broken. A person clicked on a link. All right. Why was one click enough to get as far as the backups? This question leads somewhere.</p>
 {run('metrics')}
+<h3>Three averages and one exception</h3>
+<p>1.8 hours until it was noticed, 2.8 until it was stopped, 12 until everything was running again. These are averages, and with averages you should always look at the longest single value. The program does it for you. The case <code>malware-12</code> took nine hours to be stopped. If you take this one case out, then the picture looks quite different.</p>
+<p>So you do not have a general problem with speed. You have one case in which something was stuck. Perhaps nobody was allowed to isolate the computer of a director. Find out this one thing, and you have done more than with ten resolutions to be faster.</p>
 {steps('Running a tabletop exercise', ['Pick a realistic scenario, such as ransomware on a Friday evening.',
        'Invite decision makers, technical leads, legal and communications.',
        'Reveal the scenario in stages, with new facts every 15 minutes.',
        'Ask at each stage: who decides, what do we do, who do we tell.',
        'Record gaps, and turn each one into an action with an owner.'])}
+<h3>Practising at a table</h3>
+<p>Nobody has to break anything in order to practise. Six people sit round a table with coffee. One of them reads aloud: &ldquo;It is Friday, 17:40. A colleague calls and says that all of her files have strange names.&rdquo; Then everybody says what they would do now. After fifteen minutes the next sheet: &ldquo;A journalist is on the telephone.&rdquo;</p>
+<p>It sounds like a game and it works uncannily well. After a quarter of an hour somebody says, &ldquo;We would call our service provider.&rdquo; &ldquo;What is the number?&rdquo; &ldquo;It is in the system.&rdquo; &ldquo;The system is locked.&rdquo; And everybody is quiet. This silence is the most valuable moment of the year. It cost you a pot of coffee.</p>
 ''', kw=['lessons learned', 'post incident review', 'blameless', 'actions', 'MTTD', 'MTTC', 'MTTR', 'tabletop exercise', 'drills', 'continuous improvement'])
 
 K.lesson('setup', 'Setting it up: an IR kit for a small team', f'''
+<h3>A drawer for the bad day</h3>
 {setup('A starter incident response kit', [
     ['Contact list', 'Names, roles and phone numbers for IT, security, leadership, legal, insurer and key suppliers. Keep a printed copy.'],
     ['Playbooks', 'Start with four: lost device, phishing, account takeover and ransomware. One page each.'],
@@ -148,13 +207,20 @@ K.lesson('setup', 'Setting it up: an IR kit for a small team', f'''
     ['Collection tools', 'Velociraptor or your EDR for remote collection, a memory capture tool approved by your team, and storage for evidence with access control.'],
     ['Backup channel', 'A chat workspace or phone bridge that does not depend on company sign in.'],
     ['Practice', 'One tabletop every quarter, and one backup restore test every quarter.']])}
+<p>None of these things is expensive. The contact list takes an hour. It is worth putting private telephone numbers on it, because on such a day the company&rsquo;s telephone system may be down as well. Ask whether people agree to this, and update the list every quarter, since it becomes out of date faster than anything else in the drawer.</p>
 {lab('Run a 45 minute tabletop with friends or classmates using the phishing scenario in this chapter’s animation. Use a timer, reveal one new fact every 10 minutes, and write a one page lessons learned report.')}
+<h3>What to look out for in the lab</h3>
+<p>When you play through it with friends, do not appoint anybody as the leader. Simply watch what happens. In most groups two people begin to decide different things after a few minutes. Then stop, choose one, and go on. After this experience nobody has to be convinced any more that there has to be one person in the middle.</p>
 ''', kw=['setup', 'IR kit', 'contact list', 'TheHive', 'case management', 'Velociraptor', 'memory capture', 'backup channel', 'tabletop'])
 
 K.lesson('teams', 'Red, Blue and Purple in incident response', f'''
+<h3>A test alarm that nobody announced</h3>
 {teams('With written permission, provides realistic scenarios and agreed technical simulations for exercises, so the response team can practise against something close to the real thing.',
        'Owns the playbooks, runs the response, collects evidence, contains and recovers, and leads the lessons learned.',
        'Runs combined exercises where a simulated attack leads into a real response drill, and measures each phase against targets.')}
+<p>The best exercise joins the two halves together. On a Tuesday morning, with written permission and with three people in the know, a harmless test file is placed on a computer in the test network which sets off an alert. Then everybody looks at the clock.</p>
+<p>After four minutes the alert appears. After 31 minutes somebody opens it. After 38 they have understood that it is serious. Then it takes until 11:15 until the computer has been isolated, because the person who has the right to do this is in a meeting. The technology needed four minutes and the people two hours. Before the exercise the company had been planning to buy faster technology.</p>
+<p>The result was a sheet of paper saying that the person on duty may isolate any computer except for eleven named ones, without asking. The next time it took nine minutes.</p>
 {detect('Signs your IR process needs work', [
     ['People ask who is in charge during an incident', 'Exercise notes, incident chat', 'Name an incident commander rota'],
     ['Evidence lost because devices were switched off', 'Case notes', 'Update the playbook: isolate, do not power off'],
@@ -164,16 +230,33 @@ K.lesson('teams', 'Red, Blue and Purple in incident response', f'''
 ''', kw=['red team', 'blue team', 'purple team', 'exercises', 'process gaps'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows to report incidents quickly and not to switch off an infected device. A student writes a playbook and runs a tabletop. A professional handles real incidents and leads reviews. An expert runs incident response for large, complex organisations and works with regulators, insurers and law enforcement.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Report fast, isolate rather than power off, follow the playbook.</p>',
     '<p>The lifecycle, severity, timelines in UTC, order of volatility, a one page playbook.</p>',
     '<p>Incident commander role, evidence handling, legal clocks, lessons learned with tracked actions.</p>',
     '<p>Large incident leadership, crisis communications, regulator and law enforcement liaison, IR programme metrics.</p>')}
 {grow('Explain the incident response lifecycle.', 'Write a playbook and run a tabletop.', 'Lead real incident response.')}
+<h3>What does an hour cost</h3>
+<p>A company with 200 employees cannot work for a while because its systems are down. An hour of work costs roughly 40 dollars per person. So one hour of standstill costs 8,000 dollars, only in wages, without the orders that go elsewhere.</p>
+<p>Without preparation, let us say, it takes three days until everybody can work again, so 24 working hours. With a plan, a contact list and tested backups it takes one.</p>
+{f"Without a plan: {200*40*24:,} dollars. With a plan: {200*40*8:,} dollars. Difference: {200*40*16:,} dollars"}
+<p>Now put against it what the plan cost. Four exercises at a table a year with eight people for one hour, that is 32 hours, so 1,280 dollars. Two days for writing it, 640. Even if such a thing only happens every ten years, this is the best paid coffee round that the company has.</p>
+<h3>A second example: the campsite on Lake Ohrid</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Lake Ohrid lies between mountains, and on summer evenings it is as smooth as a plate. Once or twice a year, though, a storm comes over the ridge within twenty minutes. The campsite of Biljana Stojanoska has 90 places, right by the water.</p>
+<p>In her second summer such a storm came at night. &ldquo;I ran,&rdquo; says Biljana. She ran from tent to tent, shook them and shouted. After forty minutes she had been at about half of them. Somebody had started to carry children into the washhouse, somebody else had sent people to their cars, and the cars were standing under the poplars. A branch came down on an empty car. For two hours a family from Utrecht was missing, because they had driven to a hotel and had told nobody.</p>
+<p>In October, when the place was empty, she sat down with her brother and the two helpers. She had made a list of the times, as far as anybody could remember them. &ldquo;We did not talk about who had done something stupid,&rdquo; she says. &ldquo;We would have been there until Christmas.&rdquo; They asked for each point why it had taken so long.</p>
+<p>Now a sheet of paper hangs in the reception, laminated, with six lines on it. The first line says who decides, and it is whoever is on duty, even if it is a student in her first week. The second line says what the student has to look at: when the flag on the pier stands straight out, she sounds the horn. Not when she is sure. The third says where people go, to the stone barn, never to the cars. The helpers go along the rows with a list and tick people off. One of them only does that and does not carry a single bag, even if somebody asks. The fifth line contains three telephone numbers. And the last line says that the next morning at ten everybody drinks coffee together, with the list.</p>
+<p>In the summer after that the horn sounded three times. Two of the storms went past. &ldquo;The guests grumbled a bit and got a schnapps,&rdquo; says Biljana. With the third one all of them were in the barn after eleven minutes, 212 people, and the list was complete after nineteen. In the morning there were seven crushed tents and a discussion about whether the barn needs a second lamp. It got one.</p>
+<p>She hangs up the times of all the storms beside the sheet. 40 minutes and incomplete. 14. 12. 11. The student who had blown the horn for the first false alarm asked whether she should have waited. &ldquo;No,&rdquo; said Biljana. &ldquo;Taking it down again costs me a schnapps.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;In an emergency we will see what is to be done, we have good people.&rdquo; The father at the funfair was not a bad father. Under stress people do not think up anything new. They do what they have done before. If they have never done it before, then they run back and forth. Good people deserve to have practised it once on a quiet day.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Think of one bad day that could really happen to you. Your telephone is gone, for example, together with everything that is on it. Take a sheet of paper and write six lines. What do you do in the first ten minutes? Whom do you call, and where is the number if the telephone is gone? What do you lock first? How do you get back what was on it?</p>
+<p>Then try out one single line of it. Log in from somebody else&rsquo;s computer and look for the place where you can lock your telephone from a distance. If it takes you longer than five minutes, then you have found out something today that would otherwise have cost you an afternoon full of fear.</p>
 {recap([
     '<b>Why</b>: incidents are certain, preparation decides the outcome. Norsk Hydro 2019. NIST SP 800-61 Rev 3 (April 2025) ties IR to CSF 2.0.',
     '<b>Lifecycle</b>: prepare, detect and analyse, contain, eradicate, recover, learn. PICERL.',

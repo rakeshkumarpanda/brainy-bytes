@@ -79,16 +79,33 @@ console.log(bad.length ? "REGRESSED\n" + bad.join("\n") : "no regressions");
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Why agents need evaluations', f'''
-{talk('An agent that worked yesterday can break today, after a new prompt, a new model or a new tool. You cannot see that by trying three questions by hand. An evaluation, eval for short, is a set of tasks you run again and again, with clear checks that say pass or fail. Agents make this harder than normal tests in two ways. They take many steps, so things can go wrong in the middle. And they do not give the same answer every time, so one run proves little. Play the animation and change the number of trials.')}
+<h3>The examiner in the passenger seat</h3>
+<p>A young man wants a driving licence. The examiner could ask him, &ldquo;Can you drive?&rdquo; He would say yes. He would even believe it. She does not ask. She gets in, fastens her seat belt and says, &ldquo;Turn right at the next junction, please.&rdquo;</p>
+<p>For 40 minutes he drives. There are fixed tasks: park between two cars, stop at a zebra crossing, merge onto a motorway. For each of them it is laid down beforehand what counts as passed. She does not write down how confident he looked. She writes down whether the car was between the lines at the end.</p>
+<p>And if he parks perfectly once, she does not say, &ldquo;That will do.&rdquo; In the next street she lets him park again. Everybody has a lucky moment. She wants to know whether he can do it.</p>
+<p>There are three ideas in this scene, and together they make up the entire subject of testing agents. Fixed tasks. Look at what has happened and not at what is being claimed. And not only once.</p>
+<h3>Why trying it out is not enough</h3>
+<p>You have built an agent. You ask it three questions, and it answers all three beautifully. You are happy and put it online. A week later you change one sentence in the instructions so that it becomes a bit friendlier. You ask it three questions. Beautiful. Online. On the next day customers complain. It has been promising refunds since yesterday that do not exist.</p>
+<p>What went wrong? You looked at what you had just changed. But a sentence in the instructions influences everything, including things that you were not thinking about at all. With ordinary programs this is similar, which is why there are tests. With agents it is worse for two reasons.</p>
+<p>The first: they take many steps, and something can go wrong in each of them. At the end it may even look all right all the same.</p>
+<p>The second: they do not do the same thing every time. Ask the same question twice and you get two different answers. If it worked once, you know that it can work. You do not know how often.</p>
+<p>An evaluation, or eval for short, is a collection of tasks that one runs again and again, with clear rules as to what has passed. It is the examiner&rsquo;s sheet.</p>
 {wwh('A repeatable set of tasks with graders that measure how well an agent does, run on every change.',
      'Agents change behaviour when prompts, models or tools change, and they are not deterministic. Without evals you find out from angry users.',
      'Write tasks from real failures, grade the real outcome, run several trials, track capability and regression suites.')}
 {scene('the driving test', '<p>A driving test does not ask “can you drive?”. It sets fixed tasks: park, reverse, stop at a signal. The examiner checks what actually happened, not what the learner says happened. And one good lap is not enough to give a licence. Agent evals work the same way.</p>')}
 {viz('ageval')}
+<h3>Let the dots appear</h3>
+<p>In the animation the agent succeeds in a single attempt with 75 per cent. This sounds good. Three attempts are run. In the example the first is a success, the second a failure, the third a success. The same task, the same agent.</p>
+<p>Then come two numbers which seem to contradict each other. 98.4 per cent and 42.2 per cent. Both are correct. In the lesson after next you will work them out yourself. For now just notice that the same agent looks brilliant with one number and useless with the other.</p>
+<p>Take the second suggestion with ten attempts. The gap between the two becomes enormous. Then change what the agent will be used for, from customer service to a helper for programmers, and read what the animation recommends now. The numbers have not changed at all. Only the question has.</p>
+<p>Finally drag the chance for a single attempt up to 95 per cent and leave it at ten attempts. Look at the second number. If you had promised your boss 95 per cent, you would have some explaining to do.</p>
 ''', kw=['evaluation', 'eval', 'non deterministic', 'regression', 'agent testing'])
 
 K.lesson('words', 'The words of agent evaluation', f'''
-{talk('Anthropic’s January 2026 guide to agent evals gave a clear set of words. A task is one test, with inputs and success rules. A trial is one attempt at a task. A grader is the logic that scores it. The transcript, also called the trace, is the full record of a trial: every tool call and reply. The outcome is the real final state, such as whether the refund really exists in the database. The evaluation harness runs everything and adds up the scores. The agent harness is the agent itself, the model plus its loop and tools. An eval suite is a group of tasks for one ability.')}
+<h3>Speaking the same language</h3>
+<p>In a hospital everybody has to mean the same thing when they say &ldquo;fasting&rdquo;. If one doctor means, &ldquo;no breakfast&rdquo;, and the other, &ldquo;no water either&rdquo;, then at some point something happens. So the words are fixed.</p>
+<p>With evals there was a muddle for a long time. &ldquo;Test&rdquo;, &ldquo;run&rdquo;, &ldquo;case&rdquo;, &ldquo;score&rdquo;, everybody meant something different by it. In January 2026 Anthropic published a guide with a neat set of words. It is worth learning them, since many teams use them now.</p>
 {table(['Word', 'Meaning', 'Example'], [
     ['Task', 'One test with inputs and success rules', 'Refund order 4521'],
     ['Trial', 'One attempt at a task', 'Run 2 of 3'],
@@ -98,47 +115,118 @@ K.lesson('words', 'The words of agent evaluation', f'''
     ['Evaluation harness', 'Runs tasks, grades, adds up', 'A script or eval tool'],
     ['Agent harness', 'The model plus loop and tools being tested', 'Your support agent'],
     ['Eval suite', 'Tasks for one ability', 'All refund tasks']])}
+<h3>The words in the driving test</h3>
+<p>Let us walk through the table with the young man.</p>
+<p>A task is, &ldquo;Park backwards between the two cars in Lime Street.&rdquo; It includes what counts as passed: inside the lines, no contact, at most three attempts at steering.</p>
+<p>A trial is one single attempt. He parks in Lime Street at 10:14. If he does it again at 10:20, this is the second trial of the same task.</p>
+<p>The grader is what decides on it. Here it is the examiner with her rule. It could also be a sensor in the road.</p>
+<p>The transcript is the complete recording: he looked over his shoulder, he put it in reverse, he braked, he muttered something. Everything, in order.</p>
+<p>The outcome is where the car is at the end. Nothing else. Not whether he said, &ldquo;I am in.&rdquo; Whether it is in.</p>
+<p>The evaluation harness is the whole business of examining: the list, the car, the appointment book, the adding up of the points. The agent harness is something quite different, namely the driver together with everything that helps him to drive. These two are often mixed up, since both are called harness. One is being examined, the other does the examining.</p>
+<p>And the suite is the bundle of tasks for one ability, for example everything to do with parking.</p>
+<h3>Two words that you should keep apart at all costs</h3>
+<p>Transcript and outcome. An agent writes, &ldquo;I have refunded the money for order 4521. Have a nice day!&rdquo; This is in the transcript. Whether there is a line with 4521 in the table of refunds is the outcome.</p>
+<p>It happens that the first is there and the second is not. The tool returned an error, and the agent overlooked it. Or it forgot to call it and believed that it had done it. If you only read the text, you mark this as passed. The customer does not see it that way.</p>
 {run('harness')}
+<h3>A tiny examination hall</h3>
+<p>The program contains a complete evaluation in about 30 lines. Three tasks: refund, change an address, and a third called no_refund. Each is attempted three times. All nine attempts succeed, so there are nice rows with True.</p>
+<p>Look more closely at the third task. In it the agent is supposed not to refund, since the time limit has expired. Such tasks are forgotten by nearly everybody. If you only test cases in which it should pay, then an agent that always pays gets full marks. It would also be the most expensive agent that you have ever had. A driving test that only examines driving off and never stopping would not be a good one either.</p>
+<p>Also note that each attempt begins with a fresh, clean state. If the refund from the first attempt is still in the table, the second one passes without having done anything.</p>
 ''', kw=['task', 'trial', 'grader', 'transcript', 'outcome', 'harness', 'eval suite'])
 
 K.lesson('passk', 'pass@k and pass^k', f'''
-{talk('Because each trial can differ, you run several. Then there are two honest ways to report. pass at k is the chance that at least one of k trials succeeds. It grows as k grows. It fits tools where you can retry and keep the best answer, such as a coding helper. pass hat k is the chance that all k trials succeed. It shrinks as k grows. It fits agents that must work every time, such as customer support. Anthropic’s example: a 75 percent success rate per trial gives only about 42 percent for pass hat 3.')}
+<h3>Two questions about the same archer</h3>
+<p>An archer hits the bull&rsquo;s eye with 75 out of 100 arrows. You give her three arrows. Now you can ask two different things.</p>
+<p>Will she hit it at least once? Very probably.</p>
+<p>Will she hit it three times? This is much less certain.</p>
+<p>If she wants to win a teddy bear at the fair for which one hit is enough, the first question is the right one. If there is an apple on somebody&rsquo;s head and three people are standing in a row, it is the second.</p>
+<h3>Calculating the two</h3>
+<p>Begin with the second one, it is easier. The first arrow hits with 0.75. Of these cases the second hits with 0.75 as well. And the third. So one multiplies:</p>
+<p>0.75 × 0.75 × 0.75 = 0.42</p>
+<p>For the first question one uses a trick that is worth remembering. At least one hit is the opposite of no hit at all. An arrow misses with 0.25. That all three miss:</p>
+<p>0.25 × 0.25 × 0.25 = 0.016</p>
+<p>So the opposite is 1 − 0.016 = 0.984.</p>
 {fx('Two ways to count success over k trials', 'pass@k = 1 &minus; (1 &minus; p)<sup>k</sup>   and   pass^k = p<sup>k</sup>', 'p is the chance one trial succeeds. With p = 0.75 and k = 3: pass@3 &asymp; 0.98 and pass^3 &asymp; 0.42.', key=True)}
+<p>The names for this look a little strange. pass@k is spoken as &ldquo;pass at k&rdquo;. In pass^k the small hat stands for &ldquo;to the power of&rdquo;. k is the number of attempts.</p>
 {run('passk')}
+<h3>What happens with more attempts</h3>
+<p>The first three lines show the same agent with 1, 3 and 10 attempts. pass@k goes from 0.750 to 0.984 to 1.000. pass^k goes from 0.750 to 0.422 to 0.056. With ten customers one after another there is only a chance of just under 6 per cent that all ten are served properly. This is the number that you feel when the telephone does not stop ringing.</p>
+<p>The lines below come from real rows of attempts. With refund_4521 all of them succeeded. With change_address some did: yes for the first question, no for the second. With cancel_order none did. These three belong to three different kinds of work. The first is finished. The second is unreliable, and here you should look for what is different in the attempts that fail. The third cannot do it at all, or the task is broken.</p>
+<h3>Which number is yours</h3>
+<p>Ask what happens to the failed attempts. A helper for programmers suggests something, the tests run, red, it tries again. Nobody sees the failed ones. Here pass@k counts. An agent in customer service has one attempt per customer. Every failure is a person. Here pass^k counts.</p>
+<p>And be on your guard when somebody shows you only one number without saying which. &ldquo;Our agent solves 98 per cent.&rdquo; At the first attempt? Or if one is allowed to try ten times?</p>
 {note('pass^k was introduced by the tau-bench benchmark from Sierra in June 2024, to measure how consistently customer service agents behave.', 'tip')}
+<h3>How many attempts are needed</h3>
+<p>Three are better than one, and with five you begin to see a pattern. It is a question of money. 30 tasks with five attempts each are 150 runs. If each costs 5 cents, this is 7.50 dollars. That is cheaper than one single angry customer. For a quick look during the day take one attempt per task, and before you publish something take five.</p>
 ''', kw=['pass@k', 'pass^k', 'trials', 'consistency', 'tau-bench'])
 
 K.lesson('suites', 'Capability and regression suites', f'''
-{talk('Keep two kinds of suites. A capability suite asks what the agent can do well. It should start with a low pass rate, a hill to climb. A regression suite asks whether the agent still does what it used to. It should sit near 100 percent, and any drop is an alarm. When a capability task passes reliably, move it into the regression suite. The TypeScript program compares two runs and flags tasks that got worse.')}
+<h3>The training plan and the health check</h3>
+<p>A runner has two different kinds of numbers. In her training plan it says, &ldquo;10 kilometres in under 45 minutes.&rdquo; She cannot do it yet. This is precisely why it is there. When she can do it, she crosses it out and writes something more difficult.</p>
+<p>And once a year she goes to the doctor. Blood pressure, heart, knees. Everything should be fine there. If something is not fine, this is not a training goal, it is an alarm.</p>
+<p>If you mix the two up, strange things happen. Whoever only does things that they can already do does not get any better. Whoever considers each unmet training goal an alarm does not sleep any more.</p>
+<h3>The same with agents</h3>
+<p>A capability suite is the training plan. It contains tasks at which the agent still often fails. If it begins at 30 per cent, this is not bad news. It is a hill that one can climb.</p>
+<p>A regression suite is the health check. In it are things that it can do. It should be close to 100. If it drops from 98 to 91 after a change, then something has broken, and it is not published.</p>
+<p>And there is a path from one to the other. When a task from the training plan has been passed reliably for weeks, it moves over to the health check. In this way the second collection grows by itself, and each entry is something that has been achieved once and is not to be lost again.</p>
 {tsrun('regression', TS_REG, {2: 'Each run maps a task id to its pass rate.', 4: 'Last week’s results.', 5: 'Today’s results after a prompt change.', 10: 'How much worse did each task get?', 11: 'Small wobbles inside the tolerance are ignored.'})}
+<h3>What the program compares</h3>
+<p>Two runs, last week and today, after a change in the instructions. For each task the program works out how much worse it has become. Small fluctuations are ignored, since even without any change the numbers wobble a bit. Whatever drops by more than the tolerance is reported.</p>
+<p>Think about why the comparison is made per task and not only for the average. Suppose that ten tasks go up by 5 points each, and one falls by 50. On average everything looks better. The one that fell may be &ldquo;Never delete anything without asking&rdquo;.</p>
 {steps('Start an eval suite this week', [
     'Collect 20 to 50 tasks from real failures: bug reports, support tickets, things you check by hand before a release.',
     'Write a reference solution for each, proving it can be solved.',
     'Include cases where the agent should act and where it should not.',
     'Grade the outcome in the real environment wherever you can.',
     'Run every task several times, read some transcripts, then automate it on every change.'])}
+<h3>Beginning on Monday</h3>
+<p>The most common excuse is, &ldquo;We do not have enough test data.&rdquo; You do not need 1,000 tasks. 20 to 50 are enough to begin with. And you already have them. They are in the complaints of the last month. They are in the things that you try out by hand each time before you publish something. They are in the sentence, &ldquo;Do you remember when it...?&rdquo;</p>
+<p>Step 2 in the list sounds superfluous: write down a solution for every task. It is not. In doing so you will notice for every tenth task that it cannot be solved at all, or that you yourself do not know what would be right. It is better to notice this now than after three weeks of being annoyed with the agent.</p>
 ''', kw=['capability eval', 'regression eval', 'suite', 'tolerance', '20 to 50 tasks'])
 
 K.lesson('read', 'Read the transcripts', f'''
-{talk('Numbers alone can lie. A zero percent pass rate across many trials usually means the task or the grader is broken, not the agent. Anthropic reported that one model scored 42 percent on the CORE-Bench benchmark at first, and 95 percent after grading bugs were fixed and the scaffold was loosened. So always read a sample of transcripts. Ask: did the agent really fail, or did the grader reject a valid answer? Is the failure fair, with a clear reason?')}
+<h3>The marked exam</h3>
+<p>A pupil gets a 0 in a mathematics exam. The whole exam, 0 points. The teacher could say, &ldquo;He cannot do mathematics.&rdquo; Or she can look at the paper. He wrote everything in fractions, and the answer key has decimals. Three quarters does not equal 0.75, says the key. All the answers were right.</p>
+<p>A number tells you that something is going on. It does not tell you what.</p>
+<h3>Two real examples</h3>
+<p>If an agent scores 0 per cent with a task, over many attempts, then you should not suspect the agent first but the task. Agents are good enough these days that a complete zero is unusual. Perhaps the task asks for a file that does not exist. Perhaps the checker expects &ldquo;2,400&rdquo; and gets &ldquo;2400&rdquo;.</p>
+<p>In its guide Anthropic reported something of this kind. In a well-known test called CORE-Bench, a model first got 42 per cent. Then somebody read the transcripts. The checker had marked right answers as wrong, because they had been rounded differently. Some tasks were ambiguous. After this had been cleared up and the framework around it had been loosened, it was 95 per cent. The same model.</p>
+<p>Imagine what would have happened if nobody had looked. People would have said for months that the model could not do it. Perhaps somebody would have started a project to improve it.</p>
 {versus('Good eval habits', 'Common traps',
     '<ul><li>Grade the outcome, not the agent’s claim</li><li>Several trials per task</li><li>Read transcripts every week</li><li>Tasks from real failures</li></ul>',
     '<ul><li>Trusting one lucky run</li><li>Only testing cases where the agent should act</li><li>A grader that rejects valid answers</li><li>Waiting for hundreds of tasks before starting</li></ul>')}
+<h3>How to read a transcript</h3>
+<p>Take five attempts that failed and five that passed. Yes, the passed ones too. Among them you will find some that got to the right place by the wrong way. An agent was supposed to look up a price, could not find it, and guessed. It guessed correctly. The outcome is right. You do not want to have this agent.</p>
+<p>With each one ask yourself three questions. At which step did it turn off the right path? Did it have at this moment everything that it needed in order to know better? And would a person who only saw this have done the same thing? If the answer to the last one is yes, then you do not have to change the model, but what it gets to see.</p>
+<p>Reading ten transcripts takes an hour, and it is the most useful hour of the week. Many people avoid it, since it does not produce a chart. Do it with somebody else and with a coffee.</p>
 {see('agents', 'ag-graders', 'Graders and LLM judges', 'How to build the checks: code, model judges and people.')}
 ''', kw=['transcripts', 'grader bugs', 'CORE-Bench', 'fair failures'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows agents need repeatable tests. A student builds a small harness with several trials. A professional runs capability and regression suites on every change, reports the right pass number, and reads transcripts. An expert designs evals that predict real user success, and keeps them honest as the agent improves.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Agents need repeatable tests with clear checks.</p>',
     '<p>A small harness with several trials per task.</p>',
     '<p>Capability and regression suites on every change, the right pass metric, transcript reading.</p>',
     '<p>Evals that predict user success, kept honest over time.</p>')}
 {grow('Know why.', 'Build a harness.', 'Run evals like a pro.')}
+<h3>A second example: the fire drill at a primary school</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At a primary school there is a sheet in every classroom: &ldquo;In case of fire: windows shut, line up, go down the left-hand staircase, gather at the lime tree.&rdquo; The headmaster, Mr Eriksen, had asked the teachers at a meeting, &ldquo;Does everybody know what to do?&rdquo; Everybody nodded. In the transcript of this meeting it says, &ldquo;All informed.&rdquo;</p>
+<p>Then he held a drill. That is the outcome. The first bell rang. Class 3b went down the right-hand staircase. In 4a nobody closed the windows. After seven minutes 212 children were standing at the lime tree. There should have been 214. Two were in the toilet and had not heard anything.</p>
+<p>He did not say, &ldquo;Well, that went quite well.&rdquo; He wrote down tasks. &ldquo;All the windows are shut.&rdquo; &ldquo;All children at the tree within four minutes.&rdquo; &ldquo;Nobody is missing.&rdquo; Each one with a rule as to how it is checked: somebody goes through the building and looks. Nobody asks the class.</p>
+<p>The second drill was perfect. 3 minutes 40. The parents&rsquo; newsletter wanted to report on it. &ldquo;Wait,&rdquo; said Mr Eriksen. He held three more in different weeks. Once with rain, once with the substitute teacher, once during the break. In the rain it took six minutes, because everybody was fetching their jackets. During the break nobody was in their classroom, and the sheet did not say anything about that. One lucky run had proved nothing. Of five drills three were all right. If he had been asked, &ldquo;Can your school do it at least once?&rdquo; the answer would have been yes. But a fire is not something that one is allowed to try three times.</p>
+<p>And he added something that at first caused puzzled looks. Once he had a different bell rung, the one for the end of the lesson, a bit longer than usual. The children should stay seated. Class 1c ran outside. Whoever only practises running out has never practised not running out.</p>
+<p>After a year there were two lists. On one were the things that now always work: windows, left-hand staircase, counting. They are checked in every drill, and if something is missing there, there is a talk on the same day. On the other were the things that are still difficult: a drill during the break, a blocked staircase, a child with a leg in plaster. There nobody expects 100 per cent. They are working on it.</p>
+<p>And once there was a 0. &ldquo;Fire door on the 2nd floor closed: not fulfilled,&rdquo; in each of the drills. The caretaker was already being criticised when somebody went up and looked. The door was closed. The person who was doing the checking had been standing on the 3rd floor.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;First we build the agent, and when it is finished, we write the tests.&rdquo; When is it finished, if nobody has said what finished means? The best time for the first 20 tasks is before the first line of code. They force you to say precisely what it should be able to do. Often half of the arguments in the team are over after that, since it turned out that everybody had meant something different.</p>
 {lab('Your first eval suite', 'Take the agent from the Foundations lab. Write ten tasks, including two where the agent should refuse. Write a check for each. Run each task three times and report pass@3 and pass^3. Then read two failed transcripts and decide whether the agent or the check was wrong.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Choose something that you believe you can do reliably: throwing a ball into the bin, typing your password without looking, making a perfect fried egg. Define when it has been successful, so clearly that a stranger could decide on it. Then do it ten times and have somebody else write it down. Work out your success rate for a single attempt, and from this the two numbers for three attempts. Which of the two would you put on your business card, and which one would be fair?</p>
+<p>Then set the animation to 95 per cent and find out with how many attempts pass^k falls below a half. Work it out on paper first.</p>
 {recap([
     '<b>Evals</b>: repeatable tasks with graders, run on every change.',
     '<b>Words</b>: task, trial, grader, transcript, outcome, evaluation harness, agent harness, suite.',

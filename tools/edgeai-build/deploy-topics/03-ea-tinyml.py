@@ -54,7 +54,8 @@ shift = 0
 while M < 0.5:                                               # write M as M0 x 2^-shift with M0 in [0.5, 1)
     M *= 2; shift += 1
 M0 = int(round(M * 2 ** 31))                                 # M0 as a 31 bit integer
-y = np.clip((acc.astype(np.int64) * M0) >> (31 + shift), -128, 127).astype(np.int8)
+half = 1 << (30 + shift)                                     # added first, so that the shift rounds instead of cutting off
+y = np.clip((acc.astype(np.int64) * M0 + half) >> (31 + shift), -128, 127).astype(np.int8)
 print("int32 sums:", acc, " multiplier:", M0, "x 2^-", 31 + shift)
 print("int8 output:", y, " means", y * s_y)
 print("float check:", (w * s_w) @ (x * s_x))
@@ -96,48 +97,83 @@ int8_t run_model(const int8_t* features) {
 '''
 
 K.lesson('what', 'Machine learning on a microcontroller', f'''
-{talk('A microcontroller is the tiny computer inside a washing machine, a smoke alarm or a fitness band. It costs a few dollars, has kilobytes of memory instead of gigabytes, no operating system to speak of, and can run for months or years on a small battery. TinyML means running neural networks on these chips. A smart speaker’s wake word detector is the classic example: a tiny model listens all the time for one phrase, and only then wakes up the big processor. Others spot a failing motor from its vibration, count people with a low power camera, or notice a cough.')}
+<h3>A guard dog that never sleeps</h3>
+<p>A guard dog lies in front of the house. It sleeps, or it looks as if it does. But its ears are awake. If somebody opens the garden gate, it barks. It does not know who it is and what they want. It only wakes the people in the house. They then look and decide.</p>
+<p>In a smart speaker there is such a dog. The large computer inside is asleep in order to save electricity. A tiny chip listens the whole time for a single word. When it hears it, it wakes up the big one. This tiny chip is called a microcontroller, and the network on it is TinyML.</p>
 {wwh('TinyML runs small neural networks on microcontrollers with kilobytes of RAM and milliwatts of power.',
      'Always on sensing that lasts on batteries, costs little and keeps raw sound or images on the sensor.',
      'Train a small model, quantise it fully to int8, convert it to a C array, and run it with LiteRT for Microcontrollers or ExecuTorch with fixed memory.')}
+<h3>How small is small</h3>
+<p>You have dozens of these chips at home without knowing it: in the washing machine, in the electric toothbrush, in the remote control, in the smoke alarm. Each costs between a few cents and a few dollars. There is no Windows on it and no Android. There is a single program that runs from the moment the power is on.</p>
 {budget([
     ['Arduino Nano 33 BLE Sense', 'Cortex-M4F at 64 MHz', '256 KB RAM, 1 MB flash', 'A few milliwatts', 'Keyword spotting, gestures'],
     ['ESP32-S3 boards', 'Two Xtensa LX7 cores up to 240 MHz, vector instructions', '512 KB RAM, more with external PSRAM', 'Tens of milliwatts with Wi-Fi off', 'Small vision, audio'],
     ['Cortex-M55 with Ethos-U55', 'A microcontroller with a small NPU', 'Hundreds of KB to a few MB', 'Milliwatts', 'Faster int8 vision and audio']])}
+<p>Now look at the memory. The first board has 256 kilobytes of RAM. Your telephone has 8 gigabytes. Divide: this is about 31,000 times as much. A single photo from your telephone, unpacked, would need 36 megabytes. This is 140 times more than the whole memory of the chip. And all the same it recognises words, movements and faulty machines.</p>
+<p>And look at the electricity. A few milliwatts. A telephone with the screen on needs about a thousand times as much. This is why such a chip can run for months on a battery the size of a coin.</p>
+<p>What do people do with it? They listen to a motor and notice from the vibration that the bearing will break next week. They count people at a door without storing any picture. They notice that an old person has fallen. All of this right where it happens, without internet, and without anybody seeing a picture or hearing a sound.</p>
 ''', kw=['TinyML', 'microcontroller', 'MCU', 'wake word', 'always on', 'kilobytes', 'milliwatts', 'Arduino', 'ESP32', 'Ethos-U'])
 
 K.lesson('memory', 'Flash, RAM and the tensor arena', f'''
-{talk('A microcontroller has two kinds of memory. Flash keeps the program and the model weights, and does not forget them when power goes off. RAM is the small, fast working memory. The weights are read straight from flash, so RAM only needs the activations, the numbers flowing between layers. And at any moment only a few of them are alive: a layer needs its input and its output, then the input can be thrown away. LiteRT for Microcontrollers plans all of this ahead of time in one fixed block of RAM called the tensor arena. There is no dynamic memory allocation at all, so the program cannot run out of memory halfway through a run.')}
+<h3>The bookshelf and the desk</h3>
+<p>Such a chip has two kinds of memory. Flash is the bookshelf. There is a lot on it, relatively speaking, and it stays there even when the power is off. The program and the weights lie there. RAM is the desk. It is small and fast, and when the power goes, it is empty. On it lies only what you are working on at the moment.</p>
+<p>The good news: weights are only read and never changed. So they may stay on the shelf. You look at them there without carrying them to the desk. On the desk there must be room only for the numbers that flow from layer to layer, the activations.</p>
+<p>And even of these not all at once. When the second layer is finished, nobody needs the output of the first any more. It can be wiped off the desk.</p>
 {run('arena')}
+<p>The program goes through a small network for recognising words. For every layer it adds up the input and the output, since both have to lie on the desk at the same time. The first needs 8,490 bytes. The second 16,000, the third too. After that it becomes less. So the fullest moment is 16,000 bytes, 15.6 kilobytes. If you had simply added up all the tables, you would have got much more and bought too large a chip.</p>
+<h3>A fixed area</h3>
+<p>In normal programs you ask for memory when you need it and give it back afterwards. On such a chip this is dangerous. After three weeks there are gaps everywhere, and suddenly no piece is large enough any more. The device stops in the middle of the night, and nobody is there to restart it.</p>
+<p>This is why LiteRT for Microcontrollers does it differently. At the beginning you give it one fixed block, the tensor arena. In it everything is planned: this table from here to there, after that this one in the same place. After this nothing is requested any more. If it fits at the start, it fits for ever.</p>
 {viz('eatiny')}
+<p>The animation packs both. Shelf: 120 kilobytes for the program and 60 for the weights, 180 of 1,024. Desk: 8 for the stack, 12 for the sound from the microphone, 20 for the arena, 40 of 256. Everything fits with plenty of room. With the second suggestion, float32, weights and activations become four times as large. The third is a small picture model on a tiny board. There you see that it is nearly always the desk that is too small and not the shelf.</p>
 {gotcha('Making the tensor arena exactly as big as the plan. Kernels need a little scratch memory too, and the plan changes when you change the model. Start bigger, call AllocateTensors, read how much was used, then trim with a small margin.')}
 ''', kw=['flash', 'RAM', 'SRAM', 'tensor arena', 'activations', 'peak memory', 'static allocation', 'memory planning'])
 
 K.lesson('int8', 'Integer only maths', f'''
-{talk('Many microcontrollers have no fast floating point unit, so TinyML models are quantised fully to int8, weights and activations. A layer multiplies int8 numbers and adds them up in 32 bit integers so nothing overflows. Then it must scale the sum back to int8. The scale is a real number, such as 0.01, but the chip should not use floats, so the real number is written as an integer multiplier and a bit shift. Arm’s CMSIS-NN library and the NPU drivers do exactly this with special instructions that handle several int8 numbers at once.')}
+<h3>Calculating without a decimal point</h3>
+<p>Many of these chips cannot calculate with floating point numbers, or only very slowly. It is like a cash register that only knows whole cents. That is no problem. You do not say &ldquo;1.35 dollars&rdquo;. You say &ldquo;135 cents&rdquo;. You only have to remember where the point belongs.</p>
+<p>You know the first part from the chapter on quantising. Input and weights are whole numbers from −128 to 127. They are multiplied and added in a larger box with 32 bits. Now the result has to go back into a small number, since the next layer wants int8 again. For this one has to multiply by a factor such as 0.01. But 0.01 is a number with a point.</p>
 {fx('Requantising an int32 sum', 'y = clamp( (acc &middot; M<sub>0</sub>) / 2<sup>n</sup> , -128, 127 ), with ' + frac('s<sub>x</sub> s<sub>w</sub>', 's<sub>y</sub>') + ' = M<sub>0</sub> &middot; 2<sup>-n</sup>', 'Dividing by 2<sup>n</sup> is a bit shift, so only integers are used.', key=True)}
+<p>The trick is that one can write each factor as a whole number divided by a power of two. A simple example: 0.75 is 3 ÷ 4. So instead of &ldquo;times 0.75&rdquo; you calculate &ldquo;times 3, then divided by 4&rdquo;. And dividing by 4, 8 or 1,024 is the easiest thing in the world for a computer. It moves all the digits two, three or ten places to the right. That is called a shift. For you it would be like dividing by 1,000 and simply moving the point.</p>
 {run('intmath')}
+<p>In the program the two sums are 203 and −18. The factor is 0.01. It is written as 1,374,389,535 divided by 2³⁷. That looks frightening. Check it: 2³⁷ is 137,438,953,472, and the quotient is 0.01. The result is 2 and 0. With an output step of 0.1 this means 0.2 and 0. The exact values would be 0.203 and −0.018. Both are right to within half a step, and not a single decimal point was needed.</p>
+<p>Look at the line with &ldquo;half&rdquo;. Moving digits simply cuts off what is left over. 2.9 would become 2. So half a step is added beforehand, and then 2.9 becomes 3 and 2.3 stays 2. If one forgets this, every value is a little too low, and after ten layers it adds up. It is a small line with a large effect, and in finished libraries somebody has already thought of it.</p>
+<p>You will never have to write this yourself. Libraries such as CMSIS-NN from Arm do it, and they multiply several of the small numbers at once. But if your model gives different results on the board from those on the computer, you now know where to look.</p>
 ''', kw=['int8', 'integer only inference', 'int32 accumulator', 'fixed point', 'requantisation', 'CMSIS-NN', 'SIMD'])
 
 K.lesson('build', 'Building a TinyML project', f'''
-{talk('The workflow has five steps. Collect data from the real sensor, because a phone microphone sounds different from a 1 dollar microphone. Turn raw signals into features, for audio often a small spectrogram of about 1 second. Train a tiny model, such as a depthwise separable CNN, and quantise it fully to int8 with real calibration data. Convert the .tflite file into a C array with xxd and compile it into your firmware. Then measure on the board: time per run, RAM, flash and current. Platforms such as Edge Impulse, which Qualcomm announced it would acquire in March 2025, wrap these steps in a web tool.')}
+<h3>From the idea to the board</h3>
+<p>Let us build a clap detector. If you clap your hands, a light goes on.</p>
+<p>First the data. You record 200 claps, and also 500 seconds of everything that is not a clap: talking, a door, music, coughing. Important: with the microphone of the board itself. The microphone in your telephone costs more than the whole board and sounds quite different. If you train with telephone recordings, it will work perfectly on your desk and not at all in reality.</p>
+<p>Second, the features. One second of sound at 16,000 values per second is a lot for a tiny network. So one turns it into a small picture, a spectrogram: time to the right, pitch upwards, brightness for loudness. A clap is a bright vertical line in it. From 16,000 numbers come 490.</p>
+<p>Third, training and quantising. A small network with a few thousand weights, using the economical layers from the chapter on MobileNet. Then completely to int8.</p>
 {show('model_runner.cc', TFLM, {3: 'The model lives in flash as a C array.', 5: 'One fixed block of RAM for all tensors.', 10: 'Register only the operators the model needs, to save flash.', 15: 'Plans every tensor inside the arena.', 18: 'Inputs are int8 features.', 19: 'Runs the model.'}, lang='c++')}
+<p>Fourth, the program. The model is not a file here, since there is no hard disk. It is a long row of numbers in the source code, compiled into the program. Then the arena. Then a list of the steps that the model needs, for each additional step takes up space on the shelf. Then the usual three: fill in the input, run, read the output.</p>
 {table(['Benchmark task in MLPerf Tiny', 'What it checks'], [
     ['Keyword spotting', 'Recognise short spoken words'],
     ['Visual wake words', 'Is there a person in a small image'],
     ['Image classification', 'Tiny images into 10 classes'],
     ['Anomaly detection', 'Spot unusual machine sounds']])}
+<p>Fifth, measuring on the board. How long does one run take, how much RAM, how much flash, how much electricity. In the table there are four tasks with which manufacturers compare their chips. They give you a feeling for what is possible: understanding a few words, noticing a person in a small picture, telling ten kinds of things apart, noticing unusual noises.</p>
+<p>If you do not want to do all this by hand, there are tools in the browser that take you through these five steps. For your first project that is a good way. For the second one you should understand what happens in between.</p>
 ''', kw=['TinyML workflow', 'features', 'spectrogram', 'xxd', 'C array', 'firmware', 'MicroInterpreter', 'MicroMutableOpResolver', 'Edge Impulse', 'MLPerf Tiny'])
 
 K.lesson('power', 'Power and duty cycling', f'''
-{talk('Battery life comes from the average power, not the peak. A sensor that is awake 1 percent of the time and asleep the rest uses almost nothing on average. So TinyML systems wake up on a timer or an interrupt, such as a sound above a threshold, run the model quickly, and sleep again. A faster model, even on a more power hungry NPU, often saves energy, because the chip goes back to sleep sooner. Energy is power times time.')}
+<h3>The night watchman with the alarm clock</h3>
+<p>A night watchman could walk through the building without a break. In the morning they would be exhausted. Or they set an alarm, walk around for one minute every hour, and sleep in between. The building is almost as safe.</p>
+<p>Batteries count exactly like this. What matters is not how much electricity the chip needs when it is awake. What matters is the average over the whole day.</p>
 {run('battery')}
+<p>The program calculates with a coin cell: 220 milliampere hours at 3 volts, that is 660 milliwatt hours. Awake the chip needs 30 milliwatts, asleep 0.01. If it is always awake: 660 ÷ 30 = 22 hours, not even a day. If it is awake 10 per cent of the time, the average is about 3 milliwatts, and it lasts 9 days. At 1 per cent it is 89 days. So the battery is the same, the model is the same, and it lasts a hundred times as long.</p>
 {fx('Energy per inference', 'E = P &middot; t', '30 mW for 20 ms is 0.6 mJ.', key=True)}
+<p>From this formula follows something surprising. Suppose that you have two chips. The first needs 30 milliwatts and 20 milliseconds, so 0.6 millijoules. The second has a small NPU, needs 60 milliwatts, twice as much, and is finished after 4 milliseconds. 60 × 0.004 = 0.24 millijoules. The chip that needs more electricity uses less energy, since it can go back to sleep sooner. &ldquo;Quickly finish and sleep&rdquo; is almost always the best plan.</p>
+<h3>Guards in several stages</h3>
+<p>Good devices have several dogs, each larger than the one before. At the very bottom is a simple circuit that only notices whether it is loud at all. It needs almost nothing. If it is loud, it wakes up the small chip, which checks whether it was the word. If so, that one wakes up the large one, which understands the whole sentence.</p>
+<p>Calculate with it. It is loud for 5 per cent of the time, so the small chip is awake only then. Of these cases 1 in 100 is really the word. So the large computer, which needs a thousand times as much, is awake for a few minutes per day. In this way you get a device that always listens and still hardly uses any electricity.</p>
 {see('edge-ai', 'ea-bench', 'Measuring energy', 'Deploying on devices 3.2 shows how to measure power and energy on real hardware.')}
 ''', kw=['duty cycling', 'sleep', 'average power', 'energy per inference', 'battery life', 'interrupt', 'wake on sound'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner flashes a wake word example to a board. A student trains and quantises their own tiny model and fits it in the arena. A professional designs the sensor, features, model and power plan together and proves battery life. An expert writes kernels for new microcontrollers and NPUs.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Run a keyword spotting example on an Arduino or ESP32.</p>',
     '<p>Collect data, train a tiny CNN, full int8 quantisation, tensor arena sizing.</p>',
@@ -145,9 +181,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>CMSIS-NN style kernels, microNPU compilers, new benchmark tasks.</p>')}
 {grow('Flash an example.', 'Ship a battery powered sensor.', 'Write kernels and compilers.')}
 {deep('why depthwise separable layers suit microcontrollers', '<p>They cut multiply adds and weights by close to the kernel area, and their activations stay the same size as a normal convolution. On a chip where flash holds the weights and every multiply costs energy, that is exactly the saving you need.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;On such a tiny chip only toys are possible.&rdquo; The chip that shuts down a turbine before the bearing breaks is no toy. A small, narrow task, solved reliably for years in a place without electricity and without internet, is often worth more than a clever answer from a data centre.</p>
 ''', kw=['beginner', 'expert', 'depthwise separable', 'microNPU'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Calculate the life of a battery with 1,000 milliampere hours at 3 volts, so 3,000 milliwatt hours. The device needs 40 milliwatts when awake and 0.02 asleep, and it is awake for 2 per cent of the time. The average is 0.8 + 0.02 = 0.82 milliwatts, and it lasts 3,659 hours, about 152 days. What happens if you halve the time awake? It lasts nearly twice as long. If you have a board at home, now is the time to record 50 claps.</p>
 {recap([
     '<b>TinyML</b>: neural networks on microcontrollers with KB of RAM and mW of power. Wake words, vibration, tiny vision.',
     '<b>Memory</b>: weights in flash, activations in a fixed tensor arena in RAM, planned ahead, no dynamic allocation.',

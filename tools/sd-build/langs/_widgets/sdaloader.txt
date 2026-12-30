@@ -1,0 +1,52 @@
+//== java
+@list var books = query("SELECT * FROM book LIMIT 5");
+
+// one by one
+@one book.author = query("... WHERE id = ?", key);
+
+// DataLoader
+@load CompletableFuture<Author> load(int key) {
+@seen     if (known.containsKey(key)) return known.get(key);
+@wait     return ask(key);          // put it on the waiting list
+@load }
+@flush var authors = query("... WHERE id = ANY(?)", waiting);
+@back giveEachWaitingFieldItsAuthor(authors);
+//== typescript
+@list const books = await query("SELECT * FROM book LIMIT 5");
+
+// one by one
+@one book.author = await query("... WHERE id = $1", key);
+
+// DataLoader
+@load function load(key: number): Promise<Author> {
+@seen   if (known.has(key)) return known.get(key)!;
+@wait   return ask(key);            // put it on the waiting list
+@load }
+@flush const authors = await query("... WHERE id = ANY($1)", waiting);
+@back giveEachWaitingFieldItsAuthor(authors);
+//== go
+@list books := query("SELECT * FROM book LIMIT 5")
+
+// one by one
+@one book.Author = query("... WHERE id = $1", key)
+
+// DataLoader
+@load func load(key int) *Author {
+@seen 	if a, ok := known[key]; ok { return a }
+@wait 	return ask(key)             // put it on the waiting list
+@load }
+@flush authors := query("... WHERE id = ANY($1)", waiting)
+@back giveEachWaitingFieldItsAuthor(authors)
+//== rust
+@list let books = query("SELECT * FROM book LIMIT 5").await?;
+
+// one by one
+@one book.author = query("... WHERE id = $1", key).await?;
+
+// DataLoader
+@load async fn load(key: i32) -> Author {
+@seen     if let Some(a) = known.get(&key) { return a.clone(); }
+@wait     ask(key).await            // put it on the waiting list
+@load }
+@flush let authors = query("... WHERE id = ANY($1)", &waiting).await?;
+@back give_each_waiting_field_its_author(authors);

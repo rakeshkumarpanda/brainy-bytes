@@ -205,7 +205,8 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *) Bash(git di
     'zip': cli('''
 cd ~/.claude/skills
 zip -r invoice-checker.zip invoice-checker      # the ZIP holds the folder, SKILL.md inside it
-# then in claude.ai: Customize, Skills, +, Create skill, Upload a skill
+# then in claude.ai: Plugins in the sidebar, Add, Upload plugin
+# older layout:      Customize, Skills, +, Create skill, Upload a skill
 ''', 'Package a skill for claude.ai', result='The upload checks the front matter. A skill that passes can be turned on for your account and used in chats.'),
     'qa-cases': md(qadev.TEST_CASES_SKILL, '.claude/skills/test-cases/SKILL.md'),
     'qa-bug': md(qadev.BUG_REPORT_SKILL, '.claude/skills/bug-report/SKILL.md'),
@@ -225,46 +226,78 @@ zip -r invoice-checker.zip invoice-checker      # the ZIP holds the folder, SKIL
 
 PARTS = [
     part('what', '🧰', 'What a skill is', '''
-<p>A <b>skill</b> is a folder with a file called <code>SKILL.md</code>. The top of the file has a short description of <b>when</b> to use it. The rest has the <b>steps</b>. Claude Code, claude.ai and the API all use this format.</p>
-<p>Skills use <b>progressive disclosure</b>, which means Claude reads them in layers and only as far as it needs:</p>
+<h3>The recipe card</h3>
+<p>For forty years a grandmother has been baking the same cake. When she is asked for the recipe, she says: &ldquo;Oh, a bit of flour, butter, and then you can feel it.&rdquo; Every Christmas she stands in the kitchen for half a day because nobody else can do it.</p>
+<p>One year somebody sits down next to her with a pen. 350 grams of flour. Butter at room temperature. Put it in the oven <b>before</b> the dough is completely smooth. In the evening there is a card in a box, and at the top of it: &ldquo;Grandma&rsquo;s lemon cake. For birthdays and when visitors come.&rdquo;</p>
+<p>From this day on anybody can bake it. And nobody has to know all the cards in the box by heart. You flick through the headings, take one out and put it back again afterwards.</p>
+<p>A <b>skill</b> is such a card for Claude. It is a folder with a file <code>SKILL.md</code>. At the top it says what it is and <b>when</b> to take it out. Beneath are the steps.</p>
+<p class="key">A skill is a recipe card for Claude: a folder with a <code>SKILL.md</code> that says when to use it and which steps to follow.</p>
+<p>The clever thing about it is the box. Claude does not carry all the cards around open. It reads in three layers, and each one only when it is needed.</p>
 <div class="viz" data-viz="lanes" data-k="levels"></div>
+<p>Step through it. At the start there are only the headings in the window, about one hundred tokens each. Then you say &ldquo;check this invoice&rdquo;. That fits the heading of the invoice card, so now <b>this</b> one is opened. The other two stay closed. After that a program runs, and only its few lines of output come in, not its code. And the checklist is fetched because the card says so.</p>
 <div class="tw"><table class="jt"><tr><th>Level</th><th>When it loads</th><th>Size</th></tr>
 <tr><td>1. name and description</td><td>always, at start</td><td>about 100 tokens per skill</td></tr>
 <tr><td>2. the body of <code>SKILL.md</code></td><td>when the skill is used</td><td>keep it under 5,000 tokens</td></tr>
 <tr><td>3. other files and scripts</td><td>only if the steps point to them</td><td>scripts run, only their output is read</td></tr>
 </table></div>
+<p>This is called <b>progressive disclosure</b>, that is, showing something bit by bit. This is why you can have thirty skills without the desk becoming full. In a <code>CLAUDE.md</code> with thirty recipes you would have to carry them all in each request.</p>
 <div class="tip">Use a skill when you notice you are pasting the same instructions for the third time.</div>
 ''', easy=True, files=['SKILL.md'], kw=['skill', 'SKILL.md', 'progressive disclosure', 'levels']),
     part('first', '🚀', 'Build your first skill in three steps', '''
+<h3>The first card</h3>
+<p>The first card in the box should be an easy one. Not the wedding cake. Pancakes.</p>
+<p>Here is a skill that tells you what you have changed in your project. It is twelve lines long.</p>
+<p class="key">Make a folder, put a <code>SKILL.md</code> with a description and steps in it, and then ask naturally or type <code>/</code> and the folder name.</p>
 <ol class="steps"><li>Make a folder named after the skill in <code>~/.claude/skills/</code> (just for you) or <code>.claude/skills/</code> (for the team).</li>
 <li>Create <code>SKILL.md</code> inside it with a <code>description</code> at the top and the steps below.</li>
 <li>Start Claude Code and either ask naturally or type <code>/</code> and the folder name.</li></ol>
 [[first]]
+<p>Look at the file from the top. Between the two lines with <code>---</code> there is the heading: what it does, and then &ldquo;Use when…&rdquo; with three things that a person would really say. Under this there are the changes, then two sentences with instructions. The last one takes care of the case that there is nothing: &ldquo;say there are no uncommitted changes&rdquo;. A good card also says what to do when the eggs have run out.</p>
+<p>And now the line with the exclamation mark. It is something special. <code>git diff HEAD</code> is a command that shows everything that has changed. Because of the <code>!</code> in front of it, Claude Code runs it <b>before</b> Claude sees the card. In its place there is then the real output. This is as if somebody had already put the ingredients beside the recipe.</p>
 [[first-steps]]
-<p>The line <code>!`git diff HEAD`</code> is <b>dynamic context</b>: Claude Code runs the command first and pastes the output into the skill, so Claude reads your real changes.</p>
+<p>Try both ways. The first time you just ask, &ldquo;what did I change?&rdquo;, and see whether Claude finds the card by itself. The second time you call it by name. If the first does not work, the heading is not good enough yet, and in a moment we will get to that.</p>
 ''', easy=True, files=['~/.claude/skills/<name>/SKILL.md'], kw=['first skill', 'create skill', 'step by step', 'summarize-changes']),
     part('setup-shots', '📸', 'Set up a skill in Claude Code, with screenshots', '''
-<p>Here is the whole setup for a real QA skill, <code>pick-regression</code>, one screen at a time. The terminal pictures are real output from a real run. Use the numbers or the Back and Next buttons to move between steps.</p>
+<h3>Four pictures of a kitchen</h3>
+<p>A recipe with pictures is easier than one without. Here is a complete skill, from the empty folder to the first use, just as it looks on the screen.</p>
+<p>The skill is called <code>pick-regression</code>. It belongs to a tester and answers the question which tests should be run after a change. What it does exactly comes further down. Here it is only about the hand movements.</p>
+<p class="key">Check the version, make the folder and the files, try the script by hand, and only then call the skill in Claude Code.</p>
 ''' + shots('Set up the pick-regression skill in Claude Code', [
         ('term-version', 'Check Claude Code is installed', 'Open a terminal in your project folder and run <code>claude --version</code>. Any recent version works. Chapter 4 shows how to install it.'),
         ('term-skill-make', 'Make the folder and add the files', 'Create <code>.claude/skills/pick-regression/</code> with a <code>scripts</code> folder inside. Save <code>SKILL.md</code> and <code>scripts/map_tests.py</code> from the QA part of this chapter. <code>head</code> shows the front matter is at the very top.'),
         ('term-skill-run', 'Try the script on its own first', 'Run the script by hand on the files your branch changed. If it works here, it will work when Claude runs it. Notice it flags <code>shipping.py</code> because no test covers it.'),
         ('ui-cc-slash', 'Start Claude Code and call the skill', 'Run <code>claude</code>, type <code>/</code> and choose <code>/pick-regression</code> from the list. Or just ask "which tests should I run for this branch?" and Claude picks the skill from its description.'),
     ]) + '''
+<p>The third picture is the one that most people would leave out. The script is started <b>by hand</b>, without Claude. If it does not run there, it does not run inside the skill either, and then you are looking for the mistake in the wrong place. A cook tastes the sauce before it goes on the plate.</p>
 <div class="tip">If the skill does not show up, check three things: the file is named <code>SKILL.md</code> in capitals, the front matter starts on line 1 with <code>---</code>, and the folder is inside <code>.claude/skills/</code>. Run <code>/skills</code> to see every skill Claude Code found.</div>
+<p>Of these three causes the first is the most common one. <code>skill.md</code> in small letters or <code>SKILLS.md</code> with an S looks right at a glance. And on some computers it even works, because they do not distinguish between capital and small letters, and then it fails with a colleague.</p>
 ''', easy=True, files=['.claude/skills/pick-regression/SKILL.md', 'scripts/map_tests.py'], kw=['setup skill', 'screenshots', 'step by step', 'install skill', '/skills']),
     part('where', '📍', 'Where skills live and how they get their name', '''
+<h3>Whose box is it?</h3>
+<p>There are recipe boxes that belong to one person. There are those that stand in the shared kitchen of a company. And there are recipe books that you buy.</p>
+<p>With skills there are the same three, and one more for large organisations.</p>
+<p class="key">Personal skills live in <code>~/.claude/skills/</code>, project skills in <code>.claude/skills/</code>, and the name of the folder becomes the command.</p>
 <div class="tw"><table class="jt"><tr><th>Where</th><th>Path</th><th>Who gets it</th></tr>
 <tr><td>Personal</td><td><code>~/.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>you, in every project</td></tr>
 <tr><td>Project</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>everyone who clones the repo</td></tr>
 <tr><td>Plugin</td><td><code>&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code></td><td>anyone who installs it, as <code>/plugin:name</code></td></tr>
 <tr><td>Organisation</td><td>the managed settings folder</td><td>everyone on managed machines</td></tr>
 </table></div>
+<p>Decide it with one question: who else should be able to do this? &ldquo;Write a diary entry in my style&rdquo; belongs to you. &ldquo;Make a release&rdquo; belongs to the team, so into the project, and with git it reaches everybody.</p>
+<p>And if there are two with the same name, one from you and one from the project? Then yours is used. That is handy for trying something out, but it can also confuse you if you have long forgotten that you have one of your own.</p>
 [[name-tree]]
+<p>See how the folder <code>weekly-report</code> becomes the command <code>/weekly-report</code>. So give the folder the name you would like to type. Short, with hyphens, and with a verb if possible.</p>
+<p>In the tree there is also an old acquaintance at the bottom, the folder <code>commands</code>. That is how it used to be done. It still works, but a single file cannot have a checklist and a script beside it.</p>
 <div class="cl-name">There is no <code>skills.md</code> or <code>Skills.md</code> file. Each skill is its own folder, and the file inside is always named <code>SKILL.md</code> in capitals. The older <code>.claude/commands/&lt;name&gt;.md</code> files still work as simple slash commands, but new work should use skills because they can hold extra files.</div>
 ''', easy=True, files=['~/.claude/skills/', '.claude/skills/', '.claude/commands/'], kw=['skill locations', 'personal skills', 'project skills', 'command name', 'skills.md', '.claude/commands']),
     part('front', '🏷️', 'The front matter: what goes at the top', '''
-<p>Every field is optional, but <code>description</code> matters most: Claude reads it to decide when to use the skill. Put the main use first and include the words people actually type.</p>
+<h3>The label on the jar</h3>
+<p>In a cellar there are thirty jars. On one it says &ldquo;Jam&rdquo;. On another it says &ldquo;Quince jelly 2025, not very sweet, good with cheese&rdquo;. You are having visitors, there is cheese. Which jar do you take?</p>
+<p>Claude is standing in front of the shelf in just the same way. It sees only the labels. If on yours it says &ldquo;Helps with invoices&rdquo;, it will probably reach past it when somebody writes &ldquo;can you look at whether this bill is right?&rdquo;.</p>
+<p class="key">The <code>description</code> decides whether Claude finds the skill. Say what it does and when to use it, in the words people really type.</p>
+<div class="vs"><div><b>😕 Weak description</b><code>Helps with invoices</code></div><div><b>😀 Strong description</b><code>Checks supplier invoices for arithmetic errors and missing details. Use when the user shares an invoice CSV or PDF, or asks to verify, audit or check an invoice.</code></div></div>
+<p>Compare the two. The strong one has two sentences. The first says <b>what</b>: checks invoices for arithmetic errors and missing details. The second says <b>when</b>: &ldquo;Use when…&rdquo;, and then come the words that people use. Verify, audit, check. And the file types, because somebody perhaps just drops in a CSV and says &ldquo;please&rdquo;.</p>
+<p>A good way to get there: write down how three different people would ask you for this work. Then take their words.</p>
 <div class="tw"><table class="jt"><tr><th>Field</th><th>What it does</th></tr>
 <tr><td><code>name</code></td><td>the command name. Defaults to the folder name.</td></tr>
 <tr><td><code>description</code></td><td>what it does and when to use it. With <code>when_to_use</code>, cut at 1,536 characters in the listing.</td></tr>
@@ -275,17 +308,24 @@ PARTS = [
 <tr><td><code>allowed-tools</code></td><td>tools Claude may use without asking while the skill runs</td></tr>
 <tr><td><code>disallowed-tools</code></td><td>tools removed while the skill is active</td></tr>
 <tr><td><code>model</code>, <code>effort</code></td><td>model and effort level while the skill is active</td></tr>
-<tr><td><code>context</code>, <code>agent</code></td><td><code>context: fork</code> runs it in a subagent of the given type</td></tr>
+<tr><td><code>context</code>, <code>agent</code></td><td><code>context: fork</code> runs it in a subagent of the given type, in the background unless <code>background: false</code></td></tr>
 <tr><td><code>paths</code></td><td>only use it automatically for matching files</td></tr>
 <tr><td><code>hooks</code>, <code>shell</code></td><td>hooks while it runs, and <code>bash</code> or <code>powershell</code> for its commands</td></tr>
 </table></div>
-<div class="vs"><div><b>😕 Weak description</b><code>Helps with invoices</code></div><div><b>😀 Strong description</b><code>Checks supplier invoices for arithmetic errors and missing details. Use when the user shares an invoice CSV or PDF, or asks to verify, audit or check an invoice.</code></div></div>
+<p>You do not have to know this table by heart. For the first ten skills <code>name</code> and <code>description</code> are enough. But remember two of the others. <code>disable-model-invocation</code> means: only you may start this. And <code>allowed-tools</code> means: these tools may be used without asking. The two come in a moment.</p>
+<p>The description has a limit. From 1,536 characters on it is cut off in the list. So put the most important thing at the beginning.</p>
 ''', files=['SKILL.md'], kw=['frontmatter', 'description', 'disable-model-invocation', 'user-invocable', 'allowed-tools', 'context fork', 'when_to_use']),
     part('args', '🔣', 'Arguments and live data', '''
-<p>Text typed after the skill name becomes its arguments. Use <code>$ARGUMENTS</code> for all of it, <code>$0</code>, <code>$1</code> for each word (counting from zero), or names listed in <code>arguments</code>. Lines with <code>!`command`</code> are replaced by the command's output before Claude sees the skill.</p>
+<h3>The blanks on the card</h3>
+<p>On some recipe cards it says: &ldquo;For ___ people.&rdquo; You fill in the number, and everything else follows from that.</p>
+<p>A skill can have such blanks too. What you type after its name is put in there.</p>
+<p class="key">Text after the skill name fills <code>$ARGUMENTS</code> or named blanks, and a line with an exclamation mark and a command is replaced by its live output.</p>
 [[standup]]
-<p>Here is what Claude actually receives once the arguments and the two <code>!`git ...`</code> commands are filled in on a real repository.</p>
+<p>This card writes the daily report for a team meeting. There are two named blanks at the top, <code>person</code> and <code>day</code>. In the text they appear as <code>$person</code> and <code>$day</code>. And there are two commands that fetch something live: the changes since yesterday and the list of open tasks.</p>
+<p>What does Claude get of it? Not the card, but the <b>filled-in</b> card:</p>
 [[render]]
+<p>Compare the two boxes line by line. <code>$person</code> has become &ldquo;Asha&rdquo;. The two commands have disappeared, and in their place there is what they found: two changes and two tasks. Claude does not have to go looking for anything. Everything is on the table, and it only has to write.</p>
+<p>This also shows you where to look if a skill does something strange. Do not ask only whether the steps are right. Ask what has landed in the blanks. If the file <code>TODO.md</code> is empty, there will be nothing under &ldquo;Doing&rdquo;, and that is not Claude&rsquo;s fault.</p>
 <div class="tw"><table class="jt"><tr><th>Placeholder</th><th>Becomes</th></tr>
 <tr><td><code>$ARGUMENTS</code></td><td>everything typed after the name</td></tr>
 <tr><td><code>$0</code>, <code>$ARGUMENTS[0]</code></td><td>the first word (use quotes for several words)</td></tr>
@@ -293,89 +333,137 @@ PARTS = [
 <tr><td><code>${CLAUDE_SKILL_DIR}</code></td><td>the skill's own folder, for scripts</td></tr>
 <tr><td><code>${CLAUDE_PROJECT_DIR}</code></td><td>the project root</td></tr>
 </table></div>
+<p>Note that counting begins at zero: <code>$0</code> is the first word, <code>$1</code> the second. If an argument consists of several words, put it in quotation marks, otherwise &ldquo;Asha Rao&rdquo; becomes two people.</p>
 ''', files=['SKILL.md'], kw=['$ARGUMENTS', '$0', 'arguments', 'dynamic context', '!command', 'CLAUDE_SKILL_DIR']),
     part('files', '📎', 'Supporting files and scripts', '''
-<p>Keep <code>SKILL.md</code> short (under 500 lines) and put detail in other files in the same folder. Link to them from <code>SKILL.md</code> so Claude knows when to open them. Scripts are <b>run</b>, not read, so a long script costs almost nothing in context.</p>
+<h3>The pocket calculator beside the recipe</h3>
+<p>An experienced bookkeeper can add up a column of numbers in their head. They still use the calculator. Not because they cannot do it, but because on the hundredth invoice at half past five one mistake is enough.</p>
+<p>Claude can do arithmetic too. But a small program does it <b>the same way every time</b>, and it costs almost nothing in the window, because only the result is read.</p>
+<p class="key">Keep <code>SKILL.md</code> short, put details in files beside it, and let a script do the work that has to be exact.</p>
 [[invoice-skill]]
+<p>The card has three steps. The first runs the program and says something important in addition: &ldquo;Trust the script&rsquo;s arithmetic. Do not redo the sums yourself.&rdquo; The second opens a checklist. The third says what the answer should look like.</p>
 [[checklist]]
+<p>The checklist is in a file of its own. Why? Because it changes. When the payment terms change, somebody in accounting edits this one file and does not need to understand anything about the rest.</p>
 [[totals]]
-<p>Because the arithmetic comes from a script, the answer is the same every time. Claude spends its effort on the judgment part: what is wrong and how to word the email to the supplier.</p>
+<p>Let us check the output with a pencil. Paper: 10 times 245 is 2,450. Staplers: 4 times 180 is 720. Markers: 12 times 35.50 is 426, but on the invoice it says 462. Two digits have been swapped. The correct total is 2,450 plus 720 plus 426, that is 3,596. The invoice says 3,632. The difference is 36, and precisely that is what the last line reports.</p>
+<p>Swapped digits are the classic mistake when typing. People overlook them, because 462 looks just as sensible as 426. The program does not look at whether it is sensible. It multiplies.</p>
+<p>And then Claude does what the program cannot do: it writes a friendly email to the supplier that says which line is wrong and by how much. Each does what they are good at.</p>
 ''', files=['SKILL.md', 'checklist.md', 'scripts/totals.py'], kw=['supporting files', 'scripts', 'reference files', '500 lines', 'invoice']),
     part('who', '🎛️', 'Who can start a skill', '''
+<h3>Who is allowed to ring the bell?</h3>
+<p>On a ship there is a bell for the alarm. Anybody may ring the one for dinner. The one for abandoning ship only the captain may ring, and for a good reason.</p>
+<p>With skills it is the same. Some of them only read and answer. It does no harm if Claude reaches for one of those by itself. Others change something in the world: they send, delete, deploy.</p>
+<p class="key">Set <code>disable-model-invocation: true</code> on every skill that has effects outside, so that only you can start it.</p>
 <div class="tw"><table class="jt"><tr><th>Front matter</th><th>You can start it</th><th>Claude can start it</th><th>In context before use</th></tr>
 <tr><td>(default)</td><td>yes</td><td>yes</td><td>the description</td></tr>
 <tr><td><code>disable-model-invocation: true</code></td><td>yes</td><td>no</td><td>nothing</td></tr>
 <tr><td><code>user-invocable: false</code></td><td>no</td><td>yes</td><td>the description</td></tr>
 </table></div>
-<p>Use <code>disable-model-invocation</code> for anything with side effects, like deploying or sending a message. You do not want Claude deciding to deploy because the code "looks ready".</p>
 [[deploy]]
+<p>This one brings a program to the customers. Imagine Claude decides by itself that now is a good moment, since the tests have just turned green. It would be logical, and it would be Friday evening at six. With the line in the heading that cannot happen. It does not even see the card.</p>
 [[voice]]
+<p>Here it is the other way round. This card is not something that you start. It is background knowledge: how the shop talks to its customers. <code>user-invocable: false</code> takes it out of your menu, and Claude fetches it whenever it writes something for customers.</p>
 [[research]]
+<p>And the third one sends somebody out. <code>context: fork</code> means that a helper with its own empty desk does the work. It normally runs in the background, so you can carry on in the meantime, and the result arrives when it is finished. The helper does not know your conversation. So everything it has to know must be on the card.</p>
 <div class="warn"><code>allowed-tools</code> skips permission prompts while the skill runs. Read the <code>allowed-tools</code> of skills in a repository before you trust it.</div>
 ''', files=['SKILL.md'], kw=['disable-model-invocation', 'user-invocable', 'context fork', 'agent', 'side effects']),
     part('daily', '📅', 'Skills for daily work', '''
-<p>The best first skills are jobs you already do every week. Here are two more to copy.</p>
+<h3>What you do every Friday</h3>
+<p>If you are looking for a good first skill of your own, do not think of the difficult things. Think of what you do <b>every week</b> and find a little tiresome.</p>
+<p class="key">The best skills are the boring jobs you repeat every week, because the steps are always the same and only the input changes.</p>
 [[meeting]]
+<p>After every meeting somebody has two pages of notes, and three days later nobody knows who wanted to do what. This card makes a table out of them. Look at two small sentences: &ldquo;If no owner is named, write Owner needed.&rdquo; And &ldquo;Use the names exactly as written.&rdquo; The first prevents Claude from guessing. The second prevents &ldquo;Jo&rdquo; from turning into &ldquo;John&rdquo;.</p>
 [[commit]]
+<p>The second is for people who work with git. It allows itself four commands and nothing else. In step two it says how a message is built: a short line, a blank line, then <b>why</b>. You have read this advice a hundred times, and on a tired evening you still write &ldquo;fix stuff&rdquo;. The card is never tired.</p>
 <div class="scenario"><b>👩‍💼 Real scenario: an HR team</b>The team makes three skills: <code>offer-letter</code> (fills the template from a candidate sheet), <code>policy-answer</code> (answers staff questions using the policy files in the folder), and <code>exit-checklist</code>. New joiners get the same quality as the senior staff on day one.</div>
 ''', easy=True, files=['.claude/skills/meeting-actions/SKILL.md', '.claude/skills/commit/SKILL.md'], kw=['daily automation', 'meeting notes', 'commit message', 'skill examples']),
     part('qa-skills', '🧪', 'Skills for a QA engineer\'s day', '''
-<p>A tester repeats the same kinds of work every day: reading stories, writing test cases, logging bugs and deciding what to retest. Each of those is a perfect skill, because the steps are the same every time and only the input changes.</p>
+<h3>A tester&rsquo;s Tuesday</h3>
+<p>Let us accompany Priya for a day. She tests the software of a small online shop. At ten there is a meeting, and a new wish of a customer lands on her desk. At half past twelve something breaks. At four a developer says that they are finished and asks what needs to be tested.</p>
+<p>Three times a day she does something that she has done a hundred times before.</p>
+<p class="key">Test cases, bug reports and choosing the tests to repeat are the same steps every time, so each of them becomes a skill.</p>
 <div class="tw"><table class="jt"><tr><th>Time</th><th>Daily task</th><th>Skill</th><th>You type</th></tr>
 <tr><td>10:00</td><td>Grooming: a new story arrives</td><td><code>test-cases</code></td><td><code>/test-cases SHOP-142</code> and paste the story</td></tr>
 <tr><td>12:30</td><td>Testing: something breaks</td><td><code>bug-report</code></td><td>"I found a bug" and paste your notes or the log</td></tr>
 <tr><td>16:00</td><td>A developer's branch is ready</td><td><code>pick-regression</code></td><td>"which tests should I run for this branch?"</td></tr>
 </table></div>
-<p><b>1. Test cases from a story.</b> The skill asks for positive, negative and boundary cases every time, so nobody forgets the edges. For a rule like "1 to 10 items per order" it adds tests for 0, 1, 2, 9, 10 and 11.</p>
+<p>First, the test cases. Take the rule &ldquo;1 to 10 items per order&rdquo;. A beginner tests with 5. An experienced tester tests <b>at the edges</b>: 0, 1, 2 and 9, 10, 11. Mistakes live at the edges, as you have seen with the 499 rupees. The card asks for that each time.</p>
 [[qa-cases]]
-<p><b>2. Bug reports that anyone can repeat.</b> The template stops Claude from guessing. If you did not say which browser, the report says "Not given" and asks you.</p>
+<p>Second, the bug report. A developer can do nothing with &ldquo;the basket doesn&rsquo;t work&rdquo;. This template has eight headings, and one sentence matters most: do not invent anything. If the browser is not known, it says &ldquo;Not given&rdquo;, and Priya is asked.</p>
 [[qa-bug]]
-<p><b>3. Pick the regression tests for a branch.</b> The <code>!`git diff ...`</code> line pastes the real list of changed files in. A Python script then does the matching, so the answer is exact and the same every time.</p>
+<p>Third, the question at four o&rsquo;clock. All tests take 40 minutes, so which ones are really necessary? The first line with the exclamation mark fetches the list of the changed files. Then a script compares them with the tests.</p>
 [[qa-pick]]
 [[qa-map]]
+<p>Two files have been changed. The script picks three tests, and for each of them it says why: because it has the same name, because it uses the changed file, or because it always runs. And at the end comes the sentence that is worth more than all the rest: <code>NO TESTS FOUND for app/cart/shipping.py</code>. Something that is not there is difficult for people to notice. The script notices it every time.</p>
 <div class="scenario"><b>🛒 Real scenario: a sale weekend</b>Before a festival sale, Priya's team changes delivery charges. The script picks three test files to run and also prints <code>NO TESTS FOUND for app/cart/shipping.py</code>. Priya writes a test for the new free delivery rule before the code goes live, not after a customer complains.</div>
 <div class="tip">Pair these skills with the QA rules from Chapter 6. The skill says <b>what to do</b>. The rule in <code>.claude/rules/qa/</code> says <b>how your team does it</b>, such as the test case ID format, and loads only when Claude touches test files.</div>
 ''', easy=True, files=['.claude/skills/test-cases/SKILL.md', '.claude/skills/bug-report/SKILL.md', '.claude/skills/pick-regression/SKILL.md'], kw=['QA skills', 'test cases', 'bug report', 'regression', 'tester', 'boundary values', 'daily QA']),
     part('dev-skills', '👩‍💻', 'Skills for a developer\'s day', '''
-<p>A developer's day has its own loop: pick up an issue, fix it, review the change, ship it. Three skills cover that loop.</p>
+<h3>A developer&rsquo;s week</h3>
+<p>On the other side of the desk sits Sam. In the morning he fetches a ticket. In the afternoon he wants to know whether his change is any good. On Friday somebody asks what is actually new in this version.</p>
+<p class="key">Fix an issue, review a branch, write the release notes: three cards cover the loop that a developer goes through every week.</p>
 <div class="tw"><table class="jt"><tr><th>Time</th><th>Daily task</th><th>Skill</th><th>Who can start it</th></tr>
 <tr><td>09:30</td><td>Pick up a bug ticket</td><td><code>fix-issue</code></td><td>only you, with <code>/fix-issue 214</code></td></tr>
 <tr><td>15:00</td><td>Check your branch before opening a PR</td><td><code>pr-review</code></td><td>you or Claude</td></tr>
 <tr><td>Friday</td><td>Write the notes for a release</td><td><code>release-notes</code></td><td>you or Claude</td></tr>
 </table></div>
-<p><b>1. Fix an issue the same careful way every time.</b> A failing test comes first, then the fix. <code>disable-model-invocation: true</code> means Claude never starts changing code just because an issue number came up in chat.</p>
 [[dev-fix]]
-<p><b>2. Review your own branch.</b> <code>context: fork</code> runs the review in a separate helper with a fresh context, so it reads only the diff and is not biased by the chat where you wrote the code.</p>
+<p>Look at the order. First a test that <b>fails</b>, only then the repair. That sounds the wrong way round. But if the test fails first and then turns green, you know that it really tests this mistake. If you write it afterwards, it is green from the beginning, and you will never know whether it would have found anything. And only Sam can start this card, because it changes code.</p>
 [[dev-review]]
-<p><b>3. Release notes from git history.</b> Named arguments make the command read well: <code>/release-notes v1.4.0 v1.5.0</code>.</p>
+<p>The review runs with a helper that has not seen the conversation. That is no accident. Whoever has written a text reads over their own mistakes, because they know what they meant. The helper reads only the change. It is the colleague from the next room who has no idea and therefore asks the right questions.</p>
 [[dev-release]]
+<p>And the third turns forty short technical notes into three lists that a customer understands. The call reads almost like a sentence: <code>/release-notes v1.4.0 v1.5.0</code>.</p>
 <div class="tw"><table class="jt"><tr><th>Skill</th><th>Front matter that matters</th><th>Why</th></tr>
 <tr><td><code>fix-issue</code></td><td><code>disable-model-invocation: true</code></td><td>it edits code, so only you start it</td></tr>
 <tr><td><code>pr-review</code></td><td><code>context: fork</code>, <code>agent: Explore</code></td><td>a fresh, read only reviewer</td></tr>
 <tr><td><code>release-notes</code></td><td><code>arguments: [from, to]</code></td><td>clear names instead of <code>$0</code> and <code>$1</code></td></tr></table></div>
 ''', files=['.claude/skills/fix-issue/SKILL.md', '.claude/skills/pr-review/SKILL.md', '.claude/skills/release-notes/SKILL.md'], kw=['developer skills', 'fix issue', 'PR review', 'release notes', 'daily developer', 'code review']),
     part('upload', '☁️', 'Skills in claude.ai and the API', '''
-<p>The same folder can be uploaded to claude.ai as a ZIP, or sent through the Skills API. Uploads follow the open <b>Agent Skills</b> format, which is stricter than Claude Code:</p>
+<h3>The card goes on a journey</h3>
+<p>So far your cards have been in a folder on your computer. But the format does not belong to Claude Code alone. In claude.ai, where one chats in the browser, you can use the same card.</p>
+<p>For the journey there are stricter rules, as at an airport.</p>
+<p class="key">Zip the folder, upload it in claude.ai, and use only the six fields that the open Agent Skills format knows.</p>
 <ul><li>Only six front matter fields: <code>name</code>, <code>description</code>, <code>license</code>, <code>compatibility</code>, <code>metadata</code>, <code>allowed-tools</code>.</li>
 <li><code>name</code>: up to 64 characters, lowercase letters, numbers and hyphens, and it may not contain "anthropic" or "claude".</li>
 <li><code>description</code>: not empty, up to 1,024 characters, no XML tags.</li>
 <li>Claude Code only features such as <code>!`command`</code> do not work in claude.ai or the API.</li></ul>
+<p>So a card with <code>argument-hint</code> in it is rejected. That is a pity but easy to solve: take out the field for the upload. And a line with the exclamation mark does nothing there, because there is no project on whose files a command could run.</p>
 [[zip]]
+<p>Pack the <b>folder</b> and not only the file. That is mistake number one. In the ZIP you first have to see <code>pick-regression/</code>, and in it the file.</p>
 ''' + shots('Upload a skill to claude.ai', [
         ('term-skill-zip', 'Zip the skill folder', 'Zip the <b>folder</b>, not just the file inside it. <code>unzip -l</code> shows <code>pick-regression/SKILL.md</code> at the top of the ZIP, which is what claude.ai expects.'),
-        ('ui-capabilities', 'Turn on code execution', 'Skills need it. On Free, Pro and Max open <b>Settings</b>, then <b>Capabilities</b>, and turn on <b>Code execution and file creation</b>. On Team and Enterprise an owner turns on skills for the organisation first.'),
-        ('ui-skills-upload', 'Open Customize, then Skills, and upload', 'Click <b>+</b>, then <b>+ Create skill</b>, then <b>Upload a skill</b>, and pick your ZIP file.'),
+        ('ui-capabilities', 'Turn on code execution', 'Skills need it. On Free, Pro, Max and Ultra open <b>Settings</b>, then <b>Capabilities</b>, and turn on <b>Code execution and file creation</b>, called <b>Create and edit files</b> in the newer layout. On Team and Enterprise an owner turns on skills for the organisation first.'),
+        ('ui-skills-upload', 'Upload the ZIP file', 'In the newer layout click <b>Plugins</b> in the sidebar, then <b>Add</b>, then <b>Upload plugin</b>. The picture shows the older layout: <b>Customize</b>, <b>Skills</b>, <b>+</b>, <b>+ Create skill</b>, <b>Upload a skill</b>.'),
         ('ui-skills-list', 'Check it is switched on', 'The skill appears in your list with a toggle. It stays private to you until you share it. Now ask for the task in any chat.'),
     ]) + '''
-<p>On Team and Enterprise plans you can share a skill from its menu, or choose <b>Publish to org</b> so everyone gets it. Anthropic's own skills for Excel, Word, PowerPoint and PDF files are already there for every user.</p>
+<p>The names of the menus are changing at the moment. In the newer layout there is <b>Plugins</b> at the side, then <b>Add</b>, then <b>Upload plugin</b>. If you still see <b>Customize</b> there, take the way shown in the pictures. Nothing else is different.</p>
+<p>With a Team or Enterprise plan you can share a card with colleagues. They can use it but not change it, and if you improve it, they get the new version by themselves. And if you sign in to Claude Code with the same account, it finds the skills from claude.ai as well.</p>
 ''', files=['SKILL.md', 'skill.zip'], kw=['claude.ai upload', 'Skills API', 'Agent Skills spec', 'zip', 'name rules']),
     part('tips', '💡', 'Make skills that work every time', '''
+<h3>Which cards get dog-eared</h3>
+<p>In every recipe box there are three cards with grease stains, and forty that nobody has touched for years. The three with the stains have something in common. They are short, they say what they are for, and somebody has scribbled on them: &ldquo;less sugar!&rdquo;</p>
+<p class="key">A good skill is found by its description, puts the key steps first, uses a script for exact work and is improved after every real use.</p>
 <ul><li><b>Description first.</b> If a skill does not trigger, add the words people really use to its description.</li>
 <li><b>Key steps at the top.</b> After compaction a skill keeps only its first 5,000 tokens.</li>
 <li><b>Say what to do</b>, not long reasons. The body stays in context once loaded, so every line has a cost.</li>
 <li><b>Scripts for exact work</b> like sums, dates and file conversions.</li>
 <li><b>Test it</b> with three real requests, then fix the description or steps. The <code>skill-creator</code> plugin can run tests on a skill for you.</li>
 <li><code>/skills</code> lists every skill, and you can sort by token cost to find heavy ones.</li></ul>
+<p>The point with the test is the one that is skipped most often. Take three real requests, not invented ones. Try them. One of the three will go wrong, and it will show you exactly the sentence that is missing.</p>
+<h3>A second example: the lost property desk in Girona</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At the bus station of a town near Girona there is a small office for lost property. Núria works there with two colleagues. Every day about thirty things come in and twenty emails: &ldquo;I&rsquo;ve lost a blue umbrella, on Tuesday, I think.&rdquo; The answers take two hours a day.</p>
+<p>Núria writes a card, <code>lost-item-reply</code>. On the first try she writes everything into it that she knows: opening hours, fees, the history of the office, what to do with keys, with telephones, with animals. 700 lines. Claude finds it and answers, but slowly, and in one answer to a lost umbrella it explains what happens with guinea pigs.</p>
+<p>Her colleague Pau has an idea from the shelf behind them. &ldquo;We&rsquo;ve got a drawer for keys and one for phones,&rdquo; he says. &ldquo;Why don&rsquo;t you do the same?&rdquo; So the card shrinks to 40 lines. In it are the steps: search the list, answer in the language of the email, never confirm that something is there but <b>ask for a detail</b> which only the owner knows. For keys, telephones and animals there are three files beside it.</p>
+<p>The rule about the detail is important to Núria. In the past somebody wrote &ldquo;a black wallet?&rdquo;, the office wrote back &ldquo;yes, with 60 euros in it&rdquo;, and three people came to fetch it.</p>
+<p>The searching is done by a small script. It goes through the list by date and by kind and prints at most five hits. Before that Claude had read the whole list, 2,400 rows, and once it had simply overlooked a scarf.</p>
+<p>After a week she notices something else. The emails say &ldquo;anorak&rdquo;, &ldquo;raincoat&rdquo;, &ldquo;jacket&rdquo;, and the card says only &ldquo;clothing&rdquo;. It is not always found. So she adds the words that people really write to the description. She takes them from the last hundred emails.</p>
+<p>She does not let it send anything. The card writes a draft, a human being reads it and presses the button. &ldquo;Two hours have turned into twenty-five minutes,&rdquo; she tells her boss. He wants to know how many she would like to have now. She thinks about it. &ldquo;Two more,&rdquo; she says. &ldquo;The rest we do too rarely.&rdquo;</p>
+<h3>A wrong belief: a longer card makes for better work</h3>
+<p>A card that is opened lies on the desk until the end of the conversation. Every line costs with each further message, and in 700 lines the five important ones get lost. If you need more, put it beside the card and refer to it. Under 500 lines is the upper limit. Under 50 is a good start.</p>
+<h3>What you should take with you</h3>
+<p>A skill is a recipe card: a heading that says when, and steps that say how. Claude reads only the headings and opens a card if it fits. So the heading is the most important sentence. What has to be exact is done by a script. What has effects outside is started only by you. And what you find boring every week is the best candidate.</p>
+<p>Something for today: when you copy a long instruction into the chat for the third time, stop. Save exactly this text as <code>SKILL.md</code> in a folder with a good name, and write one sentence above it that begins with &ldquo;Use when&rdquo;.</p>
 ''', easy=True, files=['SKILL.md'], kw=['skill tips', 'testing skills', '/skills', 'skill-creator', 'troubleshooting']),
 ]
 
@@ -477,7 +565,7 @@ SAY = [
         'Developer ପାଇଁ ତିନି skills: issue ଠିକ୍ କରିବା, branch review, release notes.',
         'للمطور ثلاث مهارات: إصلاح المشكلة باختبار فاشل أولًا ومراجعة الفرع وملاحظات الإصدار.',
         'Drei Skills für Entwickler: Issue mit fehlschlagendem Test zuerst beheben, Branch prüfen, Release Notes schreiben.'),
-    say('upload', 'Uploading', 'Zip the skill folder, turn on code execution, then in claude dot ai open Customize, Skills, and upload it. Only six front matter fields are allowed and the name must be lowercase.',
+    say('upload', 'Uploading', 'Zip the skill folder, turn on code execution, then in claude dot ai open Plugins, Add, and upload it. Only six front matter fields are allowed and the name must be lowercase.',
         'claude.ai और API सिर्फ छह fields मानते हैं, नाम lowercase हो।',
         'claude.ai ಮತ್ತು API ಆರು fields ಮಾತ್ರ, ಹೆಸರು lowercase.',
         'claude.ai ଓ API କେବଳ ଛଅଟି fields, ନାମ lowercase.',
@@ -510,7 +598,7 @@ QUIZ = [
     quiz('m', 'A QA skill must work out which tests to run for changed files. Where should the matching logic go?', ['In a script the skill runs', 'In the description', 'In CLAUDE.md', 'Nowhere, Claude will guess'], 0, 'Exact work.', 'A script gives the same exact answer every time and only its output enters the context.'),
     quiz('h', 'Why does the fix-issue skill set disable-model-invocation: true?', ['It changes code, so only you should start it', 'It makes the skill faster', 'It hides the skill from /skills', 'It is required for arguments'], 0, 'Side effects.', 'Claude will not start it by itself just because an issue number came up in chat.'),
     quiz('h', 'Why does pr-review use context: fork?', ['The review runs in a fresh helper that sees only the diff', 'It forks the git repository', 'It makes a copy of the skill', 'It lets two people use it'], 0, 'A fresh context.', 'The reviewer is not biased by the chat where the code was written.'),
-    quiz('e', 'In claude.ai, where do you upload a skill ZIP?', ['Customize, Skills, +, Create skill, Upload a skill', 'Settings, Billing', 'Projects, Files', 'It cannot be uploaded'], 0, 'Customize.', 'Turn on code execution first, then upload under Customize, Skills.'),
+    quiz('e', 'In claude.ai, where do you upload a skill ZIP?', ['Plugins, Add, Upload plugin (older layout: Customize, Skills)', 'Settings, Billing', 'Projects, Files', 'It cannot be uploaded'], 0, 'In the sidebar.', 'Turn on code execution first, then upload the ZIP under Plugins, or under Customize and Skills in the older layout.'),
     quiz('x', 'Which name is valid for a claude.ai upload?', ['invoice-checker', 'Invoice Checker', 'claude-helper', 'my_skill!'], 0, 'Lowercase, hyphens, no reserved words.', 'Spaces, capitals, symbols and the word claude are not allowed.'),
 ]
 

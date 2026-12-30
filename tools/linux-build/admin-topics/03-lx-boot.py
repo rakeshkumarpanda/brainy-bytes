@@ -10,15 +10,22 @@ from lxkit import run, sample, lab, play, talk, cmdtable, shape
 K = Kit()
 
 K.lesson('boot', 'How Linux starts: firmware to login', f'''
-<p>Starting a computer is a relay race. Each stage loads the next one and hands over control, and knowing the order tells you where to look when a machine does not come up.</p>
+<h3>The theatre at six in the evening</h3>
+<p>At six in the evening a theatre is dark. Then the caretaker comes, unlocks the back door and switches on the main fuse. He lets in the stage manager. She checks whether the stage is safe, and switches on the working lights. Then come the technicians, for sound, for light, for the curtain. Some of them can work at the same time. Others have to wait: nobody can check the microphones before there is electricity. At half past seven the doors open, and you walk in and see a theatre in which everything is ready.</p>
+<p>When you switch on a computer, it is the same. In the first moment it knows nothing. It does not know what a file is. Within half a minute somebody hands over to somebody else five times, and each one can do a little more than the one before.</p>
 {table(['Stage', 'What it does', 'Where it is configured'], [
     ['Firmware (UEFI or BIOS)', 'tests the hardware and starts a boot loader from the disk', 'firmware setup screen, the EFI System Partition at /boot/efi'],
     ['Boot loader (GRUB)', 'shows the menu, loads the kernel and initramfs, passes the kernel command line', '<code>/etc/default/grub</code>, then <code>sudo update-grub</code> writes /boot/grub/grub.cfg'],
     ['Kernel', 'detects the hardware, starts memory management and drivers', '/boot/vmlinuz-VERSION, the command line in /proc/cmdline'],
-    ['initramfs', 'a small file system in memory that loads the drivers for the real root disk and mounts it', 'built by update-initramfs (Debian) or dracut (Fedora, RHEL)'],
+    ['initramfs', 'a small file system in memory that loads the drivers for the real root disk and mounts it', 'built by update-initramfs (Debian, Ubuntu 24.04) or dracut (Fedora, RHEL, Ubuntu 26.04)'],
     ['systemd (PID 1)', 'mounts file systems from /etc/fstab and starts services until the default target is reached', 'unit files in /usr/lib/systemd/system and /etc/systemd/system'],
     ['Login', 'getty on text consoles, a display manager on desktops, sshd for remote logins', 'the units getty@.service, gdm.service, ssh.service']])}
+<p>The firmware is the caretaker with the key. It sits in a chip on the board, looks to see whether the memory and the disk are there, and knows where the next one is to be found. The boot loader is the first program from the disk. It shows a menu, if you want it to, and loads the kernel. The kernel gets to know the hardware.</p>
+<p>Then there is a hen and egg problem. The kernel wants to open the disk. For that it needs a driver. The driver is on the disk. The solution is a small suitcase that the boot loader has brought along straight away, the initramfs. It contains just enough tools to open the real disk. After that it is put away.</p>
+<p>And then comes the stage manager, systemd. It gets process number 1, and from now on everything else is its responsibility.</p>
 {play('lx-boot')}
+<p>The animation has a menu with faults. Use it. Choose &ldquo;broken boot loader&rdquo;, then &ldquo;root disk not found&rdquo;, then &ldquo;typo in /etc/fstab&rdquo;. Each time the start stops at a different point, and the screen looks different. That is the practical value of this lesson. If one day a computer does not start, then what you see on the screen tells you which of the five was the last one to be at work, and there you look.</p>
+<p>There is one more thing that you can take from the animation, namely the way back. If a new kernel does not start, the old one is still there. Most systems keep two or three of them for exactly this reason, and in the menu of the boot loader you find them under &ldquo;Advanced options&rdquo;. So a failed kernel update is hardly ever a disaster. You choose the previous one, the computer starts as it did yesterday, and you have time to look into it.</p>
 {table(['Target', 'Old runlevel', 'Meaning'], [
     ['<code>poweroff.target</code>', '0', 'switch off'],
     ['<code>rescue.target</code>', '1', 'single user, basic system, for repairs'],
@@ -26,14 +33,17 @@ K.lesson('boot', 'How Linux starts: firmware to login', f'''
     ['<code>graphical.target</code>', '5', 'multi-user plus a graphical login'],
     ['<code>reboot.target</code>', '6', 'restart'],
     ['<code>emergency.target</code>', 'none', 'only a root shell, root file system read-only, used when even rescue fails']])}
+<p>A target is a state that is to be reached: &ldquo;ready for the performance&rdquo;, &ldquo;ready for a rehearsal without an audience&rdquo;, &ldquo;only the emergency lighting&rdquo;. A server goes to <code>multi-user.target</code>, a desktop computer on to <code>graphical.target</code>. For repairs there is <code>rescue.target</code>. In former times they had numbers from 0 to 6 and were called runlevels. In old instructions you will still read &ldquo;runlevel 3&rdquo;.</p>
 {run('Targets and the old runlevel names on a real system', """ls -l /lib/systemd/system/runlevel*.target | awk '{print $9, $10, $11}'
 systemctl --root=/ get-default""", note='The runlevel names still exist as links to targets, so old scripts keep working. This system boots into graphical.target by default. A server would usually use multi-user.target, set with sudo systemctl set-default multi-user.target.')}
 {note('To reach a rescue shell on a machine that does not boot, press e in the GRUB menu, add <code>systemd.unit=rescue.target</code> (or emergency.target) to the line that starts with linux, and boot with Ctrl+X. The change lasts for one boot only.')}
-{talk('When you press the power button, several programs take turns. First the firmware, called U E F I on modern computers or BIOS on old ones, checks the hardware and starts a boot loader from the disk. On Linux the boot loader is usually GRUB, which shows a menu and loads two files into memory: the kernel and the initramfs. The kernel detects the hardware, and the initramfs, a tiny temporary file system, loads the drivers needed to reach the real root disk, for example for encryption, where it asks for your passphrase. Then the kernel starts systemd as process number one. Systemd mounts the file systems listed in slash etc slash fstab and starts all services, many of them in parallel, until it reaches the default target, such as multi user for servers or graphical for desktops. Targets replaced the old numbered runlevels. In the animation, choose a fault to see exactly where a broken boot stops and how to fix it.')}
+<p>This note is a spare key. Write it down on paper. If the computer does not start, you cannot look it up on it.</p>
 ''', kw=['boot process', 'UEFI', 'BIOS', 'GRUB', 'update-grub', 'kernel command line', 'initramfs', 'dracut', 'systemd PID 1', 'targets', 'runlevels', 'multi-user.target', 'rescue mode', 'emergency mode'])
 
 K.lesson('units', 'Units and unit files', f'''
-<p>Everything systemd manages is a <b>unit</b>, described by a small text file in INI style. The file name ends with the unit type.</p>
+<h3>A card for every task</h3>
+<p>The stage manager has a card index. For every task there is a card: what is to be done, who does it, what has to be finished beforehand, and what is to happen if it goes wrong. She does not have to know how a sound system works. She only has to be able to read the card.</p>
+<p>These cards are called units, and they are small text files.</p>
 {table(['Type', 'Manages', 'Example'], [
     ['<code>.service</code>', 'a program, often a background daemon', 'ssh.service, nginx.service'],
     ['<code>.timer</code>', 'starts a service on a schedule', 'apt-daily.timer'],
@@ -41,26 +51,35 @@ K.lesson('units', 'Units and unit files', f'''
     ['<code>.target</code>', 'a group of units, a synchronisation point', 'multi-user.target'],
     ['<code>.mount</code>, <code>.automount</code>', 'a mounted file system (made from /etc/fstab lines too)', 'home.mount'],
     ['<code>.path</code>', 'starts a service when a file or folder changes', 'cups.path']])}
+<p>Most often you will have to do with <code>.service</code>. A <code>.timer</code> you know from the chapter on scheduling. The <code>.socket</code> is interesting: systemd itself opens the door and waits, and only when somebody knocks does it wake the service. So a service that is needed twice a day does not have to stand around all day long.</p>
 {table(['Folder', 'Holds', 'Priority'], [
     ['<code>/etc/systemd/system</code>', 'your own units and overrides', 'highest'],
     ['<code>/run/systemd/system</code>', 'units created at run time', 'middle'],
     ['<code>/usr/lib/systemd/system</code>', 'units installed by packages. Never edit these, upgrades overwrite them', 'lowest']])}
+<p>There are three drawers, and the order is important. In <code>/usr/lib/systemd/system</code> lie the cards that came with the packages. Do not write on them. At the next update they are exchanged, and your notes are gone. In <code>/etc/systemd/system</code> lie yours, and they take precedence. With <code>systemctl edit nginx</code> you put a small slip on top of the card: &ldquo;as before, but with this difference&rdquo;. The original remains untouched, and when it is renewed, your slip still applies.</p>
 {run('Real unit files: a service and the timer that starts it', """cat /lib/systemd/system/apt-daily.service
 cat /lib/systemd/system/apt-daily.timer
 systemctl --root=/ list-unit-files --type=timer --no-pager | head -5""", note='The service is Type=oneshot, a job that runs and ends. Its timer fires at 06:00 and 18:00 with a random delay of up to 12 hours, and Persistent=true catches up after downtime. The [Install] section says which target pulls the unit in when it is enabled.')}
+<p>This is a real card, and you can read it. <code>Description</code> says what it is. <code>ConditionACPower=true</code> says: only if it is plugged in and not running on battery. <code>After</code> says what should have been before it. <code>ExecStart</code> is the actual command. All very down to earth.</p>
+<p>One difference matters here, and even experienced people confuse it. <code>After=</code> is only about the order: if both start, then this one later. It does not mean that the other one starts at all. For that you need <code>Wants=</code> or <code>Requires=</code>. &ldquo;I come after Paul&rdquo; does not mean that Paul has been invited.</p>
 {run('Check a unit file before you use it', """printf '[Unit]\\nDescription=Hello web demo\\nAfter=network.target\\n\\n[Service]\\nExecStart=/usr/bin/python3 -m http.server 8080\\nRestart=on-failure\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > hello.service
 systemd-analyze verify ./hello.service && echo "hello.service looks fine"
 printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server 8080\\nRestrat=always\\n' > typo.service
 systemd-analyze verify ./typo.service""", note='systemd-analyze verify found the misspelled key Restrat. systemd itself only logs such a line and ignores it, so the service would quietly run without the restart rule.')}
+<p>In the last example somebody typed <code>Restrat</code> instead of <code>Restart</code>. systemd does not stop because of this. It writes a line in the log and ignores the entry. The service runs. It is only that it does not get up again after a crash, and you notice that on the first night on which it matters. With <code>systemd-analyze verify</code> you find such things beforehand.</p>
+<h3>Reading a card aloud</h3>
+<p>You will meet cards by other people far more often than you will write your own. Go through them with three questions. What is started? Look at <code>ExecStart</code>. As whom? Look at <code>User</code>. If there is nothing there, it is root. And what happens if it dies? Look at <code>Restart</code>. If there is nothing there, nothing happens, it stays lying where it fell.</p>
+<p>With <code>systemctl cat nginx</code> you get to see the card together with all the slips that somebody has stuck on it, each with the path of its file. This is better than searching for the file yourself. The file that you find might be the one that does not apply.</p>
 {cmdtable([
     ('sudo systemctl edit NAME', 'Create a drop-in override in /etc/systemd/system/NAME.service.d/override.conf, without touching the package file', 'sudo systemctl edit nginx'),
     ('systemctl cat NAME', 'Show the unit file and all its drop-ins', 'systemctl cat nginx'),
     ('sudo systemctl daemon-reload', 'Make systemd read changed unit files', 'sudo systemctl daemon-reload'),
     ('systemctl list-dependencies TARGET', 'Show what a target pulls in', 'systemctl list-dependencies multi-user.target')])}
-{talk('Systemd manages things called units, and each unit is a short text file. The ending of the file name tells the type. A dot service unit runs a program, a dot timer starts a service on a schedule, a dot socket waits for connections, and a dot target groups other units, like a milestone during boot. Package units live in slash usr slash lib slash systemd slash system, and you should never edit them, because an upgrade overwrites them. Your own units and changes go in slash etc slash systemd slash system, which wins over the package folder. The safest way to change a package’s unit is systemctl edit, which writes a small override file. Every unit file has sections in square brackets. Unit holds the description and the order, Service says what to run, and Install says which target pulls it in when it is enabled. Before you trust a new file, run systemd analyze verify, which catches typos that systemd would otherwise silently ignore.')}
 ''', kw=['systemd unit', 'unit file', '.service', '.timer', '.socket', '.target', '/etc/systemd/system', '/usr/lib/systemd/system', 'drop-in', 'systemctl edit', 'systemd-analyze verify', 'daemon-reload', 'WantedBy'])
 
 K.lesson('systemctl', 'Managing services with systemctl', f'''
+<h3>Talking to the stage manager</h3>
+<p>There is one command with which you speak to systemd, and its sentences are always built in the same way: <code>systemctl</code>, verb, name.</p>
 {cmdtable([
     ('systemctl status NAME', 'State, main process, memory, and the last log lines', 'systemctl status ssh'),
     ('sudo systemctl start, stop, restart NAME', 'Start or stop now', 'sudo systemctl restart nginx'),
@@ -99,11 +118,17 @@ Legend: LOAD   → Reflects whether the unit definition was properly loaded.
         SUB    → The low-level unit activation state, values depend on unit type.
 
 1 loaded units listed."""], note='The Loaded line says where the unit file is, whether it starts at boot (enabled) and what the vendor preset is. Active says the state and since when. Changing a service needs root, so the first stop was refused. systemctl --failed found a backup job that failed during the night.')}
+<p>Learn to read the output of <code>status</code>, since you will see it more often than any other when you look after servers. Three lines tell you nearly everything.</p>
+<p>Loaded says where the card lies, and then <code>enabled</code> or <code>disabled</code>: whether it is called up automatically at the next start. Active says how things are now, and since when. If it says &ldquo;since 2 minutes ago&rdquo; there although nobody has touched it, then it has crashed and got up again. And right at the bottom are the last lines of the log. Often the solution is already there, and people have overlooked it because they were only looking at the red dot.</p>
 {note('enable and start are different. enable only creates a link so the unit starts at the next boot. start runs it now. A new service usually needs both, which is what enable --now does.', 'warn')}
-{talk('Systemctl is the remote control for services. Systemctl status shows whether a service runs, its main process, how much memory it uses, and its last log lines, which is often enough to see what went wrong. Start, stop and restart act right now, and reload asks the service to read its configuration again without dropping connections, if it supports that. Enable and disable are about the next boot: enable creates a link so the service starts automatically, and dash dash now also starts it at once. Mask is stronger than disable, because it forbids any start at all. For scripts, is active and is enabled print one word and set the exit status. And after every boot or change, systemctl dash dash failed quickly lists anything that broke.')}
+<p>This distinction is the one that people trip over most. <code>start</code> means: now. <code>enable</code> means: from the next time on, by itself. They do not know about each other. A service that you have started but not enabled runs wonderfully, for months, until somebody restarts the computer. Then it is gone, and nobody knows why. <code>enable --now</code> does both.</p>
+<p><code>reload</code> and <code>restart</code> differ in the same quiet way. With reload the service reads its settings anew and goes on working, without anybody being thrown out. With restart it is ended and started again, and whoever was connected at that moment notices it. If a service can do reload, take that.</p>
+<p>And <code>mask</code> is the padlock. A masked service cannot be started even by mistake.</p>
 ''', kw=['systemctl status', 'systemctl start', 'systemctl stop', 'systemctl restart', 'systemctl reload', 'systemctl enable', 'enable --now', 'systemctl disable', 'systemctl mask', 'is-active', 'is-enabled', 'systemctl --failed', 'list-units'])
 
 K.lesson('write', 'Writing your own service', f'''
+<h3>Your own card</h3>
+<p>You have written a small program that is to run on the server all the time. The first solution that occurs to everybody is: sign in, start it, put an <code>&amp;</code> behind it, sign out. That works until the first crash or the first restart. With a card of your own you have a stage manager who looks after it day and night, and it takes fifteen lines.</p>
 {shape('/etc/systemd/system/myapp.service', """[Unit]
 Description=My web app
 After=network-online.target
@@ -122,6 +147,9 @@ PrivateTmp=yes
 
 [Install]
 WantedBy=multi-user.target""", note='ExecStart needs a full path. The program must stay in the foreground, because systemd watches that process. Do not use & or nohup here.')}
+<p>Three sections, three questions. <code>[Unit]</code>: what is it, and what does it need beforehand. <code>[Service]</code>: how is it run. <code>[Install]</code>: which state does it belong to, so that with <code>enable</code> it is known where to hang it.</p>
+<p>Now to the lines that matter. <code>User=myapp</code>: never let a program of your own run as root. <code>ExecStart</code> needs the full path. <code>Restart=on-failure</code> with <code>RestartSec=5</code>: if it falls over, wait five seconds and stand it up again. Without the waiting it might fall over a hundred times a second. And the three lines at the end are a fence round it, which costs you nothing. It may not get any new rights, it sees the system folders only as read-only, and it has a <code>/tmp</code> of its own.</p>
+<p>There is one thing that surprises many people: the program must not go into the background. No <code>&amp;</code>, no <code>nohup</code>. systemd wants to hold its hand. If it runs away into the background, systemd sees that the hand is empty, and thinks it is finished.</p>
 {table(['Setting', 'Effect'], [
     ['<code>Type=simple</code> (default)', 'the program in ExecStart is the service itself'],
     ['<code>Type=oneshot</code>', 'a job that runs and ends, such as a backup started by a timer'],
@@ -136,11 +164,22 @@ WantedBy=multi-user.target""", note='ExecStart needs a full path. The program mu
     '<b>Enable and start.</b> <code>sudo systemctl enable --now myapp</code>.',
     '<b>Check.</b> <code>systemctl status myapp</code> and <code>journalctl -u myapp -f</code> to watch the log.',
     '<b>Change later.</b> Edit, then daemon-reload and restart. systemctl status warns when the file changed on disk without a reload.'])}
-{talk('Turning your own program into a service is easy and gives you a lot for free: start at boot, automatic restarts after crashes, logging, and security limits. Create a file in slash etc slash systemd slash system ending in dot service. In the Unit section give a description and say that it should start after the network is online. In the Service section, name the user it runs as, because an app should never run as root, and give the full path of the program in ExecStart. The program must stay in the foreground, since systemd watches that process. Restart equals on failure brings it back after a crash. Options such as ProtectSystem and PrivateTmp put the service in a small sandbox. In the Install section, WantedBy multi user target makes it start at boot. Then run daemon reload, enable dash dash now, and check it with systemctl status and journalctl dash u.')}
+<p>Everybody forgets the second step sooner or later. You change the card, restart the service, and nothing is different. The stage manager has the old card in her head. <code>daemon-reload</code> means: please read the cards again.</p>
+<p>What your program writes to its outputs, chutes 1 and 2, lands automatically in the journal. You do not need a log file of your own. <code>journalctl -u myapp -f</code> shows it to you live. The next chapter is about it.</p>
+<h3>Secrets and settings</h3>
+<p>Sooner or later your program needs a password for the database. The most obvious place would be a line <code>Environment=PASSWORD=...</code> on the card. Please do not do that. Everybody on the computer may read the cards, and <code>systemctl show</code> prints such lines out willingly. Put it in a file of its own instead, <code>/etc/myapp.env</code>, which belongs to root and which only root may read, and refer to it with <code>EnvironmentFile=/etc/myapp.env</code>. systemd reads it before it changes over to the user of the service. So the program receives the value, and nobody else sees the file.</p>
+<p>It is the same as with the note in the hall in the chapter on the environment. What hangs there is read by everyone who walks past.</p>
+<h3>A second example: the ticket machine at the rope ferry</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a village on the Elbe there is a small rope ferry, and beside the landing stage stands a machine for tickets. Inside is a Linux computer. The program was written by Henrik, a retired engineer, and it works well. Only once every two weeks does it get stuck. Then somebody has to unlock the box and pull the plug out.</p>
+<p>At first Henrik looks for the mistake in the program. It is a stubborn one, something with the card reader. While he is searching, the ferry still has to run. So he writes a card for systemd. <code>Restart=always</code>, <code>RestartSec=3</code>. When the program crashes, it is there again after three seconds. The skipper no longer notices it.</p>
+<p>But the machine sometimes does not crash, it freezes. For systemd it is then still running. For this case there is <code>WatchdogSec=30</code>. The program has to give a sign of life every thirty seconds. If the sign does not come, systemd restarts it. This is a line on the card and a line in the program.</p>
+<p>And then he makes one more decision on which it depends whether all this is a repair or merely a disguise. He counts. Every morning a timer sends him the number of restarts. In the first week it is four, always shortly after a payment with a foreign card. With this he finds the real mistake. After that the number is zero, and the card with the restart stays all the same. A belt is not taken off merely because one has not had an accident for a while.</p>
 ''', kw=['write systemd service', 'ExecStart', 'Type=simple', 'Type=oneshot', 'Type=forking', 'Restart=on-failure', 'User=', 'EnvironmentFile', 'ProtectSystem', 'PrivateTmp', 'DynamicUser', 'network-online.target', 'custom service'])
 
 K.lesson('practice', 'Practice: fix and add services in the practice shell', f'''
-<p>The practice computer runs cron, ssh and nginx as services, and a backup job failed last night. Its systemctl and journalctl follow systemd 255, and nothing here can harm a real machine.</p>
+<h3>Your turn</h3>
+<p>On the practice computer a backup failed last night. Go about it like an administrator: first ask what has failed, then read why, and only then touch something. After that you set up a service of your own.</p>
 {lab('Find the failure, then run your own service', [
     ('List the units that failed.', 'systemctl --failed', [{'out': 'backup.service'}]),
     ('Read the error lines of the backup unit from the journal (it needs root).', 'sudo journalctl -u backup -p err', [{'out': 'No such file or directory'}]),
@@ -150,17 +189,26 @@ K.lesson('practice', 'Practice: fix and add services in the practice shell', f''
     ('Tell systemd to read unit files again.', 'sudo systemctl daemon-reload', [{'cmd': r'systemctl\s+daemon-reload'}]),
     ('Enable the service and start it now, in one command.', 'sudo systemctl enable --now heartbeat', [{'exists': '/etc/systemd/system/multi-user.target.wants/heartbeat.service', 'type': 'l'}]),
     ('Check that it runs.', 'systemctl is-active heartbeat', [{'out': '^active$'}])])}
-{talk('Now practise on the pretend server. First list the failed units, and read the error lines of the failed backup with journalctl, which needs sudo. Then restart nginx. After that, write a tiny script that prints the date every minute, write a service file for it in slash etc slash systemd slash system with sudo tee, reload systemd, enable and start it in one command, and check that it is active.')}
 ''', kw=['systemctl practice', 'service lab', 'journalctl practice', 'enable --now practice', 'failed unit practice'])
 
 K.lesson('levels', 'Boot and services from school to research', f'''
+<h3>Why it starts so quickly</h3>
+<p>In former times the services were started one after another, in the order of their numbers: S10, S20, S30. Each waited for the one before it, even if it had nothing to do with it. A server took three minutes. systemd looks at the cards, sees who really needs whom, and starts everything else at the same time. It is like in the theatre: sound and light can set up beside one another. This was the main reason for the change, and at the time there was a bitter argument about it. The last remains of the old way are disappearing just now. systemd 259, which is in Ubuntu 26.04, is announced as the last version that still understands the old start scripts.</p>
+<p>If a start takes a long time, do not guess. <code>systemd-analyze blame</code> lists who needed how long, and <code>systemd-analyze critical-chain</code> shows the chain on which everything else waited. The second is the more important one. Something that takes 20 seconds but on which nobody is waiting does no harm.</p>
 {ladder(
     '<p>A computer starts in stages: firmware, boot loader, kernel, then systemd, which starts the services. systemctl status, start, stop and enable control services.</p>',
     '<p>Order and requirement are different things: After= only orders, Wants= and Requires= pull units in. Use network-online.target only when a service really needs a working network at start. <code>systemd-analyze blame</code> and <code>systemd-analyze critical-chain</code> show what slows the boot. Socket activation starts a service on its first connection.</p>',
     '<p>systemd puts each service in its own cgroup, so it can limit memory and CPU (MemoryMax=, CPUQuota=) and always kill every process of a service. <code>systemd-analyze security NAME</code> scores a unit’s sandbox. Secure Boot checks signatures from the firmware through the boot loader to the kernel, and measured boot records hashes in the TPM so disk keys unlock only on an untouched system.</p>',
     '<p>Init systems are a long-running debate: SysV init scripts ran one after another, Upstart reacted to events, and systemd uses dependencies and parallel start-up. Research and industry work on unified kernel images, which bundle kernel, initramfs and command line into one signed UEFI file, and on fast boot for containers and micro-VMs such as Firecracker, which start a kernel in about a hundred milliseconds.</p>')}
 {scene('the server that waited 90 seconds', '<p>After a reboot a web server took two minutes to come up. <code>systemd-analyze critical-chain</code> showed a mount of a network share waiting 90 seconds for a server that had been retired. The fix added <code>nofail</code> and <code>x-systemd.mount-timeout=10</code> to the fstab line, and the boot went back to 14 seconds. The team now checks <code>systemctl --failed</code> and the boot time after every kernel update.</p>')}
-{talk('Here is the bigger picture on boot and services. In unit files, After only sets the order, while Wants and Requires actually pull another unit in, and mixing these up is a common mistake. Systemd analyze blame and critical chain show which units slow down the boot. Each service lives in its own control group, so systemd can limit its memory and CPU, and when you stop a service every one of its processes is stopped. Systemd analyze security gives each service a score for how well it is sandboxed. Secure Boot checks digital signatures at each stage, and a T P M chip can keep disk keys locked unless the boot was untouched. Historically, Linux moved from simple numbered init scripts to systemd’s dependency based, parallel start, and today researchers work on single signed boot images and on virtual machines that boot in a fraction of a second.')}
+<h3>One group for everything that belongs together</h3>
+<p>When a service starts, it often starts helpers, and these start helpers of their own. In former times it was difficult to get rid of all of them again. Somebody always stayed behind. systemd puts every service into a control group of its own, like a class on a school trip with yellow caps. Whoever is started by somebody with a yellow cap gets one too. When the service is stopped, everyone with a yellow cap has to go, no matter who their parents were.</p>
+<p>And because the group is known, you can also give it limits: <code>MemoryMax=500M</code> or <code>CPUQuota=50%</code> as one more line on the card. If the program goes mad, it goes mad inside its fence, and the rest of the computer does not notice anything. Containers are built on the same foundation. In the last section of this course you will look at it from below.</p>
+<h3>A wrong belief: if it says &ldquo;active (running)&rdquo;, it works</h3>
+<p>This only says that a process is there. It does not say that it is doing something sensible. A web server can be running and give everyone an error page. A database can be running and accept no connections. So for services that matter, test from the outside, as a visitor would: call up a page, ask a question, look at the answer. The green dot is the light in the window. It shows that somebody is at home, not that anybody opens the door.</p>
+<h3>What you should take with you</h3>
+<ul><li>Firmware, boot loader, kernel, initramfs, systemd. What is on the screen tells you who was the last one at work.</li><li>A unit is a card for one task. Yours lie in <code>/etc/systemd/system</code>, and packages have theirs elsewhere.</li><li><code>start</code> is now, <code>enable</code> is at the next boot. <code>enable --now</code> does both.</li><li>After every change to a card: <code>daemon-reload</code>, then <code>restart</code>.</li><li><code>After</code> arranges the order, <code>Wants</code> and <code>Requires</code> fetch the other one.</li><li><code>Restart=on-failure</code>, a user of its own, and a fence round it belong on every card of your own.</li></ul>
+<p>Something for today: type <code>systemctl --failed</code>. On many computers something stands there that nobody has noticed for months. If there is something, read with <code>systemctl status</code> why. If there is nothing, type <code>systemd-analyze</code> and then <code>systemd-analyze blame | head</code>, and find out what your computer spends the most time on in the morning.</p>
 ''', kw=['After vs Wants', 'Requires', 'systemd-analyze blame', 'critical-chain', 'socket activation', 'cgroups', 'MemoryMax', 'systemd-analyze security', 'Secure Boot', 'measured boot', 'TPM', 'SysV init', 'unified kernel image', 'Firecracker'])
 
 K.quiz('e', 'Which program runs as process 1 on most Linux systems today?', ['bash', 'systemd', 'grub', 'sshd'], 1, 'The service manager.', 'systemd is PID 1.')

@@ -90,15 +90,28 @@ print(col.query(query_texts=["how long do refunds take?"], n_results=1, where={"
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Many shops sell the same thing', f'''
-{talk('Every vector store does the same core job: keep vectors with an id and some metadata, find the nearest ones to a question, and filter. They differ in who runs them, how they scale, which extras they bundle, what licence they use and which language they are written in. Think of buying a bicycle. Every shop sells two wheels and pedals, but one is near your house, one delivers, and one sells racing bikes. The animation scores options against your own needs to build a shortlist.')}
+<h3>Buying a bicycle</h3>
+<p>You need a bicycle. In the first shop there are city bikes, and it is just around the corner. The second one sells racing bikes for people who train every day. The third delivers to your door and takes care of repairs, for a monthly fee. The fourth sells only frames and wheels, and you put it together yourself.</p>
+<p>If you ask in a forum which bicycle is the best, you will get fifty answers, and each is right for the person who wrote it. The question is incomplete. It should be: which bicycle is best for me, if I ride three kilometres to work and have no cellar.</p>
+<p>With vector databases it is just like that. There are dozens of them, and all of them do the same core job. They store vectors with an identifier and some additional data, they find the nearest ones to a question, and they can filter. The differences lie in everything around it: who runs them, how large they can become, what else they can do, what they cost and under which licence they are published.</p>
 {wwh('The vector database landscape: extensions to databases you have (pgvector, OpenSearch, Elasticsearch, Redis, MongoDB Atlas), dedicated vector databases (Pinecone, Qdrant, Weaviate, Milvus), embedded stores (Chroma, LanceDB) and libraries (FAISS).',
      'Choosing well saves running a second system you did not need, or hitting a scale wall later.',
      'List your needs (where data lives, scale, ops, hybrid search, hosting rules), shortlist two or three, and benchmark them on your own data and filters.')}
+<h3>First the needs, then the names</h3>
+<p>Most people do it the other way round. They read that a certain database is fast, and then look for reasons why they need it. The animation shows the better order. It starts with all options at 0 points and goes through your needs one by one.</p>
 {viz('rgpick')}
+<p>The first need was that the data is already in PostgreSQL. Only pgvector gets 2 points for it. The second was a search by words and by meaning together. Here five of the specialised systems are strong, and pgvector can do it with a little more work of your own. The result is pgvector with 3 of 4 points.</p>
+<p>Now remove the first need and run it again. The order changes completely. No database has become better or worse by this. Only the question was a different one. This is why a ranking from the internet cannot help you: the author had other needs.</p>
+<p>Look at the last sentence of the animation as well. The result is not a decision. It is a shortlist, and after it comes a test with your own data.</p>
 ''', kw=['vector database landscape', 'choosing a vector database', 'shortlist', 'comparison'])
 
 K.lesson('kinds', 'Four families', f'''
-{talk('The first family adds vectors to a database you may already run: pgvector for PostgreSQL, the dense_vector field and kNN search in Elasticsearch, the k-NN plugin in OpenSearch, vector search in Redis and $vectorSearch in MongoDB Atlas. The second family is databases built only for vectors: Pinecone, Qdrant, Weaviate and Milvus. The third runs inside your program with no server, like SQLite does for tables: Chroma and LanceDB. The fourth is libraries such as FAISS from Meta, which give you fast index code but no storage, filters or server at all.')}
+<h3>Four families</h3>
+<p>There are so many names that it is hard to keep track. It becomes easier if you sort them into four families.</p>
+<p>The first family are the extensions. You already have a database, and it has learned to handle vectors. pgvector for PostgreSQL belongs here. Elasticsearch and OpenSearch, two large systems for text search, also have fields for vectors. Redis, which is mostly used as a fast intermediate store, can do it, and so can MongoDB in its cloud version. The advantage is always the same: there is no second system. The drawback is also always the same: the vectors share the machine with everything else.</p>
+<p>The second family are the specialists. Pinecone, Qdrant, Weaviate and Milvus were built only for vectors. They usually have more index types, better filters inside the search and ready-made ways to spread over many machines. In return you have one more system that must be kept up to date, secured and supplied with changes.</p>
+<p>The third family live inside your program. Chroma and LanceDB have no server. You install a package, name a folder, and that is it. SQLite does the same for ordinary tables. This is ideal for a notebook, a trial or a program on the computer of a single user. If ten servers are to access the same data at the same time, it becomes difficult.</p>
+<p>The fourth family are the libraries. FAISS from Meta contains excellent index algorithms, and nothing else. It does not store texts, it knows no users and it has no backup. If the program ends and you have not saved anything, everything is gone. Many databases use such libraries on the inside. You take them yourself if you do research or build your own system.</p>
 {stack([
     ['pgvector', 'Vectors in PostgreSQL with SQL, joins and transactions', 'Your data is already in PostgreSQL'],
     ['Elasticsearch, OpenSearch', 'Search engines with dense vector fields, HNSW and strong BM25', 'You already run search on them'],
@@ -109,41 +122,85 @@ K.lesson('kinds', 'Four families', f'''
     ['Milvus, Zilliz Cloud', 'Open source (Apache 2.0), many index types, very large scale', 'Billions of vectors'],
     ['Chroma, LanceDB', 'Embedded stores inside your process', 'Notebooks, prototypes, desktop apps'],
     ['FAISS', 'A library of index algorithms (MIT)', 'Research and custom systems']])}
+<h3>What they feel like in use</h3>
+<p>The names of the calls differ, but the pattern is always the same. Here is Qdrant, which runs as a server of its own.</p>
 {show('qdrant_quick.py', QDRANT_PY, {1: 'The qdrant/qdrant Docker image serves on port 6333.', 5: 'A collection with a vector size and a distance.', 6: 'A point has an id, a vector and a payload.', 7: 'query_points with a payload filter.'}, 'python')}
+<p>A collection is what a table is in PostgreSQL. A point is a row. The additional data is called payload. The filter consists of conditions under <code>must</code>, which all have to be true. Whoever has understood pgvector can read this without a manual.</p>
+<p>And here is Chroma, which needs no server.</p>
 {show('chroma_quick.py', CHROMA_PY, {4: 'Data is saved in a local folder, no server.', 6: 'Chroma can embed the documents with its default model.', 7: 'Query by text with a metadata filter.'}, 'python')}
+<p>It is even shorter, since Chroma calls an embedding model by itself if you only give it texts. For a first attempt this is wonderful. But remember which model that is. If you later want to add vectors from another model, the two do not fit together.</p>
+<h3>One file can be enough</h3>
+<p>Before you look at any of these, consider the simplest possibility of all. With 10,000 chunks and 768 numbers each you have 31 megabytes. That fits into a normal file, which you load when the program starts. A comparison with all of them takes a few milliseconds with NumPy and is exact. No server, no index, no operation. For a handbook of a small company this is not a makeshift solution. It is the right one.</p>
 ''', kw=['Qdrant', 'Weaviate', 'Milvus', 'Chroma', 'LanceDB', 'FAISS', 'Elasticsearch', 'OpenSearch', 'Redis', 'MongoDB Atlas'])
 
 K.lesson('choose', 'How to choose', f'''
-{talk('Start from where your data lives. If it is already in PostgreSQL, pgvector avoids a second system and lets you join vectors with everything else. If nobody on the team wants to run servers, a managed service such as Pinecone, or the cloud versions of Qdrant, Weaviate and Milvus, makes sense. If you need hundreds of millions of vectors with heavy writes, look at systems built for that scale. Check licences and where the data may be stored, because some companies must keep data on their own machines or inside one country. Then test the top two on your data, your filters and your traffic.')}
+<h3>The questions that decide</h3>
+<p>In most cases one of five questions brings the decision.</p>
+<p>Where is your data today? If it is in PostgreSQL, begin with pgvector. If your company has run Elasticsearch for years, then use the vectors there. Every copy into a second system has to be kept current, and this work never ends.</p>
+<p>How many vectors will there be in two years? Up to about ten million nearly everything works, and you should decide by other points. With a hundred million you have to look at memory and distribution carefully. With a billion there are only a few candidates left.</p>
+<p>Who will get up at night if it stands still? If nobody wants to do that, take a service that somebody else runs. For nearly every specialist there is also a paid cloud version.</p>
+<p>Where may the data be? Hospitals, banks and public offices often have to keep data in their own building or at least in their own country. This removes some options at once, no matter how good they are.</p>
+<p>What do your questions look like? If nearly all have strict filters, then the way the filter works is more important than the speed without a filter. If article numbers and names are often searched for, you need a good word search as well.</p>
+<h3>From needs to points</h3>
+{run('score')}
+<p>The program multiplies the importance of each need by how well an option meets it. For pgvector this is 3 × 2 + 2 × 1 + 1 × 1 = 9. For Pinecone it is 3 × 0 + 2 × 2 + 1 × 2 = 6. The result depends entirely on the weights in the first line. Set &ldquo;no servers&rdquo; to 5 and look at how the order changes.</p>
+<p>Such a table does not decide for you. Its benefit is another one: everyone involved has to say openly what is important to them. Often it turns out that two people were arguing about databases, although they actually disagreed about whether the data may leave the company.</p>
+<h3>The test</h3>
 {steps('A fair selection process', [
     'Write down needs with weights: data location, scale, latency, filters, hybrid search, hosting rules, budget, team skills.',
     'Shortlist two or three options that fit the must haves.',
     'Load the same real data and questions into each.',
     'Measure recall, p95 latency, cost and ingest speed with your real filters on.',
     'Try an outage drill and a restore from backup before you commit.'])}
-{run('score')}
+<p>The third and the fourth step take the most time and are skipped most often. Use your real texts and your real questions, and leave your filters switched on. A database that is the fastest without a filter may be the slowest with your filter.</p>
+<p>The fifth step sounds exaggerated and is worth a lot. Switch off the database in the middle of a test. How does your application behave? Then delete everything and restore it from the backup. How long does it take? If you can answer both questions, you will sleep better.</p>
+<p>Also calculate what it really costs. For a service it says so on the website. For your own server you have to add the hours of the people who look after it. A free database that needs two hours of attention every week is not free.</p>
 {note('Licences change. Check the current licence of every option at the time you choose, and whether the managed service and the open source version have the same features.', 'warn')}
+<h3>Three teams, three decisions</h3>
+<p>Let us go through three examples, so that the questions become concrete.</p>
+<p>The first team works at a school with 900 pupils. It wants to make the rules, forms and newsletters searchable, about 3,000 chunks in total. The website already runs with PostgreSQL. Here there is nothing to consider for long. pgvector is switched on, there is a new column, and exact search without an index is fast enough. The whole decision took ten minutes. A specialist system would mean a second server for a task that takes two milliseconds.</p>
+<p>The second team runs an online shop with 6 million products. The texts are in Elasticsearch, because the search by words has been running there for eight years. Two people know this system very well. Customers filter in nearly every search by size, price and brand. Here the vectors go into Elasticsearch as well. Not because it would be the fastest system for vectors, but because the words, the filters and the people are already there. If they had introduced a specialist, they would have to copy 6 million products including every change of price, and would have to join two lists of results from two systems.</p>
+<p>The third team builds a service in which companies can search through their recordings of meetings. After one year there are 400 million chunks from 12,000 customers. The team consists of five developers, and none of them wants to look after databases at night. Each question concerns only one customer. Here a managed specialist with one compartment per customer fits well. The team pays more per month than for a server of its own and saves half a position for it.</p>
+<p>All three have decided correctly, and all three have chosen something different. In none of the cases was the speed in a comparison chart the reason. The reasons were: what is there already, who takes care of it, and how do the questions look.</p>
 ''', kw=['selection', 'requirements', 'licence', 'data residency', 'proof of concept', 'trade offs'])
 
 K.lesson('portable', 'Stay portable', f'''
-{talk('Whatever you choose, keep the choice easy to change. Put the vector store behind a small interface in your code with two methods, upsert and search, and keep your source documents and their ids in your own primary database. Then a later move to another store is mostly a re-index job, not a rewrite. Store the name of the embedding model with every vector, because a model change means re-embedding everything, in any store.')}
+<h3>Do not cement the furniture to the floor</h3>
+<p>You rent a flat. You can put the wardrobe against the wall, or you can brick it in. As long as you stay there, both look the same. The difference shows on the day you move.</p>
+<p>You will probably change your vector database at some point. Perhaps because it becomes too small, perhaps because the prices change, or because your company buys another system. It is worth preparing for this day, and it costs almost nothing if you do it from the beginning.</p>
+<p>The means for it is a small layer in between. Your application never calls Qdrant or pgvector directly. It calls two functions of your own: upsert and search. Behind them there is one single file that knows how the real database is spoken to. If you change the database, you write this one file again.</p>
 {run('adapter')}
+<p>In the program MemoryStore is such a file. It keeps everything in the memory and compares every vector. For tests this is exactly right: they run without a database and take milliseconds. In operation you put a PgvectorStore in its place, with the same two methods. The rest of the program does not notice.</p>
+<p>Look at the output too. Without a filter a and b are the nearest. With the filter for English, b drops out, since it is in Hindi, and c moves up, although it is far away. So even such a tiny implementation shows whether your program handles filters properly.</p>
 {ts('vector_store.ts', STORE_TS, {2: 'Two methods are enough for most RAG apps.', 7: 'One implementation per store.', 19: 'The rest of the app only sees VectorStore.'})}
+<p>In TypeScript this agreement has a name of its own: interface. It says which methods must exist, and the compiler checks that every implementation has them.</p>
+<h3>How small should the layer be</h3>
+<p>Do not make it too clever. A layer that tries to cover all the abilities of all databases becomes larger than the application. Two or three methods are enough for nearly every RAG system. If one day you need something special that only one database can do, then use it, but in this one file.</p>
+<h3>What you must keep yourself</h3>
+<p>The code is only half of it. The other half is the data. Keep the original documents, the pieces and their identifiers in your own main database, and not only in the vector store. Then you can fill a new store at any time. Changing is then a matter of one night: read all pieces, calculate the vectors if necessary, write them, compare the results of a hundred questions, switch over.</p>
+<p>Write down the model for each vector. If you change the model, everything has to be calculated again anyway, whatever the database. So the right moment to change the database is often the moment when you change the model.</p>
 {see('genai', 'ga-vectordb', 'Generative AI: vector databases', 'The same choice seen from the wider LLM application stack.')}
+<p>A common wrong belief is that the choice of the vector database decides about the quality of the answers. It hardly does. All of them find nearly the same neighbours, since they all calculate the same distances. Whether the answers are good is decided by your documents, by how you cut them, by the embedding model and by the re-ranking. If you have a month, spend two days on the database and the rest on these.</p>
 ''', kw=['portability', 'interface', 'adapter', 'vendor lock in', 're-index', 'model name'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners know that several vector stores exist. Intermediate learners can name the families and when each fits. Professionals run fair bake offs and keep the code portable. Experts weigh licences, hosting rules, total cost and long term operations across many teams.')}
+<h3>From names to reasons</h3>
+<p>At first you learn names. This is necessary in order to join in the conversation, but it does not help you to decide. Then you learn the families, and suddenly forty names become four questions.</p>
+<p>A professional can explain in five sentences why their team uses this database, and also under which circumstances they would change it. The second part is the more important one. If you know at which number of vectors or at which cost your decision becomes wrong, you will notice in time.</p>
+<p>In large companies something else is added: ten teams want ten different databases. Then it is less about which one is best and more about how many the company can look after.</p>
 {ladder(
     '<p>Vector stores keep vectors and find the nearest.</p>',
     '<p>Four families: database extensions, dedicated databases, embedded stores, libraries.</p>',
     '<p>Weighted needs, shortlists, benchmarks on real data, a portable interface.</p>',
     '<p>Licence and residency reviews, total cost of ownership, multi store platforms.</p>')}
 {grow('Name four vector stores.', 'Pick one with reasons.', 'Lead a vector store selection for a company.')}
+<h3>Three adapters</h3>
+<p>In the lab you write the same two methods three times. After the second time you will notice how similar everything is. After the third you will no longer be impressed by any advertisement.</p>
 {lab('Three stores, one dataset', 'Load the same 500 chunks into pgvector, Qdrant in Docker and Chroma in a folder. Write one adapter per store with upsert and search. Ask 20 questions and compare top 3 overlap and timing.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>All vector databases store vectors, find the nearest ones and filter. They differ in their operation, their size and their extras. There are extensions for existing databases, specialists, stores inside your program and pure libraries. Begin with your needs, make a short list, and test two of them with your own data. A small layer of your own and the originals in your own database keep the way open for a change.</p>
 {recap([
     '<b>Same core job</b>: store vectors with ids and metadata, find the nearest, filter.',
     '<b>Families</b>: database extensions, dedicated vector databases, embedded stores, libraries.',

@@ -1,0 +1,344 @@
+{
+"as:assign": {
+"go": {
+"sha": "9521bf9513d6486e",
+"wants": [
+"{\"a\":[0,1,2,3]}",
+"{\"a\":[0,1],\"b\":[2,3]}",
+"{\"b\":[0,1,2,3]}",
+"{\"a\":[0,1],\"b\":[2],\"c\":[3]}",
+"{\"a\":[0],\"b\":[1],\"c\":[]}",
+"{\"a\":[0,1,3],\"c\":[2,4,5]}"
+],
+"run": true
+},
+"java": {
+"sha": "6bd2f0742dbfd871",
+"wants": [
+"{a: [0, 1, 2, 3]}",
+"{a: [0, 1], b: [2, 3]}",
+"{b: [0, 1, 2, 3]}",
+"{a: [0, 1], b: [2], c: [3]}",
+"{a: [0], b: [1], c: []}",
+"{a: [0, 1, 3], c: [2, 4, 5]}"
+],
+"run": true
+},
+"javascript": {
+"sha": "53e924d829b4bb62",
+"wants": [
+"{\"a\":[0,1,2,3]}",
+"{\"a\":[0,1],\"b\":[2,3]}",
+"{\"b\":[0,1,2,3]}",
+"{\"a\":[0,1],\"b\":[2],\"c\":[3]}",
+"{\"a\":[0],\"b\":[1],\"c\":[]}",
+"{\"a\":[0,1,3],\"c\":[2,4,5]}"
+],
+"run": true
+},
+"rust": {
+"sha": "e9b9c6b475fe8936",
+"wants": [
+"{\"a\": [0, 1, 2, 3]}",
+"{\"a\": [0, 1], \"b\": [2, 3]}",
+"{\"b\": [0, 1, 2, 3]}",
+"{\"a\": [0, 1], \"b\": [2], \"c\": [3]}",
+"{\"a\": [0], \"b\": [1], \"c\": []}",
+"{\"a\": [0, 1, 3], \"c\": [2, 4, 5]}"
+],
+"run": true
+},
+"typescript": {
+"sha": "d09107aca1b05b05",
+"wants": [
+"{\"a\":[0,1,2,3]}",
+"{\"a\":[0,1],\"b\":[2,3]}",
+"{\"b\":[0,1,2,3]}",
+"{\"a\":[0,1],\"b\":[2],\"c\":[3]}",
+"{\"a\":[0],\"b\":[1],\"c\":[]}",
+"{\"a\":[0,1,3],\"c\":[2,4,5]}"
+],
+"run": true
+}
+},
+"as:repeat": {
+"go": {
+"sha": "a50bebed75244be3",
+"wants": [
+"[1,1,1,1,1]",
+"[1,1,2,1,1]",
+"[3,3,1,1,1,1]",
+"[1,2,1,1,1,1]",
+"[3,3,3,3]",
+"[1,1,1]"
+],
+"run": true
+},
+"java": {
+"sha": "714a02a16247d566",
+"wants": [
+"[1, 1, 1, 1, 1]",
+"[1, 1, 2, 1, 1]",
+"[3, 3, 1, 1, 1, 1]",
+"[1, 2, 1, 1, 1, 1]",
+"[3, 3, 3, 3]",
+"[1, 1, 1]"
+],
+"run": true
+},
+"javascript": {
+"sha": "ec5353aba7f70b29",
+"wants": [
+"[1,1,1,1,1]",
+"[1,1,2,1,1]",
+"[3,3,1,1,1,1]",
+"[1,2,1,1,1,1]",
+"[3,3,3,3]",
+"[1,1,1]"
+],
+"run": true
+},
+"rust": {
+"sha": "616687198ad2a714",
+"wants": [
+"[1, 1, 1, 1, 1]",
+"[1, 1, 2, 1, 1]",
+"[3, 3, 1, 1, 1, 1]",
+"[1, 2, 1, 1, 1, 1]",
+"[3, 3, 3, 3]",
+"[1, 1, 1]"
+],
+"run": true
+},
+"typescript": {
+"sha": "08a3ddbac65f4f3e",
+"wants": [
+"[1,1,1,1,1]",
+"[1,1,2,1,1]",
+"[3,3,1,1,1,1]",
+"[1,2,1,1,1,1]",
+"[3,3,3,3]",
+"[1,1,1]"
+],
+"run": true
+}
+},
+"brokers": {
+"go": {
+"sha": "977a1f935fd4b1db",
+"out": "a Kafka server is ready at 127.0.0.1:8637\nstopped, and its files are gone"
+},
+"java": {
+"sha": "f591dedca0533eee",
+"out": "a Kafka server is ready at 127.0.0.1:8637\nstopped, and its files are gone"
+},
+"javascript": {
+"sha": "56eabb5e4ad441a7",
+"out": "a Kafka server is ready at 127.0.0.1:8637\nstopped, and its files are gone"
+},
+"rust": {
+"sha": "a122e3b659bcf9f6",
+"out": "a Kafka server is ready at 127.0.0.1:8637\nstopped, and its files are gone"
+},
+"typescript": {
+"sha": "2d902cb28978c314",
+"out": "a Kafka server is ready at 127.0.0.1:8637\nstopped, and its files are gone"
+}
+},
+"compact": {
+"go": {
+"sha": "5eafef8969245085",
+"out": "before: 0:tea=40 1:rice=90 2:tea=42 3:salt=20 4:tea=45 5:rice=88 6:salt=gone\nafter:  4:tea=45 5:rice=88 6:salt=gone 7:milk=30\nthe current prices: map[milk:30 rice:88 tea:45]"
+},
+"java": {
+"sha": "8cc90868fc58b609",
+"out": "before: 0:tea=40 1:rice=90 2:tea=42 3:salt=20 4:tea=45 5:rice=88 6:salt=gone\nafter:  4:tea=45 5:rice=88 6:salt=gone 7:milk=30\nthe current prices: {tea=45, rice=88, milk=30}"
+},
+"javascript": {
+"sha": "8b090283fe04a545",
+"out": "before: 0:tea=40 1:rice=90 2:tea=42 3:salt=20 4:tea=45 5:rice=88 6:salt=gone\nafter:  4:tea=45 5:rice=88 6:salt=gone 7:milk=30\nthe current prices: { tea: '45', rice: '88', milk: '30' }"
+},
+"rust": {
+"sha": "49e158078672676f",
+"out": "before: 0:tea=40 1:rice=90 2:tea=42 3:salt=20 4:tea=45 5:rice=88 6:salt=gone\nafter:  4:tea=45 5:rice=88 6:salt=gone 7:milk=30\nthe current prices: {\"milk\": \"30\", \"rice\": \"88\", \"tea\": \"45\"}"
+},
+"typescript": {
+"sha": "b56d6cdd772fb571",
+"out": "before: 0:tea=40 1:rice=90 2:tea=42 3:salt=20 4:tea=45 5:rice=88 6:salt=gone\nafter:  4:tea=45 5:rice=88 6:salt=gone 7:milk=30\nthe current prices: { tea: '45', rice: '88', milk: '30' }"
+}
+},
+"groups": {
+"go": {
+"sha": "3380d698a4dce648",
+"out": "1 in the group, partitions for each: [4]\n2 in the group, partitions for each: [2 2]\n4 in the group, partitions for each: [1 1 1 1]\n5 in the group, partitions for each: [1 1 1 1 0]\nworker 1 handles [\"event 1\" \"event 2\" \"event 3\"]\nworker 2 handles [\"event 3\" \"event 4\" \"event 5\" \"event 6\"]\nworker 2 had to wait about 6 seconds"
+},
+"java": {
+"sha": "f77e8fec7885b71e",
+"out": "1 in the group, partitions for each: [4]\n2 in the group, partitions for each: [2, 2]\n4 in the group, partitions for each: [1, 1, 1, 1]\n5 in the group, partitions for each: [1, 1, 1, 1, 0]\nworker 1 handles [event 1, event 2, event 3]\nworker 2 handles [event 3, event 4, event 5, event 6]\nworker 2 had to wait about 6 seconds"
+},
+"javascript": {
+"sha": "5df0986957a76d51",
+"out": "1 in the group, partitions for each: [ 4 ]\n2 in the group, partitions for each: [ 2, 2 ]\n4 in the group, partitions for each: [ 1, 1, 1, 1 ]\n5 in the group, partitions for each: [ 1, 1, 1, 1, 0 ]\nworker 1 handles [ 'event 1', 'event 2', 'event 3' ]\nworker 2 handles [ 'event 3', 'event 4', 'event 5', 'event 6' ]\nworker 2 had to wait about 6 seconds"
+},
+"rust": {
+"sha": "c083a22299575d1f",
+"out": "1 in the group, partitions for each: [4]\n2 in the group, partitions for each: [2, 2]\n4 in the group, partitions for each: [1, 1, 1, 1]\n5 in the group, partitions for each: [1, 1, 1, 1, 0]\nworker 1 handles [\"event 1\", \"event 2\", \"event 3\"]\nworker 2 handles [\"event 3\", \"event 4\", \"event 5\", \"event 6\"]\nworker 2 had to wait about 6 seconds"
+},
+"typescript": {
+"sha": "ce8b1527ee95a9c9",
+"out": "1 in the group, partitions for each: [ 4 ]\n2 in the group, partitions for each: [ 2, 2 ]\n4 in the group, partitions for each: [ 1, 1, 1, 1 ]\n5 in the group, partitions for each: [ 1, 1, 1, 1, 0 ]\nworker 1 handles [ 'event 1', 'event 2', 'event 3' ]\nworker 2 handles [ 'event 3', 'event 4', 'event 5', 'event 6' ]\nworker 2 had to wait about 6 seconds"
+}
+},
+"inside": {
+"go": {
+"sha": "caa16cd3a24d2179",
+"out": "one by one 1,001 per second, in batches 209,275 per second\n00000000000000000000.index           32 bytes\n00000000000000000000.log      3,985,285 bytes\n00000000000000036230.index           32 bytes\n00000000000000036230.log      3,985,285 bytes\n00000000000000072460.index   10,485,760 bytes\n00000000000000072460.log      3,029,388 bytes\nbaseOffset: 7246 lastOffset: 14491 count: 7246"
+},
+"java": {
+"sha": "7135ae7900dad051",
+"out": "one by one 825 per second, in batches 222,663 per second\n00000000000000000000.index           24 bytes\n00000000000000000000.log      3,999,628 bytes\n00000000000000036328.index           24 bytes\n00000000000000036328.log      3,999,628 bytes\n00000000000000072656.index   10,485,760 bytes\n00000000000000072656.log      3,010,498 bytes\nbaseOffset: 9082 lastOffset: 18163 count: 9082"
+},
+"javascript": {
+"sha": "5b22e69bf994351b",
+"out": "one by one 1,079 per second, in batches 174,479 per second\n00000000000000000000.index           80 bytes\n00000000000000000000.log      4,186,127 bytes\n00000000000000038056.index           80 bytes\n00000000000000038056.log      4,177,107 bytes\n00000000000000076030.index   10,485,760 bytes\n00000000000000076030.log      2,636,640 bytes\nbaseOffset: 3606 lastOffset: 6849 count: 3244"
+},
+"rust": {
+"sha": "5f1571c614b2b21a",
+"out": "one by one 1,140 per second, in batches 321,669 per second\n00000000000000000000.index           56 bytes\n00000000000000000000.log      3,307,236 bytes\n00000000000000030066.index           24 bytes\n00000000000000030066.log      3,999,628 bytes\n00000000000000066394.index   10,485,760 bytes\n00000000000000066394.log      3,699,318 bytes\nbaseOffset: 3707 lastOffset: 6848 count: 3142"
+},
+"typescript": {
+"sha": "a9df52b6d7014dcc",
+"out": "one by one 1,206 per second, in batches 185,050 per second\n00000000000000000000.index           56 bytes\n00000000000000000000.log      4,020,696 bytes\n00000000000000036552.index           72 bytes\n00000000000000036552.log      3,899,140 bytes\n00000000000000071999.index   10,485,760 bytes\n00000000000000071999.log      3,080,041 bytes\nbaseOffset: 405 lastOffset: 4057 count: 3653"
+}
+},
+"isr": {
+"go": {
+"sha": "6470c9342285f59f",
+"out": "in sync 3 of 3   write with acks=all: saved at offset 0\nin sync 2 of 3   write with acks=all: saved at offset 1\nthe leader died, a follower took over: true\nin sync 1 of 3   write with acks=all: NOT_ENOUGH_REPLICAS\nin sync 1 of 3   write with acks=1: saved at offset 2\nthe old leader is back, as a follower: true\nin sync 2 of 3   write with acks=all: saved at offset 3"
+},
+"java": {
+"sha": "b8931fe59a77dc41",
+"out": "in sync 3 of 3   write with acks=all: saved at offset 0\nin sync 2 of 3   write with acks=all: saved at offset 1\nthe leader died, a follower took over: true\nin sync 1 of 3   write with acks=all: NOT_ENOUGH_REPLICAS\nin sync 1 of 3   write with acks=1: saved at offset 2\nthe old leader is back, as a follower: true\nin sync 2 of 3   write with acks=all: saved at offset 3"
+},
+"javascript": {
+"sha": "c2534441ffb66f52",
+"out": "in sync 3 of 3   write with acks=all: saved at offset 0\nin sync 2 of 3   write with acks=all: saved at offset 1\nthe leader died, a follower took over: true\nin sync 1 of 3   write with acks=all: NOT_ENOUGH_REPLICAS\nin sync 1 of 3   write with acks=1: saved at offset 2\nthe old leader is back, as a follower: true\nin sync 2 of 3   write with acks=all: saved at offset 3"
+},
+"rust": {
+"sha": "54e5bd220cc83868",
+"out": "in sync 3 of 3   write with acks=all: saved at offset 0\nin sync 2 of 3   write with acks=all: saved at offset 1\nthe leader died, a follower took over: true\nin sync 1 of 3   write with acks=all: NotEnoughReplicas\nin sync 1 of 3   write with acks=1: saved at offset 2\nthe old leader is back, as a follower: true\nin sync 2 of 3   write with acks=all: saved at offset 3"
+},
+"typescript": {
+"sha": "3a273c745e088e21",
+"out": "in sync 3 of 3   write with acks=all: saved at offset 0\nin sync 2 of 3   write with acks=all: saved at offset 1\nthe leader died, a follower took over: true\nin sync 1 of 3   write with acks=all: NOT_ENOUGH_REPLICAS\nin sync 1 of 3   write with acks=1: saved at offset 2\nthe old leader is back, as a follower: true\nin sync 2 of 3   write with acks=all: saved at offset 3"
+}
+},
+"kraft": {
+"go": {
+"sha": "d75c8d21aefca976",
+"out": "a controller leads: true   new topic: created\nanother one leads: true   epoch went up: true   new topic: created\none of three left, new topic: no decision in 25 seconds"
+},
+"java": {
+"sha": "20c849d19f606775",
+"out": "a controller leads: true   new topic: created\nanother one leads: true   epoch went up: true   new topic: created\none of three left, new topic: no decision in 25 seconds"
+},
+"javascript": {
+"sha": "694d4869f2fb251e",
+"out": "a controller leads: true   new topic: created\nanother one leads: true   epoch went up: true   new topic: created\none of three left, new topic: no decision in 25 seconds"
+},
+"rust": {
+"sha": "4de4ef6b290aa29a",
+"out": "a controller leads: true   new topic: created\nanother one leads: true   epoch went up: true   new topic: created\none of three left, new topic: no decision in 25 seconds"
+},
+"typescript": {
+"sha": "ae322f0c9275ce65",
+"out": "a controller leads: true   new topic: created\nanother one leads: true   epoch went up: true   new topic: created\none of three left, new topic: no decision in 25 seconds"
+}
+},
+"moved": {
+"go": {
+"sha": "087aef18db7bfa7d",
+"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d74e49c70eccc3c2",
+"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8aa511ef48708c44",
+"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "e2412115920098cf",
+"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "81a2f1729c12e29c",
+"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move",
+"run": true,
+"step": true
+}
+},
+"orders_log": {
+"go": {
+"sha": "a49d2ae8c41fc0e6",
+"out": "partition  offset  key  event\n        1       0  B    placed\n        1       1  B    paid\n        1       2  B    sent\n        2       0  A    placed\n        2       1  C    placed\n        2       2  A    paid\n        2       3  A    sent\n        2       4  C    cancelled\ninvoices reads again:    0 events\nstatistics starts late:  8 events\ninvoices, after one more: [(2, 5, A, returned)]"
+},
+"java": {
+"sha": "9c0ff76c94e85a03",
+"out": "partition  offset  key  event\n        1       0  B    placed\n        1       1  B    paid\n        1       2  B    sent\n        2       0  A    placed\n        2       1  C    placed\n        2       2  A    paid\n        2       3  A    sent\n        2       4  C    cancelled\ninvoices reads again:    0 events\nstatistics starts late:  8 events\ninvoices, after one more: [(2, 5, A, returned)]"
+},
+"javascript": {
+"sha": "96baddaec177fd4c",
+"out": "partition  offset  key  event\n        1       0  B    placed\n        1       1  B    paid\n        1       2  B    sent\n        2       0  A    placed\n        2       1  C    placed\n        2       2  A    paid\n        2       3  A    sent\n        2       4  C    cancelled\ninvoices reads again:    0 events\nstatistics starts late:  8 events\ninvoices, after one more: [ [ 2, 5, 'A', 'returned' ] ]"
+},
+"rust": {
+"sha": "90bb3700df9c04d9",
+"out": "partition  offset  key  event\n        1       0  B    placed\n        1       1  B    paid\n        1       2  B    sent\n        2       0  A    placed\n        2       1  C    placed\n        2       2  A    paid\n        2       3  A    sent\n        2       4  C    cancelled\ninvoices reads again:    0 events\nstatistics starts late:  8 events\ninvoices, after one more: [(2, 5, \"A\", \"returned\")]"
+},
+"typescript": {
+"sha": "61d53158e5add769",
+"out": "partition  offset  key  event\n        1       0  B    placed\n        1       1  B    paid\n        1       2  B    sent\n        2       0  A    placed\n        2       1  C    placed\n        2       2  A    paid\n        2       3  A    sent\n        2       4  C    cancelled\ninvoices reads again:    0 events\nstatistics starts late:  8 events\ninvoices, after one more: [ [ 2, 5, 'A', 'returned' ] ]"
+}
+},
+"tinylog": {
+"go": {
+"sha": "c370a20b50d23410",
+"out": "invoices   (0, [order 1, order 2, order 3])\ninvoices   (3, [order 4, order 5, order 6])\nstatistics (0, [order 1, order 2, order 3])\nafter the clean-up the log starts at offset 3\ninvoices   (6, [order 7])\nnewcomer   (3, [order 4, order 5, order 6])\nwritten at 7",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "6770a010c7d034f8",
+"out": "invoices   (0, [order 1, order 2, order 3])\ninvoices   (3, [order 4, order 5, order 6])\nstatistics (0, [order 1, order 2, order 3])\nafter the clean-up the log starts at offset 3\ninvoices   (6, [order 7])\nnewcomer   (3, [order 4, order 5, order 6])\nwritten at 7",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "a5e4b524586d38da",
+"out": "invoices   (0, [order 1, order 2, order 3])\ninvoices   (3, [order 4, order 5, order 6])\nstatistics (0, [order 1, order 2, order 3])\nafter the clean-up the log starts at offset 3\ninvoices   (6, [order 7])\nnewcomer   (3, [order 4, order 5, order 6])\nwritten at 7",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d521fef5ebf21a83",
+"out": "invoices   (0, [\"order 1\", \"order 2\", \"order 3\"])\ninvoices   (3, [\"order 4\", \"order 5\", \"order 6\"])\nstatistics (0, [\"order 1\", \"order 2\", \"order 3\"])\nafter the clean-up the log starts at offset 3\ninvoices   (6, [\"order 7\"])\nnewcomer   (3, [\"order 4\", \"order 5\", \"order 6\"])\nwritten at 7",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6aed1c214d84365a",
+"out": "invoices   (0, [order 1, order 2, order 3])\ninvoices   (3, [order 4, order 5, order 6])\nstatistics (0, [order 1, order 2, order 3])\nafter the clean-up the log starts at offset 3\ninvoices   (6, [order 7])\nnewcomer   (3, [order 4, order 5, order 6])\nwritten at 7",
+"run": true,
+"step": true
+}
+}
+}

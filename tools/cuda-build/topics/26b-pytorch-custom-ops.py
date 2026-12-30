@@ -234,30 +234,36 @@ print(f"fused is about {naive / fused:.2f} x less traffic")
 ''', stdin='4096\n1024\n2000\n')
 
 K.lesson('why', 'Why put your own kernel into PyTorch', f'''
-<p>Most deep learning code is written in PyTorch, not in CUDA. You call <code>torch.matmul</code> or <code>torch.softmax</code>, and PyTorch runs a library or a built in kernel for you. That is fine until you have a step PyTorch cannot do quickly: a new attention variant, a strange activation, a custom quantised layer. Then you want <b>your</b> kernel, called like any other PyTorch function, with gradients, and working inside <code>torch.compile</code>.</p>
+<h3>A plug that fits in the wall</h3>
+<p>You have built a lamp. It shines beautifully. But so that somebody can use it at home, it needs a plug. And the plug has to be exactly like all the others, otherwise it doesn&rsquo;t fit in the wall. Whoever builds lamps soon learns that the shining is only half of it.</p>
+<p>By now you can build kernels. But most of the people who work with networks don&rsquo;t write CUDA. They write PyTorch. They want to call a function, get a result, and also be able to train through it. If your kernel is to be of use to anybody, it needs a plug.</p>
+<p>This chapter is about the plug. There are only a few parts to it, and each has a clear purpose.</p>
 {table(['Route', 'You write', 'Good for'], [
     ['PyTorch operations only', 'Python', 'Most models. Try this first, then torch.compile.'],
     ['torch.compile', 'nothing new', 'Fuses chains of element wise and reduction ops into generated Triton kernels.'],
     ['A Triton kernel', 'Python with tl.* calls', 'Custom fused kernels without CUDA C++. Block level, the compiler handles threads.'],
     ['A CUDA C++ extension', 'CUDA C++ plus a small wrapper', 'Full control: shared memory, warps, tensor core instructions, existing CUDA code.']])}
-<p>Whichever kernel you write, the PyTorch tutorials ask for the same things around it: a <b>name and schema</b> so PyTorch knows the inputs and outputs, a <b>fake kernel</b> so <code>torch.compile</code> can trace it, a <b>backward</b> if you train through it, and a <b>test</b> with <code>opcheck</code>. The tutorial also gives one warning: if your operation can be built from existing PyTorch operations, you usually do not need a custom op at all.</p>
+<p>Read the table from top to bottom, and stop at the first row that is enough. Often it is the second. A single additional line, <code>torch.compile</code>, and PyTorch puts the steps together for you. Only when there is something that it can&rsquo;t do do you go one row further.</p>
+<p>There is a sentence in PyTorch&rsquo;s own instructions that you can take to heart: if you can put it together from what is already there, you don&rsquo;t need your own kernel. That is the screw from the shop again.</p>
 {scene('a new dish on a restaurant menu', '<p>A chef invents a new dish. Cooking it once in the kitchen is not enough. It needs a name on the menu, a description so the waiter can tell customers what comes on the plate, and a recipe card so other cooks can make it the same way. A custom op is the same: the kernel is the cooking, the schema is the menu entry, the fake kernel is the description of the plate, and opcheck is the head chef tasting it.</p>')}
 {setup('a machine to run this chapter', [
     ('GPU', 'Any NVIDIA GPU with a recent driver, or Google Colab with Runtime, Change runtime type, T4 GPU.'),
     ('PyTorch', '<code>pip install torch</code> with a CUDA build. Check with <code>python -c "import torch; print(torch.__version__, torch.cuda.is_available())"</code>.'),
     ('Triton', 'The Linux PyTorch wheels for CUDA install Triton with them. Check with <code>python -c "import triton; print(triton.__version__)"</code>.'),
     ('Compiler', 'load_inline needs nvcc and a C++ compiler. Colab has both. On your own machine install the CUDA toolkit and check <code>nvcc --version</code>.')])}
+<p>You don&rsquo;t need a machine of your own for this chapter. In Colab you are lent a card for nothing, and everything that you need is already installed there. The first time, set the runtime to GPU and check with the second line whether it really is there. It is annoying to find out after an hour that you have been calculating on the CPU.</p>
 ''', kw=['PyTorch', 'custom op', 'extension', 'Triton', 'torch.compile', 'schema', 'fake kernel', 'opcheck'])
 
 K.lesson('inline', 'A CUDA kernel called from PyTorch', f'''
-<p>A PyTorch tensor on the GPU is just a pointer to GPU memory plus a shape, strides and a dtype. So calling your kernel from PyTorch means three steps: check the tensors, get their raw pointers, and launch on the stream PyTorch is using.</p>
-<p>Here is the CUDA part on its own. It is a normal vector add with a launcher that takes a stream.</p>
+<h3>A tensor is an address with a label</h3>
+<p>What is a tensor on the card actually? Behind the friendly name is an address in the card&rsquo;s memory, and a label: this many rows, this many columns, this kind of number, and how far it is from one row to the next. That is all.</p>
+<p>Your kernel wants an address and a length. So the bridge between the two is short.</p>
 {cu('vadd.cu', KERNEL, {
     3: 'An ordinary kernel. PyTorch does not change how kernels are written.',
     9: 'The launcher takes a stream, so the kernel runs in order with the other PyTorch work.',
-    10: 'Grid size by ceiling division, as in chapter 2.1.'},
+    10: 'Grid size by ceiling division, as in chapter 2.3.'},
     out='no error')}
-<p>And here is the C++ wrapper that turns tensors into pointers. It follows the pattern of the PyTorch C++ custom ops tutorial.</p>
+<p>The kernel is one that you could write in your sleep by now. Two lists are added. The only thing to notice is line 9. The launching function takes a queue along with it. In chapter 7.2 you learned what queues are for. Here it becomes important.</p>
 {cu('vadd_torch.cpp', WRAP, {
     2: 'Gives at::cuda::getCurrentCUDAStream, the stream PyTorch is using right now.',
     7: 'TORCH_CHECK raises a normal Python error with your message if the condition fails. Never let a wrong tensor reach the kernel.',
@@ -265,43 +271,62 @@ K.lesson('inline', 'A CUDA kernel called from PyTorch', f'''
     11: 'Allocate the output through PyTorch, so its caching allocator manages the memory.',
     12: 'data_ptr<float>() is the raw GPU pointer. Launch on the current stream, not on stream 0.'},
     check=False)}
+<p>This is the bridge, and it does four things.</p>
+<ul><li>It checks (line 7). Are the two equally long, are they on the card, is it the right kind of number? If not, a normal Python error message comes. The kernel can&rsquo;t check that. It would simply calculate with rubbish.</li><li>It makes sure that the numbers really lie one after another (line 10). A tensor can also be a view, every second column of a larger table for instance. Then there are gaps in between that your kernel knows nothing about.</li><li>It asks PyTorch for the memory for the result (line 11). Not <code>cudaMalloc</code>. PyTorch has its crates behind the market stall, you remember.</li><li>It starts the kernel in the queue that PyTorch is using at the moment (line 12).</li></ul>
+<p>Look at the first of the four points once more, because people like to leave it out. A tensor can live on the CPU without you noticing. If somebody forgets the <code>.cuda()</code> and hands it to your function, then the kernel is given an address in the wrong memory. With luck it crashes straight away. With the check it says in plain words which condition wasn&rsquo;t met. Whoever writes such a sentence saves somebody else an evening, and usually this somebody else is themselves half a year later.</p>
 {note('Launching on stream 0 instead of the current PyTorch stream is a classic bug. It works in simple tests and breaks when PyTorch runs work on another stream, for example inside CUDA graphs or with data loading streams.', 'warn')}
-<p>The quickest way to build this is <code>torch.utils.cpp_extension.load_inline</code>. It takes C++ and CUDA source strings, compiles them with nvcc the first time you run it, and returns a Python module. The docs explain one catch: no bindings are made for code in <code>cuda_sources</code> by itself, so you declare the wrapper in <code>cpp_sources</code> and list its name in <code>functions</code>.</p>
+<p>This last one is the mistake that costs people the most nerves. If you take the default queue instead of the current one, everything works in the test. PyTorch usually uses the default itself. Then somebody uses your function in a program with several queues, and your kernel starts before its input has been calculated. The result is wrong now and then. You know from chapter 8.1 what that is called.</p>
 {local('load_inline: compile and call a CUDA kernel from Python', LOADINLINE, 'python', 'Run it in Colab with a GPU runtime. The first run compiles for a minute and prints the nvcc command because of verbose=True. Later runs reuse the build.')}
-<p>For a real project, put the sources in files and build them ahead of time with <code>setup.py</code> and <code>torch.utils.cpp_extension.CUDAExtension</code>. In C++, register the op with <code>TORCH_LIBRARY</code> (the schema, for example <code>"mymuladd(Tensor a, Tensor b, float c) -&gt; Tensor"</code>) and <code>TORCH_LIBRARY_IMPL(mylib, CUDA, m)</code> for the CUDA kernel. Then Python calls it as <code>torch.ops.mylib.mymuladd</code>.</p>
+<p>The quickest way to try all of this out is <code>load_inline</code>. You put both texts into it as strings, it translates them, and gives you back something that you can call from Python. The first time it takes a minute. For a real project you put the texts in files and build them beforehand, so that not everybody who uses your function needs a compiler.</p>
 ''', kw=['load_inline', 'cpp_extension', 'CUDAExtension', 'TORCH_CHECK', 'data_ptr', 'getCurrentCUDAStream', 'contiguous', 'TORCH_LIBRARY', 'torch.ops'])
 
 K.lesson('customop', 'custom_op, register_fake and opcheck', f'''
-<p>The extension from the last lesson works when you call it directly, but PyTorch does not really know it. <code>torch.compile</code> cannot trace through it, autograd has no gradient for it, and nothing checks it. <code>torch.library.custom_op</code> fixes all three by turning a Python function into a real PyTorch operator.</p>
+<h3>What&rsquo;s in the parcel, without opening it</h3>
+<p>At the post office somebody weighs parcels, measures them and works out which van they fit in. For this they don&rsquo;t have to open any. The label is enough: 40 by 30 by 20, 5 kilos.</p>
+<p><code>torch.compile</code> works exactly like this. Before anything is calculated, it plans. Which steps are there, how large are the results in between, what can be put together? For this it doesn&rsquo;t need a single real number. But it must be able to find out from every function: if I give you something of this shape, what shape comes out?</p>
+<p>For your own function it doesn&rsquo;t know. So you have to tell it. That is what the fake kernel is for. It is given labels and returns a label. It doesn&rsquo;t calculate anything.</p>
 {viz('opdispatch')}
+<p>Go through the three situations. In a normal call your real kernel is asked. When it is being compiled, the fake one is asked instead, and nothing happens on the card at all. In the backward pass a third one is asked. One name, three doors.</p>
 {local('Make the extension a real PyTorch op', CUSTOMOP, 'python', 'Run after the load_inline cell, so ext exists. opcheck prints nothing when all is well.')}
 {steps('What each part is for', [
     '<b>custom_op("mylib::vadd", mutates_args=())</b>: the name (library::op) and the promise that no input is changed. The type hints become the schema.',
     '<b>register_fake</b>: a fake (meta) kernel that returns an empty tensor of the right shape, dtype and device. torch.compile and torch.export use it to trace without running the real kernel.',
     '<b>register_autograd(backward, setup_context=...)</b>: setup_context saves what backward needs during the forward pass, and backward returns one gradient per input.',
     '<b>torch.library.opcheck(op, args)</b>: runs a set of tests on the op, including that the fake kernel and the real kernel agree and that the registrations are consistent.'])}
+<p>Let&rsquo;s go through the parts. The first gives your function a name and a promise: I don&rsquo;t change any of the inputs. The second is the label. The third is the way back when training. The fourth is a test.</p>
 {fxs(
     fx('One rule for the fake kernel', 'fake(x).shape = real(x).shape', 'Same for dtype, device and strides. It must not look at the values.', key=True),
     fx('Gradient of an add', '∂(a + b) ÷ ∂a = ∂(a + b) ÷ ∂b = 1', 'So backward returns grad, grad.'))}
+<p>What does the test do exactly? It calls your function in all the ways that PyTorch knows, and compares. Does it really leave the inputs alone, as you have promised? Does the fake one report the same shape as the real one? Does it also work when it is being compiled? That is one line for you, and behind it there are half a dozen checks which you would hardly have thought of yourself. Run it every time that you have changed something in the kernel.</p>
+<p>The way back needs a word of explanation. When training, the network wants to know: if I had turned this input up a little, how much would the result have changed? With an addition it is simple. If a becomes larger by one, the sum becomes larger by one. The same with b. So both simply get what comes from behind passed on. If your kernel does something more complicated, you have to calculate the derivative once on paper. No tool can do that for you, but the test tells you whether you have done it right.</p>
 {note('A fake kernel must never read the data. Under torch.compile there is no data, only shapes. If the output shape depends on the values (for example a nonzero count), the docs describe how to mark it as data dependent.', 'warn')}
-<p>If your op changes an input in place, list that argument in <code>mutates_args</code>. Lying here is dangerous: the compiler trusts the promise and may reorder or reuse memory around it.</p>
+<p>And the promise about the inputs is a real promise. If you say that you don&rsquo;t change anything, and then you do write in one after all, the compiler has already planned with it. It may have used the same memory for something else, because you had said it was allowed. The mistake then appears in a completely different place.</p>
 ''', kw=['torch.library', 'custom_op', 'mutates_args', 'register_fake', 'fake tensor', 'register_autograd', 'setup_context', 'opcheck', 'schema'])
 
 K.lesson('compile', 'torch.compile writes Triton for you', f'''
-<p><code>torch.compile(model)</code> captures the model as a graph and hands it to its default backend, TorchInductor. On NVIDIA GPUs Inductor fuses chains of element wise operations and reductions, and writes them as <b>Triton kernels</b>, which Triton compiles to GPU code. Matrix multiplies usually still go to cuBLAS, or to Triton templates when autotuning chooses them.</p>
+<h3>The assistant who combines errands</h3>
+<p>You write a list: post office, baker, post office, chemist, baker. A good assistant looks at it for a moment and makes three trips out of it. You haven&rsquo;t changed the list. The assistant has read it before setting off.</p>
+<p>Without <code>torch.compile</code> PyTorch sets off straight away for each line. That is practical because you see each result immediately. But it can&rsquo;t combine anything, because it doesn&rsquo;t know what comes next. With <code>torch.compile</code> it reads the whole list first.</p>
 {sh('See the Triton code that torch.compile writes', '# run any script that uses torch.compile with this variable set\nTORCH_LOGS="output_code" python my_model.py\n# the log shows the generated Python file with @triton.jit kernels in it')}
-<p>Softmax is the classic example. Written as five PyTorch calls, every call is a separate kernel that reads its input from memory and writes its output back. The Triton fused softmax tutorial counts it: the naive version reads 5MN + 2M elements and writes 3MN + 2M. A fused kernel keeps each row on chip and reads and writes it once, about four times less traffic.</p>
+<p>With this one variable you can look over its shoulder. It writes out the Python file that it has produced, and in it are Triton kernels, readable with comments. It is a wonderful textbook. You see how somebody else solves your problem.</p>
 {viz('softmaxfuse')}
+<p>Softmax is the best example. Written simply there are five steps: find the maximum, subtract it, take the power, add up, divide. Each one fetches the whole table from memory and puts it back. Then choose the fused one. One trip there, one back.</p>
 {fxs(
     fx('Naive softmax traffic (Triton tutorial)', 'read 5MN + 2M, write 3MN + 2M', 'M rows, N columns, in elements.', key=True),
     fx('Fused softmax traffic', 'read MN, write MN', 'So the speed up of a memory bound fused kernel is about (8MN + 4M) ÷ 2MN ≈ 4.', key=True))}
 {code('traffic')}
-<p><b>Graph breaks.</b> When torch.compile meets code it cannot trace, for example a call into an unregistered extension, it splits the graph there and runs that part in plain Python. Each break stops fusion across it. That is why the custom op of the last lesson matters: with a fake kernel, the compiler traces straight through your op. <code>fullgraph=True</code> turns any break into an error, which makes them easy to find.</p>
+<p>You can work out the numbers yourself. A table with 4,096 rows and 1,024 columns has a little over four million entries, 16.8 megabytes at 4 bytes each. The five steps read it five times and write it three times. That is eight times 16.8, so 134. The fused one reads it once and writes it once. Two times 16.8 is 34. The lists in between, one maximum and one sum per row, are so small that they don&rsquo;t show.</p>
+<p>134 megabytes against 34, four times less. And since the calculating hardly plays any part here, it is almost four times as fast. You know why from chapter 9.5. There somebody did it by hand. Here the assistant does it by itself.</p>
+<h3>When the list is torn in two</h3>
+<p>Sometimes there is something on the list that the assistant can&rsquo;t read. A <code>print</code>, a call to an unknown function. Then it does what stands above it, lets you deal with the unreadable line yourself, and goes on below it. This is called a graph break. It isn&rsquo;t a mistake, but nothing can be combined across this tear.</p>
+<p>That is why the label from the last lesson is so valuable. With it your function is readable. Without it there is a tear in the middle of the network. If you want to be sure that there isn&rsquo;t one, write <code>fullgraph=True</code>. Then PyTorch complains instead of quietly tearing.</p>
 ''', kw=['torch.compile', 'TorchInductor', 'Triton', 'fusion', 'TORCH_LOGS', 'output_code', 'graph break', 'fullgraph', 'softmax'])
 
 K.lesson('triton', 'Writing a Triton kernel: vector add and softmax', f'''
-<p>Triton is a Python language for GPU kernels. The big difference from CUDA: a Triton <b>program</b> works on a whole <b>block</b> of elements at once, written as vector operations. You never write threadIdx or shared memory. The compiler decides how to spread a block over threads, warps and shared memory.</p>
+<h3>Your own kernel in thirty lines</h3>
+<p>You have already met Triton briefly in chapter 11.2. A program doesn&rsquo;t look after one number but after a whole row. Now we write two complete kernels.</p>
 {viz('tritonblock')}
+<p>40 numbers in rows of 16. The third row only has 8 real ones, and the mask switches off the rest. Then choose n equal to 1. One program, and 15 of its 16 places are empty. This is silly but correct.</p>
 {local('Triton vector add (from the Triton tutorial)', TRITONADD, 'python', 'Run in Colab with a GPU runtime. The first call compiles the kernel, later calls are fast.')}
 {table(['CUDA', 'Triton'], [
     ['one thread handles one element', 'one program handles BLOCK_SIZE elements'],
@@ -310,20 +335,38 @@ K.lesson('triton', 'Writing a Triton kernel: vector add and softmax', f'''
     ['if (i &lt; n)', 'mask = offsets &lt; n, passed to tl.load and tl.store'],
     ['&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;', 'kernel[grid](...), grid = (triton.cdiv(n, BLOCK_SIZE),)']])}
 {code('tgrid')}
-<p>The fused softmax gives each row to one program. BLOCK_SIZE must be a power of two, so it is <code>triton.next_power_of_2(n_cols)</code>, and the extra lanes are loaded as minus infinity, which the max ignores and exp turns into 0.</p>
+<p>The first kernel is the addition once more. Go through it with the table next to it. Ask for your number, make a row of places, make a mask, load, add, store. Six lines, and there is no superfluous one among them. In the launch, there is only the number of programs, no number of workers. The compiler decides on that.</p>
 {local('Triton fused softmax, one row per program', TRITONSOFTMAX, 'python', 'A shortened form of the Triton tutorial kernel. The tutorial version also loops over rows with tl.range and tunes num_warps and num_stages.')}
+<p>Before we look at the second kernel, a word on the choice of the length. In the first one BLOCK_SIZE was something that you may choose freely, 256 or 1,024. You try it out and take what is fastest. In the second one you aren&rsquo;t free. The row has to fit in as a whole, because the maximum has to be known before you can go on. With 1,000 columns you therefore take 1,024. With 1,025 you would have to take 2,048, and nearly half of the places would be empty.</p>
+<p>The second is the softmax. Each program looks after one row of the table. It loads the entire row at once, finds the maximum, subtracts it, takes the power, adds up, divides, stores. All five steps, and in between nothing goes back to the big memory.</p>
+<p>There is a trick in it that is worth understanding. The length of a row has to be a power of two, 8 or 16 or 1,024. If yours has 5 numbers, there are 3 empty places. What do you put there? With an addition it would be a 0. Here it is minus infinity. For the maximum it doesn&rsquo;t matter, because nothing is smaller. And e to the power of minus infinity is 0, so that it doesn&rsquo;t count in the sum either. One number that does no harm in both steps.</p>
 {code('rowsoftmax')}
-<p>To use a Triton kernel inside <code>torch.compile</code> as a proper op, PyTorch 2.6 added <code>torch.library.triton_op</code> with <code>wrap_triton</code>. The compiler can then see inside the kernel and place it in its graph.</p>
+<p>Check it with the output. The largest was 5 and gets 64 percent. Together it is 1. The three empty places have left no trace.</p>
 {local('A Triton kernel as a PyTorch op', TRITONOP, 'python', 'Uses add_kernel from the vector add cell. register_autograd works on it the same way as on custom_op.')}
+<p>And in the last box your Triton kernel is given the plug from the lesson before last. With one difference: this time PyTorch can also look inside, since it is written in a language that it understands. With a CUDA kernel it sees only a closed box with a label.</p>
 ''', kw=['Triton', 'triton.jit', 'program_id', 'tl.arange', 'mask', 'tl.load', 'tl.store', 'BLOCK_SIZE', 'next_power_of_2', 'softmax', 'triton_op', 'wrap_triton'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Name, label, way back, test</h3>
 {ladder(
     '<p>Your own kernel can be plugged into PyTorch like a new dish on a menu: it needs a name, a description of what comes out, and a taste test.</p>',
     '<p>Check tensors with TORCH_CHECK, pass data_ptr pointers, launch on the current stream, build with load_inline. Wrap it with custom_op, register_fake and register_autograd, and test with opcheck. Write Triton kernels with program_id, arange and masks.</p>',
     '<p>Build ahead of time with CUDAExtension and TORCH_LIBRARY, keep torch.compile free of graph breaks, read the Triton code Inductor writes, fuse your own kernels where the compiler cannot, and autotune Triton block sizes.</p>',
     '<p>Write attention, quantised matmul and mixture of experts kernels as Triton or CUDA ops, make them work with torch.export and AOTInductor, and study how compilers choose fusions and schedules.</p>')}
 {deep('Why Triton is block level', '<p>In CUDA you program one thread and the hardware runs them in warps of 32. In Triton you program a block, and the compiler chooses how many warps run it, how values move through shared memory, how loads are coalesced and pipelined, and on newer GPUs which tensor core instructions to use for <code>tl.dot</code>. You trade some control for much shorter kernels. When you need the last few percent, or a feature Triton does not expose, CUDA C++ or CUTLASS (chapter 11.3) is still the way.</p>')}
+<h3>A second example: the ski tour in the Aosta Valley</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a side valley of the Aosta Valley, Corrado has discovered a ski tour that nobody else offers. Through a larch wood, over a saddle, past an old shepherds&rsquo; hut. He has been going there with friends for years. Now he would like the booking office in the village to offer it.</p>
+<p>Noemi, who runs the office, has a form. &ldquo;What&rsquo;s it called?&rdquo; &ldquo;It hasn&rsquo;t got a name. It&rsquo;s my tour.&rdquo; &ldquo;Without a name I can&rsquo;t put it in the list.&rdquo; So &ldquo;Larch Wood and Saddle&rdquo;. &ldquo;What do people have to bring?&rdquo; Skis with skins, good stamina, at least two people. &ldquo;And if somebody comes with cross-country skis?&rdquo; &ldquo;Then it won&rsquo;t work.&rdquo; &ldquo;Then you&rsquo;ll have to say so at the start,&rdquo; says Noemi, &ldquo;not up on the saddle.&rdquo;</p>
+<p>Then she asks how long it takes. &ldquo;It depends,&rdquo; says Corrado. &ldquo;I don&rsquo;t want to know what it&rsquo;s like,&rdquo; says Noemi. &ldquo;I want to know when they&rsquo;ll be back, so that I can plan the bus. I&rsquo;ve never been on any of the tours in this list, and nevertheless I can put together a week out of them.&rdquo; Five hours, start at the church, end at the church. She writes it down. That is all she needs.</p>
+<p>&ldquo;And the way back?&rdquo; Corrado hasn&rsquo;t thought about that. With his friends he had always simply gone down somewhere. On the form there is a separate field for it. He draws the descent on the map.</p>
+<p>Before it goes in the list, Noemi sends her brother along with him. He compares everything with the form. Start, end, duration, descent. The tour is lovely, only it ends at the sawmill and not at the church. &ldquo;It&rsquo;s almost the same,&rdquo; says Corrado. &ldquo;The bus is waiting at the church,&rdquo; says Noemi.</p>
+<p>And one more thing. Corrado wants to set off at nine with his own car. &ldquo;No,&rdquo; says Noemi. &ldquo;You take the bus that everybody takes. Otherwise you&rsquo;ll be up there, and your guests will still be sitting at breakfast.&rdquo; In February the tour is fully booked every day. Hardly any of the guests know that it is new. In the list it looks exactly like all the others.</p>
+<h3>A wrong belief: the kernel is the difficult part</h3>
+<p>If you have learned to write kernels for forty chapters, it looks like that. But most custom kernels that disappoint people are fast. They fail because of what is around them. A tensor with gaps in it. The wrong queue. A label that promises a different shape from the one that comes out. A way back with the wrong sign, so that the network learns more slowly and nobody knows why. So always plan as much time for the plug as for the lamp. And run the test before you show it to anybody.</p>
+<h3>What you should take with you</h3>
+<p>First try whether <code>torch.compile</code> is enough. If you need your own kernel, take the address from the tensor, check beforehand, let PyTorch give you the memory and use its current queue. Then give the thing a name, a fake kernel that only returns the shape, a way back for training and a test. Triton spares you the workers and is readable for PyTorch. And avoid tears in the list, because nothing can be combined across them.</p>
+<p>Something for today: take a function that you have written and that somebody else is to use. Write on a card for it what goes in, what comes out and when it fails, without saying how it works. If you can&rsquo;t manage it on one card, the function probably does too much.</p>
 ''', kw=['ladder', 'torch.export', 'AOTInductor', 'autotune', 'tl.dot', 'block level'])
 
 K.quiz('e', 'A PyTorch GPU tensor is, underneath,', ['A Python list', 'A pointer to GPU memory plus shape, strides and dtype', 'A file', 'A CPU array only'], 1, 'data_ptr.', 'That is why a kernel can use it directly.')

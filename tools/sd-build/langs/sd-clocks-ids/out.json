@@ -1,0 +1,335 @@
+{
+"as:maker": {
+"go": {
+"sha": "174311afdd69d741",
+"wants": [
+"[5168,5169,6192]",
+"[10240,10241,10242]",
+"[10240,null,11264]",
+"[1055,2064,2065]",
+"100"
+],
+"run": true
+},
+"java": {
+"sha": "6a52f4f516cc9d6a",
+"wants": [
+"[5168, 5169, 6192]",
+"[10240, 10241, 10242]",
+"[10240, null, 11264]",
+"[1055, 2064, 2065]",
+"100"
+],
+"run": true
+},
+"javascript": {
+"sha": "7a3181b29b67a3ce",
+"wants": [
+"[5168,5169,6192]",
+"[10240,10241,10242]",
+"[10240,null,11264]",
+"[1055,2064,2065]",
+"100"
+],
+"run": true
+},
+"rust": {
+"sha": "1ec2492c839a36c1",
+"wants": [
+"[\"5168\", \"5169\", \"6192\"]",
+"[\"10240\", \"10241\", \"10242\"]",
+"[\"10240\", \"None\", \"11264\"]",
+"[\"1055\", \"2064\", \"2065\"]",
+"100"
+],
+"run": true
+},
+"typescript": {
+"sha": "0dad421d2aa4f899",
+"wants": [
+"[5168,5169,6192]",
+"[10240,10241,10242]",
+"[10240,null,11264]",
+"[1055,2064,2065]",
+"100"
+],
+"run": true
+}
+},
+"as:siblings": {
+"go": {
+"sha": "ef8609a5be2737c1",
+"wants": [
+"\"before\"",
+"\"concurrent\"",
+"\"equal\"",
+"[\"tea\",\"rice\"]",
+"[\"all\"]",
+"[\"a\"]"
+],
+"run": true
+},
+"java": {
+"sha": "df611ec7a7dba5b6",
+"wants": [
+"before",
+"concurrent",
+"equal",
+"[tea, rice]",
+"[all]",
+"[a]"
+],
+"run": true
+},
+"javascript": {
+"sha": "79a094ab15bfee6b",
+"wants": [
+"\"before\"",
+"\"concurrent\"",
+"\"equal\"",
+"[\"tea\",\"rice\"]",
+"[\"all\"]",
+"[\"a\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "dbb7a93d83d7ecf7",
+"wants": [
+"\"before\"",
+"\"concurrent\"",
+"\"equal\"",
+"[\"tea\", \"rice\"]",
+"[\"all\"]",
+"[\"a\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "cdabd8a36f9efd7b",
+"wants": [
+"\"before\"",
+"\"concurrent\"",
+"\"equal\"",
+"[\"tea\",\"rice\"]",
+"[\"all\"]",
+"[\"a\"]"
+],
+"run": true
+}
+},
+"hlc": {
+"go": {
+"sha": "48844a6e61803af7",
+"out": "true 1000  A writes          wall 1000  stamp (1000, 0)\ntrue 1020  B hears of it     wall  920  stamp (1000, 1)\ntrue 1050  B writes          wall  950  stamp (1000, 2)\ntrue 1130  B writes again    wall 1030  stamp (1030, 0)\nin the right order: true | by the wall clocks it would be: false",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "81b6519bb46c4090",
+"out": "true 1000  A writes            wall 1000  stamp (1000, 0)\ntrue 1020  B hears of it       wall 920   stamp (1000, 1)\ntrue 1050  B writes            wall 950   stamp (1000, 2)\ntrue 1130  B writes again      wall 1030  stamp (1030, 0)\nin the right order: true | by the wall clocks it would be: false",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "a8dd330c3eefb14d",
+"out": "true 1000  A writes            wall 1000  stamp [ 1000, 0 ]\ntrue 1020  B hears of it       wall 920   stamp [ 1000, 1 ]\ntrue 1050  B writes            wall 950   stamp [ 1000, 2 ]\ntrue 1130  B writes again      wall 1030  stamp [ 1030, 0 ]\nin the right order: true | by the wall clocks it would be: false",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "76fcfa458a9120bd",
+"out": "true 1000  A writes            wall 1000  stamp (1000, 0)\ntrue 1020  B hears of it       wall 920   stamp (1000, 1)\ntrue 1050  B writes            wall 950   stamp (1000, 2)\ntrue 1130  B writes again      wall 1030  stamp (1030, 0)\nin the right order: true | by the wall clocks it would be: false",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "aaf0f6d073d9d025",
+"out": "true 1000  A writes            wall 1000  stamp [ 1000, 0 ]\ntrue 1020  B hears of it       wall 920   stamp [ 1000, 1 ]\ntrue 1050  B writes            wall 950   stamp [ 1000, 2 ]\ntrue 1130  B writes again      wall 1030  stamp [ 1030, 0 ]\nin the right order: true | by the wall clocks it would be: false",
+"run": true,
+"step": true
+}
+},
+"lamport": {
+"go": {
+"sha": "a2a9d1606e63cea3",
+"out": "Asha   1  writes the list\nChen   1  makes tea\nAsha   2  sends the list\nBilal  3  gets the list\nBilal  4  goes shopping\nChen   2  washes the cups\nBilal  5  sends the bill\nChen   6  gets the bill\n\none order for everybody, ties broken by name:\n1A / 1C / 2A / 2C / 3B / 4B / 5B / 6C",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "02b1d5a375d4a01d",
+"out": "Asha   1  writes the list\nChen   1  makes tea\nAsha   2  sends the list\nBilal  3  gets the list\nBilal  4  goes shopping\nChen   2  washes the cups\nBilal  5  sends the bill\nChen   6  gets the bill\n\none order for everybody, ties broken by name:\n1A / 1C / 2A / 2C / 3B / 4B / 5B / 6C",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "b796b5dafc29efc7",
+"out": "Asha   1  writes the list\nChen   1  makes tea\nAsha   2  sends the list\nBilal  3  gets the list\nBilal  4  goes shopping\nChen   2  washes the cups\nBilal  5  sends the bill\nChen   6  gets the bill\n\none order for everybody, ties broken by name:\n1A / 1C / 2A / 2C / 3B / 4B / 5B / 6C",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8c1c7ea98e659abb",
+"out": "Asha   1  writes the list\nChen   1  makes tea\nAsha   2  sends the list\nBilal  3  gets the list\nBilal  4  goes shopping\nChen   2  washes the cups\nBilal  5  sends the bill\nChen   6  gets the bill\n\none order for everybody, ties broken by name:\n1A / 1C / 2A / 2C / 3B / 4B / 5B / 6C",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "66f3f742079b407a",
+"out": "Asha   1  writes the list\nChen   1  makes tea\nAsha   2  sends the list\nBilal  3  gets the list\nBilal  4  goes shopping\nChen   2  washes the cups\nBilal  5  sends the bill\nChen   6  gets the bill\n\none order for everybody, ties broken by name:\n1A / 1C / 2A / 2C / 3B / 4B / 5B / 6C",
+"run": true,
+"step": true
+}
+},
+"lww": {
+"go": {
+"sha": "a41f2fd85330bc50",
+"out": "true time 1000, server A stamps 1000: true\ntrue time 1050, server B stamps  950: false\nthe register says: Main Street\n\nclock error   confirmed writes that vanished although they came later\n       0 ms       0 of 10000\n      10 ms     235 of 10000\n      50 ms    1420 of 10000\n     100 ms    3219 of 10000\n     500 ms    4957 of 10000",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "52457d4f2fe74557",
+"out": "true time 1000, server A stamps 1000: true\ntrue time 1050, server B stamps  950: false\nthe register says: Main Street\n\nclock error   confirmed writes that vanished although they came later\n       0 ms       0 of 10000\n      10 ms     269 of 10000\n      50 ms    1432 of 10000\n     100 ms    3313 of 10000\n     500 ms    5039 of 10000",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "ae43e190edb181ef",
+"out": "true time 1000, server A stamps 1000: true\ntrue time 1050, server B stamps  950: false\nthe register says: Main Street\n\nclock error   confirmed writes that vanished although they came later\n       0 ms       0 of 10000\n      10 ms     254 of 10000\n      50 ms    1425 of 10000\n     100 ms    3318 of 10000\n     500 ms    5026 of 10000",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "a74ac58f4ab5403f",
+"out": "true time 1000, server A stamps 1000: true\ntrue time 1050, server B stamps  950: false\nthe register says: Main Street\n\nclock error   confirmed writes that vanished although they came later\n       0 ms       0 of 10000\n      10 ms     241 of 10000\n      50 ms    1389 of 10000\n     100 ms    3188 of 10000\n     500 ms    4942 of 10000",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "ec336eee56eefca2",
+"out": "true time 1000, server A stamps 1000: true\ntrue time 1050, server B stamps  950: false\nthe register says: Main Street\n\nclock error   confirmed writes that vanished although they came later\n       0 ms       0 of 10000\n      10 ms     254 of 10000\n      50 ms    1425 of 10000\n     100 ms    3318 of 10000\n     500 ms    5026 of 10000",
+"run": true,
+"step": true
+}
+},
+"ntp": {
+"go": {
+"sha": "505bc1e1c9ed144f",
+"out": "  there  back      t1     t2     t3     t4   travel   correction   still wrong by\n     20    20    9700  10020  10025   9745       40          300                0 ms\n    100   100    9700  10100  10105   9905      200          300                0 ms\n     20   100    9700  10020  10025   9825      120          260               40 ms\n     10   210    9700  10010  10015   9925      220          200              100 ms\n\na clock that is  20 millionths too fast gains  1728.0 ms a day,  0.6 ms in 30 seconds\na clock that is  50 millionths too fast gains  4320.0 ms a day,  1.5 ms in 30 seconds\na clock that is 200 millionths too fast gains 17280.0 ms a day,  6.0 ms in 30 seconds",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d12f1301058d3b92",
+"out": "  there  back      t1     t2     t3     t4   travel   correction   still wrong by\n     20    20    9700  10020  10025   9745       40          300                0 ms\n    100   100    9700  10100  10105   9905      200          300                0 ms\n     20   100    9700  10020  10025   9825      120          260               40 ms\n     10   210    9700  10010  10015   9925      220          200              100 ms\n\na clock that is  20 millionths too fast gains  1728.0 ms a day,  0.6 ms in 30 seconds\na clock that is  50 millionths too fast gains  4320.0 ms a day,  1.5 ms in 30 seconds\na clock that is 200 millionths too fast gains 17280.0 ms a day,  6.0 ms in 30 seconds",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "3db1de833c40bbec",
+"out": "  there  back      t1     t2     t3     t4   travel   correction   still wrong by\n     20    20    9700  10020  10025   9745       40          300                0 ms\n    100   100    9700  10100  10105   9905      200          300                0 ms\n     20   100    9700  10020  10025   9825      120          260               40 ms\n     10   210    9700  10010  10015   9925      220          200              100 ms\n\na clock that is  20 millionths too fast gains  1728.0 ms a day,  0.6 ms in 30 seconds\na clock that is  50 millionths too fast gains  4320.0 ms a day,  1.5 ms in 30 seconds\na clock that is 200 millionths too fast gains 17280.0 ms a day,  6.0 ms in 30 seconds",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "759cdb1a34ec37ae",
+"out": "  there  back      t1     t2     t3     t4   travel   correction   still wrong by\n     20    20    9700  10020  10025   9745       40          300                0 ms\n    100   100    9700  10100  10105   9905      200          300                0 ms\n     20   100    9700  10020  10025   9825      120          260               40 ms\n     10   210    9700  10010  10015   9925      220          200              100 ms\n\na clock that is  20 millionths too fast gains  1728.0 ms a day,  0.6 ms in 30 seconds\na clock that is  50 millionths too fast gains  4320.0 ms a day,  1.5 ms in 30 seconds\na clock that is 200 millionths too fast gains 17280.0 ms a day,  6.0 ms in 30 seconds",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "bde05861e9fe7759",
+"out": "  there  back      t1     t2     t3     t4   travel   correction   still wrong by\n     20    20    9700  10020  10025   9745       40          300                0 ms\n    100   100    9700  10100  10105   9905      200          300                0 ms\n     20   100    9700  10020  10025   9825      120          260               40 ms\n     10   210    9700  10010  10015   9925      220          200              100 ms\n\na clock that is  20 millionths too fast gains  1728.0 ms a day,  0.6 ms in 30 seconds\na clock that is  50 millionths too fast gains  4320.0 ms a day,  1.5 ms in 30 seconds\na clock that is 200 millionths too fast gains 17280.0 ms a day,  6.0 ms in 30 seconds",
+"run": true,
+"step": true
+}
+},
+"snowflake": {
+"go": {
+"sha": "e95f6cfd0368ad85",
+"out": "    21000192  = time 5, machine 7, counter 0\n    21000193  = time 5, machine 7, counter 1\n    25194496  = time 6, machine 7, counter 0\n    25198592  = time 6, machine 8, counter 0   from machine 8\nrefused: the clock went back by 21 ms, no id\nyears until 41 bits are used up: 69.7\nids per second from one machine, at most: 4096000",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "610313d71a56750f",
+"out": "    21000192  = time 5, machine 7, counter 0\n    21000193  = time 5, machine 7, counter 1\n    25194496  = time 6, machine 7, counter 0\n    25198592  = time 6, machine 8, counter 0   from machine 8\nrefused: the clock went back by 21 ms, no id\nyears until 41 bits are used up: 69.7\nids per second from one machine, at most: 4096000",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "818a3fafbc5b259d",
+"out": "    21000192 = time 5, machine 7, counter 0\n    21000193 = time 5, machine 7, counter 1\n    25194496 = time 6, machine 7, counter 0\n    25198592 = time 6, machine 8, counter 0   from machine 8\nrefused: the clock went back by 21 ms, no id\nyears until 41 bits are used up: 69.7\nids per second from one machine, at most: 4096000",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "0249f8f069f114e4",
+"out": "    21000192  = time 5, machine 7, counter 0\n    21000193  = time 5, machine 7, counter 1\n    25194496  = time 6, machine 7, counter 0\n    25198592  = time 6, machine 8, counter 0   from machine 8\nrefused: the clock went back by 21 ms, no id\nyears until 41 bits are used up: 69.7\nids per second from one machine, at most: 4096000",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "279c0e1ff8a74ccc",
+"out": "    21000192  = time 5, machine 7, counter 0\n    21000193  = time 5, machine 7, counter 1\n    25194496  = time 6, machine 7, counter 0\n    25198592  = time 6, machine 8, counter 0   from machine 8\nrefused: the clock went back by 21 ms, no id\nyears until 41 bits are used up: 69.7\nids per second from one machine, at most: 4096000",
+"run": true,
+"step": true
+}
+},
+"uuids": {
+"go": {
+"sha": "94a47a7c9d99cfae",
+"out": "example v4: 4d4d33ce-c6b1-4209-be41-353727b6015f\nexample v7: 019af232-b200-7e36-951c-03c658a4a636 and one second later 019af232-b5e8...\n\nkey    index   rows per page   pages touched by the last 1,000 rows   log written\nv4     8.5 MB         192                 637 of 1039                   24 MB\nv7     6.3 MB         259                   5 of  773                   21 MB"
+},
+"java": {
+"sha": "c40fc670ec419814",
+"out": "example v4: f52fecca-c9d9-4c8a-94f8-e22c1e12c45c\nexample v7: 019af232-b200-7966-a70d-239c241b95ce and one second later 019af232-b5e8...\n\nkey    index   rows per page   pages touched by the last 1,000 rows   log written\nv4     8.7 MB         189                 660 of 1057                   24 MB\nv7     6.3 MB         259                   5 of  773                   21 MB"
+},
+"javascript": {
+"sha": "cb9bf03b2ad26219",
+"out": "example v4: d0922659-a7bb-40ea-8261-fcba4bf517e3\nexample v7: 019af232-b200-712b-965e-40f2f5d572e3 and one second later 019af232-b5e8...\n\nkey    index   rows per page   pages touched by the last 1,000 rows   log written\nv4     8.5 MB         193                 654 of 1034                   34 MB\nv7     6.3 MB         259                   5 of  773                   31 MB"
+},
+"rust": {
+"sha": "1db127800631897f",
+"out": "example v4: 29ff15b8-77c3-4a4d-99ed-e6f3a07901ed\nexample v7: 019af232-b200-7808-b2fc-468f49c6f93f and one second later 019af232-b5e8...\n\nkey    index   rows per page   pages touched by the last 1,000 rows   log written\nv4     8.6 MB         190                 632 of 1050                   24 MB\nv7     6.3 MB         259                   5 of  773                   21 MB"
+},
+"typescript": {
+"sha": "8d0f15b051e58430",
+"out": "example v4: 1f66aa59-753a-4241-b8bd-812bf1487ed7\nexample v7: 019af232-b200-7815-9ba5-cdffb51bdfd2 and one second later 019af232-b5e8...\n\nkey    index   rows per page   pages touched by the last 1,000 rows   log written\nv4     8.8 MB         187                 642 of 1069                   34 MB\nv7     6.3 MB         259                   5 of  773                   31 MB"
+}
+},
+"vector": {
+"go": {
+"sha": "2190be4184fc8d9d",
+"out": "phone writes milk:             [({phone: 1}, milk)]\nphone adds tea:                [({phone: 2}, milk, tea)]\nlaptop adds rice, unaware:\n     {phone: 2} milk, tea\n     {laptop: 1, phone: 1} milk, rice\nthe two are concurrent\nafter merging:                 [({laptop: 1, phone: 3}, milk, tea, rice)]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "552fdf11b563049a",
+"out": "phone writes milk:             [({phone: 1}, milk)]\nphone adds tea:                [({phone: 2}, milk, tea)]\nlaptop adds rice, unaware:\n     {phone: 2} milk, tea\n     {phone: 1, laptop: 1} milk, rice\nthe two are concurrent\nafter merging:                 [({laptop: 1, phone: 3}, milk, tea, rice)]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8c3657eec89d0552",
+"out": "phone writes milk:             [ [ { phone: 1 }, 'milk' ] ]\nphone adds tea:                [ [ { phone: 2 }, 'milk, tea' ] ]\nlaptop adds rice, unaware:\n     { phone: 2 } milk, tea\n     { phone: 1, laptop: 1 } milk, rice\nthe two are concurrent\nafter merging:                 [ [ { laptop: 1, phone: 3 }, 'milk, tea, rice' ] ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8cb6c08629bff380",
+"out": "phone writes milk:             [({\"phone\": 1}, \"milk\")]\nphone adds tea:                [({\"phone\": 2}, \"milk, tea\")]\nlaptop adds rice, unaware:\n     {\"phone\": 2} milk, tea\n     {\"laptop\": 1, \"phone\": 1} milk, rice\nthe two are concurrent\nafter merging:                 [({\"laptop\": 1, \"phone\": 3}, \"milk, tea, rice\")]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d3881a26fb4917c8",
+"out": "phone writes milk:             [ [ { phone: 1 }, 'milk' ] ]\nphone adds tea:                [ [ { phone: 2 }, 'milk, tea' ] ]\nlaptop adds rice, unaware:\n     { phone: 2 } milk, tea\n     { phone: 1, laptop: 1 } milk, rice\nthe two are concurrent\nafter merging:                 [ [ { laptop: 1, phone: 3 }, 'milk, tea, rice' ] ]",
+"run": true,
+"step": true
+}
+}
+}

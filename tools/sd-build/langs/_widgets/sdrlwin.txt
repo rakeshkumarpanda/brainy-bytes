@@ -1,0 +1,41 @@
+//== java
+@f1 count.merge(now / 60, 1, Integer::sum);   // fixed window
+@f2 allowed = count.get(now / 60) <= LIMIT;
+
+@l1 times.removeIf(t -> t <= now - 60);       // log of times
+@l2 allowed = times.size() < LIMIT;
+
+@t1 double share = (60 - now % 60) / 60.0;    // two counters
+@t2 double estimate = lastMinute * share + thisMinute;
+@t3 allowed = estimate < LIMIT;
+//== typescript
+@f1 count[minute(now)] += 1;             // fixed window
+@f2 allowed = count[minute(now)] <= LIMIT;
+
+@l1 times = times.filter(t => t > now - 60); // log of times
+@l2 allowed = times.length < LIMIT;
+
+@t1 const share = (60 - now % 60) / 60;  // two counters
+@t2 const estimate = lastMinute * share + thisMinute;
+@t3 allowed = estimate < LIMIT;
+//== go
+@f1 count[now/60]++                      // fixed window
+@f2 allowed = count[now/60] <= limit
+
+@l1 times = slices.DeleteFunc(times,     // log of times
+@l1 	func(t int) bool { return t <= now-60 })
+@l2 allowed = len(times) < limit
+
+@t1 share := float64(60-now%60) / 60     // two counters
+@t2 estimate := lastMinute*share + thisMinute
+@t3 allowed = estimate < limit
+//== rust
+@f1 *count.entry(now / 60).or_insert(0) += 1; // fixed window
+@f2 allowed = count[&(now / 60)] <= LIMIT;
+
+@l1 times.retain(|t| *t > now - 60);     // log of times
+@l2 allowed = times.len() < LIMIT;
+
+@t1 let share = (60 - now % 60) as f64 / 60.0; // two counters
+@t2 let estimate = last_minute * share + this_minute;
+@t3 allowed = estimate < LIMIT;

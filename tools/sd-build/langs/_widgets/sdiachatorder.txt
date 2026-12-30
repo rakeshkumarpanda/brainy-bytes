@@ -1,0 +1,32 @@
+//== java
+void show(Phone phone, Message message) {
+@put     phone.messages.add(message);
+@arrive     // 1: leave it where it is
+@clock     phone.messages.sort(comparing(Message::senderClock));  // 2
+@num     phone.messages.sort(comparing(Message::serverNumber)); // 3
+    phone.draw();
+}
+//== typescript
+function show(phone: Phone, message: Message): void {
+@put   phone.messages.push(message);
+@arrive   // 1: leave it where it is
+@clock   phone.messages.sort((a, b) => a.senderClock - b.senderClock); // 2
+@num   phone.messages.sort((a, b) => a.serverNumber - b.serverNumber); // 3
+  phone.draw();
+}
+//== go
+func show(phone *Phone, message Message) {
+@put 	phone.messages = append(phone.messages, message)
+@arrive 	// 1: leave it where it is
+@clock 	slices.SortFunc(phone.messages, bySenderClock) // 2
+@num 	slices.SortFunc(phone.messages, byServerNumber) // 3
+	phone.draw()
+}
+//== rust
+fn show(phone: &mut Phone, message: Message) {
+@put     phone.messages.push(message);
+@arrive     // 1: leave it where it is
+@clock     phone.messages.sort_by_key(|m| m.sender_clock);    // 2
+@num     phone.messages.sort_by_key(|m| m.server_number);   // 3
+    phone.draw();
+}

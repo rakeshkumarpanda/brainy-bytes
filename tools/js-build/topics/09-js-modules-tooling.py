@@ -262,8 +262,12 @@ DG = {
 
 PARTS = [
     part('esm', '📦', 'ES modules: import and export', '''
-<p>A <b>module</b> is a file with its own scope. Nothing inside it is visible to other files unless it is <b>exported</b>, and nothing from outside is available unless it is <b>imported</b>. This keeps large codebases and test suites tidy: page objects, helpers and test data each live in their own file.</p>
+<h3>The toolbox with labelled drawers</h3>
+<p>In a workshop in Hoorn there is one large crate. Screws, saws, sandpaper, three pencils and a sandwich from last Tuesday all lie in it. Whoever needs a screw empties the crate onto the floor. Next door hangs a cabinet with drawers. On each drawer is written what is in it. You open one, take out what you need, and nobody has to know what the others contain.</p>
+<p>A program in a single file is the crate. Modules are the drawers. Every file is a drawer with an inside that nobody can see. With <code>export</code> you put a label on the front: this can be taken out. With <code>import</code> another file says: I need exactly this.</p>
 [[esm]]
+<p>The file <code>money.mjs</code> offers four things. Three have a name: <code>TAX_RATE</code>, <code>addTax</code> and <code>Cart</code>. The fourth one is the main thing, marked with <code>default</code>. The main thing you may call what you like when you import it. The named ones stand in curly brackets and keep their name, unless you rename them with <code>as</code>, as happened here with the cart. With <code>* as money</code> you take out the whole drawer.</p>
+<p>In the output you see the tax, a price with the rupee sign, the total 750, and finally the list of the four labels.</p>
 <div class="tw"><table class="jt"><tr><th>Syntax</th><th>Meaning</th></tr>
 <tr><td><code>export const x</code>, <code>export function f</code></td><td>named export, imported with the same name in braces</td></tr>
 <tr><td><code>export default ...</code></td><td>one main value per file, imported with any name</td></tr>
@@ -271,14 +275,23 @@ PARTS = [
 <tr><td><code>import * as ns</code></td><td>every export as one object</td></tr>
 <tr><td><code>await import("./x.js")</code></td><td>load later, only when needed</td></tr>
 </table></div>
-<p>Modules are always strict, run once however many files import them, and may use <code>await</code> at the top level.</p>
+<p>How large should such a drawer be? There is no number for this, but there is a test. Say in one sentence what is in the file, without using the word &ldquo;and&rdquo;. &ldquo;Everything about money.&rdquo; Good. &ldquo;Money and the menu and a bit of login.&rdquo; That is three drawers. And if a file is called <code>utils</code>, look inside now and then. That is the drawer in every kitchen that holds rubber bands, batteries and a key nobody recognises.</p>
+<p>How large should such a drawer be? There is no number for this, but there is a test. Say in one sentence what is in the file, without using the word &ldquo;and&rdquo;. &ldquo;Everything about money.&rdquo; Good. &ldquo;Money and the menu and a bit of login.&rdquo; That is three drawers. And if a file is called <code>utils</code>, look inside now and then. That is the drawer in every kitchen that holds rubber bands, batteries and a key nobody recognises.</p>
+<p class="key">A module is a file with its own inside. export says what others may use, import says what this file needs, and everything else stays hidden.</p>
+<h3>Opened once, and only when needed</h3>
+<p>A module runs only once, no matter how many files import it. If ten files need the price list, it is read once and all ten look at the same one.</p>
 [[dynamic]]
+<p>Usually all imports are fetched at the start. With <code>await import(...)</code> you fetch one in the middle of the program. Here the language decides which file is needed. Nobody carries the texts of forty languages around if only one is read. In the browser this saves real time, because every file has to travel through the network.</p>
+<p>The word <code>await</code> stands at the outermost level here, without a function around it. That is allowed in modules. The second part reads a JSON file directly, and <code>import.meta</code> knows the name of the present file.</p>
 <div class="tip">Many teams avoid default exports: named exports keep the same name in every file, which makes search and automatic refactoring reliable.</div>
 ''', qa=True, qa_why='Every test file imports a runner, page objects and helpers. Playwright, Vitest and WebdriverIO projects are ES modules by default.',
         kw=['module', 'ES modules', 'ESM', 'import', 'export', 'default export', 'named export', 'dynamic import', 'top level await', 'import attributes', 'JSON modules', 'import.meta']),
     part('cjs', '🧱', 'CommonJS and how the two mix', '''
-<p>Before ES modules, Node.js used <b>CommonJS</b>: <code>require()</code> to load and <code>module.exports</code> to share. Older packages, Jest setups, Mocha and many Selenium projects still use it, so you will read both styles.</p>
+<h3>Two kinds of plugs</h3>
+<p>You travel abroad, and the plug of your hairdryer does not fit. The electricity is the same, the socket is different. An adapter helps, and you have to know which country you are in.</p>
+<p>Before there were ES modules, Node.js had invented a way of its own, CommonJS. There you write <code>require</code> instead of <code>import</code> and <code>module.exports</code> instead of <code>export</code>. Millions of files are written like this, and they will not disappear for a long time. So you should be able to read both.</p>
 [[cjs]]
+<p><code>require</code> is an ordinary function. It opens the file, runs it and gives back what lies in <code>module.exports</code>. In the last two lines something happens that did not work for many years: an old file fetches a new one. This is possible as long as the new one does not use <code>await</code> at the outermost level.</p>
 <div class="tw"><table class="jt"><tr><th></th><th>ES modules</th><th>CommonJS</th></tr>
 <tr><td>Load</td><td><code>import</code>, loaded before the code runs</td><td><code>require()</code>, a normal function call</td></tr>
 <tr><td>Share</td><td><code>export</code></td><td><code>module.exports</code></td></tr>
@@ -286,26 +299,47 @@ PARTS = [
 <tr><td>Top level await</td><td>yes</td><td>no</td></tr>
 <tr><td>Where you see it</td><td>Playwright, Vitest, browsers, new code</td><td>older Node.js code, Jest by default, Mocha</td></tr>
 </table></div>
+<p class="key">CommonJS uses require and module.exports, ES modules use import and export. The file ending or the &ldquo;type&rdquo; field in package.json decides which rules apply.</p>
+<h3>Which country am I in</h3>
+<p>Node.js decides by three things. The ending <code>.mjs</code> always means new. The ending <code>.cjs</code> always means old. With <code>.js</code> it looks into the nearest <code>package.json</code>. If it says <code>"type": "module"</code>, the file is new, otherwise old.</p>
 <div class="warn">The error <code>Cannot use import statement outside a module</code> means a file with <code>import</code> is being treated as CommonJS. Add <code>"type": "module"</code> to package.json or rename the file to <code>.mjs</code>.</div>
+<p>The message in the box is probably the most searched sentence in the entire Node.js world. Now you know what it means. Somebody has put a new plug into an old socket. And if you read &ldquo;require is not defined&rdquo;, it is the other way round.</p>
 ''', qa=['Jest', 'Mocha', 'Selenium'], qa_why='Jest, Mocha and many Selenium projects are CommonJS, and mixing the two styles causes the most common set up errors.',
         kw=['CommonJS', 'require', 'module.exports', '.cjs', '.mjs', 'type module', 'Cannot use import statement outside a module', '__dirname', 'require esm']),
     part('npm', '📥', 'npm and package.json', '''
-<p><b>npm</b> installs packages from the npm registry into <code>node_modules</code> and records them in <b>package.json</b>. The <b>lock file</b> (<code>package-lock.json</code>) pins the exact version of every package, so every laptop and CI machine installs the same thing.</p>
+<h3>The shopping list and the receipt</h3>
+<p>You bake for a school party together with two other families. On the list stands &ldquo;flour, about a kilo&rdquo;. One buys a kilo of wheat flour, the other one rye flour, the third one a mixture. All three have kept to the list, and the three cakes taste different. Next time you put the receipt next to it, with the exact brand and the exact size.</p>
+<p>npm is the shop for ready-made JavaScript. A package is something that somebody else has written and that you may use. Your list is called <code>package.json</code>. The receipt is called <code>package-lock.json</code>.</p>
 [[package-json]]
-<p>When a file says <code>import { z } from "zod"</code>, Node.js has to turn that short name into a real file on disk. Knowing the steps explains the common "Cannot find package" and "not exported" errors, and why deleting <code>node_modules</code> and running <code>npm ci</code> fixes so many strange problems.</p>
+<p>At the top are the name and the type. Then <code>engines</code> says which Node.js is needed. <code>scripts</code> are short names for long commands, so that nobody has to remember them. <code>dependencies</code> are the packages the program needs in order to run. <code>devDependencies</code> are the tools for building and testing, which the finished product does not need. You take the baking tin home with you, only the cake goes to the party.</p>
 <div class="viz" data-viz="flow" data-k="resolve"></div>
-<h3>Version ranges</h3>
-<p>Versions follow <b>semantic versioning</b>: <code>MAJOR.MINOR.PATCH</code>. A major bump may break your code. A caret <code>^</code> allows new minor and patch versions. A tilde <code>~</code> allows only new patches. No symbol means that exact version. Below 1.0.0 the caret is stricter: <code>^0.4.2</code> allows only <code>0.4.x</code>, because in a 0.x package every minor release may break things.</p>
+<p>The animation shows what happens at <code>import ... from "zod"</code>. First the question is what kind of name it is. If it begins with <code>node:</code>, it is built in. If it begins with a dot, it is a file next door. Otherwise Node.js looks into the folder <code>node_modules</code>, first here, then one floor up, then another one up, until it finds it or stands in front of the house door.</p>
+<p>The folder <code>node_modules</code> can become astonishingly large, because each package brings its own packages along. You never send it to anybody and never put it under version control. It can be rebuilt at any time from the list and the receipt, just as you do not send your friend the whole supermarket when you want to pass on a recipe. If something behaves strangely, you delete the folder and run <code>npm ci</code>. Surprisingly often that is the end of the matter.</p>
+<p>The folder <code>node_modules</code> can become astonishingly large, because each package brings its own packages along. You never send it to anybody and never put it under version control. It can be rebuilt at any time from the list and the receipt, just as you do not send your friend the whole supermarket when you want to pass on a recipe. If something behaves strangely, you delete the folder and run <code>npm ci</code>. Surprisingly often that is the end of the matter.</p>
+<p class="key">package.json says which packages you want, the lock file says exactly which versions you got, and npm ci installs precisely those.</p>
+<h3>What the numbers mean</h3>
+<p>A version consists of three numbers, such as 1.56.0. The last one goes up when an error is repaired. The middle one goes up when something new is added that does not disturb the old. The first one goes up when something existing has changed and your program may break. This agreement is called semantic versioning.</p>
 [[semver]]
+<p><code>^1.56.0</code> means: everything from here on, as long as the first number remains 1. So 1.58.2 is allowed and 2.0.0 is not. <code>~1.56.0</code> is more careful and allows only repairs. Without a sign only exactly this version is allowed. Below 1.0.0 the caret is stricter too, because in this early phase anything can still change.</p>
+<p>It is an agreement between people, though, and no law of nature. Sometimes a small version breaks something after all. That is what the receipt is for.</p>
 [[npm-cmds]]
+<p>The two that people like to confuse are <code>npm install</code> and <code>npm ci</code>. The first looks at the list and may bring something newer. The second looks at the receipt and brings exactly that.</p>
 <div class="qa-box">Use <code>npm ci</code> in pipelines, not <code>npm install</code>. It fails if package.json and the lock file disagree, and it never changes the lock file. Pin browser automation tools such as Playwright exactly or with <code>~</code>, because a new version also brings new browser builds.</div>
+<p>Before you add a package, ask yourself whether you really need it. Each one brings friends along, and you are letting all of them into your house. For three lines of code nobody needs a stranger.</p>
 ''', qa=True, qa_why='Installing, pinning and updating test tools, and running them through npm scripts, is part of every automation project.',
         kw=['npm', 'package.json', 'package-lock.json', 'node_modules', 'dependencies', 'devDependencies', 'scripts', 'npm ci', 'npx', 'semver', 'caret', 'tilde', 'npm audit']),
     part('typescript', '🔷', 'TypeScript', '''
-<p><b>TypeScript</b> is JavaScript with types added. You describe the shape of your data once, and the type checker warns you about wrong property names, missing fields and wrong value types while you type, long before a test runs. Playwright, Angular and most new projects use it, and its tests are usually written in it too.</p>
+<h3>The form that will not accept a wrong entry</h3>
+<p>Two offices accept applications. In one you write on a blank sheet, and three weeks later you get a letter: the date of birth is missing. In the other there is a form with fields. If you leave out the date of birth or write &ldquo;yes&rdquo; in it, the clerk says so at once, while you are still standing there.</p>
+<p>JavaScript is the blank sheet. TypeScript is the form. You describe once what a thing looks like, and from then on a checker watches while you type.</p>
 [[ts-run]]
-<p>Node.js 23.6 and later run <code>.ts</code> files directly by removing the type annotations. It does not check them. Checking is the job of <code>tsc</code>, the TypeScript compiler, usually run as its own step in CI.</p>
+<p><code>Status</code> may be only one of three words. <code>TestResult</code> describes a record: a name, a status, a duration, and perhaps a number of retries. The question mark means that this field may be missing. The function <code>slowest</code> accepts any kind of list, as long as each entry has a <code>durationMs</code>. Such a placeholder <code>T</code> is called a generic.</p>
+<p>Then comes ordinary JavaScript. That is the pleasant thing. TypeScript adds only the descriptions, and when the program runs they are removed.</p>
 [[tsc]]
+<p>Here you see the clerk at work. Two mistakes are reported without the program having run at all. In line 8 the coupon is used although it may be missing. In line 11 somebody passes the total as a text, <code>"499"</code>, although a number is required. In JavaScript the first mistake would have come to light only when a customer without a coupon ordered something.</p>
+<p>You do not have to describe everything. TypeScript works out most of it by itself. If you write <code>const total = 5</code>, it knows that this is a number. It makes sense to add types at the borders: what goes into a function, what comes out, what a server delivers. In between the checker follows the trail on its own. Many people are afraid that they will have to write twice as much. In practice it is a few lines at the places where misunderstandings arise anyway.</p>
+<p>You do not have to describe everything. TypeScript works out most of it by itself. If you write <code>const total = 5</code>, it knows that this is a number. It makes sense to add types at the borders: what goes into a function, what comes out, what a server delivers. In between the checker follows the trail on its own. Many people are afraid that they will have to write twice as much. In practice it is a few lines at the places where misunderstandings arise anyway.</p>
+<p class="key">TypeScript describes the shape of your data and finds wrong names, missing fields and wrong types before anything runs. Node.js only removes the types, tsc checks them.</p>
 <div class="tw"><table class="jt"><tr><th>Syntax</th><th>Meaning</th></tr>
 <tr><td><code>let n: number</code></td><td>a type annotation</td></tr>
 <tr><td><code>interface User { name: string; age?: number }</code></td><td>the shape of an object, <code>?</code> marks optional</td></tr>
@@ -313,28 +347,45 @@ PARTS = [
 <tr><td><code>function first&lt;T&gt;(list: T[]): T</code></td><td>a generic: works for any type T</td></tr>
 <tr><td><code>value as string</code></td><td>tell the checker you know better (use rarely)</td></tr>
 </table></div>
+<p>One point is often misunderstood. Node.js runs TypeScript files directly by now, but it does not check them. It tears off the form and works with what is underneath. The checking is done by <code>tsc</code>, and you have to call it as a step of its own.</p>
 <div class="modern">The <code>erasableSyntaxOnly</code> option (TypeScript 5.8) keeps you to type syntax that Node.js can simply remove, which is what makes running .ts files without a build step work.</div>
 <div class="tip">This is a first look. The TypeScript module, chapters {{n:ts-basics}} to {{n:ts-testing}}, goes much further: narrowing and generics, mapped and conditional types, classes and decorators in real projects, and test automation written in TypeScript.</div>
 ''', qa=['Playwright', 'Cypress', 'WebdriverIO'], qa_why='Playwright and most modern frameworks generate TypeScript projects, and typed page objects catch broken locators and data at edit time.',
         kw=['TypeScript', 'types', 'interface', 'type alias', 'union', 'generics', 'tsc', 'tsconfig', 'type stripping', 'strict', 'erasableSyntaxOnly', 'optional property']),
     part('lint', '🧹', 'ESLint and Prettier', '''
-<p><b>ESLint</b> reads your code without running it and reports likely bugs and risky habits: unused variables, typos in names, <code>==</code> where <code>===</code> was meant, an <code>async</code> function that never awaits. Rules live in <code>eslint.config.js</code>.</p>
+<h3>The second pair of eyes</h3>
+<p>A baker reads his notice aloud before he hangs it on the door: &ldquo;Tommorow closed.&rdquo; He has read it four times and has not noticed anything. His daughter looks at it once and says: &ldquo;One m too many, and one r too few.&rdquo; People do not see their own mistakes well, because they read what they meant.</p>
+<p>ESLint is this second pair of eyes for code. It reads your files without running them and reports what looks suspicious.</p>
 [[eslint]]
-<p><b>Prettier</b> only formats: spaces, quotes, line breaks and commas. It ends style discussions in code review because everyone's code comes out the same.</p>
+<p>There are four findings in ten lines. A function is marked <code>async</code> and never waits for anything. A variable is created and never used. Two equals signs stand where three were meant. And <code>totl</code> does not exist, somebody forgot an a. The last one would have been noticed when the test ran. The other three would not. They would have stayed there and confused the next reader.</p>
+<p>Every finding names line, column and the name of the rule. If a rule does not suit your team, you switch it off in the configuration. But do this after a conversation and not out of annoyance at half past five in the evening.</p>
+<p class="key">ESLint reads the code and reports likely mistakes. Prettier puts the layout in order. Neither of them runs the program.</p>
+<h3>Nobody argues about spaces any more</h3>
 [[prettier]]
+<p>Prettier is no critic, it is a tidy flatmate. It puts everything where it belongs. Whether you write <code>{name:"Asha"}</code> or <code>{ name: "Asha" }</code> does not matter to the computer. In teams, however, people can talk about it for hours. Prettier ends the discussion by leaving nobody a choice.</p>
+<p>Most people set their editor so that it tidies up on saving. After a week you no longer think about it.</p>
 <div class="qa-box">Lint test code too. Plugins such as <code>eslint-plugin-playwright</code>, <code>eslint-plugin-jest</code> and <code>eslint-plugin-cypress</code> catch a missing <code>await</code> before an action, a forgotten <code>test.only</code> and conditionals inside tests. With TypeScript, the <code>@typescript-eslint/no-floating-promises</code> rule finds the missing <code>await</code> that causes most flaky Playwright tests.</div>
 ''', qa=['Playwright', 'Jest', 'Cypress'], qa_why='A missing await or a forgotten test.only is caught by the linter before it reaches CI.',
         kw=['ESLint', 'lint', 'eslint.config.js', 'flat config', 'rules', 'Prettier', 'format', 'no-unused-vars', 'eqeqeq', 'no-floating-promises', 'eslint-plugin-playwright']),
     part('env', '🔐', 'Environment variables and config', '''
-<p>The same tests must run against a laptop, a staging server and sometimes production. The parts that change, such as the base URL, user names and secrets, come from <b>environment variables</b> in <code>process.env</code>. Node.js can load them from a <code>.env</code> file with <code>--env-file</code>, with no extra package.</p>
+<h3>The same van, a different key</h3>
+<p>A courier drives the same van every day. The route is on a slip of paper that lies on the passenger seat in the morning. Nobody would paint the address of today&rsquo;s customer on the van. And nobody would tape the key of the garage to the outside of the door.</p>
+<p>A program has things of this kind too. The address of the server is one thing on your laptop and another on the test machine. The password must never stand in the code, because the code is read by many people. Such values come from outside, from environment variables. In Node.js they are in <code>process.env</code>.</p>
 [[env]]
+<p>The file <code>.env</code> is the slip on the passenger seat. Node.js reads it when it starts. The program collects everything in one place in an object <code>config</code>, and from then on nobody else needs to look at the slip. This is a good habit. If a value is missing, you notice it at the start and not in the middle of the third test.</p>
+<p>Note that the password itself is never printed. The program only says that there is one and that it has 19 characters. That is enough to find an error, and nothing ends up in a log file that does not belong there.</p>
 <div class="warn">Everything in <code>process.env</code> is a string. <code>"false"</code> is truthy, so compare with <code>=== "true"</code> or <code>!== "false"</code>, and turn numbers into numbers. Never commit passwords or tokens: add <code>.env</code> to <code>.gitignore</code> and use your CI tool's secret store.</div>
+<p class="key">Whatever changes between machines comes from environment variables, read once into one config object. Secrets never stand in the code.</p>
+<p>The number of workers shows once more why you should convert at once. <code>process.env.WORKERS</code> would be the text &ldquo;4&rdquo;, and &ldquo;4&rdquo; plus 1 is &ldquo;41&rdquo;. Whoever wants to start five helpers suddenly has forty-one of them.</p>
 ''', qa=True, qa_why='Choosing the target environment, test users and secrets through variables is how one suite runs against every environment.',
         kw=['environment variables', 'process.env', '.env', '--env-file', 'dotenv', 'secrets', 'config', 'baseURL', 'staging']),
     part('scenario', '🎬', 'Real world scenario: lay out a test project', '''
+<h3>A kitchen that others can use too</h3>
+<p>You lend your holiday flat to friends. If the cups are above the sink and the bin bags under it, they get by. If the cups are in the wardrobe, the telephone rings five times on the first evening. A project folder is such a flat. The people who use it later have not seen how you furnished it.</p>
 <div class="scenario"><b>The situation</b>You are starting the automation project for a shop. Unit tests, API tests and end to end tests must be runnable on their own, and CI must be able to run each of them as a separate job.</div>
-<p>Source code lives in <code>src</code>. Tests are split by kind under <code>tests</code>. Each kind gets its own npm script, so a developer runs <code>npm run test:unit</code> in seconds while CI runs every script.</p>
 [[project]]
+<p>The files are sorted by purpose. In <code>src</code> stands the actual code. In <code>tests/unit</code> stand the quick checks, in <code>tests/api</code> those that talk to an interface. In <code>package.json</code> each kind has a short command. A developer runs the quick ones after every change and needs only a second for it. The machine in the evening runs all of them.</p>
+<p>In the output you see the two groups one after the other. Look at the second test: 9.99 plus 18 percent is 11.7882, rounded 11.79. A test with a crooked number like this finds rounding errors that a smooth 100 would never show.</p>
 <div class="tip"><b>A typical layout</b><pre class="tree">shop-tests/
   package.json, package-lock.json, tsconfig.json, eslint.config.js
   .env.example        names of the variables, no real values
@@ -344,6 +395,19 @@ PARTS = [
   tests/api/          HTTP requests against a running server
   tests/e2e/          browser tests with Playwright or Cypress
   playwright.config.ts</pre></div>
+<p>The file <code>.env.example</code> in this list is easily forgotten and very helpful. It names all the variables that are needed, without their values. Whoever is new copies it, fills it in and can begin.</p>
+<h3>A second example: the choir website in Kamnik</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Tjaša and Blaž look after the website of a choir in Kamnik. It consists of one file with 2,400 lines. When Tjaša changes the concert dates, the photo gallery sometimes breaks. Nobody knows why. Both use a variable called <code>list</code>.</p>
+<p>One rainy Sunday they split the file up. Dates, gallery, contact form, four small helpers. Each file exports only what the others need. During the work they find the reason for the trouble: there really were two <code>list</code> variables, and the gallery had been sorting the concerts.</p>
+<p>On Monday Blaž tries it on his computer, and nothing works. Tjaša has version 5 of a package, he has version 4. She had installed it on Sunday and had not sent the lock file along, &ldquo;because it is so long and I did not write it&rdquo;. She sends it. He types <code>npm ci</code>, waits half a minute, and everything runs.</p>
+<p>On the same evening they set up ESLint. It reports 61 things. Fifty-eight are unused variables, two are missing equals signs, and one is the reason why the contact form has not sent a message since March.</p>
+<h3>A wrong belief: tools are for large teams</h3>
+<p>It sounds sensible to say: there are two of us, we do not need all this. But the smaller the team, the fewer people there are to notice a mistake. A checker, a tidying tool and a lock file take an hour to set up. After that they work every day, even when both of you are on holiday.</p>
+<p class="key">Sort files by purpose, give every kind of test its own command, and write down the names of the settings that are needed.</p>
+<h3>What you should take with you</h3>
+<p>Modules are drawers with labels, and there are two kinds of plugs that you can now tell apart. <code>package.json</code> is the list and the lock file the receipt. TypeScript checks the form, ESLint reads along, and Prettier tidies up. What differs from machine to machine comes from outside. None of this makes your program do anything new. But it makes sure that it still does the same tomorrow, on somebody else&rsquo;s computer.</p>
+<p>Something for today: take a small program of yours and split it into two files. In one there is only calculating, in the other only printing. Then try to import a name that does not exist, and look at whether the program starts at all.</p>
 ''', qa=True, kw=['project structure', 'folder layout', 'npm scripts', 'test:unit', 'test:api', 'test:e2e', 'node --test', 'CI jobs']),
 ]
 

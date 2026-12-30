@@ -1,0 +1,269 @@
+{
+"as:buildorder": {
+"go": {
+"sha": "d4afcbdd84f8e032",
+"wants": [
+"[\"clock\",\"config\",\"pool\",\"repo\",\"service\"]",
+"null",
+"[\"orders\",\"admin\",\"web\"]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "ee0b7adac07d20f5",
+"wants": [
+"[clock, config, pool, repo, service]",
+"null",
+"[orders, admin, web]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "6d5644ce97611014",
+"wants": [
+"[\"clock\",\"config\",\"pool\",\"repo\",\"service\"]",
+"null",
+"[\"orders\",\"admin\",\"web\"]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "351d9418dec566e5",
+"wants": [
+"[\"clock\", \"config\", \"pool\", \"repo\", \"service\"]",
+"None",
+"[\"orders\", \"admin\", \"web\"]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "0328e91d91930523",
+"wants": [
+"[\"clock\",\"config\",\"pool\",\"repo\",\"service\"]",
+"null",
+"[\"orders\",\"admin\",\"web\"]",
+"[]"
+],
+"run": true
+}
+},
+"as:probes": {
+"go": {
+"sha": "416fb38f16678223",
+"wants": [
+"200",
+"503",
+"503",
+"200",
+"503"
+],
+"run": true
+},
+"java": {
+"sha": "abcca5a931f5b491",
+"wants": [
+"200",
+"503",
+"503",
+"200",
+"503"
+],
+"run": true
+},
+"javascript": {
+"sha": "ec5712d8b481325f",
+"wants": [
+"200",
+"503",
+"503",
+"200",
+"503"
+],
+"run": true
+},
+"rust": {
+"sha": "8f905b9ccef89e36",
+"wants": [
+"200",
+"503",
+"503",
+"200",
+"503"
+],
+"run": true
+},
+"typescript": {
+"sha": "6ccaa284e6a41d34",
+"wants": [
+"200",
+"503",
+"503",
+"200",
+"503"
+],
+"run": true
+}
+},
+"container": {
+"go": {
+"sha": "35b4e47936e4866b",
+"out": "by hand  : saved with pool to db.internal on Monday\nbuilt    : Config from []\nbuilt    : Pool from [Config]\nbuilt    : Clock from []\nbuilt    : Orders from [Pool, Clock]\ncontainer: saved with pool to db.internal on Monday\nin a test: saved with pool to db.internal on Sunday"
+},
+"java": {
+"sha": "eb2f23240c992a3c",
+"out": "by hand  : saved with pool to db.internal on Monday\nbuilt    : Config from []\nbuilt    : Pool from [Config]\nbuilt    : Clock from []\nbuilt    : Orders from [Pool, Clock]\ncontainer: saved with pool to db.internal on Monday\nin a test: saved with pool to db.internal on Sunday"
+},
+"javascript": {
+"sha": "a1a2c107e56e65c6",
+"out": "by hand  : saved with pool to db.internal on Monday\nbuilt    : Config from []\nbuilt    : Pool from [ 'Config' ]\nbuilt    : Clock from []\nbuilt    : Orders from [ 'Pool', 'Clock' ]\ncontainer: saved with pool to db.internal on Monday\nin a test: saved with pool to db.internal on Sunday",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "40ca60d80af369be",
+"out": "by hand  : saved with pool to db.internal on Monday\nbuilt    : Config from []\nbuilt    : Pool from [\"Config\"]\nbuilt    : Clock from []\nbuilt    : Orders from [\"Pool\", \"Clock\"]\ncontainer: saved with pool to db.internal on Monday\nin a test: saved with pool to db.internal on Sunday",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "c99442a6830007ac",
+"out": "by hand  : saved with pool to db.internal on Monday\nbuilt    : Config from []\nbuilt    : Pool from [ 'Config' ]\nbuilt    : Clock from []\nbuilt    : Orders from [ 'Pool', 'Clock' ]\ncontainer: saved with pool to db.internal on Monday\nin a test: saved with pool to db.internal on Sunday",
+"run": true,
+"step": true
+}
+},
+"drain": {
+"go": {
+"sha": "910ae20ccd2c5562",
+"out": "at once          refused: some, cut off: some, all requests served: false\nfinish           refused: some, cut off: some, all requests served: false\nwait and finish  refused: none, cut off: none, all requests served: true"
+},
+"java": {
+"sha": "103cd869ce57db01",
+"out": "at once          refused: some, cut off: some, all requests served: false\nfinish           refused: some, cut off: some, all requests served: false\nwait and finish  refused: none, cut off: none, all requests served: true"
+},
+"javascript": {
+"sha": "25d9e2f96b3400fa",
+"out": "at once          refused: some, cut off: some, all requests served: false\nfinish           refused: some, cut off: some, all requests served: false\nwait and finish  refused: none, cut off: none, all requests served: true"
+},
+"rust": {
+"sha": "cf287aa7ba06c174",
+"out": "at once          refused: some, cut off: some, all requests served: false\nfinish           refused: some, cut off: some, all requests served: false\nwait and finish  refused: none, cut off: none, all requests served: true"
+},
+"typescript": {
+"sha": "953e2bfe3ffd9cfe",
+"out": "at once          refused: some, cut off: some, all requests served: false\nfinish           refused: some, cut off: some, all requests served: false\nwait and finish  refused: none, cut off: none, all requests served: true"
+}
+},
+"layers": {
+"go": {
+"sha": "930a216cd410245d",
+"out": "{quantity: 2} -> 201 order accepted, 1 left\n{quantity: 2} -> 409 not enough tickets: wanted 2, left 1\n{} -> 400 quantity is missing or not a number\n{quantity: 1} -> 201 order accepted, 0 left\ndatabase down -> 503 please try again later",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c5e771372ec88b17",
+"out": "{quantity: 2} -> 201 order accepted, 1 left\n{quantity: 2} -> 409 not enough tickets: wanted 2, left 1\n{} -> 400 quantity is missing or not a number\n{quantity: 1} -> 201 order accepted, 0 left\ndatabase down -> 503 please try again later",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c2b9602b1e58a48c",
+"out": "{ quantity: '2' } -> 201 order accepted, 1 left\n{ quantity: '2' } -> 409 not enough tickets: wanted 2, left 1\n{} -> 400 quantity is missing or not a number\n{ quantity: '1' } -> 201 order accepted, 0 left\ndatabase down -> 503 please try again later",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "46b67a7f774c5a80",
+"out": "{quantity: 2} -> 201 order accepted, 1 left\n{quantity: 2} -> 409 not enough tickets: wanted 2, left 1\n{} -> 400 quantity is missing or not a number\n{quantity: 1} -> 201 order accepted, 0 left\ndatabase down -> 503 please try again later",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "2d891d2afe49784c",
+"out": "{ quantity: '2' } -> 201 order accepted, 1 left\n{ quantity: '2' } -> 409 not enough tickets: wanted 2, left 1\n{} -> 400 quantity is missing or not a number\n{ quantity: '1' } -> 201 order accepted, 0 left\ndatabase down -> 503 please try again later",
+"run": true,
+"step": true
+}
+},
+"limits": {
+"go": {
+"sha": "1f469ccf488b2af9",
+"out": "a slow query           0.3 s  canceling statement due to statement timeout\na row that is locked   0.2 s  canceling statement due to lock timeout\nanother row            0.0 s  done\nthe forgetful session  0.0 s  terminating connection due to idle-in-transaction timeout\nthe row, once more     0.0 s  done\nseat 1 belongs to Ben"
+},
+"java": {
+"sha": "03bf898578a2bb7e",
+"out": "a slow query           0.3 s  canceling statement due to statement timeout\na row that is locked   0.2 s  canceling statement due to lock timeout\nanother row            0.0 s  done\nthe forgetful session  0.0 s  terminating connection due to idle-in-transaction timeout\nthe row, once more     0.0 s  done\nseat 1 belongs to Ben"
+},
+"javascript": {
+"sha": "8e24dc7c0e585914",
+"out": "a slow query           0.3 s  canceling statement due to statement timeout\na row that is locked   0.2 s  canceling statement due to lock timeout\nanother row            0.0 s  done\nthe forgetful session  0.0 s  terminating connection due to idle-in-transaction timeout\nthe row, once more     0.0 s  done\nseat 1 belongs to Ben"
+},
+"rust": {
+"sha": "15f4fdffd058a538",
+"out": "a slow query           0.3 s  canceling statement due to statement timeout\na row that is locked   0.2 s  canceling statement due to lock timeout\nanother row            0.0 s  done\nthe forgetful session  0.0 s  terminating connection due to idle-in-transaction timeout\nthe row, once more     0.0 s  done\nseat 1 belongs to Ben"
+},
+"typescript": {
+"sha": "8c891c2a350e5191",
+"out": "a slow query           0.3 s  canceling statement due to statement timeout\na row that is locked   0.2 s  canceling statement due to lock timeout\nanother row            0.0 s  done\nthe forgetful session  0.0 s  terminating connection due to idle-in-transaction timeout\nthe row, once more     0.0 s  done\nseat 1 belongs to Ben"
+}
+},
+"pool": {
+"go": {
+"sha": "3b1c3cac5c16e93f",
+"out": "100 queries, each with a new connection, are more than 10 times slower: true\npool of  2: tidy 0.7 s, greedy 3.0 s\npool of  6: tidy 0.3 s, greedy 1.0 s\npool of 20: tidy 0.1 s, greedy 0.3 s"
+},
+"java": {
+"sha": "dfccaded23c45bef",
+"out": "100 queries, each with a new connection, are more than 10 times slower: true\npool of  2: tidy 0.7 s, greedy 3.1 s\npool of  6: tidy 0.3 s, greedy 1.0 s\npool of 20: tidy 0.1 s, greedy 0.3 s"
+},
+"javascript": {
+"sha": "f7fe240d989ca7f9",
+"out": "100 queries, each with a new connection, are more than 10 times slower: true\npool of  2: tidy 0.7 s, greedy 3.0 s\npool of  6: tidy 0.3 s, greedy 1.0 s\npool of 20: tidy 0.1 s, greedy 0.3 s"
+},
+"rust": {
+"sha": "6e813823b7cbef21",
+"out": "100 queries, each with a new connection, are more than 10 times slower: true\npool of  2: tidy 0.7 s, greedy 3.0 s\npool of  6: tidy 0.3 s, greedy 1.0 s\npool of 20: tidy 0.1 s, greedy 0.3 s"
+},
+"typescript": {
+"sha": "7955cce30f8e1ee5",
+"out": "100 queries, each with a new connection, are more than 10 times slower: true\npool of  2: tidy 0.7 s, greedy 3.0 s\npool of  6: tidy 0.3 s, greedy 1.0 s\npool of 20: tidy 0.1 s, greedy 0.3 s"
+}
+},
+"settings": {
+"go": {
+"sha": "a5a7f2fcfeb07d01",
+"out": "start with {DATABASE_URL: ***, POOL_SIZE: 20, PAYMENT_TIMEOUT_MS: 800}\nrefuse to start:\n  - DATABASE_URL is missing\n  - POOL_SIZE should be int, got '2O'\n  - PAYMENT_TIMEOUT_MS has the impossible value 0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4ee794ea37f25426",
+"out": "start with {DATABASE_URL: ***, POOL_SIZE: 20, PAYMENT_TIMEOUT_MS: 800}\nrefuse to start:\n  - DATABASE_URL is missing\n  - POOL_SIZE should be int, got '2O'\n  - PAYMENT_TIMEOUT_MS has the impossible value 0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8c2a20fc2e63a5ac",
+"out": "start with { DATABASE_URL: '***', POOL_SIZE: 20, PAYMENT_TIMEOUT_MS: 800 }\nrefuse to start:\n  - DATABASE_URL is missing\n  - POOL_SIZE should be int, got '2O'\n  - PAYMENT_TIMEOUT_MS has the impossible value 0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "59894b479d218477",
+"out": "start with {DATABASE_URL: ***, POOL_SIZE: 20, PAYMENT_TIMEOUT_MS: 800}\nrefuse to start:\n  - DATABASE_URL is missing\n  - POOL_SIZE should be int, got '2O'\n  - PAYMENT_TIMEOUT_MS has the impossible value 0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "216275d249c7da60",
+"out": "start with { DATABASE_URL: '***', POOL_SIZE: 20, PAYMENT_TIMEOUT_MS: 800 }\nrefuse to start:\n  - DATABASE_URL is missing\n  - POOL_SIZE should be int, got '2O'\n  - PAYMENT_TIMEOUT_MS has the impossible value 0",
+"run": true,
+"step": true
+}
+}
+}

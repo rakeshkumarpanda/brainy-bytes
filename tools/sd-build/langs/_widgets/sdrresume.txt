@@ -1,0 +1,48 @@
+//== java
+@add long number = nextNumber(user);
+@keep memory.get(user).add(new Entry(number, message)); // keep the last 4
+@send line.send(number, message);
+
+// the phone comes back
+@ask long last = phone.lastNumber();
+@old if (last + 1 < memory.get(user).oldest()) {
+@full     sendPresentState();
+@re } else {
+@re2     sendAllAfter(last);
+@re }
+//== typescript
+@add const number = nextNumber(user);
+@keep memory.get(user)!.push({ number, message }); // keep the last 4
+@send line.send(number, message);
+
+// the phone comes back
+@ask const last = phone.lastNumber;
+@old if (last + 1 < memory.get(user)!.oldest) {
+@full   sendPresentState();
+@re } else {
+@re2   sendAllAfter(last);
+@re }
+//== go
+@add number := nextNumber(user)
+@keep memory[user].Add(Entry{number, message}) // keep the last 4
+@send line.Send(number, message)
+
+// the phone comes back
+@ask last := phone.LastNumber
+@old if last+1 < memory[user].Oldest() {
+@full 	sendPresentState()
+@re } else {
+@re2 	sendAllAfter(last)
+@re }
+//== rust
+@add let number = next_number(user);
+@keep memory[user].push_back((number, message)); // keep the last 4
+@send line.send(number, &message);
+
+// the phone comes back
+@ask let last = phone.last_number;
+@old if last + 1 < memory[user].oldest() {
+@full     send_present_state();
+@re } else {
+@re2     send_all_after(last);
+@re }

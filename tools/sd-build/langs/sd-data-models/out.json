@@ -1,0 +1,258 @@
+{
+"as:newest": {
+"go": {
+"sha": "8af818070fc59688",
+"wants": [
+"[[22,21,13],2]",
+"[[23,22],1]",
+"[[1],4]",
+"[[],2]"
+],
+"run": true
+},
+"java": {
+"sha": "d6be96c0a71eabb0",
+"wants": [
+"([22, 21, 13], 2)",
+"([23, 22], 1)",
+"([1], 4)",
+"([], 2)"
+],
+"run": true
+},
+"javascript": {
+"sha": "8ebb19a887c4658e",
+"wants": [
+"[[22,21,13],2]",
+"[[23,22],1]",
+"[[1],4]",
+"[[],2]"
+],
+"run": true
+},
+"rust": {
+"sha": "e048838f336839d2",
+"wants": [
+"([22, 21, 13], 2)",
+"([23, 22], 1)",
+"([1], 4)",
+"([], 2)"
+],
+"run": true
+},
+"typescript": {
+"sha": "ae0605084c56a703",
+"wants": [
+"[[22,21,13],2]",
+"[[23,22],1]",
+"[[1],4]",
+"[[],2]"
+],
+"run": true
+}
+},
+"as:rollupfn": {
+"go": {
+"sha": "58748709f72feeb1",
+"wants": [
+"{\"0\":[2,10,20,30],\"60\":[1,60,60,60]}",
+"30",
+"4",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "9f3c9cd801f61fb0",
+"wants": [
+"{0: (2, 10, 20, 30), 60: (1, 60, 60, 60)}",
+"30.0",
+"4.0",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "83fcb3020cb0256e",
+"wants": [
+"{\"0\":[2,10,20,30],\"60\":[1,60,60,60]}",
+"30",
+"4",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "9275f7e83a9abdb4",
+"wants": [
+"{0: (2, 10, 20, 30), 60: (1, 60, 60, 60)}",
+"\"30\"",
+"\"4\"",
+"\"None\""
+],
+"run": true
+},
+"typescript": {
+"sha": "d00de749bf0d6dac",
+"wants": [
+"{\"0\":[2,10,20,30],\"60\":[1,60,60,60]}",
+"30",
+"4",
+"null"
+],
+"run": true
+}
+},
+"basket": {
+"go": {
+"sha": "15a02b09c7d67812",
+"out": "session now:        {\"user\":7,\"name\":\"Asha\"}\nafter 0.4 seconds:  nil\nbasket of user 7:   map[book:10:2 book:11:2]\ntop two:            (The Hobbit, 63.0) (Dune, 46.0) \nwho has book 10 in the basket? looked into 1001 baskets to find 26"
+},
+"java": {
+"sha": "e321072594226660",
+"out": "session now:        {\"user\":7,\"name\":\"Asha\"}\nafter 0.4 seconds:  null\nbasket of user 7:   {book:10=2, book:11=2}\ntop two:            [[The Hobbit,63.0], [Dune,46.0]]\nwho has book 10 in the basket? looked into 1,001 baskets to find 26"
+},
+"javascript": {
+"sha": "5635bf995ce44b71",
+"out": "session now:        {\"user\":7,\"name\":\"Asha\"}\nafter 0.4 seconds:  null\nbasket of user 7:   { 'book:10': '2', 'book:11': '2' }\ntop two:            [ [ 'The Hobbit', 63 ], [ 'Dune', 46 ] ]\nwho has book 10 in the basket? looked into 1,001 baskets to find 26"
+},
+"rust": {
+"sha": "0752f5048d667706",
+"out": "session now:        {\"name\":\"Asha\",\"user\":7}\nafter 0.4 seconds:  None\nbasket of user 7:   {\"book:10\": 2, \"book:11\": 2}\ntop two:            [(\"The Hobbit\", 63.0), (\"Dune\", 46.0)]\nwho has book 10 in the basket? looked into 1001 baskets to find 26"
+},
+"typescript": {
+"sha": "b48b7a6e2849c824",
+"out": "session now:        {\"user\":7,\"name\":\"Asha\"}\nafter 0.4 seconds:  null\nbasket of user 7:   { 'book:10': '2', 'book:11': '2' }\ntop two:            [ [ 'The Hobbit', 63 ], [ 'Dune', 46 ] ]\nwho has book 10 in the basket? looked into 1,001 baskets to find 26"
+}
+},
+"friends": {
+"go": {
+"sha": "9d0b71d0c52f4e5e",
+"out": "up to 1 hops:      20 people reached,         4 page reads\nup to 2 hops:     420 people reached,        64 page reads\nup to 3 hops:   7,804 people reached,     1,264 page reads\nup to 4 hops:  74,656 people reached,    23,515 page reads"
+},
+"java": {
+"sha": "d733d94ba81cf361",
+"out": "up to 1 hops:      20 people reached,         4 page reads\nup to 2 hops:     420 people reached,        64 page reads\nup to 3 hops:   7,804 people reached,     1,264 page reads\nup to 4 hops:  74,656 people reached,    23,515 page reads"
+},
+"javascript": {
+"sha": "9132eedb60cd31c1",
+"out": "up to 1 hops:      20 people reached,         4 page reads\nup to 2 hops:     420 people reached,        64 page reads\nup to 3 hops:   7,804 people reached,     1,264 page reads\nup to 4 hops:  74,656 people reached,    23,515 page reads"
+},
+"rust": {
+"sha": "249d96e913615c3e",
+"out": "up to 1 hops:      20 people reached,         4 page reads\nup to 2 hops:     420 people reached,        64 page reads\nup to 3 hops:   7,804 people reached,     1,264 page reads\nup to 4 hops:  74,656 people reached,    23,515 page reads"
+},
+"typescript": {
+"sha": "c59a7702968f6e94",
+"out": "up to 1 hops:      20 people reached,         4 page reads\nup to 2 hops:     420 people reached,        64 page reads\nup to 3 hops:   7,804 people reached,     1,264 page reads\nup to 4 hops:  74,656 people reached,    23,515 page reads"
+}
+},
+"metrics": {
+"go": {
+"sha": "eb3ee17498d54b17",
+"out": "raw points: 864,000 rows, 38 MB, 44 bytes for each point\none hour of one sensor: 195 of 4,680 pages, the other hours are skipped\none row per minute: 144,000 rows, 10 MB\naverage of the day for sensor 7: 29.8750 from the raw points, 29.8750 from the minutes\nafter dropping the first hour: 828,000 rows"
+},
+"java": {
+"sha": "bf11a0ed4b9f3035",
+"out": "raw points: 864,000 rows, 38 MB, 44 bytes for each point\none hour of one sensor: 195 of 4,680 pages, the other hours are skipped\none row per minute: 144,000 rows, 10 MB\naverage of the day for sensor 7: 29.8750 from the raw points, 29.8750 from the minutes\nafter dropping the first hour: 828,000 rows"
+},
+"javascript": {
+"sha": "8589cc1a33ed4b57",
+"out": "raw points: 864,000 rows, 38 MB, 44 bytes for each point\none hour of one sensor: 195 of 4,680 pages, the other hours are skipped\none row per minute: 144,000 rows, 10 MB\naverage of the day for sensor 7: 29.8750 from the raw points, 29.8750 from the minutes\nafter dropping the first hour: 828,000 rows"
+},
+"rust": {
+"sha": "75a9b230fea3f43d",
+"out": "raw points: 864,000 rows, 38 MB, 44 bytes for each point\none hour of one sensor: 195 of 4,680 pages, the other hours are skipped\none row per minute: 144,000 rows, 10 MB\naverage of the day for sensor 7: 29.8750 from the raw points, 29.8750 from the minutes\nafter dropping the first hour: 828,000 rows"
+},
+"typescript": {
+"sha": "aa475f14de353d60",
+"out": "raw points: 864,000 rows, 38 MB, 44 bytes for each point\none hour of one sensor: 195 of 4,680 pages, the other hours are skipped\none row per minute: 144,000 rows, 10 MB\naverage of the day for sensor 7: 29.8750 from the raw points, 29.8750 from the minutes\nafter dropping the first hour: 828,000 rows"
+}
+},
+"one_document": {
+"go": {
+"sha": "aeb6b0802352313b",
+"out": "whole profile from 4 tables:  22 pages\nwhole profile as a document:  3 pages\nthe document: {\"jobs\": [\"job 1 at company 77\", \"job 2 at company 77\", \"job 3 at company 77\", \"job 4 at ...\nrename one company: 1 row in a company table, 200 documents when the name is copied into each profile"
+},
+"java": {
+"sha": "9ac71b100c40a94d",
+"out": "whole profile from 4 tables:  22 pages\nwhole profile as a document:  3 pages\nthe document: {\"jobs\": [\"job 1 at company 77\", \"job 2 at company 77\", \"job 3 at company 77\", \"job 4 at ...\nrename one company: 1 row in a company table, 200 documents when the name is copied into each profile"
+},
+"javascript": {
+"sha": "560748a6a4c51073",
+"out": "whole profile from 4 tables:  22 pages\nwhole profile as a document:  3 pages\nthe document: {\"jobs\": [\"job 1 at company 77\", \"job 2 at company 77\", \"job 3 at company 77\", \"job 4 at ...\nrename one company: 1 row in a company table, 200 documents when the name is copied into each profile"
+},
+"rust": {
+"sha": "c7c5b771de54b012",
+"out": "whole profile from 4 tables:  22 pages\nwhole profile as a document:  3 pages\nthe document: {\"jobs\": [\"job 1 at company 77\", \"job 2 at company 77\", \"job 3 at company 77\", \"job 4 at ...\nrename one company: 1 row in a company table, 200 documents when the name is copied into each profile"
+},
+"typescript": {
+"sha": "67d78a9a2d8e0951",
+"out": "whole profile from 4 tables:  22 pages\nwhole profile as a document:  3 pages\nthe document: {\"jobs\": [\"job 1 at company 77\", \"job 2 at company 77\", \"job 3 at company 77\", \"job 4 at ...\nrename one company: 1 row in a company table, 200 documents when the name is copied into each profile"
+}
+},
+"partitions": {
+"go": {
+"sha": "f173b5a2a47b94cc",
+"out": "newest two of family on day 1: [(12, 'lunch is ready'), (11, 'a late message')]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d49c4dcccb46ff21",
+"out": "newest two of family on day 1: [(12, 'lunch is ready'), (11, 'a late message')]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "085b14bd03c77139",
+"out": "newest two of family on day 1: [[12,\"lunch is ready\"],[11,\"a late message\"]]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "1fd729dcc4bb615b",
+"out": "newest two of family on day 1: [(12, \"lunch is ready\"), (11, \"a late message\")]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "1713676ad29d72a4",
+"out": "newest two of family on day 1: [[12,\"lunch is ready\"],[11,\"a late message\"]]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
+"run": true,
+"step": true
+}
+},
+"questions": {
+"go": {
+"sha": "130f14f204323647",
+"out": "key value  answers 1 of 5 questions directly, 91.5% of the traffic\ndocument   answers 1 of 5 questions directly, 91.5% of the traffic\ntables     answers 4 of 5 questions directly, 99.5% of the traffic\ngraph      answers 1 of 5 questions directly, 0.5% of the traffic",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "049c1c0991ee2358",
+"out": "key value  answers 1 of 5 questions directly, 91.5% of the traffic\ndocument   answers 1 of 5 questions directly, 91.5% of the traffic\ntables     answers 4 of 5 questions directly, 99.5% of the traffic\ngraph      answers 1 of 5 questions directly, 0.5% of the traffic",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "a04f5144c1a76515",
+"out": "key value  answers 1 of 5 questions directly, 91.5% of the traffic\ndocument   answers 1 of 5 questions directly, 91.5% of the traffic\ntables     answers 4 of 5 questions directly, 99.5% of the traffic\ngraph      answers 1 of 5 questions directly, 0.5% of the traffic",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "e149932762b58f08",
+"out": "key value  answers 1 of 5 questions directly, 91.5% of the traffic\ndocument   answers 1 of 5 questions directly, 91.5% of the traffic\ntables     answers 4 of 5 questions directly, 99.5% of the traffic\ngraph      answers 1 of 5 questions directly, 0.5% of the traffic",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6a6320cbef7a2ed1",
+"out": "key value  answers 1 of 5 questions directly, 91.5% of the traffic\ndocument   answers 1 of 5 questions directly, 91.5% of the traffic\ntables     answers 4 of 5 questions directly, 99.5% of the traffic\ngraph      answers 1 of 5 questions directly, 0.5% of the traffic",
+"run": true,
+"step": true
+}
+}
+}

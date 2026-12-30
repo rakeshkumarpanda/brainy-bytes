@@ -299,46 +299,75 @@ echo "bundle ready: $(du -h triage-bundle-1.4.0.tgz | cut -f1)"'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('brief', 'The brief, the people, the systems and the grade', f'''
-{talk('This last chapter is a full engagement from the first call to the day you hand over, for a made up company. A learner driver does not pass by reciting the highway code. The examiner watches what they do on a real road. The capstone works the same way. You will meet the people, hit the blockers every customer has, and build a working system in six Python steps. At each stage you produce the artefact a real FDE would leave behind, and each one links back to the chapter that teaches it.')}
+<h3>The first night alone on duty</h3>
+<p>A young doctor has learned for six years. She knows every bone. On her first night alone on duty the telephone rings at half past two, and a voice says: &ldquo;Could you come? He looks strange.&rdquo; In no book does it say what this means. She goes there, and on the stairs all she has read arranges itself in a new order: what first, what afterwards, who do I call?</p>
+<p>This chapter is your first night on duty. You know everything that you need. Now it all comes at the same time.</p>
 {scene('Brightfield Mutual, a made up home insurer', '<p>Brightfield Mutual has 600 staff and a claims team of 40 handlers. About 2,000 claim emails arrive in one shared inbox every week, and urgent claims, such as water coming through a ceiling, wait for days because nobody sees them. The sponsor is the head of claims, Asha. The claims team lead is Mei. Two handlers, Hana and Ravi, skim the inbox every morning. Tom from finance wants a fraud score. Omar works in the fraud team. You are the FDE, paired with a deployment strategist, for 12 weeks.</p>')}
+<h3>Read the names twice</h3>
+<p>Six people. Before you think about any technology, ask of each: what do they want, and what are they afraid of? Asha is responsible and has to show something. Mei runs the thing and will still be there when you have gone. Hana and Ravi skim emails for two hours every morning and are wondering whether they are being replaced. Tom wants something different. Omar works with things that others must not see.</p>
+<p>Whoever mixes up Tom&rsquo;s wish with Asha&rsquo;s order has lost two weeks.</p>
 {table(['System', 'What it is at Brightfield', 'The FDE chapter that covers it'], [
     ['Egress proxy', 'Every outbound call goes through a proxy that inspects TLS. New destinations need a firewall change', 'Customer networks'],
     ['Single sign on', 'The company identity provider. Roles come from groups such as claims and fraud', 'Identity and SSO'],
     ['Policy database', 'A SQL database holding policies. Only a read only replica may be used', 'Reaching the data'],
     ['Document export', 'A nightly export of policy wording as files, some of them scanned', 'Integrations'],
     ['SFTP drop', 'The email archive lands in an SFTP folder every night', 'Data pipelines']])}
+<h3>Five systems, five surprises</h3>
+<p>Each of these rows has cost somebody a week at some point. The gatekeeper that opens every letter. The groups with strange names. The database that you may only look into. The files, some of which are only pictures. The folder into which something falls at night.</p>
+<p>On the right it says in which chapter it was covered. If you have forgotten one, then go back before you go on. That is not a weakness. In real life you would look it up too.</p>
 {table(['Phase (after the OpenAI FDE shape)', 'Weeks', 'Artefacts you hand in'], [
     ['Scoping', '1 to 3', 'Discovery notes, a system and data map, the use case with a business case, a statement of work with acceptance tests, a model choice ADR with a cost forecast'],
     ['Validation', '4 to 8', 'A prototype on real data, a demo, retrieval with permissions, an eval report signed by the customer, security answers with a data flow diagram'],
     ['Delivery and handover', '9 to 12', 'A container image and offline bundle, a canary release with a kill switch, an incident drill, a runbook, a handover plan and a field report']])}
 {note('The three phases follow how Colin Jarvis describes FDE work at OpenAI in The Pragmatic Engineer: scoping with days onsite, validation with evals labelled by users, and delivery of the smallest end to end unit. Brightfield Mutual and everyone in it are made up.', 'tip')}
 {viz('fdcapsim')}
+<h3>60 days, and ten doors</h3>
+<p>In the animation you go through the whole twelve weeks. You have 60 working days, trust starts at 50, and risk at 20. The building itself takes 28 days. At each of the ten doors there are several ways, and one of them is always quicker today.</p>
+<p>By the book it ends with 58 of 60 days, trust 100, risk 0. Two days to spare. This is tight, and it is meant to be.</p>
+<p>Now choose the shortcut at every gate. Each saves something. Watch the days nevertheless. The tunnel through the gatekeeper is found, somebody shuts everything down, and you spend a week on explaining. At the end you have needed more days than the one who took none.</p>
+<p>And then the realistic mix. This is the one that hurts, since each single decision would have been understandable.</p>
 {see('fde', 'fd-engage', 'The engagement life cycle', 'The phases, gates and the autonomy ladder that this capstone walks through end to end.')}
 ''', kw=['capstone', 'simulated engagement', 'made up insurer', 'artefacts', 'phases', 'scoping', 'validation', 'delivery'])
 
 K.lesson('discover', 'Weeks 1 and 2: discovery, the system map and the use case', f'''
-{talk('On the first Monday Asha says, we need AI for claims. That is not a problem yet, it is a wish. So you do what a good detective does: you watch, you ask about real events and you count. You sit with Hana and Ravi for two mornings and see them skim subject lines for two hours each. Mei tells you about the flood claim that waited 11 days. Tom asks for a fraud score. By Friday you have numbers, a map of the systems and a short list of use cases, and you can say which one to do first and why.')}
+<h3>Monday, a quarter past nine</h3>
+<p>Asha gives you a coffee and says: &ldquo;We need AI for the claims.&rdquo; You say thank you for the coffee. For the rest you say: &ldquo;Could I sit next to Hana for a morning?&rdquo;</p>
+<p>Hana has a system. She looks at the subject line, and if there is an exclamation mark in it, she opens it. &ldquo;Water!!!&rdquo; yes. &ldquo;Enquiry regarding policy 4471&rdquo; no. Behind the second one there was a ceiling that had come down, and it lay there for eleven days. Ravi has a different system. He begins at the bottom.</p>
+<p>You do not say anything about it. You write it down.</p>
 {run('cap1_discover')}
+<h3>Two hours, 20 hours, three ideas</h3>
+<p>The program does nothing magic. It reads your notes. Two people, two hours a day each: 20 hours a week. This is the price of today, and without it nobody will know later whether anything has got better.</p>
+<p>Then the three ideas. Triage: 20 points. Finding the policy wording: 16. Fraud: 8, and behind it stands BLOCKED. Not because it is a bad idea. There is nobody who has marked which old cases were fraud. Without this a computer cannot learn it, and you could not prove that it is right.</p>
 {steps('What you hand in at the end of week 2', [
     '<b>Discovery notes</b>: who you met, what you saw, the pains in their words, with the numbers.',
     '<b>System and data map</b>: the inbox, the SFTP drop, the policy database, the document export, the proxy and the identity provider, with an owner for each.',
     '<b>Baseline</b>: about 9 days to first read, 2 handlers spending 2 hours a day skimming, 20 hours a week.',
     '<b>Use case choice</b>: inbox triage first, policy wording second, fraud score parked because there is no labelled fraud data.',
     '<b>Stakeholder map</b>: Asha decides, Mei owns the process, Hana and Ravi are the users, the head of IT security approves access.'])}
+<h3>Tom</h3>
+<p>He will ask again. In the corridor, at lunch, in an email with Asha in copy. Do not say: &ldquo;This is not possible.&rdquo; Say: &ldquo;For this I need 300 old cases in which somebody has written down whether it was fraud. Who in your team could do that?&rdquo; Either he finds somebody, and then in half a year it is a good project. Or it becomes quiet.</p>
 {field('the first two weeks', [
     ['Tom keeps pushing the fraud score', 'Write it down, show the data gate it fails, and offer it as a later phase'],
     ['The SFTP drop has no documentation', 'Ask for one night\u2019s file, profile it, and write down the format and the owner'],
     ['The policy database admin offers you his admin login', 'Decline politely and ask for a read only account on the replica'],
     ['The proxy blocks the model endpoint', 'File the firewall change on day one and build against sample data while you wait']])}
 {story('Test on real data before you trust it', '2013', '<p>Vinoo Ganesh tells how a Palantir system at a bank met blank timestamps that defaulted to 1970. That created about 2.3 million keyspaces, the system ran out of memory, and a restart would have needed about 14 terabytes of RAM. Nobody had tested on real production data. In the capstone you profile the SFTP drop and the document export in week 1 for exactly this reason.</p>', 'https://latent.space/p/forward-deployed-engineer-best-practices')}
+<h3>Fetch a file from last night on the first day</h3>
+<p>This story is about a clock which wrote 1970 when it did not know what time it was. Nobody had looked at a real file. In your case there is a folder into which something falls every night. Fetch one. Open it. Count how many rows there are, how many are empty, what the dates look like.</p>
+<p>It takes two hours. Of all the hours in these twelve weeks these are the two with the greatest effect.</p>
 {see('fde', 'fd-discover', 'Discovery and shadowing', 'How to run the interviews and the shadowing days behind these notes.')}
 {see('fde', 'fd-sysmap', 'Mapping systems and data', 'How to draw the system and data map and profile the data before go-live.')}
 {see('fde', 'fd-usecase', 'Choosing a use case worth doing', 'The value and feasibility matrix, the data gate and the business case.')}
 ''', kw=['discovery', 'baseline', 'system map', 'use case', 'data gate', 'stakeholder map', 'profiling'])
 
 K.lesson('scope', 'Week 3: decomposition, the SOW, the model ADR and a change request', f'''
-{talk('Now you turn the chosen use case into a promise both sides can check, like a building plan signed before anyone pours concrete. You split triage into parts: read the email, decide urgency and category, find the policy section, show it to the handler. You write what done means as tests in the statement of work. You pick a model and write down why, with a monthly cost. Two weeks later the sponsor asks for one more thing inside the same budget, and you handle it with numbers, not with a yes or a no.')}
+<h3>The kitchen, in writing</h3>
+<p>Whoever has a kitchen installed signs a sheet of paper on which there are dimensions. 2.40 wide, the oven at eye level, the socket on the left. Not: &ldquo;a nice kitchen&rdquo;. On the day it is ready somebody comes with a tape measure, and after ten minutes everybody knows whether it is right.</p>
 {run('cap2_scope')}
+<h3>Four sentences with a tape measure</h3>
+<p>Look at the lines that begin with &ldquo;ACCEPT IF&rdquo;. At least 90 percent urgency correct. Not one single wrong piece of advice about a refund or cover. Every answer with a passage that this person is allowed to see. Read for the first time within two days.</p>
+<p>Each can be measured. And none of them says anything about the technology. If you find a completely different way tomorrow, the contract is still right.</p>
+<p>Above them stand the costs: 34 to 69 dollars a month. Two numbers and not one, for nobody knows how long the emails will be. Calculate it once by hand: 2,000 a week, 4.3 weeks, 8,600 emails, each 2,000 to 4,000 tokens, at 2 dollars per million. This makes 34.40 to 68.80.</p>
 {tmpl('Model choice ADR', """ADR 3: Model for claims triage (status: accepted, 2026-04-17)
 
 Context
@@ -358,12 +387,18 @@ Consequences
   Review in 6 months, or when the provider announces a deprecation date.
   All prices are made up course examples.
 """)}
+<h3>B, not A</h3>
+<p>The better model gets 95, the smaller 92. The bar is at 90. Many people would take A, &ldquo;to be on the safe side&rdquo;. It costs four times as much, and the three points are not what is standing between Hana and her morning.</p>
+<p>The best thing about this page is that in a year somebody will ask: &ldquo;Why on earth did they take the small one?&rdquo; And there it will stand, with a date.</p>
 {script('The change request in week 5', [
     ['Asha', 'The board loved the demo. Can we add the fraud flag Tom wanted? Same budget, same date.'],
     ['FDE', 'I am glad it landed. The fraud flag is about 6 days of work, and we have 3 days of slack before go-live, so doing it now moves the date by 3 days.'],
     ['FDE', 'There is also no labelled fraud data yet, so we could not prove it works by go-live. I see three options: phase 2 after go-live, priced as a change, or move the date, or drop the policy wording feature.'],
     ['Asha', 'Phase 2 then. Send me the change request.'],
     ['FDE', 'I will send it today with the effort, the price and what data Tom\u2019s team needs to label first.']])}
+<h3>Week five</h3>
+<p>The board is delighted. Everybody is in a good mood, and precisely then it comes: &ldquo;Could we also…&rdquo; It is never a bad moment when it comes, it is always a good one. This is why one says yes so easily.</p>
+<p>Six days of work, three days of slack. So three days too late. She says this, then there are three ways, and then she is silent. Asha chooses. It takes less than two minutes, and nobody is angry. The numbers had been in the program before the conversation began.</p>
 {field('scoping a fixed budget', [
     ['The SOW says improve triage', 'Replace it with acceptance tests that have numbers and a named data set'],
     ['Nobody owns the eval labels', 'Name Mei as the owner of labels in the SOW and book her time'],
@@ -376,8 +411,14 @@ Consequences
 ''', kw=['statement of work', 'acceptance tests', 'model ADR', 'cost forecast', 'change request', 'pushback', 'decomposition'])
 
 K.lesson('build', 'Weeks 4 to 6: the prototype, the plumbing and retrieval with permissions', f'''
-{talk('Now you build. The first version is small: it reads last night\u2019s emails from the SFTP drop, decides which ones are urgent, finds the matching policy section and shows it to the handler. Like a model railway, it has every piece from start to finish, even if each piece is plain. The rule you never break: a handler must only see documents their groups allow. The fraud team\u2019s notes must never appear for a claims handler, even inside an AI answer.')}
+<h3>The thinnest railway in the world</h3>
+<p>If you build a model railway, you could first build a perfect station with little lamps. Or you lay a circle of track, put an engine on it, and it goes round. It looks bare. But now you know that the current is flowing.</p>
+<p>So here: read the emails from last night, urgent or not, find the passage, show it. Everything bare, and all the way round.</p>
 {run('cap3_build')}
+<h3>Five lines, and the last two are the most important</h3>
+<p>The first: flood, water in the kitchen, URGENT, with two passages. The second: burst pipe, URGENT. The third: address change, normal, no passage. So far a nice program.</p>
+<p>Then Hana and Omar search for the same words. Hana gets one document. Omar two, one of them FR-2, from the fraud team. Hana does not see that something is missing. There is no &ldquo;3 hidden&rdquo; and no grey row either. For her it does not exist.</p>
+<p>It has to be done before the sorting and not afterwards. If you first search and then cross things out, then at some point something is in the summary that nobody was allowed to read.</p>
 {ts('retrieve_acl.ts', ACL_TS, {2: 'Each document carries the group allowed to read it.', 8: 'Groups come from the identity provider, never from the user\u2019s request.', 15: 'The permission filter runs before ranking, so a hidden document can never be a result.', 25: 'Hana is only in claims, so the fraud note is not returned for her.', 26: 'Omar is also in fraud, so he sees FR-2 as well.'})}
 {table(['Blocker you hit', 'What you do', 'Chapter'], [
     ['The proxy inspects TLS and the model client fails with a certificate error', 'Add the company root certificate to the client trust store, do not turn verification off', 'Customer networks'],
@@ -385,6 +426,9 @@ K.lesson('build', 'Weeks 4 to 6: the prototype, the plumbing and retrieval with 
     ['The replica account cannot see the policy table', 'Ask the database owner for a grant on that one table and log the request', 'Reaching the data'],
     ['12 percent of the exported policy files are scans with no text', 'Add text recognition for those files and flag low confidence pages', 'Integrations'],
     ['A half written nightly file was read twice', 'Read only files with a matching checksum file, and keep a list of processed names', 'Data pipelines']])}
+<h3>The days on which nothing goes forward</h3>
+<p>In these three weeks you will have five days on which you have not written a single line. The gatekeeper wants a certificate. The groups are called something like &ldquo;GG_CLM_PRD_RW_02&rdquo;. Every eighth file is a photo of a sheet of paper. On one night the file came in half.</p>
+<p>Do not count these days as lost. This is the work. Somebody without this work could have built the same program in two days, and it would run on their own computer.</p>
 {note('The 12 percent of scanned files is a made up figure for this scenario. Profile the real export at your customer before you plan.', 'tip')}
 {steps('The week 6 demo', [
     '<b>Open with the number</b>: urgent claims wait about 9 days today.',
@@ -392,6 +436,9 @@ K.lesson('build', 'Weeks 4 to 6: the prototype, the plumbing and retrieval with 
     '<b>Show a failure honestly</b>: one email it gets wrong, and what happens then: it goes to a person.',
     '<b>Show permissions</b>: Hana and Omar search the same words and see different documents.',
     '<b>Close with the ask</b>: Mei labels 300 emails by week 7 so the eval can decide sign off.'])}
+<h3>Show the mistake yourself</h3>
+<p>In the sixth week you demonstrate it. Take one that goes wrong. Choose it beforehand. &ldquo;This email here it does not recognise. Look at what happens then: it goes to Ravi.&rdquo; The room breathes out. They had all been wondering when it would come.</p>
+<p>Whoever only shows what works leaves people with the question of what it does when it does not. And they will not ask it aloud, but afterwards, in the lift.</p>
 {see('fde', 'fd-proto', 'Prototype on customer data in days', 'Time boxes, the golden path and the debt register.')}
 {see('fde', 'fd-ragfield', 'RAG at a customer', 'Permissions in retrieval, document quality and citations in the field.')}
 {see('fde', 'fd-network', 'Customer networks', 'Proxies, TLS inspection and firewall change requests.')}
@@ -401,8 +448,14 @@ K.lesson('build', 'Weeks 4 to 6: the prototype, the plumbing and retrieval with 
 ''', kw=['prototype', 'retrieval', 'permissions', 'ACL', 'proxy', 'SSO', 'SFTP', 'document export', 'demo'])
 
 K.lesson('prove', 'Weeks 7 and 8: evals as sign off and the security review', f'''
-{talk('A school does not let a pupil pass because the teacher liked one essay. There is an exam, the marking scheme is agreed before the exam, and the pass mark is written down. Sign off works the same way. Mei labelled the emails before you tuned anything, Asha signed the pass bar, and now the eval run decides. In the same weeks the security team reviews the system: where data goes, who can see it, what the model provider keeps. Both must pass before any handler uses it for real.')}
+<h3>Who writes the exam</h3>
+<p>If the pupil sets their own exam, they will pass. Not because they are cheating. They will think of the questions they can answer.</p>
+<p>This is why Mei labelled the emails before you built anything. She wrote down what is right without knowing what your program would say.</p>
 {run('cap4_evals')}
+<h3>Nine out of ten, and nevertheless no</h3>
+<p>90 percent. The bar is at 90. Passed!</p>
+<p>And underneath it says: reject. &ldquo;water everywhere, the tank burst&rdquo; was not recognised as urgent, and this one was marked as critical. For if somebody is standing up to their ankles in water, it does not help them that the other nine were right.</p>
+<p>This is the moment in which the whole course comes together. You are tired, the date is close, the average is right. And the answer is no. If the rule had not been written down beforehand, somebody would now say: &ldquo;Oh come on, one out of ten.&rdquo; It might well be you.</p>
 {table(['Eval rule in the SOW', 'Why it is there'], [
     ['Labels made by the claims lead before the build', 'You cannot tune the system to your own guesses about the right answer'],
     ['Bar signed by the sponsor: 90 percent urgency on 300 emails', 'Nobody argues about good enough after the fact'],
@@ -416,7 +469,12 @@ K.lesson('prove', 'Weeks 7 and 8: evals as sign off and the security review', f'
     ['Who can see which documents', 'Groups from the identity provider, filtered before retrieval. Access is logged'],
     ['What personal data is in prompts', 'Names and addresses are replaced with tokens before the model call and put back after'],
     ['What happens if the model is wrong', 'The handler sees the cited section and decides. Low confidence goes to a person. A kill switch routes all mail to the old queue']])}
+<h3>The other examiners</h3>
+<p>In the same weeks somebody from security sits opposite you. They do not want to stop you. They want to be able to sleep at night. Five questions, and for each an answer without &ldquo;should&rdquo;. &ldquo;The names are replaced before anything goes to the model.&rdquo; Not: &ldquo;The names should not end up there.&rdquo;</p>
+<p>If you do not know one, then say: &ldquo;I do not know, by Thursday.&rdquo; And then on Thursday.</p>
 {story('The deployer owns the answer', 'February 2024', '<p>In Moffatt v Air Canada, a tribunal in British Columbia found the airline responsible for what its website chatbot told a customer about a bereavement refund, and rejected the argument that the bot was a separate entity. The airline paid about 812 Canadian dollars. That is why Brightfield\u2019s assistant cites the policy section and leaves the decision to the handler.</p>', 'https://www.mccarthy.ca/en/insights/blogs/techlex/moffatt-v-air-canada-misrepresentation-ai-chatbot')}
+<h3>The passage from the policy next to it</h3>
+<p>The airline had to pay, not much, but it became known all over the world. The machine had said something, and the company was responsible for it. This is why with us the passage always stands next to it, and why Hana decides. This is not a decoration for the lawyers. It is what makes the whole thing usable: she looks at it, and in three seconds she knows whether it is right.</p>
 {see('fde', 'fd-evals', 'Evals the customer signs', 'Building the labelled set with experts, label agreement and the signed rubric.')}
 {see('fde', 'fd-secreview', 'Passing the security review', 'Questionnaires, the data flow diagram, trust boundaries and the LLM questions.')}
 {see('fde', 'fd-comply', 'Privacy and compliance', 'Where data may live and travel, processors and retention.')}
@@ -424,13 +482,26 @@ K.lesson('prove', 'Weeks 7 and 8: evals as sign off and the security review', f'
 ''', kw=['evals', 'sign off', 'critical cases', 'pass bar', 'security review', 'data flow diagram', 'retention', 'deployer liability'])
 
 K.lesson('ship', 'Weeks 9 and 10: package, release, observe and the incident drill', f'''
-{talk('Shipping is like opening a new bridge. You do not send every car across on the first morning. You check the load, open one lane for a few cars, watch closely and keep a way to close it in seconds. At Brightfield the system goes into a container image, crosses into the customer network as a checked bundle, and starts with five handlers. A flag can switch the AI off and send every email back to the old queue. Then you practise using that switch, before you ever need it for real.')}
+<h3>Five files on the table</h3>
+<p>You have built it, it is proven. Now it has to go to a place where there is no internet and where you are not allowed to touch anything. What you hand over are five files. None is long. Read them like somebody who has never seen you.</p>
 {cfg('Dockerfile', DOCKERFILE, {1: 'The customer network has no internet access for builds, so dependencies come from the bundle.', 5: 'pip installs only from the shipped wheels, never from a public index.', 7: 'Run as a user that is not root.'}, 'dockerfile')}
+<p>The first says how the parcel is packed. Everything that is needed is already in it, since nothing can be downloaded there. And it does not run as the master of the house but as a guest.</p>
 {cfg('compose.yaml', COMPOSE, {3: 'Images come from the customer\u2019s own registry.', 7: 'Outbound calls go through the company proxy.', 9: 'The kill switch flag, read on every request.', 10: 'The model version is pinned.', 12: 'The SFTP drop is mounted read only.'}, 'yaml')}
+<p>The second says who talks to whom. Look for the line with the switch. And for the one where the version is fixed. If it said &ldquo;latest&rdquo; there, then some morning you would have a different model without having done anything.</p>
 {cfg('values.yaml (Helm)', HELM, {4: 'Two copies, so one can restart without downtime.', 6: 'The same kill switch flag as in Compose.', 8: 'The canary: five named handlers use the AI first.'}, 'yaml')}
+<p>The third is the same for a larger installation: two copies, so that one can fall over. And five names, the people who begin.</p>
 {cfg('seed.sql', SEED, {1: 'Every document has a group, so permissions can be enforced in one place.', 4: 'An index on the group column keeps the permission filter fast.'}, 'sql')}
+<p>The fourth sets up the shelves. Every document gets a group from the start. Whoever adds this later on always forgets one.</p>
 {cfg('make_bundle.sh', BUNDLE, {3: 'Stop on the first error.', 5: 'Checksums let the customer verify the bundle after it crosses on approved media.'}, 'bash')}
+<p>The fifth ties the parcel and seals it. If one byte is different on the other side, somebody notices.</p>
 {run('cap5_ship')}
+<h3>The new version is better, and is not allowed in</h3>
+<p>The provider has a new version. Flood better, water better, glass better. And with &ldquo;other&rdquo; it falls from 44 to 33 out of 50. In total 93 to 89 percent. BLOCKED.</p>
+<p>If you had only looked at the first three, you would have been pleased. If you had only looked at the total, you would have thought: four points, well. It is only in the one drawer that one sees that every third letter is now wrong there.</p>
+<h3>Two minutes past six</h3>
+<p>Then the exercise. 18:02 an alarm: 14 percent wrong, 10 are allowed. 18:06 the switch: AI off, everything goes back to the old queue. 18:07 looked at whether it is true. 18:30 a message to Mei with the time of the next one.</p>
+<p>Four minutes, and nobody yet knows the cause. This is right. First the water off, then look for the hole. Tomorrow is another day for the hole.</p>
+<p>Practise it on a Wednesday afternoon with cake. Let Mei press the switch herself. Afterwards she will sleep differently.</p>
 {steps('The release plan', [
     '<b>Gate</b>: the signed eval suite passes on the release build, including every critical case.',
     '<b>Canary</b>: five handlers for one week, with the old queue still running beside it.',
@@ -451,8 +522,14 @@ K.lesson('ship', 'Weeks 9 and 10: package, release, observe and the incident dri
 ''', kw=['Dockerfile', 'Compose', 'Helm', 'offline bundle', 'canary', 'kill switch', 'model regression', 'incident drill'])
 
 K.lesson('handover', 'Weeks 11 and 12: handover, adoption and the field report', f'''
-{talk('The project is not finished when it works. It is finished when it keeps working after you leave, the way a good teacher leaves a class that can carry on without them. In the last two weeks Mei\u2019s team runs everything while you watch, then you step back. Someone at Brightfield owns the prompts and the eval suite. Credentials you used are rotated. You check that handlers really use the tool, not just that they were trained. And you write one page to your own product team about what every insurer will need next.')}
+<h3>The swimming teacher lets go</h3>
+<p>There is a moment when the hand under the belly is no longer there, and the child has not noticed it yet. It swims. The teacher walks alongside with their arms folded, one metre away.</p>
+<p>In the last two weeks you walk alongside. Mei&rsquo;s team does everything. You say nothing, you write down.</p>
 {run('cap6_handover')}
+<h3>NOT READY</h3>
+<p>The program is strict. Everything is in place, except one thing: the passwords have not been changed. So: not ready. It feels petty. You have worked here for twelve weeks, they have given you cake, and now you are supposed to insist that they lock you out.</p>
+<p>Yes. On the last day, in the morning, together with the man from security. And write down when.</p>
+<p>Under it is the report to your own people. Four lines. What was the evidence, whom does it affect as well, what do we need. And one last sentence: that you have not promised the customer anything.</p>
 {table(['Handover item', 'Done means'], [
     ['Runbook', 'Start, stop, the kill switch, the restore steps and who to call, tested by Mei\u2019s team'],
     ['Owners', 'A named owner for the service, the prompts, the eval suite and the labels'],
@@ -461,11 +538,18 @@ K.lesson('handover', 'Weeks 11 and 12: handover, adoption and the field report',
     ['Adoption', 'Daily use by most handlers, and the time to first read reported each month'],
     ['Field report', 'Evidence, the pattern across customers and a clear ask to product, with no promise to the customer']])}
 {viz('fdcapgrade')}
+<h3>Five out of ten</h3>
+<p>In the animation the folder is examined that you hand in at the end. In the example somebody was in a hurry. The program works, the demonstration was brilliant. Five of the ten pages are missing, and two of them are critical: the signed test and the instructions.</p>
+<p>&ldquo;Resubmit.&rdquo; It seems harsh, but think about the first Monday afterwards. Something goes wrong. Nobody knows what to press, and nobody can say what was agreed as good. Then the brilliant demonstration is worth nothing.</p>
+<p>Tick what you would really have after such a project. Be honest. Next to each missing one stands the chapter that helps.</p>
 {field('the last two weeks', [
     ['Handlers were trained but two of them still skim the inbox', 'Sit with them, find what is missing, fix the friction that week'],
     ['Nobody wants to own the eval suite', 'Show Mei what breaks without it and agree an hour a week in her plan'],
     ['The customer asks you to stay three more months', 'Point to the handover plan, and pass the extension to the account team as a new piece of work'],
     ['The shared inbox connector took you a week', 'Write it up in the field report with the other customers who needed it']])}
+<h3>Friday</h3>
+<p>You give back your badge. Hana comes by once again. In the morning she now drinks her coffee sitting down, she says. On the way out you see through the glass that somebody opens your program, frowns, and calls Mei. Not you.</p>
+<p>You keep on walking.</p>
 {see('fde', 'fd-handover', 'Handover, training and ownership', 'Runbooks, the ownership matrix, reverse shadowing and the restore drill.')}
 {see('fde', 'fd-adopt', 'Adoption and change management', 'Power users, usage telemetry and the value report at renewal.')}
 {see('fde', 'fd-feedback', 'The field to product feedback loop', 'Field reports with evidence and cross customer patterns.')}
@@ -474,6 +558,29 @@ K.lesson('handover', 'Weeks 11 and 12: handover, adoption and the field report',
 ''', kw=['handover', 'runbook', 'owners', 'reverse shadow', 'credential rotation', 'adoption', 'field report', 'reuse'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What the twelve weeks were worth</h3>
+<p>Let us calculate it for Brightfield. 20 hours of skimming a week are gone, at 40 dollars an hour 800 a week, about 40,000 a year. The model costs under 70 a month. Your twelve weeks cost perhaps 90,000.</p>
+<p>On these numbers alone it takes a good two years, and an honest person says so. The rest is in the other line: from nine days to one. If a burst pipe is seen on the same day and not after a week and a half, then a wet floor remains a wet floor and does not become a mouldy house. If this saves only two large claims a month at 3,000 each, it is 72,000 a year. Have this second number confirmed by somebody from the customer, not by yourself.</p>
+<h3>A second example: the same twelve weeks in Kaunas</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Kaunas in Lithuania a company with 90 people insures farm buildings. Rasa Petrauskienė began there on a Monday in March. The manager, Mr Jankauskas, said: &ldquo;We need AI for the claims.&rdquo; She said thank you for the coffee.</p>
+<p>She sat next to a woman called Daiva for two mornings. The letters came by post, on paper, with photos of roofs. Daiva sorted them by the thickness of the envelope. &ldquo;Thick ones are bad.&rdquo; It was right surprisingly often.</p>
+<p>In the second week Rasa knew: 300 letters a week, twelve days until somebody reads one. In the third there was a sheet of paper with four sentences. One of them was: &ldquo;No roof with a hole lies there for more than a day.&rdquo; Mr Jankauskas said that this was not a technical requirement. She said no, it was not.</p>
+<p>The gatekeeper took eight days instead of six. In the meantime she had 200 old letters scanned and let Daiva write on each &ldquo;today&rdquo; or &ldquo;can wait&rdquo;. Daiva did it in the afternoons and talked about the farms while doing it. She knew most of them.</p>
+<p>In week five the son of the manager wanted an app with which farmers can photograph their roofs. A good idea. Nine days of work, two days of slack. She wrote it down with three ways. It became phase two.</p>
+<p>In week eight: 93 percent. And one letter was wrong. A thin envelope, one single sentence, in shaky handwriting: &ldquo;The roof has gone.&rdquo; The program had read &ldquo;The roof has gone well&rdquo;. It was marked as critical. She said no herself, before anybody else could.</p>
+<p>They found out that short letters were a problem altogether. Everything with fewer than ten words now goes straight to Daiva. It was the simplest line in the whole program.</p>
+<p>In week ten they practised. Daiva pressed the switch. She waited, looked at the pile of letters that was growing again, and then laughed.</p>
+<p>On the last day Rasa handed in her badge. In the folder were ten pages. The ninth had been written by Daiva: &ldquo;What to do if it reads nonsense.&rdquo; It was the best of all of them.</p>
+<p>In autumn there was a storm. 1,100 letters in four days. Nobody called Rasa. She read about it in the newspaper, and there was a photo of a farm with a new roof.</p>
+<h3>A wrong belief: now I know how it is done</h3>
+<p>You have worked your way through 41 chapters. You have a word for everything and an order for each problem. It is a lot, and you may be pleased about it.</p>
+<p>And at your first real customer nothing will be in the order that it was here. The contract is already signed, with a sentence in it that nobody can measure. The person like Mei is on parental leave. The gatekeeper says no.</p>
+<p>Then this course is not a map any more on which you can look up where you are. It is more like what is left over after many years of walking in the mountains: you see a slope and somehow know that it is better not to go across there. This feeling comes only from walking. But you no longer begin in slippers.</p>
+<h3>What you should take with you</h3>
+<p>Say thank you for the coffee and sit next to Hana. Two hours for a file from last night. Four sentences with a tape measure. A bare railway that goes round. Before the sorting, not afterwards. Nine out of ten can be a no. Water off, then look for the hole. And on the last day let yourself be locked out.</p>
+<p>These are the things from the whole course. Everything else you can look up.</p>
+<p>Something for today: choose something small that somebody around you is annoyed about, a club, a shop, a relative with a pile of paper. Sit next to them for one morning. Ask nothing about technology. In the evening write five lines. This is the first day of the first week, and it does not need permission from anybody.</p>
 {recap([
     '<b>Scoping</b>: shadow the users, count the pain, map the systems, pick the use case that passes the data gate, write acceptance tests and a model ADR with a cost range.',
     '<b>Change requests</b>: answer with effort, slack and options, never a silent yes or a flat no.',

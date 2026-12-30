@@ -235,17 +235,33 @@ console.log(one.stok);                         // typo in a response field
 
 PARTS = [
     part('generics', '🧬', 'Generics', '''
-<p>A <b>generic</b> is a type parameter, written <code>&lt;T&gt;</code>, that is filled in when the function or type is used. It keeps the connection between inputs and outputs: <code>first</code> of a number list is a number. A <b>constraint</b> with <code>extends</code> says what <code>T</code> must at least have.</p>
+<h3>The box that remembers what is in it</h3>
+<p>At a removal firm there are two kinds of boxes. On the first it says only &ldquo;things&rdquo;. Whatever you put in, afterwards you know no more than that there are things in it. On the second there is an empty line. If you pack in books, you write &ldquo;books&rdquo; on it, and when you unpack it in the new flat, you know before opening it: books. The box is the same for books, plates and shoes. But it remembers what it was filled with.</p>
+<p>A function that takes a list and returns the first item should work for lists of numbers and for lists of texts. If you write <code>any</code> for it, you have the first box. Something goes in, something comes out, and nobody knows what. A <b>generic</b> is the box with the empty line. The line is called <code>T</code> by habit and stands in angle brackets.</p>
 [[generics]]
+<p><code>first&lt;T&gt;</code> reads like this: you get a list of something, let us call it T, and you return a T or nothing. If you hand in numbers, T becomes &ldquo;number&rdquo;. You do not have to write this down, TypeScript fills in the line by itself. In the same way <code>tag</code> becomes a text.</p>
+<p>Not every content suits every box. If you want to find the slowest test, there has to be a time in it. That is what <code>extends { ms: number }</code> says: T may be anything as long as it has a field <code>ms</code> with a number. This is called a <b>constraint</b>.</p>
+<p>Look at what comes out of <code>slowest</code>. Not just &ldquo;something with ms&rdquo; but the complete object, with its name. That is why <code>top.name</code> works. The box has not forgotten anything on the way.</p>
+<p><code>ApiResponse&lt;T&gt;</code> does the same for a shape. An answer always has a status, but what is in <code>data</code> is different each time. So there is an empty line for it.</p>
 <div class="tip">Generics are why Playwright's <code>test.extend&lt;{ cart: CartPage }&gt;()</code> knows the type of every fixture, and why <code>response.json()</code> in a typed client can return your response type ({{ch:ts-testing}}).</div>
+<p class="key">A generic is an empty line that is filled in on use. It connects what goes in with what comes out, and with extends you say what must be there at least.</p>
+<p>A rule of thumb against overdoing it: if T appears only once in the whole function, you do not need it. The empty line makes sense only when two places are connected by it.</p>
 ''', qa=['Playwright'], qa_why='Typed fixtures, typed API clients and test data builders are all built with generics.',
         kw=['generics', 'type parameter', '<T>', 'generic constraint', 'extends', 'default type parameter', 'generic type', 'inference']),
     part('keyof', '🔑', 'typeof, keyof and indexed access', '''
-<p><code>typeof value</code> turns a value into a type, <code>keyof T</code> gives the union of its keys, and <code>T[K]</code> reads the type of one property. Together they let a function accept only real keys and return the right type for each one.</p>
+<h3>The key cabinet and its list</h3>
+<p>In a school there is a key cabinet. On the inside of the door hangs a list: gym, music room, cellar. The list was not invented by anybody. It was copied from the hooks. If a hook is added, the list is written anew. And whoever asks for a key has to choose a name from the list. For &ldquo;gymm&rdquo; there is no key.</p>
+<p>TypeScript can make such lists by itself, straight from the thing. <code>typeof defaults</code> looks at an object and derives its shape from it. <code>keyof</code> makes a list of the names from that. And <code>Config["timeout"]</code> looks at what hangs on this hook, here a number.</p>
 [[keyof]]
+<p>The function <code>setting</code> puts all three together. It accepts only names that are on the list, and that is what <code>K extends ConfigKey</code> says. And its result is <code>Config[K]</code>: whatever hangs on the hook that was asked for. If you ask for &ldquo;timeout&rdquo;, you get a number. If you ask for &ldquo;headless&rdquo;, you get yes or no.</p>
+<p>The proofreader finds two mistakes. &ldquo;timout&rdquo; is not on the list, and she shows which names there are. And the address is a text and not a number.</p>
+<p>The nice thing is that nothing has been written twice. If you add a setting to <code>defaults</code>, the list knows about it, and so does the function. With a list written by hand somebody would forget it at some time.</p>
+<p class="key">typeof makes a type out of a value, keyof a list of its names, and T with a name in brackets gives the type of that field. So the types follow the data by themselves.</p>
 ''', kw=['typeof type', 'keyof', 'indexed access type', 'T[K]', 'lookup type', 'K extends keyof T', 'Partial']),
     part('utility', '🧰', 'Utility types', '''
-<p>TypeScript ships with type helpers that change existing types instead of writing new ones by hand.</p>
+<h3>Copies with parts covered</h3>
+<p>An authority keeps a file on every person: number, address, name, role, password. But not everyone gets the whole file. For the neighbourhood list the password is covered up. For a new application the number is still missing, since it is given out only later. For a change of address you hand in a sheet on which only this one field is filled in. Nobody types out the file for this. You take a copy and cover something up.</p>
+<p>The <b>utility types</b> are such ready-made templates for covering up.</p>
 <div class="tw"><table class="jt"><tr><th>Helper</th><th>Gives</th></tr>
 <tr><td><code>Partial&lt;T&gt;</code> <code>Required&lt;T&gt;</code></td><td>every property optional, or every property required</td></tr>
 <tr><td><code>Pick&lt;T, K&gt;</code> <code>Omit&lt;T, K&gt;</code></td><td>only some keys, or all but some keys</td></tr>
@@ -255,39 +271,101 @@ PARTS = [
 <tr><td><code>NonNullable</code> <code>Exclude</code> <code>Extract</code></td><td>remove null and undefined, remove or keep union members</td></tr>
 </table></div>
 [[utility]]
+<p>At the top there is the complete file, <code>User</code>. Everything else is derived. <code>NewUser</code> is a user without a number. <code>PublicUser</code> is one without a password. <code>UserPatch</code> first takes only name and email and then makes both optional, which is exactly what a change request sends. <code>Lookup</code> is a register with one list for each role.</p>
+<p><code>Fetched</code> has to be read from the inside out. What does the function return, a promise. What is in it. That is the type. So the result of a function has a name without anybody having written it down.</p>
+<p>If a telephone number is added to <code>User</code> tomorrow, all these copies have it at once.</p>
+<h3>The password that slipped through</h3>
+<p>Now look at the line with <code>leaked</code>. A <code>PublicUser</code> must not have a password. But one is in there, and nobody complains. The last word in the output says <code>true</code>. How is that possible.</p>
+<p>The rule is this. If you write out an object directly, TypeScript checks for extra fields, as you can see with <code>bad</code>. If you copy it in with three dots, it does not. It only makes sure that everything required is there. A copy with something additional still fits the outline.</p>
 <div class="warn">Look at the <code>leaked</code> line: spreading an object with extra fields into a typed variable is allowed, so a password can slip into a "public" object. Types describe what must be there, not what must be absent. API tests must still check that secret fields are not in the response.</div>
+<p class="key">Derive types from one main type instead of writing them several times. Types guarantee what is there, but not that nothing else is there.</p>
+<p>So never rely on a type to hide something. Build the public object field by field, or check in a test that the answer does not contain a password.</p>
 ''', qa=True, qa_why='Omit and Pick model create requests and public responses, and the leaked password shows what types alone cannot prove.',
         kw=['utility types', 'Partial', 'Required', 'Pick', 'Omit', 'Record', 'Readonly', 'ReturnType', 'Parameters', 'Awaited', 'NonNullable', 'Exclude', 'Extract', 'excess property check']),
     part('mapped', '🗺️', 'Mapped and conditional types', '''
-<p>A <b>mapped type</b> loops over keys: <code>{ [K in keyof T]: … }</code>. It can rename keys with <code>as</code> and add or remove <code>readonly</code> and <code>?</code>. A <b>conditional type</b>, <code>T extends U ? X : Y</code>, chooses a type, and <code>infer</code> captures part of a type, such as the element of an array or the value inside a promise.</p>
+<h3>The stamp that goes through the whole register</h3>
+<p>A librarian gets a stamp: &ldquo;checked, yes or no&rdquo;. He goes through the register from A to Z and makes a new list. For each book there is now the same title, but beside it, instead of the author, there is a yes or no. He did not need an instruction for each book. &ldquo;For every title, do this&rdquo; was enough.</p>
+<p>A <b>mapped type</b> goes through the names of a type like this and builds a new one from them. <code>{ [K in keyof T]: boolean }</code> says: for every name K in T there is a field with yes or no.</p>
 [[mapped]]
+<p><code>Flags</code> is precisely this stamp. <code>Getters</code> goes further and changes the names as it goes along. <code>retries</code> becomes <code>getRetries</code>, with a capital letter in the middle. <code>Mutable</code> takes something away: the minus in front of <code>readonly</code> removes the lock from every field.</p>
+<h3>The sorting machine with a peephole</h3>
+<p>In a mint there is a machine that sorts coins. If the coin is large, it goes to the left, otherwise to the right. A <b>conditional type</b> decides in the same way: <code>T extends U ? X : Y</code>. If T fits U, take X, otherwise Y.</p>
+<p>What is special is the word <code>infer</code>. It is a peephole. &ldquo;If this is a list of something, look at what the something is, and give it to me.&rdquo; So <code>ElementOf&lt;string[]&gt;</code> becomes simply <code>string</code>. And <code>Unwrap</code> looks into a promise and takes out what will be in it.</p>
+<p><code>NonEmpty</code> throws things out of a choice. If the answer is <code>never</code>, it means &ldquo;nothing&rdquo;, and nothing disappears from a union. From four possibilities, a, the empty text, null and b, only a and b remain. The proofreader immediately objects to an empty text.</p>
 <div class="note">Conditional types are <b>distributive</b> over unions: <code>NonEmpty&lt;"a" | ""&gt;</code> is checked one member at a time, which is how <code>Exclude</code> and <code>NonNullable</code> are written.</div>
+<p class="key">Mapped types repeat a rule for every field, conditional types decide, and infer takes out what is inside. Most of the utility types are built from exactly these.</p>
+<p>You will read such types far more often than write them. In most projects the ready-made ones from the last section are enough. But if an error message from a library talks about <code>infer</code>, you now know that somebody is looking through a peephole.</p>
 ''', kw=['mapped types', 'key remapping', 'as', 'Capitalize', '-readonly', 'conditional types', 'infer', 'distributive conditional types', 'never']),
     part('template', '🧵', 'Template literal types', '''
-<p>Template literal types describe patterns of strings, built from other string types. They type routes, CSS values, event names and test ids, and the compiler checks every literal you write.</p>
+<h3>The number plates</h3>
+<p>A policeman notices a forged number plate at once. He does not know all the plates in the country. But he knows how they are built: two letters, two digits, two letters, four digits. Something that does not follow this pattern cannot be real.</p>
+<p>Texts often have a pattern as well. An address begins with <code>/v1</code> or <code>/v2</code>. A test id begins with <code>btn-</code>. A width ends in <code>px</code> or <code>%</code>. <b>Template literal types</b> describe such patterns, with the same backticks that you know from texts.</p>
 [[template]]
+<p><code>Endpoint</code> is put together from three choices: three methods, two versions, two resources. Three times two times two makes twelve texts, and TypeScript knows them all. In the error message for &ldquo;PUT /v1/orders&rdquo; you can even see it list all twelve.</p>
+<p><code>TestId</code> is more open. The beginning is fixed, after that any text may follow. &ldquo;btn-checkout&rdquo; fits, &ldquo;button-checkout&rdquo; does not.</p>
+<p>The part with <code>Events</code> combines this with the last section. For <code>pass</code> there must be a function <code>onPass</code>, for <code>fail</code> one called <code>onFail</code>. And each gets just the data that belong to it. So in <code>onFail</code> there is an <code>error</code>, in <code>onPass</code> there is none.</p>
+<p class="key">Template literal types describe how a text is built. They find typing mistakes in addresses, ids and event names that otherwise only show up while running.</p>
+<p>Be careful with multiplying. Twelve is nice. If you combine five lists with twenty entries each, that would be 3,200,000, and TypeScript refuses.</p>
 ''', qa=True, qa_why='Typed routes and test id patterns stop typos in endpoints and locators.',
         kw=['template literal types', 'string patterns', 'Capitalize', 'Uppercase', 'route types', 'event names', 'data-testid']),
     part('satisfies', '✔️', 'satisfies', '''
-<p>An annotation such as <code>const x: Record&lt;string, Project&gt;</code> replaces the type of the value with the wider annotation, so the exact keys are lost. <code>satisfies</code> checks the value against the type but keeps the precise type that was inferred. It is ideal for configuration objects.</p>
+<h3>Checking the suitcase without locking it up</h3>
+<p>Before a journey a father checks his son&rsquo;s suitcase. There are two ways. In the first he looks into it, nods, closes it and writes &ldquo;holiday things&rdquo; on it. Later nobody knows any more whether the swimming trunks are in it. In the second he looks into it, compares it with the list, nods and leaves it open. The check is the same, but afterwards you still see everything.</p>
+<p>If you write a type behind a name, <code>const x: Record&lt;string, Project&gt;</code>, that is the first way. The value is checked, and after that TypeScript remembers only what was written on the outside. <code>satisfies</code> is the second. It checks, and forgets nothing.</p>
 [[satisfies]]
+<p>With <code>annotated</code> you may ask for <code>tablet</code> although there is none. The label says &ldquo;any names&rdquo;, and so nobody complains. While running you get <code>undefined</code>.</p>
+<p>With <code>projects</code> TypeScript still knows that there are exactly two entries. <code>projects.mobile.retries</code> is definitely there, and nobody has to check whether it is missing. If somebody writes <code>tablet</code>, it is circled in red. And yet the shape was checked: a browser called &ldquo;edge&rdquo; is refused.</p>
 <div class="tip"><code>playwright.config.ts</code> uses <code>defineConfig</code> for the same reason. With your own config objects, <code>satisfies</code> gives typo checking and auto complete at the same time.</div>
+<p class="key">A type annotation replaces what is known, satisfies only checks and keeps what is known. Use it for configurations and fixed tables.</p>
 ''', qa=['Playwright'], qa_why='Test configuration objects get both type checking and precise auto complete.',
         kw=['satisfies', 'type annotation', 'widening', 'config object', 'as const satisfies', 'precise types']),
     part('exhaustive', '🧱', 'Exhaustive checks with never', '''
-<p>With a discriminated union, a <code>switch</code> on the shared field narrows each case. Passing the leftover value to a function that takes <code>never</code> makes the check <b>exhaustive</b>: add a new kind to the union and every switch that forgot it becomes a compile error.</p>
+<h3>The new kind of waste</h3>
+<p>In a town there are four bins: paper, glass, organic, other. The sorting plant has a belt for each. One day the town introduces a fifth, for metal. In all the houses the new bin is set up. Only at the plant did nobody think of it. The metal runs along the belt to the end and falls on the floor.</p>
+<p>It would be good if at the end of the belt there stood somebody who raises the alarm as soon as anything at all arrives there. As long as everything is sorted, he has nothing to do. If something comes, a belt is missing.</p>
 [[exhaustive]]
+<p>A test step can be four things here: open, click, fill in, check. Each has a field <code>kind</code>, and <code>switch</code> sorts by it. In every branch TypeScript knows which data are there. With <code>fill</code> there is a <code>value</code>, with <code>click</code> there is not.</p>
+<p>At the end stands <code>assertNever</code>. It accepts only the type <code>never</code>, which means nothing at all. As long as all four cases have been dealt with, nothing is left over, and everything is fine. In <code>describeOld</code> two are missing. Then something arrives at the end of the belt, and the proofreader names what: fill and expectText.</p>
+<p>The great thing about it becomes clear in half a year. Somebody adds a fifth step, <code>hover</code>. At once all the places in the project that have not thought of it turn red. Nobody has to look for them.</p>
+<p class="key">Pass what is left over at the end to a function that accepts never. If a new kind is added later, TypeScript shows every place that has forgotten it.</p>
 ''', qa=True, qa_why='Keyword driven and data driven frameworks model their steps as unions, and exhaustive checks keep every runner up to date.',
         kw=['discriminated union', 'exhaustive check', 'never', 'assertNever', 'switch', 'keyword driven', 'state machine']),
     part('assertions', '🛂', 'Assertion functions and branded types', '''
-<p>An <b>assertion function</b> with <code>asserts value is T</code> narrows the type after the call, or throws. Test helpers such as <code>expect(x).toBeDefined()</code> cannot narrow types, but your own assertion functions can. A <b>branded type</b> adds an invisible tag to a primitive so two kinds of string id cannot be mixed up.</p>
+<h3>The ticket inspector at the platform gate</h3>
+<p>At the entrance to the platform somebody checks tickets. Whoever has none does not get past. That is why the conductor on the train no longer needs to ask whether there is a ticket at all. Everyone who is here has one.</p>
+<p>An <b>assertion function</b> is such a gate. It checks something and either lets you pass or throws an error. The wording <code>asserts value is …</code> tells TypeScript what holds from here on.</p>
 [[assertions]]
+<p><code>assertDefined</code> demands that a value is there. An address from the environment could be missing. After the gate, <code>base</code> is definitely a text, and <code>toUpperCase</code> is allowed. Without it you would have to ask again in every line.</p>
+<h3>Two keys that look the same</h3>
+<p>In a hotel the key to the room and the key to the safe are the same size and the same colour. Sooner or later somebody will stand in front of the wrong door. So a red ribbon is tied to one and a blue one to the other.</p>
+<p>A number for an order and a number for a customer are both simply texts. If you swap them, TypeScript notices nothing. A <b>branded type</b> ties a ribbon to them. <code>OrderId</code> is a text with an additional mark that exists only in the margin. While running it is an ordinary text.</p>
+<p>The only way to get the ribbon leads through <code>asOrderId</code>. This function checks the pattern and then hands it out. After that nobody can cancel an order with the number of a customer, and not with a text typed in just like that either. Both red circles in the output show it.</p>
+<p class="key">An assertion function is a gate, and behind it something is certain. A branded type is a coloured ribbon, so that two texts with different meanings are not mixed up.</p>
+<p>It is worth the effort where a mix-up is expensive: account numbers, amounts in different currencies, order and customer numbers. For the title of a page nobody needs a ribbon.</p>
 ''', qa=True, qa_why='Required environment variables and typed ids are checked once, and the rest of the test can rely on them.',
         kw=['assertion function', 'asserts', 'asserts value is', 'branded type', 'nominal typing', 'opaque type', 'type safety', 'environment variables']),
     part('scenario', '🎬', 'Real world scenario: typed API routes', '''
+<h3>The shelf that sorts itself</h3>
+<p>In a well-kept spare parts store the label says everything. &ldquo;Shelf 7, compartment 3, M6 screw.&rdquo; If you read the label, you know where to go and what you will find in your hand. Nobody has to ask.</p>
+<p>Let us try to turn the address of an interface into such a label. From the text &ldquo;GET /products/:id&rdquo; it should follow by itself that an <code>id</code> is needed and that a single product comes back.</p>
 <div class="scenario"><b>The situation</b>API tests often read the wrong field or forget a path parameter. The team wants the route string itself to decide the parameters and the response type.</div>
 [[scenario]]
-<p>A conditional type with <code>infer</code> pulls <code>:id</code> out of the route string, and the <code>Routes</code> map gives the response type. A missing parameter or a typo such as <code>stok</code> is now a compile error. Tools such as openapi-typescript generate a map like <code>Routes</code> from the API's OpenAPI file, so the types follow the real API.</p>
+<p><code>Routes</code> is the register. On the left stands the address, on the right what comes back. In practice this register is not written by hand but created from the description of the interface, the OpenAPI file.</p>
+<p><code>Params</code> is the clever part. It looks at the text and searches for a colon. &ldquo;If there is something with a colon and later a slash, take out the name in between, and look at the rest.&rdquo; At the end stands an object with one field for each name found. For &ldquo;/products/:id&rdquo; that is <code>{ id: string }</code>, for &ldquo;/products&rdquo; it is empty.</p>
+<p>In use you see what it is good for. In the first red circle the <code>id</code> is missing. In the output you can see what would have happened: <code>GET /products/undefined</code>. The second is a typing mistake, <code>stok</code>, and the proofreader even suggests what was probably meant.</p>
+<h3>A second example: the cable car of Mestia</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Irakli and Tamta write the software for the display boards of a cable car near Mestia. There are messages of various kinds: the car is running, it is closed because of wind, it is being serviced, the last ride is at a certain time. In the first version a message is an object with six fields, and all of them may be missing: <code>text?</code>, <code>wind?</code>, <code>until?</code>, <code>lastRide?</code>, <code>reason?</code>, <code>open?</code>.</p>
+<p>One evening in March the board says: &ldquo;Open. Closed until undefined.&rdquo; Forty people are standing in the snow and look at each other.</p>
+<p>Tamta draws four slips of paper on the table, one for each kind of message, and writes on them only what belongs there. For &ldquo;wind&rdquo; the speed and the time until when. For &ldquo;service&rdquo; the reason and the date. For &ldquo;running&rdquo; the time of the last ride. For each a word at the front that says which slip it is. This is how it goes into the code, as a union with a field <code>kind</code>. &ldquo;Open and closed at the same time&rdquo; can no longer be written down.</p>
+<p>There are three programs that read the messages: the board, the telephone announcement and the website. All three get a <code>switch</code> with the alarm at the end. In May a fifth kind is added: &ldquo;evening ride with music&rdquo;. Tamta adds it to the union. In the same second two red circles appear. The website had been thought of. The board and the telephone announcement had not.</p>
+<p>For the speeds of the wind they do something else. The measuring device supplies metres per second, the rule of the authority speaks of kilometres per hour. Both are numbers, and in the winter somebody had once compared 15 with 50 and had thought that all was well. 15 metres per second are 54 kilometres per hour. Since then the two carry coloured ribbons, and there is exactly one function that turns the one into the other.</p>
+<h3>A wrong belief: the more complicated the types, the better the code</h3>
+<p>There is a kind of ambition that ends in types which nobody understands any more, not even the person who wrote them. An error message that is forty lines long helps nobody. Ask with each one: which mistake does this prevent, and has anybody ever made it. A union with a field <code>kind</code> prevents a great deal and can be read by everybody. If a type needs an explanation longer than itself, look for a simpler way.</p>
+<p class="key">Let the address of an interface determine what is needed and what comes back. Such registers are generated from the OpenAPI file and not typed by hand.</p>
+<h3>What you should take with you</h3>
+<p>A generic is an empty line on a box. Lists of names are copied from the hooks and not invented. From one complete file you make copies with parts covered, but covering up is not a safeguard. A stamp goes through the whole register, and a peephole looks inside. Patterns describe texts. Check the suitcase without locking it. At the end of the belt somebody is standing and raising the alarm. And two keys that look the same get different ribbons.</p>
+<p>Something for today: look in your code for an object with several optional fields. Write down which combinations really occur. If there are three or four, turn it into a union with a field <code>kind</code>, and look at which checks for missing values you can delete afterwards.</p>
 ''', qa=True, kw=['typed API client', 'route types', 'path parameters', 'infer', 'OpenAPI', 'openapi-typescript', 'response types']),
 ]
 

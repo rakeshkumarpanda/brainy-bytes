@@ -121,37 +121,83 @@ PIPE = '''- task: AzureLoadTest@1
     resourceGroup: $(loadTestResourceGroup)'''
 
 K.lesson('why', 'Why run JMeter in the cloud', f'''
-{talk('One laptop can make a few hundred or a few thousand users. A big sale or a national exam result can bring far more, from many cities at once. The cloud lets you rent many load machines for an hour, start them in the regions where your users live, and switch them off when the test ends. There are three common ways: your own containers on Docker or Kubernetes, a managed service like Azure Load Testing or Distributed Load Testing on AWS, or a commercial JMeter platform such as BlazeMeter or OctoPerf.')}
+<h3>Marquees for one weekend</h3>
+<p>A village celebrates its 800th anniversary. 4,000 guests are expected, and the community hall holds 150. Nobody would think of building a hall for 4,000. One rents marquees, tables and benches, for three days, and on Monday it is all gone again.</p>
+<p>With big load tests it is the same. For 50,000 users one would need 20 strong computers. Three times a year for an hour. For the rest of the time they would stand in the cellar and gather dust. So one rents them. This is what the cloud is: computers belonging to somebody else that one can have within a minute and give back after an hour.</p>
+<h3>The second reason: from where</h3>
+<p>The people do not all live in the same building as your server. A customer in Sydney waits for the light in the cable alone. From Europe to Australia and back is more than a quarter of a second. If you test from the room next door, you will never see this. In the cloud you can say, &ldquo;Two of them in Ireland, two in Mumbai, one in São Paulo.&rdquo;</p>
 {table(['Way', 'You manage', 'Good when'], [
     ['Own machines with RMI distributed mode', 'Machines, network, firewall, RMI keys', 'A lab with fixed machines'],
     ['Own containers on Docker or Kubernetes', 'Images, cluster, results storage', 'You already run a cluster near the system'],
     ['Azure Load Testing', 'The plan and a YAML file', 'Systems on Azure, pipelines in Azure DevOps or GitHub'],
     ['Distributed Load Testing on AWS', 'A solution you deploy into your account', 'Systems on AWS, tests from several regions'],
     ['Commercial platforms', 'The plan, the service does the rest', 'Teams that want reports and support out of the box']])}
+<h3>Five ways, from &ldquo;do everything yourself&rdquo; to &ldquo;just upload&rdquo;</h3>
+<p>At the top you have computers of your own and do everything yourself. At the bottom you upload your plan, enter a card number, and get a finished report.</p>
+<p>In between it is like eating. You can cook for yourself, you can order ingredients in a box with a recipe, or you can go to a restaurant. The further down, the less work, and the more expensive per portion. If you test once a year, go to the restaurant. If you test every night, learn to cook.</p>
+<p>If your company already is with one of the big providers, take theirs. The difference between the services is smaller than the trouble of getting a new supplier through your purchasing department.</p>
 {note('The cloud changes nothing about the rules. Only load test systems you own or have written permission to test, and tell the people who run them first. A big test from the cloud looks just like an attack to a firewall.', 'warn')}
+<h3>When the cloud is not needed at all</h3>
+<p>Before you rent anything, do the sum from the chapter on the workload. 18,000 orders in one hour, six pages each, are 162 users who think. A single ordinary laptop can do this and is bored while doing it. For most companies in the world this is the largest day of the year.</p>
+<p>The cloud is needed if one computer is really not enough, and you have measured this. Or if you want to know what it feels like from far away. Or if your line at home is too thin. Or if the test has to run every night and no laptop is supposed to be left switched on.</p>
+<p>&ldquo;We want 100,000 users&rdquo; is often a wish and not a result. Ask politely where the number comes from. In many cases somebody has mixed up the visitors per day with the visitors at the same time. 100,000 visitors per day who each stay for three minutes are about 200 at the same time on average, and perhaps 800 at the busiest moment.</p>
 ''', kw=['cloud', 'Kubernetes', 'Azure Load Testing', 'AWS', 'BlazeMeter', 'OctoPerf'])
 
 K.lesson('engines', 'Engines: every copy runs the whole plan', f'''
-{talk('The managed services do not use the old RMI distributed mode. They start many independent copies of JMeter, called engines or tasks. Each engine runs the whole plan with its own threads, writes its own results, and the service merges them at the end. So the total users are threads times engines. Azure gives the example of 1000 virtual users as 250 threads on 4 engines, and suggests staying under 250 threads per engine. AWS says the same in its own words: task count times concurrency. In the animation, plan the engines for your test.')}
-{viz('jmcloud')}
+<h3>The photocopied sheet of music</h3>
+<p>A choir director has a song for four voices and wants it louder. She photocopies the sheet and gives it to three more choirs. Now four choirs are singing. Each one sings the whole song, from the first to the last bar, and not a quarter of it.</p>
+<p>This is the most important idea in this chapter, and the one that is most often misunderstood. In the cloud there is no distribution. If your plan says 1,000 users, and you start four engines, then you do not get 4 times 250. You get four times 1,000. An engine is a computer with JMeter on it, and each engine runs the complete plan.</p>
 {eq('total users = threads per engine × engines')}
+{viz('jmcloud')}
+<h3>Planning in the animation</h3>
+<p>You need 1,000 users. 250 per engine is what Azure recommends as a guide. 1,000 ÷ 250 = 4 engines. So in the plan it has to say 250, and best of all as a property, so that you need not change the plan.</p>
+<p>Second suggestion: 1,000 in one engine. The animation warns. It might even go well if your plan is light. In the last chapter you learned how to find out.</p>
+<p>Third: the tick at &ldquo;Split the CSV&rdquo; is taken away. Now all four read the same file from the top.</p>
 {run('split')}
+<h3>Dealing out like a pack of cards</h3>
+<p>Ten users, three engines. The program deals them out like cards: the first to 1, the second to 2, the third to 3, the fourth to 1 again. In the end 4, 3 and 3.</p>
+<p>Without this user1 would log in on all three at the same time. Many systems then throw out the first one. You would see errors that do not exist in reality, and you would look for them for a long time. Azure can do this splitting itself with one line, splitAllCSVs. Elsewhere you do it beforehand with a small script.</p>
 {gotcha('If every engine reads the same users.csv from the top, the same user logs in from 4 engines at once, and sessions clash. Split the file across engines (Azure has splitAllCSVs for this), or build the user name from the engine number.')}
+<h3>What else should not exist twice</h3>
+<p>Think of everything that has to be unique: numbers for orders, e-mail addresses, file names. If the plan counts &ldquo;order 1, order 2, order 3&rdquo;, then with four engines there are four orders with the number 1. Put the number of the engine in front: 2-0001, 3-0001.</p>
+<h3>The ramp up is copied as well</h3>
+<p>A detail that surprises many people. If your plan says &ldquo;250 users within 60 seconds&rdquo; and you start four engines, then all four begin at the same moment. So it is not 250 but 1,000 users within 60 seconds. The slope is four times as steep.</p>
+<p>This may be what you want. If not, then make the ramp up four times as long, so 240 seconds. Then together they climb at the pace that you had in mind.</p>
+<p>The same goes for everything that has to do with a speed. If the plan has a Constant Throughput Timer with 600 per minute, then four engines make 2,400 per minute. So divide this number as well. A good habit: write a small table on paper before each big run. On the left what is in the plan, on the right the same times the number of engines. Look at the right-hand column and ask yourself, &ldquo;Is this what I promised the people from the server?&rdquo;</p>
 ''', kw=['engine', 'engine instances', 'threads per engine', 'splitAllCSVs', 'virtual users'])
 
 K.lesson('local', 'Try the engine pattern on your own machine', f'''
-{talk('You can see the whole idea with no cloud at all. We started three JMeter processes at the same time on one machine, each running the same plan with 5 users and its own results file. Then we joined the three files, keeping only one header line, and built one dashboard from the joined file. This is exactly what a cloud service does for you, only on many machines.')}
+<h3>The dress rehearsal in the living room</h3>
+<p>Before a theatre group rents a hall, it rehearses in the living room. The sofa is the ship, and the kitchen chair is the throne. All the mistakes that have to do with the text come to light there, for free.</p>
+<p>You can try out the whole idea of the cloud on one computer. Three JMeters at the same time. Each has its own results file, and at the end you put them together.</p>
 {jplan('engine', 'One plan, many engines: users and duration from properties', ENGINE, notes=[
     ('Shoppers', 'Number of Threads ${__P(users,5)}, Duration ${__P(secs,10)} seconds.'),
     ('Uniform Random Timer', '200 ms plus up to 200 ms before each sampler.')], run=False)}
 {term(THREE, 'Real run of three engines on Linux')}
+<h3>What happened there</h3>
+<p>Three times the same command, and each with an & at the end. This means, &ldquo;Do it in the background, I will go on typing.&rdquo;</p>
+<p>After ten seconds three summaries come: 141, 138 and 144 samples. 14.0, 13.7 and 14.4 per second. They are similar but not equal, since each one has its own random pauses.</p>
+<p>Then the putting together. head -1 takes the first line, the headings, from one file. tail -n +2 takes everything from the second line on, from each of the three. All of it goes into one file. Then jmeter -g makes the report.</p>
+<p>141 + 138 + 144 = 423. In the report it says 423. Nothing was lost.</p>
+<p>And 14.0 + 13.7 + 14.4 = 42.1. The report says 43.1 per second. Why not exactly the same? Each file has its own beginning and end, and in the joined one it is calculated from the very first to the very last. Small differences of this kind are normal.</p>
 {run('merge')}
+<h3>What you must never add up</h3>
+<p>Samples you may add up. Throughput roughly as well. Percentiles never.</p>
+<p>Engine 1 has a 95% line of 200 ms, engine 2 one of 1,000. The common one is not 600. It depends on how many samples there are above and below, and for this you need all the single values. This is why the files are joined first and the report is made afterwards, and not the other way round.</p>
+<p>The same goes for the clock. If one of the computers is wrong by two minutes, then its samples are shifted by two minutes in the curves. In the cloud the clocks are usually set automatically. With computers of your own, look.</p>
 {note('On Windows PowerShell start each engine with <code>Start-Process jmeter.bat -ArgumentList "-n -t engine.jmx -l engine1.jtl -Jusers=5"</code>, then join the files with Get-Content and Select-Object -Skip 1.', 'tip')}
 ''', kw=['merge results', 'jmeter -g', 'parallel engines', 'one report'])
 
 K.lesson('k8s', 'Your own engines on Kubernetes', f'''
-{talk('If your team already runs Kubernetes, a Job is a neat way to start engines. An Indexed Job starts a fixed number of pods and gives each one a number in the variable JOB COMPLETION INDEX, which we use to name its results file. The plan comes from a ConfigMap, the results go to a shared volume, and the image is the JMeter image you built in the CI chapter. Give each pod fixed CPU and memory, so engines do not fight each other on the same node.')}
+<h3>The foreman on the building site</h3>
+<p>&ldquo;I need three people for this wall. Each gets a number. If they are finished, they go home.&rdquo; The foreman does not say who comes. He says how many. If you ask him, &ldquo;How many are still working?&rdquo; he knows.</p>
+<p>Kubernetes is this foreman, for programs in boxes. You write on a sheet of paper what you want, and it takes care that it happens. For load tests there is a suitable kind of job, the Indexed Job: a fixed number, each with a number of its own, and when they are finished, it is over.</p>
 {show('shop-load-job.yaml', K8S, lang='yaml')}
+<h3>Reading the sheet</h3>
+<p>completions: 3 and parallelism: 3. Three altogether, and all three at the same time. If it said parallelism: 1, they would come one after another, and it would be three small tests instead of a big one. This is a popular mistake.</p>
+<p>completionMode: Indexed. Each gets a number, 0, 1, 2. The box finds it in the variable JOB_COMPLETION_INDEX. With it the results file gets its name: engine-0.jtl, engine-1.jtl. Otherwise all three would write into the same file.</p>
+<p>backoffLimit: 0. If one of them dies, do not start it again. For a normal program restarting is sensible. In a load test after ten minutes an additional engine would suddenly begin again at the ramp up, and the results would be a mixture of two tests.</p>
+<p>Then the resources, processor and memory for each. Set these. Otherwise the foreman may put all three on the same computer, and they take away each other&rsquo;s air to breathe.</p>
 {steps('Run it', [
     'Build and push the JMeter image from Run 2.3 to your registry.',
     'Put the plan in a ConfigMap: <code>kubectl create configmap shop-plan --from-file=shop.jmx</code>.',
@@ -159,11 +205,15 @@ K.lesson('k8s', 'Your own engines on Kubernetes', f'''
     'Start the engines: <code>kubectl apply -f shop-load-job.yaml</code>.',
     'Watch them: <code>kubectl get pods -l job-name=shop-load -w</code> and <code>kubectl logs -f POD_NAME</code>.',
     'When all pods finish, join the engine files and run <code>jmeter -g all.jtl -o report</code>.'])}
+<h3>A tip from practice</h3>
+<p>Do not put the engines on the same computers on which the shop is running. It sounds obvious, but in a cluster it easily happens, because the foreman distributes as he likes. Then the test takes away the power from the shop that it wants to measure. There is a setting for this with which one can say, &ldquo;Only on these computers.&rdquo; Ask those who look after the cluster. They will be glad that you asked before.</p>
 {note('Run the engines in the same region as the system for capacity tests, and in the regions of your users when you want real network delays too. Measure the CPU and memory of the pods during the run, the 75 percent rule from Pro 3 still applies.', 'tip')}
 ''', kw=['Kubernetes', 'Indexed Job', 'JOB_COMPLETION_INDEX', 'ConfigMap', 'PersistentVolumeClaim'])
 
 K.lesson('azure', 'Azure Load Testing step by step', f'''
-{talk('Azure Load Testing is a managed service that runs JMeter plans, Locust scripts or simple URL tests. You upload the plan with a small YAML file that says how many engines to use, which extra files go with it, and when the test should count as failed. Per test run you can use up to 400 engine instances, and a test can run for up to 24 hours, according to the service limits page. The same YAML file drives the test from Azure Pipelines or GitHub Actions, so a pipeline can fail the build on bad numbers.')}
+<h3>The laundry</h3>
+<p>You bring the bag, say &ldquo;40 degrees, no starch&rdquo;, and come back in the evening. You do not know what kind of machines are standing there, and you do not want to know.</p>
+<p>With Azure Load Testing you bring your plan, the user list and a small sheet with your wishes. The service starts the engines, runs the test, collects everything, draws the curves and switches the engines off again.</p>
 {steps('Set it up', [
     'In the Azure portal, create an Azure Load Testing resource in the region near your system.',
     'Open it, choose Create, then Upload a script, and add shop.jmx, users.csv and user.properties.',
@@ -172,12 +222,22 @@ K.lesson('azure', 'Azure Load Testing step by step', f'''
     'Optionally add the Azure resources of your app under Monitoring, so server metrics appear next to the client metrics.',
     'Run the test and read the dashboard. Download the results and the JMeter log when you need more detail.'])}
 {show('config.yaml', AZURE, lang='yaml')}
+<h3>The sheet with your wishes</h3>
+<p>testPlan: which file. engineInstances: 4, so four engines. If the plan says 250, this makes 1,000. splitAllCSVs: True, so please deal out the cards.</p>
+<p>failureCriteria is the gate that you know from the pipelines. Average above 300 ms: failed. Errors above 1%: failed.</p>
+<p>autoStop is the emergency brake. If too much goes wrong for a certain time, the service stops by itself. In the cloud each minute costs money, and a test that produces 100% errors for an hour is the most expensive kind of nothing.</p>
 {show('azure-pipelines.yml (step)', PIPE, lang='yaml')}
+<h3>From the pipeline</h3>
+<p>With these few lines the same test starts from the pipeline. The sheet lies in Git next to the plan. If somebody changes the number of engines, one can see who it was.</p>
+<h3>What the service allows</h3>
+<p>In December 2026 its page with the limits says at most 400 engines per test run and at most 24 hours. New customers often start with far less, in some cases with a single engine or a few, and can ask for more. Do this two weeks before your big test and not the day before. It is a form, and somebody has to read it.</p>
 {note('The failure criteria use the client metrics response_time_ms, latency, error, requests_per_sec and requests with aggregates like avg, min, max, percentage and count. Check the exact spelling in the current docs before you copy a rule, the examples change between versions.', 'exam')}
 ''', kw=['Azure Load Testing', 'engineInstances', 'failureCriteria', 'autoStop', 'AzureLoadTest@1', 'config.yaml'])
 
 K.lesson('aws', 'Distributed Load Testing on AWS', f'''
-{talk('AWS offers a ready solution, Distributed Load Testing on AWS, that you deploy into your own account. It gives you a web console. When you start a test, AWS Step Functions launches containers as Amazon ECS tasks on AWS Fargate in each region you choose. In standard mode a tool called Taurus inside the container runs your JMeter, k6 or Locust test, or a simple HTTP endpoint test. In native mode the container runs jmeter minus n minus t directly. The load per region is the task count times the concurrency, or for native mode one full copy of your plan per task.')}
+<h3>The set for building it yourself</h3>
+<p>There is furniture that is delivered finished, and there is the kind in a flat box, with all the parts and good instructions. You put it up yourself, and afterwards it is in your own room.</p>
+<p>Distributed Load Testing on AWS is a box of this kind. It is not a service that you simply call up. You install it in your own account, with a few clicks, and then a small website of your own is there on which you start tests.</p>
 {table(['Setting in the console', 'Meaning'], [
     ['Test type', 'JMeter, k6, Locust or simple HTTP endpoint'],
     ['Script', 'Your .jmx, or a zip with the plan, CSV files and plugins'],
@@ -185,20 +245,44 @@ K.lesson('aws', 'Distributed Load Testing on AWS', f'''
     ['Concurrency', 'Virtual users per task in standard mode'],
     ['Ramp up and hold', 'How fast to reach the load and how long to keep it'],
     ['Regions', 'Where the tasks start, to test from near your users']])}
+<h3>Two ways of driving</h3>
+<p>Standard: a program in between called Taurus takes your plan, and what you enter in the console counts, so the number per box, the ramp up, the duration. What the plan says about this is overwritten.</p>
+<p>Native: JMeter is started directly, jmeter -n -t. Here nothing is overwritten. What is in the plan counts, and each box runs the plan in full. You can only turn the number of boxes. If the plan has 200 users, then with five boxes it is 1,000. 1,100 is not possible.</p>
+<p>This leads to a typical mistake. Somebody has 200 in the plan and enters 50 in the console. In standard mode it is 50 per box, in native mode 200. So before each big run look at which way it is set, and do the sum once on paper.</p>
+<h3>What runs in the background</h3>
+<p>When you press the button, a set number of boxes is started. They run on Fargate. This is Amazon&rsquo;s name for &ldquo;boxes without your having to look after a computer&rdquo;. You pay for the time during which they are running. In the end all results lie in a storage space in your account.</p>
 {note('Both cloud services cost money while engines run. Start with 1 engine for 5 minutes to check the plan, the files and the goals, then scale up.', 'tip')}
+<h3>What does an hour cost</h3>
+<p>Let us calculate with invented round numbers, only to see the way. An engine costs 0.20 per hour. 20 engines for one hour: 4.00. This is little. But there are two items that people forget. The data which your server sends out usually cost money as well. 3.6 million pages of 100 KB each are 360 GB, and at 0.08 per GB this is 28.80, seven times as much as the engines. And the second: whoever forgets to switch off pays through the night. Put a limit into every test, and set an alarm in the account at an amount that would hurt you.</p>
+<p>The real prices are on the provider&rsquo;s page, and they change. The way of calculating stays.</p>
 ''', kw=['AWS', 'Fargate', 'ECS', 'Taurus', 'Step Functions', 'task count', 'concurrency'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs everything from a laptop. A student starts a few engines with properties and joins the results. A professional runs engines on Kubernetes or a managed service with split data and pass or fail criteria. An expert picks regions on purpose, watches engine health, links server metrics into the same view, keeps cloud costs low with short smoke runs, and drives it all from the pipeline.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>One machine in CLI mode.</p>',
     '<p>Several engines with properties, merged results, one dashboard.</p>',
     '<p>Kubernetes Jobs or a managed service, split CSV data, failure criteria.</p>',
     '<p>Regions chosen on purpose, engine health and server metrics together, pipeline driven, cost aware.</p>')}
 {grow('Run three engines on your machine and merge the results.', 'Write a Kubernetes Job or an Azure config.yaml for your plan.', 'Run a pipeline that fails on the criteria.')}
+<h3>A second example: the singing record of Porto Alto</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A coastal town wants to set a record: 10,000 people sing the same song at the same time. In the town itself there are 6,000. Conductor Beatriz has an idea: ten places along the coast, 1,000 each, and all sing at noon.</p>
+<p>She sends off a sheet with the song. The first answer comes from the lighthouse village. &ldquo;We are 1,000 and will sing the first tenth.&rdquo; Beatriz has to laugh. &ldquo;No! Everybody sings everything!&rdquo; From this day on it says in capital letters at the top: &ldquo;WHOLE SONG.&rdquo;</p>
+<p>Next the solo. In the song there is a line that one person sings alone, &ldquo;I am Maria from the harbour.&rdquo; With ten places there would be ten Marias from the harbour. So each place gets its own line. Maria from the harbour, João from the lighthouse, Rosa from the mill.</p>
+<p>A month before the day she makes a rehearsal, at home, in the garden, with three groups of five neighbours each: one behind the house, one in front of it, one on the balcony. Each has a small recorder. In the evening she puts the three recordings together, and they do not fit. The one from the balcony is four seconds late. The clock on the balcony was slow. &ldquo;Good that it was the garden,&rdquo; says her husband. From then on there is one rule: everybody sets their clock by the radio at half past eleven.</p>
+<p>For the places she has the choice. In two villages she knows somebody who will organise everything. Two others she gives to an agency: &ldquo;1,000 singers, noon, please send me the recording.&rdquo; It is expensive, but there is no work. For the rest there is a box: a loudspeaker, a recorder, instructions with pictures. People set it up themselves, and it belongs to them afterwards.</p>
+<p>The agency calls. &ldquo;For how long shall we book the 1,000?&rdquo; &ldquo;Four minutes.&rdquo; &ldquo;We only do whole hours.&rdquo; So she adds a second song.</p>
+<p>And then there is the question of who is counting. Each place reports, &ldquo;Half of us were loud, on average.&rdquo; The man from the record book shakes his head. &ldquo;I cannot calculate with averages of averages. Send me the recordings. All of them. I will count myself.&rdquo;</p>
+<p>On the day there is a storm at the mill. The people from there call at five to twelve: &ldquo;The loudspeaker has fallen over. Shall we begin again when it is standing?&rdquo; Beatriz thinks for a second. &ldquo;No. Whoever is out is out. If you begin at ten past twelve, it will be a mess.&rdquo; Nine places sing. 9,140 people. She writes this number down and not 10,000.</p>
+<p>In the following year it was eleven places. &ldquo;One in reserve,&rdquo; says Beatriz.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;In the cloud we have unlimited power, so we no longer have to think about it.&rdquo; The cloud makes the marquee larger. It does not make a bad plan any better. A plan with BeanShell and three trees with results in it is just as bad in the cloud, only forty times and with an invoice. First lean, then measured on one computer, then multiplied. And a last thing: the server that you are testing perhaps stands with the same provider. Tell them before you send 50,000 users. From the outside such a test looks just like an attack, and there are rules about what you have to announce.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Start three engines on your own computer, as in the chapter. Put the files together and make a report. Before you look, calculate how many samples it must show. Then make the mistake on purpose: join the files without removing the headings, and see what happens.</p>
+<p>Afterwards plan on paper: 3,000 users, your measured number per engine, a list with 5,000 logins. How many engines, how many rows each, how much reserve? And which two things in your plan would have to have the number of the engine in front of them?</p>
 {recap([
     '<b>Engines</b>: every engine runs the whole plan. Total users = threads × engines.',
     '<b>Split data</b> across engines, or users clash.',

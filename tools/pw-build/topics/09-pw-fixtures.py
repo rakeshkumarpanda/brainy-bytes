@@ -501,40 +501,99 @@ BUILTIN = table(['Fixture', 'Playwright Test', 'pytest-playwright', 'Java @UsePl
 ])
 
 PARTS = [
-    part('hooks', '🪝', 'Before and after hooks', f'''
-<p>Hooks run code around your tests: before and after each test, or once before and after all the tests in a file or class. They are the simplest way to share set up.</p>
+    part('hooks', '🪝', 'Before and after hooks', '''
+<h3>Laying the table and clearing it</h3>
+<p>Before dinner somebody lays the table. After dinner somebody clears it. This happens every day, no matter whether there is soup or fish. And then there are things that happen only once: at the beginning of the holidays the shutters of the holiday house are opened, and at the end they are closed.</p>
+<p>Around your tests there are such things too. Before each one the page has to be opened. After each one something has to be cleared away. Before all of them something has to be set up once.</p>
+<p>For this there are hooks. A hook is a place where you can hang a piece of code, and the runner comes by at the right moment and carries it out.</p>
 [[hooks]]
-{table(['When', 'Playwright Test', 'pytest', 'JUnit 5'], [
+<p>Read the output slowly, it is like the minutes of an evening. First the shutters: once for this file. Then the table is laid for the first test. The test runs. It is cleared. Then it is laid for the second one, that runs, it is cleared. And at the very end the shutters are closed.</p>
+<p>In neither of the two tests is there a line that opens the page, and yet both begin on it. This is pleasant to read. The test says only what it is about: five products, or one lamp.</p>
+<p><div class="only-py"><p>In pytest there is no word &ldquo;before each&rdquo;. Instead there is a function with <code>yield</code> in the middle. Everything above it is laying the table, everything below it is clearing it. In between, at the <code>yield</code>, the test is having dinner. It takes a bit of getting used to, but it has an advantage: both halves are together in one place.</p></div></p>
+<p>Notice also what the last line of each pair says: &ldquo;passed&rdquo;. The clearing up knows how the evening went. You can use that: if the test failed, keep a note, a picture or the last answer from the server. If everything was fine, throw everything away. In this way you have something in your hand when you need it, and no mountain of files when you don&rsquo;t.</p>
+''' + str(table(['When', 'Playwright Test', 'pytest', 'JUnit 5'], [
     ['before each test', 'test.beforeEach', 'a fixture, code before yield', '@BeforeEach'],
     ['after each test', 'test.afterEach', 'a fixture, code after yield', '@AfterEach'],
     ['once before all', 'test.beforeAll', 'a fixture with scope="module" or "session"', '@BeforeAll (static)'],
     ['once after all', 'test.afterAll', 'the same fixture, after yield', '@AfterAll (static)'],
-])}
+])) + '''
+<p>Is there a catch? Yes, a small one. If you come to a file with 300 lines and read a test in the middle, then you don&rsquo;t see that somebody has laid the table for it. You wonder: which page is it on? And then you scroll up. So keep it short, one or two steps, and only things that really every test in this file needs. If only three out of ten need something, then a hook is the wrong place. For that there is something better, and it comes now.</p>
+<p>There is one more trap with &ldquo;once before all&rdquo;. You create one customer for all ten tests in the file. The third test renames her. The fourth looks for the old name and doesn&rsquo;t find it. Alone the fourth is green, after the third it is red. You will look for the mistake in the fourth, and it is in the third. So use &ldquo;once for all&rdquo; only for what everybody merely looks at. As soon as somebody touches it, each test needs its own.</p>
+<p class="key">Hooks run before or after each test, or once before and after all of them. They are good for one or two short steps that really every test in the file needs.</p>
 ''', easy=True, kw=['beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'BeforeEach', 'AfterEach', 'hooks', 'yield']),
 
-    part('fixtures', '🧩', 'Fixtures: set up on demand', f'''
-<p>A fixture gives a test something it needs, sets it up before the test and cleans it up after. You have used fixtures since the first chapter: <code>page</code> is one.</p>
-{BUILTIN}
+    part('fixtures', '🧩', 'Fixtures: set up on demand', '''
+<h3>The hotel room</h3>
+<p>You come into a hotel room, and everything is ready. The bed is made, there are towels, the light works. You didn&rsquo;t do anything for it. In the morning you go, and somebody clears up behind you, even if you left in a hurry and in a mess.</p>
+<p>And you only get what you asked for. Whoever orders a cot gets a cot. In the other rooms there isn&rsquo;t one, and nobody had to carry it.</p>
+<p>This is a fixture. It is something that a test asks for by its name. It is prepared, handed over, and afterwards it is cleared away.</p>
+<p>You have been using one from the first chapter on. When it says <code>page</code> in the brackets of a test, that is an order. &ldquo;One fresh page, please.&rdquo; You never wondered where it comes from.</p>
+''' + str(BUILTIN) + '''
+<p>These come with it. You can get the page, the cubicle around it, the whole browser, or a helper with which you talk to the server directly.</p>
 <div class="viz" data-viz="flow" data-k="life"></div>
-<p>You can write your own. A signed in page is the classic first one.</p>
+<p>Press Play and follow the life of one. The test says a name. The fixture makes the bed. The test lives in it. The fixture clears up, and it does so even if the test has failed. This last point is the most important one. If the clearing up were at the end of the test itself, it would never happen when something goes wrong in the middle. The next guest would find the used towels.</p>
+<p>Now for one of your own. The usual first wish is: &ldquo;I would like a page on which I am already signed in.&rdquo;</p>
 [[fixture]]
-{tip('Hooks run for every test in the file. Fixtures run only for tests that ask for them, and they can depend on other fixtures. As a suite grows, teams move set up from hooks into fixtures.', 'pro')}
+<p>Look at the test first and not at the fixture. It has four lines. Put the mug in the cart, check the message, check the number, done. Nothing about email and password. If you read this test in a year, you know in ten seconds what it is about.</p>
+<p>Now to the output. &ldquo;Set up: signed in.&rdquo; Then the test. Then &ldquo;tear down: cart emptied&rdquo;. The test doesn&rsquo;t know at all that the cart was emptied behind it. It was a good guest and paid, and somebody else does the rest.</p>
+<p><div class="only-js only-ts"><p>In the code there is the word <code>use</code> in the middle. Everything in front of it is making the bed. At <code>use(page)</code> the key is handed over, and the test runs. What comes after it happens when the guest has left.</p></div></p>
+<p><div class="only-py"><p>In the code there is the word <code>yield</code> in the middle. Everything in front of it is making the bed. At <code>yield page</code> the key is handed over, and the test runs. What comes after it happens when the guest has left.</p></div></p>
+<p><div class="only-java"><p>Java doesn&rsquo;t have this in the same form. There you usually write a base class: the signing in is in a method with <code>@BeforeEach</code>, the clearing up in one with <code>@AfterEach</code>, and every test class that needs it inherits from it. This works well, only all the tests in the class get it, whether they want it or not.</p></div></p>
+<p>What do you gain by this in the long run? Imagine that in half a year the shop asks for a code from the phone when signing in. Without a fixture you would have to go to each of your 80 tests. With it there is one place, and in the evening everything is green again. A good fixture hides one single thing that could change. &ldquo;Signed in&rdquo; is such a thing. &ldquo;With a full cart&rdquo; is another. &ldquo;Everything that is needed for test 14&rdquo; isn&rsquo;t one, since nobody else will ever order that.</p>
+<p>The name matters as well. It is read a hundred times and written once. <code>signedInPage</code> can be in a sentence: &ldquo;with a signed in page I add a mug&rdquo;. <code>setup2</code> can&rsquo;t.</p>
+<p>You can also put one on top of the other. &ldquo;A page with a full cart&rdquo; can order &ldquo;a signed in page&rdquo; for itself, and that orders &ldquo;a page&rdquo;. Like the breakfast in the hotel, for which somebody has to buy the rolls first. You don&rsquo;t have to care about the order. The runner works it out by itself.</p>
+''' + str(tip('Hooks run for every test in the file. Fixtures run only for tests that ask for them, and they can depend on other fixtures. As a suite grows, teams move set up from hooks into fixtures.', 'pro')) + '''
+<p class="key">A fixture is something that a test orders by name. It is prepared, handed over and cleared away again even when the test fails. Only tests that ask for it get it.</p>
 ''', easy=True, kw=['fixture', 'test.extend', 'use', 'conftest', 'yield', 'base class', 'signed in']),
 
-    part('auto', '🛡️', 'Automatic fixtures', f'''
-<p>An automatic fixture runs for every test without being asked. It is the right place for checks and recordings that every test should have, such as failing on JavaScript errors.</p>
+    part('auto', '🛡️', 'Automatic fixtures', '''
+<h3>The smoke detector on the ceiling</h3>
+<p>In the hotel room there is also something that nobody ordered: a small white thing on the ceiling. You don&rsquo;t notice it. But if something is burning, it makes itself heard, no matter who is staying in the room and what they were busy with.</p>
+<p>There are things that no test asks for and that each of them should have all the same. For this a fixture can be automatic.</p>
 [[auto]]
+<p>Here the smoke detector listens to whether something breaks inside the page. The first test is quiet, all is well. The second does something ordinary: it presses a button and checks whether a heading can be seen. The heading can be seen. The test itself is satisfied. And yet the result is red: &ldquo;the page threw errors: Price service is down.&rdquo;</p>
+<p>Do you see what has happened? A test that was about something completely different has found a mistake. If you have 200 tests, then you now have 200 smoke detectors, and it cost you ten lines, once.</p>
+<p><div class="only-java"><p>There is something special in the Java version: it waits for a brief moment before it looks into the list. In Java the messages from the browser are only delivered while a Playwright method is running. Without this small pause a message could still be on its way when you look.</p></div></p>
+<p>What else is suited for it? Making the cookie notice disappear, so that it doesn&rsquo;t get in anybody&rsquo;s way. Attaching a log when something fails. Blocking advertising. But be sparing. Whatever works automatically can&rsquo;t be seen in the test. If somebody is puzzled for an hour because a request never arrives, and in the end it turns out that an automatic fixture blocks it, they won&rsquo;t thank you. Three or four of them, with clear names, are fine.</p>
+<p>And think about what should happen with known smoke. Some pages have a small error every day that comes from an advertising company and that you can&rsquo;t repair. If the detector goes off each time, you will take out the battery after a week. So it is better to give it a short list: &ldquo;This one message is known, ignore it.&rdquo; Write the reason and the date next to it, and look through the list twice a year. Whatever isn&rsquo;t on it goes on making a noise.</p>
+<p>You can also turn it round. An automatic fixture can record something without judging it. For example, it writes down after each test how long the slowest call to the server took. Nobody turns red because of it. But after a month you have a curve, and you can see that the search has become slower and slower since the middle of March. No single test would ever have told you.</p>
+<p class="key">An automatic fixture runs with every test without being asked for. It is good for guards such as &ldquo;no error in the page&rdquo;, but keep it to a few and give them clear names.</p>
 ''', kw=['auto fixture', 'autouse', 'pageerror', 'guard']),
 
-    part('global', '🌍', 'Set up once for the whole run', f'''
-<p>Some work should happen once, not once per test: checking the application is up, creating test data, or signing in and saving the session (the API testing chapter shows that one).</p>
+    part('global', '🌍', 'Set up once for the whole run', '''
+<h3>Heating the stove before the bakery opens</h3>
+<p>In a bakery the oven is heated once in the morning. Not for each loaf. That would be madness, it takes an hour.</p>
+<p>Some preparations are like the oven. Checking whether the shop can be reached at all. Creating a few customers in the database. Signing in once and keeping the ticket. If you did this for each of 200 tests, and it took three seconds each time, that would be ten minutes a day for nothing.</p>
 [[global]]
-{table(['Scope', 'Playwright Test', 'pytest', 'JUnit 5'], [
+<p>In this example the oven is heated: is the shop alive? Yes. Then a customer is created, &ldquo;Test Customer&rdquo;. After that a test looks whether this person is there. In the output you can see that the setting up is in first place, and that it happened only once.</p>
+<p>There is a second good thing about it. If the shop isn&rsquo;t running at all, you find out at the first step. Without it you would get 200 red tests with 200 long messages, and you would start to read the first. This way there is one: &ldquo;The shop is not up.&rdquo; You go and switch it on.</p>
+<p><div class="only-js only-ts"><p>In Playwright Test this is a project of its own on which the others depend. It looks like a normal test, and it appears in the report like one, with a time and with a recording if it fails. There is also an older way with a file for <code>globalSetup</code>, but there you don&rsquo;t have this.</p></div></p>
+<p><div class="only-py"><p>In pytest it is a fixture with <code>scope=&ldquo;session&rdquo;</code>. This word means: once for the entire run, and everybody gets the same one. If you use several workers, it runs once in each of them, so take care that this does no harm.</p></div></p>
+<p><div class="only-java"><p>In JUnit it is a static method with <code>@BeforeAll</code> in a base class. If it really has to be only once for the whole run and not once for each class, there is a <code>LauncherSessionListener</code> for that.</p></div></p>
+<p>And who turns the oven off? If you create something at the beginning, think about the end as well. In the example the test customer stays in the database. With a practice shop that starts empty every time, that doesn&rsquo;t matter. On a test server that has been running for two years, there will at some point be 40,000 people called &ldquo;Test Customer&rdquo;, and the list of customers takes twelve seconds to open. So either clear up at the end, or put something into the name by which you can find them, and throw them out once a week.</p>
+''' + str(table(['Scope', 'Playwright Test', 'pytest', 'JUnit 5'], [
     ['each test', 'test fixture (the default)', 'scope="function" (the default)', '@BeforeEach'],
     ['each worker process', "{ scope: 'worker' }", 'not built in (pytest-xdist workers use session)', 'not built in'],
     ['the file or class', 'test.beforeAll', 'scope="module" or "class"', '@BeforeAll'],
     ['the whole run', 'a setup project with dependencies, or globalSetup', 'scope="session"', 'LauncherSessionListener, or @BeforeAll in a base class'],
-])}
+])) + '''
+<p>The table is about the question &ldquo;for how long does it live?&rdquo;. Always choose the shortest life that you can afford. Something that lives for a single test can&rsquo;t disturb anybody. Something that lives for the whole run is used by all, and if one test spoils it, the others have to put up with it. So put up there only what nobody changes: an oven yes, a plate no.</p>
+<h3>A second example: the pony farm in the Mourne Mountains</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Newcastle in Northern Ireland, at the foot of the Mourne Mountains, Orla runs a farm with fourteen ponies. On her page you can book rides. Her son Fintan has 32 tests for it, and each of them begins with the same eleven lines: open the page, sign in, choose a day.</p>
+<p>In April Orla wants the sign in to ask for the phone number instead of the email. It is a small change. Fintan has to repair 32 tests. In the 19th he forgets it, and in the 27th he makes a typing mistake. In the evening he says: &ldquo;That was the last time.&rdquo;</p>
+<p>He makes a fixture: &ldquo;a signed in rider&rdquo;. The tests become short. The first one now reads: &ldquo;A signed in rider books Bramble for Saturday. Bramble is taken on Saturday.&rdquo; Orla reads it and nods. Then she asks: &ldquo;And who sets Bramble free again?&rdquo;</p>
+<p>Nobody does. Every evening the tests book, and in the morning Fintan clears the test bookings by hand. When a test broke off in the middle, he didn&rsquo;t notice it. This also explains why on some days four tests were red &ldquo;for no reason&rdquo;: Bramble was still taken from the day before.</p>
+<p>He writes three lines behind the place where the key is handed over. Now it is cleared up, even if a test falls over. The days without a reason are over.</p>
+<p>Then he gets carried away. He makes an automatic fixture that creates fourteen ponies for each test. The 32 tests now take six minutes. &ldquo;Do the ponies change?&rdquo; asks Orla. No. No test renames a pony. So they are created once in the morning, like the oven. One minute ten.</p>
+<p>The bookings, on the other hand, are different for each. &ldquo;Ponies for the whole day, bookings for each ride,&rdquo; says Orla. &ldquo;That&rsquo;s how I do it out there too.&rdquo;</p>
+<p>In the last week of April the smoke detector goes off for the first time. A test about the opening hours is red. The page says: &ldquo;weather is undefined&rdquo;. The small weather picture at the bottom hasn&rsquo;t been working for three weeks. Nobody had missed it.</p>
+<h3>A wrong belief: preparing as much as possible in advance saves time</h3>
+<p>It is tempting to put everything into a large &ldquo;before each&rdquo;: open, sign in, fill the cart, choose an address. Then the tests are nice and short. But now the test for the opening hours signs in too and fills a cart that it doesn&rsquo;t need. And if signing in is broken, everything is red, even the things that have nothing to do with it. Prepare what was ordered and nothing else. This is why ordering is better than laying the table for everybody.</p>
+<h3>What you should take with you</h3>
+<p>Hooks are for short steps that everybody needs. A fixture is ordered by name, handed over and cleared away, even if something goes wrong. Automatic ones are smoke detectors, few and quiet. What takes long and what nobody changes is set up once. And everything that a test changes lives only as long as this test.</p>
+<p>Something for today: take three tests that you know and mark the lines with which they begin. Whatever is the same in all three gives your first fixture. Think of a name for it that could be in a sentence.</p>
+<p class="key">What is expensive and never changes is set up once for the whole run. What a test changes should live only for this one test. A check at the beginning whether the application is up saves you 200 red results.</p>
 ''', kw=['global setup', 'setup project', 'dependencies', 'session fixture', 'worker fixture', 'BeforeAll', 'scope']),
 ]
 

@@ -75,53 +75,102 @@ print("Falling open counts are good, but check the oldest P1 and P2 items every 
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why vulnerability management is about priority, not volume', f'''
-{talk('Every organisation has more known vulnerabilities than it can fix at once. Tens of thousands of new CVEs are published every year, and a busy scanner can list thousands of findings in one network. The job is not to fix everything immediately but to fix the right things first, and to keep fixing steadily. Equifax is the classic warning: a fix for a serious Apache Struts flaw was published in March 2017, but one system stayed unpatched, and data of about 147 million people was taken that summer. In 2023, criminals used a flaw in the MOVEit file transfer product against thousands of organisations within days. The lesson is that bugs attackers are actively using must jump the queue.')}
+<h3>The list of the old house</h3>
+<p>Somebody has bought an old house, and an expert walks through it with them. At the end there is a list with 214 points. A tile is loose. The paint is peeling off the garden door. The cellar window does not close. In the attic there is an old cable that gets warm. The bell sounds funny.</p>
+<p>Nobody can do 214 things in one weekend. So what does one do? Some people begin at the top of the list. Some begin with what looks the worst. And some begin with what is easy, since crossing things off is such fun. After four weeks the garden door is painted, the bell sounds wonderful, and one night the cable in the attic catches fire. It had been number 171.</p>
+<p>In a company it is the same, only that the list gets longer every day. Every year several tens of thousands of new weaknesses in programs become known. A search program finds thousands of them in one single network. The art is not to do everything. The art is to know which one is the cable.</p>
 {risk('Without a clear priority, teams spend effort on high scores that nobody attacks while a medium score that attackers use every day waits in the queue.')}
 {wwh('Vulnerability management is the ongoing cycle of finding weaknesses, deciding which matter most, fixing or reducing them, and checking the fix worked.',
      'Unpatched known vulnerabilities are one of the most common ways in, and attackers often move within days of a public fix.',
      'Keep an asset inventory, scan regularly, prioritise with KEV, EPSS, exposure and asset value as well as CVSS, set deadlines, fix, verify and report trends.')}
+<h3>A patch that had been lying there since March</h3>
+<p>In March 2017 an update was published for Struts, a building block for websites, together with a warning that it was serious. At Equifax the email with the warning was sent round. One system was forgotten. In the summer the data of about 147 million people was carried out through precisely this one gap.</p>
+<p>And in 2023 it hit MOVEit, a program for sending files. A gap became known, and within days it was used against thousands of companies, in many of them before anybody had read the message.</p>
+<p>These two stories teach two different things. The first: it is not enough to know about a gap, somebody has to look afterwards at whether it is really closed, everywhere. The second: some gaps cannot wait for the monthly date.</p>
 {viz('ehvuln')}
+<h3>Eight dots</h3>
+<p>In the animation there are eight findings. The further to the right, the worse it would be on paper. The further up, the more probable it is that somebody will use it in the next few weeks. Two of them have a red ring, they are already being used right now.</p>
+<p>Begin with the rule, &ldquo;Everything from 7.0 upwards first.&rdquo; Five things are fixed, and it feels thorough. But F is not among them, it only has 6.5, and it has a red ring. That was the cable. Now choose the rule that considers the risk. Fewer dots, and both rings are among them. You have done less and are safer. This is the most pleasant sentence in the entire chapter.</p>
 ''', kw=['vulnerability management', 'CVE', 'patching', 'Equifax', 'Apache Struts', 'MOVEit', 'priority', 'risk based'])
 
 K.lesson('cycle', 'The vulnerability management cycle', f'''
-{talk('The cycle has five steps that repeat forever. Know what you have, because you cannot patch a server you did not know existed. Find weaknesses with scanners, software composition analysis for code dependencies, cloud posture tools and vendor advisories. Prioritise using the signals in the next lesson. Fix by patching, upgrading or changing settings, and if a fix is not possible yet, reduce the risk with a workaround such as turning a feature off or blocking access. Verify with a rescan, then report the trend so leaders see progress and blockers.')}
+<h3>Weeding</h3>
+<p>Nobody has ever finished weeding. If you work hard on one Saturday, then the bed looks beautiful on Sunday, and three weeks later something is growing there again. That does not mean that you did something wrong. It is a garden. So it is not about one great effort but about a rhythm.</p>
 {steps('The cycle', ['Inventory: every device, cloud resource, application and library, with an owner.',
        'Discover: authenticated scans, dependency scans, cloud posture scans, vendor advisories.',
        'Prioritise: KEV, EPSS, exposure, asset value and CVSS together.',
        'Remediate: patch, upgrade or reconfigure, or apply a documented workaround with an end date.',
        'Verify and report: rescan, close the ticket, track age and trends.'])}
+<h3>You can only weed the bed that you know</h3>
+<p>The first step sounds boring, and it is the one at which most companies fail. Which computers do we have at all? In the garden there is a corner behind the shed where nobody ever goes. If you do not know that it is there, then it does not appear on any list, and it is there that the thistles are standing, two metres tall.</p>
+<p>At Equifax it was such a corner. So each device needs a line in the list and beside it the name of a human being. Not &ldquo;IT&rdquo;. A name.</p>
+<p>And the last step, looking afterwards, is not mistrust. The person who installed the update believes that it is installed. Perhaps the computer was off. Perhaps it has to be restarted for the update to take effect, and nobody has done that. A second search shows it within an hour.</p>
 {run('trend')}
+<h3>Forty new ones, twenty-five gone</h3>
+<p>Five weeks. In the first one 40 come along and 25 are done, so the pile grows to 135. Then they are faster than the weeds, down to 113. In the fifth week there are 33 new ones and only 30 done, and it grows again a little.</p>
+<p>Is that a failure? No, somebody was on holiday. What counts is the direction over months. But read the last sentence of the output. It is possible for the pile to shrink because everybody is doing the easy ones, and at the very bottom there is one that has been lying there for eight months. So always look at two numbers. How many are there, and how old is the oldest important one?</p>
 ''', kw=['asset inventory', 'scanning', 'authenticated scans', 'SCA', 'remediation', 'mitigation', 'workaround', 'verification', 'reporting', 'trends'])
 
 K.lesson('signals', 'CVSS, EPSS, KEV and SSVC', f'''
-{talk('CVSS describes how severe a vulnerability is, from 0 to 10. Version 4.0, released by FIRST in November 2023, splits the score into groups: Base for the flaw itself, Threat for whether exploit code exists, and Environmental for your own setting, so a full score is written CVSS-BTE. A score alone says nothing about whether anyone is attacking it. EPSS, also from FIRST, estimates the chance that a vulnerability will be exploited in the next 30 days. CISA’s Known Exploited Vulnerabilities catalogue, started in November 2021, lists flaws with evidence of real attacks, and US federal agencies must fix them by set deadlines. CISA’s SSVC decision tree combines these ideas into four actions: Track, Track*, Attend and Act.')}
-{run('rating')}
+<h3>The weather forecast</h3>
+<p>A forecast tells you two different things. How strong would the storm be? And how probable is it that it will come here? A hurricane in the Pacific is terrible, and you still do not take in your garden chairs. A normal thunderstorm that is expected in an hour with 90 percent probability makes you go outside.</p>
+<p>For weaknesses there are both of these as well, and people constantly confuse them.</p>
 {table(['Signal', 'Question it answers', 'Who publishes it'], [
     ['CVSS v4.0', 'How bad could this be?', 'FIRST, with scores from vendors and the NVD'],
     ['EPSS', 'How likely is it to be used in the next 30 days?', 'FIRST, updated daily'],
     ['KEV catalogue', 'Is it being used in real attacks now?', 'CISA'],
     ['SSVC', 'What should we do about it?', 'CISA decision tree, adapted by each team'],
     ['Asset value and exposure', 'How much does this system matter, and can attackers reach it?', 'Your own inventory']])}
+<h3>Three numbers, three questions</h3>
+<p>CVSS says how strong the storm would be, from 0 to 10. EPSS says how probable it is that somebody will use this gap within the next 30 days, and it is calculated anew each day. And the KEV list says, &ldquo;It is already raining.&rdquo; On it there are only gaps for which there is proof that they are being used in real attacks. It has been kept by the American authority CISA since November 2021.</p>
+{run('rating')}
+<p>This small program only translates the first number into words. 9.8 is critical, 6.5 is medium. Notice how much is hidden in the word &ldquo;medium&rdquo;. In the animation the dot F was &ldquo;medium&rdquo;. The word says nothing about whether somebody is already standing at the door.</p>
+<h3>Why the first number is so popular</h3>
+<p>It is easy to get, every tool shows it, and it has a decimal point. In addition an auditor can check it easily. &ldquo;All of those above 7 were closed within 30 days.&rdquo; This is why many companies work according to it, and why many burnt cables had a score of 6.5.</p>
+<p>Since the end of 2023 there has been a new version, 4.0, which asks more explicitly for the surroundings: is there a finished tool for it, and how important is this system for you? If you find a letter combination such as CVSS-BTE somewhere, then this is what is meant, the number together with its surroundings.</p>
 {run('ssvc')}
+<h3>From a number to a verb</h3>
+<p>A completely different idea is SSVC. In it there is no number at all. One answers a few questions and gets a verb. Being used actively, can be automated, great effect: Act, so now. Being used actively but with little effect: Attend, someone takes care of it soon. Nobody is using it: Track, keep an eye on it.</p>
+<p>This is good for meetings. About whether something is an 8.1 or an 8.4 one can argue for an hour. About &ldquo;act&rdquo; nobody argues.</p>
 ''', kw=['CVSS v4.0', 'CVSS-BTE', 'Base', 'Threat', 'Environmental', 'qualitative rating', 'EPSS', 'KEV', 'BOD 22-01', 'SSVC', 'Track', 'Attend', 'Act', 'FIRST', 'CISA'])
 
 K.lesson('prioritise', 'Putting it together: a priority policy', f'''
-{talk('A simple policy works well for most teams. Known exploited vulnerabilities on internet facing systems are fixed within days. Known exploited ones elsewhere, and likely ones on exposed systems, are fixed within two weeks. Other high and critical findings are fixed within a month, and the rest in the normal cycle. Each priority has a deadline, and overdue items go to the owner’s manager automatically. Exceptions are allowed, but they are written down with a reason, a workaround and an end date.')}
+<h3>In the emergency room</h3>
+<p>In a hospital&rsquo;s emergency room people are not treated in the order in which they came. A nurse looks at everybody for a minute. The one with the broken finger is in pain and has been waiting for two hours. Then somebody comes in who is quite calm and says that their left arm feels strange. This one is taken in first, and nobody complains, because the rule is written on the wall.</p>
 {run('prioritise')}
+<h3>Six patients</h3>
+<p>Take <code>CVE-A</code>. 9.8 out of 10, the highest value of all! And nevertheless P3, 30 days. Hardly anybody is using it, and the system cannot be reached from outside. This is the broken finger. It really is broken, and it will be treated, but not now.</p>
+<p><code>CVE-F</code> has only 6.5. But it is on the list of those being used, and the system is on the internet. P1, within days. This is the one with the strange arm.</p>
+<p>And <code>CVE-H</code> with 4.3, which nobody would look at twice, comes before the 9.8. It is exposed, and with 15 percent it is not at all improbable that somebody will use it in the next few weeks.</p>
+<p>If you show this list to somebody who has only ever worked by the first number, then they will not believe you. Explain it with the emergency room.</p>
 {run('sla')}
+<h3>Clocks that run</h3>
+<p>Each of them now gets a period of time, and the clock starts to run. <code>CVE-C</code>, 3 days old, 4 left. <code>CVE-F</code>, OVERDUE by 2 days. <code>CVE-A</code>, 45 days old, overdue by 15.</p>
+<p>Which of the two overdue ones do you talk about first in the meeting? The one with two days. Two days with a P1 are worse than 15 with a P3. Whoever only sorts by the number of days would have got it wrong again.</p>
+<p>What happens with an overdue one should be laid down beforehand. The usual rule is that it goes to the manager of the responsible person by itself. Not as a punishment. In most cases the reason is one that this person cannot solve alone. &ldquo;I am not allowed to restart the server, sales is against it.&rdquo; Then two managers have to talk to each other, and not two technicians.</p>
 {note('Public data sources can lag. In 2024 NIST slowed its enrichment of new NVD entries, and in April 2025 the CVE programme’s contract nearly lapsed before being extended. Use more than one source, including vendor advisories and the KEV catalogue.', 'warn')}
+<h3>The exception with a date</h3>
+<p>Sometimes something really cannot be fixed at the moment. That is all right, if three things are written down. Why not. What we are doing instead. And until when. The third one is always forgotten. An exception without a date is not an exception. It is a decision to leave it open for ever that nobody took.</p>
 ''', kw=['priority policy', 'SLA', 'deadlines', 'overdue', 'exceptions', 'risk acceptance', 'NVD backlog', 'CVE programme', 'vendor advisories'])
 
 K.lesson('patching', 'Patching well: speed with safety', f'''
-{talk('Fast patching only works if it is also safe. Test updates on a small group first, then roll them out in rings, for example IT staff first, then a pilot group, then everyone. Keep rollback plans for servers. Automate where possible: operating system updates, browser updates and container image rebuilds can run on a schedule. For systems that cannot be patched quickly, such as old OT devices or third party appliances, reduce exposure: block access, turn off the vulnerable feature, add monitoring and plan the replacement.')}
+<h3>Changing tyres</h3>
+<p>If you have to change four tyres, then you do not jack up the whole car and take off all four wheels at once. You take one, then the next. If there is something wrong with the new kind, then you notice it with the first.</p>
+<p>With updates people do the same thing in rings. First the IT department itself, 20 computers, they can stand it. The next day a mixed group of volunteers from all departments. Then everybody. Most faulty updates are noticed in the second ring, because somebody from accounts uses a printer that nobody in IT knew about.</p>
+<p>You know the story from July 2024, when a faulty file by a security company brought millions of computers to a standstill. Speed and caution are not opposites. If you update in rings every week, then you are quick and careful at the same time. Whoever only updates twice a year is neither the one nor the other, for then every time is an adventure.</p>
 {versus('Two ways to reduce a vulnerability', ['', 'Remediation', 'Mitigation'], [
     ['What it is', 'Removing the flaw: patch, upgrade, fix the code', 'Lowering the risk while the flaw remains'],
     ['Examples', 'Install the vendor update', 'Block the port, disable the feature, add a WAF rule'],
     ['How long', 'Permanent', 'Temporary, with an end date'],
     ['When', 'Always the goal', 'When a fix is not yet possible']], 'Mitigate today, remediate as soon as you can.')}
+<h3>The bucket under the leak</h3>
+<p>Mitigation is the bucket. The roof is leaking, the roofer is coming on Thursday, so tonight there is a bucket underneath. That is sensible. Closing a port, switching off a function, putting a rule in front of the web application, these are buckets.</p>
+<p>The trouble with buckets is that they work. On Thursday it is not raining, the roofer cancels, and nobody notices. Two years later the bucket is still standing there, somebody trips over it and puts it to one side. So each bucket gets a slip with a date and a name.</p>
+<p>And there are roofs that nobody repairs any more, because the manufacturer no longer exists. You know this from the chapter on devices. For these the bucket is a permanent solution, and then it should rather be a good gutter: a network of their own, somebody who is watching, and a plan for when they will be replaced.</p>
 ''', kw=['patching', 'rings', 'pilot group', 'rollback', 'automation', 'mitigation', 'remediation', 'compensating controls', 'legacy systems'])
 
 K.lesson('setup', 'Setting it up: a small vulnerability programme', f'''
+<h3>A small expert for your own house</h3>
 {setup('Tools you can try in a lab', [
     ['Inventory', 'Start with a sheet or the free asset view of your scanner, with an owner per system.'],
     ['Network scanning', 'Run Greenbone OpenVAS Community Edition in a lab VM against your own lab machines only.'],
@@ -129,13 +178,20 @@ K.lesson('setup', 'Setting it up: a small vulnerability programme', f'''
     ['Containers', 'Scan your images with Trivy or Grype.'],
     ['Signals', 'Download the KEV catalogue as CSV from CISA and EPSS scores from FIRST, both free.'],
     ['Tracking', 'Put findings in tickets with priority, owner and due date.']])}
+<p>Only let search programs loose on your own machines. Even the harmless question, &ldquo;Which doors are open with you?&rdquo; can be forbidden with somebody else, and with old devices it can cause something to stop.</p>
 {lab('Scan two of your own lab machines or projects, add EPSS and KEV data to each finding, apply the priority policy from this chapter, and write a one page report with the top five fixes.')}
+<h3>The shock and the relief</h3>
+<p>With the first search you will find perhaps 180 points in two ordinary computers. Then you add the two free lists, EPSS and KEV. Of the 180, two remain that really are urgent. In this minute one understands the chapter. The list has not become shorter. But you know what you are doing this evening, and that you may go to bed afterwards.</p>
 ''', kw=['setup', 'OpenVAS', 'Greenbone', 'pip-audit', 'npm audit', 'OSV-Scanner', 'Trivy', 'Grype', 'KEV CSV', 'EPSS data', 'lab'])
 
 K.lesson('teams', 'Red, Blue and Purple in vulnerability management', f'''
+<h3>&ldquo;But can one get there at all&rdquo;</h3>
 {teams('With permission, confirms whether high priority findings are really reachable in your environment, giving evidence that sharpens priority.',
        'Runs scanning, owns the priority policy, tracks deadlines, verifies fixes and watches for exploitation of open items.',
        'Checks that detection exists for vulnerabilities that cannot be patched yet, so mitigations are backed by alerts.')}
+<p>Red can do something here that no search program can. The program says, &ldquo;This gap exists on this server.&rdquo; Red looks at whether one can actually get to it. In one case there were 60 findings on a server that according to the list could be reached from the internet. It turned out that in front of it there was a gateway that only let one address through. The 60 went down to P3.</p>
+<p>On the same day they found it the other way round. A small test server with a P4, unimportant, internal. Except that somebody had set up a forwarding to it two years ago for a demonstration. It was P1 within ten minutes. Three hours of looking had turned the order upside down.</p>
+<p>And Purple asks about each bucket, &ldquo;If somebody tries it there, will we notice?&rdquo; A gap that one cannot close at the moment should at least have a bell hanging on it.</p>
 {detect('Signs the programme needs attention', [
     ['KEV item open past its deadline', 'Ticket ageing report', 'Escalate to the owner’s manager'],
     ['Assets found that are not in inventory', 'Scanner discovery', 'Add owners, include in scans'],
@@ -145,16 +201,34 @@ K.lesson('teams', 'Red, Blue and Purple in vulnerability management', f'''
 ''', kw=['red team', 'blue team', 'purple team', 'escalation', 'exception register'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner installs updates promptly on their own devices. A student explains CVSS, EPSS and KEV and scans a lab. A professional runs a prioritised programme with deadlines and reports. An expert designs risk based programmes across large estates, including cloud, code and OT.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Turn on automatic updates, restart when asked, update apps.</p>',
     '<p>The cycle, CVSS ratings, EPSS, KEV, lab scanning, dependency audits.</p>',
     '<p>Priority policy, SLAs, exceptions, patch rings, verification, trend reports.</p>',
     '<p>Risk based programmes at scale, SSVC, asset value models, OT and cloud, board metrics.</p>')}
 {grow('Explain why KEV items jump the queue.', 'Run a prioritised scan and fix cycle.', 'Lead a vulnerability programme.')}
+<h3>Counting what counts</h3>
+<p>A company has 4,000 open findings, and its team manages 100 a week. If they work according to the severity alone, then 1,400 of these are &ldquo;high&rdquo; or &ldquo;critical&rdquo;, that is 14 weeks. If five of those that are really being used are distributed among them by chance, then on average each of them waits for seven weeks.</p>
+<p>If they first take those from the KEV list and those with a high EPSS that are exposed, then it is perhaps 60.</p>
+{f"By severity: {1400/100:.0f} weeks until all are done, about {1400/100/2:.0f} weeks on average for each dangerous one. By risk: {60/100*5:.0f} working days for all of them"}
+<p>The same people, the same hours, the same list. Nobody has worked faster. Only the order was a different one, and the dangerous ones are gone after three days instead of after seven weeks. In hardly any other place in this whole subject can one achieve so much by sorting.</p>
+<h3>A second example: the bus workshop in Valparaíso</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Valparaíso in Chile lies on 40 hills, and some of the streets are so steep that new visitors close their eyes in the bus. Ximena Rojas runs the workshop for 38 buses. Every evening the drivers hand in a sheet with what they noticed. On some evenings there are 50 points on them.</p>
+<p>When she took over, the sheets were lying in a pile, and the mechanics took them from the top. The bus with the squeaking door had the best door in the city. &ldquo;They were hard-working,&rdquo; says Ximena. &ldquo;They had never had so many crossed-off sheets as in the week in which bus 17 only just managed to stop above the harbour.&rdquo;</p>
+<p>The sheet from bus 17 had been in the pile for nine days. On it there stood, &ldquo;Brakes a bit soft.&rdquo; It did not say &ldquo;bad&rdquo;. The driver was a modest man.</p>
+<p>Since then there have been three trays instead of one pile. On the red one it says, &ldquo;Does not leave the yard tomorrow.&rdquo; On the yellow one, &ldquo;This week.&rdquo; On the white one, &ldquo;At the next inspection.&rdquo; The strange thing about it is how she sorts. She does not first ask how bad the damage is. She asks, &ldquo;Which line?&rdquo; Soft brakes on the flat line by the sea are yellow. The same brakes on line 612, which goes up to the highest hills, are red. &ldquo;The brake is the same one. The hill is different.&rdquo;</p>
+<p>And there is a list that hangs beside the telephone, from the other workshops in the country. If somebody has had real trouble with a part, then they call round. If this part is mentioned on a sheet, then it is red, even if the driver only wrote &ldquo;makes a noise&rdquo;.</p>
+<p>When a spare part does not arrive, the bus is given a sticker with a date, and until then it only drives on the flat. In her drawer she still has an old sticker that says, &ldquo;Temporarily&rdquo;, without a date. It was on a bus that had been driving &ldquo;temporarily&rdquo; for four years.</p>
+<p>At the end of the month Ximena counts two things. How many sheets are left. And how old the oldest red one is. The first number is 60, sometimes 70, and it does not bother her. &ldquo;It is a workshop, not a museum.&rdquo; The second one is on a blackboard that everybody passes on the way to the coffee machine. It says 1. Once it said 3, and that evening nobody went home before it said 0.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We patch everything that is critical, so we are up to date.&rdquo; Critical by whose measure? By a number that was given to it by somebody who does not know your house. This number does not know which of your servers is on the internet, which one has the salaries on it, and what is being used out there this week. Combine all three, and sometimes a 6.5 becomes the most important thing in the whole company.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write down everything at home that ought to be repaired. Without thinking, simply all of it, down to the squeaking hinge. Probably there will be 15 to 20 points. Then ask three questions about each one. How bad would it be? How probable is it in the next month? And is it on line 612, so does it matter particularly there?</p>
+<p>Sort by it. You will notice that the first point is something quite inconspicuous. A cable, a gas hose, a smoke detector without a battery. Do this one today. The rest may stay on the list. It is a house, not a museum.</p>
 {recap([
     '<b>Why</b>: too many findings to fix at once, so priority matters. Equifax 2017, MOVEit 2023.',
     '<b>Cycle</b>: inventory, discover, prioritise, remediate or mitigate, verify and report.',

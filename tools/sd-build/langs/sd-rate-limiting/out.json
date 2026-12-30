@@ -1,0 +1,332 @@
+{
+"as:gcratask": {
+"go": {
+"sha": "2bf5bd8f67d1a7e9",
+"wants": [
+"[0,0,0,0,2000,1000,0]",
+"[0,100,0]",
+"[0,0,200]",
+"[]",
+"[0,1000,0]"
+],
+"run": true
+},
+"java": {
+"sha": "f99d74b0a6acf94b",
+"wants": [
+"[0, 0, 0, 0, 2000, 1000, 0]",
+"[0, 100, 0]",
+"[0, 0, 200]",
+"[]",
+"[0, 1000, 0]"
+],
+"run": true
+},
+"javascript": {
+"sha": "219d3875ae70a974",
+"wants": [
+"[0,0,0,0,2000,1000,0]",
+"[0,100,0]",
+"[0,0,200]",
+"[]",
+"[0,1000,0]"
+],
+"run": true
+},
+"rust": {
+"sha": "3346f30534c29b28",
+"wants": [
+"[0, 0, 0, 0, 2000, 1000, 0]",
+"[0, 100, 0]",
+"[0, 0, 200]",
+"[]",
+"[0, 1000, 0]"
+],
+"run": true
+},
+"typescript": {
+"sha": "987cae808eb1330a",
+"wants": [
+"[0,0,0,0,2000,1000,0]",
+"[0,100,0]",
+"[0,0,200]",
+"[]",
+"[0,1000,0]"
+],
+"run": true
+}
+},
+"as:shedding": {
+"go": {
+"sha": "e0d75898bf4fe5c3",
+"wants": [
+"[0,1,3]",
+"[1,2]",
+"[0,2]",
+"[]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "4f28ba9b99822720",
+"wants": [
+"[0, 1, 3]",
+"[1, 2]",
+"[0, 2]",
+"[]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "6f11124a9a6efea0",
+"wants": [
+"[0,1,3]",
+"[1,2]",
+"[0,2]",
+"[]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "4112831e585e6fc7",
+"wants": [
+"[0, 1, 3]",
+"[1, 2]",
+"[0, 2]",
+"[]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "a04e89b0c8a45965",
+"wants": [
+"[0,1,3]",
+"[1,2]",
+"[0,2]",
+"[]",
+"[]"
+],
+"run": true
+}
+},
+"bucket": {
+"go": {
+"sha": "715b61bf35573a47",
+"out": "second    0: yes   3.00 tokens left\nsecond    0: yes   2.00 tokens left\nsecond    0: yes   1.00 tokens left\nsecond    0: yes   0.00 tokens left\nsecond    0: no    0.00 tokens left\nsecond    1: no    0.50 tokens left\nsecond    2: yes   0.00 tokens left\nsecond  2.5: no    0.25 tokens left\nsecond    4: yes   0.00 tokens left\nsecond   20: yes   3.00 tokens left\nsecond   20: yes   2.00 tokens left",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "8c004dbed47b7426",
+"out": "second  0.0: yes   3.00 tokens left\nsecond  0.0: yes   2.00 tokens left\nsecond  0.0: yes   1.00 tokens left\nsecond  0.0: yes   0.00 tokens left\nsecond  0.0: no    0.00 tokens left\nsecond  1.0: no    0.50 tokens left\nsecond  2.0: yes   0.00 tokens left\nsecond  2.5: no    0.25 tokens left\nsecond  4.0: yes   0.00 tokens left\nsecond 20.0: yes   3.00 tokens left\nsecond 20.0: yes   2.00 tokens left",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "de0f53e888f41381",
+"out": "second    0: yes   3.00 tokens left\nsecond    0: yes   2.00 tokens left\nsecond    0: yes   1.00 tokens left\nsecond    0: yes   0.00 tokens left\nsecond    0: no    0.00 tokens left\nsecond    1: no    0.50 tokens left\nsecond    2: yes   0.00 tokens left\nsecond  2.5: no    0.25 tokens left\nsecond    4: yes   0.00 tokens left\nsecond   20: yes   3.00 tokens left\nsecond   20: yes   2.00 tokens left",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ffafa4b98d69849e",
+"out": "second    0: yes   3.00 tokens left\nsecond    0: yes   2.00 tokens left\nsecond    0: yes   1.00 tokens left\nsecond    0: yes   0.00 tokens left\nsecond    0: no    0.00 tokens left\nsecond    1: no    0.50 tokens left\nsecond    2: yes   0.00 tokens left\nsecond  2.5: no    0.25 tokens left\nsecond    4: yes   0.00 tokens left\nsecond   20: yes   3.00 tokens left\nsecond   20: yes   2.00 tokens left",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a13eb04df71492ae",
+"out": "second    0: yes   3.00 tokens left\nsecond    0: yes   2.00 tokens left\nsecond    0: yes   1.00 tokens left\nsecond    0: yes   0.00 tokens left\nsecond    0: no    0.00 tokens left\nsecond    1: no    0.50 tokens left\nsecond    2: yes   0.00 tokens left\nsecond  2.5: no    0.25 tokens left\nsecond    4: yes   0.00 tokens left\nsecond   20: yes   3.00 tokens left\nsecond   20: yes   2.00 tokens left",
+"run": true,
+"step": true
+}
+},
+"drill": {
+"go": {
+"sha": "525b916570f6c7ea",
+"out": "packet   allowed of 990   trips to Redis   tokens left unused in servers\n     1              990              990                0\n    10              976              114               24\n   100              848              152              152\nRedis is gone: true let through, dial tcp 127.0.0.1:1: connect: connection refused   in less than 60 ms: true"
+},
+"java": {
+"sha": "76a7b96f774f47d2",
+"out": "packet   allowed of 990   trips to Redis   tokens left unused in servers\n     1              990              990                0\n    10              976              114               24\n   100              848              152              152\nRedis is gone: true let through, JedisConnectionException   in less than 60 ms: true"
+},
+"javascript": {
+"sha": "b4783241fc2ce1d4",
+"out": "packet   allowed of 990   trips to Redis   tokens left unused in servers\n     1              990              990                0\n    10              976              114               24\n   100              848              152              152\nRedis is gone: true let through, ECONNREFUSED   in less than 60 ms: true"
+},
+"rust": {
+"sha": "068279cc54eac5e2",
+"out": "packet   allowed of 990   trips to Redis   tokens left unused in servers\n     1              990              990                0\n    10              976              114               24\n   100              848              152              152\nRedis is gone: true let through, Connection refused (os error 111)   in less than 60 ms: true"
+},
+"typescript": {
+"sha": "b21c24570c5c6919",
+"out": "packet   allowed of 990   trips to Redis   tokens left unused in servers\n     1              990              990                0\n    10              976              114               24\n   100              848              152              152\nRedis is gone: true let through, ECONNREFUSED   in less than 60 ms: true"
+}
+},
+"gcra": {
+"go": {
+"sha": "5c40fc611a38fcae",
+"out": "allowed 68 of 100, equal decisions: 100",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "e15b61debbe621ed",
+"out": "allowed 68 of 100, equal decisions: 100",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "44c61cb752505259",
+"out": "allowed 68 of 100, equal decisions: 100",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "59f48fd0f8dfd4c0",
+"out": "allowed 68 of 100, equal decisions: 100",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "16ade6ac62d7e0ec",
+"out": "allowed 68 of 100, equal decisions: 100",
+"run": true,
+"step": true
+}
+},
+"lua": {
+"go": {
+"sha": "1b31540ccfcfd7bb",
+"out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [limit:{asha} limit:{ben}]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
+},
+"java": {
+"sha": "b423c7b734ed805b",
+"out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [limit:{asha}, limit:{ben}]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
+},
+"javascript": {
+"sha": "e401856aa4758bc0",
+"out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [ 'limit:{asha}', 'limit:{ben}' ]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
+},
+"rust": {
+"sha": "fdc9a5eaec6e75b1",
+"out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [\"limit:{asha}\", \"limit:{ben}\"]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
+},
+"typescript": {
+"sha": "64b783fb01f64af2",
+"out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [ 'limit:{asha}', 'limit:{ben}' ]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
+}
+},
+"polite": {
+"go": {
+"sha": "1248330a83fec4bd",
+"out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
+},
+"java": {
+"sha": "0841794b26f7f63f",
+"out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
+},
+"javascript": {
+"sha": "3df94b3338bfe7d4",
+"out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
+},
+"rust": {
+"sha": "ca2711668debe6e2",
+"out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
+},
+"typescript": {
+"sha": "e3e06548656ceb11",
+"out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
+}
+},
+"race": {
+"go": {
+"sha": "342e25f09b90ece0",
+"out": "look then write  allowed 20 of 20, the counter in Redis says 1\none step         allowed 10 of 20, the counter in Redis says 20"
+},
+"java": {
+"sha": "4b8ef269ff98f756",
+"out": "look then write  allowed 20 of 20, the counter in Redis says 1\none step         allowed 10 of 20, the counter in Redis says 20"
+},
+"javascript": {
+"sha": "d056e5d41f50268f",
+"out": "look then write  allowed 20 of 20, the counter in Redis says 1\none step         allowed 10 of 20, the counter in Redis says 20"
+},
+"rust": {
+"sha": "df6dbec60a58978b",
+"out": "look then write  allowed 20 of 20, the counter in Redis says 1\none step         allowed 10 of 20, the counter in Redis says 20"
+},
+"typescript": {
+"sha": "2ceee5d92adb2f1d",
+"out": "look then write  allowed 20 of 20, the counter in Redis says 1\none step         allowed 10 of 20, the counter in Redis says 20"
+}
+},
+"shed": {
+"go": {
+"sha": "91fc24f5fe4e53bf",
+"out": "load   wanted pay/browse/report   refuse blindly   refuse the least important\nx1     [20, 50, 30]               [20, 50, 30]     [20, 50, 30]\nx1.5   [30, 75, 45]               [20, 50, 30]     [30, 70, 0]\nx2     [40, 100, 60]              [20, 50, 30]     [40, 60, 0]\nx4     [80, 200, 120]             [20, 50, 30]     [80, 20, 0]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "8b63b8b07bfaf051",
+"out": "load   wanted pay/browse/report   refuse blindly   refuse the least important\nx1.0   [20, 50, 30]               [20, 50, 30]     [20, 50, 30]\nx1.5   [30, 75, 45]               [20, 50, 30]     [30, 70, 0]\nx2.0   [40, 100, 60]              [20, 50, 30]     [40, 60, 0]\nx4.0   [80, 200, 120]             [20, 50, 30]     [80, 20, 0]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "1304d8e2c0343d1e",
+"out": "load   wanted pay/browse/report   refuse blindly   refuse the least important\nx1     [20, 50, 30]               [20, 50, 30]     [20, 50, 30]\nx1.5   [30, 75, 45]               [20, 50, 30]     [30, 70, 0]\nx2     [40, 100, 60]              [20, 50, 30]     [40, 60, 0]\nx4     [80, 200, 120]             [20, 50, 30]     [80, 20, 0]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "2d5c7a195e7bc0b0",
+"out": "load   wanted pay/browse/report   refuse blindly   refuse the least important\nx1     [20, 50, 30]               [20, 50, 30]     [20, 50, 30]\nx1.5   [30, 75, 45]               [20, 50, 30]     [30, 70, 0]\nx2     [40, 100, 60]              [20, 50, 30]     [40, 60, 0]\nx4     [80, 200, 120]             [20, 50, 30]     [80, 20, 0]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "ba335246e825b0df",
+"out": "load   wanted pay/browse/report   refuse blindly   refuse the least important\nx1     [20, 50, 30]               [20, 50, 30]     [20, 50, 30]\nx1.5   [30, 75, 45]               [20, 50, 30]     [30, 70, 0]\nx2     [40, 100, 60]              [20, 50, 30]     [40, 60, 0]\nx4     [80, 200, 120]             [20, 50, 30]     [80, 20, 0]",
+"run": true,
+"step": true
+}
+},
+"windows": {
+"go": {
+"sha": "589f73098fa06511",
+"out": "second         50  52  54  56  58  61  63  65  67  69 112 118\nfixed           +   +   +   +   +   +   +   +   +   +   .   .\nlog             +   +   +   +   +   .   .   .   .   .   +   +\ntwo_counters    +   +   +   +   +   +   .   .   .   .   +   +",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "acea38093b8ba2b2",
+"out": "second         50  52  54  56  58  61  63  65  67  69 112 118\nfixed           +   +   +   +   +   +   +   +   +   +   .   .\nlog             +   +   +   +   +   .   .   .   .   .   +   +\ntwo_counters    +   +   +   +   +   +   .   .   .   .   +   +",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c49d0b5f3aed6043",
+"out": "second         50  52  54  56  58  61  63  65  67  69 112 118\nfixed           +   +   +   +   +   +   +   +   +   +   .   .\nlog             +   +   +   +   +   .   .   .   .   .   +   +\ntwo_counters    +   +   +   +   +   +   .   .   .   .   +   +",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "11e6ba297bb275c4",
+"out": "second         50  52  54  56  58  61  63  65  67  69 112 118\nfixed           +   +   +   +   +   +   +   +   +   +   .   .\nlog             +   +   +   +   +   .   .   .   .   .   +   +\ntwo_counters    +   +   +   +   +   +   .   .   .   .   +   +",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "fdcc55ab913a5442",
+"out": "second         50  52  54  56  58  61  63  65  67  69 112 118\nfixed           +   +   +   +   +   +   +   +   +   +   .   .\nlog             +   +   +   +   +   .   .   .   .   .   +   +\ntwo_counters    +   +   +   +   +   +   .   .   .   .   +   +",
+"run": true,
+"step": true
+}
+}
+}

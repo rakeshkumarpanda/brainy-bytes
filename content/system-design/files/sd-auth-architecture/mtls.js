@@ -1,0 +1,85 @@
+// 6.4 Authorization in an architecture: gateways, mTLS, roles and relations
+// Program "mtls" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Install the packages with npm install reflect-metadata @peculiar/x509.
+// Run it with node mtls.js (Node.js 22 or newer).
+
+// Mutual TLS: both sides show a certificate, and the service lets in only the callers on its list. Certificates live one hour.
+import "reflect-metadata";
+import { once } from "node:events";
+import { connect, createServer } from "node:tls";
+import { BasicConstraintsExtension, KeyUsageFlags, KeyUsagesExtension, PemConverter, SubjectAlternativeNameExtension, X509CertificateGenerator } from "@peculiar/x509";
+
+const PORT = Number(process.env.SD_HTTP_PORT ?? 8601);
+const EC = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
+const newKeys = () => crypto.subtle.generateKey(EC, true, ["sign", "verify"]);
+const hour = (hours) => new Date(Date.now() + hours * 3_600_000);
+
+class Authority {
+  #keys;
+  #cert;
+
+  constructor(keys, cert) {
+    this.#keys = keys;
+    this.#cert = cert;
+  }
+
+  static async create(title) {
+    const keys = await newKeys();
+    const extensions = [new BasicConstraintsExtension(true, 0, true), new KeyUsagesExtension(KeyUsageFlags.keyCertSign | KeyUsageFlags.cRLSign, true)];
+    const cert = await X509CertificateGenerator.createSelfSigned({ name: `CN=${title}`, keys, signingAlgorithm: EC, notAfter: hour(24), extensions });
+    return new Authority(keys, cert);
+  }
+
+  get pem() {
+    return this.#cert.toString("pem");
+  }
+
+  async workload(who, start = 0, end = 1) {        // the name of a workload, in the form of SPIFFE
+    const keys = await newKeys();
+    const cert = await X509CertificateGenerator.create({
+      subject: `CN=${who}`, issuer: this.#cert.subject, notBefore: hour(start - 1 / 60), notAfter: hour(end),
+      publicKey: keys.publicKey, signingKey: this.#keys.privateKey, signingAlgorithm: EC,
+      extensions: [new SubjectAlternativeNameExtension([{ type: "url", value: `spiffe://shop.internal/${who}` }, { type: "dns", value: who }])],
+    });
+    const key = await crypto.subtle.exportKey("pkcs8", keys.privateKey);
+    return { cert: cert.toString("pem"), key: PemConverter.encode(key, "PRIVATE KEY") };
+  }
+}
+
+let reason = "";                                                // why the last caller got no line
+
+function payments(ca, mine, allowed) {
+  const options = { ca, ...mine, requestCert: true, rejectUnauthorized: true };       // without requestCert only the server shows a certificate
+  const door = createServer(options, (socket) => {
+    const who = /URI:([^,]+)/.exec(socket.getPeerCertificate().subjectaltname ?? "")?.[1] ?? "";
+    socket.end(allowed.has(who) ? "200 paid" : `403 ${who} may not call payments`);
+  });
+  door.on("tlsClientError", (error, socket) => {
+    reason = String(socket.authorizationError ?? error.code);
+  });
+  return door.listen(PORT, "127.0.0.1");
+}
+
+async function call(ca, mine) {
+  try {
+    let answer = "";
+    for await (const part of connect({ port: PORT, host: "127.0.0.1", servername: "payments", ca, ...mine })) answer += part;
+    if (answer) return answer;
+  } catch {
+    // the server sent an alarm in place of an answer
+  }
+  if (reason.includes("RETURN_A_CERTIFICATE")) return "no line: a certificate is required";
+  return "no line: " + (reason === "CERT_HAS_EXPIRED" ? "expired" : reason === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ? "unknown authority" : "certificate refused");
+}
+
+const ours = await Authority.create("shop-ca"), foreign = await Authority.create("other-ca");
+const door = payments(ours.pem, await ours.workload("payments"), new Set(["spiffe://shop.internal/orders"]));
+await once(door, "listening");
+console.log("orders:                 ", await call(ours.pem, await ours.workload("orders")));
+console.log("newsletter:             ", await call(ours.pem, await ours.workload("newsletter")));
+console.log("without a certificate:  ", await call(ours.pem));
+console.log("from another authority: ", await call(ours.pem, await foreign.workload("orders")));
+console.log("yesterday's certificate:", await call(ours.pem, await ours.workload("orders", -25, -24)));
+door.close();

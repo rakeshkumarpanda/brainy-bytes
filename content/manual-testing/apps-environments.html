@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🎯 Testing types</span><span>›</span><span>Applications and environments</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🖥️</span><div><h1>Applications, Environments and Builds</h1><p class="lead">A tester needs to know where the application lives and how it gets there. This lesson follows a feature from the developer's machine through version control, the build tool and the test server, out to staging and production, and shows where SQL helps a tester skip a 30 day wait.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 9 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 8 animations</span><span class="chip">🎯 15 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 26 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 8 animations</span><span class="chip">🎯 15 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#parts"><span>🧱</span>The three parts of an application</a><a href="#app-types"><span>🗂️</span>Standalone, client server and web applications</a><a href="#web-arch"><span>🕸️</span>Web application architecture</a><a href="#environments"><span>🏗️</span>Development, test, staging and production environments</a><a href="#sql"><span>🗄️</span>SQL for testers, and skipping a 30 day wait</a><a href="#builds"><span>📦</span>The build process</a><a href="#respin"><span>🩹</span>Respin, patch and blocker</a><a href="#release"><span>🚀</span>Release, version and the road to production</a><!-- mt2 toc -->
 <a href="#test-data"><span>🗃️</span>Test data: realistic, safe and ready</a><a href="#cloud-envs"><span>☁️</span>Cloud, containers and environments on demand</a>
@@ -1143,16 +1143,29 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="parts" data-say="parts"><div class="sec-num">Part 1</div><h2><span class="sec-em">🧱</span><span>The three parts of an application</span></h2>
+<h3>The restaurant and its three rooms</h3>
+<p>When you go to a restaurant, you see the dining room: tables, menu, a friendly face. You don&rsquo;t see the kitchen, where people know that the fish must stay in the pan for four minutes and that children get half portions. And you see even less of the storeroom, where the flour, the oil and the potatoes are lying on shelves.</p>
+<p>Every application has these three rooms. The dining room is the user interface, UI for short. The kitchen is the business logic, with all the rules. The storeroom is the database, where everything is kept.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Part</th><th>What it is</th><th>Example in a bank</th><th>Visible?</th></tr>
 <tr><td>User interface (UI)</td><td>Pages, screens and windows the user sees</td><td>The login page, the transfer form</td><td>Front end</td></tr>
 <tr><td>Business logic (BL)</td><td>The code with the rules</td><td>"Credit the OD 30 days after approval"</td><td>Back end</td></tr>
 <tr><td>Database (DB)</td><td>Tables that store the data</td><td>Accounts, transactions, users</td><td>Back end</td></tr></table></div></div>
+<p>Go through the three rows with a transfer. You type the amount into a form, that is the dining room. A rule says that you can&rsquo;t send more than you have, that is the kitchen. And afterwards there are two new numbers on a shelf, that is the storeroom.</p>
+<p>For you as a tester this is the most useful picture in the entire chapter. If something is wrong, ask: in which room? If the wrong sum is shown but the right one is on the shelf, then the waiter has made a mistake while carrying it. If the wrong one is on the shelf, it was the kitchen. The guest can&rsquo;t tell the difference. You can.</p>
+<p>The dining room can look very different, by the way:</p>
 <div class="grid2"><div class="box"><h4>GUI (graphical user interface)</h4><p>Windows, buttons and icons. User friendly, used on PCs (for example Windows), but a larger attack surface.</p></div>
 <div class="box"><h4>CLI (command line interface)</h4><p>Typed commands. Not user friendly, but lightweight and highly controllable, which is why servers usually run Unix or Linux managed through a CLI.</p></div></div>
+<p>The one is a counter with pictures of the dishes. The other is a slot through which you push a note with an order in the right spelling. The second isn&rsquo;t friendly, but it is fast, and it hardly needs any light. That is why the large computers in the cellars are operated like that.</p>
+<p class="key">Every application consists of the interface that you see, the rules behind it and the store of data. When there is a mistake, first ask in which of the three it is.</p>
 </section>
 
 <section class="card reveal jsec" id="app-types" data-say="app-types"><div class="sec-num">Part 2</div><h2><span class="sec-em">🗂️</span><span>Standalone, client server and web applications</span></h2>
+<h3>The kitchen at home, the canteen and the delivery service</h3>
+<p>You can cook at home. Everything is with you, the stove, the food, the plate. Nobody can take it away from you. But only you can eat there, and if the stove is broken, somebody has to come to you.</p>
+<p>You can eat in a canteen. The kitchen is in one place, and you bring your own cutlery. Many people eat at the same time. If the kitchen catches fire, everybody stays hungry.</p>
+<p>And you can use a delivery service. You need nothing except a phone. No cutlery, no pots.</p>
 <div class="viz" data-viz="flow" data-k="apptypes"></div>
+<p>Those are the three kinds of application. Step through the picture and see where the three rooms are each time. With the first, everything is on your computer. With the second, there is a small program with you and the rest is somewhere else. With the third you have only a browser.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th></th><th>Standalone</th><th>Client server</th><th>Web</th></tr>
 <tr><td>Where it lives</td><td>Fully on the user's machine (.exe)</td><td>Client part on the user's machine, the rest on a server</td><td>Entirely on servers, opened through a URL</td></tr>
 <tr><td>Examples</td><td>MS Office, VLC, an antivirus, the OS, a browser</td><td>Old chat clients such as GTalk, Yahoo Messenger, desktop Skype</td><td>Gmail, Facebook, online banking</td></tr>
@@ -1160,107 +1173,174 @@ h2 .vx-say{flex:none}
 <tr><td>Installation</td><td>On every machine</td><td>The client on every machine</td><td>None, only a browser</td></tr>
 <tr><td>Data sharing</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 <tr><td>Main weakness</td><td>Maintenance is hard: fixing 1,000 customers abroad means visiting or shipping updates to each</td><td>If the server fails, nobody can work</td><td>If the server fails, nobody can work</td></tr></table></div></div>
+<p>Read the row &ldquo;Installation&rdquo; from left to right. It explains why almost everything has moved to the third column. If a firm has a thousand customers and finds a mistake, then in the first case it has to look after a thousand stoves. In the third it repairs one, and in the morning everybody has the new one.</p>
+<p>For testing there is something different to watch out for each time. With the first: can it be installed, does it also run on an old computer, does it leave rubbish behind when it is removed? With the second: what happens if ten people change the same thing at the same time, and do the program at your place and the one over there fit together? With the third: which browser, how fast is the line, and what if it breaks off in the middle?</p>
 <div class="tip">A standalone application is fast and safe from network attacks, but each user's machine has to hold and run everything. Web applications move that load to servers that the company controls and can update for everyone at once.</div>
+<p>The borders aren&rsquo;t as sharp as in the table. Many apps on your phone are the second kind, although they feel like the first. Try it out: switch off the internet and see what still works. Whatever still works is on your phone.</p>
+<p class="key">A standalone application lives completely on your computer, with client and server it is divided, and a web application only needs a browser. Each kind has its own typical weak points.</p>
 </section>
 
 <section class="card reveal jsec" id="web-arch" data-say="web-arch"><div class="sec-num">Part 3</div><h2><span class="sec-em">🕸️</span><span>Web application architecture</span></h2>
-<p>A web application is split across three kinds of servers: <b>web servers</b> hold the pages, <b>application servers</b> run the business logic and <b>database servers</b> hold the tables. Each request only touches the servers it needs.</p>
+<h3>Three counters in the town hall</h3>
+<p>In the town hall there are three counters. At the first somebody hands out forms. If you only want a form, you never get further than there. At the second sits a woman who knows the rules: are you allowed to do this, are you old enough, have you paid? And if she needs to know something about you, she sends somebody down to the archive in the cellar.</p>
+<p>A web application has the same three counters, and they are called servers. The web server hands out pages. The application server knows the rules. The database server keeps the data.</p>
 <div class="viz" data-viz="flow" data-k="webarch"></div>
-<p>Follow one Gmail session and note which servers each request needs:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Step</th><th>Page shown</th><th>Servers touched</th></tr>
+<p>Walk along the picture and pay attention to who is woken up each time. When you open the page, only the first. When you sign in, all three, because somebody has to look in the cellar whether your password is right. When you click on &ldquo;Compose&rdquo;, again only the first, for an empty form needs neither rules nor an archive.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Step</th><th>Page shown</th><th>Servers touched</th></tr>
 <tr><td>1. Open the URL</td><td>Login page</td><td>Web</td></tr>
 <tr><td>2. Submit username and password</td><td>Home page</td><td>Web, app, database, app, web</td></tr>
 <tr><td>3. Click Compose</td><td>Compose page</td><td>Web</td></tr>
 <tr><td>4. Open the inbox</td><td>List of mails</td><td>Web, app, database, app, web</td></tr>
-<tr><td>5. Click Logout</td><td>Login page</td><td>Web, app, web</td></tr></table></div></div><p>Over the five steps the web server handles 5 requests, the application server 3 and the database server only 2.</p>
+<tr><td>5. Click Logout</td><td>Login page</td><td>Web, app, web</td></tr></table></div></div>
+<p>Count the last column. The web server is there 5 times, the application server 3 times, the database twice. The archive in the cellar is the slowest and most precious, so one is glad about every way that doesn&rsquo;t lead there.</p>
+<p>What is this good for when you are testing? It tells you where to look. If the page looks crooked, it is the first counter. If the page is there but the sum is wrong, the second. If yesterday&rsquo;s mail isn&rsquo;t there, perhaps the third. And if everything is slow, but the empty form comes quickly, then the first counter is innocent.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Server type</th><th>Common examples</th></tr>
 <tr><td>Web servers</td><td>Apache HTTP Server, Nginx, Microsoft IIS, LiteSpeed, Caddy</td></tr>
 <tr><td>Application servers</td><td>Apache Tomcat, JBoss and WildFly, GlassFish, Jetty, Oracle WebLogic, IBM WebSphere</td></tr>
 <tr><td>Database servers</td><td>Oracle, Microsoft SQL Server, MySQL, PostgreSQL, IBM DB2</td></tr></table></div></div>
-<p>In a <b>client server</b> application the client program on the user's machine plays the role of the web server, so the server side holds only the application server and the database server.</p>
+<p>You don&rsquo;t have to know these names by heart. But if a developer says &ldquo;Tomcat is down&rdquo;, you know: the woman with the rules isn&rsquo;t there. Forms will still be handed out. Signing in won&rsquo;t work.</p>
+<p class="key">The web server hands out pages, the application server checks rules, and the database server keeps the data. Not every click needs all three, and that helps in narrowing down a mistake.</p>
 </section>
 
 <section class="card reveal jsec" id="environments" data-say="environments"><div class="sec-num">Part 4</div><h2><span class="sec-em">🏗️</span><span>Development, test, staging and production environments</span></h2>
-<p>An <b>environment</b> is a set of servers with the software and hardware needed to run the application. Each one has its own purpose and its own URL.</p>
+<h3>The rehearsal room, the stage without an audience and the evening</h3>
+<p>A theatre group rehearses in a cold gym with marks on the floor. There things may go wrong, somebody may shout &ldquo;Stop!&rdquo; and nail another door onto the scenery. Then comes the rehearsal on the real stage, with the real light and the real costumes, but without an audience. And then comes the evening.</p>
+<p>Nobody would nail a door in the middle of the evening. And nobody would dare to do the first rehearsal in front of an audience.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Environment</th><th>Used by</th><th>Example URL</th><th>Configuration</th></tr>
 <tr><td>Development</td><td>Developers write code and fix bugs here</td><td><code>http://devmain1/icici/wipro.local</code></td><td>Modest (for example 2 GB RAM, one processor)</td></tr>
 <tr><td>Test (QA)</td><td>Testers test and reproduce bugs here</td><td><code>http://qamain1/icici/wipro.local</code></td><td>Similar to development</td></tr>
 <tr><td>Staging</td><td>System testing on a copy of production</td><td><code>http://staging/icici/wipro.local</code></td><td>Same as production</td></tr>
 <tr><td>Production (live)</td><td>Real users</td><td><code>www.icici.com</code></td><td>Highly configured and secured (large RAM and storage, many processors)</td></tr></table></div></div>
+<p>Four rooms, and each one is for something else. In the first the developers hammer. In the second you test. In the third everything is as it is in the evening, only without guests. In the fourth are the real people with their real money. Look at the last column: the first two are modest computers. The third is just as strong as the fourth, and that is the whole reason why it exists.</p>
 <div class="viz" data-viz="flow" data-k="envs"></div>
+<p>Follow the bug through the picture. You find it in your room. The developer doesn&rsquo;t come into your room to repair it, but does that in his own. Then the repaired thing takes the official way back to you.</p>
 <div class="rule">Why separate environments? Testers need stable data to reproduce bugs, and developers must not change data on the test server. A feature tested on a small machine can behave differently on a large one, so system testing happens on staging, which mirrors production.</div>
+<p>Why is this so strict? Imagine that you are testing with an account in which there are exactly 500. A developer quickly changes it to 0 for an attempt of his own. Now something goes wrong for you, and you spend an hour looking for a bug that doesn&rsquo;t exist. This is why nobody hammers in somebody else&rsquo;s room.</p>
+<p>And please get into the habit of looking at the address at the top of the browser before you test. Otherwise one day you will &ldquo;test&rdquo; a transfer in the fourth room.</p>
+<p class="key">Development, test, staging and production are separate rooms with their own purpose. Staging is as similar as possible to production, and nobody changes anything in somebody else&rsquo;s room.</p>
 </section>
 
 <section class="card reveal jsec" id="sql" data-say="sql"><div class="sec-num">Part 5</div><h2><span class="sec-em">🗄️</span><span>SQL for testers, and skipping a 30 day wait</span></h2>
-<p>The overdraft is credited 30 days after approval. Testers cannot wait a month. The notes list the options:</p>
+<h3>The calendar in the bakery</h3>
+<p>A bakery has a rule: whoever has been a customer for 30 days gets a free cake. The apprentice is supposed to try out whether the till knows this. He can wait for 30 days. He can also put the clock in the shop forward, but then all the other deadlines will be wrong, and the baker will think that it is Sunday. Or he takes the card of a customer who doesn&rsquo;t exist, &ldquo;Mr Test&rdquo;, and writes in it: customer since the first of last month. Then he goes to the till with it.</p>
+<p>The third is what testers do. The advance on the salary is paid out 30 days after it has been approved, and nobody waits a month for it.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Option</th><th>Problem</th></tr>
 <tr><td>Change the date on the tester's machine</td><td>The server uses its own date, so nothing changes</td></tr>
 <tr><td>Change the date on the server</td><td>Every other tester is affected</td></tr>
 <tr><td>Ask a developer to change 30 days to 2 seconds</td><td>The code under test is no longer the real code</td></tr>
 <tr><td class="yes">Update the data in the database with SQL</td><td>Only this test record changes, and the real code runs</td></tr></table></div></div>
-<p>The tester moves the approval date of one test record back by 30 days and then checks the table:</p><pre class="cmdline">UPDATE od
+<p>Go through the three bad ideas, because each of them is well meant and sounds sensible at first. The clock on your own computer: the server doesn&rsquo;t look at it. The clock on the server: everybody else looks at it as well. Changing the rule to two seconds: then you are testing a different rule from the one that the customer will get. Only the fourth leaves everything real except for one single card.</p>
+<pre class="cmdline">UPDATE od
 SET approved_on = '2025-12-03'
 WHERE user = 'Dinga'
 
 SELECT user, approved_on, credited
-FROM od</pre><div class="tw"><div class="tw"><table class="jt"><tr><th>Record</th><th>Before the update</th><th>After the nightly job runs</th></tr>
+FROM od</pre>
+<p>The language in this box is called SQL, and it can almost be read like English. UPDATE od: in the table with the advances. SET: write this date there. WHERE user = &rsquo;Dinga&rsquo;: but only for this one. This third line is the most important. If you leave out the WHERE, the date is changed for every customer in the table. Always read it twice before you press Enter. The second command only looks: show me who, when and whether.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Record</th><th>Before the update</th><th>After the nightly job runs</th></tr>
 <tr><td>Dinga</td><td>Approved 2026-01-01, not credited</td><td class="yes">Approved 2025-12-03, credited</td></tr>
-<tr><td>Manga</td><td>Approved 2026-01-01, not credited</td><td>Unchanged, not credited</td></tr></table></div></div><p>Only the test record moved, and the real application code did the crediting.</p>
-<p>SQL also helps testers <b>cross check</b> that data entered on screen was stored correctly, and <b>fetch</b> data spread over several tables with joins and sub queries. That is why the <b>DB schema</b> (the table structure) is one of the four things a tester needs before starting.</p>
+<tr><td>Manga</td><td>Approved 2026-01-01, not credited</td><td>Unchanged, not credited</td></tr></table></div></div>
+<p>There are two people in the table, and the second is there on purpose. Dinga&rsquo;s card was changed, and during the night the money was paid. Manga&rsquo;s card wasn&rsquo;t changed, and nothing happened. Only with the second do you know that the program looks at the date and doesn&rsquo;t simply pay everybody. An example that isn&rsquo;t supposed to change belongs to every such test.</p>
+<p>You need SQL for something else as well: to look on the shelf. The page says &ldquo;Saved&rdquo;. Is it really in the storeroom, with the right name and only once? One line of SELECT and you know.</p>
+<p class="key">With SQL a tester changes one test record instead of waiting for a month, and looks up whether something has really been saved. Never change anything without WHERE, and keep a second record for comparison.</p>
 </section>
 
 <section class="card reveal jsec" id="builds" data-say="builds"><div class="sec-num">Part 6</div><h2><span class="sec-em">📦</span><span>The build process</span></h2>
-<p>A <b>build</b> is the software converted from code into an installable application: a set of features and bug fixes installed on the test server to be tested for stability.</p>
+<h3>From the sewing room into the shop</h3>
+<p>A small fashion label works like this. Three women sew. Each hangs her finished pieces on a rail with a tag, so that it is always clear which version of the sleeve is the latest. In the evening somebody collects everything, irons it, folds it and packs it into one box. The box gets a number. The next morning it is unpacked in the fitting room, last week&rsquo;s things are taken away, and a friend tries everything on.</p>
+<p>The rail is the version control. The box is the build. The fitting room is your test server.</p>
 <div class="viz" data-viz="flow" data-k="buildflow"></div>
+<p>Play it and look at the loop at the end. Whatever doesn&rsquo;t fit goes back to the sewing room with a note, and in the next box there is a better one. This goes on until your friend finds nothing more.</p>
 <ol><li>Developers write the business logic and keep every change in a <b>version control</b> tool (V1, V2 … V27). The same tool stores test documents.</li>
 <li>The <b>build team</b> (or the developers) collects the files and <b>compiles</b> them from high level code to machine level code, then <b>compresses</b> them into an archive: <code>.war</code> (web archive) for the web server, <code>.jar</code> (Java archive) for the application server, and scripts for the database server.</li>
 <li>The old build is uninstalled and the new build (B001, B002 …) is installed on the test server.</li>
 <li>Testers test it. Bugs go back to developers, fixes go into version control, and a new build follows, until a build is stable.</li></ol>
 <div class="fun">The notes compare it with cooking biryani at home: a family member collects what everyone wants (the BA), one person gathers ingredients (the developer), another cooks (the build team), hungry students taste it first (the testers), and the family finally eats (the customer).</div>
-<p>The time spent testing one build is a <b>test cycle</b>. Early builds come about once a week, later every few days, and near the end daily. Early cycles focus on functional testing, then integration, then system testing, and the last builds are mostly retesting fixed bugs.</p>
-<p>A typical run of builds for one release:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Days</th><th>New features</th><th>Bug fixes</th><th>Testing done</th></tr>
+<p>Why do you have to know all this? Because of a sentence that you will hear and say every day: &ldquo;In which build?&rdquo; If you find something in B003 that was good in B002, then the mistake is in what was added in between. This is a small pile of changes, and the developer finds it in minutes. Without the number they would search through the whole wardrobe.</p>
+<p>And because of a second sentence: &ldquo;I&rsquo;ve already repaired that.&rdquo; Yes, but is it in the box? It is hanging on the rail, perhaps, and will be packed tonight. Always look at which number is installed before you test it again.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Days</th><th>New features</th><th>Bug fixes</th><th>Testing done</th></tr>
 <tr><td>B001</td><td>1 to 7</td><td>5</td><td>0</td><td>Smoke and functional</td></tr>
 <tr><td>B002</td><td>8 to 10</td><td>3</td><td>6</td><td>Smoke, functional and integration</td></tr>
 <tr><td>B003</td><td>11 to 12</td><td>2</td><td>4</td><td>Smoke, functional and integration</td></tr>
 <tr><td>B004</td><td>13</td><td>0</td><td>3</td><td>Smoke, system testing and retesting</td></tr>
-<tr><td>B005</td><td>14</td><td>0</td><td>1</td><td class="yes">Smoke and retesting, the build is stable</td></tr></table></div></div><p>Five builds arrive in 14 days, and the later cycles are shorter and mostly retesting.</p>
+<tr><td>B005</td><td>14</td><td>0</td><td>1</td><td class="yes">Smoke and retesting, the build is stable</td></tr></table></div></div>
+<p>Read this table as a small story. The first box has five new things and stays for a week. Then the boxes come faster and there is less that is new in them and more that has been repaired. The last two contain nothing new at all. You can see how a product becomes calm. If on day 13 there were still three new features in the box, you would have every reason to be worried.</p>
+<p class="key">A build is the installable state of the software with a number. Always say in which build you found something, and make sure that a repair is really in the build that you are testing.</p>
 </section>
 
 <section class="card reveal jsec" id="respin" data-say="respin"><div class="sec-num">Part 7</div><h2><span class="sec-em">🩹</span><span>Respin, patch and blocker</span></h2>
-<p>A <b>blocker</b> stops testing completely. There are two ways to unblock the testers:</p>
+<h3>The button on the wedding jacket</h3>
+<p>An hour before the wedding a button comes off the groom&rsquo;s jacket. There are two ways. The tailor could make the jacket again. It would be perfect, and the wedding would be over. Or the best man takes a safety pin. It holds, nobody sees it. And on Monday the tailor sews it on properly.</p>
+<p>If a mistake stops the whole testing, a blocker, then there are the same two ways.</p>
 <div class="grid2"><div class="box"><h4>🔁 Respin</h4><p>A <b>new build</b> in the same test cycle: B001 is replaced by B002 that morning. Permanent, but it takes time to build and install.</p></div>
 <div class="box"><h4>🩹 Patch</h4><p>A <b>small fix applied</b> to the installed build within minutes. Temporary but fast. The proper fix follows in the next build.</p></div></div>
-<p>The notes compare it with a bicycle tube: a small hole is patched in minutes, a big cut means a new tube. Small fixes get a patch, large ones a respin.</p>
 <div class="viz" data-viz="flow" data-k="respin"></div>
+<p>Look at the clock in the picture. At nine everything is standing still in both cases. Above, the testers wait until eleven, but then they have something clean. Below, they go on at ten past nine, with a safety pin. Eight testers waiting for two hours are 8 × 2 = 16 hours of work, two whole days. You can understand why somebody likes to reach for the pin.</p>
+<p>But the pin has a catch. It is easily forgotten. Everything works, nobody thinks about it, and the next box is packed from what is hanging on the rail, without the pin. And there the mistake is again. So write it down in the bug report: &ldquo;Repaired in B001 with a patch, has to be checked in B002.&rdquo; When the next build comes, this is the first thing that you look at.</p>
+<p>While you are waiting, there is always something to do as well. Prepare data, write test cases, look again at bugs that have been repaired in other parts. A blocker stops one path and seldom all of them.</p>
+<p class="key">A respin is a complete new build and lasts, a patch is a quick temporary repair in the installed one. After a patch, check in the next build whether the real repair is in it.</p>
 </section>
 
 <section class="card reveal jsec" id="release" data-say="release"><div class="sec-num">Part 8</div><h2><span class="sec-em">🚀</span><span>Release, version and the road to production</span></h2>
-<p>A <b>release</b> is the final, stable product handed over to the customer: the whole set of features that was developed, tested and found stable. It also names everything done from requirement to hand over.</p>
+<h3>The book is in the shop window</h3>
+<p>A writer has revised her novel eleven times. Her editor has read, her sister has read, somebody has looked for commas. All those piles of paper were drafts. One day the book is in the shop window. From now on nobody can quickly change a sentence.</p>
+<p>This day is called the release. The builds before it were the piles of paper.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Release</th><th>Version</th></tr>
 <tr><td>A major change, often with a new name: Cheeta, Tiger, Lion</td><td>A minor change within a release: Cheeta 1.0, 2.0, 3.0</td></tr></table></div></div>
+<p>The two words get mixed up. Think of a book again. A new novel is a new release. The same novel in a second edition with corrected mistakes is a new version. The numbers of programs show this too: 1.0 becomes 2.0 when a lot has changed.</p>
 <div class="viz" data-viz="flow" data-k="road"></div>
+<p>Follow the road and count how many people have looked at the thing before it reaches the shop window. The developers themselves. You, on several levels. The customer. And then, on the last evening, once more briefly you.</p>
+<p>The last station surprises many people. Everything has been tested, why again? Because it is a different room. The box was unpacked on a different computer, with different settings, by somebody who was perhaps tired. A smoke test in production takes ten minutes. It checks that the shop window is lit and the door opens. Only take care that you don&rsquo;t leave any traces: use a login that has been agreed upon, and don&rsquo;t order anything that somebody will then deliver.</p>
+<p class="key">A release is what goes to the customer, builds are the steps on the way there. After the installation in production there is one more short check, because it is a different room.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="test-data" data-say="test-data"><div class="sec-num">Part 9</div><h2><span class="sec-em">🗃️</span><span>Test data: realistic, safe and ready</span></h2>
-<p>A test is only as good as its data. A transfer test needs accounts with the right balance, the right status and the right history. <b>Test data management</b> is the work of creating, protecting and refreshing that data.</p>
+<h3>Practising with other people&rsquo;s letters</h3>
+<p>A school for postmen needs letters to practise sorting. Somebody has an idea: &ldquo;We&rsquo;ll take real ones from last week.&rdquo; They would be wonderfully real, with bad handwriting and wrong postcodes. But would you like it if thirty strangers read who is writing to you?</p>
+<p>Good tests need good data. And the best data belongs to real people. This is the problem that this part deals with.</p>
 <div class="tw"><table class="jt"><tr><th>Way to get data</th><th>How</th><th>Good</th><th>Watch out</th></tr>
 <tr><td>Created by hand</td><td>Testers enter it through the screens or with SQL</td><td>Exactly what the case needs</td><td>Slow, and easy to break by other testers</td></tr><tr><td>Copied from production</td><td>A copy of real data, then masked</td><td>Real variety and real volumes</td><td>Must be masked before testers see it</td></tr><tr><td>Synthetic</td><td>Generated by a tool from rules</td><td>Safe, any volume, edge cases on demand</td><td>May miss oddities of real data</td></tr><tr><td>Subsets</td><td>A small, consistent slice of a large database</td><td>Fast to load and refresh</td><td>Links between tables must stay intact</td></tr></table></div>
+<p>There are four ways, and each has something that is good and something to watch out for. You type it in yourself: it fits exactly, but takes time. You copy the real data: wonderful variety, but you must make it unrecognisable. You have it invented by a tool: safe, but a tool doesn&rsquo;t get the idea of having a comma in a surname. You take only a small slice: quick, but the slices have to fit together, no order without a customer.</p>
 <div class="viz" data-viz="mask"></div>
+<p>Click through the five ways of dealing with it and look at the three people. In the raw copy you know everything about Priya. With masking there are only stars, safe, but now you can&rsquo;t search for a name any more. With substitution other names are there that look real, and this is often the best. With shuffling only the columns have been mixed up. Look at the names and the mail addresses: with a little patience you can work out who belongs to whom. And in the last one there is somebody with strange letters and an apostrophe in the address, because an invented one is allowed to be as difficult as you like.</p>
 <div class="grid2">
 <div class="box"><h4>🔄 Refresh</h4><p>Test data gets used up: accounts closed, limits reached. Plan a regular refresh, and scripts to reset it.</p></div>
 <div class="box"><h4>🏷️ Ownership</h4><p>Give each tester or each automated suite its own accounts, so one person's test does not break another's.</p></div>
 <div class="box"><h4>🧪 Edge data</h4><p>Keep special records on purpose: a name with an apostrophe, a customer aged exactly 60, a dormant account, a zero balance.</p></div>
 <div class="box"><h4>🔐 Privacy</h4><p>Laws such as GDPR and the DPDP Act apply to test environments too. Real personal data must be masked or replaced.</p></div>
 </div>
+<p>The box with the edge data is a gift for you. Make yourself a small collection of difficult people and keep it. Somebody called O&rsquo;Brien. Somebody whose name has only two letters. Somebody who was born on the 29th of February. Somebody with a balance of zero. Whenever a new page arrives, you send this group through. They find more than a hundred ordinary customers.</p>
+<p>The law has something to say about this as well. In many countries it isn&rsquo;t allowed to use real personal data for tests without protecting it. &ldquo;It&rsquo;s only the test server&rdquo; doesn&rsquo;t count. Test servers are often less well guarded than the real ones.</p>
+<p class="key">Test data should look real but belong to nobody. Replace or invent personal data, give everybody their own accounts, and keep a collection of difficult cases.</p>
 </section>
 
 <section class="card reveal jsec" id="cloud-envs" data-say="cloud-envs"><div class="sec-num">Part 10</div><h2><span class="sec-em">☁️</span><span>Cloud, containers and environments on demand</span></h2>
-<p>Not long ago a team shared one QA server for months. Today environments are often created in the cloud in minutes and thrown away after use.</p>
+<h3>The tent instead of the village hall</h3>
+<p>A village had one hall. Everybody wanted to use it, the choir, the gymnasts, the card players. Whoever came in found the chairs of the people before them, and somebody had always moved the piano. Now the village has tents that can be put up in ten minutes. The choir gets its own, sings, and afterwards it is taken down. Nobody bumps into anybody else&rsquo;s chairs.</p>
+<p>For a long time a team had one test server, and it was the village hall. &ldquo;Who has deleted my data?&rdquo; was the most frequent sentence. Today a room of one&rsquo;s own is put up for a single change and thrown away after use.</p>
 <div class="tw"><table class="jt"><tr><th>Idea</th><th>Simple meaning</th><th>Why testers care</th></tr>
 <tr><td>Cloud</td><td>Servers rented from providers such as AWS, Azure or Google Cloud</td><td>Environments can be created and scaled quickly</td></tr><tr><td>Container (Docker)</td><td>An app packed with everything it needs, so it runs the same everywhere</td><td>"Works on my machine" problems shrink</td></tr><tr><td>Kubernetes</td><td>A system that runs and manages many containers</td><td>Explains why a service restarts or moves during a test</td></tr><tr><td>Ephemeral environment</td><td>A short lived copy of the app for one change or pull request, deleted afterwards</td><td>Each story can be tested alone, before it is merged</td></tr><tr><td>Infrastructure as code</td><td>Environments described in files and built automatically</td><td>Test and production are built the same way, so fewer config bugs</td></tr><tr><td>Service virtualisation and mocks</td><td>A fake version of an outside service, such as a payment gateway</td><td>Test even when the real service is down, slow or costs money per call</td></tr></table></div>
+<p>The word in the fourth row, the one that is the hardest to say, is the most important, ephemeral. It means short lived, like a mayfly. For you it means: you test one change by itself, before it has been mixed with anything else. If something is wrong, then you know what it was.</p>
+<p>A container is the tent bag in which everything is included: poles, pegs, lamp. Wherever it is unpacked, it looks the same. With this one of the oldest excuses disappears, &ldquo;It works on my computer&rdquo;.</p>
+<p>And mocks are cardboard cut-outs. If you want to test how your page deals with a rejected payment, you don&rsquo;t need a real bank that rejects something. You put up a cardboard bank that always says no. But don&rsquo;t forget that cardboard isn&rsquo;t a bank. Before the release you have to test with the real one at least once.</p>
 <div class="viz" data-viz="flow" data-k="ephemeral"></div>
 <div class="tip">Always write the environment and build number in a bug report. With many short lived environments, "it fails on QA" is no longer enough to find the problem again.</div>
+<h3>A second example: the canal boats of Ghent</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Ghent in Belgium a family runs six small boats on the canals. Up to now Marieke has written the bookings in a thick book. Her son Wannes has built a page for it. He shows it to her on his laptop. She books, it works, she is delighted. &ldquo;Then put it on the internet,&rdquo; she says.</p>
+<p>Wannes&rsquo;s godmother Godelieve has been testing software for a hospital for twenty years. &ldquo;Where is it running?&rdquo; she asks. &ldquo;On my laptop.&rdquo; &ldquo;And where are the bookings?&rdquo; &ldquo;Also on my laptop.&rdquo; &ldquo;So if you close it, all the boats are gone.&rdquo; Everything is in one place, the dining room, the kitchen and the storeroom.</p>
+<p>Wannes rents two small servers. One is for trying out, one is real. Godelieve insists that they look different: the one for trying out gets a bright orange bar at the top. &ldquo;So that nobody books a real boat by mistake,&rdquo; she says. Two days later exactly this happens to Wannes, only the other way round. He deletes all the test bookings and is on the real page. There were only three, and one was from Marieke herself. The next day the orange bar is twice as high.</p>
+<p>There is a rule: if you haven&rsquo;t paid 14 days before the trip, the booking lapses. Wannes wants to set the clock of the server forward. &ldquo;And the other bookings?&rdquo; asks Godelieve. She takes one single booking, for a Mr Proef who doesn&rsquo;t exist, and puts back its date. Next to it she leaves a Mrs Test with today&rsquo;s date. In the morning Mr Proef has gone and Mrs Test is still there. &ldquo;Now I believe it,&rdquo; she says.</p>
+<p>For the big test they need many customers. Marieke offers her thick book, twelve years, with telephone numbers. Godelieve puts her hand on it. &ldquo;No.&rdquo; They invent two hundred. Wannes has them all called Jan. Godelieve adds a few herself: Mrs D&rsquo;Hondt with an apostrophe, a Mr O, and a school class with 61 children, although the largest boat takes 40. The class gets a boat. Wannes needs an evening for that.</p>
+<p>In the spring they open the real page. Marieke watches as the first booking comes in from somebody she doesn&rsquo;t know. She writes it in the thick book as well. &ldquo;Only until I&rsquo;ve got used to it,&rdquo; she says. She is still doing it in September.</p>
+<h3>A wrong belief: if it works at my place, it works everywhere</h3>
+<p>It is the most honest sentence and the most dangerous. At your place there is your browser, your data, your settings, your strong computer, your right to do everything. Every one of these things can be different for the customer. That is why there is a room of its own for testing, another that is like the real one, and in the end a brief look at the real one itself. If you hear this sentence, don&rsquo;t argue. Ask: &ldquo;What is different at your place from the others?&rdquo; Then the search begins, and mostly it is short.</p>
+<h3>What you should take with you</h3>
+<p>There are three rooms in every application: the one that you see, the one with the rules, and the one with the shelves. Ask of each mistake in which it lives. There are four stages on the way to the customer, and nobody hammers in somebody else&rsquo;s. The box that you are testing has a number. Say it every time. If you don&rsquo;t want to wait for a month, change one card and leave one next to it as it is. Practise with invented people, and invent difficult ones. And before you press on anything, look at the address at the top.</p>
+<p>Something for today: switch off the internet on your phone for two minutes and open five apps. For each one consider what is on your phone and what is somewhere else.</p>
+<p class="key">Environments can be put up for one single change today and deleted again. Always write into the report in which environment and with which build you saw something.</p>
 </section>
 
 <!-- /mt2 parts -->

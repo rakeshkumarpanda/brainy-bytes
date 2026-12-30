@@ -1,0 +1,290 @@
+{
+"as:marker": {
+"go": {
+"sha": "982037045b3dd767",
+"wants": [
+"\"b\"",
+"\"p\"",
+"\"a\"",
+"[\"a\",\"b\",\"p\"]",
+"[\"b\",\"b\"]"
+],
+"run": true
+},
+"java": {
+"sha": "646899b56262c425",
+"wants": [
+"b",
+"p",
+"a",
+"[a, b, p]",
+"[b, b]"
+],
+"run": true
+},
+"javascript": {
+"sha": "df3d57a9bab50046",
+"wants": [
+"\"b\"",
+"\"p\"",
+"\"a\"",
+"[\"a\",\"b\",\"p\"]",
+"[\"b\",\"b\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "5935b15ebba5742d",
+"wants": [
+"\"b\"",
+"\"p\"",
+"\"a\"",
+"[\"a\", \"b\", \"p\"]",
+"[\"b\", \"b\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "b6ccef09dba7b534",
+"wants": [
+"\"b\"",
+"\"p\"",
+"\"a\"",
+"[\"a\",\"b\",\"p\"]",
+"[\"b\",\"b\"]"
+],
+"run": true
+}
+},
+"as:pncounter": {
+"go": {
+"sha": "59cab9029ae11681",
+"wants": [
+"5",
+"-2",
+"[{\"a\":5,\"b\":2},{\"a\":1}]",
+"6",
+"[{\"a\":1},{}]"
+],
+"run": true
+},
+"java": {
+"sha": "2ddfc976738f33db",
+"wants": [
+"5",
+"-2",
+"[{a: 5, b: 2}, {a: 1}]",
+"6",
+"[{a: 1}, {}]"
+],
+"run": true
+},
+"javascript": {
+"sha": "9c03d99773772acb",
+"wants": [
+"5",
+"-2",
+"[{\"a\":5,\"b\":2},{\"a\":1}]",
+"6",
+"[{\"a\":1},{}]"
+],
+"run": true
+},
+"rust": {
+"sha": "506cf6b501d73242",
+"wants": [
+"5",
+"-2",
+"({\"a\": 5, \"b\": 2}, {\"a\": 1})",
+"6",
+"({\"a\": 1}, {})"
+],
+"run": true
+},
+"typescript": {
+"sha": "a09bfe414826f24e",
+"wants": [
+"5",
+"-2",
+"[{\"a\":5,\"b\":2},{\"a\":1}]",
+"6",
+"[{\"a\":1},{}]"
+],
+"run": true
+}
+},
+"cluster": {
+"go": {
+"sha": "f1cebacbed46e144",
+"out": "in Mumbai: [{rice 40}]  came with the copy\nin Mumbai: [{rice 39} {salt 15}]  came with the log\nboth have reached the same place in the log: true\na write in Mumbai: ERROR: cannot execute UPDATE in a read-only transaction (SQLSTATE 25006)\nDelhi knows its copies: mumbai streaming async"
+},
+"java": {
+"sha": "856c645e50feaef6",
+"out": "in Mumbai: [Stock[item=rice, pieces=40]]  came with the copy\nin Mumbai: [Stock[item=rice, pieces=39], Stock[item=salt, pieces=15]]  came with the log\nboth have reached the same place in the log: true\na write in Mumbai: ERROR: cannot execute UPDATE in a read-only transaction\nDelhi knows its copies: mumbai, streaming, async"
+},
+"javascript": {
+"sha": "bf6b5af4e3930332",
+"out": "in Mumbai: [ { item: 'rice', pieces: 40 } ]  came with the copy\nin Mumbai: [ { item: 'rice', pieces: 39 }, { item: 'salt', pieces: 15 } ]  came with the log\nboth have reached the same place in the log: true\na write in Mumbai: cannot execute UPDATE in a read-only transaction\nDelhi knows its copies: { application_name: 'mumbai', state: 'streaming', sync_state: 'async' }"
+},
+"rust": {
+"sha": "fadac1bfdf100791",
+"out": "in Mumbai: [(\"rice\", 40)]  came with the copy\nin Mumbai: [(\"rice\", 39), (\"salt\", 15)]  came with the log\nboth have reached the same place in the log: true\na write in Mumbai: cannot execute UPDATE in a read-only transaction\nDelhi knows its copies: mumbai, streaming, async"
+},
+"typescript": {
+"sha": "deae0498fd197138",
+"out": "in Mumbai: [ { item: 'rice', pieces: 40 } ]  came with the copy\nin Mumbai: [ { item: 'rice', pieces: 39 }, { item: 'salt', pieces: 15 } ]  came with the log\nboth have reached the same place in the log: true\na write in Mumbai: cannot execute UPDATE in a read-only transaction\nDelhi knows its copies: { application_name: 'mumbai', state: 'streaming', sync_state: 'async' }"
+}
+},
+"crdt": {
+"go": {
+"sha": "3e231898de5d8f86",
+"out": "counter, all orders give: [9]\nboth see: [milk, tea]\nphone:  [milk]  laptop: [milk]\nafter one more removal: []  tags kept: 3 added, 3 removed",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "6cdf1893fd90ea32",
+"out": "counter, all orders give: [9]\nboth see: [milk, tea]\nphone:  [milk]  laptop: [milk]\nafter one more removal: []  tags kept: 3 added, 3 removed",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "f91b6dc772eec6d4",
+"out": "counter, all orders give: [ 9 ]\nboth see: [ 'milk', 'tea' ]\nphone:  [ 'milk' ]  laptop: [ 'milk' ]\nafter one more removal: []  tags kept: 3 added, 3 removed",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "f9a7ec51002aa6ab",
+"out": "counter, all orders give: {9}\nboth see: {\"milk\", \"tea\"}\nphone:  {\"milk\"}  laptop: {\"milk\"}\nafter one more removal: {}  tags kept: 3 added, 3 removed",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b6555c8a494b1c91",
+"out": "counter, all orders give: [ 9 ]\nboth see: [ 'milk', 'tea' ]\nphone:  [ 'milk' ]  laptop: [ 'milk' ]\nafter one more removal: []  tags kept: 3 added, 3 removed",
+"run": true,
+"step": true
+}
+},
+"failover": {
+"go": {
+"sha": "a934539258bd04b0",
+"out": "east has confirmed:    1:tea 2:rice 3:salt 4:lamp 5:pen\ntwo primaries:   east  1:tea 2:rice 3:salt 4:lamp 5:pen 6:cup\n                 west  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  false  west false\none number, two orders: [4 5]  only in east: [6]\npg_rewind:             they diverged on timeline 1 / Done!\nafter it:        east  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  true"
+},
+"java": {
+"sha": "01f94149d855bceb",
+"out": "east has confirmed:    1:tea 2:rice 3:salt 4:lamp 5:pen\ntwo primaries:   east  1:tea 2:rice 3:salt 4:lamp 5:pen 6:cup\n                 west  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  false  west false\none number, two orders: [4, 5]  only in east: [6]\npg_rewind:             they diverged on timeline 1 / Done!\nafter it:        east  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  true"
+},
+"javascript": {
+"sha": "e7536e9cde1a680b",
+"out": "east has confirmed:    1:tea 2:rice 3:salt 4:lamp 5:pen\ntwo primaries:   east  1:tea 2:rice 3:salt 4:lamp 5:pen 6:cup\n                 west  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  false  west false\none number, two orders: [ 4, 5 ]  only in east: [ 6 ]\npg_rewind:             they diverged on timeline 1 / Done!\nafter it:        east  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  true"
+},
+"rust": {
+"sha": "35767ea4cfa5d86f",
+"out": "east has confirmed:    1:tea 2:rice 3:salt 4:lamp 5:pen\ntwo primaries:   east  1:tea 2:rice 3:salt 4:lamp 5:pen 6:cup\n                 west  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  false  west false\none number, two orders: [4, 5]  only in east: [6]\npg_rewind:             they diverged on timeline 1 / Done!\nafter it:        east  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  true"
+},
+"typescript": {
+"sha": "9e21fe4581c46c08",
+"out": "east has confirmed:    1:tea 2:rice 3:salt 4:lamp 5:pen\ntwo primaries:   east  1:tea 2:rice 3:salt 4:lamp 5:pen 6:cup\n                 west  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  false  west false\none number, two orders: [ 4, 5 ]  only in east: [ 6 ]\npg_rewind:             they diverged on timeline 1 / Done!\nafter it:        east  1:tea 2:rice 3:salt 4:soap 5:milk\nstill a standby? east  true"
+}
+},
+"lag": {
+"go": {
+"sha": "09f274a8aca346d9",
+"out": "1. Asha writes, then reloads on far:  []\n2. Bilal opens the page on near:      [Who has the key?]\n   Bilal reloads, now from far:       []\n3. far is behind by some bytes:       true\n4. with a marker, only far to choose: primary [Who has the key?]\n   with a marker, both to choose:     near [Who has the key?]\n5. far has caught up:                 far [Who has the key?]"
+},
+"java": {
+"sha": "dc4009f0a14b3f19",
+"out": "1. Asha writes, then reloads on far:  []\n2. Bilal opens the page on near:      [Who has the key?]\n   Bilal reloads, now from far:       []\n3. far is behind by some bytes:       true\n4. with a marker, only far to choose: primary [Who has the key?]\n   with a marker, both to choose:     near [Who has the key?]\n5. far has caught up:                 far [Who has the key?]"
+},
+"javascript": {
+"sha": "68fdb822ed801475",
+"out": "1. Asha writes, then reloads on far:  []\n2. Bilal opens the page on near:      [ 'Who has the key?' ]\n   Bilal reloads, now from far:       []\n3. far is behind by some bytes:       true\n4. with a marker, only far to choose: primary [ 'Who has the key?' ]\n   with a marker, both to choose:     near [ 'Who has the key?' ]\n5. far has caught up:                 far [ 'Who has the key?' ]"
+},
+"rust": {
+"sha": "6577e4cc1dc3c18a",
+"out": "1. Asha writes, then reloads on far:  []\n2. Bilal opens the page on near:      [\"Who has the key?\"]\n   Bilal reloads, now from far:       []\n3. far is behind by some bytes:       true\n4. with a marker, only far to choose: (\"primary\", [\"Who has the key?\"])\n   with a marker, both to choose:     (\"near\", [\"Who has the key?\"])\n5. far has caught up:                 (\"far\", [\"Who has the key?\"])"
+},
+"typescript": {
+"sha": "d88e2b2aaec59529",
+"out": "1. Asha writes, then reloads on far:  []\n2. Bilal opens the page on near:      [ 'Who has the key?' ]\n   Bilal reloads, now from far:       []\n3. far is behind by some bytes:       true\n4. with a marker, only far to choose: primary [ 'Who has the key?' ]\n   with a marker, both to choose:     near [ 'Who has the key?' ]\n5. far has caught up:                 far [ 'Who has the key?' ]"
+}
+},
+"multi": {
+"go": {
+"sha": "26de5f3f5e266886",
+"out": "both write, no quarrel:  Delhi has from London / London has from Delhi\nthe same note, changed on both sides while the line was cut\n   Delhi now says:  London version\n   London now says: Delhi version\nthe same new number on both sides\n   errors counted in London: true\n   note 5 arrived in London: none"
+},
+"java": {
+"sha": "01706bb67c4a8247",
+"out": "both write, no quarrel:  Delhi has from London / London has from Delhi\nthe same note, changed on both sides while the line was cut\n   Delhi now says:  London version\n   London now says: Delhi version\nthe same new number on both sides\n   errors counted in London: true\n   note 5 arrived in London: null"
+},
+"javascript": {
+"sha": "0a7a90b41a685674",
+"out": "both write, no quarrel:  Delhi has from London / London has from Delhi\nthe same note, changed on both sides while the line was cut\n   Delhi now says:  London version\n   London now says: Delhi version\nthe same new number on both sides\n   errors counted in London: true\n   note 5 arrived in London: null"
+},
+"rust": {
+"sha": "0242ab4c17cb5618",
+"out": "both write, no quarrel:  Delhi has from London / London has from Delhi\nthe same note, changed on both sides while the line was cut\n   Delhi now says:  London version\n   London now says: Delhi version\nthe same new number on both sides\n   errors counted in London: true\n   note 5 arrived in London: none"
+},
+"typescript": {
+"sha": "61aa9d1cdce2cc01",
+"out": "both write, no quarrel:  Delhi has from London / London has from Delhi\nthe same note, changed on both sides while the line was cut\n   Delhi now says:  London version\n   London now says: Delhi version\nthe same new number on both sides\n   errors counted in London: true\n   note 5 arrived in London: null"
+}
+},
+"quorum": {
+"go": {
+"sha": "ac9a3fe418aedaff",
+"out": " N W R   pairs without a common copy   down copies that writing / reading survives\n 3 1 1     6 of   9 =  67%                2 / 2\n 3 2 1     3 of   9 =  33%                1 / 2\n 3 2 2     0 of   9 =   0%                1 / 1\n 3 3 1     0 of   3 =   0%                0 / 2\n 5 3 2    10 of 100 =  10%                2 / 3\n 5 3 3     0 of 100 =   0%                2 / 2\n\nasked copies [1, 2] -> version 2\nasked copies [1, 3] -> version 2\nasked copies [2, 3] -> version 1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5af959fb1bc785be",
+"out": " N W R   pairs without a common copy   down copies that writing / reading survives\n 3 1 1     6 of   9 =  67%                2 / 2\n 3 2 1     3 of   9 =  33%                1 / 2\n 3 2 2     0 of   9 =   0%                1 / 1\n 3 3 1     0 of   3 =   0%                0 / 2\n 5 3 2    10 of 100 =  10%                2 / 3\n 5 3 3     0 of 100 =   0%                2 / 2\n\nasked copies [1, 2] -> version 2\nasked copies [1, 3] -> version 2\nasked copies [2, 3] -> version 1",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "422e0fc0fd7c61bc",
+"out": " N W R   pairs without a common copy   down copies that writing / reading survives\n 3 1 1     6 of   9 =  67%                2 / 2\n 3 2 1     3 of   9 =  33%                1 / 2\n 3 2 2     0 of   9 =   0%                1 / 1\n 3 3 1     0 of   3 =   0%                0 / 2\n 5 3 2    10 of 100 =  10%                2 / 3\n 5 3 3     0 of 100 =   0%                2 / 2\n\nasked copies [ 1, 2 ] -> version 2\nasked copies [ 1, 3 ] -> version 2\nasked copies [ 2, 3 ] -> version 1",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "eb6c607a672bf6d4",
+"out": " N W R   pairs without a common copy   down copies that writing / reading survives\n 3 1 1     6 of   9 =  67%                2 / 2\n 3 2 1     3 of   9 =  33%                1 / 2\n 3 2 2     0 of   9 =   0%                1 / 1\n 3 3 1     0 of   3 =   0%                0 / 2\n 5 3 2    10 of 100 =  10%                2 / 3\n 5 3 3     0 of 100 =   0%                2 / 2\n\nasked copies [1, 2] -> version 2\nasked copies [1, 3] -> version 2\nasked copies [2, 3] -> version 1",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e44ce1f0212805a9",
+"out": " N W R   pairs without a common copy   down copies that writing / reading survives\n 3 1 1     6 of   9 =  67%                2 / 2\n 3 2 1     3 of   9 =  33%                1 / 2\n 3 2 2     0 of   9 =   0%                1 / 1\n 3 3 1     0 of   3 =   0%                0 / 2\n 5 3 2    10 of 100 =  10%                2 / 3\n 5 3 3     0 of 100 =   0%                2 / 2\n\nasked copies [ 1, 2 ] -> version 2\nasked copies [ 1, 3 ] -> version 2\nasked copies [ 2, 3 ] -> version 1",
+"run": true,
+"step": true
+}
+},
+"waiting": {
+"go": {
+"sha": "e3f72628fa8d404b",
+"out": "the standby receives, but is held back in carrying out\n   order 1, on           confirmed. In the log of the standby: true, visible there: false\nthe standby is healthy again\n   order 2, remote_apply confirmed. In the log of the standby: true, visible there: true\nthe standby is frozen, and the connection still looks open\n   order 3, local        confirmed. In the log of the standby: false, visible there: false\n   order 4 is still waiting after 2 seconds, for SyncRep\n   warning: The transaction has already committed locally, but might not have been replicated to the standby.\n   order 4, on           confirmed. In the log of the standby: false, visible there: false"
+},
+"java": {
+"sha": "ee8330baf182667c",
+"out": "the standby receives, but is held back in carrying out\n   order 1, on           confirmed. In the log of the standby: true, visible there: false\nthe standby is healthy again\n   order 2, remote_apply confirmed. In the log of the standby: true, visible there: true\nthe standby is frozen, and the connection still looks open\n   order 3, local        confirmed. In the log of the standby: false, visible there: false\n   order 4 is still waiting after 2 seconds, for SyncRep\n   warning: The transaction has already committed locally, but might not have been replicated to the standby.\n   order 4, on           confirmed. In the log of the standby: false, visible there: false"
+},
+"javascript": {
+"sha": "47b04eeef7bdd70b",
+"out": "the standby receives, but is held back in carrying out\n   order 1, on           confirmed. In the log of the standby: true, visible there: false\nthe standby is healthy again\n   order 2, remote_apply confirmed. In the log of the standby: true, visible there: true\nthe standby is frozen, and the connection still looks open\n   order 3, local        confirmed. In the log of the standby: false, visible there: false\n   order 4 is still waiting after 2 seconds, for SyncRep\n   warning: The transaction has already committed locally, but might not have been replicated to the standby.\n   order 4, on           confirmed. In the log of the standby: false, visible there: false"
+},
+"rust": {
+"sha": "48e1bc47477ef050",
+"out": "the standby receives, but is held back in carrying out\n   order 1, on           confirmed. In the log of the standby: true, visible there: false\nthe standby is healthy again\n   order 2, remote_apply confirmed. In the log of the standby: true, visible there: true\nthe standby is frozen, and the connection still looks open\n   order 3, local        confirmed. In the log of the standby: false, visible there: false\n   order 4 is still waiting after 2 seconds, for SyncRep\n   warning: The transaction has already committed locally, but might not have been replicated to the standby.\n   order 4, on           confirmed. In the log of the standby: false, visible there: false"
+},
+"typescript": {
+"sha": "2dca6a73151756d1",
+"out": "the standby receives, but is held back in carrying out\n   order 1, on           confirmed. In the log of the standby: true, visible there: false\nthe standby is healthy again\n   order 2, remote_apply confirmed. In the log of the standby: true, visible there: true\nthe standby is frozen, and the connection still looks open\n   order 3, local        confirmed. In the log of the standby: false, visible there: false\n   order 4 is still waiting after 2 seconds, for SyncRep\n   warning: The transaction has already committed locally, but might not have been replicated to the standby.\n   order 4, on           confirmed. In the log of the standby: false, visible there: false"
+}
+}
+}

@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🧱 Foundations</span><span>›</span><span>SDLC and models</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🔄</span><div><h1>SDLC and its Models</h1><p class="lead">Building software is like building a house: collect the need, check it is possible, design, build, test, hand over and maintain. The order is fixed, but how you walk through it is not. Each walk is called a model, and choosing the right one decides cost, speed and quality.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 14 min read</span><span class="chip">📚 12 parts</span><span class="chip">🎬 12 animations</span><span class="chip">🎯 17 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 33 min read</span><span class="chip">📚 12 parts</span><span class="chip">🎬 12 animations</span><span class="chip">🎯 17 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#what-sdlc"><span>🏠</span>What SDLC is: build it like a house</a><a href="#companies"><span>🏢</span>Service based and product based companies</a><a href="#phases"><span>🪜</span>The seven phases, one by one</a><a href="#requirements"><span>📄</span>CRS, SRS and what makes a good requirement</a><a href="#waterfall"><span>🌊</span>The waterfall model</a><a href="#spiral"><span>🌀</span>The spiral model</a><a href="#prototype"><span>🧩</span>The prototype model</a><a href="#vmodel"><span>✌️</span>The V and V model (V model)</a><a href="#agile"><span>🏃</span>Agile and Scrum</a><a href="#choose"><span>🧭</span>Hybrid models and choosing a model</a><!-- mt2 toc -->
 <a href="#kanban-devops"><span>♾️</span>Kanban, scaled Agile and DevOps</a><a href="#testing-per-model"><span>🧪</span>Where testing happens in each model</a>
@@ -1143,7 +1143,10 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="what-sdlc" data-say="what-sdlc"><div class="sec-num">Part 1</div><h2><span class="sec-em">🏠</span><span>What SDLC is: build it like a house</span></h2>
-<p><b>SDLC (Software Development Life Cycle) is the step by step procedure used to develop software.</b> The notes compare it with building a house, because the steps line up almost exactly:</p>
+<h3>The house of the Moreau family</h3>
+<p>A family wants to build a house. In the first evening they sit at the kitchen table and write down: four bedrooms, a workshop, no stairs for Grandma, moving in before Christmas. Then a builder comes, does some sums and shakes his head about Christmas. An architect draws first the rooms and after that the walls to the centimetre. The masons come. An inspector turns on every tap. In May they get the keys. And in November water is dripping from the ceiling of the workshop, and somebody comes and repairs it.</p>
+<p>Nobody would think of putting up the walls first and asking afterwards how many bedrooms there should be. The order is given by the thing itself.</p>
+<p>With software it is just the same, and the order has a name: SDLC, the software development life cycle. It means all the steps from the first wish to the repair years later.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Building a house</th><th>Building software</th></tr>
 <tr><td>The owner tells the builder the budget, the number of rooms and the deadline</td><td><b>Requirement collection</b>: the business analyst writes down what the customer needs</td></tr>
 <tr><td>The builder checks time, cost and labour</td><td><b>Feasibility study</b>: is it possible with our time, money, people and technology?</td></tr>
@@ -1153,19 +1156,31 @@ h2 .vx-say{flex:none}
 <tr><td>House warming: keys are handed over</td><td><b>Installation</b>: the software is deployed for the customer</td></tr>
 <tr><td>Leaks and cracks are repaired later</td><td><b>Maintenance</b>: problems found by the customer are fixed</td></tr>
 </table></div></div>
+<p>Read the table row by row and you will see that you have known this process for a long time. Only the names are new. The architect stays the architect. The inspector is you.</p>
 <div class="viz" data-viz="flow" data-k="house"></div>
+<p>Press Play and go through the seven stations. Look at what is passed on at each arrow: a list of wishes becomes a decision, the decision becomes a drawing, the drawing becomes walls. If there is a mistake in the list at the very beginning, then it will be built in brick at the end. Nobody down the line can see that it was a mistake. The masons only have the drawing.</p>
+<p>For this reason a tester who only appears at station five comes too late for the most expensive mistakes. In the course of this chapter you will see that the various ways of working differ above all in when you are called.</p>
+<p class="key">The life cycle leads from the wish through the design, the building and the testing to maintenance. Its order comes from the matter itself, and an early mistake travels along through every later step.</p>
 </section>
 
 <section class="card reveal jsec" id="companies" data-say="companies"><div class="sec-num">Part 2</div><h2><span class="sec-em">🏢</span><span>Service based and product based companies</span></h2>
+<h3>The made-to-measure suit and the suit off the rail</h3>
+<p>One tailor sews a suit for Mr Haddad. She takes his measurements, asks about the wedding, and in the end the suit belongs to him. If he wants a pocket on the inside, he gets one. A clothing factory sews ten thousand suits for people whom it doesn&rsquo;t know. Nobody there asks Mr Haddad. Somebody looks at what people are wearing this year and decides.</p>
+<p>There are both kinds in software as well.</p>
 <div class="grid2">
 <div class="box"><h4>🤝 Service based (Wipro, Infosys, TCS, CTS)</h4><p>Build software <b>for one customer</b>. A <b>business analyst (BA)</b> collects that customer's requirement. When the work is done the software is handed over and the <b>customer owns it</b>. Example: Wipro builds an application for Pepsi.</p></div>
 <div class="box"><h4>📦 Product based (Oracle, Microsoft, Google)</h4><p>Build a product <b>for the market</b> and sell it to many customers. A <b>product analyst (PA)</b> studies the market to decide what it needs. The <b>company owns the product</b>. Example: Oracle builds a hospital management system and sells it to any hospital.</p></div>
 </div>
 <div class="viz" data-viz="flow" data-k="companies"></div>
+<p>Look at who writes down the wishes. With the tailor it is a business analyst who talks to one customer. In the factory it is a product analyst who watches a whole market. And look at who owns the thing at the end.</p>
+<p>For you as a tester this makes a difference every day. In the first kind of company you can ask: &ldquo;Did the customer mean it like that?&rdquo; There is one person who knows. In the second there is nobody to ask, for your customers are millions of people who don&rsquo;t know each other. So you have to imagine many different ones: the one in a hurry, the old one, the one with the cheap phone.</p>
 <div class="tip">A shop in Uganda can order software from TCS in India. Distance does not matter. What matters is whether the software is built for one customer (service) or for everyone (product).</div>
+<p class="key">Service companies build for one customer who then owns the software. Product companies build for a market and keep the product. In the first case ask the customer, in the second imagine very different users.</p>
 </section>
 
 <section class="card reveal jsec" id="phases" data-say="phases"><div class="sec-num">Part 3</div><h2><span class="sec-em">🪜</span><span>The seven phases, one by one</span></h2>
+<h3>Seven stations and the people who stand there</h3>
+<p>In a relay race it isn&rsquo;t only important who runs quickly. It is important how the baton is handed over. Most races are lost at the handover. So for each station ask three questions: who is standing here, what do they do, and what do they pass on?</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Phase</th><th>Done by</th><th>What happens</th><th>Output</th></tr>
 <tr><td>1. Requirement collection</td><td>BA or PA</td><td>Business needs are collected and written down properly</td><td>Requirement document (CRS, then SRS)</td></tr>
 <tr><td>2. Feasibility study</td><td>Finance, HR, architect, project manager</td><td>Check time, cost, resources and technology: is the project doable?</td><td>Go or no go decision</td></tr>
@@ -1175,18 +1190,24 @@ h2 .vx-say{flex:none}
 <tr><td>6. Installation (deployment, rollout)</td><td>Installation engineers</td><td>The stable software is installed for the customer</td><td>Live application</td></tr>
 <tr><td>7. Maintenance</td><td>Maintenance engineers (for example one developer and one tester)</td><td>Problems found by the customer are fixed, retested and delivered quickly</td><td>Patches, updates</td></tr>
 </table></div></div>
-<h3>High level design and low level design</h3>
-<p>The <b>HLD</b> splits the application into <b>modules</b>. For Gmail: login, compose, inbox, sent items, outbox and logout. The <b>LLD</b> describes the <b>objects</b> inside each module. For the login page: the username box, the password box, the OK button and the Cancel button.</p>
+<p>The right column is the baton. If you ever sit in a project in which nobody can say what the output of a phase is, you have found the reason for the trouble.</p>
+<p>The second row is the one that is skipped most often. &ldquo;Of course we can do it.&rdquo; The feasibility study is the moment at which somebody may say no without having lost anything. A no at this point costs a week. A no after a year costs a year.</p>
+<p>The third consists of two halves. First the large things are drawn, then the small ones. With a mail program the first drawing says that there is signing in, writing, an inbox and signing out. The second one says what lies on the page for signing in: two boxes and two buttons.</p>
 <div class="viz" data-viz="flow" data-k="hldlld"></div>
+<p>You can see it in the picture: from Gmail the arrows go to the modules, and from one module to its parts. The first is called high level design, HLD, the second low level design, LLD. For testing this is useful. From the first you know which areas have to work together. From the second you know what you have to press on a single page.</p>
 <div class="warn">Even after a careful hand over, problems appear in production. The two usual reasons are an <b>installation problem</b> and <b>customer misuse</b>. That is why maintenance is a phase of its own.</div>
-<p>Travelling from Bangalore to Goa can be done by bus, train, flight, car, bike or even on foot. You choose by time, cost and comfort. SDLC is the same: the phases are fixed, but there are several <b>models</b> for walking through them: waterfall, spiral, prototype, V and V, hybrid and Agile.</p>
+<p>How do you get from Bangalore to Goa? By train, by bus, by plane, by motorbike. The start and the destination are the same, and yet one person takes an hour and another two days, and one of them sees a waterfall on the way. It is the same with the seven stations. They are always there. But there are several ways of passing through them, and these are called models. The rest of the chapter goes along them one after the other.</p>
+<p class="key">Every phase has somebody responsible and a result that it hands on. The phases stay the same, and a model is the way in which you go through them.</p>
 </section>
 
 <section class="card reveal jsec" id="requirements" data-say="requirements"><div class="sec-num">Part 4</div><h2><span class="sec-em">📄</span><span>CRS, SRS and what makes a good requirement</span></h2>
+<h3>Two shopping lists</h3>
+<p>On the fridge there is a note: &ldquo;Something for breakfast, for the weekend.&rdquo; This is one kind of list. It says what is needed, and anybody in the family understands it. The daughter who does the shopping turns it into another one in the shop: twelve rolls, one litre of milk, 1.5 percent fat, apricot jam, no pieces. With the first list you can talk to the family. With the second you can check at the till whether everything is in the bag.</p>
 <div class="grid2">
 <div class="box"><h4>CRS or BRS (customer or business requirement specification)</h4><p>The first document. Written in <b>business language</b> at a high level. It lists only the modules. Gmail example: the user should be able to register, log in, write mails, read mails, save mails and log out.</p></div>
 <div class="box"><h4>SRS or FS (system requirement or functional specification)</h4><p>The BA converts the CRS into the SRS. It is <b>detailed, low level and numbered</b>, step by step for every object. This is what testers test against.</p></div>
 </div>
+<p>The first is called CRS or BRS, the second SRS or FS. The names sound alike, so remember the fridge and the till. As a tester you work with the second one, because it can be ticked off.</p>
 <pre class="pseudo">1   Login
 1.1   Username text box
 1.1.1   Accepts exactly 3 digits
@@ -1197,7 +1218,8 @@ h2 .vx-say{flex:none}
 2   Compose
 2.1   To   2.2   CC   2.3   BCC   ...
 10  Logout</pre>
-<h3>Characteristics of a good requirement</h3>
+<p>The numbers in front of the lines aren&rsquo;t there for tidiness. If you write in a bug report &ldquo;breaks 1.1.1&rdquo;, everybody knows without any further word what is meant. And at the end you can go through number by number and see for which you haven&rsquo;t got a test yet.</p>
+<p>But not every list that has numbers is a good one.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Quality</th><th>Bad example</th><th>Good example</th></tr>
 <tr><td>Detailed</td><td>"Login should work"</td><td>"Username accepts exactly 3 digits"</td></tr>
 <tr><td>Easy to understand</td><td>Long sentences with unclear terms</td><td>Short numbered points in simple words</td></tr>
@@ -1205,57 +1227,83 @@ h2 .vx-say{flex:none}
 <tr><td>Measurable</td><td>"The page should load fast"</td><td>"The home page loads within 3 seconds for 1,000 users"</td></tr>
 <tr><td>Testable and unambiguous</td><td>"Amount should be reasonable"</td><td>"Amount from 5,000 to 50,000, whole numbers only"</td></tr>
 </table></div></div>
+<p>Cover the right column and try to improve the left yourself before you look. With &ldquo;The page should load fast&rdquo; the best question is: &ldquo;How fast, and with how many people at the same time?&rdquo; Both numbers have to be in it. Three seconds for one person is easy. Three seconds for a thousand is something quite different.</p>
+<p class="key">The CRS says in the customer&rsquo;s language what is needed, the SRS says exactly and with numbers how it has to behave. A good requirement can be answered with a clear yes or no.</p>
 </section>
 
 <section class="card reveal jsec" id="waterfall" data-say="waterfall"><div class="sec-num">Part 5</div><h2><span class="sec-em">🌊</span><span>The waterfall model</span></h2>
-<p>The waterfall model is the basic model from which all the others grew. The phases run <b>strictly one after another</b>, and the output of one phase is the input of the next, like water falling down steps. It never flows back up.</p>
+<h3>The letter that has been posted</h3>
+<p>In former times you wrote a letter to a relative overseas. You thought about it for a long time, for once it was in the box, it was gone. If you noticed on the way home that the date was wrong, you couldn&rsquo;t do anything. A second letter had to be sent after it, and it arrived three weeks later.</p>
+<p>The waterfall model works like this. One phase is completely finished before the next begins, and what has been finished isn&rsquo;t touched again. Water runs down the steps and never up.</p>
 <div class="viz" data-viz="flow" data-k="waterfall"></div>
+<p>Let it run through and wait for the last step. There a requirement turns out to be wrong. It can&rsquo;t flow back up. It drips down into every following phase, and nobody can stop it without beginning again from the top.</p>
 <div class="grid2">
 <div class="box"><h4>👍 Advantages</h4><p>Simple to understand and manage. Each phase has a clear output. Works well when requirements are fixed and fully known.</p></div>
 <div class="box"><h4>👎 Disadvantages</h4><p>Time consuming. No parallel work. In the classic form developers test their own code. There is no requirement review, so a wrong requirement flows down into every later phase. Requirement changes are not allowed and there is no back tracking.</p></div>
 </div>
-<p>Why would a customer want to change the requirement midway? Because of <b>business</b> (rapid growth), <b>technology</b> (Facebook moved from computers to mobiles) or <b>user expectations</b>. Imagine a healthcare project 70% through testing when a change arrives: in waterfall, everything restarts.</p>
+<p>You might ask yourself why anybody ever worked like this. But the letter has its good sides. Everybody knows what to do. There are clear results. Nobody comes on a Thursday with a new idea. If what is needed is really fixed, then this is peaceful and quick.</p>
+<p>Only it rarely is fixed. The business grows, a new kind of phone appears, people have become used to something different. A hospital that has been waiting for its program for two years may no longer have the same wards.</p>
 <div class="rule">Waterfall suits <b>life critical</b> or <b>machine critical</b> applications, where the requirement is fixed and must never be misunderstood: a medical machine, a missile launch system. Apart from waterfall, every other model allows requirement changes and has dedicated testers.</div>
-<p>The same project planned both ways, in weeks:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Phase</th><th>Waterfall</th><th>V model</th></tr>
+<p>In practice such critical projects, for example in medical technology, today often work with the V model, which you will get to know further down. It keeps the fixed order and adds strict checking to every step.</p>
+<p>There is a second thing that you can work out. In the waterfall the testers don&rsquo;t begin to think until everything has been built.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Phase</th><th>Waterfall</th><th>V model</th></tr>
 <tr><td>Requirement</td><td>1 to 4</td><td>1 to 4</td></tr>
 <tr><td>Feasibility</td><td>5 to 6</td><td>5 to 6</td></tr>
 <tr><td>Design</td><td>7 to 12</td><td>7 to 12</td></tr>
 <tr><td>Coding</td><td>13 to 24</td><td>13 to 24</td></tr>
 <tr><td>Testing</td><td>25 to 32</td><td>25 to 29</td></tr>
-<tr><td>Installation</td><td>33</td><td>30</td></tr></table></div></div><p>In waterfall, testers design the tests only after coding (3 weeks) and then run them (5 weeks). In the V model the test documents are written while design and coding go on, so the project finishes in 30 weeks instead of 33.</p>
+<tr><td>Installation</td><td>33</td><td>30</td></tr></table></div></div>
+<p>Compare the last two rows. In the waterfall, testing takes eight weeks, from week 25 to 32: three for thinking up the tests and five for carrying them out. In the V model it takes five, because the thinking was already done while the others were drawing and building. Three weeks less, without anybody having worked faster.</p>
+<p class="key">In the waterfall every phase is finished before the next one begins, and there is no way back. It suits requirements that really stay fixed, and it is expensive as soon as something changes.</p>
 </section>
 
 <section class="card reveal jsec" id="spiral" data-say="spiral"><div class="sec-num">Part 6</div><h2><span class="sec-em">🌀</span><span>The spiral model</span></h2>
-<p>Waterfall's problem: an Excel like product with four modules (A: cells, B: operations, C: merging cells, D: macros), six months each, reaches the customer only after <b>two years</b>. The <b>spiral model</b> (also called iterative or cyclic) builds and delivers <b>module by module</b>. It is used when modules depend on each other.</p>
+<h3>Knitting a blanket out of squares</h3>
+<p>A grandmother is knitting a blanket for her grandson. She could knit it in one piece, then he will get it in two years. Instead she knits squares. After six weeks there is a small blanket for the doll. After three months it is enough for the pram. She sews each new square to the others and pulls on the seam to see whether it holds, and on the old seams too, because they are pulled along.</p>
+<p>The spiral model builds in this way. An application with four large parts, each taking half a year, is not delivered after two years but every six months by one part. Each round goes through the same four fields: requirement, design, coding, testing.</p>
 <div class="viz" data-viz="spiral"></div>
-<p>Each cycle passes through four quadrants: requirement, design, coding and testing. Testing grows each cycle, because the new module must be tested together with every module delivered before it: <span class="eq">T(A), then T(B) + T(A), then T(C) + T(A + B), then T(D) + T(A + B + C)</span></p>
+<p>First choose &ldquo;No changes&rdquo; and press Play. Module A begins in the centre, and every full turn adds one. Then choose &ldquo;Minor change to A&rdquo;. The small wish is taken along in one of the next rounds, like a loose thread that is sewn in when you are at it anyway. With &ldquo;Major change to A&rdquo; there is a round of its own.</p>
 <div class="grid2">
 <div class="box"><h4>🔧 Minor change</h4><p>A small change to module A is folded into the next cycle, for example while building C (R C + R CA, D C + D CA and so on).</p></div>
 <div class="box"><h4>🏗️ Major change</h4><p>A big change gets an <b>extra cycle</b> of its own ("New A"), with its own requirement, design, coding and testing, plus testing of what came before.</p></div>
 </div>
+<p>Like everything this way of working has two sides, and the box shows both:</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Advantages</th><th>Disadvantages</th></tr>
 <tr><td>The customer uses part of the software early. The model is flexible for changes.</td><td>No parallel deliverables. No requirement review. The customer may still reject the look or behaviour at the end, a drawback shared with waterfall.</td></tr></table></div></div>
-<p>The four module product from above, built as a spiral:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Cycle</th><th>Delivered</th><th>Month</th><th>Tested in this cycle</th><th>Module tests so far</th></tr>
+<p>Now for the seam. If B is added, it isn&rsquo;t enough to test B. A is hanging on it, and it could have been pulled crooked. So A is tested again as well. With C, you test A, B and C.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Cycle</th><th>Delivered</th><th>Month</th><th>Tested in this cycle</th><th>Module tests so far</th></tr>
 <tr><td>1</td><td>Module A</td><td>6</td><td>A</td><td>1</td></tr>
 <tr><td>2</td><td>Module B</td><td>12</td><td>A and B</td><td>3</td></tr>
 <tr><td>3</td><td>Module C</td><td>18</td><td>A, B and C</td><td>6</td></tr>
-<tr><td>4</td><td>Module D</td><td>24</td><td>A, B, C and D</td><td>10</td></tr></table></div></div><p>Waterfall delivers all four modules in month 24. The spiral delivers one every six months, and the earlier modules are tested again in every later cycle: A four times, B three times, C twice and D once.</p>
+<tr><td>4</td><td>Module D</td><td>24</td><td>A, B, C and D</td><td>10</td></tr></table></div></div>
+<p>Add up the last column yourself: 1 + 2 + 3 + 4 = 10. Four modules, but ten rounds of testing. A alone is tested four times. This growing heap has a name that you will meet often, regression, and it is the reason why sooner or later people begin to automate.</p>
+<p class="key">The spiral delivers one part after the other and lets the customer use something early. With each part all the earlier ones have to be tested again, so the testing grows from round to round.</p>
 </section>
 
 <section class="card reveal jsec" id="prototype" data-say="prototype"><div class="sec-num">Part 7</div><h2><span class="sec-em">🧩</span><span>The prototype model</span></h2>
-<p>The notes tell of a girl abroad who sees a photo of the boy before agreeing to meet him. The photo is a <b>prototype</b>: a sample that looks about 90% like the real thing. In software, a <b>dummy of the screens</b> is built and shown to the customer before the real application is developed.</p>
+<h3>The kitchen made of cardboard</h3>
+<p>A couple are having a new kitchen built. The fitter comes with cardboard boxes, puts them in the room and says: &ldquo;This is the fridge, this is the oven. Cook something.&rdquo; They laugh, but they do it. After three minutes they bump into each other. The fridge door opens in the wrong direction. The box is turned round. That cost nothing. If it had been the real fridge, it would have been the first quarrel in the new home.</p>
+<p>A prototype is a kitchen made of cardboard. The pages look almost real, but there is nothing behind them.</p>
 <div class="viz" data-viz="flow" data-k="prototype"></div>
+<p>Look at the small loop in the middle of the picture. The customer looks at it, wants something changed, it is changed, the customer looks again. This loop may go round five times, for it is cheap. Only when somebody says &ldquo;Yes, like that&rdquo; does the expensive part begin.</p>
+<p>It is interesting who tests here. The dummy is looked at by the business analyst, because it is only a question of whether it matches what the customer said. You as a tester come later, when something is actually working.</p>
 <div class="viz" data-viz="flow" data-k="protoui"></div>
+<p>In the second picture you can see what such a dummy is made of. Click on the boxes. Labels, text boxes, round buttons, buttons to press. These four words are worth remembering, because you will need them in every bug report. &ldquo;The thing at the top&rdquo; is found by nobody. &ldquo;The text box for the username&rdquo; is found by everybody.</p>
 <div class="grid2">
 <div class="box"><h4>👍 Advantages</h4><p>Customer satisfaction, far fewer rejections, the customer can feel the application early, there is a customer review, and the prototype is reused in HLD and LLD.</p></div>
 <div class="box"><h4>👎 Disadvantages</h4><p>No parallel deliverables, no review of the written requirement, and extra time for building and changing the prototype.</p></div>
 </div>
+<p>A prototype has a danger that isn&rsquo;t in the box. The customer sees the pages and thinks that it is almost finished. &ldquo;Then you&rsquo;ll have it by next week!&rdquo; Tell them clearly that there is no oven inside the box.</p>
 <div class="rule">Use the prototype model when the <b>customer is new to this kind of application</b> or is <b>not clear about the requirement</b>.</div>
+<p class="key">A prototype shows the customer pages without any function, so that they can change their mind cheaply. It is worthwhile when somebody is unsure what they need, and nobody should mistake it for the finished thing.</p>
 </section>
 
 <section class="card reveal jsec" id="vmodel" data-say="vmodel"><div class="sec-num">Part 8</div><h2><span class="sec-em">✌️</span><span>The V and V model (V model)</span></h2>
-<p>The V model pairs every document on the left with a level of testing on the right. While the left side is being written, testers <b>review</b> each document (verification) and <b>prepare the test document</b> for the matching level. After coding, the right side is executed bottom up (validation).</p>
+<h3>The exam paper is written before the course</h3>
+<p>A driving school does something clever. On the day on which the timetable for the course is drawn up, somebody also writes down what will be asked in the exam. For each lesson the matching question. While doing this they notice that lesson seven isn&rsquo;t clear: what exactly is supposed to be learned in it? They change it before the first pupil has sat down.</p>
+<p>This is the V model. On the left side it goes down, from the large wish to the small detail. On the right side it goes up again, from the small test to the large one. And to each step on the left belongs one on the right.</p>
 <div class="viz" data-viz="flow" data-k="vmodel"></div>
+<p>Go through it slowly and always look across. At the top left the business analyst writes the CRS. At the same moment somebody opposite writes what the customer will check at the end. One step lower, the SRS and the system test. Lower still, the plan of the modules and the test of whether they work together. At the bottom is the detail of a single page and the test of its functions. When the code is finished, all the tests are already lying in the drawer and only have to be taken out, from the bottom to the top.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Document (left side)</th><th>Written by</th><th>Testers review it and prepare</th><th>Executed as (right side)</th><th>Executed by</th></tr>
 <tr><td>CRS</td><td>BA</td><td>Acceptance test document (ATD)</td><td>User acceptance testing</td><td>Customer</td></tr>
 <tr><td>SRS</td><td>BA</td><td>System test document (STD)</td><td>System testing</td><td>Test engineers</td></tr>
@@ -1263,18 +1311,24 @@ h2 .vx-say{flex:none}
 <tr><td>LLD</td><td>Development manager</td><td>Functional test document (FTD)</td><td>Functional testing</td><td>Test engineers</td></tr>
 <tr><td>Coding</td><td>Developers</td><td>Unit test programs</td><td>White box testing</td><td>Developers</td></tr>
 </table></div></div>
+<p>The left half is called verification: is what we are writing down right? The right half is called validation: does what we have built do what it should?</p>
 <div class="exam">Review catches problems before any code exists. Reviewing a CRS that says "login, create mail, read mail, delete mail, view mail" shows that "read mail" and "view mail" mean the same thing, and that registration is missing even though login needs an account.</div>
+<p>The example in this box is worth copying. Somebody has read a list with five words. No program existed yet. And already they have found that two words mean the same thing and that registration is missing. This took two minutes. In the waterfall nobody would have asked.</p>
 <div class="grid2">
 <div class="box"><h4>👍 Advantages</h4><p>Parallel deliverables, a review at every stage, a robust product, testers with deep product knowledge, and easier testing because documents are ready early.</p></div>
 <div class="box"><h4>👎 Disadvantages</h4><p>Costly, because the whole team is hired from the start, and a requirement change causes a lot of rework across all documents.</p></div>
 </div>
+<p>It has its price. The testers are there from the first day and want to be paid. And if the requirement changes in the middle, then not only the plans have to be rewritten but also all the tests for them. The driving school that suddenly has to teach on motorbikes throws away its beautiful exam paper.</p>
 <div class="rule">Choose the V model for <b>large and complex</b> applications where quality matters most.</div>
+<p class="key">In the V model every document on the left has a level of testing on the right, and the tests are prepared while the document is being written. In this way mistakes come to light before anything has been built.</p>
 </section>
 
 <section class="card reveal jsec" id="agile" data-say="agile"><div class="sec-num">Part 9</div><h2><span class="sec-em">🏃</span><span>Agile and Scrum</span></h2>
-<p>Agile is used in most companies today. The idea: <b>build software quickly in small pieces, with the customer involved all the time</b>. The notes show why. A customer asked for a figure with three straight lines, one bisecting the other two, making five inner angles. The team built it without showing anyone, and at the end the customer rejected it. With frequent involvement the mistake would have been caught in the first piece.</p>
-<p><b>Scrum</b> is the most common way of doing Agile. It is <b>iterative and incremental</b>: requirements are written as <b>user stories</b>, and a small team builds a few of them in each short time box called a <b>sprint</b>.</p>
+<h3>The portrait and the sketches</h3>
+<p>A man wants to give his wife a portrait of her for her birthday. The first painter asks him for a photo, shuts herself in for two months and brings a large picture. &ldquo;That&rsquo;s not her,&rdquo; he says. &ldquo;She never smiles like that.&rdquo; The second one comes with a sheet of paper after three days. A few lines. &ldquo;Is the direction right?&rdquo; He says: &ldquo;The eyes are, the mouth isn&rsquo;t.&rdquo; Three days later she is there again. In the end there is a picture that he would never have been able to describe.</p>
+<p>The second painter works in an agile way. In small steps, and after each one somebody looks at it whose opinion counts. The most widespread form of this is called Scrum.</p>
 <div class="viz" data-viz="flow" data-k="scrum"></div>
+<p>In the picture you can see one round, called a sprint. On the left lie all the wishes in a pile, the most important at the top. The team takes as many as it can manage in two or three weeks. In these weeks things are built and tested, next to each other and not one after the other. Every morning there is a short talk standing up. At the end there is something that works, and it is shown. Then everybody considers what could go better the next time.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Term</th><th>Meaning</th></tr>
 <tr><td>Scrum team</td><td>7 ± 2 people, for example 2 designers, 2 developers, 2 testers and the scrum master</td></tr>
 <tr><td>Scrum master</td><td>Leads the process, removes blockers, picks stories for each sprint with the team</td></tr>
@@ -1286,7 +1340,7 @@ h2 .vx-say{flex:none}
 <tr><td>Carry forward</td><td>A story not finished in a sprint moves to the next sprint</td></tr>
 <tr><td>Release</td><td>Handing over the stable increment to the customer</td></tr>
 </table></div></div>
-<h3>Scrum meetings</h3>
+<p>Don&rsquo;t be confused if a team uses the words a little differently. The story of the pigs and the chickens, for example, comes from the early days and is no longer in the official Scrum Guide. In interviews somebody still likes to ask about it.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Meeting</th><th>When</th><th>Who and what</th></tr>
 <tr><td>Project kick off</td><td>Before the project starts</td><td>BA, scrum master and senior people agree on the goals</td></tr>
 <tr><td>Sprint planning</td><td>Before every sprint</td><td>The team and scrum master choose the sprint backlog</td></tr>
@@ -1294,18 +1348,25 @@ h2 .vx-say{flex:none}
 <tr><td>Sprint review</td><td>End of every sprint</td><td>The increment is shown to the product owner</td></tr>
 <tr><td>Retrospective (post mortem)</td><td>After a sprint or release</td><td>What went wrong, what went well, what to improve</td></tr>
 </table></div></div>
-<p>A backlog planned into sprints, with unfinished stories carried forward:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Sprint</th><th>Points planned</th><th>Finished</th><th>Carried forward</th></tr>
+<p>The table looks like a lot of meetings. Added up it is about one day per sprint, and it replaces many emails. The one that is most easily left out is the last, the retrospective, because by then everybody is tired. But it is the only one in which the team itself gets better.</p>
+<p>Here is a list of wishes that has been spread over several sprints:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Sprint</th><th>Points planned</th><th>Finished</th><th>Carried forward</th></tr>
 <tr><td>1</td><td>13</td><td>Login</td><td>Register</td></tr>
 <tr><td>2</td><td>16</td><td>Register</td><td>Compose</td></tr>
 <tr><td>3</td><td>16</td><td>Compose, Inbox</td><td>Sent items</td></tr>
 <tr><td>4</td><td>16</td><td>Sent items, Drafts, Trash, Search</td><td></td></tr>
-<tr><td>5</td><td>6</td><td>Settings, Logout</td><td></td></tr></table></div></div><p>All the stories are done in five sprints.</p>
+<tr><td>5</td><td>6</td><td>Settings, Logout</td><td></td></tr></table></div></div>
+<p>Read the right column. In the first sprint two things were planned and one was finished. &ldquo;Register&rdquo; was carried forward. That isn&rsquo;t a disaster. In the waterfall somebody would have noticed only after months that the plan was too full. Here it was known after two weeks, and from the fourth sprint on the plan fits.</p>
 <div class="exam">Common interview answers: team size 7 to 8, sprint length 10 to 15 working days, and a one year project (about 250 working days) has about <span class="eq">250 ÷ 15 ≈ 16.7</span> so roughly 16 to 18 sprints. One weakness: a small team depends heavily on each member, so losing one person can hurt the project badly.</div>
+<p class="key">Agile teams build in short rounds and show each result. In Scrum building and testing happen within the same sprint, and what isn&rsquo;t finished moves on to the next one.</p>
 </section>
 
 <section class="card reveal jsec" id="choose" data-say="choose"><div class="sec-num">Part 10</div><h2><span class="sec-em">🧭</span><span>Hybrid models and choosing a model</span></h2>
-<p>A <b>hybrid model</b> combines two models to get the strengths of both. The usual pairs are <b>spiral plus prototype</b> (each module gets a prototype approved before it is built, module by module) and <b>prototype plus V</b> (a prototype is approved, then the V model's reviews and parallel test documents follow).</p>
+<h3>Which shoes for which path?</h3>
+<p>Nobody asks: &ldquo;What are the best shoes?&rdquo; You ask where the path leads. Rubber boots for the moor, light shoes for the town, heavy ones for the glacier. And some people take two pairs with them.</p>
+<p>With the models it is the same. Taking two pairs is called a hybrid model here. The most frequent mixture is spiral with prototype: each part is first shown in cardboard, then built, then comes the next. Or the prototype with the V model: first the customer nods, then it goes on with strict checking.</p>
 <div class="viz" data-viz="modelpick"></div>
+<p>Try it out with a project that you know. Put a tick at &ldquo;Requirement is fixed and clear&rdquo;, and the waterfall is in front. Add &ldquo;Life or machine critical&rdquo;, and it moves even further ahead. Now take both away and tick &ldquo;Requirements change often&rdquo;. Agile takes the lead. If you then add &ldquo;Customer is new or unclear about the need&rdquo;, two are suddenly level, prototype and agile. This isn&rsquo;t a fault in the program. It is an honest answer: here both would be possible, and you have to talk about it.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Model</th><th>Changes allowed</th><th>Parallel work</th><th>Requirement review</th><th>Best for</th></tr>
 <tr><td>Waterfall</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td>Small, fixed, life or machine critical projects</td></tr>
 <tr><td>Spiral</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td>Dependent modules, delivered one by one</td></tr>
@@ -1314,36 +1375,63 @@ h2 .vx-say{flex:none}
 <tr><td>Hybrid</td><td class="yes">Yes</td><td>Depends on the pair</td><td>Depends on the pair</td><td>Projects that need two strengths at once</td></tr>
 <tr><td>Agile (Scrum)</td><td class="yes">Yes, every sprint</td><td class="yes">Yes</td><td class="yes">Continuous, with the customer</td><td>Most modern projects with changing needs</td></tr>
 </table></div></div>
-<p>Applying the table to a few projects:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Project</th><th>What we know</th><th>Model</th></tr>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Project</th><th>What we know</th><th>Model</th></tr>
 <tr><td>Pacemaker firmware</td><td>Life critical, requirement fixed</td><td>Waterfall</td></tr>
 <tr><td>Spreadsheet product</td><td>Modules build on each other</td><td>Spiral</td></tr>
 <tr><td>First website for a bakery</td><td>Customer is unclear about what they want</td><td>Prototype</td></tr>
 <tr><td>Core banking system</td><td>Large and complex, requirement fixed</td><td>V model</td></tr>
 <tr><td>Food delivery app</td><td>Requirements change, customer unclear, modules depend on each other</td><td>Agile</td></tr>
 <tr><td>Hospital suite for a new client</td><td>Modules depend on each other, customer unclear</td><td>Hybrid</td></tr></table></div></div>
+<p>Go through the six examples in the lower table and give the reason yourself each time before you read the middle column. The bakery doesn&rsquo;t know what it wants, so show it something. The food delivery app has new wishes every week, so take small steps. The reason is always more important than the name.</p>
+<p>In real life you will hardly ever find a pure model. Many teams say &ldquo;We do Scrum&rdquo;, and when you look more closely, there is a long testing phase at the end, as in the waterfall. Don&rsquo;t laugh about it. Ask what they need it for. Sometimes there is a good reason, and sometimes only a habit.</p>
+<p class="key">There is no best model, only one that fits the project. Ask how fixed the requirement is, how much depends on it and how clear the customer is, and then choose.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="kanban-devops" data-say="kanban-devops"><div class="sec-num">Part 11</div><h2><span class="sec-em">♾️</span><span>Kanban, scaled Agile and DevOps</span></h2>
-<p>Scrum is not the only Agile way of working. Three more names appear in almost every job description today.</p>
+<h3>The board in the bicycle workshop</h3>
+<p>In a bicycle workshop there is a board on the wall. To do, in progress, testing, done. Each bicycle is a card. There is a rule in red writing: no more than three cards under &ldquo;Testing&rdquo;. On Tuesday the fourth bicycle is ready to be tested. The mechanic can&rsquo;t hang up his card. So instead of starting on the next bicycle he goes across and helps to test the brakes on the third.</p>
+<p>This is Kanban. There are no fixed rounds, the work simply flows. The red number is called the WIP limit, for work in progress.</p>
 <div class="grid2">
 <div class="box"><h4>🗂️ Kanban</h4><p>Work flows across a board (To do, In progress, Testing, Done) without fixed sprints. Each column has a <b>WIP limit</b> (work in progress), for example at most 3 cards in Testing. When the limit is reached, people help finish work instead of starting new work.</p></div>
 <div class="box"><h4>🏢 Scaled Agile (SAFe, LeSS)</h4><p>Ways to run many Scrum teams on one big product. Teams plan together every few sprints (a "programme increment" in SAFe) and integrate often, so system level testing does not wait for the end.</p></div>
 <div class="box"><h4>♾️ DevOps</h4><p>Developers and operations share responsibility for building and running the product. Automation carries every change from commit to production, and monitoring feeds learning back to the team.</p></div>
 <div class="box"><h4>🧪 What changes for testers</h4><p>Smaller pieces tested more often, testing inside the pipeline, and watching production. The Agile, DevOps and Shift Left chapter goes deep into this.</p></div>
 </div>
-<div class="viz" data-viz="flow" data-k="devopsloop"></div>
 <div class="tw"><table class="jt"><tr><th></th><th>Scrum</th><th>Kanban</th></tr>
 <tr><td>Rhythm</td><td>Fixed sprints of 1 to 4 weeks</td><td>Continuous flow</td></tr><tr><td>Roles</td><td>Product owner, Scrum master, developers</td><td>No required roles</td></tr><tr><td>Limit on work</td><td>What fits in the sprint</td><td>WIP limit per column</td></tr><tr><td>Change during the cycle</td><td>Avoided inside a sprint</td><td>Allowed any time, if WIP allows</td></tr><tr><td>Good for</td><td>New product features</td><td>Support, maintenance, bug fixing, operations</td></tr></table></div>
+<p>Compare the first and the third row. In Scrum the round is the limit: this is all that fits in. In Kanban the column is the limit. For a team that repairs things and never knows what will come in tomorrow, the second one fits better. For a team that is building something new, the first one often does.</p>
 <div class="tip">A WIP limit on the Testing column is a quality tool. If testing is full, developers help test or fix bugs, instead of piling more half tested stories in front of the testers.</div>
+<p>This rule is the best friend of the testers. Without it a heap grows in front of them that nobody else can see. With it the heap is everybody&rsquo;s problem.</p>
+<p>The third word, DevOps, tears down a wall. In the past some people built the software, and others had to keep it running at night. If it crashed, each side blamed the other. Now both do both.</p>
+<div class="viz" data-viz="flow" data-k="devopsloop"></div>
+<p>You see that the picture has no end. What the watching has brought to light goes back into the next plan. For the testers this means that the work doesn&rsquo;t stop on the day of the release.</p>
+<p class="key">Kanban lets work flow and limits how much may lie in a column. DevOps makes building and running a common task in a loop that never ends.</p>
 </section>
 
 <section class="card reveal jsec" id="testing-per-model" data-say="testing-per-model"><div class="sec-num">Part 12</div><h2><span class="sec-em">🧪</span><span>Where testing happens in each model</span></h2>
-<p>Every model tests, but at different moments and in different amounts. Knowing this helps a tester plan, and it is a common interview question.</p>
+<h3>When does the tester ring the bell?</h3>
+<p>At a wedding the photographer can come at three different times. If she only comes for the cake, she takes nice pictures of the cake. If she comes for the ceremony, she has the most important part. If she was there when the bride was looking for her shoe in the morning, she has the whole day.</p>
+<p>The models differ in exactly this for you: when do you arrive, how often do you look, and what do you miss?</p>
 <div class="tw"><table class="jt"><tr><th>Model</th><th>When testing starts</th><th>How often the product is tested</th><th>Main testing risk</th></tr>
 <tr><td>Waterfall</td><td>After all coding is finished</td><td>Once, in one long phase</td><td>Requirement defects found very late and very expensive</td></tr><tr><td>V model</td><td>Test documents are written from day one, execution after coding</td><td>Once per level, in order</td><td>Still slow to react to changes</td></tr><tr><td>Spiral</td><td>In every cycle, module by module</td><td>Every cycle, with growing regression</td><td>Regression effort grows quickly</td></tr><tr><td>Prototype</td><td>The prototype itself is reviewed and tested with the customer</td><td>Prototype rounds, then normal testing</td><td>Customers mistake the prototype for the real thing</td></tr><tr><td>Scrum</td><td>Day one of each sprint</td><td>Every sprint, small pieces</td><td>Not enough time for regression without automation</td></tr><tr><td>Kanban and DevOps</td><td>With every change</td><td>Continuously, through the pipeline</td><td>Over trust in automation, flaky tests, gaps in exploratory testing</td></tr></table></div>
+<p>The right column is the most honest one. No model is without danger. In the waterfall the great mistakes come late. In the spiral the heap of repetitions grows. In Scrum there is no time to test the old things again if no machine helps. And if everything runs through a belt, people easily believe that somebody has thought about it, although only a machine has ticked it.</p>
 <div class="viz" data-viz="flow" data-k="changecost"></div>
+<p>Follow the red thread through the picture. The same wrong rule costs one sentence, then a few drawings, then code, then a whole round of testing, and at the end the trust of people whom you don&rsquo;t even know. The exact factors are estimates and vary from project to project. But every new model of the last fifty years has tried the same thing: to let somebody look earlier.</p>
+<h3>A second example: the mountain rescuers of Luz Alta</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a valley in the Argentine Andes, near the village of Luz Alta, volunteers fetch people down from the mountain. Until now an alarm has gone from phone to phone. Rosalía, who coordinates the group, wants an app. Two of the volunteers can program, Tadeo and Milagros, and Rosalía&rsquo;s father Eusebio, who used to inspect cable cars, is to test it.</p>
+<p>Tadeo suggests writing everything down first, building it over the winter and handing it over in spring. Eusebio asks: &ldquo;Do we know what we need?&rdquo; They don&rsquo;t. In the last three years every rescue was different. So Milagros takes cardboard from a pizza box and draws four screens on it. At the next exercise the volunteers have to press on the cardboard with gloves on. Two buttons are too small. And everybody looks for a thing that nobody had drawn: a button that says &ldquo;I&rsquo;m not coming&rdquo;.</p>
+<p>Then they build in rounds of two weeks. After the first there is only the alarm. Ugly, but it rings. After the second there is the answer. While testing the second, Eusebio also tries the first again, and lo and behold, the alarm is silent when the phone is charging. &ldquo;It rang last time,&rdquo; says Tadeo. &ldquo;That was last time,&rdquo; says Eusebio.</p>
+<p>There is one part with which they proceed differently. The app is also supposed to work out how much oxygen has to be taken along for how many people. Here Eusebio insists on paper. The doctor from the health centre writes down the rule, two people read it independently of each other, and Eusebio writes his test cases before Tadeo has typed a single line. The first time through he finds a mistake in the doctor&rsquo;s table, a comma. She turns pale and corrects it.</p>
+<p>In April the app is on 19 phones. &ldquo;Which model is this now?&rdquo; asks Milagros, who is reading a book about it. Eusebio thinks for a moment. &ldquo;Cardboard where we didn&rsquo;t know what we wanted. Small steps where it could change. And the V where somebody can die from it.&rdquo;</p>
+<h3>A wrong belief: modern means good and old means bad</h3>
+<p>Many people laugh about the waterfall and are proud of their sprints. But a sprint in which nobody asks the customer is only a small waterfall with a nice name. And a carefully checked project in the old order can be exactly right if what is needed really is fixed and people&rsquo;s lives depend on it. A model is a tool. Ask of each one which mistake it was invented against. If you have this mistake in your project, take it.</p>
+<h3>What you should take with you</h3>
+<p>The seven steps are always there, from the wish to the repair. The models only decide in which rhythm you go through them. The waterfall goes once and never back. The spiral adds piece by piece. The prototype shows cardboard. The V model writes the exam before the lesson. Agile teams show something every few weeks. Kanban lets it flow, and DevOps doesn&rsquo;t stop at the release. For you the same question counts every time: how early may I look? Fight for the earliest possible answer.</p>
+<p>Something for today: think of something that you planned recently, a journey, a move, a party. Which model did you use without knowing it? And at which point did you notice the most expensive mistake?</p>
+<p class="key">Every model tests, only at different times. Find out at the beginning of a project when you will be called and which mistakes you would miss by it, and suggest a remedy.</p>
 </section>
 
 <!-- /mt2 parts -->

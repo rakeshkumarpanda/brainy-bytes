@@ -149,17 +149,26 @@ print("fair model (income and debt only):", fair.score([r[:2] for r in X_test], 
 ''')
 
 K.lesson('frame', 'Step 1: frame the problem before any code', f'''
-{src('CRISP-DM 1.0 (2000), Geron, Hands-On Machine Learning chapter 2, Zinkevich, Rules of Machine Learning, and the scikit-learn 1.8 user guide.')}
+<h3>The architect who first asks how you live</h3>
+<p>A couple comes to an architect and says: &ldquo;We want a large kitchen.&rdquo; A bad architect begins to draw. A good one asks: &ldquo;How often do you cook? For how many? What is getting on your nerves in the old one?&rdquo; After half an hour it turns out that they hardly ever cook. What annoys them is that there is no table at which the children can do their homework while somebody is at the stove. They do not need a large kitchen. They need a table in the right place.</p>
+<p>With machine learning projects it is exactly the same. Somebody says: &ldquo;We want AI for our customers.&rdquo; If you begin to train a model now, then in three months you will have a wonderful answer to a question that nobody had asked. So the first step has nothing to do with computers. It is a conversation, and at the end of it there is a sheet of paper. This is called framing the problem.</p>
 {wwh('<b>Framing</b> means writing down, in plain words, what decision the model will help with, what exactly it predicts, how we will measure success, and what simple rule it must beat.',
      'The most common reason ML projects fail is not a weak model. It is solving the wrong problem, measuring the wrong thing, or building a model nobody can use. Ten minutes of framing saves months.',
      'Answer six questions: What is the business goal? What is the output (number, category, ranking)? What data exists at the moment we must predict? Which metric shows success? What is the simplest baseline? How will the prediction be used?')}
+<p>Four questions have to be on this sheet. Who decides something differently because of the model? If the answer is &ldquo;nobody&rdquo;, you can stop here. What exactly does it output, a number, a drawer, an order? How do we recognise that it is good? And what do people do today without it?</p>
 {scene('the delivery time on your food app', '<p>When you order food, the app says "arrives in 32 minutes". Before any model, the team agreed: the output is minutes, the data is past orders, the metric is the average error in minutes, and "3 minutes per km plus 10" is the baseline to beat. They also agreed the model may only use facts known when you press Order. The rider’s real route is not known yet, so it cannot be a feature.</p>')}
+<p>The food app is a nice example, since here it becomes visible how much depends on the wording. &ldquo;When will the food arrive&rdquo; sounds clear. But arrive where, at the front door or on the table? And is it worse to say 25 and arrive at 35, or to say 45 and arrive at 35? In the first case the customer is angry. In the second they have ordered elsewhere. This is not a mathematical question. Somebody has to decide it, before training.</p>
 {run('frame_the_problem')}
+<p>The program calculates almost nothing. It writes the sheet down. Pay attention to the last two entries. The simple rule, 3 minutes per kilometre plus 10, is the opponent that has to be beaten. For 4 kilometres it says 22 minutes. And success means &ldquo;under 5 minutes of error&rdquo;. Now, before anybody has fallen in love with a model, is the right time to write down this number. Afterwards it is always tempting to declare whatever came out a success.</p>
 {note('Ask "do we even need ML?" first. If a simple rule or a lookup table is good enough, ship that. Google’s Rules of ML put it as rule number one: do not be afraid to launch a product without machine learning.', 'tip')}
+{src('CRISP-DM 1.0 (2000), Geron, Hands-On Machine Learning chapter 2, Zinkevich, Rules of Machine Learning, and the scikit-learn 1.8 user guide.')}
 ''', kw=['problem framing', 'business goal', 'metric', 'baseline', 'success criteria', 'do we need ML'])
 
 K.lesson('stages', 'The stages of an ML project', f'''
+<h3>A round trip with nine stops</h3>
 {viz('mlflow')}
+<p>Go through a project from beginning to end in the animation, and then the other one too. There are nine stops. Notice how late the actual training comes. It is in the second half, and by then most of the work is done.</p>
+<p>It is like painting a room. Whoever has never done it thinks of the brush and the colour. Whoever has done it thinks of moving the furniture, filling the holes, sanding, masking the edges, spreading out the sheets. The painting itself takes an hour. How it looks in the end was decided before that.</p>
 {table(['Stage', 'Main question', 'Typical output'], [
     ['1. Frame', 'What decision, what output, what metric?', 'A one page problem statement'],
     ['2. Get data', 'Which data exists and may we use it?', 'Raw tables, files, logs'],
@@ -170,81 +179,119 @@ K.lesson('stages', 'The stages of an ML project', f'''
     ['7. Evaluate', 'How good is it on unseen data?', 'Test score and error analysis'],
     ['8. Deploy', 'How do users get predictions?', 'An API, an app feature, a nightly job'],
     ['9. Monitor', 'Is it still good next month?', 'Dashboards, alerts, retraining']])}
-<p>This loop matches <b>CRISP-DM</b> (Cross Industry Standard Process for Data Mining), published in 2000 and still the most used project model. Its six phases are business understanding, data understanding, data preparation, modelling, evaluation and deployment. Modern teams add monitoring, which the MLOps section covers.</p>
+<p>The most important thing cannot be seen well in a table: it is not a straight line but a circle. You train, look at the mistakes, and notice that a column is missing. Back to the data. You find out that nobody ever recorded it. Back to the conversation. A project that goes through from front to back without ever turning round has most probably overlooked something.</p>
+<p>The model for this is more than twenty five years old and is called CRISP-DM. The name is unwieldy, but there is a good thought in it: at the beginning stands understanding the business, and at the end stands using it. The mathematics is somewhere in the middle, as a part among others.</p>
 {note('In real projects most time goes to data: finding it, cleaning it and understanding it. Training the model is often the shortest stage.', 'tip')}
 ''', kw=['ML lifecycle', 'CRISP-DM', 'stages', 'deployment', 'monitoring', 'project workflow'])
 
 K.lesson('data', 'Step 2 and 3: get the data and look at it', f'''
-<p>Before modelling, look at the data the way a doctor looks at a patient: size, a few rows, averages, ranges and anything odd. The pandas library (Foundations 1.3) makes this quick.</p>
+<h3>Before the doctor writes a prescription</h3>
+<p>A doctor who writes out a tablet before you have sat down is not a good one. First come the simple things. How old, how tall, what weight. Where does it hurt. A look in the throat. Most diagnoses are already clear after that, and it was nothing complicated.</p>
+<p>With data it is the same thing. Before you calculate anything, you look. How many rows are there at all? What do the first ones look like? What is the smallest value in each column, what the largest?</p>
 {run('look_at_data')}
+<p>Go through the output like a doctor. Eight orders, four columns. The minutes go from 12 to 51, that is plausible. If there were a minus 5 or a 9,999, we would have found the first problem. The average is 28, the middle value 25.5. They are close to each other, so there are no wild outliers.</p>
+<p>Then the last two lines, and there it becomes interesting. When it is raining, 43.3 minutes on average. When it is dry, 18.8. More than twice as long. Aha, one might say, rain. But look at the table once more, at the column with the distance. The rainy orders are 5.0, 8.1 and 6.3 kilometres, those are the three longest of all. So was it the rain or the distance? From these eight rows it cannot be separated. That is a typical discovery at this stage. You have not only found an answer but a trap.</p>
 {table(['Check', 'Why', 'pandas'], [
     ['Shape', 'How many examples and features', 'df.shape'],
     ['First rows', 'See real values and types', 'df.head()'],
     ['Summary statistics', 'Spot impossible values (negative minutes)', 'df.describe()'],
     ['Missing values', 'Holes must be filled or removed', 'df.isna().sum()'],
     ['Group averages', 'First ideas for features (rain is slower)', 'df.groupby("raining")["minutes"].mean()']])}
+<p>These checks take ten minutes. They have saved entire projects. The most frequent findings are of an almost embarrassing simplicity: a column in which half the values are missing. A date that sometimes has the day first and sometimes the month. The same customer three times, because of a space behind the name.</p>
 {note('Look at the data, but do the deep exploration on the training part only, after splitting. If you study the test set too, you start choosing features that fit it, and your final score becomes too optimistic.', 'warn')}
 ''', kw=['exploratory data analysis', 'EDA', 'pandas', 'describe', 'shape', 'head', 'data quality'])
 
 K.lesson('split', 'Step 4: train, validation and test sets', f'''
+<h3>Three envelopes</h3>
+<p>A music school is choosing somebody for a scholarship. The teacher hands out pieces for practising. Then there is a rehearsal at which she hears everybody and gives tips. And on the day of the audition a piece is on the stand that none of them has ever seen.</p>
+<p>These are three quite different purposes, and one must not mix them up. From the first pieces one learns. By the rehearsal one chooses: is it better to play it faster or slower? And the audition is there for one single thing: an honest judgement at the end.</p>
+<p>With data these three envelopes are called training, validation and test.</p>
 {viz('mlsplit')}
+<p>Each small square in the animation is one example, and the orange ones are the rare ones. Let the split run a few times. Then reduce the share of the rare class until there are only very few left, and look at how many of them land in the test part. Sometimes it is none at all. Then switch on stratifying, and they are shared out fairly.</p>
 {wwh('We cut the data into a <b>training set</b> (to learn parameters), a <b>validation set</b> (to compare models and settings) and a <b>test set</b> (one final honest score).',
      'A model always looks good on the data it learned from. We need data it has never seen to know how it will do for real users. If we also chose settings using the test set, the test set would stop being "unseen".',
      'Shuffle, then cut, for example 60 / 20 / 20 or 70 / 15 / 15. With a rare class, <b>stratify</b> so every part keeps the same class share. With time data, do not shuffle: train on the past and test on the most recent period.')}
+<p>Why is one envelope not enough for choosing and judging? Because by choosing you learn as well, without noticing it. If you try out forty variants and take the best on the validation part, then a bit of luck is in there. It was the best on these examples. The audition with a new piece shows what remains of it.</p>
 {run('split_by_hand')}
+<p>Twenty examples, shuffled and cut. 12, 4 and 4. The shuffling is the important part. If the file is sorted by date and you cut off the back end without shuffling, the test contains nothing but December. And the last line checks that nobody is lying in two envelopes at the same time. This is not excessive caution. It happens again and again.</p>
 {run('split_sklearn')}
+<p>Here the danger from the animation becomes real. Among 20 examples there are 4 rare ones. A plain cut puts 5 into the test, and by chance not one rare one is among them. On this test part a model that always says &ldquo;not rare&rdquo; would get full marks. With <code>stratify=y</code> it is forced that both parts contain the same share: 1 of 5 and 3 of 15.</p>
 {table(['Data type', 'How to split', 'Why'], [
     ['Normal rows (independent)', 'Shuffle, then cut', 'Every part is a fair sample'],
     ['Imbalanced classes', 'Stratified split', 'Each part keeps the rare class share'],
     ['Time series (sales, prices)', 'By time: past for train, latest for test', 'In real use we always predict the future'],
     ['Many rows per person or patient', 'Group split: all rows of one person in one part', 'Otherwise the model meets the same person in train and test']])}
+<p>The most frequently overlooked line in this table is the one with the time. If you want to predict tomorrow, the test must lie after the training. If you shuffle prices from January to December wildly, the model knows the 14th and the 16th of March and is asked about the 15th. That is not an art. In real life it never knows the day after tomorrow.</p>
+<p>And if several rows belong to the same person, five X-rays of one patient for example, then all five have to go into the same envelope. Otherwise it does not recognise the illness but the patient.</p>
 {note('Fix random_state (the seed) so the split is the same every time you run the program. Otherwise your scores change from run to run and you cannot compare models.', 'exam')}
 ''', kw=['train test split', 'validation set', 'test set', 'stratify', 'random_state', 'time split', 'group split'])
 
 K.lesson('baseline', 'Step 5: always start with a baseline', f'''
+<h3>Better than what</h3>
+<p>A friend tells you proudly that he has a method with which he forecasts the weather correctly on 70 per cent of days. Before you congratulate him, ask what somebody achieves who simply always says: &ldquo;Tomorrow will be the same as today.&rdquo; In many regions that one is right about 70 per cent of the time as well.</p>
+<p>A number on its own says nothing. It only begins to speak when there is a second one beside it. This second one is the baseline: what does the simplest thing that comes to mind achieve?</p>
 {wwh('A <b>baseline</b> is the score of a very simple method: always predict the average, always predict the most common class, or a one line rule from common sense.',
      'Without a baseline a number like "error 6.2" means nothing. If the baseline gets 6.5, the fancy model barely helps. If it gets 15, the model is a big win.',
      'scikit-learn has DummyRegressor and DummyClassifier for this. Train them like any model, then compare every real model against them on the same validation data.')}
 {run('baseline_first')}
+<p>The baseline here is somebody who always says 28.5, the average of all the deliveries, no matter whether the customer lives next door or on the edge of the town. It is off by 14.5 minutes. The straight line is off by 0.86. Now one knows that it has really understood something about distance. Without the comparison, 0.86 would be just some number.</p>
+<p>And if it is the other way round, and your model with a hundred screws is no better than the average, then do not be annoyed. Be glad, because you found it out in five minutes. In nine cases out of ten something is wrong with the data.</p>
 {note('A model that cannot beat the baseline usually means a bug, leakage the other way, or features that carry no signal. Check the data before trying a bigger model.', 'warn')}
 ''', kw=['baseline', 'DummyRegressor', 'DummyClassifier', 'mean absolute error', 'majority class'])
 
 K.lesson('iterate', 'Step 6 and 7: train, look at errors, improve', f'''
-<p>Training is a loop of its own: train a model, measure it on the validation set, study the mistakes, change one thing, and repeat. Looking at <b>where</b> the model fails tells you what to try next far better than guessing.</p>
+<h3>The teacher with the red pencil</h3>
+<p>A teacher gives back a maths test. She could write only the mark on it: 6 out of 10. The child would know that it was not brilliant and nothing else. Instead she writes: &ldquo;All the ones with brackets are wrong.&rdquo; Now the child knows what to practise in the evening.</p>
+<p>The total error of a model is the mark. What helps you is the red pencil: where is it wrong?</p>
 {run('error_analysis')}
+<p>On average over all six orders the error is a little over six minutes. This number is true and useless. As soon as one divides it by weather, it becomes clear. Dry: 1.0. Rain: 11.7. The model is excellent. It simply does not know that it is raining. No larger model and no longer training would have changed that. A new column does.</p>
 {steps('How an expert reads errors', [
     'Sort validation examples by error, largest first, and read the worst 20.',
     'Group them: are they all at night, in rain, from one city, from one data source?',
     'Ask what information would have helped a person guess right in those cases.',
     'Add that information as a feature, collect more data of that kind, or fix wrong labels.',
     'Retrain and compare on the same validation set. Keep a written log of every try.'])}
+<p>Reading the twenty worst mistakes one by one is the most profitable half hour in the whole project. It feels old-fashioned, and many people skip it. But there you see things that no curve shows: that a third of the &ldquo;mistakes&rdquo; are not mistakes at all, but that the right answer in the data was wrong.</p>
 {note('Change one thing at a time and keep notes. If you change the features, the model and the settings together, you never learn which change helped.', 'tip')}
 ''', kw=['error analysis', 'iteration', 'validation', 'experiment log', 'model improvement'])
 
 K.lesson('leakage', 'The silent killer: data leakage', f'''
+<h3>The answers were on the back</h3>
+<p>A teacher is amazed. The class, which had always been average, writes a brilliant test. Everybody nearly full marks. At first he is proud. Then he holds a sheet against the light. The printer had printed the solutions very faintly on the back.</p>
+<p>In machine learning this happens constantly, and it is called leakage. Somewhere in the data there is a column that gives away the answer. The model finds it. It always finds it, since that is what it is there for. The result is brilliant, everybody is delighted, and in real use it collapses, because the printing on the back is missing there.</p>
 {wwh('<b>Data leakage</b> happens when information that would not be available at prediction time sneaks into training. The model looks brilliant in testing and fails in real use.',
      'Leakage produces false confidence. Teams ship a model with "99% accuracy" that falls to a coin flip on real users, which costs money and trust.',
      'Ask for every feature: "Would I know this value at the exact moment I make the prediction?" Also fit every preprocessing step (scaling, filling missing values) on the training set only, then apply it to validation and test.')}
 {run('leakage_demo')}
+<p>Read this box slowly, it is worth it. The question is whether somebody will pay back a loan. In the table stands a column <code>late_fee_paid</code>. On the test data the model achieves 1.0, everything correct. But when is this column filled in? When somebody has paid too late. So after the loan has been granted. On the day on which the decision is made, it is 0 for everybody.</p>
+<p>The second number shows what then happens. The same people, but with the column as it really looks on that day: 0.5. That is tossing a coin. The third model, which only got what one really knows, income and debts, does it right.</p>
+<p>You can only find such a thing with one question, and you have to ask it for every single column: would I have known this value at the moment at which I have to decide? The computer cannot answer it. Only somebody who knows how the table came about can.</p>
 {table(['Kind of leak', 'Example', 'Fix'], [
     ['Future information', 'late_fee_paid used to predict loan repayment', 'Use only facts known at decision time'],
     ['Target in disguise', 'Hospital stay length used to predict if a patient was admitted', 'Remove features caused by the label'],
     ['Preprocessing on all data', 'Scaling with the mean of train and test together', 'Fit the scaler on train only, use a Pipeline'],
     ['Duplicates across sets', 'The same customer in train and test', 'Remove duplicates, use a group split'],
     ['Time order broken', 'Shuffling stock prices, so the model sees the future', 'Split by time']])}
+<p>The sneakiest kind happens while the data is being prepared. If you calculate the average of a column from all the data and only then split it, a trace of the test has already got into the training. It is not much. But it makes the result a little too good, every time, and nobody sees where from. So always split first and then calculate.</p>
 {note('If a score looks too good to be true, it usually is. Hunt for leakage before you celebrate.', 'exam')}
 ''', kw=['data leakage', 'target leakage', 'train test contamination', 'pipeline', 'future information'])
 
 K.lesson('deploy', 'Step 8 and 9: deploy and monitor', f'''
+<h3>From the test kitchen to the canteen</h3>
+<p>In the test kitchen the dish was marvellous. Now it is to be made for four hundred people, every day, by people who did not invent it. This is a different job. Nobody asks any more about the finest nuance. They ask whether it is ready at twelve.</p>
+<p>There are several ways of getting a model to the people, and the first question is astonishingly simple: does the answer have to be fresh?</p>
 {table(['Way to deploy', 'How it works', 'Good for'], [
     ['Batch', 'Run the model on all rows every night and store the answers', 'Churn lists, daily forecasts, email campaigns'],
     ['Online (real time) API', 'The app sends one request and gets an answer in milliseconds', 'Delivery times, fraud checks, search'],
     ['On device', 'The model runs inside the phone or camera', 'Face unlock, keyboard suggestions, offline apps'],
     ['Streaming', 'The model reads events as they arrive', 'Sensor alarms, live recommendations']])}
-<p>After launch, the world keeps changing. Prices rise, new cities open, user habits shift. When the data a model sees drifts away from the data it learned from, its accuracy drops quietly. Monitoring the input data and the errors, and retraining when needed, keeps it useful. The MLOps section builds a real API with Flask and FastAPI and shows how to watch for this <b>drift</b>.</p>
+<p>If once a week letters go to customers who might be leaving, then it is enough to calculate for everybody at night and put the answers in a table. That is boring and reliable. If the app is to say how long the food will take, it has to calculate at that moment. That is more work, since somebody has to be on duty at two in the morning too if it fails. Always take the simplest way that is sufficient.</p>
+<p>After that the longest part begins, and it is called monitoring. A new district is being built. The price of petrol rises, and people order differently. The model does not notice. It goes on answering, only a little worse each month. There is no error message for this. So somebody has to compare regularly: what did we say, and what really came?</p>
+<p>There is a subject of its own for this, MLOps, in which it is dealt with in detail.</p>
 ''', kw=['deployment', 'batch prediction', 'online prediction', 'API', 'monitoring', 'data drift', 'retraining'])
 
 K.lesson('versus', 'Ways of working compared', f'''
+<h3>Three ways of working</h3>
 {versus('Project styles', ['', 'Quick notebook experiment', 'CRISP-DM project', 'MLOps lifecycle'], [
     ['Goal', 'Try an idea fast', 'Deliver a working model for a business question', 'Keep many models healthy in production'],
     ['Steps', 'Load, train, print a score', 'Six phases from business to deployment', 'CRISP-DM plus automation, monitoring and retraining'],
@@ -252,6 +299,7 @@ K.lesson('versus', 'Ways of working compared', f'''
     ['Repeatable', 'Rarely', 'Mostly, with notes', 'Yes: versioned data, code and models'],
     ['Best for', 'Learning and first ideas', 'One off analysis and first models', 'Products used every day']],
     'learn with notebooks, deliver with a CRISP-DM style plan, and run products with MLOps.')}
+<p>The three columns are not three schools that are at odds with each other. They are three ages of one and the same project. It begins in a notebook, on a rainy afternoon, with &ldquo;let&rsquo;s just see&rdquo;. If it is promising, it becomes a proper project with an agreement and a deadline. And if it is really used, it needs somebody who looks after it permanently. The mistake is staying in the first column too long. Quite a few models on which money depends are still living in a notebook on the laptop of somebody who left last year.</p>
 {versus('Batch or online prediction', ['', 'Batch', 'Online'], [
     ['When answers are made', 'In advance, on a schedule', 'At the moment of the request'],
     ['Speed needed', 'Minutes or hours are fine', 'Milliseconds'],
@@ -261,21 +309,38 @@ K.lesson('versus', 'Ways of working compared', f'''
 ''', kw=['CRISP-DM vs MLOps', 'batch vs online', 'notebook', 'comparison'])
 
 K.lesson('maths', 'The maths of splitting and testing', f'''
+<h3>How sure can one be with two hundred</h3>
+<p>You toss a coin ten times and get seven heads. Is it loaded? Nobody would claim that. With ten tosses this happens all the time. With a thousand tosses and seven hundred heads you would no longer play for money with it.</p>
+<p>It is the same with a test score. If somebody says &ldquo;88 per cent&rdquo;, then the second question must be: &ldquo;On how many?&rdquo;</p>
 {fxs(fx('Split sizes', 'n<sub>train</sub> = n &minus; n<sub>val</sub> &minus; n<sub>test</sub>, with n<sub>test</sub> = round(n &times; test share)', 'For n = 1,000 with 20% test and 20% validation: 600, 200, 200.'),
      fx('Uncertainty of a test accuracy', 'SE = &radic;(p(1 &minus; p) / n)', 'p is the measured accuracy, n the number of test examples. Smaller n means a shakier score.', key=True),
      fx('Rough 95% range', 'p &plusmn; 2 &times; SE', 'With p = 0.9 and n = 100: SE = 0.03, so the true accuracy is likely between 0.84 and 0.96.', key=True),
      fx('Test size for a target precision', 'n &asymp; 4 p(1 &minus; p) / m<sup>2</sup>', 'm is the half width you want. For p = 0.9 and m = 0.02, n &asymp; 900.'),
      fx('Mean absolute error', 'MAE = (1/n) &Sigma; |y<sub>i</sub> &minus; ŷ<sub>i</sub>|', 'The average size of the mistakes, in the same unit as y.', key=True))}
+<p>The second formula says how much such a number wobbles. SE stands for the standard error, and it becomes smaller the more examples there are. But only with the root. To make the wobble half as large, you need four times as many examples. That is one of the least pleasant facts in the whole of statistics, and one of the most important.</p>
 {steps('Worked example: is model B really better?', [
     'Model A: 85% accuracy on 200 test examples. Model B: 88% on the same 200.',
     'SE for A = &radic;(0.85 &times; 0.15 / 200) = &radic;0.0006375 &asymp; 0.025.',
     'So A’s 95% range is about 0.80 to 0.90. B’s 0.88 is inside it.',
     eq('The 3 point gap is within the noise of 200 examples'),
     'To be sure, use more test data or a paired test (McNemar) on the examples where A and B disagree. Cross validation (Supervised 4.2) also helps.'])}
+<p>In this example the result is sobering. A has 85, B has 88, and everybody would say that B is better. But A could just as well, with different examples, have had 88 or 82. With 200 examples three points of difference are nothing that one can rely on. Before you rebuild a system for the sake of three points, test it on more.</p>
 {deep('Why the test set must be used once', '<p>Every time you look at the test score and then change the model, you leak a little information from the test set into your choices. After many rounds you have "fit" the test set, and its score is too optimistic. This is called adaptive overfitting. Kaggle competitions show it clearly: the public leaderboard score is often higher than the hidden private score. Keep a validation set (or cross validation) for choices and touch the test set once.</p>')}
+<h3>A second example: the bread that was left over</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Birgitta has a bakery with four shops near Sundsvall. In the evening bread is left over, sometimes ten loaves, sometimes ninety. Her nephew Olle has just finished a course and says: &ldquo;I&rsquo;ll make you a model.&rdquo;</p>
+<p>He wants to start with the programming. Birgitta says: &ldquo;Drink a coffee first.&rdquo; Over the coffee it turns out that the leftover bread is not what costs the most. It goes to a farm. What really hurts is when a shop has nothing left at three in the afternoon. Then the customers go to the supermarket and do not come back. So the measure is not simply the average deviation. One loaf too few counts like four loaves too many. They write this on a napkin. That is the frame.</p>
+<p>Then he looks at the data. Three years, sold loaves per day. He finds that every shop sells exactly 0 on some days. Closed? No, Birgitta says, that was when the till was broken. 26 days, out. And he finds a second thing. On some days a shop had sold exactly 120, again and again. It is not that 120 people wanted bread. It was that 120 loaves were there. The label is not &ldquo;demand&rdquo; but &ldquo;demand, as long as there was enough&rdquo;. He marks these days.</p>
+<p>He puts the last four months aside, in one piece and without shuffling, because he wants to predict the future. Then he asks what they do today. &ldquo;Same as last week, same day,&rdquo; says Birgitta. That is the baseline, and it is not bad.</p>
+<p>His first model is hardly better. He prints out the thirty worst days and lays them on the counter. Birgitta puts on her glasses. &ldquo;That is payday. That is payday. That is the day before Midsummer. That is payday.&rdquo; On the 25th of the month people buy cake and not bread. One new column, and the error falls by a third.</p>
+<p>On the test at the end the model is clearly better than &ldquo;same as last week&rdquo;. For the first six weeks it runs only alongside: every evening it writes down what it would have ordered. Then Birgitta trusts it. It runs at night, once, as a list for the morning. Nothing about it is in real time, since bread is baked only once a day anyway.</p>
+<h3>A wrong belief: the choice of the method decides</h3>
+<p>In films and in many courses it looks as if the main question were which method you take. In real projects hardly anybody can say afterwards which one it was. It was the napkin. It was the 26 days with the broken till. It was payday. A simple method with a good question and clean data beats the newest one with a wrong question every time. So if you have a week, spend one day on the method and four on everything else.</p>
 ''', kw=['split sizes', 'standard error', 'confidence interval', 'MAE', 'test set size', 'McNemar'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>How it becomes a profession</h3>
+<p>At first it is enough to know that there are stops before and after training, and to keep the envelopes apart. Later you will notice that the hard questions are others: what may I know at the moment of the decision? How do I measure what really hurts people?</p>
 {ladder(
     '<p>An ML project starts with a clear question, gathers data, keeps some data aside for testing, tries a simple method first, then a real model, and keeps checking it after launch.</p>',
     '<p>Frame the output and metric, explore and clean on training data, split into train, validation and test (stratified or by time when needed), beat a baseline, study errors, avoid leakage, deploy as batch or online, monitor for drift.</p>',
@@ -389,6 +454,9 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Splitting data is really part
          kw=['LeetCode', 'partition', 'prefix sum', 'shuffle', 'Fisher Yates', 'split'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>First ask what is to be decided differently and how one recognises success. Then look at the data like a doctor. Lock the test away. Ask what the simplest thing achieves. Only then train, and read the worst mistakes one by one.</p>
+<p>And be suspicious if it is too good. Hold the sheet against the light.</p>
 {recap([
     'Frame first: goal, output, data available at prediction time, metric, success level and baseline.',
     'The project loop: frame, get data, explore and clean, split, baseline, train and tune, evaluate, deploy, monitor. CRISP-DM describes the same loop.',
@@ -399,6 +467,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Deploy as batch, online API, on device or streaming, then monitor for drift and retrain.',
     'A test score is uncertain: SE = &radic;(p(1 &minus; p)/n).'],
     'Foundations 1.3 teaches NumPy, pandas and the scikit-learn API, the three tools you will use in every chapter.')}
+<p>Something for today: think of one forecast that is made in your surroundings, how long the queue will be, when the train will come, how many guests will turn up. Write the four sentences of the frame for it: who decides something, what is the output, how is success measured, and what is the simple rule today. If you cannot finish one of them, you have found the place at which such a project would have failed.</p>
 {files('Three tasks: split a list into train and test, a stratified split by hand, and the standard error of an accuracy.')}
 ''', kw=['summary', 'recap'])
 

@@ -104,22 +104,29 @@ print("fits" if need < 0.9 * gpu_gib else "too big: process it in chunks or use 
 ''', stdin='200000000\n3\n15\n')
 
 K.lesson('ways', 'Three ways to get a GPU, and one way without', f'''
-<p>Before you can write a single kernel, you need a computer with an NVIDIA GPU, a <b>driver</b> that talks to it, and a <b>toolkit</b> that turns your code into GPU instructions. This chapter sets up that lab, step by step, so the rest of the course is something you run and not only read.</p>
-<p>You have four choices. Most learners start with the first one and never feel stuck.</p>
+<h3>Learning to weave without a loom of your own</h3>
+<p>Somebody wants to learn how to weave. A large loom costs as much as a used car and needs a room of its own. Nobody buys one on the first day. In the community centre there is one on which you may sit for three hours on Wednesdays, free of charge. At home you can begin with a frame made of cardboard and a bit of wool. On it you learn over and under, it is slow, and the pattern is right all the same. Whoever stays with it buys a small one second-hand after a year. And if one day a carpet of four metres is to be made, you rent a workshop for a week.</p>
+<p>With graphics cards you have precisely these four possibilities, and most people who are good at it today began in the community centre or with cardboard.</p>
 {table(['Where', 'What you need', 'Cost', 'Good for'], [
     ['Google Colab', 'a Google account and a browser', 'free tier, with limits on hours', 'every chapter of this course, a T4 GPU'],
     ['Your own PC', 'an NVIDIA graphics card, Linux, Windows or WSL2', 'the card you already own', 'long runs, profilers, games and study'],
     ['A cloud machine', 'an account with a cloud provider', 'paid by the hour', 'big GPUs such as A100, H100 or B200'],
     ['No GPU at all', 'Python, or a browser', 'free', 'learning the ideas, reading PTX']])}
-<p>A <b>GPU</b> is the card. The <b>driver</b> is the program from NVIDIA that lets the operating system use the card. The <b>CUDA toolkit</b> holds <code>nvcc</code> (the compiler), the runtime library, the math libraries and the profilers. You need a new enough driver for the toolkit you pick, and that rule is the most common reason a first install fails.</p>
+<p>The first row is enough for the entire course. Google Colab lends you a T4, a proper card from a data centre, in the browser, without your having to install anything. The last row isn&rsquo;t an emergency solution either. You can learn nearly all the ideas without a card, and in the last lesson but one of this chapter it is shown how.</p>
 {flow(('GPU', 'the hardware, with a compute capability such as 7.5'), ('Driver', 'nvidia-smi shows its version'), ('Toolkit', 'nvcc --version shows it'), ('Your program', 'built for the right sm_XY'))}
+<p>These four boxes are the whole chapter in one line. The card is the loom. The driver is the program through which your computer talks to the card. Without it the loom is standing in the room and nobody has the key. The toolkit is the tool with which your text becomes a program for the card. In it are the translator, called <code>nvcc</code>, a few libraries and measuring instruments. And at the end there is your program. If something doesn&rsquo;t work, it is nearly always at one of the three arrows.</p>
 {scene('a learner\'s first evening', '<p>Priya has a laptop with no NVIDIA card and an exam in a month. She opens Colab, switches the runtime to a T4 GPU, types <code>!nvidia-smi</code>, and sees a real data centre GPU listed under her name in less than a minute. That evening she compiles her first kernel without installing anything. Later she adds a cheap second hand card to her desktop to run the profiler for longer. Most people learn CUDA this way: borrow first, buy later.</p>')}
+<h3>What happens to your text</h3>
 {viz('buildpath')}
-<p>The picture above shows what happens to your <code>.cu</code> file. nvcc splits it into host code (normal C++ for the CPU) and device code. Device code becomes <b>PTX</b>, a virtual GPU assembly, and then <b>SASS</b>, the real machine code for one GPU family. Both can be packed in the program. If only PTX is packed, the driver compiles it on the first run (just in time). If the SASS is for a different family and there is no PTX, the kernel cannot run and you get an error.</p>
+<p>You write a file with the ending <code>.cu</code>. In it there are two sorts of text in a jumble, one part for the CPU and one for the card. <code>nvcc</code> separates them. The part for the CPU is translated as usual. The part for the card goes through two stages. First it becomes PTX, a sort of general instruction that doesn&rsquo;t yet belong to any particular card. Then this becomes SASS, the real machine language of one family of cards.</p>
+<p>It is like a sewing pattern. PTX is the pattern in all sizes. SASS is the cut-out cloth in size 40. Whoever has size 40 can start sewing at once. Whoever has a different one needs the pattern, and cuts it out themselves.</p>
+<p>So choose in the animation which of the two you put in the parcel. With SASS for the T4 it runs straight away on the T4. If you put in only SASS for the H100 and try to run it on a T4, you will see the message that every beginner meets some time: &ldquo;no kernel image is available&rdquo;. There is cloth in the parcel, but in the wrong size, and no pattern. If the pattern is in it as well, the driver cuts it to size on the first start. That takes a moment, and after that it is there.</p>
 ''', kw=['Colab', 'driver', 'toolkit', 'nvcc', 'PTX', 'SASS', 'compute capability'])
 
 K.lesson('colab', 'Google Colab with a T4, step by step', f'''
-<p>Colab is a free Jupyter notebook in your browser. Its free tier gives you a <b>Tesla T4</b>, a data centre GPU with compute capability 7.5 and 16 GB of memory. Usage limits change, so expect the session to stop after some hours or when you are idle.</p>
+<h3>The workbench in the community centre</h3>
+<p>In the community workshop there is a workbench that you can use. The tools are lying on it, you sit down and begin. In the evening everything is cleared away. Whoever has left a half-finished stool on it won&rsquo;t find it again the next morning. Everybody knows that, and everybody takes their stool home. Well, everybody from the second time on.</p>
+<p>Colab is this workbench. You open a page in the browser, choose a graphics card and can calculate. After some hours, or if you do nothing for a while, it is taken away from you and cleared up. How long you may use it changes from time to time. For the exercises in this course it has always been enough.</p>
 {setup('a GPU notebook in Colab', [
     ('Open', 'colab.research.google.com and sign in. Choose New notebook.'),
     ('Runtime', 'Runtime menu, Change runtime type, Hardware accelerator: T4 GPU, Save.'),
@@ -128,6 +135,8 @@ K.lesson('colab', 'Google Colab with a T4, step by step', f'''
     ('Write', 'Start a cell with <code>%%writefile hello.cu</code> and paste a CUDA program under it. Running the cell saves the file.'),
     ('Build and run', '<code>!nvcc -arch=sm_75 hello.cu -o hello</code> then <code>!./hello</code>.'),
     ('Python', 'For the Python notebooks of this course, <code>!pip install numba-cuda</code> once per session if the import fails.')])}
+<p>Go through these seven steps today and not next week. In ten minutes you will have the first program on a real card, and everything that follows will be easier, because you can try it out.</p>
+<p>The most important step is the third. <code>!nvidia-smi</code> asks the card whether it is there. If a table with &ldquo;Tesla T4&rdquo; appears, everything is all right. If it says that the command wasn&rsquo;t found, you have forgotten step two and are working on a computer without a card.</p>
 {sh('In a Colab cell (the ! sends the line to the shell)', """!nvidia-smi
 !nvcc --version
 !nvcc -arch=sm_75 hello.cu -o hello
@@ -140,14 +149,20 @@ block 1 thread 1 says hi
 block 1 thread 2 says hi
 block 1 thread 3 says hi
 status: no error""", cap='What ./hello prints (block order can change from run to run)')}
+<p>The exclamation mark at the beginning means: this line isn&rsquo;t Python, please pass it on to the system. In the output eight lines say hi. Look at the order. Here block 0 comes before block 1. With you it may be the other way round, and the next time different again. Nobody has arranged who comes first. You will get to know the reason in chapter 2.3, but keep it in the back of your mind now: with a graphics card, order is never a gift. If you need it, you have to ask for it.</p>
 {cu('hello.cu', HELLO, {3: '__global__ marks a kernel: it runs on the GPU and is called from the CPU.', 4: 'printf works inside kernels. The text is sent back when the GPU finishes.', 8: '2 blocks of 4 threads: 8 lines of output.', 9: 'The launch returns at once. The sync waits for the GPU and returns the first error.'})}
-<p><b>Why -arch=sm_75?</b> sm_75 is the T4. If you leave the flag out, a recent nvcc picks its own default target, which can be newer than the T4, and the program fails with "no kernel image is available for execution on the device". Naming the GPU you have removes that surprise. On your own machine <code>-arch=native</code> asks nvcc to build for the GPUs it finds.</p>
+<p>This is the program. Read the notes next to it. <code>__global__</code> in front of a function says that it is to run on the card and is called from the CPU. Such a function is called a kernel. The three angle brackets in the call are the order: 2 blocks with 4 workers each, so 8 in all, and that is why there are 8 lines. After the call the CPU doesn&rsquo;t wait but goes on at once. Only the last line waits until the card has finished, and asks at the same time whether there was an error.</p>
+<h3>The small word that decides everything</h3>
+<p><code>-arch=sm_75</code> is the size of the cloth. 7.5 is the T4. If you leave it out, <code>nvcc</code> takes a size of its own choice, and with a new version that can be one that is too large for the T4. Then you get &ldquo;no kernel image is available for execution on the device&rdquo;, and you will look for the mistake in your program although it is in the order. So always write it. On your own computer you can write <code>-arch=native</code>, and then it measures for itself.</p>
 {viz('smiread')}
+<p>In the animation of this lesson you see the table of <code>nvidia-smi</code> field by field. Change a few of the numbers. In the next lesson we will read it together.</p>
 {note('Colab disks are wiped when the session ends. Save .cu files to Google Drive (Files panel, Mount Drive) or download them before you leave.', 'warn')}
 ''', kw=['Colab', 'T4', 'runtime type', 'nvidia-smi', '%%writefile', '!nvcc', 'sm_75', 'no kernel image'])
 
 K.lesson('smi', 'Reading nvidia-smi and nvcc --version', f'''
-<p>Two commands answer most "why does it not work" questions. Read them before you read anything else.</p>
+<h3>The interpreter with the old dictionary</h3>
+<p>You receive a letter in a foreign language and have an interpreter who reads it to you. His dictionary is from the year 2020. If the letter was written in 2018, everything is fine, since old words are in every new dictionary. If it was written in 2026 with words that didn&rsquo;t exist in 2020, he shakes his head and gives you the letter back.</p>
+<p>The driver is the interpreter. The toolkit is the person who writes the letter. The rule is: the interpreter must not be older than the letter. Most of the trouble in installing comes from this, and with two commands you can see it in ten seconds.</p>
 {sh('Two commands to read first', """nvidia-smi
 nvcc --version""", out="""+-----------------------------------------------------------------------------+
 | NVIDIA-SMI 550.54.15    Driver Version: 550.54.15    CUDA Version: 12.4     |
@@ -159,6 +174,7 @@ nvcc --version""", out="""+-----------------------------------------------------
 +-------------------------------+----------------------+----------------------+
 nvcc: NVIDIA (R) Cuda compiler driver
 Cuda compilation tools, release 12.4, V12.4.131""", cap='An example. Your versions and numbers will differ')}
+<p>In the first line of the table there are two numbers. The driver has version 550.54, and next to it it says &ldquo;CUDA Version: 12.4&rdquo;. Nearly everybody reads this wrongly the first time and thinks that CUDA 12.4 is installed. No. It is the newest dictionary that this interpreter has. What is really installed, that is to say who writes the letters, is told to you by <code>nvcc --version</code> further down.</p>
 {table(['Field', 'What it tells you'], [
     ['Driver Version', 'the NVIDIA driver installed on the machine'],
     ['CUDA Version (top right of nvidia-smi)', 'the newest CUDA this driver can run. It is not the toolkit you installed'],
@@ -167,22 +183,28 @@ Cuda compilation tools, release 12.4, V12.4.131""", cap='An example. Your versio
     ['GPU-Util', 'how busy the GPU was in the last sample. 0 percent while your program runs means it is waiting on the CPU or on copies'],
     ['Perf (P0 to P12)', 'power state. P0 is full speed, P8 is idle'],
     ['Pwr: Usage / Cap', 'watts now and the limit. A T4 is a 70 W card']])}
+<p>Learn to read three of these fields at a glance. &ldquo;Memory-Usage&rdquo; tells you whether your arrays are lying on the card, and whether perhaps a forgotten program from this morning is still sitting on it. &ldquo;GPU-Util&rdquo; is how busy it was. If it says 0 percent there while your program is running, the pupils are sitting in the hall and nobody is bringing any letters. And &ldquo;Perf&rdquo; tells you how awake it is. P8 means that it is dozing. Your first measurement after a break is therefore always too slow, because it has to wake up first.</p>
 {steps('Is my setup consistent? A worked reading', [
     'nvidia-smi says Driver 550.54.15 and CUDA Version 12.4.',
     'nvcc --version says release 12.4. The toolkit is not newer than what the driver supports, so it works.',
     'If nvcc said release 13.0, the driver 550 is below 580, the minimum for any 13.x toolkit. Programs would fail with a driver too old error.',
     eq('Fix: update the driver, or install a 12.x toolkit')])}
 {code('compat')}
+<p>The program does the same check for your two numbers. The limits in it come from NVIDIA&rsquo;s release notes: for every version 12 a driver from 525 on is enough, for every version 13 one from 580 on. With driver 550 and toolkit 13.0 it says &ldquo;too old&rdquo;. Then there are two ways out, a newer interpreter or an older letter writer. The first is usually the better one. On a computer that doesn&rsquo;t belong to you, it is the second.</p>
 {note('nvidia-smi -l 1 refreshes every second. Run it in a second terminal while your program runs to see memory and use climb.', 'tip')}
 ''', kw=['nvidia-smi', 'nvcc --version', 'driver version', 'CUDA Version', 'GPU-Util', 'P-state'])
 
 K.lesson('local', 'Install CUDA on your own computer', f'''
-<p>A local install takes longer than Colab but gives you the profilers, long runs and no time limit. The order is always the same: <b>driver first, then toolkit, then a test</b>.</p>
+<h3>First the floor, then the cupboard</h3>
+<p>If you furnish an empty room, there is an order. First the floor, then the skirting board, then the cupboard. You can put the cupboard in first, of course. Then you will carry it out again.</p>
+<p>When you install CUDA on a computer of your own, the order is: first the driver, then the toolkit, then a small test. Not all at once and not the other way round. After every step you check whether it is firm before you put the next on top.</p>
 {viz('drvcheck')}
-<p><b>Which toolkit?</b> NVIDIA ships two families side by side. As checked in December 2026, the newest release listed in NVIDIA's release notes was CUDA 13.4 (Update 2), and 12.9 was the last of the 12 family. CUDA 12.8 was the first release with Blackwell support (sm_100, sm_120). CUDA 13.0 removed offline compilation for Maxwell, Pascal and Volta, so a GTX 1080 (Pascal) or a V100 (Volta) needs a 12.x toolkit. CUDA 13 supports Turing (the T4, RTX 20 series) and every newer GPU.</p>
+<p>Before you download anything, ask this animation. Put in your driver, the toolkit that you want and your card. It makes three checks one after another and says at which one it fails. Try the old GTX 1080 with CUDA 13. The driver is new enough, and still it doesn&rsquo;t work, since CUDA 13 no longer writes for such old cards. It isn&rsquo;t the interpreter this time. The person who writes the letters no longer speaks the dialect.</p>
+<p>At the time of writing there were two families side by side. In December 2026 the newest version was 13.4, and 12.9 was the last of the older ones. The newer one builds for everything from the T4 onwards. Those who have an older card, a GTX 1080 or a V100 for instance, take a 12 and lose nothing for this course.</p>
 {table(['Toolkit family', 'Minimum driver (minor version compatibility)', 'Oldest GPU it builds for'], [
     ['CUDA 12.x', '525 or newer', 'Maxwell (compute capability 5.0)'],
     ['CUDA 13.x', '580 or newer', 'Turing (compute capability 7.5)']])}
+<p>Now follow the instructions for your system. You need only one of the three boxes.</p>
 {setup('Linux (Ubuntu)', [
     ('Driver', 'Install the NVIDIA driver from your distribution (Ubuntu: Software and Updates, Additional Drivers) or from nvidia.com. Reboot, then run <code>nvidia-smi</code>.'),
     ('Toolkit', 'Go to developer.nvidia.com/cuda-downloads, pick Linux, your distribution and "deb (network)". Run the commands it shows. Install the <code>cuda-toolkit</code> package so the driver you already chose is not replaced.'),
@@ -193,44 +215,54 @@ K.lesson('local', 'Install CUDA on your own computer', f'''
     ('WSL', 'In PowerShell: <code>wsl --install</code>, then open Ubuntu.'),
     ('Toolkit', 'On the downloads page pick Linux, x86_64, WSL-Ubuntu. Install only the <code>cuda-toolkit-X-Y</code> package. The <code>cuda</code> and <code>cuda-drivers</code> packages try to install a Linux driver and break WSL.'),
     ('Test', '<code>nvidia-smi</code> and <code>nvcc --version</code> inside Ubuntu.')])}
+<p>With Windows and WSL2 there is a trap that costs people entire evenings. WSL is a Linux inside Windows. It looks like a computer of its own, and so you want to give it a driver of its own. Don&rsquo;t do that. The driver of Windows serves both. If you install a second one inside, the two get in each other&rsquo;s way, and nothing works any more. So install only the package with &ldquo;toolkit&rdquo; in its name there.</p>
 {setup('Windows, native', [
     ('Compiler', 'Install Visual Studio (the free Community edition) with "Desktop development with C++". nvcc uses its C++ compiler for host code.'),
     ('Driver', 'Install the NVIDIA driver. Since CUDA 13.0 the toolkit installer no longer bundles the Windows display driver.'),
     ('Toolkit', 'Run the Windows installer from developer.nvidia.com/cuda-downloads.'),
     ('Test', 'Open "x64 Native Tools Command Prompt", run <code>nvcc --version</code> and build deviceQuery.')])}
-<p>On a Colab T4 it prints lines like these. The exact memory figure moves a little with the driver.</p>
+<h3>The first test</h3>
 {cu('device_query.cu', QUERY, {7: 'Returns an error if there is no driver or no GPU. Check it before anything else.', 13: 'Both versions are coded as 1000 × major + 10 × minor, so 12040 means 12.4.', 19: 'cudaDeviceProp has dozens of fields. These are the ones this course uses most.', 21: 'major and minor are the compute capability. They give the sm_XY you pass to nvcc.'},
     out="""Driver supports CUDA 12.4, program built with runtime 12.4
 GPU 0: Tesla T4
   compute capability 7.5  (compile with -arch=sm_75)
   SMs 40, warp size 32, max threads per block 1024
   global memory 14.6 GiB, L2 4096 KiB, shared per block 48 KiB""")}
+<p>This little program asks the card who it is. Build it, start it and compare with the output below it. Two lines are important. The first contains the two numbers from the last lesson, once for the interpreter and once for the letter writer. The third gives the compute capability, here 7.5. This is the number from which the size of the cloth is made: take away the dot, put <code>sm_</code> in front, and you have what belongs after <code>-arch=</code>.</p>
+<p>Get used to asking for the result with every call to CUDA, as line 7 does. A graphics card doesn&rsquo;t complain by itself. If something goes wrong and nobody asks, your program calculates calmly on with numbers that nobody has ever written.</p>
 {code('arch')}
+<p>The last program in this lesson is a crib. Type in the name of your card, and it says which <code>-arch</code> belongs to it and which of the two toolkit families can still build for it.</p>
 ''', kw=['install', 'Linux', 'WSL2', 'Windows', 'Visual Studio', 'deviceQuery', 'CUDA 12', 'CUDA 13', 'driver 580'])
 
 K.lesson('tools', 'Profilers, containers and the permission error', f'''
-<p>The toolkit already contains the command line profilers: <code>nsys</code> (Nsight Systems, the timeline) and <code>ncu</code> (Nsight Compute, one kernel in depth). The desktop programs that open their report files are separate free downloads from developer.nvidia.com for Windows, macOS and Linux, so you can profile on a remote Linux box and read the report on your laptop. Chapter 11.1 shows how to read them.</p>
+<h3>The sealed meter cupboard</h3>
+<p>In the hallway of a block of flats there is a cupboard with the electricity meters. You would like to know why your bill is so high and want to look at the meter while the washing machine is running. The cupboard is sealed. Only the caretaker is allowed in. That isn&rsquo;t meant unkindly. Behind it are also the meters of all the other people, and from those you could see who is at home.</p>
+<p>With graphics cards you will meet this cupboard sooner or later. In the toolkit there are two measuring instruments. <code>nsys</code> draws a timeline of everything that happens: when it was copied, when a kernel was running, when nobody was doing anything. <code>ncu</code> looks at one single kernel through a magnifying glass. How to read what they show is the subject of chapter 11.1. Here it is only a matter of getting them to run.</p>
 {sh('Profile on the GPU machine, read the report anywhere', """nsys profile -o timeline ./vadd
 ncu --set full -o kernel ./vadd
 # copy timeline.nsys-rep and kernel.ncu-rep to your laptop and open them in the Nsight GUIs""")}
-<p><b>The error everybody hits.</b> On many Linux machines <code>ncu</code> stops with <code>ERR_NVGPUCTRPERM</code>. The GPU performance counters are kept for administrators by default, so a normal user may not read them. NVIDIA's fix page gives two ways: run <code>sudo ncu ...</code> once, or allow all users with a driver option and a reboot.</p>
+<p>You measure on the computer that has the card, and you can look at the result on any other. So the machine with the card may be in the cloud and the picture on your laptop.</p>
 {sh('Allow every user to read GPU counters (Ubuntu, from NVIDIA\'s ERR_NVGPUCTRPERM page)', """echo 'options nvidia NVreg_RestrictProfilingToAdminUsers=0' | sudo tee /etc/modprobe.d/nvidia-profiling.conf
 sudo update-initramfs -u -k all
 sudo reboot
 # after the reboot this should show RmProfilingAdminOnly: 0
 grep RmProfilingAdminOnly /proc/driver/nvidia/params""")}
-<p>On Windows the switch is in the NVIDIA App (System, Advanced, Developer, Manage GPU Performance Counters) or, on older drivers, the NVIDIA Control Panel Developer menu. On a shared cloud machine you may not be allowed to change it, so ask the admin or use <code>nsys</code>, which does not need the counters.</p>
-<p><b>Containers.</b> With Docker and the <b>NVIDIA Container Toolkit</b>, a container gets the GPU without installing CUDA on the host. Only the driver lives on the host. The toolkit lives in the image, so you can keep a CUDA 12 and a CUDA 13 project side by side.</p>
+<p>And here is the seal. On many Linux machines <code>ncu</code> stops with the message <code>ERR_NVGPUCTRPERM</code>. The last four letters stand for &ldquo;permission&rdquo;. The meters inside the card are open only to administrators, because in principle you could use them to spy on what others are calculating on the same card. If the computer is your own, you break the seal with these three lines and a restart. If it isn&rsquo;t, ask the person who looks after it, or use <code>nsys</code>, which doesn&rsquo;t need those meters. On Windows there is a switch for it in the NVIDIA App under Advanced, Developer.</p>
+<h3>The packed lunch for a whole project</h3>
+<p>One project needs CUDA 12, the next needs CUDA 13. If you install both on the same computer, you will mix them up at some point. For that there are containers. A container is a box in which everything is packed that a program needs: toolkit, libraries, the right versions. You put it down on any computer and it runs. Only one thing can&rsquo;t be packed, and that is the driver. It belongs to the computer in which the card is.</p>
 {sh('Docker with the NVIDIA Container Toolkit (Ubuntu)', """sudo apt-get install -y nvidia-container-toolkit
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
 sudo docker run --rm --runtime=nvidia --gpus all ubuntu nvidia-smi""", out='The same nvidia-smi table as on the host: the container sees the GPU.')}
+<p>If the last line shows the familiar table with your card, the box has found the card. From then on every project can have its own.</p>
 {deep('which image', '<p>NVIDIA publishes <code>nvidia/cuda</code> images in three flavours: base (runtime only), runtime (plus libraries) and devel (plus nvcc and headers). Build in a devel image and ship in a runtime image to keep it small. Pick the tag that matches your toolkit and operating system from the image page.</p>')}
 ''', kw=['Nsight Systems', 'Nsight Compute', 'nsys', 'ncu', 'ERR_NVGPUCTRPERM', 'NVreg_RestrictProfilingToAdminUsers', 'Docker', 'NVIDIA Container Toolkit'])
 
 K.lesson('nogpu', 'Learning with no GPU, and renting a big one', f'''
-<p>You can learn most of this course with no GPU at all. Two tools help.</p>
-<p><b>1. The Numba simulator.</b> Numba runs Python kernels on the GPU. Set the environment variable <code>NUMBA_ENABLE_CUDASIM=1</code> before importing it and the same kernel runs on the CPU instead, one thread after another. It is slow, but indexing, shared memory, barriers and printing all behave like the real thing, so it is perfect for checking your logic. The built-in CUDA target of Numba is deprecated, and new work goes into NVIDIA's <code>numba-cuda</code> package. Install it with <code>pip install numba-cuda</code>. Your code still says <code>from numba import cuda</code>.</p>
+<h3>Rowing in the living room</h3>
+<p>In winter, when the lake is frozen, rowers train on a machine in the living room. There is no water, no wind, nobody gets wet. You can&rsquo;t win a race on it. But the movement is the same, and in spring your hands know what they have to do.</p>
+<p>Much of this course can be learned in the living room. Three things help with that.</p>
+<p>The first is a simulator. In Python there is an addition called Numba with which you can write kernels. If you set an environment variable before you start, it pretends that there is a card, and lets one worker after another run on the CPU. It is slow. But numbering, shared memory, waiting for one another and printing behave as they do on a real card.</p>
 {local('Run a CUDA kernel on the CPU with the Numba simulator', """import os
 os.environ["NUMBA_ENABLE_CUDASIM"] = "1"   # must be set before importing numba
 from numba import cuda
@@ -247,9 +279,11 @@ b = 2 * a
 c = np.zeros_like(a)
 add[2, 4](a, b, c)          # 2 blocks of 4 threads, simulated
 print(c)                    # [ 0.  3.  6.  9. 12. 15. 18. 21.]""", 'python', 'pip install numba-cuda numpy first. Remove the environment line on a real GPU and the same code runs there.')}
-<p><b>2. Compiler Explorer (godbolt.org).</b> Pick the language CUDA C++ and an NVCC compiler. Paste a kernel, add <code>-arch=sm_90</code> to the options, and you see the PTX next to your source, line by line, colour matched. You cannot run the program there, but it is the fastest way to see what <code>#pragma unroll</code> or <code>__restrict__</code> does to the code.</p>
-<p><b>3. Renting a big GPU.</b> When you need an A100, H100 or B200, cloud providers rent them by the hour. Stop the machine when you finish, because a forgotten machine bills all night. Chapter 1.4 works out the cost of a job. A good habit: develop and test on Colab or a small card, then rent the big GPU only for the timed run.</p>
+<p>Important here is the order in the first lines. The variable has to be set before <code>numba</code> is loaded. If you write it afterwards, Numba has already looked for a card, hasn&rsquo;t found one and is offended. One more word about the names: the part that used to be inside Numba has moved out into a package of its own, <code>numba-cuda</code>. You install that one, and in your program it still says <code>from numba import cuda</code>.</p>
+<p>The second is a page on the internet, Compiler Explorer, at godbolt.org. You paste a kernel in on the left, choose a version of <code>nvcc</code>, and on the right you see the PTX, line by line in matching colours. You can&rsquo;t start anything there. But if you want to know what a certain word in your program really changes, this is the quickest way to an answer.</p>
+<p>The third is renting, and you know the bill from chapter 1.4. The best arrangement is: think at home, try it out in Colab, and rent the large card only for the hour in which it has to be measured.</p>
 {code('fit')}
+<p>Before you start something on a card, work out whether it fits on it. The memory of a card can&rsquo;t be enlarged, and if it is full, it is full. The program multiplies the number of elements by four bytes and by the number of arrays. Three arrays with two hundred million each make 2.24 of 15 gigabytes. That fits. In the last line it calculates with nine tenths, since something is always taken up already.</p>
 {steps('A no GPU study plan for one week', [
     'Read a chapter here and step through its animations.',
     'Write the kernel in Python with Numba and run it with NUMBA_ENABLE_CUDASIM=1 to check the indices.',
@@ -259,11 +293,24 @@ print(c)                    # [ 0.  3.  6.  9. 12. 15. 18. 21.]""", 'python', 'p
 ''', kw=['NUMBA_ENABLE_CUDASIM', 'simulator', 'numba-cuda', 'Compiler Explorer', 'godbolt', 'PTX', 'cloud GPU'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>What you have set up</h3>
 {ladder(
     '<p>A GPU needs a driver to talk to the computer and a compiler to turn your code into its language. Colab lends you one for free, and a simulator lets you practise with none.</p>',
     '<p>Driver at least 525 for CUDA 12.x and 580 for 13.x. nvidia-smi shows the driver and the newest CUDA it can run, nvcc --version shows the toolkit. Build with -arch=sm_XY for your GPU (sm_75 on a T4).</p>',
     '<p>Fat binaries: <code>-gencode arch=compute_75,code=sm_75</code> plus <code>code=compute_90</code> packs SASS for the T4 and PTX that newer GPUs can compile on first run. Containers pin a toolkit per project, and the driver on the host stays the only shared piece.</p>',
     '<p>On clusters a module system (<code>module load cuda/12.9</code>) picks a toolkit, and jobs request GPUs through Slurm. Reproducible results also pin the driver, the library versions and the GPU clocks, because profiler numbers move with each.</p>')}
+<h3>A second example: the rain in Ushuaia</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Lautaro lives in Ushuaia, at the very southern end of Argentina, and has been writing down the weather for twenty years. He would like to know whether the rain has changed, and for that he wants to compare his notes with large maps of the air pressure. His niece Abril studies in Córdoba. &ldquo;You need a graphics card for that,&rdquo; she says on the telephone. He has one. It is in the old computer of his son, who used to play games with it, a GTX 1080.</p>
+<p>He looks up on the internet how it is done, downloads the newest version, CUDA 13, installs it all afternoon and in the evening types in his first program. The message is long. He understands that a card isn&rsquo;t supported. The card is broken, he writes to Abril.</p>
+<p>She asks for two pictures, one of <code>nvidia-smi</code> and one of <code>nvcc --version</code>. On the first there is the driver, 582. New enough. The card is there, 38 degrees, not broken at all. On the second it says 13.0. &ldquo;It isn&rsquo;t the card,&rdquo; she writes, &ldquo;it&rsquo;s the person writing the letters. He no longer knows your dialect. Take 12.9.&rdquo;</p>
+<p>The next evening it works. Eight lines say hi, and he sends her a picture of it. With the maps it gets difficult. There is a message that there isn&rsquo;t enough memory. She has him calculate: how many points, how many years, times four. It comes to 21 gigabytes, and the card has 8. He could buy a larger one. She suggests that he takes one year after another and keeps only the results. That takes ten minutes longer, and he has the kettle on anyway.</p>
+<p>In August she comes to visit. He shows her the curve. The rain hasn&rsquo;t become more, but it comes on fewer days. She is more interested in something else. On the wall next to the computer hangs a sheet in his handwriting: &ldquo;1. Is the card there? 2. Who is the interpreter? 3. Who writes the letters? 4. Which size?&rdquo; She takes a photo of it. In the autumn it hangs in the computer room at the university in Córdoba, and nobody knows who Lautaro is.</p>
+<h3>A wrong belief: I can&rsquo;t learn CUDA until I have bought a card</h3>
+<p>This sentence has kept more people away from the subject than any difficulty in it. For the first three months, a borrowed card in the browser is better than one of your own, because everything on it has already been set up. And the difficult part, thinking in thousands of workers, doesn&rsquo;t happen on the card at all. It happens on a sheet of paper. If you have worked with it for a while and are annoyed about the time limit, that is the right moment to buy one.</p>
+<h3>What you should take with you</h3>
+<p>There are three things between you and the first kernel: the card, the driver as interpreter, and the toolkit as letter writer. The interpreter must not be older than the letter, and the letter writer has to know your card&rsquo;s dialect. <code>nvidia-smi</code> shows the one, <code>nvcc --version</code> the other. Always say which size you want, for the T4 that is <code>-arch=sm_75</code>. Ask for the error with every call. And whoever has no card begins in the community centre or with cardboard.</p>
+<p>Something for today: open Colab, choose the T4 and type in <code>!nvidia-smi</code>. Take a picture of the table and write next to each field what it means, without looking it up. Then let the program with the eight greetings run three times and look at whether the order stays the same.</p>
 ''', kw=['ladder', 'fat binary', '-gencode', 'containers', 'Slurm'])
 
 K.quiz('e', 'Which command shows the driver version and the GPU name?', ['nvcc --version', 'nvidia-smi', 'gcc --version', 'pip list'], 1, 'The system management tool.', 'nvidia-smi.')

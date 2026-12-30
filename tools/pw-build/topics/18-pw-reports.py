@@ -498,22 +498,31 @@ def figs(items):
 
 
 PARTS = [
-    part('what', '📊', 'What a test report is for', f'''
-<p>A <b>report</b> tells people and machines what happened in a test run: which tests ran, which failed, why, and how long it took. Different readers want different things, so a run usually writes several reports at once.</p>
+    part('what', '📊', 'What a test report is for', '''
+<h3>Four people ask about one football match</h3>
+<p>On Sunday there was a match in the village. In the evening four people ask about it. The grandfather wants to know only one thing: did we win? The trainer wants to know in which minute the defence was asleep, and if possible he would like to see it on video. The league needs a form with the goals, the yellow cards and the names, in exactly the boxes it has laid down. And the mayor wants to know whether things are generally looking up this season.</p>
+<p>It was one match, but nobody would be happy with the answer meant for somebody else. If you gave the grandfather the form and the league the video, both of them would shake their heads.</p>
+<p>A test run is such a match. It is over after a few seconds or minutes, and what remains is what somebody has written down about it. This is the report. The question isn&rsquo;t &ldquo;Which report is the best one?&rdquo; but &ldquo;Who is reading it?&rdquo;</p>
 <div class="viz" data-viz="flow" data-k="flow"></div>
-{table(['Reader', 'Wants', 'Report'], [
+<p>Press Play. At the left is the run. From it several arrows go out. One goes into the terminal, to the person who is just sitting in front of it. One goes into files that no human being wants to read, full of angle brackets and numbers. From these files a page is then made for people, and the server fetches its numbers. Notice that the order matters: first the raw results, then the nice page. If the raw results are missing, no tool in the world can make a page from them later.</p>
+''' + str(table(['Reader', 'Wants', 'Report'], [
     ['you, at the terminal', 'pass or fail, right now', 'list, line or dot in Playwright Test, -v or -q in pytest, the Surefire summary in Maven'],
     ['the CI server', 'counts and history', 'JUnit XML, which every CI server reads'],
     ['a tester fixing a failure', 'the error, the screenshot, the trace', 'the Playwright HTML report, pytest-html, Allure, ExtentReports'],
     ['a manager', 'a dashboard: how many passed, trends, which features', 'Allure, ExtentReports'],
     ['your own tools', 'data in a known shape', 'JSON, or a custom reporter'],
-])}
-{tip('The labs in this chapter all use the framework from the framework chapter, plus one test that fails on purpose: it still expects the lamp to cost ₹1,199 after a price change to ₹1,299. A report is only interesting when something fails.', 'tip')}
+])) + '''
+<p>Read the middle column aloud. &ldquo;Right now.&rdquo; &ldquo;Counts and history.&rdquo; &ldquo;Error, screenshot, trace.&rdquo; &ldquo;Trends.&rdquo; These are four different wishes, and that is why a run usually writes several reports at the same time. This costs almost no time.</p>
+''' + str(tip('The labs in this chapter all use the framework from the framework chapter, plus one test that fails on purpose: it still expects the lamp to cost ₹1,199 after a price change to ₹1,299. A report is only interesting when something fails.', 'tip')) + '''
+<p>In this chapter you will work with a test that is wrong. This has been done on purpose. The lamp in the shop costs ₹1,299, but the test still believes in ₹1,199. So of eight tests one is always red, and in every report you can look at how it tells you about it. Judge every report by this one question: how quickly do I understand from it what is wrong with the lamp?</p>
+<p class="key">A report is written for a reader. You at the terminal, the server, the tester and the manager want different things, so a run usually writes several reports at once.</p>
 ''', easy=True, kw=['report', 'reporter', 'JUnit XML', 'HTML report', 'dashboard', 'who reads']),
 
-    part('lab1', '1️⃣', 'Lab 1: built-in reporters and JUnit XML', f'''
-<p>Every runner has reporters built in. Start with the ones that need nothing installed.</p>
-{table(['Playwright Test reporter', 'What it gives'], [
+    part('lab1', '1️⃣', 'Lab 1: built-in reporters and JUnit XML', '''
+<h3>The form of the league and the shout across the garden fence</h3>
+<p>&ldquo;Three to one!&rdquo; calls the grandson across the fence. That is a complete report for the grandfather. The league gets a form instead. Nobody finds the form beautiful, but every club in the country fills in the same one, and so a computer can add up a whole season overnight.</p>
+<p>Both kinds are already built into every test runner. You don&rsquo;t have to install anything.</p>
+''' + str(table(['Playwright Test reporter', 'What it gives'], [
     ['list', 'one line per test, the default on a laptop'],
     ['line', 'one line that updates, and failures in full'],
     ['dot', 'one character per test, for long runs on CI'],
@@ -522,15 +531,28 @@ PARTS = [
     ['junit', 'JUnit XML for CI servers'],
     ['blob', 'raw results of one shard, merged later with merge-reports'],
     ['github', 'error notes on the right lines of a GitHub pull request'],
-])}
-<p>{by(py='In pytest the terminal output is set with <code>-v</code>, <code>-q</code> and <code>-rA</code>, and <code>--junitxml</code> writes JUnit XML.', java='Maven Surefire prints a summary and always writes XML files to target/surefire-reports. TestNG adds its own testng-results.xml.', js='Choose reporters with <code>--reporter</code> or in the config. Output files are set with options or environment variables such as PLAYWRIGHT_JUNIT_OUTPUT_NAME.')}</p>
+])) + '''
+<p>The first three rows are shouts across the fence, only of different lengths. <code>list</code> writes one line per test. <code>dot</code> writes one single character per test, and with four hundred tests you will be grateful for that. The lower rows are forms. JUnit XML is the most important of them. The name comes from a tool for Java, but today practically every tool in every language writes this format, because every server can read it.</p>
+<p><div class="only-js only-ts"><p>You choose the reporters with <code>--reporter</code> on the command line or in the settings file, and you may name several, separated by commas. Where the files go is said by an option or by an environment variable such as <code>PLAYWRIGHT_JUNIT_OUTPUT_NAME</code>.</p></div></p>
+<p><div class="only-py"><p>In pytest you control the shout across the fence with <code>-v</code> for more, <code>-q</code> for less and <code>-rA</code> for a list with all the results at the end. The form is written with <code>--junitxml</code> and the name of a file.</p></div></p>
+<p><div class="only-java"><p>In Maven Surefire writes both: a short summary into the terminal and always one XML file per class into the folder <code>target/surefire-reports</code>. TestNG puts its own <code>testng-results.xml</code> next to it.</p></div></p>
 [[builtin]]
+<p>Let&rsquo;s read the output like a tester. First the row of characters. Seven of them are dots, one of them stands out: that is the lamp. Then comes the message with the two most important lines, what was expected and what was really there. ₹1,199 against ₹1,299. Because the difference is exactly a hundred, you already have a suspicion: this isn&rsquo;t a crash, somebody has raised the price.</p>
+<p>Below it you see one line from the XML file. There it says how many tests there were and how many failures. 8 and 1. This is all that a server needs in order to put a red cross and to draw another point on a curve.</p>
+<p>Compare the two halves for a moment. The upper one helps you today. The lower one helps in half a year, when somebody asks since when the tests have been getting slower.</p>
+<p class="key">Every runner can already do a short output for people and JUnit XML for machines. Let it always write both, even if nobody is reading the XML yet.</p>
 ''', kw=['list', 'line', 'dot', 'json', 'junit', 'blob', 'github', 'junitxml', 'surefire-reports']),
 
-    part('lab2', '2️⃣', 'Lab 2: HTML reports with evidence', f'''
-<p>An HTML report is what a tester opens first. A good one shows the error, a screenshot taken at the moment of failure, and a link to the trace.</p>
+    part('lab2', '2️⃣', 'Lab 2: HTML reports with evidence', '''
+<h3>The photo that belongs to the damage</h3>
+<p>You come back to the car park and there is a dent in your car door. You ring the insurance company and say: &ldquo;There is a dent.&rdquo; They ask: &ldquo;Where? How big? What did it look like when you found it?&rdquo; If you have taken a photo, the call is over in two minutes. If you haven&rsquo;t, there will be letters.</p>
+<p>A test that only says &ldquo;failed&rdquo; is a dent without a photo. In a good HTML report the three things you need lie next to each other: the message, a picture from the moment of the failure, and the recording of all the steps.</p>
 [[html]]
-{figs([
+<p>All the languages now have a page that you can open in the browser. They have got there in different ways.</p>
+<p><div class="only-js only-ts"><p>In Playwright Test the page is built in. The settings say that a picture and a video are to be kept only when something has failed. So the green tests don&rsquo;t take up any space, and the red one has everything with it.</p></div></p>
+<p><div class="only-py"><p>In Python the page comes from the package <code>pytest-html</code>. The switch <code>--self-contained-html</code> puts everything into one single file, pictures included, so that you can send it by email. The picture and the link to the trace are added by pytest-playwright by itself.</p></div></p>
+<p><div class="only-java"><p>In Java you build it from two parts. A listener is a helper that TestNG calls when something happens. This one takes a picture in <code>onTestFailure</code>. This moment is important, because the page is still open then. A little later <code>@AfterMethod</code> closes it, and then there would be nothing left to photograph. The second part, an <code>IReporter</code>, builds the ExtentReports page at the end.</p></div></p>
+''' + str(figs([
     ('ts', 'report-pw-html-list.jpg', 'The Playwright HTML report from this run, listing eight tests with one failed', 'The Playwright HTML report from this run: filters at the top, one row per test file and test, the failed price test marked with a cross.'),
     ('js', 'report-pw-html-list.jpg', 'The Playwright HTML report from this run, listing eight tests with one failed', 'The Playwright HTML report from this run: filters at the top, one row per test file and test, the failed price test marked with a cross.'),
     ('ts', 'report-pw-html-failed.jpg', 'The failed price test in the Playwright HTML report, with expected and received prices', 'The failed test opened: the error with expected and received prices and the source line. The screenshot, video and trace are further down the same page.'),
@@ -538,25 +560,34 @@ PARTS = [
     ('py', 'report-pytest-html.jpg', 'The pytest-html report with the failed price test opened, showing the error and a screenshot', 'The pytest-html report from this run: the environment, the summary with filters, and the failed test opened with its error, the screenshot and a Trace link.'),
     ('java', 'report-extent-tests.jpg', 'The ExtentReports page listing every test, with the failed price test opened', 'The ExtentReports page from this run: every test with its time, and the failed one with its error and the screenshot.'),
     ('java', 'report-extent-dashboard.jpg', 'The ExtentReports dashboard with pass and fail charts and a timeline', 'The ExtentReports dashboard: passed and failed counts, charts and a timeline of the run.'),
-])}
-{table(['Evidence', 'Playwright Test', 'pytest', 'Java with TestNG'], [
+])) + '''
+<p>Take your time over the pictures and look for the lamp in them. Where is the row with the red mark? Where are the expected and the real price? Where would you have to click for the picture? If you find that in ten seconds, the report is good for you.</p>
+''' + str(table(['Evidence', 'Playwright Test', 'pytest', 'Java with TestNG'], [
     ['screenshot at failure', "use: { screenshot: 'only-on-failure' }", '--screenshot only-on-failure', 'page.screenshot() in a listener'],
     ['video', "video: 'retain-on-failure'", '--video retain-on-failure', 'setRecordVideoDir in the context options'],
     ['trace', "trace: 'on-first-retry'", '--tracing retain-on-failure', 'context.tracing() in BaseTest'],
     ['your own file', 'testInfo.attach()', 'allure.attach or a pytest-html extra', 'Allure.attachment or an Extent media entity'],
-])}
-{tip('The report is only as good as its evidence. A failure with a screenshot and a trace can often be understood in a minute, without running anything again.', 'pro')}
+])) + '''
+<p>The last row of the table is used too rarely. You can attach anything you like to a test: the answer of a server, the number of the order that was created, a downloaded bill. With the next failure that is exactly the piece that would otherwise be missing.</p>
+<p>But be careful about what is in these pictures. A screenshot shows everything that was on the page, including names and addresses. A trace also contains what was sent back and forth. So test with invented people, and think about who can open the report before you put it somewhere on the web.</p>
+''' + str(tip('The report is only as good as its evidence. A failure with a screenshot and a trace can often be understood in a minute, without running anything again.', 'pro')) + '''
+<p class="key">A failure without evidence has to be repeated, a failure with a picture and a recording often doesn&rsquo;t. Keep both only for failed tests, then it costs almost nothing.</p>
 ''', kw=['html report', 'pytest-html', 'ExtentReports', 'Extent', 'screenshot', 'evidence', 'IReporter', 'ITestListener']),
 
-    part('lab3', '3️⃣', 'Lab 3: Allure Report in all four languages', f'''
-<p><b>Allure Report</b> is a free, open source report that many companies use, because it looks the same for every language and test runner. Each runner writes raw results with a small adapter, and the Allure command line turns them into a report.</p>
-{table(['Language', 'Adapter', 'Writes results with'], [
+    part('lab3', '3️⃣', 'Lab 3: Allure Report in all four languages', '''
+<h3>The same school report in every canton</h3>
+<p>A family moves from one part of the country to another. The school there uses other books and other timetables. But the report card has the same boxes everywhere, and so the new teacher sees at a glance where the child stands.</p>
+<p>In a larger company there is often a team that tests in Java, one that uses Python and one with TypeScript. Each has its own report, and each looks different. Whoever has to look after all three reads three languages. Allure is the common report card. It is free and open source, and it doesn&rsquo;t care which language the tests are written in.</p>
+''' + str(table(['Language', 'Adapter', 'Writes results with'], [
     ['TypeScript and JavaScript', 'allure-playwright (npm)', '--reporter=allure-playwright'],
     ['Python', 'allure-pytest (pip)', '--alluredir=allure-results'],
     ['Java with TestNG', 'io.qameta.allure:allure-testng (Maven)', 'nothing: it registers itself as a TestNG listener'],
-])}
+])) + '''
+<p>It always works in two steps, and if you keep them apart, you will save yourself a lot of confusion. In the first step a small adapter writes a file for every test into the folder <code>allure-results</code> while the tests are running. This is raw material. In the second step the command <code>allure generate</code> makes the page out of it. If you open the first folder and are disappointed, you have only forgotten the second step.</p>
 [[allure]]
-{figs([
+<p>In the code there is something new. The test says about itself what it belongs to: it is about prices, and it is critical. Its steps have names. For the test itself this doesn&rsquo;t change anything. It passes or fails exactly as before. But in the report you can sort by it now. &ldquo;Show me everything critical that is red&rdquo; is one click then, and that is the question which is asked before a release.</p>
+<p>Don&rsquo;t overdo it with the labels. Two or three that somebody really asks about are useful. Ten labels that everybody fills in differently are only work.</p>
+''' + str(figs([
     ('ts', 'report-allure-ts-overview.jpg', 'The Allure report overview for the TypeScript run', 'The Allure overview from the TypeScript run: totals, the pass rate and the tests grouped by folder.'),
     ('js', 'report-allure-ts-overview.jpg', 'The Allure report overview for the Playwright Test run', 'The Allure overview from the Playwright Test run: totals, the pass rate and the tests grouped by folder.'),
     ('ts', 'report-allure-ts-failed.jpg', 'The failed price test in Allure with its error, severity and feature', 'The failed test in Allure: expected and received side by side, the Critical severity, and three attachments kept by Playwright Test, among them the screenshot and the video.'),
@@ -565,45 +596,80 @@ PARTS = [
     ('py', 'report-allure-py-failed.jpg', 'The failed price test in Allure from the Python run', 'The failed test in Allure: the error, the Critical severity from the decorator, and the screenshot from the conftest hook under Attachments.'),
     ('java', 'report-allure-java-overview.jpg', 'The Allure report overview for the Java run', 'The Allure overview from the TestNG run.'),
     ('java', 'report-allure-java-failed.jpg', 'The failed price test in Allure from the Java run', 'The failed test in Allure: the error, the Prices feature and Critical severity from the annotations, and the screenshot from the listener under Attachments.'),
-])}
-{tip('This page uses Allure Report 3, which installs from npm and needs Node.js, even for Python and Java projects: <code>npx allure generate allure-results</code>. Allure Report 2 is a Java program installed separately, with the command <code>allure generate</code>. Both read the same allure-results folder.', 'new')}
-{tip('Keep the allure-results of earlier runs, or the history folder of the last report, and Allure shows trends and flaky tests across runs.', 'pro')}
+])) + '''
+<p>Compare these pictures with those from the last lab. At the top there is a circle with the share of tests that have passed, 7 out of 8, that is 87.5 percent. This is for people who want to see the whole. Then open the failed test. There are the same two prices, the same picture, and next to them the label &ldquo;critical&rdquo;. This is for people who have to repair it. So one page does both.</p>
+''' + str(tip('This page uses Allure Report 3, which installs from npm and needs Node.js, even for Python and Java projects: <code>npx allure generate allure-results</code>. Allure Report 2 is a Java program installed separately, with the command <code>allure generate</code>. Both read the same allure-results folder.', 'new')) + '''
+''' + str(tip('Keep the allure-results of earlier runs, or the history folder of the last report, and Allure shows trends and flaky tests across runs.', 'pro')) + '''
+<p>Think about the second tip early on. A single report is a photo. Many reports one after the other are a film, and only in the film do you see that a certain test turns red every fifth time. If you throw the old results away each time, Allure can&rsquo;t tell you that.</p>
+<p class="key">Allure works in two steps: an adapter writes raw results, one command makes a page from them. The same page serves every language, and labels make it possible to sort by what matters.</p>
 ''', kw=['Allure', 'allure-playwright', 'allure-pytest', 'allure-testng', 'allure-results', 'severity', 'feature', 'steps']),
 
-    part('lab4', '4️⃣', 'Lab 4: a custom reporter', f'''
-<p>Sometimes a team wants something no reporter gives: a message in a chat channel, a row in a dashboard, or a list of failed tests in a fixed format. Every runner lets you write your own reporter.</p>
+    part('lab4', '4️⃣', 'Lab 4: a custom reporter', '''
+<h3>The bell on the shop door</h3>
+<p>In a small cheese shop there is a bell above the door. Whenever somebody comes in, it rings. The owner has thought about what they want to know, and it isn&rsquo;t much: somebody is here. A camera with an evaluation would be possible as well, but the bell is exactly enough.</p>
+<p>Sometimes a team wants only a bell. A message in the chat when something is red at night. A line in a table. A sentence at the end of the output, in the words of the team. No finished report can do that, because nobody else needs it. For this you write your own reporter, and it is shorter than you would think.</p>
 [[custom]]
-{table(['', 'Playwright Test', 'pytest', 'TestNG'], [
+<p>The principle is always the same. You don&rsquo;t ask the runner what it is doing. You leave your telephone number with it, and it rings you up when something happens. At the beginning: &ldquo;I&rsquo;m starting, there are eight tests.&rdquo; After every test: &ldquo;The one with the lamp is finished, it failed, it took so and so long.&rdquo; And at the end: &ldquo;That was it.&rdquo; In between your reporter has nothing to do. It only notes what it is told, and at the end it says it in one go.</p>
+''' + str(table(['', 'Playwright Test', 'pytest', 'TestNG'], [
     ['at the start', 'onBegin(config, suite)', 'pytest_sessionstart', 'onStart(context)'],
     ['after each test', 'onTestEnd(test, result)', 'pytest_runtest_logreport(report)', 'onTestSuccess, onTestFailure, onTestSkipped'],
     ['at the end', 'onEnd(result)', 'pytest_terminal_summary', 'onFinish(context), or IReporter.generateReport'],
     ['turn it on', '--reporter=./my-reporter.ts or the config', '-p module, or code in conftest.py', 'a listener in testng.xml'],
-])}
-{tip('A reporter must not change whether the run passed. It only describes the run, so CI still sees exit code 1 when a test failed.', 'warn')}
+])) + '''
+<p>Read the table from left to right, and you will see that the three have only thought up different names for the same three calls.</p>
+<p><div class="only-py"><p>One thing is special in pytest. For each test it rings three times: after preparing, after the test itself and after tidying up. If you don&rsquo;t look at which of the three it is, you count every test three times. That is why the code asks for <code>report.when</code>. And it also counts a failure in preparing, because otherwise a test that never even started would simply be missing from your list.</p></div></p>
+<p>Now look at the last line of the output. The reporter has written its friendly summary, and the program still ends with code 1. This number is what the server looks at. Zero means that everything is fine, everything else means that something isn&rsquo;t. Your reporter can write whatever it likes, the number stays the same.</p>
+''' + str(tip('A reporter must not change whether the run passed. It only describes the run, so CI still sees exit code 1 when a test failed.', 'warn')) + '''
+<p>Imagine it the other way round. A reporter has a mistake in it, and with this mistake it turns red tests green. Then the whole team would trust a bell that no longer rings.</p>
+<p class="key">A reporter is called by the runner at the beginning, after every test and at the end. It describes the run, but it never decides whether the run has passed.</p>
 ''', kw=['custom reporter', 'Reporter interface', 'onTestEnd', 'pytest hooks', 'ITestListener', 'listener']),
 
-    part('lab5', '5️⃣', 'Lab 5: merging and publishing reports in CI', f'''
-<p>With shards, each machine has only part of the results. Merge them into one report, then publish it where the team looks.</p>
+    part('lab5', '5️⃣', 'Lab 5: merging and publishing reports in CI', '''
+<h3>Four lists from four shopping streets</h3>
+<p>A town wants to know how many bicycles are parked in the centre. Four people count, each of them in one street. In the evening there are four slips of paper. As long as they are lying next to each other, nobody knows how many bicycles there are. Somebody has to add them up and hang the result where the others will see it.</p>
+<p>If you spread your tests over several machines, exactly that happens. Each machine only knows its own part. The picture of the failed lamp is lying on the first one, and if somebody opens only the report from the second, everything looks perfect.</p>
 [[merge]]
-{table(['Where', 'How'], [
+<p>Each part writes a <code>blob</code>, that is a box with everything needed for a report. Then <code>merge-reports</code> opens all the boxes and builds one single page from them. In it there are all eight tests and the one failure, as if the whole thing had run on one machine. Nobody who reads this page has to know that there were two.</p>
+<p>There is one trap in this. The boxes have to lie in the same folder and mustn&rsquo;t overwrite each other. In the loop on this page each is therefore moved away before the next part starts. On a server each machine gives its box its own number.</p>
+''' + str(table(['Where', 'How'], [
     ['GitHub Actions', 'upload the report folder as an artifact, or publish it to GitHub Pages'],
     ['Jenkins', 'the junit step for counts and history, and the HTML Publisher or Allure plugin for the page'],
     ['GitLab CI', 'artifacts: reports: junit, and the report folder as an artifact or GitLab Pages'],
     ['Azure DevOps', 'PublishTestResults for JUnit XML, and PublishPipelineArtifact for the HTML'],
-])}
-{tip('Python and Java shards each write their own JUnit XML file. CI servers read many files at once, for example target/surefire-reports/*.xml in Jenkins, so they do not need merging first. Allure also reads several allure-results folders in one command.', 'tip')}
+])) + '''
+<p>The right column shows where a report belongs. A report that lies on a server and that nobody finds has the same value as none. The shortest way is the best: in the pull request there is a red cross, a click on it leads to the run, and there is the report. If three more clicks and a password are needed, people will ask each other instead of looking.</p>
+''' + str(tip('Python and Java shards each write their own JUnit XML file. CI servers read many files at once, for example target/surefire-reports/*.xml in Jenkins, so they do not need merging first. Allure also reads several allure-results folders in one command.', 'tip')) + '''
+<p>Also think about when a report may go. A run with videos can be large, and a server doesn&rsquo;t have endless space. Two weeks are enough for most teams. What you want to keep for longer are the numbers, not the videos.</p>
+<p class="key">With several machines each one has only a part of the truth. Put the parts together into one report, and hang it where the team is looking anyway.</p>
 ''', kw=['merge-reports', 'blob', 'publish', 'GitHub Pages', 'artifact', 'Jenkins junit', 'HTML Publisher']),
 
-    part('choose', '🧭', 'Which report should a team use?', f'''
-<p>Most teams combine a few. Here is a starting point that suits most projects.</p>
-{table(['Need', 'TypeScript and JavaScript', 'Python', 'Java'], [
+    part('choose', '🧭', 'Which report should a team use?', '''
+<h3>A drawer with three knives</h3>
+<p>In a kitchen shop there is a block with fourteen knives. At home most people use three of them: a large one, a small one and one for bread. Not because the other eleven are bad. But for each of them you have to think about when to take it, and you have to wash it up.</p>
+<p>With reports it is the same. All those you have seen in this chapter are good. If you set all of them up, nobody looks at any of them.</p>
+''' + str(table(['Need', 'TypeScript and JavaScript', 'Python', 'Java'], [
     ['CI counts', 'junit reporter', '--junitxml', 'Surefire XML, already there'],
     ['debugging a failure', 'the built-in HTML report with traces', 'pytest-html with traces from pytest-playwright', 'traces from BaseTest, plus Extent or Allure'],
     ['one report for many languages and teams', 'Allure', 'Allure', 'Allure'],
     ['a report managers know from older Java projects', '', '', 'ExtentReports'],
     ['something special', 'a custom reporter', 'hooks in a plugin', 'a listener'],
-])}
-{tip('Start with the built-in reports and JUnit XML. Add Allure or Extent when someone outside the test team needs to read the results, not before.', 'pro')}
+])) + '''
+<p>Begin with two. The form for the server, so that there is a tick or a cross and a curve. And the page for whoever repairs, with picture and recording. With that a small team can live for years. The third one only comes when somebody asks a question to which the first two have no answer. &ldquo;How do things look in all three projects together?&rdquo; is such a question. Then take Allure. &ldquo;Can I get that in the chat in the morning?&rdquo; is another one. Then write a bell.</p>
+''' + str(tip('Start with the built-in reports and JUnit XML. Add Allure or Extent when someone outside the test team needs to read the results, not before.', 'pro')) + '''
+<h3>A second example: the salt lake tours of Sucre</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Sucre in Bolivia, a family arranges tours through the mountains and out to the salt lake. Nélida is in charge, her nephew Rómulo looks after the booking page, and Benita answers the telephone. Every night 40 tests run. In the morning Rómulo gets an email with 900 lines.</p>
+<p>He used to read it. In March he only read the last line. In May he set up a rule that puts these emails straight into a folder. On 3 June Benita has eleven people on the telephone before nine in the morning, and all of them say the same thing: the page shows the price in dollars, but takes it from the card in bolivianos. The night tests had noticed it. It was in line 412.</p>
+<p>Nélida doesn&rsquo;t scold. She takes three sheets of paper and asks everybody: &ldquo;What do you want to know in the morning, before you have had your coffee?&rdquo; Benita writes: &ldquo;Can people book today, yes or no.&rdquo; Rómulo writes: &ldquo;What is broken and what does it look like.&rdquo; She herself writes: &ldquo;Is it getting better or worse?&rdquo;</p>
+<p>These are three reports. Rómulo needs an afternoon. For Benita he writes a reporter with 22 lines. It sends one single sentence into the family chat at six in the morning. &ldquo;Booking works, 40 out of 40.&rdquo; Or: &ldquo;Paying doesn&rsquo;t work, please don&rsquo;t take any bookings by card.&rdquo; No test names, for Benita can&rsquo;t do anything with them. For himself he keeps the HTML report with pictures. The link to it is under the sentence. For his aunt he collects the numbers from the XML files in a small curve.</p>
+<p>After two weeks Benita complains. The sentence said &ldquo;39 out of 40&rdquo;, and she didn&rsquo;t know whether that was bad. It had been a test for the picture gallery. Rómulo thinks about it on the bus. Then he gives the tests labels: booking, paying, looking. Now the sentence says &ldquo;Booking and paying work. Something small is wrong with the pictures, Rómulo knows about it.&rdquo; Benita puts a thumb under it.</p>
+<p>The curve shows something nobody had asked about. The tests take twice as long as in winter. The page has become slow for the customers as well, and nobody had noticed, because it happened a little every week. Nélida taps on the paper. &ldquo;That&rsquo;s what I wanted to know,&rdquo; she says, &ldquo;I just didn&rsquo;t know what it was called.&rdquo;</p>
+<h3>A wrong belief: the more there is in a report, the better it is</h3>
+<p>It feels safe to keep everything: a video of every test, a picture after every step, every message from every server. Then you have four gigabytes per night, and the one picture that would help is somewhere among nine thousand. A report isn&rsquo;t an archive. It is an answer. If something is green, one line is enough. If something is red, there should be everything that is needed for the repair, and nothing else. Leave out what nobody has looked at in the last three months. Nobody will miss it.</p>
+<h3>What you should take with you</h3>
+<p>A run is over quickly, and only what was written down is left of it. First ask who is reading. The server gets JUnit XML. The person repairing gets a page with the message, a picture and a recording. If several languages are to look the same, take Allure and think of its two steps. If something quite special is wanted, write a small reporter that listens and never decides. And if several machines have been at work, put the parts together before you show them to anybody.</p>
+<p>Something for today: ask two people in your surroundings who have something to do with your tests what they want to know in the morning. Write down their answers word for word. Then look at whether your present report answers them on the first screen.</p>
+<p class="key">Start with JUnit XML and an HTML page with evidence. Add another report only when somebody has a question that the first two don&rsquo;t answer.</p>
 ''', kw=['choose', 'compare', 'Allure vs Extent', 'recommendation']),
 ]
 

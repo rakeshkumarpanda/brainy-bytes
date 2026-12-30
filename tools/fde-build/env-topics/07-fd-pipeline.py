@@ -521,19 +521,28 @@ claims_nightly()'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('shapes', 'Pipelines for FDEs: ETL or ELT, batch or streaming', f'''
-{talk('A pipeline moves data from where it is born to where it is useful, the way a water system moves water from a reservoir, through a treatment plant, to your tap. Old style pipelines cleaned the data before storing it, which is called ETL: extract, transform, load. Modern warehouses are cheap and fast enough that we usually load the raw data first and clean it inside the warehouse, which is ELT. Some data moves once a night in a big batch, like a delivery lorry. Some moves all the time, one event after another, like water in a pipe, which is called streaming. An FDE often has to build or fix a pipeline because the AI system is only as good as the data that reaches it.')}
+<h3>Mushrooms from the forest</h3>
+<p>You come back from the forest with a basket of mushrooms. There are two kinds of people. One kind cleans them while still in the forest, and at home there is only what will go into the pan. The other kind brings everything home as it is, with moss and needles, and cleans at the kitchen table.</p>
+<p>The second kind makes more mess. But if somebody says in the evening: &ldquo;Wait, was there one with a white ring among them?&rdquo;, they can go and look. For the first kind it is lying somewhere under a fir tree.</p>
 {versus('ETL and ELT', ['', 'ETL', 'ELT'], [
     ['Where the cleaning happens', 'In a separate tool before loading', 'Inside the warehouse, with SQL'],
     ['Raw data kept', 'Often not', 'Yes, so you can rebuild when a rule changes'],
     ['Typical tools', 'Informatica, SSIS, custom scripts', 'Fivetran or Airbyte to load, dbt to transform'],
     ['When it still fits', 'Data that must be masked before it lands, small systems', 'Most warehouse and lakehouse work today']],
     'Load raw, transform in the warehouse, and keep the raw copy so any mistake can be replayed.')}
+<h3>Keep the dirty ones</h3>
+<p>This is the whole difference between the two long abbreviations. Clean first and then put away, or put away and then clean. Storage used to be expensive, so people cleaned first. Today it is cheap, and one does it the other way round.</p>
+<p>Rules change. In April somebody says that returned goods should not have been counted. If you have the original, you calculate the whole year again overnight. If you threw it away, you have a year that is wrong and will remain so.</p>
+<p>There is one exception, and it matters: what you are not allowed to have at all, you must not bring home first. Names that have to be hidden are hidden before they arrive.</p>
 {versus('Batch and streaming', ['', 'Batch', 'Streaming'], [
     ['Moves data', 'On a schedule, such as every night', 'Continuously, event by event'],
     ['Freshness', 'Hours old', 'Seconds old'],
     ['Cost and effort', 'Lower, easier to rerun', 'Higher, always running, harder to fix'],
     ['Pick it when', 'Reports, model training, most RAG indexes', 'Fraud checks, live dashboards, agents that react to events']],
     'Ask how fresh the answer must be. Most pilots need hourly or daily batches, not streams.')}
+<h3>&ldquo;Real time, please&rdquo;</h3>
+<p>Almost every customer says this sentence in the first week. Then ask a question back: &ldquo;What do you do differently if the number is an hour old?&rdquo; With the fire alarm the answer is clear. With the turnover of the branches people look at each other and then somebody says: &ldquo;Well, we look at it on Mondays.&rdquo;</p>
+<p>A lorry once a night is simple, cheap, and if something goes wrong, it drives again. A pipe with something flowing in it day and night has to be looked after day and night. Build the pipe only for those who really are thirsty at night.</p>
 {table(['Store', 'What it is', 'Notes for an FDE'], [
     ['Snowflake', 'A cloud data warehouse, compute billed in credits', 'Separate warehouses per team, resource monitors for budgets'],
     ['BigQuery', 'Google\u2019s serverless warehouse, on demand pricing by bytes read', 'Partition and cluster big tables, cap bytes billed'],
@@ -541,6 +550,9 @@ K.lesson('shapes', 'Pipelines for FDEs: ETL or ELT, batch or streaming', f'''
     ['PostgreSQL', 'A general database that often holds the first pilot', 'Fine for millions of rows, not for heavy analytics on the live system'],
     ['DuckDB or SQLite', 'Small embedded engines', 'Good for offline work, tests and the examples in this chapter']])}
 {story('A file format that dropped cases', 'October 2020', '<p>Public Health England reported 15,841 positive COVID-19 cases late, for tests taken between 25 September and 2 October 2020. Data was loaded into Excel templates in the old .xls format, which holds at most 65,536 rows. Each template could only hold about 1,400 cases, so the rest were silently left out. Every step of a pipeline needs a check that the rows that went in came out.</p>', 'https://www.itnews.com.au/news/file-format-fail-behind-englands-covid-case-underreporting-554318')}
+<h3>The sheet was full</h3>
+<p>What makes this story so instructive is that nobody made a big mistake. A sheet had room for a certain number of rows. After that it simply took no more, without a sound. The number at the bottom looked entirely reasonable.</p>
+<p>From this follows the most important habit in this chapter: count what goes in and count what comes out, at every step, every night. If the two are different, everything stops. It is a single line, and it is worth more than all the rest.</p>
 {field('pipelines at a customer', [
     ['The pilot needs data the warehouse does not have yet', 'Load raw into a landing schema first and agree who owns it after you leave'],
     ['A team asks for real time', 'Ask what decision changes if the data is an hour old. Often batch is enough'],
@@ -550,8 +562,17 @@ K.lesson('shapes', 'Pipelines for FDEs: ETL or ELT, batch or streaming', f'''
 ''', kw=['data pipeline', 'ETL', 'ELT', 'batch', 'streaming', 'warehouse', 'lakehouse', 'Snowflake', 'BigQuery', 'Delta Lake', 'PHE'])
 
 K.lesson('load', 'Incremental loads: watermarks, upserts, backfills and CDC', f'''
-{talk('Imagine copying new pages of a diary every evening. You put a bookmark where you stopped, so tomorrow you start from there. That bookmark is a watermark. If the power cuts halfway and you start again, you must not end up with two copies of the same page. So instead of just adding pages, you replace each page by its page number. That is an upsert: update the row if it exists, insert it if it does not. A load that gives the same result however many times you run it is called idempotent, and every load you build should be.')}
+<h3>The stamp collection</h3>
+<p>Your uncle collects stamps and gives you a letter with new ones every month. You could each time sort the whole collection anew. Or you only take the new ones. For that you have to know how far you got last time: &ldquo;up to March&rdquo;.</p>
+<p>And then he sends the March letter once more, because he is not sure if he did. If you simply stick everything in, you now have each one twice. If you look first whether this one is already in its place, nothing happens.</p>
+{wwh('Change data capture, CDC, reads the database\u2019s own change log, such as the PostgreSQL write ahead log or the MySQL binlog, and turns every insert, update and delete into an event.',
+     'Polling a table on updated_at misses deletes and misses the steps in between two polls. Triggers add load to the source. The log already holds every change in order.',
+     'A tool such as Debezium takes a snapshot of the table, then streams each change with the row before and after and its log position, usually into Kafka. Your loader applies events in order and remembers the last position it applied.')}
 {run('upsert')}
+<h3>Nine rows or four</h3>
+<p>The program does both side by side. On the left it simply sticks in, on the right it looks first. After the first letter: 3 and 3. After the second, with one change and one new: 5 and 4. Now everything comes once again, because somebody pressed the button a second time: 9 and 4.</p>
+<p>In reality there are four claims. On the left there are nine, and the sum of the money is more than twice as high. And please note: no error came. The left side is proud of having worked through everything.</p>
+<p>The right-hand side does not care how often you press. This is the property you want for everything that runs at night, because at night there is always something that is started a second time.</p>
 {cfg('An upsert in a warehouse with MERGE', MERGE_SQL, {2: 'The target table.', 3: 'The new batch, loaded into a staging table first.', 4: 'Match on the business key.', 5: 'Only overwrite with newer data, so an old batch replayed later cannot undo a newer change.', 7: 'New keys are inserted.'}, 'sql')}
 {table(['Problem', 'What goes wrong', 'The fix'], [
     ['Plain INSERT on rerun', 'Every rerun adds the same rows again', 'Upsert on the key, or replace the whole partition for that day'],
@@ -559,18 +580,29 @@ K.lesson('load', 'Incremental loads: watermarks, upserts, backfills and CDC', f'
     ['Late rows', 'A row arrives with an older timestamp after the mark moved on', 'Re-read a small overlap window, such as the last hour, every run'],
     ['Backfills', 'Reloading three months floods the source and the target', 'Run one partition per day, in order, with the same idempotent job'],
     ['Deletes', 'A watermark never sees a deleted row', 'Soft delete flags in the source, a periodic full compare, or CDC']])}
-{wwh('Change data capture, CDC, reads the database\u2019s own change log, such as the PostgreSQL write ahead log or the MySQL binlog, and turns every insert, update and delete into an event.',
-     'Polling a table on updated_at misses deletes and misses the steps in between two polls. Triggers add load to the source. The log already holds every change in order.',
-     'A tool such as Debezium takes a snapshot of the table, then streams each change with the row before and after and its log position, usually into Kafka. Your loader applies events in order and remembers the last position it applied.')}
+<h3>What the bookmark does not see</h3>
+<p>The bookmark says: &ldquo;Give me everything that has changed since yesterday.&rdquo; It is a good question, and it has two holes. If something was deleted, it cannot tell you, since what is gone cannot put its hand up. And if something changed three times between yesterday and today, you only see the last state.</p>
+<p>For this there is another way: one does not read the table, but the diary of the database, in which every single step is written.</p>
 {cfg('One Debezium change event', DEBEZIUM_JSON, {2: 'The row before the change. Deletes have only before.', 3: 'The row after the change.', 4: 'c create, u update, d delete, r a read during the first snapshot.', 6: 'The log position. Store the last one applied, and skip anything at or below it after a restart.'}, 'json')}
 {run('cdc')}
+<h3>The diary knows more</h3>
+<p>In the output you can see both. The diary: claim 1 was open, then approved, then paid. Claim 2 was deleted. With the bookmark: claim 1 was open and then paid, and where was the approval? And with claim 2 it does not know that it is gone.</p>
+<p>Is this bad? It depends on the question. If you want to know how much was paid, no. If somebody wants to know how long the approval took, it cannot be answered, and not later either.</p>
+<p>In the middle there are three times &ldquo;skip&rdquo;. The program was started again and was given the last three entries once more. It knew the page number and passed over them. The same trick as with the stamps.</p>
 {note('CDC needs the database owner to switch on logical replication or the binlog and to create a replication user. That is a change to a production database, so ask early and through their change process.', 'warn')}
 {see('sql', 'sql-transactions', 'Transactions in SQL', 'Atomic batches, isolation and why a half applied load is worse than none.')}
 ''', kw=['watermark', 'upsert', 'MERGE', 'idempotent load', 'backfill', 'late data', 'CDC', 'change data capture', 'Debezium', 'write ahead log'])
 
 K.lesson('kafka', 'Kafka: topics, partitions, consumer groups and offsets', f'''
-{talk('Kafka is like a row of long notebooks that many people can read at their own pace. Writers only ever add lines at the end. Each notebook is a partition, and a set of notebooks on one subject is a topic. Every line has a number, its offset. A team of readers, called a consumer group, splits the notebooks between them, and each reader writes down the number of the last line it finished, which is its committed offset. If a reader goes home sick, another reader picks up its notebooks from that number. Lines stay in the notebook for days, so a reader can even go back and read them again.')}
+<h3>The guest books in the mountain hut</h3>
+<p>In a mountain hut there are three guest books, for each side of the mountain one. People write in them, always at the bottom, nobody tears anything out. Two helpers copy the entries for the tourist office. One has books one and three, the other book two. Each makes a pencil mark at the point they have reached.</p>
+<p>If one of them falls ill, the other takes over their books and begins at the mark. Perhaps the sick one had already copied one more entry and not yet made the mark. Then it is now copied a second time.</p>
+<p>This is Kafka, and also the most important problem that one has with it.</p>
 {viz('fdpipekafka')}
+<h3>The crash in step 15</h3>
+<p>Follow the animation up to there. Eight messages lie in three books. The order decides on the book: everything about A1 goes into the same one, in the right order. Two readers share them. Then c1 writes message e6 into the warehouse and falls over before it can make its mark.</p>
+<p>c2 takes over and finds e6. As far as it knows, this has not been done. Now everything depends on a small list: &ldquo;I know this number already.&rdquo; It is on it, so skip. At the end: eight messages, eight written, none twice, none lost.</p>
+<p>Switch the list off, and one is written twice. Switch the mark to &ldquo;before the work&rdquo;, and one is lost. Between twice and not at all you may choose. Twice with a list is almost always the better choice.</p>
 {table(['Idea', 'What it means', 'Why an FDE cares'], [
     ['Topic', 'A named stream of messages, such as claims.events', 'Your system reads from it or writes to it'],
     ['Partition', 'One ordered, append only log inside a topic', 'Order is kept only within a partition'],
@@ -582,36 +614,61 @@ K.lesson('kafka', 'Kafka: topics, partitions, consumer groups and offsets', f'''
     ['Retention', 'How long messages are kept, by time or size', 'Replays and recovery only work inside that window'],
     ['Lag', 'End offset minus committed offset', 'The first number to watch when data is late']])}
 {run('kafka')}
+<h3>Reading the output</h3>
+<p>In partition 2 everything about A1 is underneath one another: created, paid, shipped. The order is right, and this only applies within a book. Between two books there is no &ldquo;before&rdquo;. If somebody expects that everything arrives in the order in which it happened, they will be surprised, and always precisely when there is a lot going on.</p>
+<p>The last line says: &ldquo;8 for 8 messages, duplicates: 0&rdquo;. This number should be at the end of every test that you write for something like this.</p>
 {cfg('consumer.properties for a careful loader', CONSUMER_INI, {3: 'Consumers with the same group.id share the work.', 4: 'Commit in your code after the work is done, not on a timer. The default is true.', 5: 'A new group starts from the oldest kept message instead of only new ones. The default is latest.', 7: 'Skip messages from producer transactions that were aborted.', 8: 'Customer clusters almost always need TLS and often client certificates.'}, 'ini')}
 {ts('consumer_group.ts', GROUP_TS, {2: 'A simple round robin assignment, one of the strategies Kafka clients offer.', 6: 'Partition p goes to consumer p modulo the group size.', 16: 'Members with no partition do nothing. Add partitions before adding consumers.', 20: 'Lag is how many messages each partition still has to read.'})}
+<h3>Six helpers, four books</h3>
+<p>In the second program there are four books. With two helpers each has two. With four each has one. With six two stand around with their pencils. &ldquo;It is slow, let us take more readers&rdquo; helps only as long as there are books that somebody could give them.</p>
+<p>And the last number, 330, is how far behind they are. This number is the first one that you look at in the morning. If it is the same as yesterday, fine. If it has been growing for days, you will never catch up.</p>
 {deep('Exactly once, and what you really get', '<p>Kafka delivers at least once by default when you commit after processing. A crash between the work and the commit means the next owner repeats the work. Kafka can make the producer idempotent and can make reads and writes inside Kafka transactional, which gives exactly once between Kafka topics. As soon as your consumer writes to something outside Kafka, such as a warehouse or an API, you need an idempotent write there too: an upsert by key, or a store of the event ids you have done. Design every consumer so that seeing a message twice is harmless.</p>')}
 ''', kw=['Kafka', 'topic', 'partition', 'offset', 'consumer group', 'commit', 'rebalance', 'retention', 'consumer lag', 'at least once', 'idempotent consumer'])
 
 K.lesson('model', 'Star schemas, facts, dimensions and slowly changing dimensions', f'''
-{talk('A shop\u2019s till roll lists every sale: what, when, how much, to whom. That list is a fact table, one row per event, full of numbers you add up. Separately the shop keeps a card for each customer and each product, with their names, cities and categories. Those cards are dimension tables, the words you group and filter by. Draw the fact table in the middle and the dimension tables around it and you get a star, which is why this is called a star schema. The tricky part is that customers move house. If you simply overwrite the city, last year\u2019s sales suddenly look as if they happened in the new city.')}
+<h3>The address book in pencil</h3>
+<p>Your aunt has moved. In your address book you rub out the old street and write the new one. Practical. Three years later you find a parcel receipt from 2023: &ldquo;sent to Aunt Rosa&rdquo;. Where to? In the book there is only the new address, and according to this you sent the parcel to a town in which she did not live then.</p>
+<p>If you had crossed it out and written next to it &ldquo;until March 2024&rdquo;, you would know.</p>
 {table(['Part', 'What it holds', 'Example'], [
     ['Fact table', 'One row per event at a chosen grain, with numbers', 'fct_claims: one row per claim, amount, days to pay'],
     ['Dimension table', 'Descriptive attributes', 'dim_patient: region, age band. dim_date: month, weekday, holiday'],
     ['Grain', 'Exactly what one fact row means', 'One claim, or one claim line, never a mix'],
     ['Surrogate key', 'A warehouse id for each dimension row version', 'patient_sk 1, 2, 3 for versions of one patient'],
     ['Natural key', 'The id from the source system', 'patient_id 10']])}
+<h3>The till roll in the middle</h3>
+<p>At the centre there is always a long list of things that happened. Each line has a day and a number. Round about lie the cards: who is that, which product is it, what sort of day was it. One adds up the long list and sorts by the cards.</p>
+<p>Before one builds anything, one has to finish a sentence: &ldquo;One row is one …&rdquo; One order? One item in an order? If this is not clear, somebody will add up the postage three times, because there were three items. It is the most frequent reason why two departments have two different turnovers.</p>
 {table(['Slowly changing dimension type', 'When the city changes', 'History'], [
     ['Type 0', 'Keep the original value for ever', 'Original only'],
     ['Type 1', 'Overwrite the old value', 'Lost: old facts now show the new city'],
     ['Type 2', 'Close the old row with a valid_to date and add a new row', 'Kept: each fact joins the version true at its time'],
     ['Type 3', 'Keep the previous value in an extra column', 'One step back only']])}
 {viz('fdpipescd')}
+<h3>York or Leeds</h3>
+<p>In the animation C1 lives in York and buys something for 100 in January. In March they move to Leeds and buy something for 50. The card is not rubbed out, a second one is added, with a date. The January order joins the old one, the March order the new one. York 100, Leeds 50, Bath 100.</p>
+<p>Now choose type 1, rubbing out. York has 0 and Leeds has 150. The figure for the first quarter has changed, although nobody bought anything. And in York somebody has to explain in a meeting why their branch did not sell anything in January.</p>
 {run('scd2')}
+<h3>Two cards for one person</h3>
+<p>In the output there are three cards for two customers. Number 1 and 3 are the same person, and with number 1 it says until when it was valid. Each order remembers the number of the card, not that of the person. This is the whole trick, and it is why there are two different numbers.</p>
 {deep('Why AI work needs this', '<p>A text to SQL assistant or a dashboard built for the pilot will be asked questions such as sales by region last year. If the patient dimension is type 1, the answer quietly changes every time someone moves. Agree the grain and the change type for each dimension with the business owner, and write it in the model description. In dbt, a snapshot builds a type 2 table for you with dbt_valid_from and dbt_valid_to columns. Kimball\u2019s books on dimensional modelling are the classic reference.</p>')}
 {see('sql', 'sql-scale', 'SQL at scale', 'Indexes, partitions and query plans for large tables.')}
 ''', kw=['star schema', 'fact table', 'dimension table', 'grain', 'surrogate key', 'slowly changing dimension', 'SCD type 2', 'Kimball', 'dbt snapshot'])
 
 K.lesson('dbt', 'dbt: models, refs, sources and tests', f'''
-{talk('dbt lets you write each cleaning step as a plain SELECT query in its own file, called a model. Instead of naming another table directly, a model says ref, and the name of the model it builds on. From those refs dbt works out the order to build everything, like a recipe that says make the sauce before the pasta. Raw tables are named with source. Then you write tests in a short YAML file: this column is never empty, this one is unique, these are the only allowed values. dbt runs the models and the tests in order and stops when a test fails, before bad data reaches a dashboard or a model.')}
+<h3>The recipe for the lasagne</h3>
+<p>In a good cookbook the lasagne does not explain how to make a béchamel sauce. It says: &ldquo;Béchamel, see page 40.&rdquo; If you improve the sauce on page 40, every dish that it is in becomes better. And if you want to cook, it is clear what comes first, without anybody having numbered it.</p>
+<p>dbt does this with queries. Each step is a page of its own and refers to others.</p>
 {cfg('models/staging/stg_claims.sql', STG_SQL, {3: 'Fix types once, in staging, so every later model can trust them.', 5: 'Normalise text: Paid, paid and PAID become one value.', 8: 'source() names a raw table declared in YAML, so lineage and freshness know about it.', 9: 'Drop rows that cannot be keyed, and count how many you dropped.'}, 'sql')}
+<h3>The first page: washing</h3>
+<p>Here nothing clever happens. The date becomes a date, the number a number, &ldquo;Paid&rdquo;, &ldquo;paid&rdquo; and &ldquo;PAID&rdquo; become the same word. It is boring, and it is done here once and then nowhere else ever again. If you find somebody cleaning up spellings on the last page, then it is being done in seven places in seven ways.</p>
 {cfg('models/marts/fct_claims.sql', FCT_SQL, {2: 'Incremental: after the first build, only new rows are processed and merged on unique_key.', 5: 'ref() makes dbt build stg_claims and dim_patient first.', 8: 'Join the patient version that was valid when the claim changed, type 2 style.', 10: 'is_incremental() is true on later runs, so only rows newer than the table itself are read.'}, 'sql')}
 {cfg('models/schema.yml', SCHEMA_YML, {8: 'loaded_at_field tells dbt when each row arrived.', 10: 'dbt source freshness warns after 6 hours and fails after 24.', 17: 'An enforced contract: the build fails if the model\u2019s columns or types differ from this list.', 21: 'Generic tests: no duplicates and no nulls.', 25: 'relationships: every patient_id must exist in dim_patient.', 31: 'accepted_values catches a new status the source started sending.'}, 'yaml')}
+<h3>The tasting spoon</h3>
+<p>The third file contains sentences that can be true or false. This number is never empty. It is unique. This word is one of four. This patient exists. After each cooking step somebody tastes, and if it is too salty, the lasagne does not go on the table.</p>
 {run('minidbt')}
+<h3>Three PASS, one FAIL</h3>
+<p>At the top is the order which the program worked out itself from the references. Then the tasting: three are good. The fourth says: there is a claim whose patient does not exist.</p>
+<p>And now look at the last line. The result is there all the same: north 2, south 1. It looks perfect. Somebody would have taken it into the meeting. One claim is missing from it, and without the tasting spoon nobody would have found out, because the line does not say &ldquo;and one that I could not assign&rdquo;.</p>
 {table(['dbt idea', 'What it does'], [
     ['Materialization', 'How a model is built: view, table, incremental or ephemeral'],
     ['dbt build', 'Runs models, tests, snapshots and seeds in dependency order'],
@@ -622,7 +679,9 @@ K.lesson('dbt', 'dbt: models, refs, sources and tests', f'''
 ''', kw=['dbt', 'model', 'ref', 'source', 'data tests', 'unique', 'not_null', 'accepted_values', 'relationships', 'incremental', 'source freshness', 'model contract'])
 
 K.lesson('contracts', 'Data contracts, schema drift, quality checks and lineage', f'''
-{talk('When two neighbours share a garden fence, they agree who paints it and what colour. A data contract is that kind of agreement between the team that produces data and the team that uses it: which columns, which types, which values are allowed, how fresh it will be, and how much warning comes before a change. Without one, the producing team renames a column on a Tuesday and your pipeline breaks on Wednesday, or worse, keeps running and fills the dashboard with nulls. Lineage is the map that shows where every number came from, so when an answer looks wrong you can follow it back to the table that caused it.')}
+<h3>The neighbour&rsquo;s well</h3>
+<p>Two farms share a well. For 30 years this has gone well without a word. Then one of them has a pump installed, and on the next morning the other has no water. He did not do it with bad intentions. He did not even think of it.</p>
+<p>Had there been a piece of paper: &ldquo;If somebody changes something, two weeks&rsquo; notice&rdquo;, it would have been a conversation over the fence.</p>
 {table(['Drift or quality problem', 'Example', 'The check that catches it'], [
     ['A column renamed or dropped', 'amount becomes amount_gbp', 'Schema check against the contract before loading'],
     ['A type change', 'amount arrives as text \u201880.00\u2019', 'Type check per column'],
@@ -632,17 +691,31 @@ K.lesson('contracts', 'Data contracts, schema drift, quality checks and lineage'
     ['Late data', 'The nightly file did not come', 'Freshness check with an alert to an owner'],
     ['Units', 'Pence in one feed, pounds in another', 'A unit in the contract and a range check']])}
 {cfg('A data contract for one feed', CONTRACT_YML, {3: 'Two named owners, one on each side.', 10: 'The promise on freshness, which becomes an alert.', 12: 'The notice period for breaking changes, and how they are announced.', 13: 'What happens on a violation, agreed in advance.'}, 'yaml')}
+<h3>Who is sitting on the other side</h3>
+<p>Usually the people who produce the data do not know that you exist. They rename a column because the new name is nicer. They even get praised for it. This is why the first line in the contract is not about data but contains two names, one from each side.</p>
 {run('contract')}
+<h3>Four findings in one batch</h3>
+<p>The program goes through a delivery. It is too old. An amount is a text and not a number. A status is written with a capital letter. And a date is in the year 1970. All four look harmless. The last one is a classic: somewhere a field was empty, and a computer made the beginning of its calendar out of it.</p>
 {story('A blank date that became 1970', 'from a Latent Space post', '<p>Vinoo Ganesh describes deploying Phoenix, a transaction store, at a bank, where the real financial data had holes the test data never had. A blank timestamp fell through to the Unix epoch, so the retention logic asked for a ten minute bucket for every window back to 1970. That created about 2.3 million keyspaces and the process was effectively dead on arrival. Profile real data, and put range checks on every date, before go live.</p>', 'https://latent.space/p/forward-deployed-engineer-best-practices')}
+<h3>Two million folders from an empty field</h3>
+<p>One empty date, and a careful program obediently creates a folder for every ten minutes since 1970. With the test data everything had been fine, as no field was empty there. If you take away only one thing from this section: put a sentence &ldquo;not before 2000 and not in the future&rdquo; next to every date.</p>
 {cfg('An OpenLineage run event', LINEAGE_JSON, {2: 'START, COMPLETE or FAIL for one run of a job.', 5: 'The job is the step that ran, such as a dbt model or an Airflow task.', 6: 'The datasets it read.', 10: 'The datasets it wrote. Chaining inputs and outputs gives the lineage graph.'}, 'json')}
+<h3>Following the river upstream</h3>
+<p>At the bottom of the output there is a small tree. &ldquo;Where does the number on the dashboard come from?&rdquo; From this table, and that from these two, and those from the raw lists. If somebody calls at 8:40 and says that the number is wrong, then you walk up along the river until the water is clear. Without this map you begin with asking around who actually built it.</p>
 {deep('Lineage for AI answers', '<p>When a user says the assistant gave the wrong number, you need to know which model, which table and which source row fed it. Emit lineage events from the orchestrator and dbt, with OpenLineage integrations where the customer\u2019s stack has them, and log the table and query behind every answer the AI gives. Then a bad answer can be traced to a broken feed in minutes, and the fix can be checked with the same trace. Open formats for data contracts exist too, such as the Open Data Contract Standard, but a short YAML file both teams sign is a good start.</p>')}
 {see('rag', 'rg-fresh', 'Keeping a RAG index fresh', 'Freshness, re-indexing and deletes for the document side of a pipeline.')}
 ''', kw=['data contract', 'schema drift', 'data quality', 'freshness SLA', 'volume check', 'lineage', 'OpenLineage', 'epoch date', 'quarantine'])
 
 K.lesson('orchestrate', 'Airflow DAGs, schedules, retries and backfills', f'''
-{talk('A school timetable says which lesson comes first, which needs the science lab, and what happens when a teacher is ill. An orchestrator does the same for pipeline steps. In Airflow you write a DAG, a graph of tasks where arrows say which task must finish before the next starts, and you give it a schedule. Each run is for one logical date, such as the data for 1 March, even if it runs at 2 in the morning on 2 March. If a task fails it is retried. If you need last month again, you ask for a backfill, which runs the same DAG once for each missing day.')}
+<h3>The timetable for the bakery</h3>
+<p>At two the dough, at three the oven, at four the rolls, at five the van. If the oven does not heat up, nobody should start with the rolls. Somebody tries it again. After the third time somebody is called. And if the van did not come on Thursday, then on Friday there are two rounds, one for each day, and not one with everything mixed up.</p>
 {show('dags/claims_nightly.py (Airflow 3, not run on this page)', DAG_PY, {3: 'Airflow 3 code imports dag and task from the airflow.sdk package.', 7: 'A cron schedule: every day at 02:00.', 9: 'catchup=False: a new DAG does not run every missed day since start_date. Backfill on purpose instead.', 10: 'Each task is retried 3 times, 5 minutes apart.', 15: 'ds is the logical date of the run, so each run handles one fixed day.', 26: 'Run dbt after the load, with the models fct_claims depends on.', 28: 'The arrows: extract, then load, then dbt.'})}
 {run('minidag')}
+<h3>The second of March</h3>
+<p>Everything goes well on the first. On the second the source does not answer. Second attempt: again not. Third: works. And only then does the next step start. No person was woken up. On the third everything is fine.</p>
+<p>After that somebody starts the first once more. Look at the last line: three rows for each day, nine in all. Not twelve. The day was replaced, not added. This is the stamps again, and by now you will have noticed that this whole chapter consists of a single idea.</p>
+<h3>The day and the hour</h3>
+<p>A run at two in the night on 2 March works on the data of 1 March. So the program must not ask &ldquo;What is today?&rdquo; It is told: &ldquo;Do the first.&rdquo; If you repeat it in June, it must do the first of March and not June. Half of all broken repeats come from a program that looked at the clock.</p>
 {table(['Rule', 'Why'], [
     ['Each task handles one logical date or partition', 'A rerun or backfill touches only that slice'],
     ['Tasks are idempotent', 'Retries and reruns give the same result, never double data'],
@@ -655,10 +728,31 @@ K.lesson('orchestrate', 'Airflow DAGs, schedules, retries and backfills', f'''
     ['Retries and backfills', 'Write them yourself', 'Built in', 'Built in'],
     ['At a customer', 'Fine for a pilot on one VM', 'Often already there, use theirs', 'Use it if the customer already runs it']],
     'Use what the customer already runs. A new orchestrator is one more system they must own after you leave.')}
+<h3>Use the timetable that is there</h3>
+<p>If the customer already has such a tool, use theirs, even if you like another one better. In four months you will be gone. Somebody will be sitting there who knows theirs, and they will curse you for yours.</p>
 {see('fde', 'fd-handover', 'Handover and runbooks', 'Leaving pipelines, DAGs and on call in the customer\u2019s hands.')}
 ''', kw=['Airflow', 'DAG', 'task', 'schedule', 'logical date', 'retries', 'backfill', 'catchup', 'Dagster', 'cron', 'orchestration'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What a check costs</h3>
+<p>An example calculation. A number on the management&rsquo;s screen was wrong for eleven days because a column had been renamed. Four people looked for it for two days: 6,400 euros. An order for goods was placed on the basis of the number, 30,000 too much, which was then sold at half price: 15,000. And for half a year somebody asks in every meeting: &ldquo;Is the number right this time?&rdquo; There is no price for this.</p>
+<p>The check that would have stopped it consists of six lines and half an hour.</p>
+<h3>A second example: the cheese makers of Kars</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Kars in the far east of Turkey 60 dairies make a hard cheese which has to ripen for months. A cooperative buys the milk from 1,400 farmers and pays by fat content. Every evening the dairies sent a table, each in its own way. On Mondays Elif Aydın put them together, by hand, and on Thursdays she had the prices. Murat Demir came from Ankara for ten weeks.</p>
+<p>They wanted &ldquo;live&rdquo;. Murat asked what somebody would do with it at eleven in the morning. The manager thought for a while and said: &ldquo;Nothing. We pay on Fridays.&rdquo; So once a night.</p>
+<p>First he collected the tables as they were, without touching them. On the third day the milk of one village had a fat content of 38. It should have been 3.8. Some wrote with a comma, some with a point. Since the originals were still there, he could calculate the previous days again. He wrote a line underneath: fat between 2 and 8, otherwise on the separate pile. In the first week there were 41 things on it.</p>
+<p>After two weeks the total did not match Elif&rsquo;s. He had 212 litres more. They looked for a day and a half. A dairy had sent its table twice since the net had failed, and one row had a farmer&rsquo;s number that did not exist. The first had been his fault, he had simply stuck it in. The second one was older than he was: a farmer who had died in 2019, and whose son still delivered milk under his number. The son was called Yusuf. He got a number of his own.</p>
+<p>In spring farmers move with their herds up to the summer pastures and deliver to a different dairy. Elif asked if one could see how much each dairy had received last summer. &ldquo;Of course,&rdquo; said Murat, and then: &ldquo;No.&rdquo; He had rubbed out the old dairy each time. He built it with two cards, and for last year he had the originals.</p>
+<p>In the last week he sat down with Elif and two people from the dairies at a table. They wrote a page: how the table looks, by when it comes, who to call, and that nobody changes a column without saying so three weeks beforehand. The oldest of the dairymen signed it and asked what happened if somebody did not stick to it. &ldquo;Then the milk does not count that day,&rdquo; said Elif. Nobody has renamed anything since.</p>
+<p>She now has the prices on Mondays at nine. On Thursdays she drives out to the farms.</p>
+<h3>A wrong belief: the pipeline is running, so the data is right</h3>
+<p>There is a green tick. All steps have run. This is what one looks at in the morning, and then one gets a coffee.</p>
+<p>The tick says that no program has fallen over. It does not say that somebody sent only half, that the numbers are ten times too high, or that a village is missing. A pipe can be in perfect order and dirty water can flow through it.</p>
+<p>So check two things separately. Did it run? And is what came out plausible: about as many as usual, about as high as usual, nothing empty that should be full? The first check looks after the pipe. The second looks after the people who drink from it.</p>
+<h3>What you should take with you</h3>
+<p>Keep the originals. Count at every step. Ask what somebody does with a number before you make it fast. Replace instead of adding, so that nobody has to worry about a second time. A reader that crashes will do something twice, so it needs a list. Do not rub anything out that somebody might ask about later. Taste after each step. Make an agreement with the people at the source. And do not let a program look at the clock.</p>
+<p>Something for today: take a table that you or your family keep, expenses, the car, the heating. Write one sentence underneath which every entry has to fulfil. Then check the old ones against it.</p>
 {recap([
     '<b>Shape</b>: load raw and transform in the warehouse, and choose batch unless a decision needs fresher data.',
     '<b>Loads</b>: watermarks, upserts or partition overwrites, overlap windows for late rows, backfills one day at a time, CDC for deletes and every step.',

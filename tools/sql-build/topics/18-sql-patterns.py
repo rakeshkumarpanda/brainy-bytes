@@ -9,7 +9,10 @@ from sqlkit import SKit, pk, value, grid
 K = SKit()
 
 K.lesson('topn', 'Top N per group', f'''
-<p>"The two most expensive products in each category", "each customer’s latest order". LIMIT works on the whole result, not per group. The standard pattern ranks inside each group with a window function, then filters outside.</p>
+<h3>The best two of each class go to the final</h3>
+<p>At the school reading competition there are four classes, and from each class the two best go to the final. The headmaster has a list with all the points. He could sort it and take the first eight. But then perhaps six come from class 4b, and class 4c is not represented at all.</p>
+<p>&ldquo;The first N of all&rdquo; and &ldquo;the first N of each group&rdquo; are two different questions. The first is solved by <code>LIMIT</code>. For the second the list has to be cut into four, and one starts counting from the beginning in each part.</p>
+<p>Experienced people recognize such questions at once, just as a mechanic recognizes a noise. This chapter is a collection of such noises. For each there is a solution that one has seen once and then uses for the rest of one&rsquo;s life.</p>
 {K.sql('top2', """WITH ranked AS (
   SELECT name, category, price,
          ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC, id) AS rn
@@ -18,16 +21,22 @@ K.lesson('topn', 'Top N per group', f'''
 SELECT category, name, price FROM ranked
 WHERE rn <= 2
 ORDER BY category, rn;""", title='The two dearest products in each category', notes={3: 'Number the rows inside each category, dearest first. id breaks ties.', 7: 'Keep the first two of every category.'})}
+<p>In the step <code>ranked</code> each product gets a number, starting from 1 in each category, the dearest first. In the outer query only the numbers 1 and 2 remain. Four categories, two each, eight rows.</p>
+<p>This has to be done in two steps, as you know from the previous chapter. First everyone needs a number, only then can one filter by it. Look at the end of the sorting: <code>price DESC, id</code>. If two products had the same price, the <code>id</code> would decide. So the result is the same each time that it is run.</p>
+<h3>Without a window</h3>
 {K.sql('latest', """SELECT c.name, o.id, o.order_date
 FROM customers c
 JOIN orders o ON o.customer_id = c.id
 WHERE o.order_date = (SELECT MAX(o2.order_date) FROM orders o2
                       WHERE o2.customer_id = c.id);""", title='The same idea with a correlated subquery', notes={4: 'Works in every engine, even without window functions. Ties on the date would return both rows.'})}
+<p>&ldquo;The latest order of each customer&rdquo; is the same question with N equal to one. Here it is solved in the old way. For each order the inner query asks what the latest date of this customer is, and only the orders with exactly this date remain.</p>
+<p>It reads almost like a sentence, and it works in each database, even in very old ones. But there is a difference that matters. If Asha had ordered twice on her last day, both orders would come out. With <code>ROW_NUMBER</code> it would be one. Neither is wrong. You only have to know which one you want.</p>
 {table(['Want', 'Use'], [
     ['exactly N rows per group', 'ROW_NUMBER() ... WHERE rn <= N'],
     ['N, plus anyone tied with the Nth', 'RANK() ... WHERE rnk <= N'],
     ['the top N distinct values', 'DENSE_RANK() ... WHERE dr <= N'],
     ['one row per group, PostgreSQL only', 'SELECT DISTINCT ON (group) ... ORDER BY group, value DESC']])}
+<p>The question about ties should always be asked aloud, and not of the computer, but of the person who wants the list. &ldquo;If two children have the same number of points and there is only one place left, do both go?&rdquo; The headmaster has an opinion about it. The database does not.</p>
 {K.lab('l-top1', 'm', 'Top earner per department', 'From the company database, show the <code>dept_id</code>, <code>name</code> and <code>salary</code> of the highest paid employee in each department. Leave out Zoya, who has no department.',
 """WITH r AS (SELECT dept_id, name, salary, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn FROM employees WHERE dept_id IS NOT NULL)
 SELECT dept_id, name, salary FROM r WHERE rn = 1;""", db='company', hint='ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC), then WHERE rn = 1 outside.', why='Each department has a single top earner here, so ROW_NUMBER and RANK agree.')}
@@ -39,23 +48,33 @@ subquery with MAX does the same job in engines without window functions. Think o
 of a school photo.''')
 
 K.lesson('islands', 'Gaps and islands: finding streaks', f'''
-<p>Streaks of consecutive days, runs of the same status, ranges of free seats: these are <b>islands</b>, and the holes between them are <b>gaps</b>. The neat trick: subtract a row number from the value. Within a streak the difference stays constant.</p>
+<h3>The row of seats in the cinema</h3>
+<p>You look at the seating plan. Occupied, occupied, occupied, free, free, occupied, occupied. You see at once: there are two free seats next to each other in the middle. Your eye forms groups out of the neighbouring seats without you doing anything for it.</p>
+<p>A table cannot do this. It knows seat 4 and seat 5, but it does not know that they lie next to each other. This has to be calculated. The groups of neighbouring values are called islands, and the holes in between are called gaps.</p>
+<p>The trick for it is one of the prettiest in the whole subject. Think of a queue in which everybody holds a slip with their seat number, and besides one counts them through: one, two, three. As long as no seat is missing, both numbers grow by one each time. Their difference remains the same. As soon as a gap comes, the seat number jumps and the counting does not. The difference changes.</p>
 {pk('sqisland')}
+<p>Go through it in the animation with the given days. Days 1, 2, 3 get the numbers 1, 2, 3, difference 0. Day 6 is the fourth, difference 2. Day 7 is the fifth, difference 2 again. Then enter your own days, for example those on which you did sport last month.</p>
 {K.sql('streak', """CREATE TABLE logins (day INTEGER);
 INSERT INTO logins VALUES (1), (2), (3), (6), (7), (9), (10), (11), (12);
 SELECT MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS streak
 FROM (SELECT day, day - ROW_NUMBER() OVER (ORDER BY day) AS grp FROM logins)
 GROUP BY grp ORDER BY first_day;""", db='', title='Three streaks of logins', notes={4: 'Same grp value means same streak.', 5: 'One row per island.'})}
-{K.sql('gaps', """CREATE TABLE seats (no INTEGER);
-INSERT INTO seats VALUES (1), (2), (3), (6), (7), (9), (10), (11), (12);
-SELECT no + 1 AS gap_from, next_no - 1 AS gap_to
-FROM (SELECT no, LEAD(no) OVER (ORDER BY no) AS next_no FROM seats)
-WHERE next_no - no > 1;""", db='', title='The gaps: missing seat numbers', notes={4: 'LEAD looks at the next booked seat.', 5: 'A jump of more than 1 means seats are missing in between.'})}
+<p>Three islands come out: day 1 to 3, day 6 to 7, day 9 to 12. The difference itself, so the 0, the 2 and the 3, has no meaning. You only use it as a label that the days of an island have in common. After that a quite normal <code>GROUP BY</code> does the rest: first day, last day, number.</p>
 {steps('The row number trick with dates', [
     'Convert each date to a day number with julianday(d).',
     'Subtract ROW_NUMBER() OVER (ORDER BY d).',
     'GROUP BY the difference. Each group is one unbroken run of dates.',
     eq('day − row number is constant inside an island')])}
+<p>With a date there is a small extra step, because one cannot subtract 3 from &ldquo;2025-06-07&rdquo; just like that. <code>julianday</code> makes a running day number out of the date, and then it works as before.</p>
+<p>One condition has to be fulfilled for this: each day may occur only once. If somebody logs in twice on day 2, the counting goes on although the day does not, and the island breaks apart. So first <code>SELECT DISTINCT day</code>, then the trick.</p>
+<h3>Asking for the holes</h3>
+{K.sql('gaps', """CREATE TABLE seats (no INTEGER);
+INSERT INTO seats VALUES (1), (2), (3), (6), (7), (9), (10), (11), (12);
+SELECT no + 1 AS gap_from, next_no - 1 AS gap_to
+FROM (SELECT no, LEAD(no) OVER (ORDER BY no) AS next_no FROM seats)
+WHERE next_no - no > 1;""", db='', title='The gaps: missing seat numbers', notes={4: 'LEAD looks at the next booked seat.', 5: 'A jump of more than 1 means seats are missing in between.'})}
+<p>This is the opposite question: which seats are missing. For this one looks at the next occupied seat for each occupied one. From 3 the next is 6. The jump is larger than one, so 4 and 5 are missing. From 7 the next is 9, so 8 is missing.</p>
+<p>In the office this is used for invoice numbers. The tax office wants the numbers to run without a gap. If 2041 is missing, somebody asks where it is. A query with five lines finds all the gaps in a whole year, and one can look for the reason before the letter comes.</p>
 {K.lab('l-island', 'h', 'Longest streak', 'The table <code>logins (day INTEGER)</code> holds days 1, 2, 3, 6, 7, 9, 10, 11, 12. Return one value <code>best</code>: the length of the longest streak.',
 """SELECT MAX(n) AS best FROM (SELECT COUNT(*) AS n FROM (SELECT day - ROW_NUMBER() OVER (ORDER BY day) AS g FROM logins) GROUP BY g);""", db='', setup="CREATE TABLE logins (day INTEGER); INSERT INTO logins VALUES (1), (2), (3), (6), (7), (9), (10), (11), (12);", hint='Count the rows of each island, then take MAX of those counts.', why='Days 9 to 12 make the longest streak, 4 days.')}
 ''', kw=['gaps and islands', 'streak', 'consecutive days', 'row number difference', 'LEAD gap', 'missing numbers'])
@@ -66,25 +85,35 @@ animation, type your own login days and watch the colours split into islands. LE
 fitness app counting your longest run of workout days.''')
 
 K.lesson('pivot', 'Pivoting rows into columns', f'''
-<p>A <b>pivot</b> turns values in rows into columns: one row per customer with a column per status, or one row per student with a column per subject. Standard SQL does it with <b>conditional aggregation</b>.</p>
+<h3>Turning the timetable round</h3>
+<p>There are two ways to write down a timetable. One is a list: Monday, first lesson, maths. Monday, second lesson, German. Tuesday, first lesson, sport. The other is the grid that hangs on the fridge, with the days along the top.</p>
+<p>The computer likes the list. A new lesson is a new row, nothing else changes. The human being likes the grid. You see at a glance that there is a free lesson on Wednesday. Both contain the same, and turning the one into the other is called pivoting.</p>
 {K.sql('pivot', """SELECT c.name,
        COUNT(CASE WHEN o.status = 'delivered' THEN 1 END) AS delivered,
        COUNT(CASE WHEN o.status = 'pending'   THEN 1 END) AS pending,
        COUNT(*) FILTER (WHERE o.status = 'shipped')      AS shipped
 FROM customers c JOIN orders o ON o.customer_id = c.id
 GROUP BY c.id ORDER BY c.name;""", title='Orders per customer, one column per status', notes={2: 'CASE gives 1 for matching rows and NULL otherwise, and COUNT skips NULLs.', 4: 'FILTER is the tidier standard form, in SQLite 3.30+ and PostgreSQL.'})}
+<p>Look at the first column and read it like an instruction for a person with a tally sheet: &ldquo;for each order of this customer, look at whether it was delivered. If yes, write a 1, otherwise write nothing. Then count the ones.&rdquo;</p>
+<p><code>CASE</code> without <code>ELSE</code> gives <code>NULL</code>, and <code>COUNT</code> skips <code>NULL</code>. If you wrote <code>ELSE 0</code>, the zeros would be counted too, and in each column there would be the number of all orders. This mistake is popular, because the query runs through without complaint. With <code>SUM</code> on the other hand <code>ELSE 0</code> would be right.</p>
+<p>The third column does the same in a more modern spelling. <code>COUNT(*) FILTER (WHERE ...)</code> says it almost in words.</p>
 {K.sql('report', """SELECT s.name,
        MAX(CASE WHEN m.course_id = 1 THEN m.score END) AS algebra,
        MAX(CASE WHEN m.course_id = 2 THEN m.score END) AS physics,
        MAX(CASE WHEN m.course_id = 3 THEN m.score END) AS poetry
 FROM students s LEFT JOIN marks m ON m.student_id = s.id
 GROUP BY s.id ORDER BY s.id;""", db='school', title='A report card: one row per student', notes={2: 'MAX picks the single score, or NULL when the student has none.'})}
+<p>Here a report card is created. For each student there are several rows with marks, and out of them comes one row with several columns. <code>MAX</code> looks strange at this place, since nobody is looking for the largest value. But <code>GROUP BY</code> demands that one value is made out of the group, and if there is only one, then the largest is exactly this one.</p>
+<p>Hari has no mark at all and still stands in the list, thanks to the <code>LEFT JOIN</code>. Three empty boxes also tell you something.</p>
 {table(['Engine', 'Pivot syntax'], [
     ['Every engine', 'conditional aggregation with CASE, as above'],
     ['SQL Server, Oracle', 'PIVOT ( aggregate FOR column IN (values) )'],
     ['PostgreSQL', 'FILTER, or crosstab() from the tablefunc extension'],
     ['DuckDB, Snowflake', 'PIVOT and UNPIVOT statements']])}
 {note('The columns of a pivot must be known when you write the query. A pivot with columns decided by the data needs dynamic SQL built by a program.', 'tip')}
+<h3>Where the pivot belongs</h3>
+<p>Do not save the grid. If the report card were a table, a new subject would mean a new column, and all programs would have to be changed. Store the list and turn it only at the last moment, when a human being wants to look at it.</p>
+<p>If you receive a spreadsheet with twelve columns for the twelve months, do it the other way round at once: turn the columns into rows and save the list. The box at the end of this chapter shows how. Then &ldquo;the best month&rdquo; is again a simple question.</p>
 {K.lab('l-pivot', 'm', 'Stock by category', 'Return one row with three columns: <code>stationery</code>, <code>kitchen</code> and <code>sports</code>, each the total stock of that category.',
 """SELECT SUM(CASE WHEN category = 'Stationery' THEN stock END) AS stationery,
        SUM(CASE WHEN category = 'Kitchen' THEN stock END) AS kitchen,
@@ -97,12 +126,17 @@ NULLs that CASE gives for other rows. Newer engines accept a FILTER clause, whic
 The column names must be known when you write the query. Think of a teacher copying marks from a long list into a grid with one column per subject.''')
 
 K.lesson('dupes', 'Duplicates and percent of total', f'''
-<p>Real data arrives with duplicates: the same customer typed twice, a form submitted two times. First find them, then keep one copy of each.</p>
+<h3>The same person on the list three times</h3>
+<p>The village festival needs helpers. There is a list in the bakery, one in the school and one on the web. In the evening someone copies all three together. Hanna is on it three times: as &ldquo;Hanna Berg&rdquo;, as &ldquo;H. Berg&rdquo; and once more with a new telephone number.</p>
+<p>Duplicates are normal as soon as data come from people. They come about through double clicks, through two lists, through spelling mistakes. The first question is therefore not how one gets rid of them. It is: by what do I recognize that it is the same.</p>
 {K.sql('finddup', """CREATE TABLE signups (email TEXT, name TEXT, signed_on TEXT);
 INSERT INTO signups VALUES ('asha@mail.in', 'Asha', '2025-06-01'), ('ravi@mail.in', 'Ravi', '2025-06-02'),
   ('asha@mail.in', 'Asha P', '2025-06-03'), ('meera@mail.in', 'Meera', '2025-06-03'), ('ravi@mail.in', 'Ravi', '2025-06-05');
 SELECT email, COUNT(*) AS copies FROM signups
 GROUP BY email HAVING COUNT(*) > 1;""", db='', title='Find emails that appear more than once', notes={5: 'GROUP BY the column that should be unique, HAVING COUNT > 1.'})}
+<p>Here the email is what decides. One groups by it and shows only those groups that have more than one row. Asha is in there twice, though once as &ldquo;Asha&rdquo; and once as &ldquo;Asha P&rdquo;. If one had grouped by name and email together, this case would have been missed. The choice of the column decides what is regarded as the same.</p>
+<p>Before that it is worth ironing the values smooth. <code>lower(trim(email))</code> turns &ldquo; Asha@Mail.in&rdquo; and &ldquo;asha@mail.in&rdquo; into the same thing. Without this step you find only the duplicates that somebody typed in exactly the same way, and that is the smaller part.</p>
+<h3>Keeping one of them</h3>
 {K.sql('dedupe', """CREATE TABLE signups (email TEXT, name TEXT, signed_on TEXT);
 INSERT INTO signups VALUES ('asha@mail.in', 'Asha', '2025-06-01'), ('ravi@mail.in', 'Ravi', '2025-06-02'),
   ('asha@mail.in', 'Asha P', '2025-06-03'), ('meera@mail.in', 'Meera', '2025-06-03'), ('ravi@mail.in', 'Ravi', '2025-06-05');
@@ -111,9 +145,15 @@ DELETE FROM signups WHERE rowid IN (
     SELECT rowid, ROW_NUMBER() OVER (PARTITION BY email ORDER BY signed_on) AS rn FROM signups)
   WHERE rn > 1);
 SELECT * FROM signups ORDER BY email;""", db='', title='Keep the earliest signup of each email', notes={6: 'Number the copies of each email, oldest first.', 7: 'Delete every copy after the first.', 8: 'Then add UNIQUE on email so it cannot happen again.'})}
+<p>This is again the pattern with the number. Within each email the rows are numbered, the oldest first. Number 1 stays, all others go. Three rows remain.</p>
+<p>Whether one keeps the oldest or the newest is a decision about the content. For the date of joining the oldest is the right one. For the telephone number the newest would be better. In a careful clean up one therefore does not simply delete, but first builds the best row out of both. And before the <code>DELETE</code> you run the same condition as a <code>SELECT</code>. You know this rule from chapter 4.2.</p>
+<p>After that comes the step which many forget: a <code>UNIQUE</code> rule on the email. Without it you tidy up the same mess again next month.</p>
+<h3>What share of the whole</h3>
 {K.sql('pct', """SELECT category, SUM(stock) AS stock,
        ROUND(100.0 * SUM(stock) / SUM(SUM(stock)) OVER (), 1) AS pct
 FROM products GROUP BY category ORDER BY pct DESC;""", title='Percent of total: a window over a GROUP BY', notes={2: 'SUM(SUM(stock)) OVER (): the inner SUM is per group, the outer window adds all groups. 100.0 avoids integer division.'})}
+<p>&ldquo;Stationery has 260 pieces&rdquo; is a number. &ldquo;Two thirds of our stock is stationery&rdquo; is a statement. For this one needs the sum of the group and the sum of everything in the same row.</p>
+<p><code>SUM(SUM(stock)) OVER ()</code> looks like a typing error and is none. Read it from the inside to the outside. The inner <code>SUM</code> makes 260 out of the category. The outer one with <code>OVER ()</code> looks at all the groups and adds them up: 395. The division gives 65.8 per cent. At the end you can check it yourself: 65.8 and 17.2 and 10.6 and 6.3 make 99.9. The missing tenth is lost in rounding, and one should know this before somebody asks about it in the meeting.</p>
 {note('rowid is SQLite’s hidden row number. PostgreSQL has ctid, and elsewhere you use the primary key. The pattern is the same: number the copies, delete all but number 1.', 'tip')}
 {K.lab('l-dupes', 'm', 'Count the duplicate copies', 'In <code>signups</code>, return one value <code>extra</code>: how many rows would be deleted if you kept only one row per email.',
 """SELECT COUNT(*) - COUNT(DISTINCT email) AS extra FROM signups;""", db='', setup="""CREATE TABLE signups (email TEXT, name TEXT, signed_on TEXT);
@@ -126,7 +166,9 @@ every row, and multiplying by one hundred point zero avoids integer division. Th
 keeps the first.''')
 
 K.lesson('json', 'JSON inside a database', f'''
-<p>Many apps store flexible data as <b>JSON</b> text in a column: settings, tags, event details. Modern engines can read inside it with SQL. SQLite’s JSON functions are built in (since 3.38 by default).</p>
+<h3>The drawer labelled &ldquo;various&rdquo;</h3>
+<p>In each household there is one. In it lie batteries, a tape measure, the key for something. For things that do not fit anywhere else it is wonderful. If one puts everything in it, one never finds anything again.</p>
+<p>A JSON column is the drawer &ldquo;various&rdquo; of the database. For each row something different may be in it. With one event there is an amount, with the other there is none. If one wanted a separate column for each possible detail, one would have two hundred columns, and most of them would be empty.</p>
 {K.sql('jsonread', """CREATE TABLE events (id INTEGER PRIMARY KEY, data TEXT);
 INSERT INTO events (data) VALUES
  ('{"user": "asha", "action": "buy", "items": ["pen", "book"], "amount": 180}'),
@@ -135,6 +177,9 @@ INSERT INTO events (data) VALUES
 SELECT id, data ->> '$.user' AS user, json_extract(data, '$.amount') AS amount,
        json_array_length(data, '$.items') AS n_items
 FROM events;""", db='', title='Read fields out of JSON text', notes={6: "->> returns a plain SQL value. json_extract does the same with a function call.", 7: 'Length of the items array.'})}
+<p>In the column <code>data</code> there is a text. For the database it is at first simply a long word. The operator <code>-&gt;&gt;</code> reaches into it and fetches the value for a name. <code>'$.user'</code> is the way there: the dollar sign is the whole, and after the dot comes the name.</p>
+<p>In the second event there is no amount. There is no error, there stands <code>NULL</code>. This is the kind clerk from chapter 4.1 again. If somebody has once written <code>amout</code> by mistake, you do not notice it either, you only get one <code>NULL</code> too many. With a real column the database would have complained.</p>
+<h3>Making rows out of a list</h3>
 {K.sql('jsoneach', """CREATE TABLE events (id INTEGER PRIMARY KEY, data TEXT);
 INSERT INTO events (data) VALUES
  ('{"user": "asha", "items": ["pen", "book"]}'), ('{"user": "ravi", "items": ["lamp"]}'),
@@ -142,15 +187,20 @@ INSERT INTO events (data) VALUES
 SELECT j.value AS item, COUNT(*) AS times
 FROM events, json_each(events.data, '$.items') AS j
 GROUP BY j.value ORDER BY times DESC;""", db='', title='json_each turns an array into rows', notes={6: 'One output row per array element, joined to its event.'})}
+<p>In one event there can be several items, in a list inside square brackets. <code>json_each</code> unpacks this list and makes one row out of each entry. Then everything goes as usual: group, count, sort. The lamp was there twice, in two different events.</p>
 {K.sql('jsonbuild', """SELECT category, json_group_array(name) AS names,
        json_object('count', COUNT(*), 'max_price', MAX(price)) AS info
 FROM products GROUP BY category;""", title='Build JSON from rows', notes={1: 'Aggregate names into a JSON array.', 2: 'Make a JSON object from values.'})}
+<p>And here is the way back. Out of rows one package is made that a program can use directly. For a website this is comfortable. It gets the category with the list of its products in one piece and does not have to put anything together itself.</p>
 {table(['Engine', 'Read a field', 'Notes'], [
     ['SQLite', "data ->> '$.user'", 'JSON stored as text, functions json_extract, json_each'],
     ['PostgreSQL', "data ->> 'user'", 'jsonb type is binary and can be indexed with GIN'],
     ['MySQL', "data ->> '$.user'", 'JSON type, generated columns for indexing'],
     ['SQL Server', "JSON_VALUE(data, '$.user')", 'OPENJSON turns arrays into rows']])}
 {note('JSON is handy for data whose shape varies. Fields you filter or join on every day usually deserve real columns, which get types, constraints and simple indexes.', 'tip')}
+<h3>When something should move out of the drawer</h3>
+<p>There is a simple sign. If you reach into the same place in the JSON for the third time in order to filter by it, it belongs in a column of its own. There it gets a type, a rule and, if needed, an index.</p>
+<p>A good compromise that you will meet often: the fixed facts are columns, the rest is JSON. So the table of events has <code>user_id</code>, <code>happened_at</code> and <code>kind</code> as columns, and only the details that differ from one kind to the other lie in the drawer.</p>
 {K.lab('l-json', 'h', 'Total spend from events', 'The table <code>events (data TEXT)</code> holds JSON like <code>{{"user": "asha", "amount": 180}}</code>. Show each <code>user</code> and their total <code>amount</code> as <code>spent</code>, counting only events that have an amount.',
 """SELECT data ->> '$.user' AS user, SUM(data ->> '$.amount') AS spent FROM events WHERE data ->> '$.amount' IS NOT NULL GROUP BY user;""", db='', setup="""CREATE TABLE events (data TEXT);
 INSERT INTO events VALUES ('{"user": "asha", "amount": 180}'), ('{"user": "ravi"}'), ('{"user": "asha", "amount": 1250}'), ('{"user": "ravi", "amount": 60}');""", hint="data ->> '$.user' and data ->> '$.amount', with WHERE ... IS NOT NULL and GROUP BY.", why='asha spent 180 + 1250 = 1430, ravi 60.')}
@@ -162,12 +212,27 @@ great for data whose shape varies, but fields you filter on every day usually de
 you can read without unpacking everything.''')
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From recognizing noises to relational algebra</h3>
 {ladder(
     '<p>Many hard looking questions are known patterns: rank and filter for top N, row number tricks for streaks, CASE inside SUM for pivots.</p>',
     '<p>Learn to recognise the pattern behind a question. Window functions, CTEs and conditional aggregation solve most reporting tasks in a single statement.</p>',
     '<p>Each pattern has trade offs: correlated subqueries versus window functions, JSON versus columns, deleting duplicates versus preventing them with constraints. Read the query plan (chapter 7.2) to choose.</p>',
     '<p>Semi structured data in relational engines is an active field: binary JSON formats, JSON path standards (SQL:2016 added SQL/JSON), and automatic shredding of JSON into hidden columns for speed in systems such as Snowflake and SingleStore.</p>')}
 {deep('Unpivot', '<p>The reverse of a pivot turns columns back into rows. Portable SQL uses UNION ALL: <code>SELECT name, \'algebra\' AS subject, algebra AS score FROM report UNION ALL SELECT name, \'physics\', physics FROM report</code>. SQL Server, Oracle and DuckDB also have an UNPIVOT keyword.</p>')}
+<h3>A second example: the public library in Kaunas</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Rasa works in a public library in Kaunas. At the end of the year the town council wants a report, and it has five questions. She writes them one below the other and puts next to each the name of a pattern.</p>
+<p>&ldquo;The three most borrowed books of each branch&rdquo; is the first N of each group. &ldquo;How many readers came for at least four weeks in a row&rdquo; is islands. &ldquo;Loans per branch and month as a table&rdquo; is a pivot. &ldquo;How many readers do we really have&rdquo; is duplicates. &ldquo;What share do the children&rsquo;s books have&rdquo; is per cent of the whole.</p>
+<p>For the first one she asks back at once what is to happen with ties. The council had not thought about it. They agree on <code>RANK</code>, so that no author can complain.</p>
+<p>The fourth has a surprise. There are 18,400 library cards. After ironing smooth the names and the dates of birth 16,950 people are left. The rest are people who lost their card and got a new one without the old one being cancelled. Rasa does not delete anything. She makes a list and lets the branches decide, because two of them look like the same person and are twins with similar first names.</p>
+<p>With the islands she makes a mistake at first. She counts days in a row, and nobody comes to the library every day. What the council means are weeks. So she makes the week number out of each visit, removes the repetitions within the week, and only then applies the trick. Now there are 2,100 readers with a streak of four weeks or longer.</p>
+<p>Her colleague Tomas wants to know how she thought of all this. She did not think of anything, she says. She recognized five old acquaintances.</p>
+<h3>A wrong belief: &ldquo;one has to be able to invent such queries&rdquo;</h3>
+<p>If one sees the trick with the row number for the first time, one thinks: I would never have come up with this. That is right, and it does not matter. Hardly anybody comes up with it. One has seen it somewhere, understood it, and now one owns it.</p>
+<p>What can be practised is the recognition. In interviews and at work the question never says &ldquo;please use islands&rdquo;. It says &ldquo;who was ill for more than three days in a row&rdquo;. Translating this sentence into the name of a pattern is the skill. The typing afterwards can be looked up.</p>
+<h3>What you should take with you</h3>
+<ul><li>The first N of each group: number them with <code>PARTITION BY</code>, then cut off outside.</li><li>Always ask what happens with ties before you choose the function.</li><li>Streaks: value minus row number is the same within a streak. Remove repetitions beforehand.</li><li>Pivot: a <code>CASE</code> in the counting function for each column. Turn only when showing, not when saving.</li><li>Duplicates: first decide what counts as the same, then number, then delete, then add <code>UNIQUE</code>.</li><li>JSON is the drawer for various things. What you reach for all the time gets its own column.</li></ul>
+<p>Something for today: write down three questions that somebody in your surroundings has recently asked about a list, and put the name of a pattern from this chapter next to each. If one fits none of them, it is probably a perfectly normal <code>GROUP BY</code>.</p>
 ''', kw=['SQL patterns', 'SQL/JSON', 'unpivot', 'semi structured', 'pattern recognition'])
 K.talk('levels', '''Here is the ladder for patterns. For a beginner, many hard looking questions are known patterns with known answers. At college level, learn to spot
 the pattern behind a question, such as top N per group, streaks or pivots. At masters level, every pattern has trade offs, and the query plan helps you

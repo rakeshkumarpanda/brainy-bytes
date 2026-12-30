@@ -51,86 +51,133 @@ print("uniform over 4 words:", round(math.exp(-math.log(0.25)), 4))
 ''')
 
 K.lesson('ngram', 'Language models and n-grams', f'''
-<p>A language model predicts what word comes next. Given "the students opened their", it gives a probability to every word of the vocabulary: books, laptops, exams, minds. Equivalently, it assigns a probability to a whole piece of text. You use one every day in phone keyboards and search suggestions, and ChatGPT is a language model too.</p>
+<h3>The friend who completes your sentences</h3>
+<p>You know them from the first section of the course: the friend who already has the salt in their hand when you say &ldquo;Could you pass me the&rdquo;. There we built such a friend by counting. In this chapter we build one who has a memory. But first let&rsquo;s remember what was wrong with the first.</p>
+<p>A language model says for each word how likely it is to come next. After &ldquo;the students opened their&rdquo; that would be books, laptops, exams, minds. Every time your phone suggests three words above the keyboard, one of these is at work. And the large chat programs of today are the same thing in principle: they guess the next word, append it and guess again.</p>
 {fxs(fx('Next word distribution', 'P(x<sup>(t+1)</sup> | x<sup>(t)</sup>, ..., x<sup>(1)</sup>)', 'x<sup>(t+1)</sup> can be any word of the vocabulary V.', key=True),
      fx('Probability of a text (chain rule)', 'P(x<sup>(1)</sup>, ..., x<sup>(T)</sup>) = ∏<sub>t=1</sub><sup>T</sup> P(x<sup>(t)</sup> | x<sup>(t−1)</sup>, ..., x<sup>(1)</sup>)', 'Exact. Every model below approximates the conditional terms.'),
      fx('n-gram (Markov) assumption', 'P(x<sup>(t+1)</sup> | x<sup>(t)</sup>, ..., x<sup>(1)</sup>) ≈ P(x<sup>(t+1)</sup> | x<sup>(t)</sup>, ..., x<sup>(t−n+2)</sup>) ≈ ' + frac('count(x<sup>(t−n+2)</sup> ... x<sup>(t+1)</sup>)', 'count(x<sup>(t−n+2)</sup> ... x<sup>(t)</sup>)'), 'Only the last n − 1 words matter. Probabilities come from counting.', key=True))}
+<p>The first line is the question. The second says that with this you can also weigh a whole text, by multiplying one guess after another. The third is the way out that we took back then: forget everything apart from the last few words, and count.</p>
 {steps('The lecture 4-gram example', [
     'Text: "as the proctor started the clock, the students opened their ___". A 4-gram model keeps only the last 3 words, "students opened their", and discards the rest.',
     '"students opened their" occurred 1000 times. "students opened their books" occurred 400 times.',
     eq('P(books | students opened their) = 400 ÷ 1000 = 0.4'),
     '"students opened their exams" occurred 100 times, so P(exams | ...) = 0.1. The discarded word "proctor" was a strong hint for exams.'])}
+<p>This example is from the lecture, and it shows both sides. A model that looks at three words sees &ldquo;students opened their&rdquo;. It has seen this a thousand times, 400 times with &ldquo;books&rdquo; after it. So 0.4. For exams 0.1. But in the sentence there was &ldquo;as the proctor started the clock&rdquo;. Everybody who has ever sat in an exam room knows what is being opened now. The model has thrown away precisely this part, because it is four words too far back.</p>
 {code('bigram')}
+<p>The program counts in a tiny text. Books two out of three, exams one out of three. And laptops: zero. Has anybody ever forbidden students to open their laptops? No. It just wasn&rsquo;t in the text. This is the soup in the restaurant from chapter 4.3 of the first section.</p>
 {table(['Problem', 'What goes wrong', 'Partial fix'], [['Sparsity 1', 'the full n-gram never occurred, so a valid word gets probability 0', 'smoothing: add a small δ to every count'], ['Sparsity 2', 'the context never occurred, so nothing can be computed', 'backoff: condition on fewer words, "opened their"'], ['Storage', 'every seen n-gram must be stored', 'none: bigger n or corpus means a bigger model'], ['Short context', 'n above 5 makes sparsity much worse', 'move to neural models']])}
-<p>Sampling from a trigram model trained on news gives text such as "today the price of gold per ton , while production of shoe lasts and shoe industry , the bank intervened ...". It is surprisingly grammatical but incoherent, because three words of context are not enough.</p>
+<p>There are four illnesses, and the first three all have to do with the same thing: there are far more possible sentences than anybody could ever write down. The remedies you know, a small gift for everybody and a step back. But they only relieve it. The fourth has no remedy at all. If you want to look back further, everything gets much worse.</p>
+<p>You can also see it when such a model writes a text itself. &ldquo;Today the price of gold per ton, while production of shoe lasts and shoe industry, the bank intervened&rdquo;. Read three words of it, and each time it is fine. Read it all, and somebody has fallen asleep at the typewriter.</p>
 {fxs(fx('Add-one (Laplace) smoothing', 'P(w | c) = ' + frac('count(c, w) + 1', 'count(c) + |V|'), 'No probability is ever 0. With δ instead of 1 it is add-δ smoothing.'))}
 {note('Questions often ask for an n-gram probability from counts and then what happens when a count is 0. Say "sparsity", name smoothing and backoff, and give the Markov assumption.', 'exam')}
 ''', kw=['language model', 'n-gram', 'Markov assumption', 'sparsity', 'smoothing', 'backoff'])
 
 K.lesson('window', 'A fixed window neural language model', f'''
-<p>Bengio and others (2003) replaced counting with a neural network. Take the last few words, look up their embeddings, concatenate them, pass them through a hidden layer and finish with a softmax over the vocabulary. The prefix is turned into one vector by a composition function. Choices include a sum of embeddings, concatenation, a feed-forward network, a CNN, an RNN or a transformer.</p>
+<h3>Books and laptops are neighbours</h3>
+<p>What would help? Think of the addresses from the last chapters. &ldquo;Books&rdquo; and &ldquo;laptops&rdquo; live close together. If the model could look at addresses instead of hooks, it would say: I&rsquo;ve often seen &ldquo;opened their books&rdquo;. Laptops are something like books. So that will be all right too.</p>
+<p>In 2003 Yoshua Bengio and his colleagues built exactly this, ten years before word2vec. It is remarkable, because at that time hardly anybody was interested in neural networks.</p>
 {fxs(fx('Fixed window model', 'e = [e<sup>(1)</sup>, e<sup>(2)</sup>, e<sup>(3)</sup>, e<sup>(4)</sup>], &nbsp; h = f(We + b₁), &nbsp; ŷ = softmax(Uh + b₂)', 'e<sup>(i)</sup> is the embedding of the i-th window word. ŷ is a distribution over V.', key=True),
      fx('Output matrix shape', 'U ∈ ℝ<sup>|V| × d<sub>h</sub></sup>', 'One row per vocabulary word. Row w scores how well the prefix fits word w.'))}
+<p>Read it from left to right. Take the last four words. Fetch the address of each. Put them one behind the other so that one long row comes about. Send this through a layer with a bend. And at the end the softmax gives a chance for every word of the vocabulary. In the second line there is the shape of the last table. For each word there is a row that says what a beginning has to look like so that this word fits.</p>
 {table(['Improvement over n-grams', 'Remaining problem'], [['no sparsity problem: every word gets a probability', 'the fixed window is too small'], ['no need to store all observed n-grams', 'enlarging the window enlarges W'], ['similar words share similar embeddings', 'x<sup>(1)</sup> and x<sup>(2)</sup> are multiplied by different parts of W, so there is no symmetry']])}
+<p>On the left is what has got better. There are no more zeros. You don&rsquo;t have to store anything that you have ever seen. And similar words help each other. On the right is what is still wrong. Four words are still only four words.</p>
+<p>The last line is less obvious. Let&rsquo;s look at it more closely.</p>
 {steps('Why "no symmetry" matters', [
     '"the students opened their" and "yesterday students opened their" mean nearly the same.',
     'In the first, "students" is in slot 2 and meets the weights W₂. In the second it is in slot 3 and meets W₃.',
     'The model must learn "students in slot 2", "students in slot 3" and "students in slot 4" as separate patterns.',
     eq('No parameter sharing, so learning does not transfer across positions and more data is needed')])}
+<p>Imagine four chairs in a row, and on each there is an expert. The one on the second chair only ever looks at the second word. If &ldquo;students&rdquo; is sitting on chair two, they learn something about it. If in the next sentence &ldquo;students&rdquo; is on chair three, somebody completely different is responsible, and they have never seen a student before. What the one has learned doesn&rsquo;t help the other. Everything has to be learned four times over.</p>
 {steps('Count the parameters of a fixed window model', [
     'V = 10,000, embeddings d = 100, window 4, hidden size 500, biases ignored.',
     'Embeddings E: 10,000 × 100 = 1,000,000. W: 500 × (4 × 100) = 200,000.',
     'U: 10,000 × 500 = 5,000,000.',
     eq('Total = 6,200,000, most of it in the output layer')])}
+<p>And look at where all the knobs are. Of 6.2 million, 5 million are in the last layer alone, because there is a row there for each word of the vocabulary. This will stay with us up to the very large models.</p>
 {scene('predictive text on a phone', '<p>Early phone keyboards used n-gram counts and suggested only words they had seen after the last two words. A neural model can suggest "laptops" after "opened their" even if that exact phrase was rare, because "laptops" has an embedding close to "books".</p>')}
 ''', kw=['fixed window', 'Bengio', 'neural language model', 'composition function', 'parameter sharing'])
 
 K.lesson('rnn', 'Recurrent neural networks', f'''
-<p>A recurrent neural network reads one word at a time and keeps a hidden state, a running summary of everything so far. The core idea is to apply the same weights at every step. That handles any input length, and the model size does not grow with the context.</p>
+<h3>The relay with one single notebook</h3>
+<p>Imagine that you are listening to a long story, and you have a small notebook. After each sentence you write down what is important, and to make room you cross something out. The notebook never gets thicker. But at the end there is something in it about the whole story, and not only about the last sentence.</p>
+<p>A recurrent neural network, RNN for short, does precisely that. It reads one word at a time. It has a row of numbers, the state, that is the notebook. With each word it takes the old state and the new word and makes a new state out of them. And here is the best thing: it is always the same person who is writing. There aren&rsquo;t four chairs any more. One expert, one set of rules, for the first word and for the thousandth.</p>
 {fxs(fx('RNN hidden state', 'h<sup>(t)</sup> = σ(W<sub>h</sub> h<sup>(t−1)</sup> + W<sub>e</sub> e<sup>(t)</sup> + b₁)', 'h<sup>(0)</sup> is the initial state. σ is usually tanh. W<sub>h</sub> and W<sub>e</sub> are shared across time.', key=True),
      fx('RNN output', 'ŷ<sup>(t)</sup> = softmax(U h<sup>(t)</sup> + b₂) ∈ ℝ<sup>|V|</sup>', 'The distribution over the next word after step t.', key=True),
      fx('Parameters (no biases, one-hot input)', '|V| d<sub>h</sub> + d<sub>h</sub>² + d<sub>h</sub> |V|', 'Input to hidden, hidden to hidden, hidden to output.'))}
+<p>In the first line there is all of it. The old notebook times one table, the new word times another, added up and sent through tanh, so that the numbers stay between −1 and 1. In the second line it says what comes next, if you ask. The third counts the knobs. Notice that the length of the sentence doesn&rsquo;t occur in it at all.</p>
 {viz('rnnunroll')}
+<p>Here the notebook has only one single number so that you can follow it. The first input is a 1, after that only zeros come. Somebody has shouted once, and then it is quiet. Look at how long the shout can still be heard. With 0.9 it gets a little quieter with each step. Turn it down to 0.5, and it has gone after a few steps. At the bottom there is a second number, how much the last state still depends on the first. With 0.5 it is less than one hundredth.</p>
+<p>Then try a negative weight. The state jumps between plus and minus. And with a long input of fourteen values you see that the network doesn&rsquo;t get any larger.</p>
 {code('rnn')}
+<p>The program calculates the first five states: 0.76, 0.60, 0.49, 0.41, 0.36. The memory of the shout fades. And the 0.233 at the end says how much the shout at the beginning still counts for training. After five steps less than a quarter. Imagine a sentence with fifty words. This is the big weakness, and it gets a chapter of its own.</p>
 {table(['RNN advantages', 'RNN disadvantages'], [['any input length', 'recurrent computation is slow, steps cannot run in parallel'], ['step t can in theory use information from many steps back', 'in practice it is hard to use information from many steps back'], ['model size does not grow with the context', ''], ['the same weights at every step, so inputs are treated symmetrically', '']])}
+<p>On the right it also says &ldquo;slow&rdquo;. That is due to the relay. The tenth person can&rsquo;t begin until the ninth has handed over the notebook. With the fixed window you could have worked out everything at the same time. With today&rsquo;s graphics cards, which can do thousands of things at once, this hurts. It is one of the reasons why the Transformer was invented.</p>
 {steps('The lecture exercise: 96 parameters', [
     'Vocabulary {I, he, go, walk, eat}, one-hot input of size 5, hidden size 6, no biases.',
     'Input to hidden W<sub>xh</sub>: 5 × 6 = 30. Hidden to hidden W<sub>hh</sub>: 6 × 6 = 36.',
     'Hidden to output W<sub>hy</sub>: 6 × 5 = 30.',
     eq('30 + 36 + 30 = 96')])}
+<p>This exercise from the lecture should be second nature to you. Three tables. Input to notebook: 5 times 6. Notebook to notebook: 6 times 6. Notebook to output: 6 times 5. 96. If somebody asks how many there are for a sentence with twenty words: 96.</p>
 {viz('paramcount')}
+<p>With the second animation you can practise it for all the models of this course. Choose one, set the sizes, first calculate on paper and then look.</p>
 {note('The RNN parameter count never depends on the sentence length T. A common wrong answer multiplies by T.', 'warn')}
 ''', kw=['RNN', 'hidden state', 'parameter sharing', 'unrolling', '96 parameters'])
 
 K.lesson('training', 'Training: cross-entropy and teacher forcing', f'''
-<p>Train an RNN language model on a big corpus. At every step t the model outputs a distribution ŷ<sup>(t)</sup>, and the loss is the cross-entropy with the true next word x<sup>(t+1)</sup>. Because the target is one-hot, the cross-entropy is just minus the log of the probability given to the correct word.</p>
+<h3>The dictation with corrections straight away</h3>
+<p>There are two ways of practising a dictation. In the first the child writes it to the end, and then the teacher goes over it. If the child misheard the second word and therefore wrote a completely different sentence, everything after that is wrong, and it learns nothing from it. In the second way somebody stands beside it and says the right word after every single one. &ldquo;You had &rsquo;mouse&rsquo;. It was &rsquo;house&rsquo;. Go on from &rsquo;house&rsquo;.&rdquo;</p>
+<p>RNNs are trained in the second way. At each place the model guesses the next word. Then it is told the real one, and it goes on from the real one, no matter what it had guessed. This is called teacher forcing.</p>
 {fxs(fx('Loss at step t', 'J<sup>(t)</sup>(θ) = −∑<sub>w ∈ V</sub> y<sub>w</sub><sup>(t)</sup> log ŷ<sub>w</sub><sup>(t)</sup> = −log ŷ<sup>(t)</sup><sub>x<sup>(t+1)</sup></sub>', 'Only the true word counts.', key=True),
      fx('Overall loss', 'J(θ) = ' + frac('1', 'T') + ' ∑<sub>t=1</sub><sup>T</sup> J<sup>(t)</sup>(θ)', 'An average over all steps, in practice over a batch of sentences.', key=True),
      fx('Backpropagation through time', frac('∂J<sup>(t)</sup>', '∂W<sub>h</sub>') + ' = ∑<sub>i=1</sub><sup>t</sup> ' + frac('∂J<sup>(t)</sup>', '∂W<sub>h</sub>') + '|<sub>(i)</sub>', 'W<sub>h</sub> is used at every step, so its gradient is the sum of the gradients at each use.'))}
+<p>The cost at one place is the surprise from chapter 3.2 of the first section: the minus logarithm of the chance that the real word had. The long sum in front of it is only there because the formula is meant to be general. Of all the words only one is right, all the others are multiplied by 0. Then the average over all the places.</p>
+<p>The third line is about something that happens only here. The same table is used at each step. If you want to know how it is to blame, you have to add up its share at every place at which it was used. As with somebody who has worked every shift: you have to go through the whole week. This is called backpropagation through time.</p>
 {steps('The two slide examples', [
     'Gold [0, 1, 0, 0], predicted [0.1, 0.6, 0.2, 0.1]: the true word got 0.6.',
     eq('J = −ln 0.6 = 0.51'),
     'Predicted [0.4, 0.3, 0.05, 0.25] and the true word got 0.05 (it must be the third word for the slide value).',
     eq('J = −ln 0.05 = 2.99, a strong penalty for being confidently wrong'),
     'If the gold were still the second word, the loss would be −ln 0.3 = 1.20. Always read which word is gold.'])}
+<p>0.6 for the right word costs 0.51. 0.05 costs 2.99. Six times as much. The model isn&rsquo;t only punished for being wrong but for having been sure while being wrong. And in the last line there is something to be careful about: first look at which word is the right one. In the second example the slide only works out if it is the third.</p>
 {viz('celoss')}
-<p>Teacher forcing: during training the input at step t + 1 is the true word from the corpus, not the word the model predicted. The losses for "students", "opened", "their" and "exams" are added and averaged. Computing over the whole corpus at once is too expensive, so we use stochastic gradient descent on a sentence or a batch of sentences.</p>
+<p>Set which place is the right one, and look at how the cost jumps. Then give a perfect row at the bottom: 1, 1, 1, 1. Cost 0, perplexity 1.</p>
 {note('Why cross-entropy: logs turn products of probabilities into sums, confident wrong answers are penalised hard, and the gradient with softmax is simply ŷ − y, which is stable.', 'tip')}
 {deep('exposure bias', '<p>Teacher forcing means the model never sees its own mistakes during training, but at generation time it must continue from its own outputs. This mismatch is called exposure bias. Scheduled sampling (Bengio et al. 2015) gradually replaces gold inputs with model samples during training.</p>')}
+<p>This box describes the price of teacher forcing. In the dictation there was always somebody next to it. In the exam the child is on its own. It writes &ldquo;mouse&rdquo;, and now it has to go on from &ldquo;mouse&rdquo;, something it has never practised. The model has this problem when it is writing. A small slip at the beginning, and it is in an area where it has never been, and it gets worse and worse. As a remedy you can let it go on from its own word now and then during training.</p>
 ''', kw=['cross-entropy', 'teacher forcing', 'BPTT', 'SGD', '0.51 and 2.99'])
 
 K.lesson('perplexity', 'Perplexity and generating text', f'''
-<p>The standard metric for language models is perplexity: the inverse probability of the corpus, normalised by the number of words. It equals the exponential of the cross-entropy loss. Lower is better.</p>
+<h3>In front of how many doors</h3>
+<p>You already know this number. It says in front of how many equally good doors the model is standing on average. For a neural network it is even easier to get than before: take the cost that you have been looking at the whole time in training, and calculate e to the power of it. Done.</p>
 {fxs(fx('Perplexity', 'PP = ∏<sub>t=1</sub><sup>T</sup> (' + frac('1', 'P<sub>LM</sub>(x<sup>(t+1)</sup> | x<sup>(t)</sup>, ..., x<sup>(1)</sup>)') + ')<sup>1/T</sup> = exp(J(θ))', 'J is the average cross-entropy in natural logs.', key=True),
      fx('Meaning', 'PP = k ⇔ the model is as unsure as a uniform choice among k words', 'A perfect model has PP = 1. Guessing uniformly over V gives PP = |V|.'))}
 {table(['Perplexity', 'Interpretation from the slide'], [['1.44', 'on average the model chooses between about 1.44 words: confident and mostly right'], ['4.07', 'the model is confused, almost guessing among 4 words']])}
+<p>1.44 means: usually there is only one door, now and then two. 4.07 means: as if it had to choose between four each time. With a vocabulary of 50,000 words even that would be sensational. In the example from the slide it was a tiny one.</p>
 {code('ppl')}
-<p>Generation is autoregressive: feed a start token, sample a word from ŷ<sup>(1)</sup>, feed that word back as the next input, and repeat. RNNs serve three uses from the slides: text generation, sequence labelling (one output per word) and text classification (one output per sentence).</p>
+<p>Four words, with the chances 0.6, 0.3, 0.5 and 0.4. The costs are averaged, 0.83, and e to the power of it is 2.3. If you compare that with one quarter for each word, exactly 4 comes out. This is a good check for your own program: if you give it equal chances, the size of the vocabulary must come out.</p>
+<h3>How it writes by itself</h3>
+<p>Give it a sign for the beginning. It says how likely each word is. Draw one of them, as with a tombola. Give it this word as the next input. It says again how likely each one is. Draw again. And so on, until it draws the sign for the end. This is all that happens when a language model writes. It doesn&rsquo;t know how the sentence will end. It finds out at the same time as you.</p>
+<p>You can also use the notebook for other things. If you ask after each word, you can get a label for each, that is the next chapter. If you only ask at the end, you get one answer for the whole sentence, for instance whether a review was friendly.</p>
 {ladder(
     '<p>A language model guesses the next word. Old models counted short word groups. An RNN reads words one by one and keeps a memory, so it can use more of the sentence.</p>',
     '<p>An RNN applies the same weights at every step: h<sup>(t)</sup> = tanh(W<sub>h</sub>h<sup>(t−1)</sup> + W<sub>e</sub>e<sup>(t)</sup>). It is trained with the average cross-entropy using teacher forcing, and measured with perplexity = exp(J).</p>',
     '<p>The gradient through time is a product of Jacobians W<sub>h</sub><sup>T</sup>diag(tanh′). When their norms are below 1 it vanishes, above 1 it explodes. That limits how far back an RNN can learn, which motivates LSTM and GRU in chapter 3.3.</p>',
     '<p>Perplexity on benchmarks such as Penn Treebank fell from about 140 for n-gram models to about 80 with LSTMs and below 20 for large transformers on bigger corpora. Perplexity is only comparable between models with the same vocabulary and tokenisation.</p>')}
+<h3>A second example: the ferry captain&rsquo;s log at Porvoo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Porvoo in Finland, Eero takes tourists along the river to the islands in summer. He is 71 and has decided to stop next year. His granddaughter Siiri is going to take over the boat. For one summer she comes along on every trip, and he wants to pass on to her what he knows.</p>
+<p>At first he tries it with cards. On each there is what to do when. &ldquo;Wind from the west, two boats at the jetty: start slowly.&rdquo; After a week there are 300 cards, and she never finds the right one. What was there on Tuesday is on no card. &ldquo;It was nearly the same,&rdquo; says Eero. &ldquo;Only with a drizzle.&rdquo; &ldquo;But nearly isn&rsquo;t on the card.&rdquo;</p>
+<p>So they do it differently. Siiri gets a slate, no larger than a hand. After every bend she wipes something away and writes something new. How the wind is. Whether somebody is feeling ill. That the engine sounded odd at the bridge. There isn&rsquo;t room for more. After an hour only what is important is still there.</p>
+<p>&ldquo;What does it say?&rdquo; asks Eero at the fifth island. &ldquo;Wind turned, child at the back is pale.&rdquo; &ldquo;And the engine?&rdquo; She looks at the slate. It isn&rsquo;t there any more. She had needed the space. &ldquo;It was two hours ago,&rdquo; she says. &ldquo;It was the most important thing,&rdquo; says Eero.</p>
+<p>While she is practising, he stands next to her and says at each bend what he would have done. Even if she had steered differently, he puts the boat where it would have been with him, and from there she goes on. She learns quickly. In August she steers alone for the first time. At the second bend she is a bit too far to the left. Nobody corrects it. At the third she is even further to the left, and she has never been here before. She has to think for the first time.</p>
+<p>&ldquo;That was good,&rdquo; says Eero in the evening. &ldquo;You were nearly on the sandbank.&rdquo; &ldquo;And that was good?&rdquo; &ldquo;Now you know the way back from there.&rdquo;</p>
+<p>For next year she has bought a second slate. On it she only writes what must on no account be wiped away.</p>
+<h3>A wrong belief: the RNN remembers the whole text</h3>
+<p>It has read all of it, that is true. But everything has to fit into the same row of numbers, whether it was five words or five thousand. And at each step what was there before is multiplied and squashed again. After twenty or thirty words very little is left of the first one. In theory it could keep it. In practice it hardly ever learns to. The person with the notebook has good intentions, but they press down too hard with the rubber.</p>
+<h3>What you should take with you</h3>
+<p>Counting models have a short memory and are helpless with everything new. With addresses similar words help each other, but the window remains fixed. An RNN has one notebook and one set of rules for every step, and so it doesn&rsquo;t get larger if the text gets longer. In training it is told the right word after each guess, and its cost is the surprise. e to the power of the average cost is the perplexity. What it can&rsquo;t do well is remember for a long time, and that is what chapter 3.3 is about.</p>
+<p>Something for today: let somebody read you a story, and take only a card the size of a bank card. After each paragraph you may write on it, but only as much as fits. At the end tell the story from the card. Notice what you wiped away and would have needed.</p>
 ''', kw=['perplexity', 'exp of cross-entropy', 'autoregressive generation', '1.44 and 4.07'])
 
 # ---------------------------------------------------------------- quiz

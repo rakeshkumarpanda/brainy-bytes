@@ -1,0 +1,289 @@
+{
+"as:evolve": {
+"go": {
+"sha": "44a3e5ac51a5ef96",
+"wants": [
+"[\"age\",\"city\"]",
+"[\"id\"]",
+"\"FULL\"",
+"\"BACKWARD\"",
+"\"FORWARD\"",
+"\"NONE\""
+],
+"run": true
+},
+"java": {
+"sha": "d3a8d1003fcedf08",
+"wants": [
+"[age, city]",
+"[id]",
+"FULL",
+"BACKWARD",
+"FORWARD",
+"NONE"
+],
+"run": true
+},
+"javascript": {
+"sha": "cc902bcf93fc0d84",
+"wants": [
+"[\"age\",\"city\"]",
+"[\"id\"]",
+"\"FULL\"",
+"\"BACKWARD\"",
+"\"FORWARD\"",
+"\"NONE\""
+],
+"run": true
+},
+"rust": {
+"sha": "24f0e5a0bd3947ed",
+"wants": [
+"[\"age\", \"city\"]",
+"[\"id\"]",
+"\"FULL\"",
+"\"BACKWARD\"",
+"\"FORWARD\"",
+"\"NONE\""
+],
+"run": true
+},
+"typescript": {
+"sha": "e1ee0612c864ff93",
+"wants": [
+"[\"age\",\"city\"]",
+"[\"id\"]",
+"\"FULL\"",
+"\"BACKWARD\"",
+"\"FORWARD\"",
+"\"NONE\""
+],
+"run": true
+}
+},
+"as:varints": {
+"go": {
+"sha": "b9e80a6805d19f6a",
+"wants": [
+"\"9601\"",
+"\"007f8001\"",
+"[5,300,2000000,0]",
+"\"broken\"",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "24125d9f0b34c6e0",
+"wants": [
+"9601",
+"007f8001",
+"[5, 300, 2000000, 0]",
+"broken",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "47c8d8329658f1dd",
+"wants": [
+"\"9601\"",
+"\"007f8001\"",
+"[5,300,2000000,0]",
+"\"broken\"",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "b358658e21585bc0",
+"wants": [
+"\"9601\"",
+"\"007f8001\"",
+"\"[5, 300, 2000000, 0]\"",
+"\"broken\"",
+"\"[]\""
+],
+"run": true
+},
+"typescript": {
+"sha": "e270e65995479e72",
+"wants": [
+"\"9601\"",
+"\"007f8001\"",
+"[5,300,2000000,0]",
+"\"broken\"",
+"[]"
+],
+"run": true
+}
+},
+"avro": {
+"go": {
+"sha": "99a6ed91ffd2f3a1",
+"out": "spec example: 36 06 66 6f 6f\nold data, new reader: {id: 27, name: \"Asha\", city: \"unknown\"}\nnew data, old reader: {id: 27, name: \"Asha\"}\na new field without a default: no value and no default for age\nread with the wrong schema: {id: -58, name: \"\\bA\"}",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5f69732d4d0bcc1b",
+"out": "spec example: 36 06 66 6f 6f\nold data, new reader: {id: 27, name: Asha, city: unknown}\nnew data, old reader: {id: 27, name: Asha}\na new field without a default: no value and no default for age\nread with the wrong schema: {id: -58, name: \\x08A}",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0f32532b756ba5af",
+"out": "spec example: 36 06 66 6f 6f\nold data, new reader: { id: 27, name: 'Asha', city: 'unknown' }\nnew data, old reader: { id: 27, name: 'Asha' }\na new field without a default: no value and no default for age\nread with the wrong schema: { id: -58, name: '\\bA' }",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "db9303096f64581d",
+"out": "spec example: 36 06 66 6f 6f\nold data, new reader: {id: 27, name: \"Asha\", city: \"unknown\"}\nnew data, old reader: {id: 27, name: \"Asha\"}\na new field without a default: no value and no default for age\nread with the wrong schema: {id: -58, name: \"\\u{8}A\"}",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "f886a8f7cc57fe32",
+"out": "spec example: 36 06 66 6f 6f\nold data, new reader: { id: 27, name: 'Asha', city: 'unknown' }\nnew data, old reader: { id: 27, name: 'Asha' }\na new field without a default: no value and no default for age\nread with the wrong schema: { id: -58, name: '\\bA' }",
+"run": true,
+"step": true
+}
+},
+"compat": {
+"go": {
+"sha": "a69db9a8a792c5fd",
+"out": "add city with a default     full      any order\nadd city without a default  forward   writers first\nremove email                backward  readers first\nrename email to mail        none      needs a plan\nchange id to a string       none      needs a plan",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2a74f7e05a79fe8d",
+"out": "add city with a default     full      any order\nadd city without a default  forward   writers first\nremove email                backward  readers first\nrename email to mail        none      needs a plan\nchange id to a string       none      needs a plan",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "54e5dbd3a11243e5",
+"out": "add city with a default     full      any order\nadd city without a default  forward   writers first\nremove email                backward  readers first\nrename email to mail        none      needs a plan\nchange id to a string       none      needs a plan",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "a8d38b305112cf7c",
+"out": "add city with a default     full      any order\nadd city without a default  forward   writers first\nremove email                backward  readers first\nrename email to mail        none      needs a plan\nchange id to a string       none      needs a plan",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "33953f3c2e14611c",
+"out": "add city with a default     full      any order\nadd city without a default  forward   writers first\nremove email                backward  readers first\nrename email to mail        none      needs a plan\nchange id to a string       none      needs a plan",
+"run": true,
+"step": true
+}
+},
+"jsontrap": {
+"go": {
+"sha": "cd5ca614b90379d8",
+"out": "{\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"],\"7\":\"seven\"}\nsame again? false -> {\"7\":\"seven\",\"id\":9007199254740992,\"price\":0.1,\"tags\":[\"new\",\"gift\"]}\na browser reads the id as 9007199254740992\nsent as text it is safe: 9007199254740993\nbytes: {\"photo\":\"iVBORw==\"}\n46 bytes as JSON, 12 bytes packed: b1 04 00 00 80 7e 4c 69 00 00 ac 41",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "09f73f69586dc037",
+"out": "{\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"],\"7\":\"seven\"}\nsame again? false -> {\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"],\"7\":\"seven\"}\na browser reads the id as 9007199254740992\nsent as text it is safe: 9007199254740993\nbytes: {\"photo\":[-119,80,78,71]}\n46 bytes as JSON, 12 bytes packed: b1 04 00 00 80 7e 4c 69 00 00 ac 41"
+},
+"javascript": {
+"sha": "b4a03b5d030a2a5c",
+"out": "{\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"],\"7\":\"seven\"}\nsame again? false -> {\"7\":\"seven\",\"id\":9007199254740992,\"price\":0.1,\"tags\":[\"new\",\"gift\"]}\na browser reads the id as 9007199254740992\nsent as text it is safe: 9007199254740993\nbytes: {\"photo\":{\"0\":137,\"1\":80,\"2\":78,\"3\":71}}\n46 bytes as JSON, 12 bytes packed: b1 04 00 00 80 7e 4c 69 00 00 ac 41",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b953228c2cc69fdb",
+"out": "{\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"],\"7\":\"seven\"}\nsame again? false -> {\"7\":\"seven\",\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"]}\na browser reads the id as 9007199254740992\nsent as text it is safe: \"9007199254740993\"\nbytes: {\"photo\":[137,80,78,71]}\n46 bytes as JSON, 12 bytes packed: b1 04 00 00 80 7e 4c 69 00 00 ac 41"
+},
+"typescript": {
+"sha": "0caecd3863f5e322",
+"out": "{\"id\":9007199254740993,\"price\":0.1,\"tags\":[\"new\",\"gift\"],\"7\":\"seven\"}\nsame again? false -> {\"7\":\"seven\",\"id\":9007199254740992,\"price\":0.1,\"tags\":[\"new\",\"gift\"]}\na browser reads the id as 9007199254740992\nsent as text it is safe: 9007199254740993\nbytes: {\"photo\":{\"0\":137,\"1\":80,\"2\":78,\"3\":71}}\n46 bytes as JSON, 12 bytes packed: b1 04 00 00 80 7e 4c 69 00 00 ac 41",
+"run": true,
+"step": true
+}
+},
+"proto": {
+"go": {
+"sha": "44690576f6fe42a9",
+"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {id: 150, name: Asha} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {id: 150, full_name: Asha, city: Pune}\nnew program reads old data: {id: 7, full_name: Bilal}\nnumber 2 used again: {id: 150, phone: Asha}",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "b7958521967c7bcf",
+"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {id=150, name=Asha} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {id=150, full_name=Asha, city=Pune}\nnew program reads old data: {id=7, full_name=Bilal}\nnumber 2 used again: {id=150, phone=Asha}",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "229ec0b95f7070f8",
+"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {\"id\":150,\"name\":\"Asha\"} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {\"id\":150,\"full_name\":\"Asha\",\"city\":\"Pune\"}\nnew program reads old data: {\"id\":7,\"full_name\":\"Bilal\"}\nnumber 2 used again: {\"id\":150,\"phone\":\"Asha\"}",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "736b2e842b71e52d",
+"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {id: 150, name: Asha} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {id: 150, full_name: Asha, city: Pune}\nnew program reads old data: {id: 7, full_name: Bilal}\nnumber 2 used again: {id: 150, phone: Asha}",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e4f14081874b3f08",
+"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {\"id\":150,\"name\":\"Asha\"} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {\"id\":150,\"full_name\":\"Asha\",\"city\":\"Pune\"}\nnew program reads old data: {\"id\":7,\"full_name\":\"Bilal\"}\nnumber 2 used again: {\"id\":150,\"phone\":\"Asha\"}",
+"run": true,
+"step": true
+}
+},
+"registry": {
+"go": {
+"sha": "15ca6bcd20fd58eb",
+"out": "version 1         200 {id: 0}\ncity, no default  409 {error: not backward compatible: city has no default}\ncity, default     200 {id: 1}\nmessage: 00 00 00 00 01 36 08 72 69 63 65 08 50 75 6e 65\nthe reader asks for schema 1 -> [id item city]"
+},
+"java": {
+"sha": "8659490c01ec9597",
+"out": "version 1         200 {\"id\":0}\ncity, no default  409 {\"error\":\"not backward compatible: city has no default\"}\ncity, default     200 {\"id\":1}\nmessage: 00 00 00 00 01 36 08 72 69 63 65 08 50 75 6e 65\nthe reader asks for schema 1 -> [id, item, city]"
+},
+"javascript": {
+"sha": "00826852904b237d",
+"out": "version 1         200 { id: 0 }\ncity, no default  409 { error: 'not backward compatible: city has no default' }\ncity, default     200 { id: 1 }\nmessage: 00 00 00 00 01 36 08 72 69 63 65 08 50 75 6e 65\nthe reader asks for schema 1 -> [ 'id', 'item', 'city' ]"
+},
+"rust": {
+"sha": "db44bbcfb7811752",
+"out": "version 1         200 {\"id\":0}\ncity, no default  409 {\"error\":\"not backward compatible: city has no default\"}\ncity, default     200 {\"id\":1}\nmessage: 00 00 00 00 01 36 08 72 69 63 65 08 50 75 6e 65\nthe reader asks for schema 1 -> [\"id\",\"item\",\"city\"]"
+},
+"typescript": {
+"sha": "52fd38bc42ff0ae8",
+"out": "version 1         200 { id: 0 }\ncity, no default  409 { error: 'not backward compatible: city has no default' }\ncity, default     200 { id: 1 }\nmessage: 00 00 00 00 01 36 08 72 69 63 65 08 50 75 6e 65\nthe reader asks for schema 1 -> [ 'id', 'item', 'city' ]"
+}
+},
+"rollout": {
+"go": {
+"sha": "c50e574228fa932a",
+"out": "rename in one step\n  old program: column \"name\" of relation \"person\" does not exist\n  new program: [\"Asha\" \"Chen\"]\nexpand, copy, contract\n  old program: [\"Asha\" \"Bilal\"]\n  new program: [\"Asha\" \"Bilal\" \"Chen\"]\n  old program: [\"Asha\" \"Bilal\" \"Chen\" \"Dina\"]\n  new program: [\"Asha\" \"Bilal\" \"Chen\" \"Dina\" \"Emil\"]"
+},
+"java": {
+"sha": "3ebf92f9978c5283",
+"out": "rename in one step\n  old program: column \"name\" of relation \"person\" does not exist\n  new program: [Asha, Chen]\nexpand, copy, contract\n  old program: [Asha, Bilal]\n  new program: [Asha, Bilal, Chen]\n  old program: [Asha, Bilal, Chen, Dina]\n  new program: [Asha, Bilal, Chen, Dina, Emil]"
+},
+"javascript": {
+"sha": "42db6281443537d8",
+"out": "rename in one step\n  old program: column \"name\" of relation \"person\" does not exist\n  new program: [ 'Asha', 'Chen' ]\nexpand, copy, contract\n  old program: [ 'Asha', 'Bilal' ]\n  new program: [ 'Asha', 'Bilal', 'Chen' ]\n  old program: [ 'Asha', 'Bilal', 'Chen', 'Dina' ]\n  new program: [ 'Asha', 'Bilal', 'Chen', 'Dina', 'Emil' ]"
+},
+"rust": {
+"sha": "8526117e2df1ab42",
+"out": "rename in one step\n  old program: column \"name\" of relation \"person\" does not exist\n  new program: [\"Asha\", \"Chen\"]\nexpand, copy, contract\n  old program: [\"Asha\", \"Bilal\"]\n  new program: [\"Asha\", \"Bilal\", \"Chen\"]\n  old program: [\"Asha\", \"Bilal\", \"Chen\", \"Dina\"]\n  new program: [\"Asha\", \"Bilal\", \"Chen\", \"Dina\", \"Emil\"]"
+},
+"typescript": {
+"sha": "387cac65ceeaa92f",
+"out": "rename in one step\n  old program: column \"name\" of relation \"person\" does not exist\n  new program: [ 'Asha', 'Chen' ]\nexpand, copy, contract\n  old program: [ 'Asha', 'Bilal' ]\n  new program: [ 'Asha', 'Bilal', 'Chen' ]\n  old program: [ 'Asha', 'Bilal', 'Chen', 'Dina' ]\n  new program: [ 'Asha', 'Bilal', 'Chen', 'Dina', 'Emil' ]"
+}
+}
+}

@@ -34,17 +34,33 @@ print("still active:", [sid for sid, s in sessions.items() if s["active"]])
 ''')
 
 K.lesson('parts', 'The parts of a zero trust decision', f'''
-{talk('NIST SP 800-207 describes the brain of zero trust in three parts. The policy enforcement point, or PEP, sits in front of the resource, such as a proxy, gateway or app, and lets traffic through only when told. The policy engine, or PE, makes the decision using a trust algorithm. The policy administrator, or PA, carries the decision to the PEP, for example by opening a session or giving a token. The engine reads signals from many sources: the identity system, device management, threat intelligence, activity logs, certificates and the SIEM. The animation follows one request through.')}
+<h3>The guard, the judge and the messenger</h3>
+<p>In front of a courtroom stands a guard. Somebody wants to come in. The guard does not decide by themselves. They ask the judge inside. The judge looks into the files, thinks, and says: &ldquo;Yes, but only for the first hour.&rdquo; An usher brings this answer to the guard and hands over a visitor&rsquo;s badge. Now the guard opens the door.</p>
+<p>Three people, three tasks. If one were to do everything, it would be quicker. But then every guard would have to know all the files, and with two hundred doors there would be two hundred different judges.</p>
+<p>NIST has given these three names. The guard is the policy enforcement point, PEP. It stands in the way of every request. The judge is the policy engine, PE. It decides. The usher is the policy administrator, PA. It passes on the decision and issues the badge, for example a token.</p>
 {viz('ztpe')}
+<p>In the animation Ana opens the payroll while she is travelling. The guard stops the request and asks. The judge gathers the signals: logged in with a passkey, 40 points. The device is in order, 25. She is not in her usual place, 0. No strange attempts recently, 20. Together that makes 85, and the payroll demands 85. It is just enough.</p>
+<p>Now take the second suggestion: the laptop is an unknown one. 25 points are missing, 60 remain, and that is too little. With the third she wants to go to the wiki with exactly the same signals. The wiki demands only 50, so she may. The same person, the same moment, two different answers, because the value of what is behind the door is different.</p>
 {table(['Part', 'Job', 'Real examples'], [
     ['Policy enforcement point (PEP)', 'Lets the request through or not', 'Identity aware proxy, API gateway, app middleware'],
     ['Policy engine (PE)', 'Decides with a trust algorithm', 'Conditional Access engine, OPA or Cedar service'],
     ['Policy administrator (PA)', 'Tells the PEP, issues session or token', 'Token service, proxy controller'],
     ['Data sources', 'Signals for the decision', 'IdP, MDM, EDR, threat intel, SIEM, PKI']])}
+<h3>Where the judge gets the files from</h3>
+<p>A judge without files can only guess. So the most important part of the work is not the engine but what goes into it. The identity provider says who is there and how they logged in. The device management says how the laptop is doing. The logs say what is normal for this person. Lists of known dangerous addresses come from outside.</p>
+<p>Before you buy an engine, go through this list and ask for each source: do we have this at all, is it correct, and how old is it? If the list of the devices is from last month, then the judge is deciding about last month.</p>
+<h3>Where the guard may stand</h3>
+<p>The guard can stand in different places, and each has advantages. In front of the application, as a proxy: then the application does not have to be changed, not even the one from 2009. But the proxy sees only that somebody opens a page. It does not know that on this page there are three buttons, and that one of them is dangerous.</p>
+<p>Inside the application: then the guard can check every individual button. In exchange somebody has to build it in, and for a purchased program that is not possible.</p>
+<p>Between the services, in a mesh: then it checks which program is speaking to which. About the person behind it, it knows only what the program tells it.</p>
+<p>Most companies need two of them. A proxy in front as a rough filter, &ldquo;may Ana go into the payroll at all?&rdquo;, and inside a finer one, &ldquo;may she see this one salary?&rdquo;. It is like a hospital: at the entrance somebody asks about your appointment, and in front of the operating theatre there is one more door.</p>
 ''', kw=['policy engine', 'policy administrator', 'policy enforcement point', 'PE', 'PA', 'PEP', 'NIST SP 800-207', 'data sources', 'signals'])
 
 K.lesson('algo', 'Trust algorithms: rules or scores', f'''
-{talk('NIST describes two styles of trust algorithm. Criteria based: a list of things that must all be true, such as passkey sign in, compliant device and allowed country. Score based: signals add up to a confidence score, and each resource needs a minimum score, with more sensitive resources needing more. It also separates singular algorithms, which look at one request on its own, from contextual ones, which also look at recent history, such as ten failed pushes in five minutes. In September 2022 an attacker with a contractor’s purchased password kept sending MFA push requests until one was accepted, then found a script on a network share holding privileged credentials. A contextual engine would have flagged the burst of pushes.')}
+<h3>A checklist or a school report</h3>
+<p>There are two ways of arriving at a decision.</p>
+<p>The first is a checklist, as before the take-off of an aeroplane. Passkey: yes. Device in order: yes. Permitted country: yes. If one point is missing, one does not fly. It is easy to understand, and one can say precisely why something was refused.</p>
+<p>The second is a report with marks. Each signal gives points, and in the end the sum counts. Somebody who is in an unusual place can make up for it with an especially strong login. This is more flexible, and it suits the fact that signals are seldom clear.</p>
 {poly('score', 'A score based trust algorithm with per resource thresholds', py=r"""
 WEIGHTS = {"passkey": 40, "compliant_device": 25, "usual_location": 15, "no_recent_failures": 20}
 NEEDS = {"wiki": 50, "mail": 60, "payroll": 85}
@@ -102,36 +118,69 @@ console.log(decide("payroll", good));
 console.log(decide("payroll", travel));
 console.log(decide("wiki", burst));
 """)}
+<p>In the program all the weights are at the top. Let us calculate the three cases by hand. In the first all signals are good: 40 + 25 + 15 + 20 = 100, the payroll demands 85, allowed. In the second Ana is travelling, 15 are missing, 85 remain, just enough. The third is the interesting one: no passkey, and there were many failed attempts just now. Only 25 + 15 = 40 remain. That is not even enough for the wiki.</p>
+<p>&ldquo;Step up or deny&rdquo; is a good answer here. Before you refuse somebody, give them the opportunity to prove more: &ldquo;Please put your finger on the sensor.&rdquo; For the genuine Ana that takes two seconds. For somebody with her stolen password it is the end.</p>
+<h3>The weakness of points</h3>
+<p>Points look exact, but somebody has thought them up. Why is a passkey worth 40 and not 45? There is no natural law for this. So two warnings. Do not let anything dangerous be compensated for: if it is known that a laptop is infected, no other mark may help. Such things belong in a checklist before the points. And try the weights out on the records of the last month before you use them: how many honest people would have been refused, and would the known attacks have been noticed?</p>
+<p>In practice many use both: first a few hard conditions, then points for the rest.</p>
+<h3>A single push or thirty</h3>
+<p>A request can be examined by itself. Or one can look at what came before.</p>
 {case('Uber', 'September 2022', 'A purchased contractor password, repeated MFA pushes until one was accepted, then hard coded privileged credentials on a network share.', 'Phishing resistant MFA, number matching, contextual signals such as push bursts, and no credentials in scripts.')}
+<p>Look at this case through the eyes of an engine that sees only the individual request. Somebody confirmed a push message. Password right, second factor right, come in. Everything is in order.</p>
+<p>An engine with a memory sees something else. In the past hour there were thirty requests, and twenty-nine were refused. Then suddenly a yes, at a time when this person is normally asleep. No human being would call this &ldquo;in order&rdquo;. This is called a contextual decision. Whoever has a memory sees patterns, and most attacks are visible only as a pattern.</p>
+<p>Of course the memory has to be somewhere, and this costs storage and thought. Begin with two or three patterns that are really bad: many refused requests, two places that are too far apart, a new device together with a new country.</p>
 ''', kw=['trust algorithm', 'criteria based', 'score based', 'singular', 'contextual', 'risk score', 'Uber 2022', 'MFA fatigue', 'step up'])
 
 K.lesson('continuous', 'Continuous evaluation', f'''
-{talk('Checking only at sign in leaves a gap. If an admin disables an account or a laptop is found infected one minute after sign in, the old token may keep working for an hour. Continuous evaluation closes the gap. The OpenID Shared Signals Framework, with the CAEP and RISC profiles finalised in September 2025, lets identity providers and apps send each other events such as session revoked, credential changed or device compliance changed, almost in real time. Microsoft calls its version Continuous Access Evaluation. The program shows sessions ending when events arrive.')}
-{run('caep')}
+<h3>The guard who asks again</h3>
+<p>A bouncer lets somebody in at nine o&rsquo;clock. At ten this person begins to break glasses. The bouncer says: &ldquo;They showed me their ticket at nine. I will check again at midnight.&rdquo; No one would employ this bouncer.</p>
+<p>But a great many systems work like this. At the login everything is checked. Then there is a token for an hour. If the laptop is found to be infected five minutes later, or the account is blocked, the token goes on working for 55 minutes. In this time a program can copy a great deal.</p>
+<p>Making the lifetime shorter helps up to a point. With five minutes the whole system would be busy with renewing. The better way is that somebody reports when something happens.</p>
 {flow('Continuous evaluation with shared signals', [
     ('Device management', 'Identity provider', 'Ana’s laptop is no longer compliant (malware found)'),
     ('Identity provider', 'Payroll app', 'CAEP event: device-compliance-change for ana'),
     ('Payroll app', 'Payroll app', 'End Ana’s session now, not when the token expires'),
     ('Ana', 'Payroll app', 'Next click asks her to sign in from a compliant device')])}
+<p>This is what the Shared Signals Framework is for. It is a common language for messages between systems, with a vocabulary for sessions (CAEP) and one for accounts (RISC). The device management notices something. It tells the identity provider. The identity provider tells all the applications that have registered. Each one ends the session at once. It is the difference between a letter once an hour and a telephone call.</p>
+{run('caep')}
+<p>The program has three sessions. First comes the message that Ana&rsquo;s device is no longer healthy. Only her session in the payroll is ended, because it demands a healthy device. Her e-mails continue. Then her password is reset. Now the remaining session ends as well. Ben is not affected by any of this. Notice how precise this is: it does not affect everybody, and it does not affect everything. The answer fits the event.</p>
+<h3>What an application has to be able to do</h3>
+<p>This only works if the application can really end a session. Try it out. Many applications write the token once into a cookie and never ask again. There the best message has no effect. If you are building something yourself, then keep a small list of the sessions that have been ended, and look in it with each request. It is short, since an entry can be deleted as soon as the token would have expired anyway.</p>
+<h3>Three messages and three answers</h3>
+<p>Not every message deserves the same reaction. If you treat all of them alike, then either people are constantly thrown out or nothing happens.</p>
+<p>&ldquo;The session was revoked.&rdquo; Somebody has decided this on purpose, for example because of a theft. End it immediately, everywhere, without asking.</p>
+<p>&ldquo;The device is no longer compliant.&rdquo; It may be an infection, or it may be an update that is three days late. So look at the thing behind the door. End the payroll. For the wiki it is enough to demand a new check at the next opportunity.</p>
+<p>&ldquo;The risk of this person has risen.&rdquo; That is a suspicion and not a fact. Do not throw anybody out for a suspicion. Demand a fresh proof with the next sensitive action. If it was really Ana, then she puts her finger on the sensor and works on.</p>
+<p>Write down such a table for your own applications: in the rows the messages, in the columns the applications, and in each field one word. It fits on half a page and saves a discussion at three in the morning.</p>
 ''', kw=['continuous evaluation', 'Shared Signals Framework', 'CAEP', 'RISC', 'Continuous Access Evaluation', 'session revoked', 'credential change', 'real time'])
 
 K.lesson('build', 'Building a policy layer that lasts', f'''
-{talk('Keep policies in one place, written as code, tested, and reviewed like any change. Start in report only mode, which logs what would have been blocked, before enforcing. Give every policy an owner and a reason. Log every decision with the signals used, so investigators can see why access was given. And plan for failure: decide in advance whether a PEP should fail open or closed if the engine cannot be reached, resource by resource.')}
+<h3>The law books of a small country</h3>
+<p>If you have twenty rules, you know them by heart. With two hundred nobody knows any more why number 87 exists. Somebody wrote it in 2023 for a project that has long been finished. Nobody dares to delete it, since something could happen. So the collection grows, and at some point nobody can say any more what will happen with a particular request.</p>
 {table(['Practice', 'Why'], [
     ['Policies as code with tests', 'Changes are reviewed and can be rolled back'],
     ['Report only first', 'See the effect before blocking real people'],
     ['Decision logs with signals', 'Investigations and audits'],
     ['Owner and reason per policy', 'Nobody fears deleting old rules'],
     ['Fail open or closed, per resource', 'Outages do not become breaches or full stops by accident']])}
+<p>Two of the points in the table deserve a longer look.</p>
+<p>Report only means that a new rule first only notes down what it would have done. After a week you look at the list. There is the director who logs in from the aeroplane every Tuesday. There is the old printer. There is the nightly job of which nobody knew. Each of them would have been a morning of excitement, and now it is a line in a list. Only when the list contains nothing surprising any more do you switch the rule on.</p>
+<p>And the record of the decisions must also contain the reasons. &ldquo;Refused&rdquo; does not help anybody. &ldquo;Refused, score 60, needed 85, missing: compliant device&rdquo; helps the person on the phone, the investigator after an incident and the auditor. Six months later you will still be able to say why somebody got in on 3 March.</p>
+<h3>If the judge is ill</h3>
+<p>What happens if the engine does not answer? There are two possibilities. Fail closed: all doors shut. Nobody gets in who should not, and nobody else either. Fail open: all doors open. Work goes on, and an attacker who can bring down the engine has a free path.</p>
+<p>Neither is always right. For the payroll and the administration take closed. For the menu of the canteen take open. In a hospital a locked door can cost a life, and there it has to be possible to get through in an emergency, with a record that is examined afterwards. The important part is that you decide this beforehand, for each thing separately, and write it down. Otherwise the program decides at three in the morning, and it will do whatever its developer happened to regard as the simplest at the time.</p>
+<p>And make the engine robust. All doors depend on it now. It must run several times, in several places, and each guard should be able to remember the last answer for a short while.</p>
 {ladder(
     '<p>A guard (PEP), a judge (PE) and a messenger (PA).</p>',
     '<p>Signals, criteria and score based algorithms.</p>',
     '<p>Contextual signals, shared signals, continuous evaluation.</p>',
     '<p>Policy operations: tests, report only, decision logs, failure modes.</p>')}
+<p>A wrong belief: &ldquo;With an engine like this we can automate everything and do not need people any more.&rdquo; An engine carries out what somebody has thought. Whether the rules still fit the company is something that a person has to ask, best of all twice a year, with each owner of a rule.</p>
 {grow('Explain guard, judge and messenger.', 'Write a score based policy.', 'Run a policy platform.')}
 ''', kw=['report only mode', 'decision logs', 'fail open', 'fail closed', 'policy owner', 'policy testing'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>A decision has three parts: the PEP holds up the request, the policy engine decides, and the policy administrator passes on the result. The engine is only as good as the signals it receives. It works with a checklist or with points, and more valuable things demand more. With a memory it recognises patterns such as many refused requests, which a single look would miss. With shared signals a session ends when something happens and not only when the token expires. Rules are tested, observed first, given an owner, and for a failure it is decided in advance whether the door is open or closed.</p>
 {recap([
     '<b>Parts</b> (NIST SP 800-207): PEP enforces, PE decides, PA instructs, data sources feed signals.',
     '<b>Algorithms</b>: criteria or score based, singular or contextual. Uber 2022 shows why context matters.',

@@ -30,8 +30,11 @@ print("the person typed", user_code, "at the verification page on their own phon
 ''')
 
 K.lesson('pick', 'One flow does not fit every client', f'''
-{talk('OAuth calls each way of getting a token a grant. The authorization code grant with PKCE is right whenever a person is present and has a browser. But some clients have no person, such as a nightly billing job. Some have a person but no keyboard, such as a smart TV. Some need the person to approve on a different device, such as a bank call centre. OAuth has a grant for each, and the old implicit and password grants are no longer allowed by RFC 9700. The animation picks the grant for each situation.')}
+<h3>Not everybody comes through the main entrance</h3>
+<p>A hospital has several entrances. Visitors come through the hall, and somebody asks for their name. The ambulance has a ramp of its own. The lorry with the laundry goes to the yard at the back, and there is no visitor in it who could answer a question. Each entrance has different rules, because different people and things arrive there. What would be wrong is a side door that is always open because the lorry driver has no time.</p>
+<p>OAuth has several entrances too. Each is called a grant, a way of getting a token. The one that you know, the code with PKCE, is the hall for visitors. It needs a person and a browser. But what about a program that sends out invoices at three in the morning? There is no person there. What about a television? There is a person, but no keyboard.</p>
 {viz('ztgrant')}
+<p>The animation asks three questions. Is a person present? Is there a browser on this device? Is another party involved, for example a second device or a further service? With the web shop the answers lead to the code with PKCE. Choose the television, and then the order service, and follow how a different answer leads to a different entrance.</p>
 {table(['Situation', 'Grant', 'Standard'], [
     ['Person with a browser (web, mobile, desktop)', 'Authorization code with PKCE', 'RFC 6749, RFC 7636'],
     ['Service with no person', 'Client credentials', 'RFC 6749 sec. 4.4'],
@@ -39,15 +42,29 @@ K.lesson('pick', 'One flow does not fit every client', f'''
     ['Approve on your phone, started elsewhere', 'CIBA', 'OpenID CIBA Core 1.0'],
     ['Service calling another for a user', 'Token exchange', 'RFC 8693'],
     ['Keep a session going', 'Refresh token', 'RFC 6749 sec. 6']])}
+<p>Learn the first two lines by heart. They cover nine out of ten cases. The rest are for special situations, and you can look them up when you need them.</p>
+<p>You will not find two names in the table, implicit and password. They were in the original document from 2012 and are no longer used today. If somebody suggests the password grant to you because it is &ldquo;simple for our mobile app&rdquo;, then remember the printing shop that wanted the key to the house.</p>
+<h3>Three questions for an unknown program</h3>
+<p>Somebody comes to you and says: &ldquo;We need a token.&rdquo; Do not ask which grant they would like. Most people do not know, and those who do name the one from the last tutorial. Ask three questions.</p>
+<p>Who is sitting in front of it at the moment when the token is needed? If the answer is &ldquo;a person&rdquo;, then the person must agree, and you are with the code flow. If it is &ldquo;nobody&rdquo;, then you are with client credentials.</p>
+<p>Where is the program running? On a server that belongs to you it can keep a key. In a browser or on a phone it cannot, so it must not have a secret, and PKCE is all the more important.</p>
+<p>And on whose behalf does it act? If a service has received a request from Ana and wants to call another one for her, then it is the exchange.</p>
+<p>With these three answers you can reconstruct the table from this lesson by yourself, and you do not have to learn it by heart.</p>
 ''', kw=['grant types', 'choose a grant', 'authorization code', 'client credentials', 'device grant', 'CIBA', 'token exchange', 'implicit removed'])
 
 K.lesson('machine', 'Client credentials for machines', f'''
-{talk('When a backend job calls an API with nobody involved, it uses the client credentials grant. The service proves who it is and gets a token for itself. The weak spot is how it proves who it is. A shared client secret is a password that can leak into code or logs. Better options are private_key_jwt, where the service signs a short JWT with its own private key (RFC 7523, updated by RFC 10070 in November 2026), or mutual TLS with a client certificate. Best of all, in the cloud, is to have no stored secret at all, using workload identity, covered in the Cloud IAM section.')}
+<h3>The invoice at three in the morning</h3>
+<p>At night a program goes through all the orders of the day and creates invoices. For this it has to call the interface for customers. There is no Ana to ask. The program works on its own account.</p>
+<p>For this there are the client credentials. The program goes to the issuer and says: &ldquo;I am the billing job, and here is my proof.&rdquo; It receives a token on which there is not a person but the program itself. With this it works, and after an hour it fetches a new one.</p>
+<p>One thing is different from before: nobody has agreed, because there is nobody to agree. What this program may do is decided by an administrator beforehand. So here the principle of least privilege is especially important. The billing job may read orders and write invoices. It may not delete customers, even if that would be simpler to set up.</p>
+<h3>How does a program prove who it is</h3>
+<p>The simplest answer is a client secret, a long random text that both sides know. This is a password for programs, and it has all the weaknesses of a password and one more: it has to be written down somewhere, because a program cannot remember it. So it is in a configuration file. The file gets into the version control. A copy is in the backup. A colleague sends it to another in the chat. Two years later eleven people know it, three of whom have left the company, and nobody dares to change it because nobody knows where it is used everywhere.</p>
 {versus('Client secret', 'private_key_jwt or mTLS', [
     ['What is stored', 'A shared password', 'A private key, possibly in an HSM'],
     ['If the config leaks', 'Anyone can act as the service', 'The private key may stay safe in hardware'],
     ['Rotation', 'Manual, often forgotten', 'Publish a new public key, keep the old one briefly'],
     ['Zero trust fit', 'Weak', 'Strong']])}
+<p>The better answer is a pair of keys. The program keeps the private one and shows the issuer only the public one. For each request it writes itself a small letter: &ldquo;I am the billing job, this is for you, it is 3:00 and valid for one minute&rdquo;, and signs it. This is called <code>private_key_jwt</code>.</p>
 {poly('assert', 'Build the claims of a private_key_jwt client assertion', py=r"""
 import json
 
@@ -97,31 +114,58 @@ const c = clientAssertionClaims("billing-job", "https://id.example/token", 17000
 console.log(JSON.stringify(c).replace(/":/g, '": ').replace(/,"/g, ', "'));
 console.log("lifetime seconds:", c.exp - c.iat);
 """)}
+<p>The program shows the contents of such a letter. <code>iss</code> and <code>sub</code> are both the program itself, since it is vouching for itself. <code>aud</code> is the issuer, so that the letter cannot be used elsewhere. <code>exp</code> lies only 60 seconds after <code>iat</code>. And <code>jti</code> is a serial number so that the same letter is not accepted twice. If somebody reads along, they have a letter that is worthless after a minute.</p>
+<p>What is stolen in the end is always the thing that is lying around. With the secret that is the secret itself. With the pair of keys only the public part is lying around at the issuer.</p>
+<h3>Better still: nothing at all</h3>
+<p>In the cloud there is a third possibility. The environment in which the program runs already knows who it is, since it started it. It can issue the program a short-lived certificate, and the program shows this. Then there is no secret any more that somebody could write down, steal or forget to change. This is called workload identity, and there is a chapter of its own about it in the next part. If you are building something new, begin there.</p>
+<h3>What happens in the course of a night</h3>
+<p>Let us follow the billing job. At 2:59 it starts. In its memory it has a private key that it received from the vault. At 3:00:00 it writes its small letter, signs it and sends it to the issuer. The issuer looks up which public key belongs to <code>billing-job</code>, checks the signature, looks at the time, and notes the number <code>jti</code> so that this letter is not accepted a second time.</p>
+<p>At 3:00:01 the job has a token for an hour, with <code>orders.read</code> and <code>invoices.write</code>. It works through 80,000 orders. At 3:58 it notices that the token will expire soon, and it writes a new letter. There is no refresh token here, and none is needed, because the job can prove itself again at any time.</p>
+<p>At 4:20 it is finished. The token expires at 4:58 by itself. In the log of the interface there are 80,000 lines with &ldquo;billing-job&rdquo; and not with the name of a person who happened to be on duty when the thing was set up. In three months somebody will be glad about that.</p>
 ''', kw=['client credentials', 'machine to machine', 'client secret', 'private_key_jwt', 'RFC 7523', 'RFC 10070', 'mutual TLS', 'client authentication'])
 
 K.lesson('device', 'The device grant and device code phishing', f'''
-{talk('A smart TV cannot show a full sign in page. With the device authorization grant, RFC 8628, the TV shows a short code and a web address. You open the address on your phone, sign in there and type the code, while the TV politely polls until you approve. It is handy, and that is also the risk. Criminals start a device flow themselves and send the code to a victim in a chat message pretending to be a meeting invite. The victim signs in on the real site, types the code, and the criminal’s session receives the tokens. Microsoft reported a group it calls Storm-2372 doing this from August 2024 (blog of 13 February 2025), and in April 2026 described an AI assisted device code phishing campaign.')}
+<h3>The television without a keyboard</h3>
+<p>You buy a new television and want to log in to your film service. With the remote control you would have to type your e-mail address and a password with 20 characters, letter by letter with the arrow keys. Nobody wants to do that, and nobody wants to have somebody sitting beside them on the sofa while they do it.</p>
+<p>So the television shows a short code and an address: &ldquo;Go to example.com/tv on your phone and type in WDJB-MJHT.&rdquo; You take the phone, where you are already logged in, type the eight letters and confirm. A few seconds later the television says &ldquo;Welcome&rdquo;.</p>
+<p>What has happened? The television asked the issuer for a pair of codes. It shows you the short one. It keeps the long one to itself, and with it it keeps asking: &ldquo;Has somebody confirmed yet?&rdquo; As soon as you have confirmed, it gets the token as the answer.</p>
 {run('device')}
+<p>In the output you see the asking. After 5 seconds: not yet. After 10 seconds: not yet. After 15 seconds: here is the token. The issuer says how long the pause between two questions has to be, so that a million televisions do not bring it down.</p>
+<p>The same way is used by many programs on the command line, on a server without a screen for example.</p>
+<h3>How a helpful thing becomes a trap</h3>
+<p>Look closely: the person who types the code and the device that receives the token are two different ones. Nobody checks whether they are next to each other. With the television you know that they belong together, because you are looking at the screen.</p>
+<p>Now an attacker begins this process on their own computer. They receive a code. They write to you: &ldquo;Hello, here is the link for our meeting at 3 p.m. Please enter this code to join.&rdquo; The link leads to the genuine page of Microsoft. You check the address, it is right. You log in with your passkey, everything is genuine. You type in the code. And the attacker&rsquo;s computer receives the token.</p>
 {case('Storm-2372 device code phishing', 'Reported 13 February 2025', 'Fake meeting invites in chat apps carried device codes. Victims approved them on the real Microsoft page and gave away tokens.', 'Block the device code flow with conditional access for everyone who does not need it, teach staff that a sign in code from someone else is a red flag, and watch for device code sign ins.')}
+<p>This attack is so instructive because it contradicts everything that one has taught people. The address is right. The page is genuine. The passkey works. The only thing that is wrong is the origin of the code.</p>
 {note('Passkeys do not help here, because the victim really signs in on the real site. The fix is to switch the flow off where it is not needed.', 'warn')}
+<p>For people there is one simple rule: a code that somebody has sent you is never for you. Only type in a code that you can see on a device in front of you which you have just switched on yourself. For companies the answer is even simpler: switch this way off. Most people in an office never need it. For the few devices in meeting rooms you make an exception, limited to these devices and to the network of the office.</p>
 ''', kw=['device authorization grant', 'RFC 8628', 'user code', 'device code phishing', 'Storm-2372', 'polling', 'conditional access'])
 
 K.lesson('ciba', 'CIBA and token exchange', f'''
-{talk('CIBA, Client Initiated Backchannel Authentication from the OpenID Foundation, lets a bank agent or a shop till start a sign in, while you approve on your own banking app. Nothing is typed into the agent’s screen. Token exchange, RFC 8693, is for services. When the order service calls the payment service for you, it swaps your token for a new one with only the payment scope and the payment service as audience. Each hop gets just enough.')}
+<h3>Somebody else starts, and you decide</h3>
+<p>You call your bank. The person on the other end wants to see your account and says: &ldquo;To be sure that it is you, please tell me your date of birth and the last three transactions.&rdquo; You know by now that this is a weak check. And the reverse question is just as open: how do you know that you are talking to your bank?</p>
+<p>With CIBA it goes differently. The person at the bank types in your customer number and presses a button. A request appears in the banking app on your phone: &ldquo;A member of staff would like to open your account. Reference: CALL-4471.&rdquo; On the telephone the person says: &ldquo;You should now see the number 4471.&rdquo; You compare, lay your finger on the sensor, and their screen opens.</p>
 {flow('CIBA in a bank call centre', [
     ('Agent app', 'Authorization server', 'Start authentication for customer ana, with a short binding message'),
     ('Authorization server', 'Ana’s phone', 'Push: approve agent access? Message: CALL-4471'),
     ('Ana', 'Ana’s phone', 'Checks the message matches what the agent says, approves with a passkey'),
     ('Agent app', 'Authorization server', 'Polls or receives a ping, then gets tokens for this session')])}
+<p>Compare this with the television. There you typed a code from one device into another. Here you do not have to type anything. The request comes to you, to an app that you have known for a long time, and it contains a number that connects the two sides. This number is the important part. Without it an attacker could start a request at the very moment when you are expecting one.</p>
+<p>CIBA is used by banks, by insurance companies and at the tills of shops. For your own project you will probably not need it. But if you ever build something where an employee acts on behalf of a customer, then remember that there is something better than questions about the date of birth.</p>
+<h3>From service to service</h3>
+<p>The last entrance is the exchange of a token. You know it from the chapter on tokens: a service that has received a token from you swaps it for a smaller one before calling the next. In the animation this is the case &ldquo;order service calling payments&rdquo;. A person is involved, since it happens on their behalf, but they are not sitting in front of it at this moment.</p>
+<p>So you see how the entrances can be combined. In the morning Ana logs in with the code and PKCE. The shop exchanges her token for the payment service. At night a job with client credentials creates the invoice. In the evening Ana watches a film, and the television came in through the device entrance. One issuer, four ways in, and each with precisely the rights that are needed.</p>
 {ladder(
     '<p>Different clients need different ways to get a token.</p>',
     '<p>Code with PKCE, client credentials, device grant.</p>',
     '<p>private_key_jwt and mTLS, device code phishing defence, CIBA.</p>',
     '<p>Token exchange chains, workload identity, choosing grants per risk.</p>')}
+<p>A wrong belief: &ldquo;We allow all grants, then every team can choose what suits it.&rdquo; Each open entrance is one that somebody has to guard. An attacker does not look for the one that you use most but for the one that you have forgotten. Switch off everything that nobody needs, for each app separately. An app for the browser needs the code and the refresh token, and nothing else.</p>
 {grow('Match a grant to a client.', 'Set up client credentials safely.', 'Design an organisation wide grant policy.')}
 ''', kw=['CIBA', 'backchannel authentication', 'binding message', 'token exchange', 'RFC 8693', 'delegation chain'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>For each situation there is a suitable grant. A person with a browser uses the code with PKCE. A program without a person uses client credentials and proves itself with a pair of keys and not with a shared secret. Devices without a keyboard use the device grant, which should be switched off everywhere else, because attackers send codes to their victims. With CIBA a person confirms on their own phone what somebody else has started. Services exchange tokens for smaller ones. What nobody needs is switched off.</p>
 {recap([
     '<b>Person with browser</b>: authorization code with PKCE. Implicit and password grants are gone (RFC 9700).',
     '<b>Machines</b>: client credentials with private_key_jwt (RFC 7523, RFC 10070) or mTLS, not shared secrets.',

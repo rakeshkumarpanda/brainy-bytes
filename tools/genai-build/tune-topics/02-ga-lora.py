@@ -95,36 +95,84 @@ trainer.save_model("support-lora")'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why not change every weight', f'''
-{talk('Full fine tuning changes every weight of the model. For an 8 billion parameter model that needs around 128 gigabytes of GPU memory for the weights, gradients and optimizer, and every tuned copy is another full sized model to store. Parameter efficient fine tuning, PEFT for short, keeps the original weights frozen and trains a small set of new numbers instead. The tuned part is tiny, the memory need falls sharply, and one base model can carry many small add ons, one per customer or task. LoRA is the most used PEFT method, and QLoRA lets you run it on a single consumer GPU.')}
+<h3>New spectacles instead of new eyes</h3>
+<p>If you no longer see well, nobody operates on your whole head. You get two small pieces of glass. Your eyes stay as they are. The glass bends the light a little, just enough, and suddenly you can read the bus timetable. For reading you have another pair. For the sun a third. Three pairs of spectacles, one head.</p>
+<p>Full fine tuning is the large operation. All eight billion numbers of the model are changed. For this you need an enormous amount of memory, and at the end there is a second complete model on your disk, 16 gigabytes. For ten tasks there are ten.</p>
+<p>The clever idea is: leave the model as it is. Do not touch a single number. Put something small beside it that corrects the result a little, and only train this small thing. It is called PEFT, parameter efficient fine tuning. The best known pair of spectacles is called LoRA.</p>
 {wwh('Parameter efficient fine tuning trains a small number of new parameters while the pretrained weights stay frozen.',
      'Full fine tuning needs huge GPU memory and stores a full copy per task. PEFT is cheaper, faster and easy to swap.',
      'Add small trainable pieces such as LoRA matrices or adapters, train only them, and save them as a small file next to the base model.')}
 {run('memory')}
+<h3>Three numbers that say everything</h3>
+<p>A model with eight billion numbers. Changing everything: about 128 gigabytes. With LoRA on the ordinary model: about 16. With LoRA on a compressed model: about 4.</p>
+<p>Where do the 128 come from? While learning one needs not only the numbers themselves. For each number one also has to remember in which direction it should move, how strongly it has moved recently, and how much this fluctuates. Altogether about 16 bytes for each. If a number is not to move, all this is dropped. This is the actual saving. It is not that the model gets smaller but that one no longer has to keep a diary for each of the eight billion.</p>
+<p>4 gigabytes fit on the graphics card of an ordinary gaming laptop. From &ldquo;only for companies&rdquo; it became &ldquo;on a Sunday in the kitchen&rdquo;. Few ideas have changed so much for so many people.</p>
 {scene('sticky notes in a textbook', '<p>A student does not rewrite the whole textbook to add what the teacher said in class. They add a few sticky notes on the right pages. The book stays the same, the notes are small, and a friend can use the same book with different notes. LoRA adapters are those notes.</p>')}
+<h3>What this changed for ordinary people</h3>
+<p>Before 2021 fine tuning a large model was something for companies with a hall full of computers. A teacher in Bhopal who wanted a model that explains physics in the way of her school could forget it. Today she can do it with a free notebook in the browser, on a Sunday, with 300 examples that she has written herself.</p>
+<p>And the result fits on a USB stick. She can give it to a colleague, who has the same basic model. On the internet there are now tens of thousands of such small files. One makes a model write in old Tamil. Another draws in the style of children&rsquo;s books. Each is a few megabytes, and all of them sit on the same few basic models.</p>
 ''', kw=['PEFT', 'parameter efficient fine tuning', 'frozen weights', 'full fine tuning memory', 'adapters'])
 
 K.lesson('lora', 'LoRA: low rank adaptation', f'''
-{talk('LoRA was published by Hu and colleagues at Microsoft in 2021. Their idea was that the change fine tuning makes to a weight matrix has a simple structure, so it can be written as the product of two thin matrices, B times A. If W is d by d, A is r by d and B is d by r, with a small rank r such as 8 or 16. W stays frozen. The layer computes W x plus B A x, with a scaling factor alpha divided by r. B starts at zero, so training begins from exactly the original model. On GPT-3 with 175 billion parameters, LoRA trained 10,000 times fewer parameters and used 3 times less GPU memory than full fine tuning, with similar quality. After training, B A can be added into W, so the tuned model is not any slower.')}
+<h3>Describing a change in two lines</h3>
+<p>Somebody retouches a photograph with 12 million dots. You could write down for each dot how it has changed. 12 million entries. Or you say, &ldquo;Everything a bit warmer, and darker towards the edges.&rdquo; Two sentences. The change to a large thing is often much simpler than the thing itself.</p>
+<p>This is precisely what Hu and his colleagues suspected about models in 2021. The knowledge in a layer is complicated. But what training changes in it is simple. It has only a few directions.</p>
 {viz('galora')}
-{run('lowrank')}
+<h3>The large matrix and the two thin ones</h3>
+<p>A layer has a table with 4,096 rows and 4,096 columns. That is 16.8 million numbers. This table is called W, and it is locked.</p>
+<p>Beside it one puts two thin strips. A has 8 rows and 4,096 columns. B has 4,096 rows and 8 columns. Each has 32,768 numbers. If one multiplies them, a table comes out that is just as large as W. So one can add it.</p>
+<p>Together the strips have 65,536 numbers. That is 0.39% of the 16.8 million. Only these are trained.</p>
+<p>The 8 is called the rank. It says how many directions the change may have. With 1 it is one sentence, &ldquo;everything warmer&rdquo;. With 8 there are eight sentences. With 64 it is already a short essay. Turn the wheel in the animation and watch how little even 64 is next to W.</p>
 {eq('h = W x + (&alpha; / r) &middot; B A x')}
+<h3>Reading the formula</h3>
+<p>h is what comes out. W x is what would have come out before. B A x is the correction. And in front of it is a volume control, alpha divided by r. With alpha 16 and rank 8 it is 2, so the correction counts double.</p>
+{run('lowrank')}
+<h3>Checking it with small numbers</h3>
+<p>Eight rows, eight columns, rank 2. The change at the start: 0.0. That is not a coincidence. B is filled with nothing but zeros in the beginning. So the correction is zero, and the model answers precisely as before. One begins with plain glass and then grinds it carefully.</p>
+<p>32 numbers are trained instead of 64. With such a tiny table it is only half. With 4,096 it is one two hundred and fiftieth. The saving gets larger, the larger the table is.</p>
+<p>&ldquo;Rank of the change: 1.&rdquo; In the program only one of the two columns of B was filled, so only one of the two possible sentences was used.</p>
+<p>And the last line is the nicest. &ldquo;Merged gives same output: True&rdquo;. If you are finished, you can add the correction into W once. Then the strips are gone, the model is just as fast as before, and it still has learned.</p>
 {run('count')}
+<h3>How large the file is</h3>
+<p>With rank 8, two tables in each of 32 layers: 4.2 million numbers. In the usual form it is 8.4 megabytes. As large as two songs. The model has 16 gigabytes. You can send your work by e-mail.</p>
 {table(['Setting', 'Typical values', 'What it does'], [
     ['r (rank)', '4 to 64, often 8 or 16', 'Size of the change. Larger learns more, costs more'],
     ['lora_alpha', 'Often equal to r or twice r', 'Scales the change by alpha over r'],
     ['target_modules', 'q, k, v, o projections, or all linear layers', 'Which weight matrices get adapters'],
     ['lora_dropout', '0 to 0.1', 'Regularisation against overfitting'],
     ['learning rate', 'About 1e-4 to 2e-4', 'Usually higher than for full fine tuning']])}
+<h3>Which settings</h3>
+<p>Begin with rank 16, alpha 32, all the linear layers, a learning rate of 0.0002. This works for nearly everything. Only if it does not learn enough, try 32. If it learns by heart, take less, or more examples. Do not spend a week on these wheels. A day with better examples nearly always brings more.</p>
+<h3>An example with three columns</h3>
+<p>If you like numbers, here is the smallest one there is. W has 2 rows and 2 columns: 1, 0 in the first row and 0, 1 in the second. So it changes nothing. If (3, 5) goes in, then (3, 5) comes out.</p>
+<p>Now A is one row, (1, 1), and B is one column, (0.5, 0). A adds up what goes in: 3 + 5 = 8. B turns this into a correction: 8 × 0.5 = 4 in the first place, and 0 in the second. So altogether (3 + 4, 5) = (7, 5).</p>
+<p>The A asks a question: &ldquo;How much is there in total?&rdquo; The B says what is done with the answer: &ldquo;Raise the first one by half of it.&rdquo; This is what each of the 8 or 16 pairs does. A question to what is coming in, and a small consequence from it. Training finds out which questions are worth asking.</p>
 ''', kw=['LoRA', 'low rank adaptation', 'rank r', 'lora_alpha', 'target modules', 'B A', 'merge', 'Hu 2021'])
 
 K.lesson('qlora', 'QLoRA: LoRA on a 4 bit model', f'''
-{talk('LoRA still keeps the frozen base model in GPU memory at 16 bits, which is 16 gigabytes for an 8 billion parameter model. QLoRA, from Dettmers and colleagues in 2023, stores the frozen base in 4 bits instead, and trains LoRA adapters on top in 16 bit precision. It added three tricks: a 4 bit number format called NormalFloat, NF4, suited to how weights are spread, double quantization, which also compresses the scaling numbers, and paged optimizers that move memory to the CPU during spikes. With QLoRA they fine tuned a 65 billion parameter model on a single 48 gigabyte GPU. Their Guanaco model reached 99.3 percent of ChatGPT’s score on the Vicuna benchmark after 24 hours of training on one GPU. Today QLoRA is how many students fine tune 7B to 8B models on a free notebook GPU.')}
+<h3>The well folded map</h3>
+<p>You want to go hiking and have a map as large as a table. You will not change anything on it. So you photograph it, a bit coarser, and put the small picture into your pocket. The paths can still be seen. What you find out on the way you write into a little notebook, neatly, in proper handwriting.</p>
+<p>LoRA has the notebook. But the large map still lies in the memory in full resolution, 16 gigabytes. Tim Dettmers and his colleagues asked in 2023: if we are not changing it anyway, then why in full resolution? They stored each number with only 4 bits instead of 16. The 16 gigabytes turned into 4. The notebook stays exact.</p>
 {api('qlora_setup.py', PEFT, {5: 'Load the frozen base model in 4 bits.', 7: 'NormalFloat 4, the QLoRA number format.', 8: 'Double quantization saves a little more memory.', 9: 'Computation happens in bfloat16.', 13: 'The LoRA settings.', 17: 'Adapters on all four attention projections.', 21: 'Prints something like 0.5 percent of parameters are trainable.'})}
+<h3>Going through the settings</h3>
+<p>Load in 4 bits: the small photograph. &ldquo;nf4&rdquo; is a clever way of rounding. With 4 bits there are only 16 different values. One can spread these evenly, like the lines on a ruler. But the numbers in a model are not spread evenly. Most lie close to zero. So one puts more of the 16 lines there, where most of the numbers are. It is like with a tailor&rsquo;s tape for children&rsquo;s clothes: fine lines in the lower part and coarse ones above.</p>
+<p>&ldquo;Double quant&rdquo; also rounds the numbers that one needs for the rounding. It brings a little more.</p>
+<p>&ldquo;bfloat16&rdquo;: the calculating itself is done exactly.</p>
+<p>Then the LoRA settings that you know. And at the end it is printed how many numbers are trained: something like half a percent.</p>
+<h3>What became possible</h3>
+<p>With this they trained a model with 65 billion numbers on one single graphics card with 48 gigabytes. Before that one needed a whole cabinet full. For a model with 8 billion a free notebook on the internet is enough.</p>
+<p>Is it worse for that? In their tests hardly measurably. The rounded map has small errors, but while training, the notebook learns to correct these as well. A bit slower it is. With each step the numbers have to be unfolded once.</p>
 {note('Quantizing the base model loses a little accuracy. For most fine tunes the loss is small, but always compare on your test set.', 'tip')}
+<h3>How much is lost through rounding</h3>
+<p>Take the number 0.3372. With 16 bits it is 0.3372. With 4 bits perhaps 0.35. If one does this once, it does not matter. With eight billion numbers the errors partly cancel out, one is too large, the next one too small.</p>
+<p>It is like with a newspaper photograph. Look at it through a magnifying glass, and you see nothing but dots, black or not black. From arm&rsquo;s length it is a face.</p>
+<p>But there is a limit. With 2 bits there are four values. Then the face becomes a mask. This is why 4 has become the usual thing. Below that it quickly gets worse, above that one gains little.</p>
 ''', kw=['QLoRA', 'NF4', 'NormalFloat', 'double quantization', 'paged optimizers', 'bitsandbytes', 'BitsAndBytesConfig', 'Guanaco', 'Dettmers 2023'])
 
 K.lesson('run', 'Train, save, merge and serve adapters', f'''
-{talk('With TRL you pass a LoRA config to the SFTTrainer and it handles the rest. The saved result is only the adapter, often a few tens of megabytes, not a new copy of the model. To serve it, you either load the base model and attach the adapter, or merge the adapter into the base weights to get one normal model. Servers such as vLLM can keep one base model in memory and switch between many LoRA adapters for different requests, so a company can serve a different tuned behaviour to each customer cheaply.')}
+<h3>The stamp and the letter</h3>
+<p>A local authority has 40,000 sheets of paper, all alike. Each office has a stamp of its own. Nobody has 40,000 sheets printed for each office. They take a sheet and stamp it. The stamp fits in a trouser pocket.</p>
+<p>Your adapter is the stamp. The basic model is the paper.</p>
 {setup('LoRA fine tune on a free GPU', [
     ['GPU', 'A Colab or Kaggle notebook with a T4 GPU (16 GB) is enough for a 1.5B model, and for 7B to 8B models with QLoRA.'],
     ['Install', '<code>pip install -U trl peft transformers datasets bitsandbytes accelerate</code>.'],
@@ -132,15 +180,28 @@ K.lesson('run', 'Train, save, merge and serve adapters', f'''
     ['Train', 'Run the script below. It saves only the adapter in support-lora.'],
     ['Merge (optional)', 'Load base plus adapter with PEFT, call <code>merge_and_unload()</code> and save the merged model.']])}
 {api('lora_train.py', TRAIN, {5: 'The training conversations.', 6: 'all-linear puts adapters on every linear layer.', 10: 'LoRA likes a higher learning rate than full fine tuning.', 12: 'Passing peft_config turns on LoRA.', 15: 'Saves just the small adapter.'})}
+<h3>The script</h3>
+<p>It is nearly the same as in the last chapter. There are two differences. The learning rate is higher, 0.0002, since the small strips begin from zero and have to come from further away. And one gives it a peft_config. This single line turns the large operation into spectacles.</p>
+<p>At the end a folder is saved, a few megabytes in it. If you look inside and are startled, &ldquo;Where is my model?&rdquo;, then this is right. The model is where it was before. In the folder there is only what you have changed.</p>
 {versus('Keep the adapter separate', 'Merge it into the model', [
     ['File size', 'Small adapter next to a shared base', 'A full model per task'],
     ['Many tasks', 'Swap adapters on one base', 'One model per task'],
     ['Speed', 'A tiny extra step unless the server fuses it', 'Same as the base model'],
     ['Best for', 'Many customers or tasks', 'One final model to ship']])}
+<h3>Keeping it apart or adding it in</h3>
+<p>If you have one single task, add it in. You get an ordinary model that every program can load.</p>
+<p>If you have many, keep them apart. A company has 60 customers, and each wants its own tone. With 60 complete models one would need 60 large graphics cards. With one model and 60 stamps a single one is enough. A server such as vLLM keeps the model in memory and takes the right stamp for each request. The customers notice nothing of it. Each of them believes that they have a model of their own.</p>
+<h3>A mistake that costs an evening</h3>
+<p>The stamp fits only the paper for which it was made. If you have trained on version 2.5 of a model and put the stamp on version 3, then either there is an error, or, and this is worse, there is none and rubbish comes out. So write into the name what it belongs to. And keep the basic model. If it disappears from the internet one day, your stamp is worth nothing.</p>
+<h3>Checking whether it has really worked</h3>
+<p>Three small tests before you tell anybody about it. First: ask the basic model and then the one with the adapter the same question. If both answer exactly the same, then the adapter was not loaded. This happens more often than one would think, and without any error message.</p>
+<p>Second: ask something that has nothing to do with your examples. &ldquo;What is the capital of Peru?&rdquo; If the answer comes in the style of your customer letters, then it has learned too much.</p>
+<p>Third: add it in, and ask the first question again. The answers should be the same as with the adapter apart, up to tiny differences. If not, then something has gone wrong while merging, mostly because one half was compressed and the other was not.</p>
 ''', kw=['SFTTrainer peft_config', 'adapter file', 'merge_and_unload', 'multi LoRA serving', 'vLLM LoRA'])
 
 K.lesson('others', 'Other efficient methods', f'''
-{talk('LoRA is not the only option. Adapters, from Houlsby and colleagues in 2019, add small new layers inside each transformer block. Prefix tuning, from Li and Liang in 2021, learns a few virtual tokens that are added to every layer, and prompt tuning, from Lester and colleagues in 2021, learns virtual tokens only at the input. DoRA, from 2024, splits each weight into a size and a direction and applies LoRA to the direction. Most teams start with LoRA or QLoRA, because the tools are mature and the results are strong, and try others only when they have a clear reason.')}
+<h3>More than one way of altering a pair of trousers</h3>
+<p>You can take trousers in, put in a strip of cloth, change the belt, or simply turn up the legs. It depends on what does not fit. With models too there are several small interventions.</p>
 {table(['Method', 'What is trained', 'Note'], [
     ['Full fine tuning', 'Every weight', 'Most memory, a full copy per task'],
     ['Adapters', 'Small new layers in each block', 'Adds a little delay at run time'],
@@ -149,20 +210,43 @@ K.lesson('others', 'Other efficient methods', f'''
     ['LoRA', 'Low rank B and A beside chosen matrices', 'No delay after merging, the usual choice'],
     ['QLoRA', 'LoRA on a 4 bit frozen base', 'Fits big models on one GPU'],
     ['DoRA', 'Direction with LoRA, size separately', 'Often a little better than LoRA']])}
+<h3>What the rows mean</h3>
+<p>Adapters: from 2019, the oldest idea. Small new layers are built in, between the old ones. It works, but at each answer one has to go through an additional door.</p>
+<p>Prefix tuning: one learns a kind of secret instruction. Not in words but as numbers that no word corresponds to, placed in front in every layer. Prompt tuning is the same, only right at the very front. It is charming. A few thousand numbers are enough. But it only works well with very large models.</p>
+<p>DoRA: from 2024. It takes a table apart into &ldquo;in which direction&rdquo; and &ldquo;how strongly&rdquo; and trains both separately. Often slightly better than LoRA and slightly slower.</p>
+<h3>What you should take</h3>
+<p>LoRA, or QLoRA if the memory is not enough. Not because the others are bad. But because all the tools know it, because for every error message somebody has already written the answer, and because the differences are small. If somebody shows you a table in which a new method is 0.4 points better, then ask how much better 100 more examples would have been.</p>
 {lab('Rank sweep', 'Fine tune the same small model with QLoRA at ranks 4, 16 and 64 on your ticket dataset from Tune 1.1. Record trainable parameters, adapter file size, training time and test accuracy. Plot accuracy against rank and say which rank you would choose and why.')}
+<h3>What all of them have in common</h3>
+<p>If you look at the table once more, you see the same idea in each row. The large thing is left in peace. Something small is learned. And the small thing can be taken off again.</p>
+<p>The last point is underestimated. If an adapter turns out to be bad, because somebody has overlooked something in the examples, then you pull it out. The model is as before. With full fine tuning you would have to find the old version again. If you have ever tried to get the salt out of a soup, then you know what it is worth when something can be undone.</p>
 ''', kw=['adapters', 'prefix tuning', 'prompt tuning', 'DoRA', 'PEFT methods'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that LoRA trains a small add on instead of the whole model. A student runs a QLoRA fine tune on a notebook GPU. A professional picks rank, alpha and target layers, compares with full fine tuning and serves adapters well. An expert runs many adapters on shared bases, combines PEFT with distillation, and understands the maths of low rank updates and quantization error.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Freeze the model, train a small add on. Small files, less memory.</p>',
     '<p>LoRA with PEFT and TRL, QLoRA with 4 bit loading on a free GPU.</p>',
     '<p>Choosing r, alpha and target modules, merging versus separate adapters, multi LoRA serving.</p>',
     '<p>DoRA and other variants, quantization error, adapter libraries per customer, cost planning.</p>')}
 {grow('Know what LoRA does.', 'Run LoRA and QLoRA.', 'Run adapter fleets in production.')}
+<h3>A second example: the organ of Saint Willibrord</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the church of Saint Willibrord there is an organ from 1782 with 2,300 pipes. A specialist would like to rebuild it so that one can play modern music on it. Each pipe would be altered. Two years, 800,000 euros. The parish council turns pale. &ldquo;And if we want Bach again?&rdquo; &ldquo;Then you would have to build it back.&rdquo;</p>
+<p>The organist, Hanneke, has another idea. She does not touch a single pipe. Next to the keyboard she builds a small wooden box with a few rods. If one plugs it in, then with certain keys a second pipe sounds along, very softly. That is all. If one pulls it out, the organ is again from 1782.</p>
+<p>On the first day the box is connected, but all the rods are set to zero. &ldquo;I do not hear anything,&rdquo; says the priest. &ldquo;Precisely,&rdquo; says Hanneke. &ldquo;It should begin as it was.&rdquo; Then she turns, a tiny bit each day. After three weeks the gospel choir sings to it, and somebody cries.</p>
+<p>How many rods does she need? With two everything sounds a bit warmer, and that is it. With eight it is what she wanted. With sixty the box becomes as large as a wardrobe, and she notices that she has only copied her favourite piece with it. Any other sounds strange. She goes back to eight.</p>
+<p>Next year the parish wants something for children&rsquo;s services, with bells. She builds a second box. A third for funerals. Each fits into a rucksack. The specialist comes by and looks at them. &ldquo;In your case I would have rebuilt three organs,&rdquo; he says. He is a fair man.</p>
+<p>To practise at home she does not need the real pipes. She has had the organ recorded, in rather poor quality, so that it fits on her old computer. She connects the box to this. To her it sounds tinny. But what she sets there with the rods is right in the church too, nearly to a hair.</p>
+<p>Once a colleague from the next town borrows a box. He plugs it into his own organ. It shrieks. &ldquo;Mine is from 1911,&rdquo; he says. &ldquo;I thought a box is a box.&rdquo; She has now burned the year into the wood on each one.</p>
+<p>At her farewell they ask whether one should not fix the box for the gospel choir in permanently, since it is used every Sunday. She thinks about it. &ldquo;One can do that. Then nobody has to plug it in any more. But make a photograph of the pipes first.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;LoRA is a cheap substitute, and real fine tuning is better.&rdquo; In many comparisons one can hardly tell the two apart, as long as it is a matter of a style, a form or a narrow task. Sometimes LoRA is even better, since it cannot forget so much. The large operation is worth it if a model has to learn something fundamentally new, a new language for instance, with millions of examples. Whoever has 500 examples and a tone does not need it.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a photograph on your telephone and use a filter. The photograph has 12 million dots. How many controls did the filter have? Three? Five? This is the rank. Try to imitate the same with only one control. What is missing?</p>
+<p>Then calculate: a table with 1,024 rows and columns, rank 4. How many numbers do the two strips have, and what percentage is it of the table? You should get 8,192 and 0.78%.</p>
 {recap([
     '<b>PEFT</b>: freeze the base, train a few new parameters. Much less memory, small files, swappable.',
     '<b>LoRA</b>: h = W x + (alpha / r) B A x. B starts at zero. GPT-3: 10,000 times fewer trained parameters, 3 times less memory. Merge for no extra delay.',

@@ -1,0 +1,307 @@
+=== why-docs
+## The babysitter on Saturday evening
+
+A couple are going out in the evening. The mother explains everything to the babysitter in the hall, with one arm in her coat: the milk is in the fridge, not too hot, the blue cloth and not the yellow one, he only falls asleep if the door stays open a crack. The babysitter nods. At nine she is standing there with two cloths and can't remember which one it was. The next time, a different babysitter comes, and everything is explained again. The third time, there is a sheet of paper on the fridge.
+
+Testers without documents are babysitters without a sheet of paper.
+
+[[grid2]]
+
+The left box describes three things that really happen every day. You forget a value because you have forty in your head. Somebody new comes and asks for weeks. And two people test the same page, one with the amount 100 and one with 5,000, and each says "I've tested it".
+
+The sheet is written before it is needed. Not at nine in the evening when the child is crying. For testing this means: while the developers are building, the testers write. When the first version arrives, the sheet is hanging on the fridge.
+
+[[viz]]
+
+Follow the way of the paper through the seven stations. Take a close look at the meeting in the middle. The requirement is read aloud there, and everybody may ask. This hour is the best spent one of the whole project, because a question there costs one sentence. And look at the last but one station too: somebody else reads what you have written. We will come back to that.
+
+KEY: Test documents keep the knowledge so that nothing is forgotten, new people can begin at once and everybody tests in the same way. They are written before the first version arrives.
+
+=== scenarios
+## The holiday in ten lines
+
+If somebody asks you what you are going to do on holiday, you don't say: "On Tuesday at 9.14 I shall put my left foot into the sea." You say: "Swim, eat fish, visit the old fort." Ten lines and everybody knows roughly what the week will look like. The details come when it is time.
+
+A test scenario is such a line. It says what is to be tried out, in one or two sentences, without exact values. Each has two halves: do something and look at something.
+
+[[table]]
+
+Read the third column on its own once. Every line says something that you can see. "Is displayed", "are reset", "is in the inbox". If you ever write "works well" in this column, stop. What would somebody see if it works well? Write that down.
+
+Look at the lines 6 and 7 as well. The action is almost the same, sending a mail. But once you look at the message and once at whether the mail has arrived. These are two different things, and you know from the chapter about the levels how often the first is right and the second isn't.
+
+Scenarios are quick to write and quick to read. That is their strength. You can put the list in front of the business analyst and ask: "Is anything missing?" Nobody would read a hundred pages of exact steps. But somebody will read twelve lines, and perhaps they will say: "What about people who have two accounts?"
+
+[[tip]]
+
+KEY: A scenario says in one line what is done and what is looked at, still without exact values. It gives an overview and shows early what is missing.
+
+=== test-case
+## The sheet on the fridge in detail
+
+A scenario says "Give the child his bottle". The sheet on the fridge says: "1. Take the bottle out of the fridge. 2. 40 seconds in warm water. 3. One drop on your wrist, it should feel lukewarm. 4. If it is too hot, wait for two minutes." Now even somebody who has never held a baby can do it.
+
+This is a test case. Step for step, with the exact value and with what should happen.
+
+[[table]]
+
+It has a head, a body and a foot, like a letter. In the head is what somebody needs to know before they begin. In the body are the steps. In the foot is who wrote it and who read it.
+
+[[grid2]]
+
+The word "pre condition" is easier to understand with the baby. Before step 1 there must be a bottle in the fridge. If there isn't, you don't even need to begin. With a transfer: there must be an account with money in it. If you don't write this down, somebody will do everything right and still get an error, and then look for a mistake that doesn't exist.
+
+Now carry out a test case yourself:
+
+[[viz]]
+
+Take build B001 first and go step by step. After each step the column "Actual" is filled in and compared with the column next to it. Then choose B003. Step 3, the transfer, is the heart of the matter, and it goes wrong. So the whole case has failed, no matter how nicely step 4 works.
+
+[[table2]]
+
+In this table there is an interesting middle. With B002 only the clearing of the boxes went wrong. The money moved correctly. Many teams call that partial. Others don't know this word and say failed straight away. Both are fine as long as everybody in the team means the same thing. Ask on your first day.
+
+And one more thing: the status is only filled in when the test has really been carried out. An empty box is honest. A tick made in advance isn't.
+
+KEY: A test case describes the exact steps, values and expected results so that somebody else can carry it out without asking. The status is filled in only during the execution.
+
+=== techniques
+## How many plums do you have to try?
+
+A woman is standing at a market stall in front of three crates of plums: green, violet, brown. She wants to know what they taste like. She doesn't try all four hundred. She takes one from each crate. All the violet ones will taste more or less like the one violet one.
+
+This is the first technique, and it has a long name: equivalence partitioning. You divide everything into groups that behave in the same way, and take one out of each.
+
+Then she sees a crate in which the colour runs from green to violet. Where does "ripe" begin? She tries it exactly there, one just before and one just after. In the middle of the violet ones there is no doubt. At the edge there is. This is the second technique, boundary value analysis.
+
+And her grandmother, who has bought plums for sixty years, turns one over and looks at the stalk. "The worm is always here." This is error guessing. It can't be calculated. It comes from experience.
+
+[[table]]
+
+Go through the third column with a pencil. The amount may lie between 5,000 and 50,000. For the groups you need three values: one that is too small, one that fits, one that is too large. For the edges you need six: at each end one outside, one exactly on it and one inside. As a formula, for a range from a to b:
+
+`a - 1, a, a + 1, b - 1, b, b + 1`
+
+[[table2]]
+
+Not everything is a range. Sometimes there is a list, for example five product numbers. Sometimes there is only yes or no. The table shows what the groups look like then.
+
+Now you can see why the edges are worth so much:
+
+[[viz]]
+
+Choose "Amount" and "BVA" and then "Buggy build". The developer has written "less than 50,000" instead of "at most 50,000". Of the six values exactly one finds it, the 50,000 itself. Now switch to "EP". The three values of the groups are all right, and the mistake stays in. Nobody was careless. The technique simply doesn't look there.
+
+[[rule]]
+
+There is another trap when a range is divided up on the inside. A loan from 1 to 7 lakh has three rates of interest: up to 2 lakh 5.68%, above that up to 5 lakh 3.29%, above that up to 7 lakh 1.99%. Somebody who only tests at the outer ends, at 1 and at 7, has overlooked two edges in the middle.
+
+[[table3]]
+
+Fourteen values for one single box. Choose "Loan with bands" in the animation above together with the buggy build. At 200,000 the wrong rate comes out, and at 500,001 there is an error in the middle of a permitted range. Both mistakes sit on the inner edges. With one value from each group you wouldn't have seen either.
+
+KEY: Take one value from each group that behaves in the same way, then test directly at and beside every edge, the inner ones too, and add what experience whispers to you.
+
+=== more-techniques
+## What am I going to wear today?
+
+In the morning a father stands in front of the wardrobe with his little daughter. Is it raining? Is it cold? Are we going by car? Three questions, each with yes or no, so 2 × 2 × 2 = 8 different mornings. He draws a table on a piece of paper and sticks it inside the door. From now on she can look for herself: raining, cold, on foot, so rubber boots and the thick jacket.
+
+This is a decision table. You need it when the result doesn't depend on one thing but on several at the same time.
+
+[[table]]
+
+The father soon notices that some lines come to the same thing. If they are going by car, it doesn't matter whether it is raining, the trainers will do. So he puts them together. The same has been done here with a login:
+
+[[table2]]
+
+A line in the place of a yes or no means: it doesn't matter. Take the first row. The account is locked and the user exists, so it doesn't matter whether the password is right. This is a test that is often forgotten, by the way: a locked account with the RIGHT password. It must stay outside too.
+
+The second technique in the list is about things that have states. A traffic light goes from red to green, but never from green straight to red. An account is active, after three wrong attempts it is locked, after resetting it is active again. You draw circles and arrows, and then you test two things: does every arrow work, and is there anything that works without an arrow? The second is the more exciting.
+
+The third technique is for when there is too much of everything. Five kinds of phone, four browsers, six languages, that is 5 × 4 × 6 = 120 combinations. Nobody does that. But experience shows that most mistakes come from two things that don't get on with each other, and seldom from three. So it is arranged that every pair turns up at least once: every phone with every browser, every browser with every language, every phone with every language. For that you need at least 6 × 5 = 30, because there are thirty pairs of phone and language alone. Thirty instead of a hundred and twenty. There are free tools that work out the list for you.
+
+KEY: Decision tables show combinations of conditions, state diagrams show which changes are allowed, and pairwise testing covers every pair when there are too many combinations.
+
+=== cases
+## The same form for three kinds of journey
+
+At a railway company there is one form for all journeys. For the trip to the next village there are two lines in it, for the trip across the country there are twenty. The form is the same. Only what is filled in is longer.
+
+It is the same with the test case. Whether you are testing a single box, the way between two pages or a whole month in the life of a customer, the head, the body and the foot stay the same.
+
+[[table]]
+
+Look at the row "Pre condition" and go from left to right. In the first one person is enough. In the second you need two, because you have to look at both ends. In the third you also need the manager who approves something, and access to the database so that nobody has to wait for 30 days. The further the journey, the more has to be packed beforehand.
+
+And here is what some steps look like in the case for a single page:
+
+[[pseudo]]
+
+In step 6 you will recognise the values from the plum market: 5000, 5001, 49999, 50000 and the two outside them. You see how the technique turns into a step that anybody can type in. Every wrong value has its own message, word for word. This is important. "An error appears" would also be fulfilled if the page wrote "Database gone".
+
+[[exam]]
+
+The question about the pen is popular in interviews, and it isn't a joke. Nobody wants to hear about ink. They want to see whether you put things in order. What is it supposed to do, it writes. Do the parts fit together, the cap on the pen. Does a whole page work. On which paper. For how long. In whose hand, left or right. If you begin by asking "What is it for?", you have already half won.
+
+KEY: The same template serves the single page, the connection and the whole journey. Only the preparation grows with it, and each wrong value gets its exact message.
+
+=== review
+## Somebody else reads the directions
+
+You are writing down for friends how to get to your holiday house. "After the bakery, left." You know what you mean. A friend who has never been there reads it and asks: "Which bakery? There are two." You had never noticed the second one. You had simply driven past it a hundred times.
+
+Nobody can test their own directions. You always read what you wanted to write. That is why somebody else reads every test case.
+
+[[viz]]
+
+Look at the arrow that goes back. It is normal for it to be walked twice or three times. A sheet that comes back without a single remark has either been written by a genius or hasn't been read.
+
+[[table]]
+
+There are two things worth noticing in this table. First, every remark has a severity, just like a mistake in the program. A missing value is serious, a clumsy sentence isn't. Second, look at the first row. The author didn't do it, and gave a reason. That is allowed. A review isn't an order. It is a question that wants an answer.
+
+[[rule]]
+
+The tone decides whether anybody still likes to have their work read. "You've forgotten the positive values" sounds like an accusation. "In step 5 I couldn't find any positive values" says the same thing about the paper and not about the person.
+
+When you are the reader, try to do it like the friend with the directions. Don't read and nod. Imagine that you have to carry it out tomorrow morning, alone, without being able to ask anybody. At every point where you would have to guess, make a note.
+
+KEY: Every test case is read by somebody else, because nobody sees their own gaps. Remarks point at the paper and not at the person, and every one of them gets an answer.
+
+=== rtm
+## The seating plan for the village dinner
+
+A hundred guests are invited to a dinner. The hostess has a list with the names and a plan with the tables. In the evening before, she takes the list, goes from name to name and writes the number of the table behind it. With Mr Kovacs there is nothing. He would have come tomorrow, stood in the doorway in his good suit, and there would have been no chair.
+
+This is what a traceability matrix does, RTM for short. On the left all the wishes, on the right the tests for them. An empty box is a guest without a chair.
+
+[[viz]]
+
+Play it to the end. Requirement 3, the advance on the salary, has nobody. In a pile of hundreds of test cases nobody would have noticed this, because one sees what is there and not what is missing. Only the list from the other side shows the gap.
+
+[[table]]
+
+When is it done? When the test cases are finished and have been read, and before anybody begins to test. Too early, and the plan isn't right yet. Too late, and the guest is already standing in the doorway.
+
+[[table2]]
+
+Count for yourself. Ten requirements, nine with a test, so 9 / 10 = 90%. That sounds good. But if R3 is the page on which people borrow money, then the missing 10% are the most important part. So don't only look at the number, look at the name.
+
+[[warn]]
+
+This limit is worth understanding. Mr Kovacs has a chair, says the plan. It doesn't say whether there is a plate in front of it. One test case for the login fills the box, even if it only tests the right password and nothing else. The matrix finds what has been forgotten completely. It doesn't find what has been done halfway.
+
+KEY: The RTM writes behind every requirement which test cases belong to it, and so shows the one that has none. It doesn't say whether the existing ones are enough.
+
+=== ter
+## The report after the inspection of the lifts
+
+A house has four lifts. After the inspection the owner doesn't want to see the inspector's screws. She wants one page: how many points were planned, how many were checked, how many were fine, which weren't? Then she can decide whether the people may ride in them tomorrow.
+
+The test execution report, TER, is this one page.
+
+[[table]]
+
+Go through one row and do the sums. Loans: 480 written, 480 carried out, 476 passed, so 476 / 480 = 0.9917, which is 99.2%. Then the last row: 1,334 / 1,340 is 99.55%, rounded 99.6%. If the first two columns aren't the same in a report of this kind, then ask. "Passed 100%" can also mean that only ten out of five hundred were carried out.
+
+[[tip]]
+
+The 97% was agreed upon beforehand, in the plan. That is the whole trick of it. If you first look at the result and only then consider what is good enough, you will always find that it is good enough.
+
+And yet the number isn't everything. Six tests have failed. Which ones? If all six are about a crooked line, nobody needs to wait. If one of them is "The money doesn't arrive", then 99.6% is worthless. A good report therefore has a short list of what didn't work underneath, in words that the owner of the house understands.
+
+KEY: The execution report shows on one page what was planned, carried out, passed and failed. It is compared with the limit from the plan, and the failed ones are named.
+
+=== stlc
+## A year in the vineyard
+
+A winegrower doesn't only work in September. In winter she prunes, in spring she ties up the shoots, in summer she cuts leaves, in autumn she harvests, and in November she sits with the others and talks about what they will do differently next year. A visitor who only comes in September thinks that wine is made in two weeks.
+
+Many people think that testing is the harvest: pressing buttons and finding mistakes. But that is only step five of eight.
+
+[[viz]]
+
+Go through it once with Play and count how many of the steps take place before anybody has touched the program. There are four. STLC is the name for this year, the software testing life cycle.
+
+[[table]]
+
+Each step needs the one before it. Without understanding there is no plan, without a plan no cases, without cases no list, and without all of this the execution is only pressing around. If a project tells you "We'll start testing straight away, there's no time for the paper", then they are harvesting in March.
+
+The last step has several names, among them post mortem, which sounds gloomy. It is the best evening of all if it is done well. What was good, what do we keep? What was annoying, what do we change? It is only important that at the end there is one single thing that somebody really does. A list with twenty good intentions is an empty bottle.
+
+[[grid2]]
+
+[[exam]]
+
+If you are asked for such numbers, say yours and say what they depend on. "With simple pages there were six a day, with the loan calculation it was two." This shows that you have done it yourself.
+
+KEY: Testing has a life cycle of its own from understanding to looking back. Half of it happens before the first version arrives, and the pressing of buttons is only one step.
+
+=== use-case
+## The school play and its evenings
+
+A school class is performing a play. In the script is how the evening should go: the curtain opens, the king comes on, he loses his crown, everybody laughs. That is the main path. But the teacher also rehearses the others. The king is ill, so his understudy steps in, and the play goes on. That is a side path, also good. And the light goes out in the middle. Then somebody comes on with a torch and says a sentence, and it goes on calmly. That isn't what anybody wants, but they have a plan for it.
+
+A use case is written in the same way. Somebody wants to achieve something, step by step. There is a main path, there are other paths that also lead to it, and there are paths on which something goes wrong.
+
+[[viz]]
+
+Try to go through the picture with your own experience at the cash machine. Look at the last exception: somebody doesn't take the money. They have received a phone call and gone away. What should the machine do? If it leaves the notes in the slot, the next person takes them. If it pulls them in and still debits the account, the first person is angry. So pull them in, and debit nothing. This has to be written down and it has to be tested, although it hardly ever happens.
+
+[[table]]
+
+For each path at least one test. With this you have a simple rule for how many you need at the very least, and you can't forget the light going out.
+
+At the end of the part there is a tool for experienced people, the checklist. A pilot has flown a thousand times and still reads from her card before take off. It doesn't say how to fly. It says what mustn't be forgotten.
+
+[[grid2]]
+
+Make one for yourself. Every time that you overlook a mistake, write a line in it. After a year you will have a list that nobody can buy.
+
+KEY: A use case has a main path, other good paths and paths on which something goes wrong, and each gets at least one test. A checklist collects what mustn't be forgotten.
+
+=== good-cases
+## A recipe from an old exercise book
+
+After the death of an old aunt the family finds her exercise book with the recipes. "Take enough flour. Bake until it is ready." Everybody remembers how good the cake was. Nobody can bake it. She had written it for herself, and she knew what "enough" was.
+
+Test cases live for years. The person who carries them out will often be somebody you have never met. So write them for a stranger.
+
+[[table]]
+
+Take the first two rows and hold a hand over the right column. "Enter details and submit." What details? "It should work." What does somebody see then? This is the aunt with her flour. In the right column there is a number, a button with its name, and a sentence that must appear.
+
+The third row is about the wish to save paper. Three things in one case look efficient. But if it fails, you know only that one of the three is broken. And the two that follow were never carried out, because the first had stopped everything.
+
+The last row is small and saves a lot of work. If you write "the blue button", all the cases are wrong on the day on which somebody in the design department likes green better. The name lasts longer than the colour.
+
+[[grid2]]
+
+[[tip]]
+
+## A second example: the night ferry from Piran
+
+In Piran on the Slovenian coast, a small firm runs boat trips across the bay. Bojana sells the tickets, her uncle Zvonko steers, and since spring there has been a booking page, which was built by a student named Matjaž. Bojana is to test it. She has never tested anything, but she has kept the books for twenty years.
+
+At first she clicks around. After an hour she no longer knows what she has already done. So she takes a sheet of squared paper and writes down ten lines, what somebody would like to do on this page. Book for two. Cancel. Book for tomorrow. Book for a dog. Zvonko reads over her shoulder. "And if the boat is full?" That wasn't on it. That is line eleven.
+
+Then she makes steps out of the lines. The boat holds 24 people. She writes down 1, 2, 23, 24 and 25, and because she knows people, also 0 and "two and a half". With 24 it says "Fully booked". "But there are 24 seats," says Bojana. Matjaž looks. He had written "less than 24". With 10, which everybody had tried up to then, everything had been fine.
+
+Now there is a second list. On the left there is everything that the page should be able to do, on the right the numbers of her tests. Next to "Child price up to the age of 6" there is nothing. She had overlooked it completely. She adds 5, 6 and 7. The six year old pays the full price.
+
+In June Bojana breaks her wrist. Zvonko's neighbour Alenka has to carry out the tests before the new version goes online. She takes the sheets, reads and begins. She rings up only once. "Step 4 says: check the booking as usual. What is usual?" Bojana laughs with her arm in plaster and dictates the sentence again: "Open the list for the day. The name is there with the number of people." Alenka writes it down.
+
+In August they sit on the quay. "How many mistakes did you find?" asks Alenka. Bojana thinks. "Nine," she says. "Seven with the paper and two because Zvonko can't keep his mouth shut."
+
+## A wrong belief: more test cases mean better testing
+
+A folder with a thousand test cases looks impressive. But if 900 of them try the violet plums in the middle of the crate, then they say the same thing nine hundred times. They cost time in every round, they have to be kept up to date, and they give a good feeling that isn't deserved. Bojana found the mistake with one single number, the 24. Ask of each case: which mistake would it find that no other one finds? If you have no answer to that, leave it out.
+
+## What you should take with you
+
+First write lines, then steps. Choose the values with care: one from each group, all the edges, also the inner ones, and what experience tells you. If several things come together, draw a table. Give it to somebody else to read, who doesn't know what you meant. Go through the wishes one by one and look for the one without a test. Agree on what is good enough before you count. And write all of it for a stranger who is standing in front of the fridge at nine in the evening with a crying child.
+
+Something for today: write down how to make your favourite dish, for somebody who has never cooked. Then give it to somebody and watch them without saying anything. Every question that they ask you is a missing line.
+
+KEY: A good test case has one goal, exact values, a visible result and everything that is needed beforehand. It is written for somebody who can't ask you.

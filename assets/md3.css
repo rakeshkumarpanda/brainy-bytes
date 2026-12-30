@@ -374,6 +374,8 @@ html.md3ch .wrap{padding-left:clamp(12px,2.4vw,28px); padding-right:clamp(12px,2
 .md-fsel:fullscreen .md-fsb{position:fixed; top:16px; right:16px; z-index:20}
 .md-pagefs{position:fixed !important; right:18px !important; top:auto !important; bottom:80px; z-index:9500}
 html.embedded .md-pagefs{display:none}
+/* the Code playground button sits in the same corner, so this one goes above it */
+body:has(> .psd-fab:not([hidden])) .md-pagefs{bottom:138px}
 html.md3ch .md-fsel.vz,html.md3ch .md-fsel .vz-head{padding-right:56px}
 .md-brand > span{display:flex; flex-direction:column; min-width:0; line-height:1.15}
 .md-brand small{font-size:12px; font-weight:500; color:var(--md-on-surface-variant); white-space:nowrap}

@@ -1,0 +1,67 @@
+//== java
+class Counter {
+    void like(int n) {
+@inc         places[me] += n;              // only my own place
+    }
+
+    void merge(Counter other) {
+@max         for (int i = 0; i < 3; i++)
+@max2             places[i] = Math.max(places[i], other.places[i]);
+    }
+
+@sum     int total() { return IntStream.of(places).sum(); }
+}
+
+@add // wrong: total += other.total
+//== typescript
+class Counter {
+  like(n: number) {
+@inc     this.places[this.me] += n;       // only my own place
+  }
+
+  merge(other: Counter) {
+@max     for (let i = 0; i < 3; i++)
+@max2       this.places[i] = Math.max(this.places[i], other.places[i]);
+  }
+
+@sum   total(): number { return this.places.reduce((a, b) => a + b, 0); }
+}
+
+@add // wrong: this.total += other.total
+//== go
+type Counter struct { places [3]int; me int }
+
+func (c *Counter) Like(n int) {
+@inc 	c.places[c.me] += n               // only my own place
+}
+
+func (c *Counter) Merge(other *Counter) {
+@max 	for i := range c.places {
+@max2 		c.places[i] = max(c.places[i], other.places[i])
+@max 	}
+}
+
+func (c *Counter) Total() (sum int) {
+@sum 	for _, n := range c.places { sum += n }
+@sum 	return sum
+}
+
+@add // wrong: c.total += other.total
+//== rust
+struct Counter { places: [u32; 3], me: usize }
+
+impl Counter {
+    fn like(&mut self, n: u32) {
+@inc         self.places[self.me] += n;    // only my own place
+    }
+
+    fn merge(&mut self, other: &Counter) {
+@max         for (mine, theirs) in self.places.iter_mut().zip(other.places) {
+@max2             *mine = theirs.max(*mine);
+@max         }
+    }
+
+@sum     fn total(&self) -> u32 { self.places.iter().sum() }
+}
+
+@add // wrong: self.total += other.total

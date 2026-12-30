@@ -1,0 +1,40 @@
+//== java
+var message = queue.receive();
+@try message.tries += 1;
+@ok if (handle(message)) {
+@ack     queue.ack(message);
+@dead } else if (message.tries >= MAX_TRIES) {
+@dlq     deadLetters.add(message);
+@no } else {
+@again     queue.putBack(message);
+@no }
+//== typescript
+const message = await queue.receive();
+@try message.tries += 1;
+@ok if (await handle(message)) {
+@ack   await queue.ack(message);
+@dead } else if (message.tries >= MAX_TRIES) {
+@dlq   await deadLetters.add(message);
+@no } else {
+@again   await queue.putBack(message);
+@no }
+//== go
+message := queue.Receive()
+@try message.Tries++
+@ok if err := handle(message); err == nil {
+@ack 	queue.Ack(message)
+@dead } else if message.Tries >= maxTries {
+@dlq 	deadLetters.Add(message)
+@no } else {
+@again 	queue.PutBack(message)
+@no }
+//== rust
+let mut message = queue.receive().await?;
+@try message.tries += 1;
+@ok if handle(&message).await.is_ok() {
+@ack     queue.ack(message).await?;
+@dead } else if message.tries >= MAX_TRIES {
+@dlq     dead_letters.add(message).await?;
+@no } else {
+@again     queue.put_back(message).await?;
+@no }

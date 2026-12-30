@@ -188,8 +188,11 @@ DG = {
 
 PARTS = [
     part('overview', '🗓️', 'Three years of TypeScript in one page', '''
-<p>TypeScript ships a new version every few months, and each brings small features that save real time. This chapter goes release by release from 5.0 (2023) to 7.0 (2026). Every example is checked by the TypeScript 7 compiler and run on Node.js 26.</p>
+<h3>The village that gets a new street lamp every year</h3>
+<p>In a small village something is improved every year. One year a lamp at the dark corner. The next year a kerb that has been lowered. Then a bench at the bus stop. No single thing is a sensation. But whoever comes back after ten years notices that they no longer stumble anywhere.</p>
+<p>TypeScript grows in the same way. A new version comes every few months, and each one clears away a few stumbling blocks. This chapter goes along the road from 5.0, from the year 2023, to 7.0 from 2026. You do not have to know everything. But if you know that the dark corner has a lamp now, you no longer need to carry a torch.</p>
 <div class="viz" data-viz="flow" data-k="path"></div>
+<p>The picture shows the three stages. In the 5 series many small improvements were added. Version 6.0 is a bridge: it is the last one written in JavaScript and prepares for what is coming. Version 7.0 is the same language with a new engine. Press Play to go along the road from one stage to the next.</p>
 <div class="tw"><table class="jt"><tr><th>Version</th><th>Headline features</th></tr>
 <tr><td>5.0</td><td>standard decorators, const type parameters, extends with several configs, moduleResolution bundler, verbatimModuleSyntax</td></tr>
 <tr><td>5.1 to 5.3</td><td>unrelated getter and setter types, <code>using</code> declarations, decorator metadata, import attributes</td></tr>
@@ -198,48 +201,106 @@ PARTS = [
 <tr><td>5.8 and 5.9</td><td>erasableSyntaxOnly, require of ES modules under nodenext, import defer, module node20, a short tsc --init</td></tr>
 <tr><td>6.0</td><td>new defaults, target es2025, Temporal and upsert types, #/ subpath imports, many deprecations</td></tr>
 <tr><td>7.0</td><td>native compiler in Go, parallel checking, deprecated options removed</td></tr></table></div>
+<p>Use the table for looking things up. If you find something in a project that you do not know, look in which version it was added. This also answers a common question: &ldquo;Why does this not work for me?&rdquo; Usually there is an older version in the project.</p>
+<p class="key">Each version removes a few stumbling blocks. Read the overview once, so that you know what exists, and look up the details when you need them.</p>
+<p>All the examples in this chapter were checked with version 7 and run on Node.js 26. If you use an older version, compare the number at the heading.</p>
 ''', kw=['TypeScript releases', 'TypeScript 5', 'TypeScript 6', 'TypeScript 7', 'release history', 'what is new', 'upgrade']),
     part('ts50', '🔒', 'TypeScript 5.0: const type parameters', '''
-<p>Before 5.0, a generic function that should keep exact strings needed callers to write <code>as const</code>. A <code>const</code> type parameter does it for every caller. 5.0 also introduced standard decorators, covered in the projects chapter.</p>
+<h3>The cloakroom attendant who remembers exactly</h3>
+<p>You hand in three things: a red scarf, a black umbrella and a grey hat. One attendant writes down &ldquo;three items of clothing&rdquo;. The other writes &ldquo;red scarf, black umbrella, grey hat&rdquo;. If you ask later whether a green coat was among them, only the second can say no.</p>
+<p>Suppose you write a function that takes a list of roles. If you hand in &ldquo;admin&rdquo;, &ldquo;qa&rdquo; and &ldquo;viewer&rdquo;, an ordinary generic remembers only &ldquo;a list of texts&rdquo;. Up to now each caller had to write <code>as const</code> behind the list so that the exact words were kept. Everybody forgets that at some point.</p>
+<p>Since 5.0 you write it once, on the function: <code>&lt;const T …&gt;</code>.</p>
 [[constparams]]
+<p><code>exact</code> and <code>loose</code> contain the same thing. In the output they look alike. Only the notes in the margin differ. From <code>exact</code> a type can be derived, <code>Role</code>, with exactly three words. &ldquo;qaa&rdquo; is not one of them, and that is noticed. From <code>loose</code> only &ldquo;some text&rdquo; would have come, and the mistake would have gone through.</p>
+<p>It is a typical improvement of this kind. The work moves from the many who call to the one who writes the function.</p>
+<p class="key">A const in front of the type parameter keeps the exact words of the caller. Whoever writes the function takes care of it once, and nobody has to think of as const any more.</p>
 ''', kw=['const type parameters', 'TypeScript 5.0', 'literal inference', 'as const', 'standard decorators']),
     part('ts52', '🧹', 'TypeScript 5.2 and 5.3: using and import attributes', '''
-<p><code>using</code> is explicit resource management from a JavaScript proposal that TypeScript supports since 5.2 and Node.js runs natively. When the block ends, normally or by an error, the object's <code>[Symbol.dispose]()</code> runs. For test code that opens browsers, database connections or temp folders, this replaces fragile try and finally blocks.</p>
+<h3>The door that closes itself</h3>
+<p>In an old block of flats a sign hangs on the front door: &ldquo;Please close!&rdquo; There are people who do it and people who have their hands full. Eventually the management has a door closer fitted. Now the door closes behind everybody, also if somebody runs out in a hurry.</p>
+<p>In programs there are many such doors. You open a connection to a database, start a browser, create a folder. At the end you have to clean up. The sign is called <code>try … finally</code>, and it works as long as everybody thinks of it. The door closer is called <b>using</b>.</p>
 [[using]]
+<p>An object that can be closed gets a method with the special name <code>Symbol.dispose</code>. If you create it with <code>using</code> instead of <code>const</code>, this method is called as soon as the block ends, no matter how.</p>
+<p>In <code>report</code> two connections are opened, then an error occurs. Look at the output. First &ldquo;close audit&rdquo; appears, then &ldquo;close orders&rdquo;, and only then the message about the error. The one opened last is closed first, as when you leave a house: first the door of the flat, then the front door.</p>
+<p>For things for which closing takes time there is <code>await using</code> with <code>Symbol.asyncDispose</code>. With the browser you see it at the end.</p>
 <div class="viz" data-viz="lanes" data-k="dispose"></div>
-<p>TypeScript 5.3 added <b>import attributes</b>. <code>with { type: "json" }</code> tells the runtime the file is JSON, which Node requires for JSON imports, and TypeScript infers the type of the data from the file.</p>
+<p>Go through the animation slowly and watch the lane with the open resources. In the moment of the error both are still open. The cleaning up happens between the error and the place where it is caught.</p>
+<h3>A label on the tin</h3>
+<p>The second new feature is small. If you want to read a JSON file like a module, you write beside it what it is: <code>with { type: "json" }</code>. It is a label on a tin that otherwise looks like all the others.</p>
 [[attributes]]
+<p>TypeScript looks into the file and knows its shape. <code>users[0]?.phone</code> does not exist in it, and that is circled in red. So your test data are checked too without your having described them.</p>
+<p>The reason for the label is safety. Without it, somebody could swap a harmless file for a program under the same name, and it would simply be run.</p>
+<p class="key">With using things are closed by themselves when the block ends, in reverse order and also after an error. JSON files are imported with a label.</p>
 ''', qa=True, qa_why='Browsers, pages and connections that are always closed, even when an assertion fails, stop leaks that slow down whole test runs.',
         kw=['using', 'await using', 'Symbol.dispose', 'Symbol.asyncDispose', 'explicit resource management', 'TypeScript 5.2', 'import attributes', 'with type json', 'TypeScript 5.3']),
     part('ts54', '🎯', 'TypeScript 5.4 and 5.5: smarter inference', '''
-<p><code>NoInfer&lt;T&gt;</code> marks an argument that must match T but must not help decide what T is. Without it, a wrong default such as "safari" would simply widen T to include it. 5.4 also keeps narrowing inside callbacks created after the last change to a variable.</p>
+<h3>The rule must not come from the exception</h3>
+<p>A club has a list of accepted sports: football, handball, tennis. On a form it says: &ldquo;If nothing is ticked, enter this one,&rdquo; and somebody has written &ldquo;chess&rdquo;. A badly thought-out program concludes from this that chess is now also on the list. After all, it appears on the form.</p>
+<p>That is what happened to TypeScript. From all the inputs of a function it worked out together what T could be. If the fallback was &ldquo;safari&rdquo;, then &ldquo;safari&rdquo; was simply added. With <b>NoInfer</b> you say: this input has to follow the rule but must not help to make it.</p>
 [[noinfer]]
-<p>TypeScript 5.5 infers <b>type predicates</b>: <code>rows.filter(r =&gt; r != null)</code> finally gives an array without null. It also checks regular expression literals, so typos in patterns are found before a test runs.</p>
+<p>The list has three browsers, the fallback &ldquo;chromium&rdquo; fits. In the last line &ldquo;safari&rdquo; is not on the list, and now it is noticed.</p>
+<p>The second part concerns narrowing. You check that something is a text, and in a small function inside <code>map</code> TypeScript had already forgotten it. Now it remembers, provided that nothing is changed afterwards.</p>
+<h3>Sorting out what is empty</h3>
+<p>You have a list with gaps and throw the gaps out. Every person now sees that there are no gaps left. TypeScript did not see it for years. You had to add a type predicate or silence it.</p>
 [[predicates]]
+<p>Since 5.5 it draws the conclusion by itself. <code>rows.filter((r) =&gt; r != null)</code> is a list without gaps. It is probably the improvement for which most people simply deleted a line. Write the check as clearly as here, though. With a shorter <code>filter(Boolean)</code> it does not work.</p>
 [[regex]]
+<p>And the third: regular expressions are read along too. In <code>broken</code> there is a reference to a group that is called differently, in <code>flags</code> a letter stands twice. In the past you noticed this only when running, and in the first case perhaps not at all, as the pattern simply never matched.</p>
+<p class="key">NoInfer keeps an input from making the rule. A filter for null and undefined now narrows by itself, and regular expressions are checked for mistakes.</p>
 ''', qa=True, qa_why='Filtering test data and writing locator or log patterns are daily work. These checks catch the mistakes early.',
         kw=['NoInfer', 'TypeScript 5.4', 'closure narrowing', 'inferred type predicates', 'filter', 'TypeScript 5.5', 'regular expression checking', 'named groups']),
     part('ts56', '🚨', 'TypeScript 5.6 to 5.9: fewer silent mistakes', '''
-<p>5.6 reports conditions that can never be false, such as a function used without calling it. This is a classic bug in test helpers: <code>if (isLoggedIn)</code> is always true. 5.6 also typed the <b>iterator helper</b> methods such as <code>filter</code>, <code>map</code> and <code>toArray</code> on iterators.</p>
+<h3>The question that is always answered with yes</h3>
+<p>At the entrance to a museum there is a sensor to count visitors. It is mounted so badly that it always sees the pillar opposite. It reports &ldquo;visitor&rdquo; at every glance. Nobody notices for a long time, since there really are visitors.</p>
+<p>In programs this mistake looks like this: <code>if (isLoggedIn)</code>. It is meant to ask whether somebody is logged in. But the brackets are missing. The question is whether the function exists, and it always does. So everybody is logged in.</p>
 [[truthy]]
-<p>5.7 reports variables that are never assigned anywhere, even when they are used inside a function, where older versions stayed quiet. 5.8 added <code>erasableSyntaxOnly</code> for running .ts files directly, and 5.9 added <code>import defer</code>, which loads a module but runs it only when first used.</p>
+<p>In the output you see that &ldquo;forgot the ()&rdquo; was printed. The condition was true, as always. The second line has a pattern without a text it is supposed to be compared with, and that too is always true.</p>
+<p>For testers this is particularly nasty. A helper with this mistake makes a check that can never fail. It is green for months.</p>
+<p>In addition, the helpers of iterators have types now, and in the last lines you see them in a chain.</p>
 [[uninit]]
+<p>The next improvement finds variables to which nobody has ever assigned anything. <code>total</code> is declared and used in a function, but nowhere is there an equals sign. In the past TypeScript trusted that this would happen somewhere. With <code>baseURL</code> it really does, and there it stays quiet.</p>
 [[defer]]
+<p><code>import defer</code> finally is for heavy modules. The module is prepared but runs only when you use something of it for the first time. It is like a deck chair that you bring along and unfold only when the sun comes out. The start becomes quicker, above all with tools that offer a lot and of which only a little is used each time.</p>
+<p class="key">TypeScript now reports conditions that are always true, such as a function without brackets, and variables that nobody ever fills. Both used to make tests green that check nothing.</p>
 ''', kw=['always truthy', 'TypeScript 5.6', 'iterator helpers', 'never initialized', 'TypeScript 5.7', 'erasableSyntaxOnly', 'TypeScript 5.8', 'import defer', 'TypeScript 5.9']),
     part('ts60', '🌉', 'TypeScript 6.0: the bridge release', '''
-<p>TypeScript 6.0 (March 2026) is the last version of the compiler written in JavaScript. It changes the defaults of a new project to <code>strict: true</code>, <code>module: "esnext"</code> and <code>target: "es2025"</code>, and adds types for runtime features that Node.js and browsers already ship.</p>
+<h3>The last house before the bridge</h3>
+<p>Before a long bridge there is an inn. Whoever wants to cross stops there, checks the luggage and leaves behind what is not allowed on the other side. On the bridge there is no turning back with a wide cart.</p>
+<p>Version 6.0 is this inn. It is the last one written in JavaScript. It still understands everything old but says: &ldquo;This will no longer be possible on the other side.&rdquo; Whoever tidies up here crosses over without any trouble.</p>
 [[ts60]]
-<p>6.0 also deprecates options that TypeScript 7 removes: <code>target: "es5"</code>, <code>downlevelIteration</code>, <code>moduleResolution</code> node10 and classic, the amd, umd and systemjs module formats, <code>baseUrl</code>, <code>outFile</code>, and the old <code>module Foo {}</code> namespace syntax. <code>"ignoreDeprecations": "6.0"</code> silences the warnings while a project migrates.</p>
+<p>There is something new as well: types for things that Node.js and browsers can already do. <code>getOrInsert</code> replaces the little dance &ldquo;if it is not in there yet, put in zero, then count up&rdquo;. <code>RegExp.escape</code> makes a harmless pattern out of any text, even one with brackets and dollar signs. And <b>Temporal</b> is the new way of calculating with dates. 23 March plus six months is 23 September, and there are 184 days in between.</p>
+<p>For a new project, three defaults have changed: strict from the start, modern modules, modern JavaScript. In the past you had to switch on all of this yourself.</p>
+<p>What is no longer possible on the other side are above all old targets: JavaScript from before 2015, module formats from the time before modules, and <code>baseUrl</code>. With one setting you can postpone the warnings for a while. That is a bed at the inn and not a flat.</p>
+<p class="key">Version 6.0 is the bridge. Update to it first, clear away all the warnings, and then the step to 7.0 is small.</p>
 ''', qa=True, qa_why='Temporal ends date bugs in test data, and RegExp.escape makes locators built from user text safe.',
         kw=['TypeScript 6.0', 'es2025', 'Temporal', 'Map.getOrInsert', 'upsert', 'RegExp.escape', 'deprecations', 'ignoreDeprecations', 'new defaults']),
     part('ts70', '🚀', 'TypeScript 7.0: the native compiler', '''
-<p>TypeScript 7.0 is the compiler ported to Go. The language is the same, but builds are typically 8 to 12 times faster, and the VS Code code base went from 125.7 seconds to 10.6 seconds. Checking can run on several CPU cores.</p>
+<h3>The same mill with a new wheel</h3>
+<p>A mill has ground flour for a hundred years with a wooden wheel. The flour is good. Then the miller has a steel turbine fitted. The grain is the same, the flour is the same, the sacks are the same. Only that what took all day is now finished before lunch.</p>
+<p>Version 7.0 is the turbine. The compiler was written in JavaScript and has been transferred to the language Go. Nothing has changed in TypeScript itself. Your code stays as it is. But the check is typically eight to twelve times as fast. With the source code of VS Code it was 125.7 seconds and is now 10.6.</p>
+<p>This is more than convenience. If a check takes two minutes, you run it before going home. If it takes ten seconds, you run it all the time.</p>
 [[ts70]]
+<p>First the version is asked for, 7.0.2. Then two helpers check at the same time and find a mistake. In the third attempt somebody wants to produce JavaScript for very old browsers and is told that this no longer exists. The wide cart is standing in front of the bridge.</p>
 <div class="tw"><table class="jt"><tr><th>New in 7.0</th><th>Use</th></tr>
 <tr><td><code>--checkers N</code></td><td>split type checking across N workers</td></tr>
 <tr><td><code>--builders N</code></td><td>build N referenced projects at the same time</td></tr>
 <tr><td><code>--singleThreaded</code></td><td>turn parallelism off, for debugging or small CI machines</td></tr></table></div>
+<p>The three settings are about how many mill wheels turn at once. Leave the defaults as they are to begin with. Only on a small build machine is it worthwhile to reduce the number.</p>
 <div class="note">Tools that call the compiler from JavaScript, such as some lint rules and code generators, have no stable API in 7.0 yet. The <code>@typescript/typescript6</code> package keeps the 6.0 compiler available as <code>tsc6</code> until 7.1.</div>
+<p>The note names the one real catch. Some tools do not just call TypeScript but reach inside it, certain rules of linters for example. Until they have been adapted, they need the old version beside the new one. So have a look before changing over at which of your tools do that.</p>
+<h3>A second example: the seed catalogue of Ærø</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Lisbeth and Anders send out seeds from the Danish island of Ærø, 1,400 kinds of vegetables and flowers. The program for the catalogue has 900 files of TypeScript, and it was set up with version 5.1. A check takes 70 seconds. Anders usually skips it. &ldquo;I will see it in the build anyway,&rdquo; he says.</p>
+<p>In November there is an incident. In the catalogue all the seeds are marked as &ldquo;available&rdquo;, even those that have been sold out for weeks. 160 orders have to be cancelled by email. The cause is a single line: <code>if (inStock)</code>. <code>inStock</code> was once a value and has been a function for three weeks. The brackets are missing.</p>
+<p>Lisbeth reads the overview of the versions that evening. She finds the sentence about conditions that are always true, version 5.6. Their own is 5.1. &ldquo;The dark corner has had a lamp for two years,&rdquo; she says.</p>
+<p>They go step by step. First to 5.9. There are 14 new red circles. The line with <code>inStock</code> is among them, and two more like it that nobody had noticed yet. Then to 6.0. It lists five settings that will disappear. Four they simply delete, for the fifth, <code>baseUrl</code>, they change the imports. It takes a day. The last step, to 7.0, takes ten minutes. One tool complains, a generator for the price list. For it they keep the old version until spring.</p>
+<p>The check now takes seven seconds. Anders has it run with every save. He does not mention it, but he no longer skips it.</p>
+<h3>A wrong belief: we stay with what works</h3>
+<p>It sounds sensible never to change a running system. But with each version that you leave out, the next step gets bigger, and in the meantime you carry on stumbling at corners that have long had a lamp. Update in small steps, one version at a time, and look at the new red circles as a present. Each of them is something that had been wrong already.</p>
+<p class="key">Version 7.0 is the same language with a much faster compiler. Go through 6.0, clear away the old settings, and check beforehand which tools reach inside the compiler.</p>
+<h3>What you should take with you</h3>
+<p>Many small lamps make a safe road. An exact attendant remembers the red scarf. Doors that close themselves are better than signs. The exception does not make the rule. A question that is always answered with yes is not a question. Before the bridge there is an inn, and behind it the mill grinds the same flour ten times as fast.</p>
+<p>Something for today: look with <code>npx tsc --version</code> at which version you are using in a project. Find it in the table and read what has been added since then. Choose the one thing that would have saved you a mistake in the last few months, and take it as your reason for the update.</p>
 ''', kw=['TypeScript 7', 'native compiler', 'Go port', 'Project Corsa', '--checkers', '--builders', '--singleThreaded', 'faster builds', '@typescript/typescript6']),
 ]
 

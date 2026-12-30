@@ -153,16 +153,26 @@ print("Where you start decides which valley you reach.")
 ''', long=True)
 
 K.lesson('derivative', 'Derivatives: how fast something changes', f'''
-{src('Deisenroth, Faisal and Ong, Mathematics for Machine Learning chapters 5 and 7, Goodfellow and others, Deep Learning chapter 4, and Boyd and Vandenberghe, Convex Optimization chapter 3.')}
+<h3>How steep is it right here</h3>
+<p>Two hikers are standing on a mountain path. One says: &ldquo;We have climbed 600 metres since this morning.&rdquo; The other asks: &ldquo;And how steep is it at the moment?&rdquo; These are two quite different questions. The first is about the whole way. The second is about this one step, here, under the boot.</p>
+<p>You can answer the first with an altimeter. For the second you put a board on the ground and look at how slanted it lies. The shorter the board, the more exactly it tells you about this one spot. A long one lies across humps and hollows. A short one hugs the ground.</p>
+<p>This slope at a single place is called the derivative. That is all that is behind the word. The whole of the rest of this chapter is about how one calculates it conveniently, and what one can do with it.</p>
 {viz('mlslope')}
+<p>The animation puts such a board on a curve. Two points, a line through both. Then the second point slides closer and closer to the first, and the line turns until it hardly moves any more. The value at which it comes to rest is the derivative. Then choose a different place on the curve. At the bottom of the valley the board lies flat, 0. On the left slope it is negative, it goes down. On the right it is positive.</p>
 {wwh('The <b>derivative</b> of a function at a point is its slope there: how much the output changes when the input moves a tiny bit. We write it f′(x) or df/dx.',
      'Training a model means making the loss smaller. The derivative of the loss tells us, for each parameter, whether to increase or decrease it and how strongly it matters. Without derivatives we would have to guess blindly.',
      'Take two points on the curve that are h apart, compute rise over run, and let h shrink towards 0. In practice we use rules (power, sum, product, chain) to write the derivative as a formula, and libraries compute it automatically.')}
 {run('slope_by_hand')}
+<p>Here the same thing in numbers. With a board of length 1 the slope is 7. With 0.1 it is 6.1, with 0.001 it is 6.001. One sees where it is heading without ever getting there completely: 6. And the rule that you will get to know in a moment, 2 times x, says 2 times 3. Six.</p>
 {scene('the speedometer in a car', '<p>Your car’s trip meter shows distance. The speedometer shows how fast that distance is changing right now. Speed is the derivative of distance. If you drive 60 km in one hour, the average speed is 60 km per hour, but the speedometer shows the speed at this exact moment: the limit over a tiny time step.</p>')}
+<p>Why does a machine learning course need this? Because of the soup. When you taste it, you want to know: does it get better or worse if I add a little salt, and by how much? That is a question about a slope. The error of the model is the height of the mountain. The screws are the place where you are standing. The derivative tells you which way is down.</p>
+{src('Deisenroth, Faisal and Ong, Mathematics for Machine Learning chapters 5 and 7, Goodfellow and others, Deep Learning chapter 4, and Boyd and Vandenberghe, Convex Optimization chapter 3.')}
 ''', kw=['derivative', 'slope', 'rate of change', 'limit', 'tangent line', 'difference quotient'])
 
 K.lesson('rules', 'The derivative rules you need', f'''
+<h3>The table with the short cuts</h3>
+<p>Nobody calculates 7 times 8 any more by adding eight sevens. At some time somebody did it, wrote the result in a table, and since then one looks it up or knows it by heart.</p>
+<p>With derivatives it is the same. You could slide the board closer and closer every time. But for the common functions somebody did that three hundred years ago and wrote down the result.</p>
 {table(['Rule', 'Formula', 'Example'], [
     ['Constant', 'd/dx c = 0', 'd/dx 7 = 0'],
     ['Power', 'd/dx x<sup>n</sup> = n x<sup>n&minus;1</sup>', 'd/dx x<sup>3</sup> = 3x<sup>2</sup>'],
@@ -173,49 +183,73 @@ K.lesson('rules', 'The derivative rules you need', f'''
     ['Logarithm', 'd/dx ln x = 1/x', 'Used in log loss'],
     ['Sigmoid', 'd/dx &sigma;(x) = &sigma;(x)(1 &minus; &sigma;(x))', 'Largest at x = 0, value 0.25'],
     ['ReLU', 'd/dx max(0, x) = 1 if x &gt; 0, else 0', 'Used in neural networks']])}
+<p>There are not many of them, and you need three constantly. The power rule: the number at the top comes down to the front, and at the top it becomes one less. x to the power of 3 turns into 3 times x squared. The sum rule: with a sum each part is done on its own. And a constant has slope 0, since what does not change is not steep.</p>
 {run('derivative_rules')}
+<p>The program does something that you should copy. It does not believe the rules. For each one it also puts the board on the ground, with a tiny step to the left and one to the right, and compares. 12.0 against 12.0. 8.0 against 8.0. If you ever write a derivative yourself, check it like this. It takes two lines. Whole evenings have been lost over a forgotten factor of 2.</p>
 {note('The central difference (f(x + h) &minus; f(x &minus; h)) / 2h is much more accurate than the one sided version. Use it to check hand written gradients ("gradient checking").', 'tip')}
 ''', kw=['power rule', 'sum rule', 'product rule', 'exponential', 'logarithm', 'sigmoid derivative', 'ReLU derivative', 'central difference'])
 
 K.lesson('chain', 'The chain rule: slopes multiply', f'''
+<h3>Three gear wheels</h3>
+<p>On an old kitchen clock you can see the wheels. If you turn the first one once, the second turns three times. If the second turns once, the third turns twice. How often does the third turn if you turn the first once? Six times. You multiply.</p>
+<p>This is the chain rule, and it is no more than this. If one thing drives another, which drives a third, then the ratios multiply.</p>
+<p>A model is precisely such a train of wheels. The weight changes the bill. The bill changes the probability. The probability changes the error. If you want to know how the error reacts when you turn the weight a little, you go through the train wheel by wheel and multiply.</p>
 {wwh('The <b>chain rule</b> gives the derivative of a function inside another function: if y = f(g(x)), then dy/dx = f′(g(x)) &times; g′(x). The slopes of the steps multiply.',
      'Every model is a chain of simple steps: multiply by weights, add, squash with a sigmoid, compute a loss. To know how the loss depends on a weight deep inside, we chain the slopes of each step. This is exactly what backpropagation does in neural networks (Deep Learning 1.2).',
      'Write the computation as small steps. Find the slope of each step on its own. Multiply them along the path from the weight to the output.')}
 {run('chain_rule')}
+<p>The first wheel: the bill <code>z</code> is weight times 2. So it turns twice as fast as the weight. The second wheel: the sigmoid, which turns every number into a probability between 0 and 1. At this point its slope is 0.1966. Together 0.3932. Then the test with the tiny nudge: 0.3932. The same.</p>
 {steps('Worked example: chain rule by hand', [
     'y = (3x + 1)<sup>2</sup>. Inner g(x) = 3x + 1, outer f(u) = u<sup>2</sup>.',
     'Slope of the outer step: f′(u) = 2u = 2(3x + 1).',
     'Slope of the inner step: g′(x) = 3.',
     eq('dy/dx = 2(3x + 1) &times; 3 = 6(3x + 1)'),
     'At x = 1: dy/dx = 6 &times; 4 = 24. A tiny nudge of x by 0.001 changes y by about 0.024.'])}
+<p>A neural network has a hundred such wheels one behind the other. When the numbers for all the weights are calculated through the entire train from back to front, this is called backpropagation. The name sounds as if there were a great secret in it. It is the kitchen clock.</p>
+<p>It also explains an old problem. If every wheel makes the movement four times slower, then after ten wheels hardly anything arrives. A million times slower. The front layers of a deep network then learn nothing. This is called the vanishing gradient, and it held up the whole field for years.</p>
 ''', kw=['chain rule', 'composite function', 'backpropagation preview', 'sigmoid', 'computational graph'])
 
 K.lesson('gradient', 'Partial derivatives and the gradient', f'''
+<h3>Standing on a slope with two directions</h3>
+<p>Up to now there was one path, forward or back. On a real slope you can also go to the side. Now one number is no longer enough. You need two: how steep is it to the east, how steep to the north?</p>
+<p>To measure it you do something very simple. First take a step to the east, without moving north, and note it. Then a step to the north, without moving east. Each on its own is called a partial derivative. &ldquo;Partial&rdquo; because one pretends that everything else is standing still.</p>
+<p>If you write both side by side, you have an arrow. It points in the direction in which it goes up most steeply. This arrow is called the gradient. And if you want to go down, you go exactly in the opposite direction.</p>
 {wwh('When a function has many inputs, a <b>partial derivative</b> is its slope along one input while the others stay fixed. The <b>gradient</b> is the list of all the partial derivatives, written &nabla;f.',
      'A model has many weights. The gradient of the loss says, for every weight at once, which way and how strongly to change it. It points in the direction where the loss grows fastest.',
      'Compute each partial derivative by treating the other variables as constants. Then step against the gradient: w<sub>new</sub> = w &minus; &eta; &nabla;L(w). Each weight moves by its own partial derivative.')}
 {run('gradient_of_two')}
+<p>At the start, at (0, 0), the arrow says <code>[-6, 4]</code>. If you move along the first direction, it goes down, along the second it goes up. So we move forward in the first and back in the second. After five steps we are at (2.767, -1.0), and the lowest point was at (3, -1). The second value was found quickly and the first takes longer. In one direction the valley is steeper than in the other. That is nearly always so, and later it will keep us busy.</p>
 {fxs(fx('Gradient', '&nabla;f(w) = [&part;f/&part;w<sub>1</sub>, &part;f/&part;w<sub>2</sub>, ..., &part;f/&part;w<sub>d</sub>]', 'One partial derivative per parameter.', key=True),
      fx('Gradient descent update', 'w &larr; w &minus; &eta; &nabla;L(w)', '&eta; is the learning rate. Move against the gradient.', key=True),
      fx('MSE gradient for a line', '&part;L/&part;w = (2/n) &Sigma; (ŷ<sub>i</sub> &minus; y<sub>i</sub>) x<sub>i</sub>, &part;L/&part;b = (2/n) &Sigma; (ŷ<sub>i</sub> &minus; y<sub>i</sub>)', 'Used to fit ŷ = w x + b.', key=True))}
+<p>A model with a million screws has a gradient with a million numbers. Nobody can picture this slope. But the instruction remains the same for each individual screw: turn it a little against its own number.</p>
 {run('fit_line_gd')}
+<p>Here the whole thing works for the first time as a real model. Four houses, four prices, a line that knows nothing at the beginning. After the first step it is already at 17.5 and 6. After 300 rounds at 20.01 and 9.97, and the truth was 20 and 10. Nobody told it the formula. It only ever felt which way it goes down.</p>
 ''', kw=['partial derivative', 'gradient', 'nabla', 'gradient descent update', 'MSE gradient', 'steepest ascent'])
 
 K.lesson('descent', 'Gradient descent: walking downhill', f'''
+<h3>In the fog, down the mountain</h3>
+{scene('walking down a hill in fog', '<p>Imagine you are on a hill in thick fog and want to reach the valley. You cannot see the valley, but you can feel which way the ground slopes under your feet. You take a step downhill, feel again, and repeat. Big steps are fast but you might jump over the valley. Tiny steps are safe but slow. That is gradient descent, and the step size is the learning rate.</p>')}
+<p>The picture of the hill in the fog is the most famous one in this subject, and it is good because it also shows the difficulties. You see nothing. You only feel the ground under your feet. So you do not know whether there is a deeper valley behind the next ridge. You do not know how far it still is. You only know one thing: which way it goes down here.</p>
 {viz('mlgd')}
+<p>Play with the animation until you have seen all three cases. With a learning rate of 0.02 the ball crawls. With 0.2 it rolls nicely into the valley. With 1.1 it jumps from one slope to the other and gets higher every time. Then switch over to the curve with the two valleys and let it start once from the left and once from the right.</p>
 {run('learning_rate_effect')}
+<p>The same mountain, the same start at 5, ten steps each time. With 0.01 it is at 4.09 after ten steps, it has hardly got off the ground. With 0.1 at 0.54. With 0.5 it is exactly at the bottom, and that is a stroke of luck of this particular curve. With 0.9 there is 0.54 again, but on the way it leapt back and forth over the valley ten times. And with 1.1 it is at 31. It is not in the valley. It is on its way out into space.</p>
 {table(['Learning rate', 'What happens'], [
     ['Too small', 'Safe but very slow. Training takes forever'],
     ['About right', 'Loss drops quickly and settles'],
     ['A little too big', 'Bounces from side to side, still settles'],
     ['Far too big', 'Each step overshoots more and the loss explodes (diverges)']])}
-{scene('walking down a hill in fog', '<p>Imagine you are on a hill in thick fog and want to reach the valley. You cannot see the valley, but you can feel which way the ground slopes under your feet. You take a step downhill, feel again, and repeat. Big steps are fast but you might jump over the valley. Tiny steps are safe but slow. That is gradient descent, and the step size is the learning rate.</p>')}
+<p>If you see the word <code>nan</code> in the output during a training run, &ldquo;not a number&rdquo;, then this is what has happened in most cases. The steps were too large, and the numbers have exploded. Make the learning rate ten times smaller and try again. That is the first thing that anybody does.</p>
 ''', kw=['gradient descent', 'learning rate', 'divergence', 'overshooting', 'convergence'])
 
 K.lesson('variants', 'Batch, stochastic and mini-batch gradient descent', f'''
-<p>All three versions use the same update rule. They only differ in how many rows they look at before they take one step. The program below trains the same line for 20 epochs with each version.</p>
+<h3>Do you have to ask everybody</h3>
+<p>A town of 40,000 people wants to know whether the new bus timetable is good. It can ask all of them. That gives an exact answer and takes half a year. It can ask one single person at the bus stop. This takes a minute, and the answer may be complete nonsense. Or it asks thirty people. That takes an hour and is quite good.</p>
+<p>When feeling the slope, there is the same choice. The error of the model is the average over all examples. Must one really go through all of them before one takes a single step?</p>
 {run('batch_sgd_minibatch')}
-<p>Look at the number of steps. Batch gradient descent used all 40 rows for each step, so 20 epochs gave only 20 steps and b is still far from 2. Mini-batch took 100 steps and stochastic took 800 steps in the same 20 passes, so they moved much closer to the true rule. Stochastic steps are noisy, so its final error is not the smallest. Mini-batch sits in the middle and wins here.</p>
+<p>Three people walk down the same mountain, and each may look at every example 20 times. The first looks at all 40 before each step. So he takes only 20 steps, very well considered ones, and gets to b = 1.14 instead of 2. The second always looks at 8, takes 100 steps and gets to 1.59. The third takes a step after every single example, 800 of them, and is at 1.99.</p>
+<p>But look at the last column too. The third has almost exactly the right numbers and still a somewhat larger error than the second. He staggers. Every single example pulls him in a slightly different direction, and he never stands completely still at the bottom.</p>
 {versus('Three ways to compute the gradient', ['', 'Batch GD', 'Stochastic GD (SGD)', 'Mini-batch GD'], [
     ['Rows per step', 'All n', '1', 'A small group, often 32 to 512'],
     ['Steps per pass over the data (epoch)', '1', 'n', 'n / batch size'],
@@ -223,14 +257,20 @@ K.lesson('variants', 'Batch, stochastic and mini-batch gradient descent', f'''
     ['Memory', 'Needs all data at once', 'Tiny', 'Small'],
     ['Used for', 'Small datasets', 'Online learning, streams', 'Almost all deep learning']],
     'mini-batch is the everyday choice. Its small noise even helps escape shallow valleys.')}
+<p>In practice nearly everybody takes the middle way, the mini-batch. A graphics card can calculate 64 examples just as quickly as one. It would be foolish not to make use of it. And the slight staggering is not only bad, by the way. It helps to stumble out of small hollows in which a careful walker would have got stuck.</p>
 {note('An epoch is one full pass over the training data. With 1,000 rows and a batch size of 100, one epoch has 10 update steps.', 'exam')}
 ''', kw=['batch gradient descent', 'stochastic gradient descent', 'SGD', 'mini-batch', 'epoch', 'batch size'])
 
 K.lesson('convex', 'Valleys, convexity and local minima', f'''
+<h3>A bowl or a mountain range</h3>
+<p>If you let a marble go in a soup bowl, no matter where, it always ends up at the same point. If you let it go in the Alps, it ends up in some valley. In which one depends on where you let go of it. And that it is the deepest one is not very likely.</p>
+<p>A bowl is called convex. It has only one single valley. With such a mountain you do not have to worry about where you begin.</p>
 {run('local_minima')}
+<p>This mountain has two valleys. From minus 2 and from minus 0.5 one arrives at the deeper one, minus 3.51. From 0.5 and from 2 one gets stuck in the other, minus 1.07. Below, the ground is flat in both cases. In the fog you cannot tell which one you are sitting in.</p>
 {wwh('A function is <b>convex</b> when it is shaped like a bowl: any line between two points on the curve lies above it. A convex function has only one valley, so gradient descent cannot get stuck in a wrong one.',
      'Linear regression with squared error and logistic regression have convex losses, so they always reach the best answer. Neural networks do not, so where training starts and how it moves matters.',
      'A <b>local minimum</b> is a point lower than everything nearby but not the lowest overall (the <b>global minimum</b>). A <b>saddle point</b> has slope 0 but goes down in some direction. Random starts, momentum and noise from mini-batches help in non convex problems.')}
+<p>The good news: the methods in the next few chapters, linear and logistic regression, have a bowl. There the result is the result, and it does not matter who calculates it. The bad news: neural networks have mountain ranges with millions of dimensions. And then a surprising piece of good news once more. Precisely because there are so many directions, there is nearly always one in which it still goes down. Real dead ends are rare. What one meets more often are saddles, flat places like a mountain pass, at which one has to have a little patience.</p>
 {fxs(fx('Convex test (one variable)', 'f′′(x) &ge; 0 everywhere', 'The second derivative (curvature) is never negative.', key=True),
      fx('At a minimum', 'f′(x) = 0 and f′′(x) &gt; 0', 'Flat and curving up.'),
      fx('Second order step (Newton)', 'x &larr; x &minus; f′(x) / f′′(x)', 'Uses curvature to pick the step size. Fast but costly with many parameters.'))}
@@ -238,6 +278,7 @@ K.lesson('convex', 'Valleys, convexity and local minima', f'''
 ''', kw=['convex function', 'local minimum', 'global minimum', 'saddle point', 'second derivative', 'Newton method'])
 
 K.lesson('versus', 'Optimisers compared', f'''
+<h3>Four ways to the bottom</h3>
 {versus('Ways to find the best parameters', ['', 'Closed form (solve equations)', 'Gradient descent', 'Newton method', 'Search without gradients'], [
     ['Needs', 'A formula for the answer', 'The gradient', 'Gradient and curvature (Hessian)', 'Only the loss value'],
     ['Speed per step', 'One big computation', 'Cheap', 'Expensive (d &times; d matrix)', 'Cheap but many tries'],
@@ -245,30 +286,48 @@ K.lesson('versus', 'Optimisers compared', f'''
     ['Works for', 'Linear regression', 'Almost every model', 'Small, smooth problems', 'Hyperparameters, black boxes'],
     ['Example', 'Normal equation', 'Training a neural network', 'Logistic regression solvers (lbfgs is a cheaper cousin)', 'Grid or random search']],
     'gradient descent and its upgrades (momentum, Adam, Deep Learning 1.3) train most models today.')}
+<p>If there is a formula that leads straight to the bottom, then take it. For a line through a few thousand points this is the case, and you will see it in the chapter on linear regression. Only when there are too many columns, or when there is no formula, does one go on foot.</p>
+<p>Newton does not only feel how steep it is but also how strongly the ground bends. So he knows roughly how far it still is, and strides out. For that he has to work out a huge table in each step, and with a million screws this is hopeless.</p>
+<p>And the last one, trying things out without any slope, sounds clumsy. But sometimes there is no slope, for example when the question is how many trees are to go in a forest. Then trying out is all that is left.</p>
 {link('ml-maths', 'More calculus practice', 'Maths for Machine Learning has chapters on derivatives, gradients and backpropagation, gradient descent and optimisation, and Taylor series with automatic differentiation.', 'Open Maths for ML')}
 ''', kw=['closed form', 'Newton method', 'Hessian', 'lbfgs', 'gradient free', 'optimiser comparison'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Derivative', 'f′(x) = lim<sub>h&rarr;0</sub> (f(x + h) &minus; f(x)) / h', 'The slope at a single point.', key=True),
      fx('Chain rule', 'd/dx f(g(x)) = f′(g(x)) g′(x)', 'Slopes along a chain multiply.', key=True),
      fx('Gradient descent', 'w<sub>t+1</sub> = w<sub>t</sub> &minus; &eta; &nabla;L(w<sub>t</sub>)', 'One step for every parameter at once.', key=True),
      fx('Steps on f(x) = a x<sup>2</sup>', 'x<sub>t+1</sub> = (1 &minus; 2 a &eta;) x<sub>t</sub>', 'Converges when |1 &minus; 2a&eta;| &lt; 1, so &eta; &lt; 1/a.'),
      fx('Central difference', 'f′(x) &asymp; (f(x + h) &minus; f(x &minus; h)) / 2h', 'Error shrinks like h<sup>2</sup>. Used for gradient checks.'))}
+<p>If you want to take only one line from this card with you, take the third: new position equals old position minus learning rate times gradient. The minus is the whole trick. The gradient points uphill, and we want to go down.</p>
 {steps('Worked example: two steps of gradient descent by hand', [
     'Minimise L(w) = (w &minus; 5)<sup>2</sup>, start w = 1, learning rate 0.25.',
     'L′(w) = 2(w &minus; 5). At w = 1: slope = &minus;8. New w = 1 &minus; 0.25 &times; (&minus;8) = 3.',
     'At w = 3: slope = &minus;4. New w = 3 &minus; 0.25 &times; (&minus;4) = 4.',
     eq('Each step halves the distance to 5: 4, 2, 1, 0.5, ...'),
     'Distance factor = 1 &minus; 2 &times; 1 &times; 0.25 = 0.5, as the formula above predicts.'])}
+<p>This example has a nice property. With a learning rate of 0.25 the distance to the target halves with every step: 4, 2, 1, a half. It gets there quickly and never quite. That is why no training stops because it &ldquo;has arrived&rdquo;. It stops because nothing worth mentioning happens any more.</p>
 {deep('Why gradient descent slows down in long narrow valleys', '<p>If the loss curves strongly in one direction and gently in another (a large condition number, the ratio of the largest to the smallest curvature), a learning rate small enough for the steep direction is far too small for the flat one, and the path zig zags. Feature scaling makes the valley round, which is why it speeds up training. Momentum and Adam help too. Convergence for a convex quadratic takes about &kappa; log(1/&epsilon;) steps, where &kappa; is the condition number.</p>')}
+<p>The box describes the most annoying of all landscapes, a long narrow gorge. At the sides it goes up steeply, and along it there is hardly any gradient. If you take large steps, you bang from wall to wall. If you take small ones, you never get to the end. The remedy is astonishingly often not a cleverer method but scaling the columns. If one column goes from 0 to 1 and another from 0 to 100,000, you have built the gorge yourself.</p>
+<h3>A second example: the shower in the holiday flat</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Everybody knows the shower in a holiday flat. One tap, no markings, and the boiler is somewhere at the other end of the house. Tiago and his daughter Leonor are staying in one near Tavira. On the first morning Tiago turns the tap by a quarter. Nothing happens. He turns further. Suddenly it is boiling. He jumps back and turns the whole way round to the other side. Ice cold. After three minutes he gives up.</p>
+<p>Leonor, thirteen, has just had derivatives at school. The next morning she does it differently. She turns the tap by one finger&rsquo;s width and waits until the temperature no longer changes. A bit warmer. So this is the right direction, and one finger&rsquo;s width makes about four degrees. That is the slope. She thinks about how much is missing, about eight degrees, and turns by a finger&rsquo;s width and a half. Not the entire two. Then she waits again. One small turn more. Good.</p>
+<p>Her father had the learning rate too high. But he had a second problem too, and Leonor explains it to him at breakfast. The water needs ten seconds to come through the pipe. He had reacted to a temperature that belonged to a position of the tap from ten seconds ago. If the slope that you are feeling is out of date, then even the best method staggers.</p>
+<p>With large models this really happens, when many computers train at the same time and one of them hands in its gradient too late. The remedy is the same as in the shower. Smaller steps, or wait until everybody has arrived.</p>
+<p>On the last day Leonor finds a mark on the wall behind the tap, scratched in with a key. Some guest before them had found the minimum and written it down.</p>
+<h3>A wrong belief: the machine always finds the best solution</h3>
+<p>One often hears that the computer &ldquo;optimises&rdquo;, and that sounds as if the best were to come out at the end. It goes downhill from where it is standing until it is flat. Whether that is the deepest valley, nobody knows. And even the deepest valley is only the deepest one on this map, and we drew the map ourselves with our choice of the error. If you measure the wrong thing, then it finds the bottom of the wrong mountain, very precisely.</p>
 ''', kw=['limit definition', 'chain rule', 'gradient descent formula', 'convergence condition', 'condition number', 'gradient checking'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the board to the mountain range</h3>
 {ladder(
     '<p>A derivative is a slope. Gradient descent looks at the slope of the error and takes a small step downhill, again and again, until the error is as small as it can get.</p>',
     '<p>Use the power, sum, product and chain rules, compute partial derivatives and the gradient, apply w &larr; w &minus; &eta;&nabla;L, pick a learning rate, and know batch, stochastic and mini-batch versions and the idea of an epoch.</p>',
     '<p>Convex losses (least squares, logistic) have one minimum. Non convex losses have local minima and saddle points. The Hessian measures curvature, its condition number controls speed, and feature scaling and momentum improve conditioning.</p>',
     '<p>For L-smooth convex functions, gradient descent with &eta; = 1/L converges at rate O(1/t), and Nesterov acceleration reaches the optimal O(1/t<sup>2</sup>). SGD with decaying steps converges in expectation (Robbins and Monro, 1951). In deep networks most critical points in high dimensions are saddles rather than bad local minima (Dauphin and others, 2014).</p>')}
+<p>On the first step you see a board on a curve. On the next you can work out by hand which way it goes. Then you understand why one adjusts a learning rate and why the columns ought to be scaled. And at the top people deal with the question of why walking downhill in the fog works so amazingly well in landscapes with a billion dimensions. There is no complete answer to that until today.</p>
 {grow('Explain a derivative as a slope and run a few gradient descent steps by hand.',
       'Derive the MSE gradient for a line, code gradient descent, and choose batch size and learning rate.',
       'Reason about convexity, curvature and conditioning, and explain convergence rates and why SGD works.')}
@@ -375,6 +434,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Optimisation means searching 
          kw=['LeetCode', 'binary search', 'binary search on answer', 'peak finding', 'monotone function'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>The derivative is the slope at one place. With several screws one asks for each on its own, and all the answers together are the gradient. The chain rule multiplies like gear wheels. One goes against the gradient, with steps that are neither too large nor too small. And one does not ask everybody before each step but a handful.</p>
 {recap([
     'The <b>derivative</b> is the slope at a point: the limit of rise over run as the run shrinks to 0.',
     'Rules: power n x<sup>n&minus;1</sup>, sum, product, e<sup>x</sup> stays e<sup>x</sup>, ln x gives 1/x, sigmoid gives &sigma;(1 &minus; &sigma;).',
@@ -384,6 +445,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Batch uses all rows per step, SGD one row, mini-batch a small group. One epoch is one pass over the data.',
     'Convex losses have one valley. Non convex ones have local minima and saddle points.'],
     'Foundations 2.3 adds probability and statistics: how models deal with uncertainty and where loss functions come from.')}
+<p>Something for today: take a sheet of paper and minimise (w − 7) squared, start at w = 1, learning rate 0.25. The slope is 2 times (w − 7). Do four steps by hand. Then do it once more with learning rate 1. You will jump back and forth between two numbers for ever. When you have seen that with your own pencil, you will never again forget what a learning rate that is too high does.</p>
 {files('Three tasks: the derivative of a polynomial, a numeric slope with the central difference, and gradient descent on a bowl.')}
 ''', kw=['summary', 'recap'])
 

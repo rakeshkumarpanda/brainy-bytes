@@ -475,8 +475,10 @@ def play(cls, ops, args):
 '''
 
 K.lesson('map', 'The PCPP1 exam and how to use this chapter', f'''
+<h3>The rehearsal before the concert</h3>
+<p>A choir has practised all its pieces. Everybody knows them. Nevertheless they meet on the evening before the concert, in the real hall, with the real order, without stopping and without the conductor singing along. Nothing new is learned on this evening. But it is noticed that the altos come in too late in the third piece and that nobody knows who switches off the light.</p>
+<p>This chapter is this evening. There is nothing new in it. You will find four practice papers, seven programs with a bug, a list of the traps and a plan for the weeks before. What it does for you is something that reading cannot do: it shows you the gap between &ldquo;I have understood that&rdquo; and &ldquo;I can do that alone&rdquo;.</p>
 {src('Exam facts from two training providers that agree (Lumify Work and OpenExamPrep, read on 7 November 2026). The official page pythoninstitute.org/pcpp1 could not be opened when this chapter was written.')}
-<p>This chapter teaches nothing new. It revises the whole Advanced part in the shape of the Python Institute PCPP1 exam (code PCPP-32-101), with four practice papers, a bug hunt, the traps, a mock quiz and timed problems. Every question was written for this course, and every answer below was printed by a real run of Python 3.14.</p>
 {table(['', 'PCPP1 (PCPP-32-101), as listed by training providers'], [
     ['Questions', '45'],
     ['Time', '65 minutes'],
@@ -484,6 +486,7 @@ K.lesson('map', 'The PCPP1 exam and how to use this chapter', f'''
     ['Before it', 'PCAP (Certified Associate) is recommended'],
     ['Blocks', 'Advanced object oriented programming. Coding conventions, best practices and standards (PEP 8, PEP 257). GUI programming with tkinter. Network programming (sockets, REST). File processing and the program environment (sqlite3, CSV, XML, logging, configparser).']])}
 {note('Check pythoninstitute.org/pcpp1 before you book. Exam versions, prices and weights change, and this page could not confirm them from the official site.', 'warn')}
+<p>The examination called PCPP1 follows the entry-level one and the associate one. It asks about the things in the Advanced part: special methods, decorators, metaclasses, style, windows, files, networks. Even if you never want to have a certificate, the questions are worthwhile, because they are of the same kind as the ones in many job interviews.</p>
 {table(['Exam block', 'Chapters in this course'], [
     ['Advanced OOP', '1.1 to 1.5 (special methods, decorators, class design, exceptions and copies, metaclasses)'],
     ['Conventions and best practices', '3.1 (style, PEP 8, PEP 257, type hints), 3.2 testing'],
@@ -496,11 +499,20 @@ K.lesson('map', 'The PCPP1 exam and how to use this chapter', f'''
     ['B', 'Generators, send, yield from, iterators, itertools, context managers, exception chaining and groups', '3'],
     ['C', 'Regular expressions, json, csv, collections, heapq, sqlite3', '4'],
     ['D', 'functools, dataclasses, enum, parameter kinds, type hints, sorting, the walrus, match', '5']])}
+<h3>How you get the most out of it</h3>
+<p>Reading an answer feels like knowing. That is a deception, and a well-studied one. You read &ldquo;the generator is empty after the first loop&rdquo;, nod and think: of course. A week later you look at the same code and guess wrong.</p>
+<p>Therefore proceed like this. Take a sheet of paper. Cover the answers. Write down for each question what is printed, letter by letter, including the brackets and the order. Only when the whole paper is finished do you open the answers. Every wrong answer is a present, because it names the chapter you should read again.</p>
 {note('Cover the answers, write down what you think each line prints, then open the answers. A wrong guess tells you exactly which chapter to reread.', 'tip')}
+<p>And write down why you think so. &ldquo;True, because == compares the contents.&rdquo; If the answer was right and the reason wrong, you were lucky, and you will not be lucky the next time.</p>
 ''', kw=['PCPP1', 'PCPP-32-101', 'exam', 'certification', 'Python Institute', 'pass mark', 'syllabus', 'revision'])
 
 K.lesson('paper_a', 'Paper A: advanced object oriented programming', f'''
+<h3>Paper A: reading a class like a floor plan</h3>
 {show('Paper A: what does each line print', PAPER_A)}
+<p>Before you begin, a piece of advice on how to read such a paper. Do not start at the first line and read to the last. Look first at the <code>print</code> lines, because they are the questions. Then go back and read only what this question needs. For Q3 you need the four small classes and nothing else.</p>
+<p>With Q3 draw the family tree. D has two parents, B and C, and both have A. The order in which Python asks is D, B, C, A. Now follow <code>super()</code>. D has no <code>who</code>, so B is asked. B writes &ldquo;B&rdquo; and hands on to the next in the row, and that is not A, but C. C writes &ldquo;C&rdquo; and hands on to A. That gives BCA. Whoever believes that <code>super()</code> always means the parent class writes BA and is wrong.</p>
+<p>With Q7 pay attention to the name. The function has been wrapped, and the wrapper does not carry the old name on its door, because <code>wraps</code> is missing. So <code>five.__name__</code> is &ldquo;wrapper&rdquo;.</p>
+<p>With Q11 there is a list of lists. The shallow copy has a new outer list, but inside there are the same small ones. If one adds a 9 to the first small one, both show it. The deep copy does not.</p>
 {answers('Open the answers for paper A', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', 'V(3) True False', '+ calls __add__, == calls __eq__, but is compares identity: two different objects (1.1)'],
     ['2', 'TypeError', 'A class that defines __eq__ without __hash__ gets __hash__ = None, so its objects cannot go in a set (1.1)'],
@@ -513,10 +525,21 @@ K.lesson('paper_a', 'Paper A: advanced object oriented programming', f'''
     ['9', 'thing Meta type', 'The metaclass __new__ added tag. The type of a class is its metaclass, and the type of type is type (1.5)'],
     ['10', 'False', '__slots__ removes the per object __dict__, so new attributes are refused (1.3)'],
     ['11', '[1, 2, 9] [1, 2] False True', 'A shallow copy is a new outer list that shares the inner lists. deepcopy copies them too (1.4)']]) + run('paper_a'))}
+<h3>If more than three were wrong</h3>
+<p>Then do not carry on with paper B at once. Take the chapters on special methods and class design, build a small class of your own with <code>__add__</code>, <code>__eq__</code> and <code>__hash__</code>, and come back in two days. A pause between two attempts is worth more than two attempts on the same evening.</p>
+<h3>How a mistake becomes knowledge</h3>
+<p>Take question 2 on paper A, <code>{{V(1)}}</code> gives a TypeError. Suppose you had written <code>{{V(1)}}</code>. What do you do now? Many people read the explanation, nod and go on. Three days later the same thing happens to them again.</p>
+<p>Do four small things instead. Type the class in and look at the error with your own eyes. Add <code>__hash__</code> and look at it disappearing. Then change something: what happens if two objects are equal but have different hash values? And at the end explain it in one sentence to somebody who does not know it, or to a chair. It takes ten minutes. After that it stays, because you have not read it but done it.</p>
 ''', kw=['special methods', '__hash__', 'MRO', 'super', 'classmethod', 'staticmethod', 'property', 'abc', 'decorator', 'metaclass', '__slots__', 'deepcopy'])
 
 K.lesson('paper_b', 'Paper B: generators, context managers and exceptions', f'''
+<h3>Paper B: following with a finger</h3>
 {show('Paper B: what does each line print', PAPER_B)}
+<p>This paper is about things that stop in the middle and go on later. Here nothing is as useful as a finger on the line at which the program has stopped.</p>
+<p>Q1. First &ldquo;Q1 made&rdquo; is printed, although <code>gen()</code> stands before it. A generator does nothing when it is called. Only with <code>next</code> does it run off, prints &ldquo;start&rdquo; and stops at the first <code>yield</code>.</p>
+<p>Q2 is the most difficult one of the whole paper. <code>next(c)</code> runs up to <code>yield n</code> and gives 5. Then comes <code>c.send(10)</code>. The 10 lands exactly where the generator is waiting, that is to say in <code>x</code>. It prints &ldquo;got 10&rdquo; and yields 20. The <code>print</code> with Q2 only comes afterwards, because first all its values have to be ready. So &ldquo;got 10&rdquo; stands before &ldquo;Q2 5 20&rdquo;.</p>
+<p>Q4 is a trap for people in a hurry. <code>2 in it</code> does not simply look. It takes one thing after another out until it finds a 2. The 1 and the 2 are used up then. For the list only the 3 is left.</p>
+<p>Q8 divides by zero, and nevertheless it goes on. The <code>__exit__</code> returns True, and with that the error counts as dealt with.</p>
 {answers('Open the answers for paper B', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', 'made, start, 1, middle, [2]', 'Calling a generator function runs nothing. Each next runs to the next yield (2.1)'],
     ['2', 'got 10, then 5 20', 'send(10) resumes the paused yield with the value 10. The print inside runs before the Q2 line can print (2.1)'],
@@ -528,10 +551,18 @@ K.lesson('paper_b', 'Paper B: generators, context managers and exceptions', f'''
     ['8', 'exit saw ZeroDivisionError, after the with block', '__exit__ returning True swallows the exception (2.3)'],
     ['9', 'KeyError True', 'raise ... from err sets __cause__ and hides the automatic context (1.4)'],
     ['10', 'V 2, T 1', 'except* splits the group: each handler gets the matching part (1.4)']]) + run('paper_b'))}
+<h3>A small trick for drawing</h3>
+<p>Draw a vertical line for each generator and make a cross at each <code>yield</code>. For each <code>next</code> move a coin on to the next cross. What lies between the last cross and the new one is carried out now. With this coin you will solve every question on generators, including the nasty ones.</p>
 ''', kw=['generator', 'send', 'yield from', 'iterator', 'itertools', 'groupby', 'contextmanager', '__exit__', 'raise from', 'ExceptionGroup', 'except*'])
 
 K.lesson('paper_c', 'Paper C: the standard library', f'''
+<h3>Paper C: the tools in the drawer</h3>
 {show('Paper C: what does each line print', PAPER_C)}
+<p>Here the question is whether you know what the standard library returns exactly. Exactly means: texts or numbers, list or tuple, with brackets or without.</p>
+<p>Q1. <code>findall</code> with <code>\\d+</code> gives texts, <code>'1'</code>, <code>'22'</code>, <code>'333'</code>, and not numbers. Somebody who writes them down without the quotation marks has lost the point.</p>
+<p>Q5 contains the row <code>x,"y, z",3</code>. The comma within the quotation marks separates nothing. So there are three fields, and the 3 is a text.</p>
+<p>Q7 has a deque with room for three. It is full of 1, 2, 3. If the 4 comes in at the back, the 1 falls out at the front. If the 0 comes in at the front, the 4 falls out at the back. 0, 2, 3 remain.</p>
+<p>Q8 is nasty in a subtle way. All the values for a <code>print</code> are worked out from left to right, and only then is something printed. The <code>heappop</code> in the middle takes away the smallest, and the last value, the list itself, therefore already shows the state after that.</p>
 {answers('Open the answers for paper C', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', "['1', '22', '333'] home at ann", 'findall returns strings. In the replacement, &#92;2 and &#92;1 are the groups (6.1)'],
     ['2', 'None True True', 'match only tries at the start, search anywhere, fullmatch the whole text (6.1)'],
@@ -543,10 +574,18 @@ K.lesson('paper_c', 'Paper C: the standard library', f'''
     ['8', '1 [1, 2] 1 [2, 5, 4]', 'heapify puts the smallest first. After heappop the list is still a heap, not sorted (4.2)'],
     ['9', "3 Point(x=9, y=2) {'x': 1, 'y': 2}", 'A namedtuple works by name and by index. _replace makes a new one (4.2)'],
     ['10', '(3, 3, 6)', 'Aggregates give one row: COUNT, MAX and SUM (6.3)']]) + run('paper_c'))}
+<h3>Do not learn lists, build a slip of paper</h3>
+<p>Nobody can remember all the return values in the library. But one can remember the families. Everything that comes from a text file, from CSV and from a regular expression is text. Everything that fetches a row from a database is a tuple. Everything that is called <code>find</code> and finds nothing gives None or −1. With these three sentences you can answer half the questions in this paper by thinking.</p>
 ''', kw=['re', 'match search fullmatch', 'greedy', 'json', 'csv', 'Counter', 'deque', 'heapq', 'namedtuple', 'sqlite3'])
 
 K.lesson('paper_d', 'Paper D: functions, data classes and modern syntax', f'''
+<h3>Paper D: the fine print</h3>
 {show('Paper D: what does each line print', PAPER_D)}
+<p>Q1. Without a cache, <code>fib(30)</code> would be called more than a million times. With a cache each number from 0 to 30 is calculated exactly once. That makes 31 and not 30, because the zero counts too. Off-by-one errors are popular in examinations.</p>
+<p>Q6. The stroke <code>/</code> in the parameter list says: everything before me may only be given by position. <code>f(a=1, ...)</code> is therefore a TypeError. The star says the opposite: everything after me has to be given by name.</p>
+<p>Q7. The hint says <code>int</code> and <code>str</code>, and 3 times 2 is 6 all the same. Python does not check any hints. It only writes them down.</p>
+<p>Q8. When sorting, all capitals come before all small letters. So &ldquo;C&rdquo; stands at the front. With <code>key=str.lower</code> one compares as in a telephone directory.</p>
+<p>Q9. The walrus <code>:=</code> assigns and returns the value at the same time. And the star in front of x in the <code>print</code> unpacks the list, so the three numbers are printed without brackets.</p>
 {answers('Open the answers for paper D', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', '832040 31', 'With the cache every fib(n) from 0 to 30 is worked out once: 31 misses (1.2, 4.1)'],
     ['2', '25 24', 'partial fixes exp=2. reduce multiplies 1 &times; 2 &times; 3 &times; 4 (2.2)'],
@@ -559,10 +598,21 @@ K.lesson('paper_d', 'Paper D: functions, data classes and modern syntax', f'''
     ['9', 'True 3 1 2 3', ':= assigns inside an expression. *x unpacks the list into separate arguments'],
     ['10', 'x is 1', 'The first case needs x == 0. The second captures the value in x0'],
     ]) + run('paper_d'))}
+<h3>Reading instructions for tricky questions</h3>
+<p>People who write examination questions are not malicious. They want to find out whether you look closely, and they have a few favourite places for this.</p>
+<ul><li>The order of printing. First all the values in the brackets are worked out, then printing takes place. If one of them prints something itself, that comes first.</li><li>What a function returns if nothing is returned. None. It occurs in every second paper.</li><li>Texts or numbers. <code>'3'</code> and <code>3</code> look the same on the screen when they are printed alone. In a list one sees the difference.</li><li>Is there an error at all? Among the answers there is often &ldquo;the code raises an exception&rdquo;. Take it seriously and ask it as the first question for each snippet.</li></ul>
+<p>If you know these four places, you read a snippet differently. Not from top to bottom, but like a customs officer who knows in which pocket people like to put things.</p>
+<h3>Saying aloud what you see</h3>
+<p>In a practical interview there is usually somebody sitting opposite who wants to know how you think. Practise saying your thoughts aloud, at home, on your own, even if it feels strange. &ldquo;Here a list is created, and it is outside the function, so all of them share it. That makes me suspicious. I&rsquo;ll look at whether anybody changes it.&rdquo;</p>
+<p>Three things happen when you do this. You become slower and overlook less. You hear yourself where you are only guessing. And the other person can help you with half a sentence if you go in the wrong direction, because they know where you are at the moment. Whoever stays silent cannot be helped. Do it with a friend for twenty minutes a week, and take turns. The one who listens often learns more than the one who talks.</p>
 ''', kw=['lru_cache', 'partial', 'reduce', 'wraps', 'dataclass', 'Enum', 'positional only', 'keyword only', 'annotations', 'walrus', 'match'])
 
 K.lesson('bugs', 'Find the bug', f'''
+<h3>Seven programs with a splinter in them</h3>
+<p>A joiner runs a hand over a board. He does not see the splinter, but he feels where it is. You can develop this feeling for code too, by having had the splinter in your finger often enough.</p>
+<p>The following program contains seven bugs. None of them causes a crash that would lead you straight to it. They all do something, only not the right thing.</p>
 {run('bug_hunt')}
+<p>Try for five minutes to find them yourself before you read on. For each one write a sentence: what does the author believe, and what happens in reality?</p>
 {steps('Seven bugs examiners and reviewers love', [
     '<b>Bug 1.</b> The wrapper calls fn but never returns its result, so every decorated function returns None. Write return fn(*args, **kwargs) (1.2).',
     '<b>Bug 2.</b> A generator can be used only once. The second sum sees nothing. Use a list, or make a new generator (2.1).',
@@ -571,9 +621,15 @@ K.lesson('bugs', 'Find the bug', f'''
     '<b>Bug 5.</b> except Exception: pass hides the error, and the caller gets None without knowing why. Catch the exact error and log it or raise your own (1.4, 3.3).',
     '<b>Bug 6.</b> __exit__ returning True swallows every exception, so the program goes on with total missing. Return True only for the errors you really handle (2.3).',
     '<b>Bug 7.</b> In a normal string &#92;b is the backspace character, so the pattern never matches. Always write patterns as raw strings r"..." (6.1).'])}
+<h3>What the seven have in common</h3>
+<p>If you look at them side by side, something strikes you. In each one there is a silence. The first returns None and says nothing. The second gives 0 and says nothing. The fifth and sixth actively keep an error quiet. Loud mistakes are the friendly ones. They name the line. The silent ones wander on through the program and come to light three functions later, at a place that has nothing to do with them.</p>
+<p>For this reason good programmers do not write code that never fails. They write code that fails early and loudly.</p>
 ''', kw=['find the bug', 'decorator return', 'generator used twice', 'unhashable', 'shared class attribute', 'swallowed exception', 'raw string regex'])
 
 K.lesson('traps', 'The traps in one table', f'''
+<h3>The list by the front door</h3>
+<p>Many people have a slip of paper by the front door. Keys, purse, telephone, cooker off. Not because they are stupid but because they know what they forget.</p>
+<p>This is the slip for Python. Cover the third column and say it aloud for each line.</p>
 {table(['Trap', 'Looks like', 'Really', 'Chapter'], [
     ['__eq__ only', 'Objects still work in sets', 'They become unhashable', '1.1'],
     ['NotImplemented', 'Return False when the type is wrong', 'Return NotImplemented, so Python can try the other side', '1.1'],
@@ -592,23 +648,43 @@ K.lesson('traps', 'The traps in one table', f'''
     ['sqlite3', 'Changes are saved at once', 'Call commit() or use with conn', '6.3'],
     ['tkinter callback', 'command=f() is right', 'command=f, without brackets', '6.4'],
     ['pack and grid', 'Can be mixed in one parent', 'TclError: use one per parent', '6.4']])}
+<h3>Finding your own traps</h3>
+<p>This table is general. The best one is your own. Buy a small notebook, or open a file, and write down each mistake that has cost you more than ten minutes. One line is enough: what I believed, what was true. After three months you will have about twenty lines, and you will notice that five of them occur again and again. Those are your personal traps, and no book in the world contains them. Read them on the morning of the examination, and nothing else.</p>
 ''', kw=['exam traps', 'common mistakes', 'gotchas', 'tricky questions'])
 
 K.lesson('plan', 'Exam technique and a study plan', f'''
+<h3>Four weeks and an alarm clock</h3>
 {fxs(fx('Time per question', 'minutes &times; 60 / questions', 'PCPP1 as listed: 65 &times; 60 / 45 &asymp; 87 seconds.', key=True),
      fx('Questions to pass (if every item counts the same)', 'correct needed = ceil(pass mark &times; questions)', '0.7 &times; 45 = 31.5, so 32 correct answers.', key=True),
      fx('Safety margin', 'aim = pass mark + 15 points in practice', 'Practise until you score about 85 %, because exam nerves cost a few points.'))}
+<p>Take the first number seriously. 87 seconds per question is not little, but it is not enough to try out a program in your head three times. Therefore practise with an alarm clock from the second week on. The first time it feels unpleasant. That is precisely why you should experience it at home.</p>
 {steps('A four week plan', [
     'Week 1: chapters 1.1 to 1.5 and paper A. Write a small class with __repr__, __eq__, __hash__, a property and a decorator from memory.',
     'Week 2: chapters 3.1 to 3.3 (style, testing, logging) and 6.4 tkinter. Build one small window with grid, a variable and an event.',
     'Week 3: chapters 6.1 to 6.3 and the network chapters of the web part, with papers B and C.',
     'Week 4: paper D, the bug hunt, the traps table, then the mock quiz in the Quiz tab with a timer of 87 seconds per question.'])}
 {note('In the exam: read the whole snippet first, then the options. Trace it on paper and watch for the answer "the code raises an exception". Mark hard questions and come back, because every question is worth the same.', 'exam')}
+<h3>The order in which you should answer</h3>
+<p>Go through the paper three times. In the first round answer everything you know at once and mark the rest. That gives you calm, because you have collected the safe points. In the second round take the ones for which you have to work something out. In the third come the ones where you have to guess. Never leave one empty unless the rules say that a wrong answer costs points. Two answers can nearly always be ruled out, and then you are guessing at fifty percent.</p>
+<p>Many people get stuck on question seven, spend six minutes on it out of pride, and at the end run out of time for four easy ones. Every question counts the same. The proud ones cost four points.</p>
 {ladder(
     '<p>PCAP level: classes, inheritance, exceptions, modules and strings (the Core part).</p>',
     '<p>PCPP1 level: special methods, decorators, metaclasses, PEP 8 and PEP 257, tkinter, sockets and REST, sqlite3, CSV, XML, logging and configparser.</p>',
     '<p>PCPP2 and job level: design patterns, testing, concurrency, packaging, and frameworks such as Flask and Django from the Web part.</p>',
     '<p>Expert: explain every trap from the language reference and the data model, and spot them in code review before they reach production.</p>')}
+<h3>A second example: the examination in Maribor</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Maribor in Slovenia Zala and Matija are preparing for the same date. Both have three weeks.</p>
+<p>Zala reads all the chapters twice and marks the important things in yellow. At the end nearly everything is yellow. It feels good, she recognises everything.</p>
+<p>Matija reads less. He does paper A on the first evening and has six out of eleven wrong. He finds this embarrassing and tells Zala about it. He looks up the six, writes one small program for each and does the paper again four days later. Two wrong. He keeps a slip of paper, and there are three things on it that he confuses each time: <code>super()</code>, the empty generator and the shallow copy.</p>
+<p>A week before the date they do the mock quiz together with a kitchen clock between them. Matija gets 80 percent. Zala gets 55 and is shocked. &ldquo;But I know all that.&rdquo; She knew it when she saw the answer.</p>
+<p>She throws the yellow pen into the drawer. For seven days she only does questions, with a sheet of paper and covered answers, and explains to Matija aloud why each thing is as it is. Three times she notices in the middle of a sentence that she does not know it after all. These three are the most valuable moments of the week.</p>
+<p>Both of them pass. Afterwards in the café Zala says: &ldquo;Reading is like watching other people swim.&rdquo;</p>
+<h3>The evening before</h3>
+<p>Do not learn anything new. What you do not know at eight in the evening you will not know at nine in the morning either, but you will be tired. Read your slip with your own traps once. Lay out what you need: identity card, address, the times of the trains, or with an examination at home a tidy table and a tested camera. Then do something with your hands, cook, go for a walk, repair the bicycle.</p>
+<p>And have a sentence ready for the moment when you see a question and nothing comes. &ldquo;Mark it, next one.&rdquo; This moment comes to everybody. It is only bad for those who are not prepared for it.</p>
+<h3>A wrong belief: whoever has the certificate can program</h3>
+<p>A certificate shows that you know the rules. It does not show that you can design something, find an error in a stranger&rsquo;s code, or say no when something does not make sense. That does not make it worthless. It forces you to look into corners into which you would not have looked otherwise, and in an application it can open a door. But the person behind the door will ask: &ldquo;What have you built?&rdquo; Therefore keep two things going in these four weeks: the papers, and one small program of your own that somebody really uses.</p>
 ''', kw=['exam technique', 'time per question', 'pass mark', 'study plan', 'PCPP2'])
 
 lc(304, 'Range Sum Query 2D - Immutable', 'range-sum-query-2d-immutable', 'm', 'A class with a table of prefix sums', 'Build sums[r + 1][c + 1] = the total of the rectangle from (0, 0) to (r, c) once in __init__. Any rectangle is then four lookups.', r'''
@@ -812,6 +888,8 @@ class LFUCache:
 K.lesson('leetcode', 'LeetCode review set', leet('<p>Ten problems that use the Advanced part: classes that prepare data once, Counters in a sliding window, recursive generators with yield from, functools.cache, dynamic programming tables, two pointers, and a cache built from OrderedDicts. Try each in under 30 minutes, as in a coding interview.</p>'), kw=['LeetCode', 'review', 'generator', 'cache', 'dynamic programming', 'sliding window', 'OrderedDict'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
+<p>Four papers, seven bugs, one table with traps and one plan. Write your answers down before you look. Say why. Collect your own traps. And do the last practice paper with a clock.</p>
 {recap([
     'PCPP1 (PCPP-32-101) as listed by training providers: 45 questions, 65 minutes, 70 %. Check the official page before you book.',
     'Objects: __eq__ needs a matching __hash__, return NotImplemented for unknown types, super() follows the MRO, wraps keeps the name.',
@@ -821,6 +899,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Technique: about 87 seconds per question, trace on paper, aim for 85 % in practice.'],
     'The Web and APIs part goes on with HTTP, sockets, REST, Flask, Django and FastAPI.')}
 {files('Three exam style tasks: a Vector2 class with the right special methods, a retry decorator, and an LRU cache built on OrderedDict.')}
+<p>Something for today: paper A, with a pencil, before you open a single answer.</p>
 ''', kw=['summary', 'recap'])
 
 # ---------------- mock quiz ----------------

@@ -1,0 +1,34 @@
+//== java
+void receive(Message message) {
+@wait     waiting.add(message);
+@check     for (Message m : waiting)
+@dep         if (shown.containsAll(m.needs()))
+@show             shown.add(m);
+}
+//== typescript
+function receive(message: Message): void {
+@wait   waiting.push(message);
+@check   for (const m of waiting) {
+@dep     if (m.needs.every(d => shown.includes(d))) {
+@show       shown.push(m);
+    }
+  }
+}
+//== go
+func receive(message Message) {
+@wait 	waiting = append(waiting, message)
+@check 	for _, m := range waiting {
+@dep 		if containsAll(shown, m.Needs) {
+@show 			shown = append(shown, m)
+		}
+	}
+}
+//== rust
+fn receive(&mut self, message: Message) {
+@wait     self.waiting.push(message);
+@check     for m in &self.waiting {
+@dep         if m.needs.iter().all(|d| self.shown.contains(d)) {
+@show             self.shown.push(m.id);
+        }
+    }
+}

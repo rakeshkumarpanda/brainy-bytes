@@ -37,6 +37,9 @@ const CW = (() => {
     return code[l] ? l : Object.keys(code)[0];
   }
 
+  /* the same lines in more languages may come from another file: window.CWCODE = { widget name: { java: '...' } } */
+  const codeOf = (z, spec) => (spec.code.python && window.CWCODE && window.CWCODE[spec.name]) ? { ...spec.code, ...window.CWCODE[spec.name] } : spec.code;
+
   const talk = (face, who, body) => `<div class="cw-talk"><div class="cw-face" aria-hidden="true">${face}</div><div class="cw-bub"><b class="cw-who">${who}</b>${body}</div></div>`;
 
   function panels(spec, z, fr, k) {
@@ -56,11 +59,12 @@ const CW = (() => {
     }
     let code = '';
     if (spec.code) {
-      const lang = getLang(spec.code);
+      const codes = codeOf(z, spec);
+      const lang = getLang(codes);
       const on = new Set(f ? arr(f.line) : []);
-      const lines = codeLines(spec.code[lang]);
+      const lines = codeLines(codes[lang]);
       const open = z.state.cwOpen ? ' open' : '';
-      code = `<div class="cw-code${open}"><div class="cw-ch"><b>Code</b><span class="cw-langs" role="group" aria-label="Code language">${Object.keys(spec.code).map(l => `<button type="button" data-cwlang="${l}" aria-pressed="${l === lang}">${NAMES[l] || l}</button>`).join('')}</span><button type="button" class="cw-more" aria-expanded="${!!open}">${open ? 'Running line' : 'All lines'}</button></div>`
+      code = `<div class="cw-code${open}"><div class="cw-ch"><b>Code</b><span class="cw-langs" role="group" aria-label="Code language">${Object.keys(codes).map(l => `<button type="button" data-cwlang="${l}" aria-pressed="${l === lang}">${NAMES[l] || l}</button>`).join('')}</span><button type="button" class="cw-more" aria-expanded="${!!open}">${open ? 'Running line' : 'All lines'}</button></div>`
         + `<ol class="cw-src">${lines.map((x, i) => `<li class="cw-ln${x.k && on.has(x.k) ? ' on' : ''}" data-n="${i + 1}"><code>${esc(x.t) || ' '}</code></li>`).join('')}</ol></div>`;
     }
     const side = pad || code ? `<div class="cw-side">${code}${pad}</div>` : '';
@@ -73,6 +77,7 @@ const CW = (() => {
   }
 
   function trace(name, spec) {
+    spec.name = name;
     def(name, {
       title: spec.title, sub: spec.sub, W: spec.W || 600, H: spec.H || 340, params: spec.params || [], tips: spec.tips || [],
       startAtZero: true, change: spec.change,
@@ -80,11 +85,13 @@ const CW = (() => {
         if (spec.init) spec.init(z);
         if (z.el.dataset.cwOn) return;
         z.el.dataset.cwOn = '1';
+        /* another part of the page changed the language (assets/sdlang.js) */
+        if (spec.code) document.addEventListener('bb-lang', () => { const live = z.el.__cwz || z; if (live.el.isConnected) live.redraw(true); });
         z.el.addEventListener('click', e => {
           const b = e.target.closest('[data-cwlang], .cw-more');
           if (!b || !z.el.contains(b)) return;
           const live = z.el.__cwz || z;
-          if (b.dataset.cwlang) { try { localStorage.setItem('pk-lang', b.dataset.cwlang); } catch (x) { /* private mode */ } }
+          if (b.dataset.cwlang) { try { localStorage.setItem('pk-lang', b.dataset.cwlang); } catch (x) { /* private mode */ } document.dispatchEvent(new CustomEvent('bb-lang', { detail: b.dataset.cwlang })); }
           else live.state.cwOpen = !live.state.cwOpen;
           live.redraw(true);
         });

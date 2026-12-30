@@ -158,19 +158,34 @@ class Errors {
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Four risks about how software is planned and run', f'''
-{talk('The first chapters of this section were about specific coding mistakes. This chapter covers four OWASP Top 10:2025 categories that are about how software is designed, trusted, watched and how it behaves when things go wrong. A06 Insecure Design means the plan itself was missing a protection, so perfect code cannot fix it. A08 Software or Data Integrity Failures means trusting code or data that nobody checked, such as unsigned updates or data that comes back from users. A09 Security Logging and Alerting Failures means not noticing an attack, or noticing and not acting. A10 Mishandling of Exceptional Conditions is new in 2025 and covers what software does when something unexpected happens, such as a timeout, and especially when it fails open. A famous logging lesson comes from the 2013 Target breach, where reports say the monitoring tools did raise alerts, but they were not acted on in time. Tools only help if people and processes respond.')}
+<h3>The house without a second staircase</h3>
+<p>An architect draws a beautiful house, six floors and one staircase. The builders are excellent. Every wall is straight, every pipe is tight. Then there is a fire on the second floor, and the people from the upper four cannot get out. Which craftsman made the mistake? None. The second staircase was not badly built. It was not in the plan.</p>
+<p>The chapters up to now were about badly built walls. This one is about the plan, and about three more questions that belong to it. Does one trust things that nobody has checked? Does anybody notice when something is happening? And what does the house do when the electricity fails?</p>
+<p>OWASP has a category for each of these four. The fourth one, handling the unexpected, is new in the list of 2025.</p>
 {risk('If security is not designed in, if code and data are trusted without checks, if attacks are not logged and alerted, or if errors make checks quietly pass, then attacks succeed and go unnoticed even when each line of code looks fine.')}
 {table(['Category', 'In one line', 'Main defence'], [
     ['A06:2025 Insecure Design', 'The plan lacked a protection', 'Threat modelling, abuse cases, secure design patterns'],
     ['A08:2025 Software or Data Integrity Failures', 'Unchecked code or data was trusted', 'Signatures, HMAC, SRI, safe deserialisation'],
     ['A09:2025 Security Logging and Alerting Failures', 'Attacks not seen or not acted on', 'Structured security events, central logs, tuned alerts, response'],
     ['A10:2025 Mishandling of Exceptional Conditions', 'Errors handled unsafely', 'Fail closed, generic errors, limits, tested failure paths']])}
+<h3>The alarm bell nobody heard</h3>
+<p>In 2013 the American chain of shops Target lost the data of around 40 million payment cards. Afterwards it was reported that the monitoring had raised an alert. Several times. The messages had arrived, somebody had seen them, and it was decided that they were not important. So the technology did what one had paid for. The missing part was the sentence, &ldquo;If this comes, then Maria does this.&rdquo;</p>
+<p>Keep this in mind for the whole chapter. It is about things which one cannot find in a single line of code. One finds them if one asks, &ldquo;And what then?&rdquo;</p>
 ''', kw=['A06:2025', 'A08:2025', 'A09:2025', 'A10:2025', 'insecure design', 'integrity failures', 'logging failures', 'exceptional conditions', 'Target 2013'])
 
 K.lesson('design', 'A06: design security in with threat modelling', f'''
-{talk('Threat modelling is a planned conversation before building: what are we making, what can go wrong, what will we do about it, and did we do a good job. Those four questions come from the Threat Modeling Manifesto. A popular way to find what can go wrong is STRIDE, from Microsoft, which stands for Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege. Draw how data flows, then walk each part through the six letters. Write abuse cases next to use cases, for example “a customer applies the same gift card twice”, and design limits for them. Business rules such as prices, discounts and limits must always be checked on the server, because anything in the browser can be changed. OWASP SAMM helps teams measure and grow these habits over time.')}
+<h3>Four questions before the first line of code</h3>
+<p>Before a family sets off on a hiking tour, they sit at the kitchen table for a moment. Where are we going? What could go wrong? What do we do about it? And in the evening, was that sensible? It is not a course for mountain guides. It takes ten minutes, and after that there is a rain jacket in the rucksack.</p>
+<p>This is threat modelling, and these are literally its four questions. Many people are frightened of the word because it sounds like a department of its own. A sheet of paper and an hour are enough.</p>
 {run('stride')}
+<h3>Six letters for a transfer</h3>
+<p>It helps if one does not simply stare at the wall for the second question. STRIDE is a list of six kinds of trouble. The program goes through them for the function &ldquo;transfer money&rdquo;.</p>
+<p>Somebody pretends to be the owner. The amount is changed on the way. The owner says afterwards, &ldquo;That was not me.&rdquo; Others see the balance. Somebody sends endless requests. A customer reaches what is for the bank only. Beside each there is an answer. Read the second one again, &ldquo;Server decides the amount from its own records.&rdquo; This is a sentence for the plan. If it is not in it, then somebody will build it in such a way that the amount comes from the browser, and will do so perfectly cleanly.</p>
 {run('limits')}
+<h3>The voucher that worked twice</h3>
+<p>Three attempts with a voucher over 500. The first works, the order goes down to 300. The second: already used. The third: a negative amount.</p>
+<p>The third one makes people laugh, until they have seen it. Whoever orders minus two books gets money back in some shops. No scanner finds this. For the computer it is an ordinary subtraction. One only finds it if somebody asks at the kitchen table, &ldquo;And what if somebody orders minus two?&rdquo;</p>
+<p>Such sentences are called abuse cases. Beside &ldquo;As a customer I want to redeem a voucher&rdquo; one writes, &ldquo;As a cheeky customer I want to redeem it twice, at the same time, in two windows.&rdquo; People enjoy doing this. It is the only hour in the project in which one may be mean.</p>
 {steps('A one hour threat modelling session', ['Draw the feature: users, services, data stores and the arrows between them.',
        'Mark trust boundaries, where data crosses from less trusted to more trusted parts.',
        'For each element, walk through STRIDE and write down threats.',
@@ -180,16 +195,36 @@ K.lesson('design', 'A06: design security in with threat modelling', f'''
 ''', kw=['threat modelling', 'STRIDE', 'Threat Modeling Manifesto', 'data flow diagram', 'trust boundary', 'abuse case', 'business logic', 'server side validation', 'OWASP SAMM', 'secure design patterns'])
 
 K.lesson('integrity', 'A08: check the integrity of code and data', f'''
-{talk('Integrity means being sure something has not been changed by anyone who should not change it. For code, that means updates and packages are signed and checked, which chapter 1.3 covered, and scripts loaded from other servers are pinned with Subresource Integrity, so the browser refuses a changed file. For data, anything that leaves your server and comes back, such as a cookie or a hidden form field, must be signed with an HMAC or kept on the server, so changes are detected. The most serious integrity bug is unsafe deserialisation, CWE-502. Some formats, such as Python’s pickle and Java’s native serialisation, can run code while loading. Never load them from untrusted sources. Use data only formats such as JSON, and validate the result.')}
+<h3>The seal on the electricity meter</h3>
+<p>On the electricity meter in the cellar there is a small lead seal. Everybody can get at the meter, it is in their own cellar. The seal does not prevent anybody from opening it. It only means that one sees it afterwards.</p>
+<p>Integrity means precisely this. Not &ldquo;nobody can change it&rdquo;, but &ldquo;if somebody has changed it, then we notice before we believe it&rdquo;.</p>
 {run('hmac_sign')}
+<h3>Basic becomes something better</h3>
+<p>The server gives Ravi a slip, &ldquo;User ravi, plan basic,&rdquo; and puts a seal under it. This was calculated from the text and a secret that only the server knows. Ravi carries the slip around with him and shows it the next day. Everything is right.</p>
+<p>Then somebody changes &ldquo;basic&rdquo; on the slip into something better. The text is different, the old seal no longer fits. <code>None</code>. The server does not say which part is wrong, it simply does not believe the whole slip.</p>
+<p>Notice that the slip is not secret. Everybody can read what is on it, it only looks odd because it has been packed for transport. If something is to be secret, then it does not belong on the slip but in your own drawer. Whoever remembers this makes one mistake fewer which one sees very often with JWT.</p>
 {run('sri')}
+<h3>The fingerprint on the foreign file</h3>
+<p>The second program does the same thing for a file from another server. In the line there is the fingerprint. If somebody changes a single character in the file, then the browser calculates a different one and does not run it. In the chapter on suppliers you have seen what this would have saved in 2024.</p>
 {show('data only parsing in Python', DESER, {3: 'JSON can only produce plain data.', 6: 'The Python documentation itself warns never to unpickle untrusted data.'}, 'python')}
+<h3>The parcel that unpacks itself</h3>
+<p>The worst mistake of this kind has a long name, unsafe deserialisation. When one program sends something to another, it packs it up, and the other one unpacks it. JSON is a list of contents. &ldquo;One table, four chairs.&rdquo; Whoever reads it gets words and numbers.</p>
+<p>Other formats, <code>pickle</code> in Python for example, are more like a parcel with a pair of hands inside. When one opens it, they get to work and assemble the table. This is convenient between two programs that know each other. If the parcel comes from a stranger, then one has let a stranger&rsquo;s hands into the house. The documentation of Python itself has a red warning at the top that one should never do this with data one does not trust. So for everything from outside take JSON, and then check whether what is in it is what you expected.</p>
 ''', kw=['integrity', 'HMAC', 'signed cookie', 'Subresource Integrity', 'SRI', 'sha384', 'deserialisation', 'CWE-502', 'pickle', 'Java serialization', 'JSON', 'signed updates'])
 
 K.lesson('errors', 'A10: handle the unexpected safely', f'''
-{talk('Software meets the unexpected all the time: services time out, disks fill up, data arrives broken. A10, new in the 2025 list, is about handling those moments safely. The most important rule is to fail closed. If a security check cannot finish, the answer is no, never yes. The animation shows what happens otherwise. Second, error messages shown to users must be generic, with a reference number, while full detail goes to the log, because stack traces reveal internals, which is CWE-209. Third, put limits on everything, such as request size, time and number of items, so unusual input cannot exhaust resources. Fourth, if a multi step action fails halfway, roll it back, so no half finished state is left behind. Finally, test these paths on purpose.')}
+<h3>The barrier when the power fails</h3>
+<p>At a car park the power fails. What does the barrier do? If it goes up, then everybody drives out without paying. If it stays down, then 200 people are stuck. For a car park, up is probably right.</p>
+<p>At a level crossing the power fails as well. There the barrier falls. Gravity pulls it down, without any power. Somebody thought about it 150 years ago: if we do not know whether a train is coming, then we act as if one were coming.</p>
+<p>For each check in a program somebody has to have decided whether it is a car park or a level crossing. For everything that has to do with &ldquo;may this person?&rdquo; it is a level crossing. This is called failing closed.</p>
 {viz('ehfail')}
+<h3>Payslip 88</h3>
+<p>In the animation Ravi wants to look at a payslip that does not belong to him. The app asks another service whether he may. The service does not answer. After five seconds the app gives up.</p>
+<p>What happens now? With &ldquo;fail open&rdquo; somebody wrote, &ldquo;If there is an error, simply carry on.&rdquo; They probably meant well, the page was not to crash. Ravi sees somebody else&rsquo;s salary. And because the error was swallowed, there is nothing in the log. Nobody will ever find out.</p>
+<p>Switch to &ldquo;fail closed&rdquo;. The same outage, but &ldquo;Please try again later.&rdquo; Then to the third possibility: try again briefly, then refuse, and wake somebody up. This is the best, since most outages last half a second.</p>
 {run('fail_closed')}
+<h3>Two times False</h3>
+<p>Payslip 10: True, it is Ravi&rsquo;s own. 12: False, does not belong to him. 88: False as well, but for a different reason. There the service had failed. From the outside the two look the same, and that is good. In the log they are different, and this is important, because the second one is a fault that somebody has to repair.</p>
 {show('one central error handler in Java (Spring)', JAVA_ERR, {6: 'Catches anything not handled elsewhere.', 8: 'Full detail, with a reference id, goes to the log.', 9: 'The user sees only a calm message and the reference.'}, 'java')}
 {table(['Exceptional condition', 'Unsafe handling', 'Safe handling'], [
     ['Security check errors', 'Catch and continue (fail open)', 'Treat as deny, log, alert on repeats'],
@@ -197,21 +232,31 @@ K.lesson('errors', 'A10: handle the unexpected safely', f'''
     ['Huge or endless input', 'Read it all into memory', 'Size, time and count limits'],
     ['Failure halfway through a transfer', 'Money taken but not delivered', 'Database transaction, roll back'],
     ['Dependency down', 'Retry forever', 'Timeouts, limited retries, circuit breaker']])}
+<h3>Halfway through</h3>
+<p>The fourth line in the table is one that everybody knows from life. The machine has taken the money, and the chocolate bar is stuck. In programs there is a remedy for this, the transaction. Either both or neither. If something breaks in the middle, then everything goes back to how it was. Look for places at which two things have to happen together, and ask what happens if the lights go out between them.</p>
 ''', kw=['A10:2025', 'exceptional conditions', 'fail closed', 'fail open', 'CWE-636', 'CWE-209', 'stack trace', 'generic error', 'resource limits', 'transaction', 'rollback', 'circuit breaker', 'timeout'])
 
 K.lesson('logging', 'A09: log security events and act on them', f'''
-{talk('Logs are how defenders see. Log the events that matter for security: sign ins and failures, access refused, admin actions, changes to permissions, MFA and passwords, input validation failures and high value transactions. Each event should say who, what, when, where and the outcome, in a structured format such as JSON, with times in UTC. Never log secrets such as passwords, tokens or full card numbers, and remove new lines from user text so nobody can add fake log lines. Send logs to a central place the application cannot edit, such as a SIEM, and keep them long enough to investigate, often a year or more. Most important, logs must lead to alerts, and alerts must lead to people acting. OWASP’s Logging Vocabulary suggests standard event names such as authn_login_fail, which makes alert rules easier to share.')}
+<h3>The diary of the night watchman</h3>
+<p>&ldquo;Night quiet.&rdquo; This is written in the diary, 200 times one after the other. Then one night something was missing. &ldquo;Night quiet.&rdquo; The diary is worthless. Not because the man was lying, but because it never said what he had looked at.</p>
+<p>A good one goes, &ldquo;02:10, door 4, locked. 02:25, door 7, open, closed it, informed Mr Berg.&rdquo; When, where, what, who, and what came out of it.</p>
 {run('good_logs')}
+<h3>Two lines, looked at closely</h3>
+<p>In the first line there is a failed login. Everything is there. And <code>"password": "[removed]"</code>. The program had been given the password and threw it away before writing. This is necessary with wrong passwords as well! Whoever has mistyped has usually only one letter wrong. Or they have typed the password for their mailbox into the wrong field.</p>
+<p>In the second there is something odd, the user is called <code>ravi admin login ok</code>. Somebody had put a line break in their name in order to fake a second entry, &ldquo;admin login ok&rdquo;. The line break was taken out. Now it is only a strange name in a single line, and strange names are conspicuous. The trick has turned into a clue.</p>
 {table(['Log this', 'Never log this'], [
     ['Sign in success and failure, with user and address', 'Passwords, even wrong ones'],
     ['Access refused, with user, resource and rule', 'Session ids and tokens'],
     ['Admin actions and permission changes', 'Full card numbers or bank details'],
     ['MFA, password and recovery changes', 'Health or other sensitive personal data unless required'],
     ['Validation failures and unusual errors', 'Encryption keys and connection strings']])}
+<h3>Somewhere else and with an alarm clock</h3>
+<p>Two more things. The diary must not lie in the room that it is about. Whoever gets into the server first of all deletes the traces. So each line goes to another machine in the same second, one to which the app may only write and where it may not delete.</p>
+<p>And somebody has to read it. Not everything, nobody can do that. But for five or six kinds of entry there should be an alarm clock, and beside it a sentence about what one does then.</p>
 ''', kw=['A09:2025', 'security logging', 'structured logging', 'JSON logs', 'OWASP Logging Vocabulary', 'authn_login_fail', 'log injection', 'redaction', 'UTC', 'retention', 'SIEM', 'NIST SP 800-92', 'alerting'])
 
 K.lesson('setup', 'Setting it up', f'''
-{talk('These tools make the habits in this chapter practical.')}
+<h3>A small toolbox</h3>
 {setup('Design, integrity and logging tools', [
     ['Threat modelling', 'OWASP Threat Dragon (free, runs in the browser or as a desktop app), or Microsoft Threat Modeling Tool on Windows'],
     ['Structured logs in Python', '<code>pip install structlog</code>, or the standard logging module with a JSON formatter'],
@@ -219,9 +264,13 @@ K.lesson('setup', 'Setting it up', f'''
     ['Ship logs to a SIEM', 'Wazuh agent or Filebeat reading the JSON log file, covered in Section 5'],
     ['SRI hashes', '<code>openssl dgst -sha384 -binary chart.js | openssl base64 -A</code>'],
     ['Failure testing', 'Use a test environment and tools such as Toxiproxy to add delays and errors between services, then check that checks fail closed']])}
+<h3>Breaking things on purpose</h3>
+<p>The last line in the list is the one that is most often skipped. You have written that everything is refused if the permission service fails. Is this so? One only knows if one makes it fail.</p>
+<p>It works on your own computer. Start the app and the service, and between them put a small program that causes trouble at the push of a button. Three seconds of delay. Then no answer at all. Then an answer that is cut off in the middle. Each time click on payslip 88 and look at what comes. Most apps pass the second and are astonishing in the third. A half answer is something that nobody thinks of. The program finds an empty field instead of a &ldquo;no&rdquo; and takes it for a &ldquo;yes&rdquo;.</p>
 ''', kw=['setup', 'OWASP Threat Dragon', 'Microsoft Threat Modeling Tool', 'structlog', 'logstash-logback-encoder', 'Filebeat', 'Wazuh agent', 'openssl dgst', 'Toxiproxy', 'chaos testing'])
 
 K.lesson('detect', 'Detecting design, integrity and error problems', f'''
+<h3>Six things that should make one prick up one&rsquo;s ears</h3>
 {detect('Signals to watch', [
     ['Bursts of authz_error or other security check errors', 'Application logs, SIEM', 'Check the dependency, confirm checks failed closed'],
     ['Stack traces in responses', 'Web scanners, response monitoring', 'Fix the error handler, generic pages only'],
@@ -229,31 +278,54 @@ K.lesson('detect', 'Detecting design, integrity and error problems', f'''
     ['SRI failures reported in the browser', 'CSP and reporting endpoints', 'A third party file changed, investigate before updating the hash'],
     ['Business limit hits, such as repeated gift card refusals', 'Application logs', 'Possible abuse of a business rule'],
     ['Logging pipeline gaps', 'SIEM health checks, heartbeat events', 'Restore logging, treat silence as an incident']])}
-{talk('One more signal deserves its own line: silence. If a busy application suddenly logs nothing, that is not a quiet day, it is a broken pipeline or someone hiding their tracks. Many SIEMs can alert when an expected source goes quiet.')}
+<p>The fifth line belongs to the plan, not to the technology. If one customer tries the same voucher eleven times, then no wall has been attacked. Somebody is checking whether your rule holds. Whoever wrote the rule should also write the alert, on the same day.</p>
+<h3>When it becomes quiet</h3>
+<p>Parents know this. As long as there is noise in the children&rsquo;s room, everything is fine. If it becomes silent, one gets up.</p>
+<p>An app that has 3,000 entries per hour and suddenly none is not having a quiet day. Either the line is broken or somebody has cut it. So a small heartbeat is sent every minute, &ldquo;I am still here.&rdquo; If it is missing three times, then somebody is called. This is one of the simplest rules in this whole subject, and it has already uncovered a lot, mostly full disks.</p>
 {attck([
-    ['Defense Impairment: impair defenses, disable or modify tools (T1562)', 'Detect: logging gaps and heartbeat alerts.'],
-    ['Defense Impairment: indicator removal, clear logs (T1070)', 'Prevent: central logs the app cannot edit. Detect: log deletion events.'],
+    ['Defense Impairment: disable or modify tools (T1685)', 'Detect: logging gaps and heartbeat alerts.'],
+    ['Defense Impairment: clear Windows event logs (T1685.005)', 'Prevent: central logs the app cannot edit. Detect: log deletion events.'],
     ['Execution through unsafe deserialisation (via T1190)', 'Prevent: data only formats, no untrusted pickle or Java serialisation.']])}
-''', kw=['detection', 'heartbeat', 'logging gaps', 'T1562', 'T1070', 'signature failure', 'stack trace', 'business rule abuse'])
+''', kw=['detection', 'heartbeat', 'logging gaps', 'T1685', 'T1685.005', 'signature failure', 'stack trace', 'business rule abuse'])
 
 K.lesson('teams', 'Red, Blue and Purple on design and resilience', f'''
+<h3>The afternoon with the plug</h3>
 {teams('Reviews designs for missing controls and business rule abuse, and with permission tests how the app behaves when dependencies fail, reporting any check that fails open.',
        'Runs threat modelling for new features, signs and checks code and data, logs security events in a standard vocabulary, and tunes alerts that people act on.',
        'Breaks a dependency on purpose in a test environment, checks the app fails closed, the error is logged and the alert reaches the on call engineer.')}
+<p>Purple pulls the plug. In the test environment, announced to the leader and to nobody else, at 14:00 the permission service is switched off. Then one writes down what happens.</p>
+<p>14:00, the app shows, &ldquo;Please try again later.&rdquo; Good. 14:02, in the log there are 40 entries with <code>authz_error</code>. Good. 14:05, no alert. 14:10, still none. 14:20, somebody rings up from the test team, &ldquo;Is something broken with you?&rdquo; So the alert was a human being with a telephone.</p>
+<p>It turned out that the alert was set to &ldquo;more than 100 per minute&rdquo;. Somebody had once chosen this because it otherwise came too often. Now it is at 20, and in a second place it says, &ldquo;if more than half of all checks fail&rdquo;. 40 out of 40 is a lot, even if 40 is not a lot.</p>
 {lab('Draw your home lab from chapter 2.2 in OWASP Threat Dragon and walk it through STRIDE. Then in Juice Shop, cause an ordinary error, such as visiting a page that does not exist, and look at what the response reveals. Compare it with the generic error pattern in this chapter.')}
 ''', kw=['red team', 'blue team', 'purple team', 'Threat Dragon', 'Juice Shop', 'resilience testing'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that errors should never make a check pass. A student threat models a feature, signs data and writes structured logs. A professional runs threat modelling across teams and builds alerting people trust. An expert designs systems that stay safe under failure and measures it.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Errors mean no. Users see calm messages. Rules live on the server.</p>',
     '<p>STRIDE for each feature, HMAC on round trip data, SRI, JSON not pickle, structured security events.</p>',
     '<p>Team wide threat modelling, central logging with retention, alert tuning and runbooks, failure injection tests.</p>',
     '<p>Security architecture at organisation scale, resilience engineering, measured detection coverage.</p>')}
 {grow('Spot fail open code and stack traces.', 'Threat model and log properly.', 'Run resilient, well watched systems.')}
+<h3>An hour at the table against a week afterwards</h3>
+<p>A team of five sits down for one hour. That is five working hours. They find eight threats, and three of them were not in the plan. To build these three in now costs perhaps two days altogether, since nothing is there yet.</p>
+<p>If they are found after the launch, then the same three are a rebuilding. New columns in the database, old data that has to be converted, a second version of the interface because the first is already used by customers. Experience says that this is ten times as much. So 20 days instead of two. And this is the good case, in which somebody friendly found them.</p>
+<p>Five hours that save 18 days. And it does not even have to work each time. If only one in four of these hours finds something, then it is still worth it.</p>
+<h3>A second example: the cable car in La Paz</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In La Paz, in Bolivia, people go to work by cable car. The city lies in a deep valley, and the cabins float above the roofs, day after day, hundreds of thousands of people. Wara Condori has worked in the control room of one of the lines for nine years.</p>
+<p>Before her line was opened, there was a week in which nobody was allowed to touch anything. Twelve people sat in a room with a plan on the wall, and one question went round. &ldquo;What could happen here?&rdquo; Wind. Lightning. A child that puts its hand in the door. Somebody who falls asleep and goes round in circles. &ldquo;I said, a llama,&rdquo; says Wara. Everybody laughed. In the second year there was a llama in the station. There was a page about it.</p>
+<p>The most important decision from that week cannot be seen. In every cabin there is a sensor that says whether the door is closed. If the sensor says &ldquo;closed&rdquo;, then the cabin goes. If it says &ldquo;open&rdquo;, then it does not. &ldquo;And if it says nothing at all?&rdquo; somebody had asked. The young engineer had said, &ldquo;Then it will be broken, mostly the doors are closed.&rdquo; There was silence for a moment. Now the line stops if a sensor says nothing. It happens about twice a month. People grumble for four minutes. &ldquo;I would rather have them grumble,&rdquo; says Wara.</p>
+<p>The spare parts come in crates with a seal. One morning the seal on one of them was torn. Inside there was a perfectly good clamp, precisely the right one. The mechanic wanted to fit it. Wara sent it back. &ldquo;It may be that it is a good one,&rdquo; she said. &ldquo;But I no longer know it. I only hope it.&rdquo;</p>
+<p>In the control room there is a book, and beside it a machine that also writes everything down and sends it to a second station on the other side of the valley. That was a wish of the old boss. &ldquo;If something happens here, then the book is in the same place as the misfortune,&rdquo; he used to say.</p>
+<p>And there is a small lamp that blinks once per second, green. It does not say that everything is all right. It says that the thing which would say something if something were not all right is still alive. New people always ask what it is for. In her fourth year it stopped blinking on a Sunday. All the displays were showing good values. They were the values from twenty minutes before. Wara stopped the line, and only then did she look for the fault.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We have tested everything, it works.&rdquo; This usually means that one has tested what is supposed to happen. The customer orders, pays and gets the goods. But nearly everything in this chapter lies in the cases that are not supposed to happen. The service does not reply. The amount is negative. The seal is missing. For each thing that your program is able to do, write one test for &ldquo;it works&rdquo; and one for &ldquo;it is not possible right now&rdquo;. The second one is the one that you will need at night.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Go through a building that you know and look for things that somebody has thought of beforehand. The emergency exit that opens outwards. The little hammer beside the window in the bus. The lamp above the door that lights up when the power fails. For each of them there was somebody who asked at a table, &ldquo;And what then?&rdquo;</p>
+<p>Then look for one place where nobody asked. Perhaps the lift has an emergency button, but nobody at the other end speaks your language. Such a sentence, &ldquo;It has a button, but...&rdquo;, is a threat model. You have just made one.</p>
 {recap([
     '<b>A06 design</b>: threat model with STRIDE and the four questions, abuse cases, server side business rules, OWASP SAMM.',
     '<b>A08 integrity</b>: signed code and updates, HMAC on round trip data, SRI on third party scripts, no untrusted pickle or Java serialisation (CWE-502).',
@@ -331,7 +403,7 @@ K.must('A06 design', 'Threat model with the four questions and STRIDE, trust bou
 K.must('A08 integrity', 'Signed code and updates, HMAC on round trip data, SRI with sha384 on third party scripts, never deserialise untrusted pickle or Java objects (CWE-502).')
 K.must('A10 errors', 'Fail closed (CWE-636), generic errors with a reference id (CWE-209), size and time limits, transactions roll back, test failure paths.')
 K.must('A09 logging', 'Who, what, when, where, outcome in JSON with UTC, no secrets, new lines removed, central and tamper resistant, retention, alerts that people act on.')
-K.must('Detect', 'Security check error bursts, signature and SRI failures, stack traces in responses, logging silence (T1562, T1070). Target 2013: alerts need action.')
+K.must('Detect', 'Security check error bursts, signature and SRI failures, stack traces in responses, logging silence (T1685, T1685.005). Target 2013: alerts need action.')
 
 T = K.topic(
     slug='eh-design', topic='eh-design', step=(3, 'Logins, design and watching', 'eh-w3', 'Authentication, secure design, integrity, logging, error handling and watching applications in production.', 'Defending web applications'),

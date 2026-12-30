@@ -117,58 +117,112 @@ WHERE b.run = 'baseline' AND c.run = 'chunk400' AND b.hit AND NOT c.hit;'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Three questions about every answer', f'''
-{talk('The retrieval metrics chapter measured search on its own. Now we grade the whole system, from question to answer. Three questions cover most problems. Did we fetch pages that match the question? That is context relevance. Does every sentence of the answer come from those pages? That is groundedness, also called faithfulness. Does the answer actually address what was asked? That is answer relevance. TruLens calls these the RAG triad. A low score on the first points at the retriever, on the second at the model inventing things, and on the third at the prompt or the model missing the point.')}
+<h3>Three ways to give a bad answer</h3>
+<p>A pupil gets an exercise in history: &ldquo;Read the chapter and explain why the city was abandoned.&rdquo; There are three completely different ways of failing.</p>
+<p>The pupil opens the wrong chapter and writes a fine essay about another city. The pupil opens the right chapter but invents a volcano that is not mentioned anywhere. Or the pupil reads the right chapter, invents nothing, and writes about how the city was founded, although the question was why it was abandoned.</p>
+<p>All three get a bad mark. But each needs different help. The first has to learn how to search. The second has to learn to stay with the text. The third has to read the question more carefully. If the teacher only says &ldquo;bad&rdquo;, nobody is helped.</p>
+<p>With a RAG system it is the same. &ldquo;The answer was wrong&rdquo; is not a diagnosis. In the chapter on metrics you measured the search on its own. Now we measure the whole system, and in a way that shows where the fault lies.</p>
+<h3>Three questions, three marks</h3>
+<p>For every answer we ask three questions.</p>
+<p>Do the texts that were found fit the question? This is called context relevance. If the mark is poor here, the wrong chapter was opened, and the search is to blame.</p>
+<p>Is every sentence of the answer supported by these texts? This is called groundedness, and many also say faithfulness. If the mark is poor, the model has invented something.</p>
+<p>Does the answer address the question? This is called answer relevance. If the mark is poor, the model talked past the point.</p>
+<p>The company TruEra gave these three the name RAG triad and built the tool TruLens around it. What is clever about it is that you do not need a sample solution for any of the three. You only compare the question, the texts and the answer with each other. So you can also examine answers from everyday operation, for which nobody has written down the right solution.</p>
 {wwh('End to end RAG evaluation scores context relevance, groundedness and answer relevance, plus correctness against a reference answer, latency and cost.',
      'Good retrieval does not guarantee a good answer, and a fluent answer can still be invented. You need to know which stage failed.',
      'Run a golden set through the full pipeline, score each answer with checks and a careful LLM judge, bucket failures by stage, and gate every change in CI.')}
 {viz('rgeval')}
+<p>In the animation all three marks are good for the first example. Two of them are 0.60 and not 1. This is because only common words are counted here. A person would give a full mark. Now change the answer and add a sentence of your own, such as &ldquo;You also get a free bag&rdquo;. Watch how only one of the three marks falls. That tells you at once what kind of error it is.</p>
+<h3>Three patients, three findings</h3>
 {run('triad')}
+<p>The program examines three cases. &ldquo;good&rdquo; has high marks everywhere. In the second, &ldquo;wrong&rdquo;, the search has brought the page on delivery times. Look at the line: groundedness is 1.00. The answer is perfectly faithful to its source, only the source is the wrong one. If you had measured nothing but faithfulness, you would have been satisfied.</p>
+<p>In the third case, &ldquo;made&rdquo;, the right page was found. The answer says &ldquo;Paid within 7 days&rdquo; and adds a free charger. One of two sentences is supported, so 0.50. The answer relevance is 0.00, because the answer repeats neither &ldquo;refund&rdquo; nor &ldquo;XJ-4471&rdquo;. This is unfair to the answer and shows the limits of counting words. That is why we need better judges.</p>
 ''', kw=['RAG evaluation', 'RAG triad', 'context relevance', 'groundedness', 'faithfulness', 'answer relevance'])
 
 K.lesson('judge', 'Judges, references and tools', f'''
-{talk('Word overlap is a rough stand in. Real systems ask a language model to judge, sentence by sentence, whether the context supports the answer. LLM judges are useful but not neutral. Zheng and others showed in 2023 that they can prefer the first option they see and longer answers. So keep judge prompts narrow, ask for JSON, treat a broken reply as a judge failure rather than a zero, and compare a sample of judge labels with labels from people. When you have reference answers, you can also check correctness directly. Libraries such as Ragas and TruLens package these metrics so you do not write every prompt yourself.')}
+<h3>Who corrects the papers</h3>
+<p>You can have a thousand answers read by people. It is the best solution, and it takes two weeks. You can have a language model read them. It takes ten minutes and costs very little. This is called LLM as a judge.</p>
+<p>It works surprisingly well if you observe a few rules. The first and most important one: ask small questions. &ldquo;How good is this answer on a scale from 1 to 10?&rdquo; brings a 7 today and an 8 tomorrow, and nobody can say why. &ldquo;Does this text support this sentence, yes or no?&rdquo; is a question on which two people would agree as well.</p>
 {ts('judge.ts', JUDGE_TS, {4: 'One narrow question per sentence is easier to judge than one big score.', 6: 'Asking for JSON makes the verdict machine readable.', 14: 'A reply that is not JSON is not a score. Count it separately.'})}
+<p>The instruction in the program asks for each sentence separately and demands the answer as JSON, so that a program can read it. From the two judgements one is supported and one is not, and that makes 0.5.</p>
+<p>The third line of the output is instructive. The model did not deliver JSON but began to chat: &ldquo;Sure! Here is my verdict&rdquo;. The function returns NaN, that is &ldquo;no result&rdquo;, and not 0. The difference is important. If you counted it as 0, then every misunderstanding with the judge would look like an invented answer. So count separately how often the judge itself failed.</p>
+<h3>The weaknesses of the judge</h3>
+<p>Lianmin Zheng and others examined language models as judges in 2023. They often agree with people, but they have peculiarities. If you show them two answers, they tend to prefer the one that is shown first. They like longer answers, even if these say nothing more. And they tend to rate texts from their own family more highly.</p>
+<p>Against this there are simple measures. Show pairs in both orders and only count the judgement if it is the same both times. Do not tell the judge which system wrote the answer. Take a different model for judging than for answering.</p>
+<p>And above all: check the judge. Take a hundred of its judgements at random, judge them yourself without looking at its result, and compare. If you agree in 90 of 100 cases, you can work with it. If it is 65, then the instruction is unclear or the task is too hard for this model.</p>
+{note('Use a different, ideally stronger, model as the judge than the one that wrote the answer, and never let the judge see which system produced which answer.', 'warn')}
+<h3>Ready-made tools</h3>
 {stack([
     ['Ragas', 'Faithfulness, response relevancy, context precision and recall', 'Python pipelines, quick start'],
     ['TruLens', 'The RAG triad with tracing', 'Seeing scores next to each call'],
     ['DeepEval', 'Pytest style test cases for LLM apps', 'Teams that already use pytest'],
     ['Your own judge', 'A narrow prompt and JSON verdicts', 'Full control and checked against people']])}
-{note('Use a different, ideally stronger, model as the judge than the one that wrote the answer, and never let the judge see which system produced which answer.', 'warn')}
+<p>These libraries contain tested instructions for all three marks and for several more. They save a lot of time at the beginning. Still, look at what they send to the model. The instructions were written in English for general texts. For contracts in Hindi or for medical answers you may have to adapt them.</p>
+<p>If you have written sample answers, there is a fourth mark: correctness. Does the answer say the same as the sample, even in different words? This is the most meaningful of all and also the most expensive, because somebody has to write the samples.</p>
 {see('genai', 'ga-rageval', 'Generative AI: evaluating RAG', 'The basics of generation metrics and LLM as a judge.')}
 ''', kw=['LLM as a judge', 'judge bias', 'reference answers', 'Ragas', 'TruLens', 'DeepEval', 'JSON verdict'])
 
 K.lesson('blame', 'Finding which stage failed', f'''
-{talk('Two simple facts per question tell you where to look. Was the gold page in the top results, and was the answer right? Right page and right answer means the system works. Wrong page and wrong answer means retrieval failed, so work on chunks, hybrid search or rewrites. Right page and wrong answer means the model failed, so work on the prompt, ordering or the model. Wrong page but right answer means the model knew it anyway, or your golden set is missing a page. Sort every failure into these four boxes and fix the biggest box first.')}
+<h3>Where does it hurt</h3>
+<p>A good doctor does not ask only &ldquo;does it hurt&rdquo;. They press here and there and ask &ldquo;here?&rdquo; and &ldquo;and here?&rdquo;. After three questions they know which part to examine more closely.</p>
+<p>For your system two questions are enough. Was the right page among those found? And was the answer right? Each can be answered with yes or no, so there are four cases.</p>
+<p>Page found and answer right: everything is fine. Page not found and answer wrong: the search is to blame, and the language model could not do anything about it. Page found and answer still wrong: the model had what it needed and made nothing of it. Then look at the instruction, the order of the texts and the model.</p>
+<p>The fourth case is the strangest. The page was not found, and still the answer is right. Either the model knew it from its training. This sounds pleasant and is dangerous, because next time its knowledge will be out of date. Or your golden set is incomplete, and there is a second page with the answer that nobody has marked.</p>
 {run('blame')}
+<p>Six questions were examined. Two are fine. Two fail in the search, one in the model, and one is the strange case. So where do you begin? With the search, because that is where the largest pile is. This sounds obvious. In reality very many teams begin by trying out another language model, because it is the most exciting part. In our example that would help with one question of six at most.</p>
 {table(['Gold page found?', 'Answer right?', 'Meaning', 'Work on'], [
     ['Yes', 'Yes', 'Working', 'Nothing'],
     ['No', 'No', 'Retrieval failure', 'Chunking, hybrid search, rewrites, k'],
     ['Yes', 'No', 'Generation failure', 'Prompt, ordering, budget, model'],
     ['No', 'Yes', 'Model memory or a gap in the golden set', 'Check the judgments']])}
+<h3>Reading ten errors</h3>
+<p>When you know which pile is the largest, take ten cases from it and read them completely: the question, the texts found, the answer. Write one line for each about what went wrong. After ten lines you will nearly always see a pattern. &ldquo;In six of ten cases the answer was in a table.&rdquo; &ldquo;In four cases the customer wrote an old product name.&rdquo; Such a sentence is worth more than any average, for it tells you what to do on Monday.</p>
 ''', kw=['error analysis', 'failure buckets', 'retrieval failure', 'generation failure', 'debugging RAG'])
 
 K.lesson('gate', 'Evaluation on every change', f'''
-{talk('An evaluation that runs once is a report. One that runs on every change is a safety net. Store each run with its scores per question. Compare a candidate with the baseline and block the change if any metric drops more than an agreed amount. Look at questions too, not only averages. In the example below the new chunk size keeps the same hit rate, but one question that worked before now fails. Averages hide that. After release, watch real signals such as thumbs down, clicks on citations and questions that end in I do not know.')}
+<h3>The bouncer at the door</h3>
+<p>A bouncer lets nobody in who does not fulfil the rules, not even on a day when everybody is in a hurry. A gate in the development does the same. Before a change is taken over, the evaluation runs automatically. If a mark has fallen by more than what was agreed, the change stays outside.</p>
 {run('gate')}
+<p>The change in the example has brought two improvements: the hit rate rose from 0.86 to 0.88, and the system became faster. The MRR fell slightly, but within what is allowed. The faithfulness fell from 0.93 to 0.89. That is 4 points, and only 2 are allowed. The gate stays closed. Without it somebody would have announced happily that the search is better and faster now, and nobody would have mentioned that the system invents more.</p>
+<p>Why is there a tolerance at all? Language models do not always answer in the same way. If you run the same test twice, the marks vary a little by themselves. Find out how much by running it five times without any change. The tolerance must be larger than this natural variation, or the gate will close at random and everyone will begin to ignore it.</p>
+<h3>The average hides the victims</h3>
 {pg('Compare two evaluation runs', COMPARE, {1: 'One row per run.', 2: 'avg of a boolean cast to int is the share of trues.', 4: 'Median latency with percentile_cont.', 9: 'Questions that hit before and miss now: regressions hidden by the average.'}, setup_sql=RUNS)}
+<p>Compare the two runs. The hit rate is 0.75 both times. One could say that nothing has changed. The second query looks more closely and finds question 2: it was answered before and is not any more. At the same time question 3 has got better. In the average these two cancel each other out.</p>
+<p>For the person who asks question 2, nothing has been cancelled out. Perhaps it is the most frequent question of all. So always look at both lists, what got better and what got worse, and decide with your eyes open.</p>
 {pglab('Find the improvements', 'Return the <b>qid</b> of every question that <b>missed</b> in run <code>baseline</code> and <b>hit</b> in run <code>chunk400</code>, ordered by qid.',
        "SELECT qid\nFROM eval_runs\nWHERE run = 'chunk400' AND hit\nORDER BY qid;",
        "SELECT c.qid\nFROM eval_runs b\nJOIN eval_runs c ON c.qid = b.qid\nWHERE b.run = 'baseline' AND c.run = 'chunk400' AND NOT b.hit AND c.hit\nORDER BY c.qid;",
        setup_sql=RUNS, hint='Join the table to itself on qid, one side for each run.')}
+<h3>After the release</h3>
+<p>The golden set contains the questions that you know. In everyday life others come. So watch the signals of real users too. How often do they press thumbs down? How often do they click on a source? How often does the system say &ldquo;I do not know&rdquo;? How often does somebody ask the same thing again in other words within a minute? This last sign is particularly honest, because hardly anyone presses a button, but everyone who is not satisfied asks again.</p>
+<p>Take five of these cases each week, find out the right page and add them to the golden set. This way it grows with reality, and the same mistake will not get past the gate a second time.</p>
+<h3>Making test questions when there are none</h3>
+<p>You want to begin with the evaluation, but there are no users yet and therefore no real questions. You can have a language model write some. You give it a piece of text and ask: &ldquo;Write a question that a customer would ask and that is answered by this text.&rdquo; With 200 pieces you have 200 questions after a few minutes, and you know for each one which piece is the right one.</p>
+<p>This is a help for the start, but it has three weaknesses that you should know.</p>
+<p>The first: the questions are too easy. The model takes over the words of the text, and then even the simplest search finds the piece. So ask for it differently: &ldquo;Do not use any noun that appears in the text&rdquo;, or &ldquo;Write like somebody who is annoyed and typing on the phone&rdquo;. Then throw out all questions that a plain word search answers in first place. The rest are the interesting ones.</p>
+<p>The second: some questions make no sense without the text. &ldquo;What does the second point say?&rdquo; Nobody asks this who does not have the page in front of them. Go through the questions once and delete such ones. With 200 questions this takes half an hour.</p>
+<p>The third: every question belongs to exactly one piece. Real people also ask things that need two pages, and things for which there is no page at all. You have to add both by hand, at least ten of each.</p>
+<p>Treat these questions like the training wheels on a bicycle. As soon as real questions come in, replace them bit by bit. After three months the golden set should consist mostly of what real people have asked. A good evaluation with invented questions only proves that your system is good at answering invented questions.</p>
 ''', kw=['regression testing', 'CI', 'evaluation gate', 'baseline', 'online metrics', 'percentile_cont'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners read a few answers and judge by feel. Intermediate learners score the triad on a golden set. Professionals bucket failures by stage, use checked LLM judges and gate every change in CI. Experts combine offline gates with online signals and A/B tests, and keep the golden set growing from real failures.')}
+<h3>From taste to judgement</h3>
+<p>At first you read ten answers and have a feeling. That is not worthless. Feelings notice things that no metric measures, such as an unfriendly tone. But they cannot tell you whether today is better than yesterday.</p>
+<p>In the second stage come the three marks and the golden set. In the third they run by themselves, and nobody has to remember them. Experts also test on real users. Half of them get the old version and half the new one, and after a week they compare which half had to ask again less often. This is called an A/B test, and it has the last word, because in the end it is not the metric that has to be satisfied but the person.</p>
 {ladder(
     '<p>Read answers and spot obvious mistakes.</p>',
     '<p>Context relevance, groundedness and answer relevance on a golden set.</p>',
     '<p>Failure buckets, LLM judges checked by people, CI gates per question.</p>',
     '<p>Online signals, A/B tests, and a golden set fed by production failures.</p>')}
+<p>A wrong belief: once the evaluation has been set up, you can rely on the number. A number is only as good as the questions behind it. A golden set that is two years old measures how well you answer the questions of two years ago.</p>
 {grow('Explain the RAG triad.', 'Score your pipeline on 50 questions and bucket the failures.', 'Run evaluation gates in CI for a product.')}
+<h3>A gate for your own system</h3>
+<p>In the lab you save the current state as a baseline, change the size of the pieces and let the comparison run. Print the list of questions that have become worse, not only the averages.</p>
 {lab('Gate your pipeline', 'Save the golden set results of your full pipeline chapter as a baseline. Change the chunk size, run again, and write a script that prints regressions per question and exits with an error if hit rate or groundedness drops by more than 2 points.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>An answer can fail in three ways: the texts found do not fit, something was invented, or the question was missed. The RAG triad has a mark for each. A language model can judge if the questions are small, if it is checked by people and if its failures are counted separately. Two yes or no questions show whether the search or the model is to blame. Every change passes through a gate, and you look at the single questions and not only at the average.</p>
 {recap([
     'The <b>RAG triad</b>: context relevance, groundedness and answer relevance.',
     '<b>LLM judges</b> help but have biases. Keep prompts narrow, ask for JSON, check against people.',

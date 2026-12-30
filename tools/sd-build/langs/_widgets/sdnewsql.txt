@@ -1,0 +1,48 @@
+//== java
+db.setAutoCommit(false);         // BEGIN
+@w1 update(db, "... SET money = money - 100 WHERE name = 'asha'");
+@w2 update(db, "... SET money = money + 100 WHERE name = 'bilal'");
+db.commit();
+
+// inside the database
+@prep for (var range : ranges) range.leader().append(provisional);
+@maj for (var range : ranges) range.awaitMajority();
+@com transactionRecord.set(COMMITTED); // again by majority
+@ok answerTheClient();
+@res background.submit(this::makeProvisionalValuesNormal);
+//== typescript
+await db.query("BEGIN");
+@w1 await db.query("... SET money = money - 100 WHERE name = 'asha'");
+@w2 await db.query("... SET money = money + 100 WHERE name = 'bilal'");
+await db.query("COMMIT");
+
+// inside the database
+@prep const sent = ranges.map(r => r.leader.append(provisional));
+@maj await Promise.all(sent);          // a majority of each range
+@com await transactionRecord.set("COMMITTED"); // again by majority
+@ok answerTheClient();
+@res setImmediate(makeProvisionalValuesNormal); // later
+//== go
+tx, err := db.Begin(ctx)
+@w1 tx.Exec(ctx, "... SET money = money - 100 WHERE name = 'asha'")
+@w2 tx.Exec(ctx, "... SET money = money + 100 WHERE name = 'bilal'")
+err = tx.Commit(ctx)
+
+// inside the database
+@prep for _, r := range ranges { r.Leader.Append(provisional) }
+@maj for _, r := range ranges { r.WaitForMajority() }
+@com transactionRecord.Set(committed) // again by majority
+@ok answerTheClient()
+@res go makeProvisionalValuesNormal() // later
+//== rust
+let mut tx = db.transaction()?;
+@w1 tx.execute("... SET money = money - 100 WHERE name = 'asha'", &[])?;
+@w2 tx.execute("... SET money = money + 100 WHERE name = 'bilal'", &[])?;
+tx.commit()?;
+
+// inside the database
+@prep for r in &ranges { r.leader.append(&provisional).await?; }
+@maj for r in &ranges { r.majority().await?; }
+@com transaction_record.set(COMMITTED).await?; // again by majority
+@ok answer_the_client();
+@res tokio::spawn(make_provisional_values_normal()); // later

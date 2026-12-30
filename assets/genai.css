@@ -8,3 +8,6 @@
 .gap .ga-lab div{color:var(--ink2); font-size:15px}
 .gap table.ga-stack td:first-child{border-left:4px solid #7c3aed; font-weight:700}
 .gap .ga-see{border-left-color:#ea580c}
+
+/* long web addresses and commands in the setup steps break instead of widening the page */
+.ga-setup li, .ga-setup code{overflow-wrap:anywhere}

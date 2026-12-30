@@ -228,17 +228,32 @@ def test_full_discount_is_free(price):
     assert discount(price, 100) == 0'''
 
 K.lesson('idea', 'Why we test, and a first test suite', f'''
+<h3>The smoke alarm with the little button</h3>
+<p>On every smoke alarm there is a button. You press it, it beeps, and then you know that it works. Nobody waits for a fire in order to find out. And one does not press it once when buying it, but again and again, because batteries run down.</p>
+<p>A test is this button for a function. You give it something whose result you know, and compare. The special thing is that a program presses the button. That is why it can be pressed a hundred times a day, for three hundred functions, in a few seconds.</p>
 {src('Python 3.14 documentation of unittest and unittest.mock, and the documentation of pytest 9.2, coverage.py and Hypothesis. Terminal outputs are real runs.')}
 {wwh('A <b>test</b> is a small piece of code that calls your code with known inputs and checks the result. A <b>test suite</b> is all of them together, and a <b>test runner</b> (unittest or pytest) finds them, runs them and reports what passed and what failed.',
      'Without tests you check by hand, once, and every later change can silently break something that used to work. Tests check the same things in a second, every time, so you can change and improve code without fear. They also show how the code is meant to be used, and a failing test points straight at the bug.',
      'Each test follows <b>Arrange, Act, Assert</b>: set up the inputs, call the code, and assert what must be true. The runner records PASSED, FAILED (an assert was false) or ERROR (the test crashed). In <b>test driven development</b> you write the failing test first (red), make it pass (green), then clean up the code (refactor) with the tests watching.')}
 {viz('pyunit')}
+<p>Go through with Step. There is a mistake in the function from the beginning, a <code>//</code> in the wrong place. The first two tests pass nevertheless. At step 4 comes the price of 99 with 10 percent, and there the mistake shows itself, because the discount is not a whole number. After that the line is repaired, all four are run again and are green, and only then is the formula made nicer.</p>
 {run('unit')}
+<p>Four tests for one function. Each has a name that says what is being checked. In each something is calculated and compared: <code>assertEqual(discount(80, 50), 40)</code>, half of 80 is 40.</p>
+<p>The third uses <code>assertAlmostEqual</code>, because with decimal numbers one must not ask for exact equality, as you know. The fourth is the most interesting one. It demands that something goes wrong. 150 percent discount must be refused. If one day somebody removes the check, this test goes red.</p>
 {note('unittest is built into Python. A test is a method whose name starts with test_ inside a class that inherits from unittest.TestCase. assertEqual, assertTrue, assertIn, assertRaises and assertAlmostEqual (for floats) check results and give a clear message when they fail.', 'exam')}
+<h3>What you really gain by it</h3>
+<p>Most people think that tests are for finding mistakes. That is only half of it. The bigger gain is courage. In a program without tests nobody dares to tidy anything up, because nobody knows what will break as a result. With tests you change something, press the button, and three seconds later you know. Programs with tests stay young. Those without become rigid, layer upon layer.</p>
+<h3>How to give a test a name</h3>
+<p>When a test goes red at eleven at night, its name is the first thing you see. <code>test_3</code> tells you nothing. <code>test_bad_percent</code> tells you what is broken before you have even opened the file. So give the tests names like short sentences: what is being tested, in what situation, what should come out. <code>test_empty_cart_costs_nothing</code>. In ordinary functions such a long name would be a nuisance. Here it is just right, because nobody ever has to type it.</p>
+<p>If you read the names of all the tests one below the other, you should get something like a description of what the program can do. In some teams new colleagues first read the tests and only then the code.</p>
 ''', kw=['testing', 'unit test', 'unittest', 'TestCase', 'assertEqual', 'assertRaises', 'Arrange Act Assert', 'TDD', 'red green refactor'])
 
 K.lesson('fixtures', 'setUp, subTest and skip', f'''
+<h3>A clean table for every guest</h3>
+<p>In a restaurant each guest gets a freshly laid table. Nobody has to eat among the crumbs of the previous one. With tests it is the same. If one test leaves something behind and the next stumbles over it, you will search for the mistake in the wrong place.</p>
 {run('fixtures')}
+<p><code>setUp</code> lays the table: a new cart with a pen in it, before every test. That is why <code>test_total</code> sees 10, although another test has put a book in. The order does not matter.</p>
+<p><code>subTest</code> tries several values in one test and reports each one separately. And <code>skip</code> says honestly: this one is missing. That is better than a comment, because it appears in the report every time.</p>
 {table(['Tool', 'What it does'], [
     ['setUp(self) and tearDown(self)', 'Run before and after EVERY test, so each test starts fresh'],
     ['setUpClass(cls) and tearDownClass(cls)', 'Run once for the whole class (for slow set up like a database)'],
@@ -247,19 +262,34 @@ K.lesson('fixtures', 'setUp, subTest and skip', f'''
     ['@unittest.expectedFailure', 'A known bug: the test is expected to fail for now'],
     ['python -m unittest discover', 'Find every test_*.py file in the folder and run it']])}
 {note('Tests must not depend on each other or on their order. test_add_more added a book, but test_total still saw only the pen, because setUp made a new cart for each test.', 'warn')}
+<h3>The three parts of a good test</h3>
+<p>Read some tests, and you will find the same three-part division again and again. Prepare: a cart with a pen. Act: add a book. Check: is it 260. Often there are two empty lines in between to make this visible.</p>
+<p>If the middle part has five actions, it is actually five tests. And if you need thirty lines in order to prepare, that says something about the code and not about the test: the function depends on too many things.</p>
 ''', kw=['setUp', 'tearDown', 'setUpClass', 'subTest', 'skip', 'expectedFailure', 'discover', 'test isolation'])
 
 K.lesson('failures', 'Reading failures and errors', f'''
+<h3>Red is not always the same red</h3>
+<p>If the smoke alarm does not beep, there are two possibilities. Either the alarm is broken, or somebody is pressing the wrong button.</p>
 {run('failures')}
+<p><code>FAIL</code> means: the function ran, and the result was a different one from what was expected. 1.5 instead of 2. Here the test is wrong, because the average of 1 and 2 really is 1.5. <code>ERROR</code> means: it did not even come to a comparison, because something crashed beforehand. The average of an empty list would be a division by zero.</p>
+<p>Both are useful. The first makes you ask: who is right, the test or the code? The second has discovered a case that nobody had thought of. Now somebody has to decide what the average of nothing should be. An exception with a clear message, or None, or 0. The test forces you to make this decision before a customer does.</p>
 {versus('Three outcomes of a test', ['', 'PASSED', 'FAILED', 'ERROR'], [
     ['Means', 'Every assert was true', 'An assert was false', 'The test crashed with another exception'],
     ['Usually points to', 'Nothing to do', 'Wrong result: a bug in the code or in the test', 'A crash: bad input handling, a typo, a missing file'],
     ['First thing to read', '', 'The two values in the message', 'The last line of the traceback']],
     'read the last line first. When a test fails, check whether the code or the test is wrong: here test_wrong_expectation expected 2, but the average of 1 and 2 really is 1.5.')}
+<h3>A test that has never been red</h3>
+<p>There is a strange kind of test: one that is always green, whatever you do. Perhaps it compares a value with itself. Perhaps the <code>assert</code> stands behind a <code>return</code>. Perhaps the name does not begin with <code>test_</code>, and it is not run at all. Such a test is worse than none, because you rely on it.</p>
+<p>That is why you should have seen every test red at least once. Write it, let it run, and then break the function on purpose: turn a plus into a minus. If the test stays green, it is not testing anything. This takes twenty seconds, and it is the test of the test.</p>
 ''', kw=['FAIL', 'ERROR', 'AssertionError', 'traceback', 'TestResult', 'wasSuccessful'])
 
 K.lesson('mocking', 'Mocks: replacing what you cannot test', f'''
+<h3>The stunt double</h3>
+<p>In a film the actress falls from a roof. Of course she does not. A double falls who looks the same from behind. For the scene that is enough.</p>
+<p>Some functions are hard to test because they do something in the real world: they ask a weather service, send an email, debit a credit card. For the test you put a double in its place.</p>
 {run('mocking')}
+<p><code>Mock()</code> is a double that agrees to everything. You tell it: if somebody asks you for the temperature, say 9. Then the function <code>advice</code> runs quite normally and thinks it has spoken to the weather service. Afterwards one can ask the double: were you called, how often, and with what?</p>
+<p>With <code>side_effect</code> it can give several answers one after another, or raise an exception. That is particularly valuable. How do you test what happens when the network fails? You can hardly pull out the cable. The double simply says <code>TimeoutError</code>.</p>
 {table(['Mock feature', 'Use'], [
     ['Mock().method.return_value = x', 'The fake method returns x'],
     ['side_effect = [a, b] or an exception', 'A different answer on each call, or raise an error to test failure handling'],
@@ -273,12 +303,21 @@ K.lesson('mocking', 'Mocks: replacing what you cannot test', f'''
     ['Can test timeouts and errors', 'Hard', 'Easy with side_effect', 'Yes'],
     ['Catches changes in the real service', 'Yes', 'No', 'No']],
     'use mocks for unit tests, and keep a few slow integration tests that call the real thing.')}
+<h3>Not everything needs a double</h3>
+<p>If you replace everything that a function touches, in the end you are only testing whether your doubles do what you told them. The test is green, and in reality nothing fits together. Replace only what lies outside your program: network, clock, chance, other people&rsquo;s services. Let your own classes run for real.</p>
+<h3>Chance and the clock</h3>
+<p>Two things make tests capricious. One is the clock. A function says &ldquo;good morning&rdquo; before twelve and &ldquo;good evening&rdquo; after six. The test passes in the morning and fails in the evening. The other is chance. A game rolls dice, and in one case out of six something different comes out.</p>
+<p>The remedy is the same for both, and it does not even need a mock. Hand over the uncertain thing from outside. <code>greeting(hour)</code> instead of a function that looks at the clock itself. <code>play(rng)</code> with a random number generator that the test starts with a fixed seed. Now the function does the same every time if it gets the same thing. This is the reason why experienced people like functions that receive everything they need: they can be tested without any tricks.</p>
 ''', kw=['mock', 'Mock', 'MagicMock', 'patch', 'patch.object', 'side_effect', 'return_value', 'dependency injection', 'test double'])
 
 K.lesson('pytest', 'pytest: the most used test runner', f'''
-<p>pytest needs plain functions and plain assert, and gives much more detail when something fails. Install it with <code>pip install pytest</code>. Here is a small module and its tests:</p>
+<h3>The friendlier tool</h3>
+<p><code>unittest</code> comes with Python and is somewhat long-winded. In most projects you will meet <code>pytest</code>. One installs it with <code>pip install pytest</code>, and then a test is simply a function whose name begins with <code>test_</code>, with an ordinary <code>assert</code> in it.</p>
+<p>First the code to be tested, a small shop:</p>
 {show('shop.py', SHOP)}
+<p>And the tests for it:</p>
 {show('test_shop.py', TESTS, {8: 'A <b>fixture</b>: any test that names cart as a parameter gets a fresh one.', 20: '<b>parametrize</b> runs the same test once per row.', 27: '<b>pytest.approx</b> compares floats with a small tolerance, so 0.1 + 0.2 equals 0.3.', 31: '<b>pytest.raises</b> passes only if the error is raised, and match checks its message.', 35: '<b>tmp_path</b> is a built in fixture: a fresh temporary folder for this test.', 41: '<b>monkeypatch</b> changes an environment variable just for this test.'})}
+<p>Look at three things. <code>@pytest.fixture</code> is the laid table, but whoever needs it simply names it in the brackets: <code>def test_total(cart)</code>. <code>parametrize</code> is a table with four rows, and out of one function come four tests. And <code>tmp_path</code> is a fresh, empty folder that pytest gives you without being asked.</p>
 {term(['$ pytest -v',
        'collecting ... collected 8 items',
        '',
@@ -292,7 +331,7 @@ K.lesson('pytest', 'pytest: the most used test runner', f'''
        'test_shop.py::test_tax_rate_from_environment PASSED                      [100%]',
        '',
        '============================== 8 passed in 0.11s ==============================='], 'Running the tests')}
-<p>Change / to // in discount and run only the discount tests. pytest shows the values on both sides of the failing assert:</p>
+<p>Eight tests in a tenth of a second. Now we break something on purpose. In <code>discount</code> the <code>/</code> is replaced by <code>//</code>:</p>
 {term(['$ pytest -q -k discount',
        '..F.                                                                     [100%]',
        '=================================== FAILURES ===================================',
@@ -310,6 +349,7 @@ K.lesson('pytest', 'pytest: the most used test runner', f'''
        '=========================== short test summary info ============================',
        'FAILED test_shop.py::test_discount[99-10-89.1] - assert 90 == 89.1 &plusmn; 8.9e-05',
        '1 failed, 3 passed, 4 deselected in 0.11s'], 'A failing test')}
+<p>Three out of four rows still pass! Only 99 with 10 percent goes red, and pytest says exactly what it had in its hand: 90 was obtained, 89.1 was expected. If the table had only consisted of round numbers, the mistake would have slipped through. Good test values are the uncomfortable ones.</p>
 {term(['$ coverage run -m pytest -q',
        '$ coverage report -m',
        'Name      Stmts   Miss  Cover   Missing',
@@ -317,6 +357,7 @@ K.lesson('pytest', 'pytest: the most used test runner', f'''
        'shop.py      19      0   100%',
        '---------------------------------------',
        'TOTAL        19      0   100%'], 'Measuring coverage')}
+<p>Coverage measures which lines were carried out while testing. 100 percent sounds like &ldquo;perfect&rdquo;. But it only means that every line ran once. Whether the result was right in every case, it does not say.</p>
 {versus('Test runners', ['', 'unittest', 'pytest', 'doctest'], [
     ['Install', 'Built in', 'pip install pytest', 'Built in'],
     ['A test is', 'A method in a TestCase class', 'Any test_ function', 'A >>> example in a docstring'],
@@ -329,7 +370,9 @@ K.lesson('pytest', 'pytest: the most used test runner', f'''
 ''', kw=['pytest', 'fixture', 'parametrize', 'approx', 'raises', 'tmp_path', 'monkeypatch', 'coverage', '-k', '-v'])
 
 K.lesson('property', 'Property based testing', f'''
-<p>Instead of picking examples yourself, you state a rule that must hold for EVERY input, and the Hypothesis library (<code>pip install hypothesis</code>) searches for an input that breaks it. Rule: a 100 % discount makes any price free.</p>
+<h3>Somebody else thinks up the examples</h3>
+<p>If you test your own lock, you try your own key. A locksmith tries two hundred. You yourself always think of the same nice examples, because you know how it is meant.</p>
+<p>With property-based testing you do not name any examples. You name a rule that must always hold, and a program looks for a counterexample. A rule for the shop: with 100 percent discount everything costs nothing.</p>
 {show('test_props.py', PROPS)}
 {term(['$ pytest -q test_props.py',
        'F                                                                        [100%]',
@@ -346,24 +389,40 @@ K.lesson('property', 'Property based testing', f'''
        '=========================== short test summary info ============================',
        'FAILED test_props.py::test_full_discount_is_free - assert -7.275957614183426e...',
        '1 failed in 0.26s'], 'Hypothesis finds a real bug')}
+<p>After a quarter of a second it has found a price at which the rule does not hold. Not zero comes out, but minus 0.000000000007. All eight tests were green, the coverage was 100 percent, and there was still a mistake in it. It comes from the tiny inaccuracy of decimal numbers. For a customer it does not matter. For a line <code>if price &lt; 0: raise</code> it does.</p>
 {note('All 8 example tests passed with 100 % coverage, yet price &minus; price &times; 100 / 100 can come out a tiny bit below zero because of float rounding. The fix is price &times; (100 &minus; percent) / 100, which gives exactly 0 at 100 %. The failing price changes from run to run, because Hypothesis tries random inputs.', 'exam')}
+<p>The hard part is finding good rules. A few that nearly always fit: packing and unpacking gives the original again. Sorting twice changes nothing more than sorting once. The result never has more elements than the input. For everything that can be formulated in this way, such a search is worth more than fifty hand-picked examples.</p>
 ''', kw=['property based testing', 'Hypothesis', 'given', 'strategies', 'float rounding', 'invariant'])
 
 K.lesson('strategy', 'What to test and how much', f'''
+<h3>What is worth testing</h3>
+<p>Nobody has the time to test everything. So put your effort where a mistake hurts or where one is likely.</p>
 {table(['Kind of test', 'Checks', 'Speed', 'How many'], [
     ['Unit test', 'One function or class, dependencies mocked', 'Milliseconds', 'Most of them'],
     ['Integration test', 'Several parts together: code plus a real database or file', 'Seconds', 'Some'],
     ['End to end test', 'The whole program as a user uses it (for web apps: Selenium or Playwright)', 'Slow', 'A few for the main journeys']])}
+<p>The picture for this is a pyramid. At the bottom many small tests, each for one function, quick as lightning. In the middle some that check whether two parts fit together. At the top very few that click through the whole program like a user. The top ones are slow and break easily, but they notice things that nobody else notices.</p>
 {table(['Always test', 'Example for discount(price, percent)'], [
     ['A normal case', 'discount(80, 50) is 40'],
     ['The edges of every range', 'percent 0 and 100, price 0'],
     ['Just outside the range', 'percent &minus;1 and 101 raise ValueError'],
     ['Awkward values', 'floats like 0.3, very large prices'],
     ['Every bug you fixed', 'A regression test that would have caught it']])}
+<p>Pay the most attention to the edges. Most mistakes do not sit in the middle but at the border: at 0, at 100, at the empty list, at the last day of the month. The person who wrote <code>&lt;</code> instead of <code>&lt;=</code> is wrong in only one single case, and it is exactly that one you have to try out.</p>
 {note('This shape, many fast unit tests at the bottom and few slow end to end tests at the top, is called the test pyramid. Run the fast tests on every save and all tests in CI (see the Git and CI/CD subject).', 'tip')}
+<h3>Where to begin with an old program</h3>
+<p>You have a program with 2,000 lines and not a single test. Do not try to catch up on everything. Begin where you have to change something anyway. Before the change write two or three tests that record what the program does today, even if you are not sure that it is right. Then change. If one of these tests goes red, you have changed something that you did not mean to change.</p>
+<p>In this way the net grows precisely at the spots where work is being done. The parts that nobody has touched for five years probably do not need any. They have been tested by five years of use.</p>
+<h3>When a mistake turns up all the same</h3>
+<p>Then first write a test that shows the mistake. It is red. Only after that do you repair the code, until it is green. This order takes discipline, and it gives you two things. You know that you really have found the mistake and not just something in its vicinity. And this one will never come back unnoticed.</p>
+<p>Some people go one step further and always write the test first, even for new functions. Red, green, tidy up. Whether you do that every time is a question of taste. Try it for a week. It changes the way you think about functions, because you have to ask yourself beforehand how you will notice that it works.</p>
+<h3>A wrong belief: tests prove that the program is right</h3>
+<p>They only prove that it is right in the cases you have tested. Somebody once said that tests can show the presence of mistakes, never their absence. This is no reason to leave them out. A thousand questions answered correctly are worth a great deal. It is only a reason not to feel too safe when everything is green.</p>
 ''', kw=['test pyramid', 'unit test', 'integration test', 'end to end', 'edge cases', 'boundary values', 'regression test', 'CI'])
 
 K.lesson('maths', 'The maths: coverage, boundaries and binary search', f'''
+<h3>A thousand versions and ten questions</h3>
+<p>Last week everything still worked. Since then there have been a thousand changes. Which one was it? If you have a test, you do not need to look at a thousand. Look at the one in the middle. If it is still green there, the mistake is in the later half. Then the middle of that. With each question half drops out.</p>
 {fxs(fx('Line coverage', 'coverage = lines run / total lines &times; 100 %', '17 of 19 lines run: 17 / 19 &asymp; 89.5 %.', key=True),
      fx('Boundary value tests for a range a to b', 'test a &minus; 1, a, b, b + 1 (and one value inside)', 'percent from 0 to 100: test &minus;1, 0, 100, 101 and 50, five tests.', key=True),
      fx('Combinations of k options with v values each', 'all combinations = v<sup>k</sup>', '3 settings with 4 values each: 64 tests. Pairwise testing covers every pair of values with far fewer, about v<sup>2</sup> = 16.'),
@@ -374,15 +433,28 @@ K.lesson('maths', 'The maths: coverage, boundaries and binary search', f'''
     'Each check halves the commits that could contain the bug.',
     '2<sup>10</sup> = 1024 is the first power of 2 that is at least 1000.',
     eq('at most 10 test runs to find the commit that broke it')])}
+<p>After ten questions you have it. Git can do this searching by itself, the command is called <code>git bisect</code>, and all it needs from you is a test that is red or green.</p>
 ''', kw=['coverage formula', 'boundary value analysis', 'pairwise testing', 'binary search', 'git bisect', 'probability'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the button to the safety net</h3>
 {ladder(
     '<p>Write unittest test cases with assertEqual and assertRaises and run them.</p>',
     '<p>Use setUp, subTest and skip, read failures and errors, and write pytest tests with fixtures, parametrize, approx and raises.</p>',
     '<p>Mock dependencies with Mock, side_effect and patch, measure coverage, test edge cases on purpose, and work test first.</p>',
     '<p>Design for testability (dependency injection, pure functions), write property based tests with Hypothesis, use mutation testing to check that the tests themselves catch bugs, and build a pyramid of unit, integration and end to end tests that runs in CI.</p>')}
 {grow('Write and run tests.', 'Use fixtures, parametrize and mocks.', 'Design testable code and test the tests.')}
+<h3>A second example: the scales of the cheese dairy in Asturias</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a village in Asturias in the north of Spain Covadonga writes a program for a cheese dairy. It prints labels: weight, price per kilo, total. The scales deliver grams.</p>
+<p>She tests by hand, as everyone does: put a cheese on it, look at the label, looks good. In November the dairy introduces a discount of 10 percent from two kilos upwards. She puts in an <code>if weight &gt; 2000</code>, tries it with a cheese of 2.5 kilos, looks good.</p>
+<p>At the market a customer buys precisely two kilos. On the sign it says &ldquo;10 percent from 2 kg upwards&rdquo;. The label says full price. The customer is right, and there is an argument in front of a queue of people. It should have been <code>&gt;=</code>.</p>
+<p>In the evening Covadonga writes her first test: 2,000 grams, discount expected. Red. She changes the sign, green. Then she thinks about which other edges there are, and writes a table with six rows: 0 grams, 1 gram, 1,999, 2,000, 2,001, and a negative value, because the scales sometimes deliver minus 3 when they are empty. With the negative value it prints a label with a negative price. Nobody had ever thought of that.</p>
+<p>She does not want to put cheese on the scales for every test. So she writes the function in such a way that it gets the scales handed over, and in the test she gives it a double that says &ldquo;2000&rdquo;.</p>
+<p>In spring the tax changes. She alters one line and presses the button. 23 tests, two of them red. She looks at them: in both the old tax is still in the expected value. Everything else is as it was. She corrects the two, and at the market nobody argues.</p>
+<h3>What you should take with you</h3>
+<ul><li>A test is a button that a machine presses, as often as you like.</li><li>Prepare, act, check. One thing per test, and a name that says what it is.</li><li>Every test starts with a clean table.</li><li>Use doubles only for the outside world.</li><li>The mistakes sit at the edges. Test 0, the end and just beyond it.</li><li>First a red test for the mistake, then the repair.</li><li>100 percent coverage does not mean 100 percent right.</li></ul>
+<p>Something for today: take a function from an earlier chapter and write three tests for it. One ordinary case, one at the edge, one that has to go wrong. Then break the function on purpose and watch whether one of them goes red.</p>
 ''', kw=['beginner', 'expert', 'mutation testing', 'testability'])
 
 lc(704, 'Binary Search', 'binary-search', 'e', 'Halve the range each step', 'Keep low and high. Look at the middle. The famous bug is an off by one in the loop condition, so test arrays of length 0, 1 and 2.', r'''
@@ -539,6 +611,7 @@ def find_median_sorted_arrays(nums1, nums2):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Binary search is the classic place for off by one bugs, so it is the perfect place to practise testing edge cases: empty lists, one item, the first and the last position. Two problems call an outside API (isBadVersion and guess), and the downloadable solutions inject a fake one, the same idea as a Mock.</p>'), kw=['LeetCode', 'binary search', 'edge cases', 'off by one', 'git bisect', 'fake API'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A test arranges inputs, acts by calling the code and asserts the result. A runner reports PASSED, FAILED or ERROR.',
     'unittest: TestCase classes, assertEqual, assertRaises, assertAlmostEqual, setUp for a fresh start, subTest for loops, skip.',

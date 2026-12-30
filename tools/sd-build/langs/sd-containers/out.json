@@ -1,0 +1,261 @@
+{
+"as:place": {
+"go": {
+"sha": "abc8f7c03fe889a0",
+"wants": [
+"[0,1,0,1]",
+"[0,1,2,0,2,1,null]",
+"[null]",
+"[0,null]"
+],
+"run": true
+},
+"java": {
+"sha": "3d6515c27807fc0b",
+"wants": [
+"[0, 1, 0, 1]",
+"[0, 1, 2, 0, 2, 1, null]",
+"[null]",
+"[0, null]"
+],
+"run": true
+},
+"javascript": {
+"sha": "1524b8d45cf09eca",
+"wants": [
+"[0,1,0,1]",
+"[0,1,2,0,2,1,null]",
+"[null]",
+"[0,null]"
+],
+"run": true
+},
+"rust": {
+"sha": "d59a29ad1c8e4019",
+"wants": [
+"[\"0\", \"1\", \"0\", \"1\"]",
+"[\"0\", \"1\", \"2\", \"0\", \"2\", \"1\", \"None\"]",
+"[\"None\"]",
+"[\"0\", \"None\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "ea4f57d547cf7ad4",
+"wants": [
+"[0,1,0,1]",
+"[0,1,2,0,2,1,null]",
+"[null]",
+"[0,null]"
+],
+"run": true
+}
+},
+"as:roll": {
+"go": {
+"sha": "087332ed33c83a73",
+"wants": [
+"[0,1]",
+"[0,0]",
+"[1,1]",
+"[1,1]",
+"[1,0]"
+],
+"run": true
+},
+"java": {
+"sha": "23313a4d4bb41673",
+"wants": [
+"(0, 1)",
+"(0, 0)",
+"(1, 1)",
+"(1, 1)",
+"(1, 0)"
+],
+"run": true
+},
+"javascript": {
+"sha": "2c09b27877e92a0b",
+"wants": [
+"[0,1]",
+"[0,0]",
+"[1,1]",
+"[1,1]",
+"[1,0]"
+],
+"run": true
+},
+"rust": {
+"sha": "434844f5a70c4925",
+"wants": [
+"(0, 1)",
+"(0, 0)",
+"(1, 1)",
+"(1, 1)",
+"(1, 0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "21fb1589c895b6ed",
+"wants": [
+"[0,1]",
+"[0,0]",
+"[1,1]",
+"[1,1]",
+"[1,0]"
+],
+"run": true
+}
+},
+"box": {
+"go": {
+"sha": "3daf959c31d8cc2a",
+"out": "without walls\n   my name for this machine: (the real name)\n   my process number: 24652  programs I can see: 95\n   network cards: [eth0 ifb0 ifb1 lo]\nbehind walls\n   my name for this machine: tea-shop\n   my process number: 1  programs I can see: [prog]\n   network cards: [lo]\noutside, afterwards\n   the name of the machine is unchanged: true"
+},
+"java": {
+"sha": "eaff7c528936dca6",
+"out": "without walls\n   my name for this machine: (the real name)\n   my process number: 24706  programs I can see: 95\n   network cards: [eth0, ifb0, ifb1, lo]\nbehind walls\n   my name for this machine: tea-shop\n   my process number: 1  programs I can see: [java]\n   network cards: [lo]\noutside, afterwards\n   the name of the machine is unchanged: true"
+},
+"javascript": {
+"sha": "e2d3c1d3ae17c500",
+"out": "without walls\n   my name for this machine: (the real name)\n   my process number: 24754  programs I can see: 95\n   network cards: [ 'eth0', 'ifb0', 'ifb1', 'lo' ]\nbehind walls\n   my name for this machine: tea-shop\n   my process number: 1  programs I can see: [ 'node' ]\n   network cards: [ 'lo' ]\noutside, afterwards\n   the name of the machine is unchanged: true"
+},
+"rust": {
+"sha": "ff07c884d01f3181",
+"out": "without walls\n   my name for this machine: (the real name)\n   my process number: 25121  programs I can see: 96\n   network cards: [\"eth0\", \"ifb0\", \"ifb1\", \"lo\"]\nbehind walls\n   my name for this machine: tea-shop\n   my process number: 1  programs I can see: [\"sd_containers_b\"]\n   network cards: [\"lo\"]\noutside, afterwards\n   the name of the machine is unchanged: true"
+},
+"typescript": {
+"sha": "6eccb3f0e60dba2c",
+"out": "without walls\n   my name for this machine: (the real name)\n   my process number: 24791  programs I can see: 95\n   network cards: [ 'eth0', 'ifb0', 'ifb1', 'lo' ]\nbehind walls\n   my name for this machine: tea-shop\n   my process number: 1  programs I can see: [ 'node' ]\n   network cards: [ 'lo' ]\noutside, afterwards\n   the name of the machine is unchanged: true"
+}
+},
+"cache": {
+"go": {
+"sha": "a135539c9ef3ae66",
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "603563b9581845db",
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "ee954e988f5aa33e",
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "411f9e0b174cbec4",
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . ."
+},
+"typescript": {
+"sha": "f5fb8587736dbbcf",
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
+}
+},
+"hpa": {
+"go": {
+"sha": "910b07b97cd8f6de",
+"out": "minute 0:  150 per second,  3 pods at   50%, ratio 0.83, next:  3 pods\nminute 1:  180 per second,  3 pods at   60%, ratio 1.00, next:  3 pods\nminute 2:  190 per second,  3 pods at   63%, ratio 1.06, next:  3 pods\nminute 3:  420 per second,  3 pods at  140%, ratio 2.33, next:  7 pods\nminute 4:  900 per second,  7 pods at  129%, ratio 2.14, next: 16 pods\nminute 5:  900 per second, 16 pods at   56%, ratio 0.94, next: 16 pods\nminute 6:  400 per second, 16 pods at   25%, ratio 0.42, next:  7 pods\nminute 7:  120 per second,  7 pods at   17%, ratio 0.29, next:  2 pods",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "e491c5c8a1ba8c8f",
+"out": "minute 0:  150 per second,  3 pods at   50%, ratio 0.83, next:  3 pods\nminute 1:  180 per second,  3 pods at   60%, ratio 1.00, next:  3 pods\nminute 2:  190 per second,  3 pods at   63%, ratio 1.06, next:  3 pods\nminute 3:  420 per second,  3 pods at  140%, ratio 2.33, next:  7 pods\nminute 4:  900 per second,  7 pods at  129%, ratio 2.14, next: 16 pods\nminute 5:  900 per second, 16 pods at   56%, ratio 0.94, next: 16 pods\nminute 6:  400 per second, 16 pods at   25%, ratio 0.42, next:  7 pods\nminute 7:  120 per second,  7 pods at   17%, ratio 0.29, next:  2 pods",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "a5e22af1c7338486",
+"out": "minute 0:  150 per second,  3 pods at   50%, ratio 0.83, next:  3 pods\nminute 1:  180 per second,  3 pods at   60%, ratio 1.00, next:  3 pods\nminute 2:  190 per second,  3 pods at   63%, ratio 1.06, next:  3 pods\nminute 3:  420 per second,  3 pods at  140%, ratio 2.33, next:  7 pods\nminute 4:  900 per second,  7 pods at  129%, ratio 2.14, next: 16 pods\nminute 5:  900 per second, 16 pods at   56%, ratio 0.94, next: 16 pods\nminute 6:  400 per second, 16 pods at   25%, ratio 0.42, next:  7 pods\nminute 7:  120 per second,  7 pods at   17%, ratio 0.29, next:  2 pods",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "3ef966354ee50b80",
+"out": "minute 0:  150 per second,  3 pods at   50%, ratio 0.83, next:  3 pods\nminute 1:  180 per second,  3 pods at   60%, ratio 1.00, next:  3 pods\nminute 2:  190 per second,  3 pods at   63%, ratio 1.06, next:  3 pods\nminute 3:  420 per second,  3 pods at  140%, ratio 2.33, next:  7 pods\nminute 4:  900 per second,  7 pods at  129%, ratio 2.14, next: 16 pods\nminute 5:  900 per second, 16 pods at   56%, ratio 0.94, next: 16 pods\nminute 6:  400 per second, 16 pods at   25%, ratio 0.42, next:  7 pods\nminute 7:  120 per second,  7 pods at   17%, ratio 0.29, next:  2 pods",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a5e22af1c7338486",
+"out": "minute 0:  150 per second,  3 pods at   50%, ratio 0.83, next:  3 pods\nminute 1:  180 per second,  3 pods at   60%, ratio 1.00, next:  3 pods\nminute 2:  190 per second,  3 pods at   63%, ratio 1.06, next:  3 pods\nminute 3:  420 per second,  3 pods at  140%, ratio 2.33, next:  7 pods\nminute 4:  900 per second,  7 pods at  129%, ratio 2.14, next: 16 pods\nminute 5:  900 per second, 16 pods at   56%, ratio 0.94, next: 16 pods\nminute 6:  400 per second, 16 pods at   25%, ratio 0.42, next:  7 pods\nminute 7:  120 per second,  7 pods at   17%, ratio 0.29, next:  2 pods",
+"run": true,
+"step": true
+}
+},
+"layers": {
+"go": {
+"sha": "bbc8a4481a4141d7",
+"out": "container one sees: map[\"python\":\"version 3\" \"readme\":\"from the app\" \"shop.py\":\"print('tea')\"]\nafter a change and a delete in container one\n  one sees:        map[\"readme\":\"from the app\" \"shop.py\":\"print('coffee')\"]\n  two still sees:  map[\"python\":\"version 3\" \"readme\":\"from the app\" \"shop.py\":\"print('tea')\"]\n  the image has:   map[\"readme\":\"from the app\" \"shop.py\":\"print('tea')\"] map[\"python\":\"version 3\" \"readme\":\"from the base\"]\n  top layer of one: python, a marker that says deleted\n  top layer of one: shop.py, a changed copy"
+},
+"java": {
+"sha": "817ea2630a8aafde",
+"out": "container one sees: {python=version 3, readme=from the app, shop.py=print('tea')}\nafter a change and a delete in container one\n  one sees:        {readme=from the app, shop.py=print('coffee')}\n  two still sees:  {python=version 3, readme=from the app, shop.py=print('tea')}\n  the image has:   {readme=from the app, shop.py=print('tea')} {python=version 3, readme=from the base}\n  top layer of one: python, a marker that says deleted\n  top layer of one: shop.py, a changed copy"
+},
+"javascript": {
+"sha": "3e94361656cd797b",
+"out": "container one sees: {\"python\":\"version 3\",\"readme\":\"from the app\",\"shop.py\":\"print('tea')\"}\nafter a change and a delete in container one\n  one sees:        {\"readme\":\"from the app\",\"shop.py\":\"print('coffee')\"}\n  two still sees:  {\"python\":\"version 3\",\"readme\":\"from the app\",\"shop.py\":\"print('tea')\"}\n  the image has:   {\"readme\":\"from the app\",\"shop.py\":\"print('tea')\"} {\"python\":\"version 3\",\"readme\":\"from the base\"}\n  top layer of one: python, a marker that says deleted\n  top layer of one: shop.py, a changed copy"
+},
+"rust": {
+"sha": "e5d862708b8e74fe",
+"out": "container one sees: {\"python\": \"version 3\", \"readme\": \"from the app\", \"shop.py\": \"print('tea')\"}\nafter a change and a delete in container one\n  one sees:        {\"readme\": \"from the app\", \"shop.py\": \"print('coffee')\"}\n  two still sees:  {\"python\": \"version 3\", \"readme\": \"from the app\", \"shop.py\": \"print('tea')\"}\n  the image has:   {\"readme\": \"from the app\", \"shop.py\": \"print('tea')\"} {\"python\": \"version 3\", \"readme\": \"from the base\"}\n  top layer of one: python, a marker that says deleted\n  top layer of one: shop.py, a changed copy"
+},
+"typescript": {
+"sha": "4265e27d44ee6778",
+"out": "container one sees: {\"python\":\"version 3\",\"readme\":\"from the app\",\"shop.py\":\"print('tea')\"}\nafter a change and a delete in container one\n  one sees:        {\"readme\":\"from the app\",\"shop.py\":\"print('coffee')\"}\n  two still sees:  {\"python\":\"version 3\",\"readme\":\"from the app\",\"shop.py\":\"print('tea')\"}\n  the image has:   {\"readme\":\"from the app\",\"shop.py\":\"print('tea')\"} {\"python\":\"version 3\",\"readme\":\"from the base\"}\n  top layer of one: python, a marker that says deleted\n  top layer of one: shop.py, a changed copy"
+}
+},
+"limits": {
+"go": {
+"sha": "a6b826a3071ee869",
+"out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with signal: killed\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.0 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.6 s of work, stopped often"
+},
+"java": {
+"sha": "d369115608380803",
+"out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with code: 137, which means SIGKILL\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.1 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.7 s of work, stopped often"
+},
+"javascript": {
+"sha": "4c4378170f909d08",
+"out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with signal: SIGKILL\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.0 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.6 s of work, stopped often"
+},
+"rust": {
+"sha": "6caa92394579ecea",
+"out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with signal: 9\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.0 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.6 s of work, stopped often"
+},
+"typescript": {
+"sha": "af51a6a3c8122a97",
+"out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 80 MB\n   it ended with signal: SIGKILL\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.1 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.6 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.7 s of work, stopped often"
+}
+},
+"rollout": {
+"go": {
+"sha": "01032cda6a41d521",
+"out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
+},
+"java": {
+"sha": "5bca2fa1473e3342",
+"out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
+},
+"javascript": {
+"sha": "995bc76880f0e827",
+"out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
+},
+"rust": {
+"sha": "fd4d7887ca32bbc5",
+"out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
+},
+"typescript": {
+"sha": "86c26261ad7ce83c",
+"out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
+}
+}
+}

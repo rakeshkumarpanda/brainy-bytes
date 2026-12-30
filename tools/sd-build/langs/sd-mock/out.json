@@ -1,0 +1,261 @@
+{
+"as:firstbad": {
+"go": {
+"sha": "836b19cf2c9745ee",
+"wants": [
+"[6,3]",
+"[731,10]",
+"[0,3]",
+"[1,4]",
+"[1,1]"
+],
+"run": true
+},
+"java": {
+"sha": "97d3360785756c32",
+"wants": [
+"(6, 3)",
+"(731, 10)",
+"(0, 3)",
+"(1, 4)",
+"(1, 1)"
+],
+"run": true
+},
+"javascript": {
+"sha": "492e8369e65ed04f",
+"wants": [
+"[6,3]",
+"[731,10]",
+"[0,3]",
+"[1,4]",
+"[1,1]"
+],
+"run": true
+},
+"rust": {
+"sha": "d411f4e20cb39936",
+"wants": [
+"(6, 3)",
+"(731, 10)",
+"(0, 3)",
+"(1, 4)",
+"(1, 1)"
+],
+"run": true
+},
+"typescript": {
+"sha": "b39eea0297a35f0c",
+"wants": [
+"[6,3]",
+"[731,10]",
+"[0,3]",
+"[1,4]",
+"[1,1]"
+],
+"run": true
+}
+},
+"as:month": {
+"go": {
+"sha": "b2521cac6d24d589",
+"wants": [
+"[[\"Kaya\",3,500],[\"Kaya\",4,200]]",
+"[[\"Kaya\",3,500],[\"Kaya\",4,50],[\"Ortiz\",3,100]]",
+"[[\"Kaya\",4,570]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "d73bb860e522cf92",
+"wants": [
+"[[Kaya, 3, 500], [Kaya, 4, 200]]",
+"[[Kaya, 3, 500], [Kaya, 4, 50], [Ortiz, 3, 100]]",
+"[[Kaya, 4, 570]]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "e40c4d5a8f93906c",
+"wants": [
+"[[\"Kaya\",3,500],[\"Kaya\",4,200]]",
+"[[\"Kaya\",3,500],[\"Kaya\",4,50],[\"Ortiz\",3,100]]",
+"[[\"Kaya\",4,570]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "17e5880639a743ce",
+"wants": [
+"[(\"Kaya\", 3, 500), (\"Kaya\", 4, 200)]",
+"[(\"Kaya\", 3, 500), (\"Kaya\", 4, 50), (\"Ortiz\", 3, 100)]",
+"[(\"Kaya\", 4, 570)]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "84722165f460af66",
+"wants": [
+"[[\"Kaya\",3,500],[\"Kaya\",4,200]]",
+"[[\"Kaya\",3,500],[\"Kaya\",4,50],[\"Ortiz\",3,100]]",
+"[[\"Kaya\",4,570]]",
+"[]"
+],
+"run": true
+}
+},
+"bug": {
+"go": {
+"sha": "1a1f4cbebada6269",
+"out": "month: 18235212  sum of days: 18266111\nafter 12 cuts one sale is left: (14400, 7893)  minute 14400 = 10 x 1440 + 0\nday 9 counts 7893  day 10 counts 7893\nsales at midnight in all: 4",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "ef68352c765ab4bf",
+"out": "month: 18354339  sum of days: 18366173\nafter 12 cuts one sale is left: (14400, 3105)  minute 14400 = 10 x 1440 + 0\nday 9 counts 3105  day 10 counts 3105\nsales at midnight in all: 4",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0416e28ffba08006",
+"out": "month: 18522348  sum of days: 18548510\nafter 12 cuts one sale is left: (14400, 8525)  minute 14400 = 10 x 1440 + 0\nday 9 counts 8525  day 10 counts 8525\nsales at midnight in all: 4",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "c5bde593f3518e0c",
+"out": "month: 18327347  sum of days: 18343006\nafter 12 cuts one sale is left: (14400, 8956)  minute 14400 = 10 x 1440 + 0\nday 9 counts 8956  day 10 counts 8956\nsales at midnight in all: 4",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "db38bc07609f9b7b",
+"out": "month: 18522348  sum of days: 18548510\nafter 12 cuts one sale is left: (14400, 8525)  minute 14400 = 10 x 1440 + 0\nday 9 counts 8525  day 10 counts 8525\nsales at midnight in all: 4",
+"run": true,
+"step": true
+}
+},
+"burst": {
+"go": {
+"sha": "b939e230a0b4889a",
+"out": "minute 50:      0 files wait for their check\nminute 59: 12,996 files wait for their check\nminute 60: 30,000 files wait for their check\nhanded in: 110,000  busiest minute: 333 a second\nthe last check is done 10 minutes after the deadline\nworkers needed to check everything at once: 667",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "1102c69f700d3901",
+"out": "minute 50:      0 files wait for their check\nminute 59: 12,996 files wait for their check\nminute 60: 30,000 files wait for their check\nhanded in: 110,000  busiest minute: 333 a second\nthe last check is done 10 minutes after the deadline\nworkers needed to check everything at once: 667",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "d08ca654e6f9c2d5",
+"out": "minute 50:      0 files wait for their check\nminute 59: 12,996 files wait for their check\nminute 60: 30,000 files wait for their check\nhanded in: 110,000  busiest minute: 333 a second\nthe last check is done 10 minutes after the deadline\nworkers needed to check everything at once: 667",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b68f0b74a4cbd72e",
+"out": "minute 50:      0 files wait for their check\nminute 59: 12,996 files wait for their check\nminute 60: 30,000 files wait for their check\nhanded in: 110,000  busiest minute: 333 a second\nthe last check is done 10 minutes after the deadline\nworkers needed to check everything at once: 667",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "c21188a210550280",
+"out": "minute 50:      0 files wait for their check\nminute 59: 12,996 files wait for their check\nminute 60: 30,000 files wait for their check\nhanded in: 110,000  busiest minute: 333 a second\nthe last check is done 10 minutes after the deadline\nworkers needed to check everything at once: 667",
+"run": true,
+"step": true
+}
+},
+"library": {
+"go": {
+"sha": "6671286b855a0829",
+"out": "day  1 Ada borrow    until day 15     copies 1\nday  2 Ben borrow    place 1 in line  copies 1\nday  3 Cem borrow    place 2 in line  copies 1\nday  9 Ada give_back thanks           copies 1\nday 10 Dia borrow    place 2 in line  copies 1\nday 13 Cem borrow    until day 27     copies 1\nday 14 Ben give_back no               copies 1\nday 14 Ben borrow    place 2 in line  copies 1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0585a6f0c9806ecc",
+"out": "day  1 Ada borrow    until day 15     copies 1\nday  2 Ben borrow    place 1 in line  copies 1\nday  3 Cem borrow    place 2 in line  copies 1\nday  9 Ada give_back thanks           copies 1\nday 10 Dia borrow    place 2 in line  copies 1\nday 13 Cem borrow    until day 27     copies 1\nday 14 Ben give_back no               copies 1\nday 14 Ben borrow    place 2 in line  copies 1",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "2ee4b31273439b55",
+"out": "day  1 Ada borrow    until day 15     copies 1\nday  2 Ben borrow    place 1 in line  copies 1\nday  3 Cem borrow    place 2 in line  copies 1\nday  9 Ada give_back thanks           copies 1\nday 10 Dia borrow    place 2 in line  copies 1\nday 13 Cem borrow    until day 27     copies 1\nday 14 Ben give_back no               copies 1\nday 14 Ben borrow    place 2 in line  copies 1",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "dc6f65e3cb6a3d41",
+"out": "day  1 Ada borrow    until day 15     copies 1\nday  2 Ben borrow    place 1 in line  copies 1\nday  3 Cem borrow    place 2 in line  copies 1\nday  9 Ada give_back thanks           copies 1\nday 10 Dia borrow    place 2 in line  copies 1\nday 13 Cem borrow    until day 27     copies 1\nday 14 Ben give_back no               copies 1\nday 14 Ben borrow    place 2 in line  copies 1",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "fd6ad8dbf762312c",
+"out": "day  1 Ada borrow    until day 15     copies 1\nday  2 Ben borrow    place 1 in line  copies 1\nday  3 Cem borrow    place 2 in line  copies 1\nday  9 Ada give_back thanks           copies 1\nday 10 Dia borrow    place 2 in line  copies 1\nday 13 Cem borrow    until day 27     copies 1\nday 14 Ben give_back no               copies 1\nday 14 Ben borrow    place 2 in line  copies 1",
+"run": true,
+"step": true
+}
+},
+"meter": {
+"go": {
+"sha": "c9143fb7481ffcfc",
+"out": "count each report    March 18,000 calls, 36.00 euros, after closing 5,300, together 23,300\ncount each id once   March 15,500 calls, 31.00 euros, after closing 2,300, together 17,800\nand wait three days  March 17,000 calls, 34.00 euros, after closing   800, together 17,800\nreally used                17,800 calls, 35.60 euros",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "82e7932180c8a33b",
+"out": "count each report    March 18,000 calls, 36.00 euros, after closing 5,300, together 23,300\ncount each id once   March 15,500 calls, 31.00 euros, after closing 2,300, together 17,800\nand wait three days  March 17,000 calls, 34.00 euros, after closing   800, together 17,800\nreally used                17,800 calls, 35.60 euros",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c563d3f4fae34177",
+"out": "count each report    March 18,000 calls, 36.00 euros, after closing 5,300, together 23,300\ncount each id once   March 15,500 calls, 31.00 euros, after closing 2,300, together 17,800\nand wait three days  March 17,000 calls, 34.00 euros, after closing   800, together 17,800\nreally used                17,800 calls, 35.60 euros",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "bc086dbb1b65b4d8",
+"out": "count each report    March 18,000 calls, 36.00 euros, after closing 5,300, together 23,300\ncount each id once   March 15,500 calls, 31.00 euros, after closing 2,300, together 17,800\nand wait three days  March 17,000 calls, 34.00 euros, after closing   800, together 17,800\nreally used                17,800 calls, 35.60 euros",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "625e75269c9f2622",
+"out": "count each report    March 18,000 calls, 36.00 euros, after closing 5,300, together 23,300\ncount each id once   March 15,500 calls, 31.00 euros, after closing 2,300, together 17,800\nand wait three days  March 17,000 calls, 34.00 euros, after closing   800, together 17,800\nreally used                17,800 calls, 35.60 euros",
+"run": true,
+"step": true
+}
+},
+"partner": {
+"go": {
+"sha": "20b148b20ae36bc4",
+"out": "hasty:   4500 cents after 2 requests\n  429, waiting 1 s\n  500, waiting 0.1 s\ncareful: 10650 cents after 5 requests, 7 orders"
+},
+"java": {
+"sha": "91ab68941cdb761f",
+"out": "hasty:   4500 cents after 2 requests\n  429, waiting 1.0 s\n  500, waiting 0.1 s\ncareful: 10650 cents after 5 requests, 7 orders"
+},
+"javascript": {
+"sha": "ea488f69ea0821be",
+"out": "hasty:   4500 cents after 2 requests\n  429, waiting 1 s\n  500, waiting 0.1 s\ncareful: 10650 cents after 5 requests, 7 orders"
+},
+"rust": {
+"sha": "810d8696aaafc9ec",
+"out": "hasty:   4500 cents after 2 requests\n  429, waiting 1 s\n  500, waiting 0.1 s\ncareful: 10650 cents after 5 requests, 7 orders"
+},
+"typescript": {
+"sha": "1d14a727ecb6963c",
+"out": "hasty:   4500 cents after 2 requests\n  429, waiting 1 s\n  500, waiting 0.1 s\ncareful: 10650 cents after 5 requests, 7 orders"
+}
+}
+}

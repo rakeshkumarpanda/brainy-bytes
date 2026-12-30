@@ -1,0 +1,40 @@
+//== java
+@fill tokens = Math.min(SIZE, tokens + RATE); // each second, token bucket
+@if1 if (tokens >= 1) {
+@ok1     tokens -= 1; allow();
+@no1 } else { refuse(); }
+
+@if2 if (waiting < SIZE) {                    // leaky bucket
+@ok2     waiting += 1;
+@no2 } else { refuse(); }
+@drip serve(Math.min(waiting, RATE));         // each second
+//== typescript
+@fill tokens = Math.min(SIZE, tokens + RATE); // each second, token bucket
+@if1 if (tokens >= 1) {
+@ok1   tokens -= 1; allow();
+@no1 } else { refuse(); }
+
+@if2 if (waiting < SIZE) {                    // leaky bucket
+@ok2   waiting += 1;
+@no2 } else { refuse(); }
+@drip serve(Math.min(waiting, RATE));         // each second
+//== go
+@fill tokens = min(size, tokens+rate)         // each second, token bucket
+@if1 if tokens >= 1 {
+@ok1 	tokens--; allow()
+@no1 } else { refuse() }
+
+@if2 if waiting < size {                      // leaky bucket
+@ok2 	waiting++
+@no2 } else { refuse() }
+@drip serve(min(waiting, rate))               // each second
+//== rust
+@fill tokens = SIZE.min(tokens + RATE);       // each second, token bucket
+@if1 if tokens >= 1.0 {
+@ok1     tokens -= 1.0; allow();
+@no1 } else { refuse(); }
+
+@if2 if waiting < SIZE {                      // leaky bucket
+@ok2     waiting += 1;
+@no2 } else { refuse(); }
+@drip serve(waiting.min(RATE));               // each second

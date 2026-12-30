@@ -161,6 +161,8 @@
     return end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + ' ...';
   };
   const keyOf = sec => {
+    const k = $(':scope > p.key', sec);            /* a lesson that opens with a story marks its key sentence */
+    if (k) return { idea: shorten(textOf(k)), rule: '' };
     const p = $$(':scope > p', sec).map(textOf).find(t => t.length > 40 && !INSTR.test(t));
     const rule = $('.rule', sec);
     return { idea: shorten(p || (rule ? textOf(rule) : '')), rule: p && rule ? shorten(textOf(rule)) : '' };

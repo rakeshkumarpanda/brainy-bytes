@@ -52,15 +52,39 @@ PRECISE = J.plan('Precise Throughput Timer', [
         J.http('Home page', '/', kids=[J.assert_text('Brainy Shop')])])])
 
 K.lesson('why', 'Why real users need think time', f'''
-{talk('A real person reads a page before clicking the next link. That pause is called think time. Without it, a JMeter thread fires the next request the moment the last answer arrives, so fifty threads act like hundreds of very fast robots. Your test then measures something that never happens in real life. Timers add the pauses. Try the animation: with no timer, fifty users send hundreds of requests a second. With a few seconds of think time, the same fifty users send only about ten.')}
+<h3>50 people in the library</h3>
+<p>In a library there are 50 people. It is quiet. Now and then somebody gets up, goes to the counter, asks something, gets a book, and sits down again. Then they read for half an hour. The librarian has time to drink tea.</p>
+<p>Now imagine the same 50 people without reading. Each one gets a book, does not open it, puts it back at once, and is standing at the counter again after two seconds. The same 50. After ten minutes the librarian is close to tears.</p>
+<p>The number of people has not changed. What has changed is how long they are busy with something else in between. This is called think time. And a JMeter user has none, unless you give it to them. It does not read. It does not hesitate. It does not look for its glasses.</p>
 {viz('jmtimer')}
+<h3>The timeline of one user</h3>
+<p>In the animation you see one single user and six requests. The long pieces are pauses, the short ones answers. With the setting at the beginning the pauses are between 1,049 and 1,927 ms, and an answer takes 300.</p>
+<p>On average one round takes 1,899 ms. With 50 users:</p>
+<p>50 × 1,000 ÷ 1,899 = 26.3 per second</p>
+<p>Now take the second suggestion, &ldquo;No think time&rdquo;. The long pieces disappear. The very same 50 users now send</p>
+<p>50 × 1,000 ÷ 300 = 167 per second</p>
+<p>Over six times as many. If somebody says, &ldquo;We tested with 50 users,&rdquo; then this sentence means nothing without the second one, &ldquo;with this and that pause&rdquo;.</p>
 {run('rate')}
+<h3>Reading the table in the output</h3>
+<p>50 users, eight combinations. Let us take two. Without a pause: if the answer takes 200 ms, then 250 per second. If it takes 1,000, then 50. So a server that becomes five times slower gets five times less work. The test is considerate, as you know from the chapter on thread groups.</p>
+<p>With a pause of 5 seconds: 9.6 at 200 ms, 8.3 at 1,000. Hardly any difference. The more people read, the less it matters to their pace how quick the server is. This is closer to life.</p>
 {eq('rate = users &times; 1000 / (think time + response time)')}
+<h3>The formula turned round</h3>
+<p>Usually you do not want to know how many requests 50 users make. You want to know how many users you need. The boss says, &ldquo;20 per second.&rdquo; You know that people read for three seconds and the server answers in half a second.</p>
+<p>users = 20 × (3 + 0.5) = 70</p>
 {run('users')}
+<p>70 it says in the output. Remember this small sum. With it you can come up with a well-founded number in any meeting within half a minute, while the others are guessing.</p>
+<p>And where does the &ldquo;three seconds&rdquo; come from? From the statistics of your website. There it says how long people stay on a page. If you have nothing, watch five people who do not know that it is about the time. It is always longer than you think.</p>
+<h3>Where the number of a pause comes from</h3>
+<p>&ldquo;About three seconds&rdquo; is quickly said. Here is how one gets something better in half an hour. Ask for the statistics of the website and look for the time that people spend on each page. Perhaps it says there: start page 8 seconds, list 20, product 45, basket 15.</p>
+<p>These are four different pauses, and they make a difference. Before the click away from a product people read for 45 seconds, and from the start page they are gone after 8. If you take 22 everywhere, which is the average, then the total is right, but the load is spread wrongly over the pages.</p>
+<p>If there are no statistics, sit down beside three people and let them buy something. Say nothing about the time. Write down when they click. People who know that they are being timed click faster. Three people are not many, but it is three more than most tests are based on.</p>
 ''', kw=['think time', 'pacing', 'request rate', 'Little\'s law', 'realistic load'])
 
 K.lesson('scope', 'Where a timer acts: scope rules', f'''
-{talk('A timer does nothing on its own. It runs just before each sampler in its scope. Put a timer under a thread group, and it pauses before every sampler of that group. Put it under one sampler as a child, and it pauses only before that sampler. If two timers are in scope, both run and their delays add up. Timers do not run after the last sampler, they only run before samplers.')}
+<h3>The sign with &ldquo;Please wait&rdquo;</h3>
+<p>At a doctor&rsquo;s there is a sign at the entrance: &ldquo;Please take a seat for five minutes before each examination.&rdquo; The doctor wrote it, thinking of one examination per patient. Now somebody comes who has blood taken, is weighed, has their pressure measured and an X-ray done. Each time they sit down for five minutes. 20 minutes. The sign applies to every examination.</p>
+<p>You know this from the chapter on the window: a timer is a sign on the wall. It applies to all requests that hang on this wall or below it, and it always acts before the request.</p>
 {table(['Where the timer is', 'It pauses before'], [
     ['Child of the Test Plan', 'Every sampler in the plan'],
     ['Child of a Thread Group', 'Every sampler in that group'],
@@ -68,70 +92,141 @@ K.lesson('scope', 'Where a timer acts: scope rules', f'''
     ['Child of one sampler', 'Only that sampler'],
     ['Two timers in the same scope', 'Every sampler, with both delays added']])}
 {gotcha('A timer added under the thread group of a 10 sampler journey pauses 10 times per loop, not once. For one pause per page, put the timer as a child of the first sampler of each page, or use a Flow Control Action sampler with a pause.')}
+<h3>The mistake with ten pauses</h3>
+<p>This box describes what must be the most frequent mistake in JMeter plans. Ten requests, one timer of 3 seconds at the level of the group. What one meant: &ldquo;Three seconds between two pages.&rdquo; What happens: 30 seconds per round.</p>
+<p>Let us calculate what that means. 100 users, each request 0.2 seconds. Planned was, &ldquo;Ten requests belong to one page view, then three seconds of reading&rdquo;: a round of 2 + 3 = 5 seconds, so 100 × 10 ÷ 5 = 200 per second. What comes is a round of 10 × 3.2 = 32 seconds, so 100 × 10 ÷ 32 = 31 per second. A sixth of it. The server is bored, and everybody is pleased with the good times.</p>
+<p>How do you notice? By calculating beforehand and comparing. There is no error message for it.</p>
+<h3>Where it is best to put it</h3>
+<p>The neatest solution is to hang the timer below the first request of each page. &ldquo;Before this page is opened, the user reads the previous one.&rdquo; Then you see in the tree where the pause is, and it does not act anywhere else.</p>
+<p>A second possibility is the Flow Control Action. It is a sampler that sends nothing and only waits. Since it is a sampler, it stands in the order from the top to the bottom, where you put it. For people who are new to JMeter, this is the easiest to read: &ldquo;Search. Pause of 3 seconds. Product.&rdquo;</p>
 ''', kw=['timer scope', 'before each sampler', 'timers add up', 'Flow Control Action'])
 
 K.lesson('kinds', 'The timers you can choose', f'''
-{talk('The Constant Timer always waits the same time. Real people are not that regular, so random timers are more natural. The Uniform Random Timer waits a fixed offset plus a random part between zero and the range. The Gaussian Random Timer waits around the offset, most often close to it, sometimes more or less, following the bell curve. The Poisson Random Timer works in a similar way with a Poisson curve. The JSR223 Timer lets a script return any delay you can compute.')}
+<h3>How long people really wait</h3>
+<p>Stand at a pedestrian light and measure how long it takes after it turns green until somebody goes. One second, one and a half, one, two, eight because of the telephone, one. Never the same, but mostly around one.</p>
+<p>A Constant Timer says, &ldquo;Always exactly one second.&rdquo; This is simple, but it has a side effect. If 100 users start at the same time and all wait for exactly the same time, then they arrive at the same time again. And again. They march in step. On the server you see a wave each second and nothing in between. Nobody does this in real life.</p>
 {table(['Timer', 'Delay', 'Example fields'], [
     ['Constant Timer', 'Always the same', 'Thread Delay 1000'],
     ['Uniform Random Timer', 'Offset + random between 0 and range', 'Random Delay Maximum 2000, Constant Delay Offset 1000'],
     ['Gaussian Random Timer', 'Offset + bell curve value &times; deviation', 'Deviation 300, Constant Delay Offset 2000'],
     ['Poisson Random Timer', 'Offset + Poisson value with mean lambda', 'Lambda 2000, Constant Delay Offset 0'],
     ['JSR223 Timer', 'Whatever the script returns, in ms', '<code>return 1000 + new Random().nextInt(2000)</code>']])}
+<h3>Three kinds of chance</h3>
+<p>Uniform: each value between two limits is equally likely. &ldquo;Between one and three seconds, no matter what.&rdquo; Like the number on a dice. It is easy to explain and good enough for nearly everything.</p>
+<p>Gaussian: most are close to the middle, few far away. Like the height of people. &ldquo;About two seconds, sometimes one and a half, seldom three.&rdquo;</p>
+<p>Poisson: a curve for events that happen by chance. With large numbers it looks similar to the Gaussian one.</p>
 {run('kinds')}
+<h3>Checking it in the output</h3>
+<p>Uniform with an offset of 1,000 and a range of 1,000: the smallest value 1,002, the largest 1,993, the average 1,476. This is what one expects, since the middle between 1,000 and 2,000 is 1,500.</p>
+<p>Gaussian: average 935, smallest 149, largest 1,450. You see something here which one has to know. The bell curve has long ends. 149 ms are very few for a person. If you set the deviation large, you can even get below 0. JMeter then takes 0, so no pause at all. Keep the deviation at a third of the middle value at the most, and this will hardly ever happen.</p>
+<p>A practical tip: put the two numbers into properties, with __P. Then you can set the pause to 0 for a quick trial without touching the plan.</p>
 ''', kw=['Constant Timer', 'Uniform Random Timer', 'Gaussian Random Timer', 'Poisson Random Timer', 'JSR223 Timer'])
 
 K.lesson('ctt', 'Constant Throughput Timer: aim for a rate', f'''
-{talk('Often the business gives you a target rate, like 300 product list calls a minute. The Constant Throughput Timer works backwards: it makes each thread wait just long enough to keep the total near the target. The number is per minute, not per second, which trips up many people. The calculation mode says who shares the target. In the real run below, ten users aimed at 300 per minute, which is 5 per second, sharing the target across all active threads in the group. The run made 69 samples in 12 seconds. When the samples were counted second by second, the first second had 13, because the ten new threads sent their first requests straight away. After that every second had 4 to 6, an average of 5 per second, right on target. Without the timer, ten users against this fast shop would send hundreds per second.')}
+<h3>The tap at the drip</h3>
+<p>At the hospital a drip is hanging next to the bed. &ldquo;60 drops per minute,&rdquo; the doctor has said. The nurse turns the small wheel until it is right. She does not decide how large the bag is. She only slows down.</p>
+<p>The Constant Throughput Timer is this small wheel. You say how many requests per minute you want. It makes each user wait for just as long as is necessary for it to come out right.</p>
 {cfg('Constant Throughput Timer fields', [
     ('Target throughput (in samples per minute)', '300', 'Per MINUTE. 300 per minute is 5 per second'),
     ('Calculate Throughput based on', 'all active threads in current thread group', 'Share the target in this group'),
     ('', 'this thread only', 'Each thread aims at the target, total = target &times; threads'),
     ('', 'all active threads', 'Share the target across every thread group'),
     ('', '(shared) variants', 'Same targets, but each thread waits based on when any thread last ran')])}
+<h3>Per minute!</h3>
+<p>In the field you enter samples per MINUTE. The maker of the manual knew why it is written in capital letters. The boss says 5 per second, you enter 5, and it is one every twelve seconds. Test after test looks wonderful. Remember: 5 per second are 5 × 60 = 300.</p>
+<p>The second field is just as treacherous. &ldquo;This thread only&rdquo; means that each one aims at 300 on their own. With ten users this is 3,000. &ldquo;All active threads in current thread group&rdquo; shares it out. This is what you usually want.</p>
 {jplan('ctt', 'Ten users held at 300 per minute', CTT, notes=[
     ('10 users aiming at 300 per minute', 'Infinite loops for 12 seconds.'),
     ('Constant Throughput Timer', '300 per minute shared by all active threads in this group.')])}
+<h3>What happened in the first second</h3>
+<p>69 samples in 12 seconds. 300 per minute are 5 per second, in 12 seconds that would be 60. There are nine too many. Who made a mistake?</p>
+<p>Nobody. Look at the first second: 13 samples. Ten new users came, and each fired off their first request straight away. The timer can only slow somebody down who has already been there. From the second second on there were 4 to 6 in each, on average 5.</p>
+<p>So 13 in the first and about 56 in the eleven after it, together 69. If you want to know whether the wheel is set correctly, leave out the beginning. This applies to nearly all measurements, and in a later chapter it gets a name of its own: warm up.</p>
 {note('A timer can only slow threads down. If the server is slow or there are not enough threads, the rate stays below the target. Check that you have enough users: users needed = rate &times; (response time + other waits).', 'warn')}
+<h3>What it cannot do</h3>
+<p>It can only turn off, not turn up. If you have ten users and each request takes 4 seconds, then they manage 10 ÷ 4 = 2.5 per second at the most. You can enter 300 per minute or 3,000. It stays at 2.5. The bag is empty.</p>
+<p>So you always have to have enough users. As a rule: work out how many are needed with the formula from the first lesson, using the slowest answer that you expect, and take a third more.</p>
+<h3>Checking whether the wheel is set right</h3>
+<p>After the first run, do this sum. Take the number of samples without the first second and divide by the seconds that are left. In our run: 56 ÷ 11 = 5.1 per second. The target was 5. Good.</p>
+<p>If something quite different comes out, there are only three usual reasons. Sixty times too few: you entered the number per second in a field that is per minute. Ten times too many with ten users: &ldquo;this thread only&rdquo; is set, and each one is aiming at the whole target alone. A little too few, no matter how high you set it: there are not enough users, and the wheel is fully open already.</p>
+<p>With these three sentences you have solved nearly all the questions that are asked about this timer in forums.</p>
 ''', kw=['Constant Throughput Timer', 'samples per minute', 'calculation mode', 'target rate'])
 
 K.lesson('precise', 'Precise Throughput Timer and better choices', f'''
-{talk('The Precise Throughput Timer also aims for a rate, but it plans the arrival moments in advance like a schedule, so the rate is steadier and does not drift with the number of threads. You give a throughput, a period, for example 120 per 60 seconds, and a test duration. It still cannot create threads, so the thread group must have enough of them. The JMeter manual itself says that in many cases the Open Model Thread Group is a better way to get a target rate, because it creates the users as needed.')}
+<h3>A timetable and not a brake</h3>
+<p>The drip slows down. A railway timetable is something else. In the morning it is already certain when each train will leave: 8:03, 8:11, 8:12, 8:20. The conductor looks at the timetable, not at how quickly the last train went.</p>
+<p>The Precise Throughput Timer draws up such a timetable at the beginning. It works out how many arrivals are needed and spreads them at random over the time. Then each user waits for the next entry.</p>
 {cfg('Precise Throughput Timer fields', [
     ('Target throughput', '120', 'Samples per period'),
     ('Throughput period (seconds)', '60', 'So 120 per minute, 2 per second'),
     ('Test duration (seconds)', '12', 'Used to plan the schedule'),
     ('Number of threads in the batch', '1', 'More to send requests in small bursts'),
     ('Random seed', '0', 'A fixed seed gives the same schedule every run')])}
+<h3>What the fields say</h3>
+<p>120 per 60 seconds. You can choose the period yourself, so there is no more confusion about minutes. If you say 120 per 60, then this number is right quite precisely, even over a short time.</p>
+<p>The test duration is needed so that the timetable can be written. &ldquo;Number of threads in the batch&rdquo; makes small groups: three come at once, then a while nobody. This is like a bus that stops in front of a shop.</p>
+<p>And the random seed is like the number on a pack of cards. With the same number the cards are always shuffled in the same way. If you test twice with the same seed, the arrivals are at the same moments. The two runs can be compared more fairly.</p>
 {jplan('precise', 'Six users held at 120 per minute', PRECISE, notes=[
     ('Shoppers', '6 threads, infinite loops for 12 seconds.'),
     ('Precise Throughput Timer', '120 per 60 seconds, so about 24 samples in 12 seconds.')])}
+<h3>The result</h3>
+<p>24 samples in 12 seconds. 120 per minute are 2 per second, in 12 seconds 24. Exactly right, with no bulge at the beginning. Compare this with the 69 in place of 60 in the previous lesson. This is the difference between a brake and a timetable.</p>
 {table(['Need', 'Best tool'], [
     ['Natural pauses between pages', 'Uniform or Gaussian Random Timer'],
     ['A target rate with a fixed set of users', 'Constant or Precise Throughput Timer'],
     ['A target arrival rate, users created as needed', 'Open Model Thread Group (Build 1.1)'],
     ['Many users hitting at the same instant', 'Synchronizing Timer']])}
+<h3>Which one when</h3>
+<p>If you want people to behave naturally: a random timer, and the rate follows from it.</p>
+<p>If you need a certain rate with a fixed number of users: the precise one.</p>
+<p>If what matters is that new people keep coming, even when the server is slow: the Open Model Thread Group. The manual of JMeter says so itself. A timer can only let those people wait who are there. If all of them are stuck at the counter, the timetable is of no use.</p>
 ''', kw=['Precise Throughput Timer', 'throughput period', 'schedule', 'Open Model'])
 
 K.lesson('sync', 'Synchronizing Timer: everybody at once', f'''
-{talk('Sometimes you want a crowd to press the button at the very same moment, like fans when ticket sales open. The Synchronizing Timer holds threads until a set number have arrived, then releases them together. Set a timeout, or a test can wait forever if the number is never reached, for example when fewer threads are running than the group size. It only works inside one JMeter process, so in a distributed test each load machine forms its own groups.')}
+<h3>Twelve o&rsquo;clock at the ticket office</h3>
+<p>The tickets for the concert go on sale at 12:00. At 11:59 there are 5,000 people sitting in front of their screens with their finger on the button. For a second hardly anything happens. Then they all press.</p>
+<p>This is a kind of load of its own. It is not about many people per hour. It is about many people in the same instant. The Synchronizing Timer imitates this. It is a gate. Whoever arrives waits. When enough of them are there, the gate opens for all at once.</p>
 {cfg('Synchronizing Timer fields', [
     ('Number of Simultaneous Users to Group by', '50', '0 means all threads of the group'),
     ('Timeout in milliseconds', '5000', 'Release whoever is waiting after 5 s. 0 waits forever')])}
+<h3>The two fields</h3>
+<p>The number says how many must be there before the gate opens. 0 means all users of the group.</p>
+<p>The timeout says how long people wait at the most. This is the more important field. Imagine that you have 48 users and the gate is waiting for 50. Two are missing, and they will never come. Everybody waits. No error, no message, simply silence. The test is standing still, and you are sitting in front of it and thinking that the server is hanging.</p>
 {gotcha('A group size bigger than the threads that can reach the timer, with timeout 0, freezes the test. Always set a timeout.')}
+<p>With a timeout of 5,000 ms the gate opens after five seconds for the 48 as well.</p>
+<h3>When to use it and when not to</h3>
+<p>For ticket sales, for the moment when the school puts the results of the examination online, for a sale beginning at midnight: yes. Also in order to find a mistake that only happens if two people do the same thing at the same moment, for example buy the last ticket. For this a gate for two is enough.</p>
+<p>For normal visitors: no. A website on an ordinary Tuesday is not a starting line. If you use the gate all the time, you will find problems which nobody will ever have, and spend money on them.</p>
+<p>And &ldquo;at the same time&rdquo; is not to be taken quite literally. Your computer sends them one after another, within a few milliseconds. If the load is spread over three computers, each has a gate of its own. So 50 are then three times 50.</p>
 ''', kw=['Synchronizing Timer', 'spike', 'simultaneous users', 'timeout'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner adds a Constant Timer. A student uses random timers and understands scope. A professional sizes users from the target rate and think time, and uses throughput timers or the open model on purpose. An expert takes think times from real user data and checks the achieved rate in every report.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A Constant Timer of a second between requests.</p>',
     '<p>Random timers, scope rules, one pause per page.</p>',
     '<p>Users sized with rate &times; (think + response). Throughput timers or open model for target rates.</p>',
     '<p>Think times taken from analytics, achieved rate checked against the target after every run.</p>')}
 {grow('Add a Uniform Random Timer to your plan.', 'Hit 300 per minute with a Constant Throughput Timer.', 'Compare with the Open Model Thread Group.')}
+<h3>A second example: the new coffee machine</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>An office with 80 people is to get a new coffee machine. The salesman says, &ldquo;It can do 120 cups per hour.&rdquo; Is this enough? The caretaker, Mr Osei, is supposed to try it out.</p>
+<p>He asks four colleagues to help. &ldquo;Each one fetches coffee, again and again.&rdquo; After five minutes the machine is overheated. They had fetched a cup, poured it into the plant, and got in line again. In five minutes 14 cups. &ldquo;Useless,&rdquo; says one of them.</p>
+<p>Mr Osei thinks about it. Who drinks a coffee in 20 seconds? He watches one floor for a morning. Everybody drinks about three cups per day, and they come around every two and a half hours. So he does the sum: 80 people, 150 minutes between two cups.</p>
+<p>80 ÷ 150 = 0.53 cups per minute, so 32 per hour</p>
+<p>The machine can do 120. So it is enough, by far. His four colleagues had not been four office people. They had been like 400.</p>
+<p>He is about to order it when Ivana from accounts asks, &ldquo;And at nine?&rdquo; At nine o&rsquo;clock the meeting starts, and everybody wants a cup beforehand. He watches this too. Between 8:50 and 9:00 there are 26 people. With 120 per hour the machine manages 20 in ten minutes. Six people go into the meeting without coffee or come late.</p>
+<p>This is the Synchronizing Timer. The average over the day was right, and it said nothing about nine o&rsquo;clock.</p>
+<p>They do another trial. This time Mr Osei gives out slips with times, &ldquo;8:51&rdquo;, &ldquo;8:51&rdquo;, &ldquo;8:54&rdquo;, &ldquo;8:58&rdquo;, not evenly but as he had observed it. This is the timetable. The queue is at its longest at 8:58, with nine people.</p>
+<p>In the end they buy the machine and a thermos jug. The jug is filled at 8:40. It costs 25.</p>
+<p>And one more small thing. On the first day of the trial somebody had hung up a sign, &ldquo;Please wait for one minute before each step, so that it can cool down.&rdquo; The steps were: put the cup under it, choose, take, milk. Whoever kept to it needed four minutes per cup. The sign had only been meant for the choosing.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Pauses are lost time in a test, I will leave them out, then I will have more load with fewer users.&rdquo; The first part of the sentence is wrong and the second is dangerous. 50 robots without a pause produce as many requests as 800 people, but it is not the same. 800 people have 800 open connections, 800 sessions, 800 baskets in the memory. The 50 robots only have 50. Precisely these things are what often fails first. So you have the same number of requests, and a completely different test.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the time on yourself while you are looking at an online shop. Lay a sheet beside you and note each click with the second. Do this for five minutes. Then calculate your average pause, the shortest and the longest. Which of the timers fits you best, and with which numbers?</p>
+<p>After that use the formula. Your shop is supposed to manage 40 page views per second, the pause is your own average, the answer 0.4 seconds. How many users do you need? Then set these numbers in the animation, as far as the controls go, and check whether the last step says something similar.</p>
 {recap([
     '<b>Think time</b> makes threads behave like people. No timer means robots.',
     '<b>Scope</b>: a timer runs before each sampler in its scope. Timers in the same scope add up.',

@@ -222,39 +222,66 @@ print("a changed item fails :", verify("dev pays riya 70", p, root))
 ''')
 
 K.lesson('idea', 'Hash functions: a fingerprint for any data', f'''
-{talk('A cryptographic hash function is one of the most used tools in all of computing, even though most people never see one. It takes any amount of data, a word or a whole film, and produces a short fixed size value, such as 256 bits for SHA-256. The same input always gives the same output, and the smallest change gives a completely different one. But the real power comes from three hardness properties. Given a hash, you cannot find any input that produces it. Given one input, you cannot find a second input with the same hash. And you cannot find any two inputs with the same hash at all. Ron Rivest’s MD5, from 1991, was the workhorse of the 1990s until Wang Xiaoyun’s team broke its collision resistance in 2004. In 2012 the Flame spy malware used an MD5 collision to forge a Microsoft code signing certificate, so infected computers trusted it as a Windows update. SHA-1 fell in 2017. Today we use SHA-256 and SHA-3. Hashes protect software downloads, Git commits, digital signatures, blockchains and passwords.')}
-{src('FIPS 180-4, FIPS 202, RFC 2104, RFC 4231, RFC 6962, RFC 8018, RFC 9106, the OWASP Password Storage Cheat Sheet, Wang et al. (2005), Stevens et al. (2017), Leurent and Peyrin (2020).')}
+<h3>The jam jar with the paper strip</h3>
+<p>Grandmother puts a paper strip over the lid of each jar and writes across it, half on the lid, half on the glass. Not to keep anybody from opening it. You can open it any time. But you cannot do it without her noticing on Sunday.</p>
+<p>A hash is such a strip for data. It hides nothing. It does not lock anything. It only says, reliably and in a few characters: this is still the same as it was.</p>
 {wwh('A <b>cryptographic hash function</b> H maps any input to a fixed length output (the digest) and is easy to compute but hard to reverse or to collide.',
      'Hashes let you check that data is unchanged, identify files, sign large documents by signing only their hash, and store passwords without storing the passwords.',
      'Compute <code>hashlib.sha256(data).hexdigest()</code>. Security rests on three properties, each with its own brute force cost for an n bit hash: preimage 2<sup>n</sup>, second preimage 2<sup>n</sup>, collision 2<sup>n/2</sup>.')}
+{src('FIPS 180-4, FIPS 202, RFC 2104, RFC 4231, RFC 6962, RFC 8018, RFC 9106, the OWASP Password Storage Cheat Sheet, Wang et al. (2005), Stevens et al. (2017), Leurent and Peyrin (2020).')}
+<h3>Three questions that sound the same</h3>
+<p>&ldquo;Is it hard to cheat?&rdquo; is not one question here but three, and you need to keep them apart, as they are not equally hard.</p>
+<p>The first: I give you a fingerprint, find something that fits it. The second: I give you a document, find another with the same fingerprint. The third: find any two that have the same one, you may choose both yourself.</p>
+<p>The third is much easier than the other two. You are not tied to anything. It is the difference between &ldquo;Find somebody who has the same birthday as I do&rdquo; and &ldquo;Find any two people in the room with the same birthday&rdquo;.</p>
 {table(['Property', 'The attacker must find', 'Brute force cost', 'Needed by'], [
     ['Preimage resistance (one way)', 'Any m with H(m) = a given h', '2<sup>n</sup>', 'Password storage, commitments'],
     ['Second preimage resistance', 'm2 &ne; m1 with H(m2) = H(m1), m1 given', '2<sup>n</sup>', 'File integrity, download checks'],
     ['Collision resistance', 'Any pair m1 &ne; m2 with H(m1) = H(m2)', '2<sup>n/2</sup> (birthday)', 'Digital signatures, certificates']])}
 {run('hash_props')}
+<h3>Look at the numbers</h3>
+<p>So that it does not take a lifetime, the program uses very short fingerprints. With 24 bits it finds two texts with the same one after 4,461 attempts. 24 bits are 16.7 million possibilities. The root of that is 4,096. So it did not take millions of attempts but thousands.</p>
+<p>Then it looks for something that fits a given fingerprint, this time with only 16 bits, and needs 76,959 attempts. Fewer bits, and still 17 times the work. That is how big the difference between the third and the first question is.</p>
 {note('Collision resistance is the first property to fall, because it only costs 2<sup>n/2</sup>. MD5 and SHA-1 lost collision resistance, but nobody has found a practical preimage attack on either. They are still banned for security use, because signatures need collision resistance.', 'exam')}
+<h3>Where it is of importance which one falls</h3>
+<p>With MD5 and SHA-1 the third property has fallen, the first has not. So one may not say &ldquo;MD5 can be reversed&rdquo;. But one can make two contracts that have the same fingerprint, have the harmless one signed and show the other. For signatures that is the end.</p>
 ''', kw=['hash function', 'digest', 'preimage resistance', 'second preimage', 'collision resistance', 'MD5', 'SHA-1', 'SHA-256', 'Flame', 'one way function'])
 
 K.lesson('birthday', 'The birthday paradox and collision maths', f'''
-{talk('Here is a puzzle that surprises almost everyone. How many people do you need in a room for a better than even chance that two share a birthday? Most people guess around 180, half of 365. The real answer is 23. The trick is that we are not asking whether someone shares your birthday. We are asking whether any pair shares a birthday, and 23 people form 253 pairs. Each new person has to avoid every birthday already taken, and the chance of avoiding them all shrinks quickly. The same maths applies to hash values. If a hash has n bits, there are 2 to the n possible outputs, but an attacker who hashes many random messages will find two with the same output after only about 2 to the n over 2 tries. That is why a 128 bit hash like MD5 only ever offered 64 bits of collision security, and why we now use 256 bit hashes, which give 128 bits. The same bound limits block ciphers, random IDs and nonces: anything chosen at random from N values starts repeating after about the square root of N.')}
+<h3>The school class with 23 children</h3>
+<p>The teacher bets that two children in the class have the same birthday. 23 children, 365 days. The class laughs. She wins the bet about every second time.</p>
+<p>The mistake in thinking is to look at it from your own point of view. &ldquo;Does anybody have the same birthday as I do?&rdquo; For this there are 22 comparisons. But she did not ask about you. She asked about any two. Child 1 with 22 others, child 2 with 21 others, and so on. Together that is 253 pairs, and with 253 attempts at one in 365 it is no longer a surprise.</p>
 {wwh('The <b>birthday paradox</b>: among n random values from N possibilities, a repeat becomes likely once n is around &radic;N.',
      'It sets the real collision security of a hash (half its length in bits) and how many random nonces, IDs or blocks you can use before repeats appear.',
      'P(no repeat) = (1 &minus; 1/N)(1 &minus; 2/N)...(1 &minus; (n&minus;1)/N) &asymp; e<sup>&minus;n(n&minus;1)/2N</sup>. Set it to 1/2 and solve: n &asymp; &radic;(2 N ln 2) &asymp; 1.18 &radic;N.')}
 {viz('cybirthday')}
+<h3>Boxes that are filled</h3>
+<p>The animation throws values into 365 boxes. After 5 the chance of a collision is 2.7 percent. After 10 it is 11.7. After 20 it is already 41.1. And number 26 falls into box 308, in which number 7 is already lying. In the second box you can choose another run. In run 3 it already happens after 8, in run 6 only after 49. A single run says little. The middle is around 23.</p>
 {fxs(fx('Exact', 'P(collision) = 1 &minus; &prod;<sub>i=1</sub><sup>n&minus;1</sup> (1 &minus; i/N)', 'For N = 365 and n = 23 this is 0.507.', key=True),
      fx('Approximation', 'P(collision) &asymp; 1 &minus; e<sup>&minus;n<sup>2</sup>/2N</sup> &asymp; n<sup>2</sup>/2N when small', 'Uses 1 &minus; x &asymp; e<sup>&minus;x</sup> for small x.', key=True),
      fx('50% point', 'n<sub>1/2</sub> &asymp; &radic;(2 ln 2 &middot; N) &asymp; 1.1774 &radic;N', 'N = 365: 22.5, so 23 people. N = 2<sup>128</sup>: about 2.2 &times; 10<sup>19</sup> hashes.'),
      fx('Hash collision security', 'n bit hash &rarr; about 2<sup>n/2</sup> work', 'MD5: 2<sup>64</sup> at best (and broken far below). SHA-256: 2<sup>128</sup>.'))}
+<h3>A rule of thumb for every day</h3>
+<p>Take the root of the number of boxes, and you know when it begins to become dangerous. The root of 365 is 19, times 1.18 is 23. With 128 bits the root is 64 bits. With 256 bits it is 128 bits.</p>
+<p>This is why fingerprints are twice as long as one would think. If you want 128 bits of protection against somebody who may choose both texts, you need 256 bits.</p>
+<p>You will need this rule in places that have nothing to do with fingerprints. Someone gives every order a random number with eight digits, 100 million possibilities. It sounds like a lot. After about 12,000 orders two will probably be the same.</p>
 {deep('Deriving the approximation', '<p>Take logs: ln P(no repeat) = &Sigma;<sub>i&lt;n</sub> ln(1 &minus; i/N) &asymp; &minus;&Sigma; i/N = &minus;n(n &minus; 1)/2N, using ln(1 &minus; x) &asymp; &minus;x when x is small. So P(no repeat) &asymp; e<sup>&minus;n(n&minus;1)/2N</sup>. Setting this to 1/2 gives n(n &minus; 1) = 2N ln 2, so n &asymp; &radic;(2N ln 2). Pollard’s rho method finds hash collisions in about the same number of steps while using almost no memory, by walking x &rarr; H(x) until the path loops.</p>')}
 ''', kw=['birthday paradox', 'birthday attack', 'collision probability', 'square root of N', '23 people', 'Pollard rho', '2^(n/2)'])
 
 K.lesson('md', 'Inside SHA-256: the Merkle-Damgård chain and length extension', f'''
-{talk('How can a function take input of any length? In 1989, Ralph Merkle and Ivan Damgård independently showed a neat answer. Build a compression function that takes a fixed size state and one fixed size block of message and outputs a new state. Pad the message to a whole number of blocks, including its length at the end, then feed the blocks in one by one. The final state is the hash. They proved that if the compression function is collision resistant, so is the whole hash. MD5, SHA-1 and SHA-256 are all built this way. SHA-256 uses 64 byte blocks, a 32 byte state made of eight 32 bit words, and 64 rounds of additions, rotations and bit mixing, with constants taken from the cube roots of the first 64 prime numbers, so nobody can claim the designers hid a trapdoor in them. But the design has one surprising weakness. The hash output is the full internal state. So anyone who knows the hash of some unknown data can keep hashing more blocks, as if they had the data. If a website signs requests as SHA-256 of a secret key followed by the request, an attacker can add new parameters and compute a valid signature without the key. Exactly this broke the Flickr API in 2009.')}
+<h3>The scarf that anyone can continue</h3>
+<p>You are knitting a scarf. The pattern of each row depends on the row before and on the wool that is just coming. At the end you hang it up in the shop window. Nobody can see which wool you used in what order.</p>
+<p>But the last row is hanging there, with open stitches. Whoever has needles can continue knitting without knowing the beginning. And the scarf then looks as if you had knitted it in one go.</p>
 {wwh('<b>Merkle-Damgård</b> builds a hash from a compression function f: H<sub>0</sub> = IV, H<sub>i</sub> = f(H<sub>i&minus;1</sub>, M<sub>i</sub>), and the hash is the last H. <b>Length extension</b>: from H(m) alone, anyone can compute H(m ‖ pad ‖ x).',
      'It explains why SHA(key ‖ message) is not a safe MAC and why HMAC exists. SHA-3 uses a different design, the sponge, which is not vulnerable.',
      'SHA-256 pads with the bit 1, then zeros, then the 64 bit message length, to a multiple of 512 bits. It then runs the compression function on each 512 bit block. The attacker uses the published hash as the state and continues.')}
 {viz('cymd')}
+<h3>A chain of eight steps</h3>
+<p>The animation knits. The message is cut into blocks. The first is mixed with a fixed beginning, the result with the second, and so on. After the last block the state is f440ba44, and exactly this is the fingerprint.</p>
+<p>And now somebody comes along who has seen f440ba44. He does not know the secret at the front. He does not need to. He sets his own machine to f440ba44 and adds a block: &ldquo;role=admin&rdquo;. The server calculates everything from the beginning with its secret, passes through f440ba44 on the way, and comes to the same result. It says: genuine.</p>
 {run('length_extension')}
+<h3>What matters about the output</h3>
+<p>The first line is there so that you know that no trick was used: our own SHA-256 gives the same as the one in the library. The last line is the sad one: the server accepts it.</p>
+<p>SHA-256 is not broken because of this. It does precisely what it is supposed to. The mistake was made by whoever thought: &ldquo;I put a secret in front of it, and then it is a seal.&rdquo; This is what I would like you to take away from this lesson. A fingerprint and a seal are two different tools, and one cannot be made out of the other by hand.</p>
 {fxs(fx('Chain', 'H<sub>0</sub> = IV, H<sub>i</sub> = f(H<sub>i&minus;1</sub>, M<sub>i</sub>), hash = H<sub>t</sub>', 'If f is collision resistant, so is H (Merkle and Damgård, 1989).', key=True),
      fx('SHA-256 padding', 'm ‖ 1 ‖ 0<sup>k</sup> ‖ len<sub>64</sub>, with k the smallest number making the total a multiple of 512 bits', 'In bytes: 0x80, then (55 &minus; L) mod 64 zero bytes, then 8 length bytes.', key=True),
      fx('Length extension', 'H(m ‖ pad(m) ‖ x) = f*(H(m), x)', 'Needs only H(m) and the length of m, never m itself.'))}
@@ -263,17 +290,31 @@ K.lesson('md', 'Inside SHA-256: the Merkle-Damgård chain and length extension',
     ['Truncated Merkle-Damgård', 'SHA-512/256, SHA-384', 'Safe: part of the state is hidden'],
     ['Sponge', 'SHA-3, SHAKE', 'Safe: the capacity part of the state is never output'],
     ['HAIFA and tree modes', 'BLAKE2, BLAKE3', 'Safe by design']])}
+<h3>Three ways of closing the stitches</h3>
+<p>You can cast off the scarf, that is, knit once more over the end, and this is what the next lesson does. You can show only a part of the last row, that is the second line of the table. Or you can use a different way of knitting, in which a part of the stitches always remains hidden. That is SHA-3.</p>
 ''', kw=['Merkle-Damgard', 'compression function', 'SHA-256 internals', 'padding', 'length extension', 'Flickr', 'sponge', 'SHA-3', 'BLAKE2', 'SHA-512/256'])
 
 K.lesson('mac', 'Message authentication codes and HMAC', f'''
-{talk('Encryption keeps a message secret, but it does not prove who sent it or that it was not changed. For that we need a message authentication code, a MAC. Both sides share a secret key. The sender computes a short tag from the key and the message, and the receiver recomputes it. If an attacker changes the message, they cannot compute the matching tag without the key. The obvious design, hashing the key followed by the message, falls to the length extension attack you just saw. In 1996 Mihir Bellare, Ran Canetti and Hugo Krawczyk designed HMAC, which hashes twice with two different versions of the key, and they proved it secure under mild assumptions about the hash. HMAC became RFC 2104 in 1997 and is now everywhere: in TLS, in JSON Web Tokens, in AWS request signatures, in TOTP codes on your phone, and in the password function PBKDF2. A MAC is not a signature, though. Because both sides share the key, either side could have made the tag, so a MAC cannot prove to a third person who wrote the message. That needs public key signatures, coming later in this section.')}
+<h3>The baker&rsquo;s signature under the crust</h3>
+<p>Two bakeries deliver to each other. So that nobody slips in foreign loaves, they have agreed on a secret sign. It is cut into the dough before baking, and it depends on the shape of the loaf. Whoever does not know the rule cannot make it. Whoever knows it sees at a glance whether the loaf is genuine and has remained whole.</p>
+<p>This is a seal with a shared secret, a MAC.</p>
 {wwh('A <b>MAC</b> is a short tag computed from a secret key and a message. <b>HMAC</b> is the standard way to build a MAC from a hash: HMAC(K, m) = H((K0 &oplus; opad) ‖ H((K0 &oplus; ipad) ‖ m)).',
      'Without a MAC, an attacker can change encrypted or plain messages unnoticed. HMAC is simple, fast, proven, and available in every language.',
      'Pad the key to the block size (64 bytes for SHA-256). XOR with ipad (0x36 bytes), hash with the message. XOR the key with opad (0x5c bytes), hash with the inner result. Compare tags with a constant time function.')}
 {viz('cyhmac')}
+<h3>Twice instead of once</h3>
+<p>The animation shows how it is made. The key is filled up to 64 bytes and tinted once, with 36. With this the message goes into the machine. The result goes in a second time, with the key in another shade, 5c.</p>
+<p>Why the second time? Because after the first run open stitches would hang there. The second one closes them. Whoever sees the final result does not see the row on which one would have to continue.</p>
+<p>Change 100 to 900 in the box. The seal has nothing in common with the old one any more.</p>
 {run('hmac_demo')}
+<h3>Built by hand and still the same</h3>
+<p>The first two lines are the same: ours and that of the library. The third is an example from the official document, so that you can check it. And then the receiver: genuine True, changed False.</p>
+<p>Look in the program at how the comparison is done. Not with two equals signs but with a comparison that always takes the same time. You know the reason from the chapter on Python.</p>
 {fxs(fx('HMAC', 'HMAC(K, m) = H( (K0 &oplus; opad) ‖ H( (K0 &oplus; ipad) ‖ m ) )', 'ipad = 0x36 repeated, opad = 0x5c repeated, K0 = key padded to the block size.', key=True),
      fx('Forgery chance', 'P(guessing a valid t bit tag) = 2<sup>&minus;t</sup>', 'A full 256 bit HMAC-SHA256 tag: 2<sup>&minus;256</sup>. Even truncated to 128 bits it is safe.'))}
+<h3>What a seal does not prove</h3>
+<p>If the two bakeries argue about who baked a certain loaf, the sign is of no use. Both know the rule. Each could have been the one. In front of a judge it says only: &ldquo;It was one of us two.&rdquo;</p>
+<p>If a third person should be able to see who it was, then you need something that only one person can do and everybody can check. That is a signature, and it comes two chapters further on.</p>
 {table(['Tool', 'Proves unchanged', 'Proves who', 'Key'], [
     ['Hash (SHA-256)', 'Only if the hash travels safely', 'No', 'None'],
     ['MAC (HMAC)', 'Yes', 'Only to someone who shares the key', 'Shared secret'],
@@ -282,39 +323,59 @@ K.lesson('mac', 'Message authentication codes and HMAC', f'''
 ''', kw=['MAC', 'message authentication code', 'HMAC', 'ipad', 'opad', 'RFC 2104', 'RFC 4231', 'JWT', 'tag', 'compare_digest', 'integrity'])
 
 K.lesson('passwords', 'Storing passwords: salts and slow hashes', f'''
-{talk('Websites must check your password without storing it, because databases get stolen. The first idea was to store a hash of each password. But a fast hash is a gift to attackers. A single modern graphics card can compute many billions of MD5 hashes per second, so after a breach attackers simply hash every word in a huge list of real leaked passwords and look for matches. In 2012, LinkedIn lost millions of unsalted SHA-1 password hashes, and most were cracked within days. Two defences fix this. A salt is a random value stored next to each hash and mixed into it. Two users with the same password then get different hashes, and attackers cannot reuse precomputed tables, called rainbow tables, across users. A slow hash is deliberately expensive. bcrypt, from 1999, has a cost setting. scrypt, from 2009, also needs lots of memory, which graphics cards have little of per core. Argon2 won the Password Hashing Competition in 2015 and is now the first choice. If checking a guess takes a server a tenth of a second, that is nothing for one login but a disaster for an attacker trying billions of guesses.')}
+<h3>The turnstile at the museum</h3>
+<p>At the entrance is a turnstile. It takes one second. For you that is nothing. You come once. But if somebody wanted to run through with a million different tickets to see which one fits, it would take them eleven and a half days. With a wide open gate it would take them a minute.</p>
+<p>A good password store is a turnstile. It is slow on purpose.</p>
 {wwh('Store passwords with a <b>password hashing function</b>: a random <b>salt</b> per user and a deliberately <b>slow</b>, ideally <b>memory hard</b> function such as Argon2id, scrypt, bcrypt or PBKDF2.',
      'Password databases leak. Salting stops one table cracking everyone, and slowness makes each guess cost the attacker real time and money.',
      'On sign up: make a random 16 byte salt, compute the slow hash, store salt and hash. On login: recompute with the stored salt and compare in constant time. Raise the cost settings as computers get faster.')}
 {run('passwords')}
-{table(['Function', 'Year', 'Strength', 'OWASP setting (2023)'], [
+<h3>Sunshine</h3>
+<p>In the first line the program takes a stolen table with fast fingerprints and a list of words. It calculates the fingerprint of every word and compares. &ldquo;riya cracked: sunshine&rdquo;. Nothing was reversed. It was only tried out, and that is enough, since people do not take random characters but sunshine.</p>
+<p>For this reason two things are done. Every person gets a pinch of salt of their own, a random number that is written next to it. It is not secret. It ensures that two people with the same password have different rows, so that whoever wants to try has to begin afresh for each person. And the calculation is repeated 600,000 times. Then one attempt takes 0.09 seconds.</p>
+<h3>What this means in days</h3>
+{fxs(fx('Attack time', 'time = (number of candidates) / (guesses per second)', 'All 8 letter lower case passwords: 26<sup>8</sup> &asymp; 2.1 &times; 10<sup>11</sup>. At 10<sup>10</sup> MD5 per second: 21 seconds.', key=True),
+     fx('Effect of slowness', 'guesses per second &divide; iterations', 'PBKDF2 with 600,000 iterations turns those 21 seconds into about 145 days on the same hardware.', key=True))}
+<p>Eight lower case letters are 209 billion possibilities. On a graphics card with 10 billion attempts a second that is 21 seconds. The same card needs 145 days with the slow method. And that per person, because of the salt.</p>
+<p>You can also see from this where it ends. If the password is &ldquo;sunshine&rdquo;, it is in the first thousand of every list, and a thousand attempts at 0.09 seconds are a minute and a half. A slow turnstile helps those who are reasonably careful. It does not save the ones with the ticket that everybody has.</p>
+{table(['Function', 'Year', 'Strength', 'OWASP setting (checked December 2026)'], [
     ['Argon2id', '2015 (RFC 9106)', 'Memory hard, tunable time and memory', 'm = 19 MiB, t = 2, p = 1'],
     ['scrypt', '2009', 'Memory hard', 'N = 2<sup>17</sup>, r = 8, p = 1'],
     ['bcrypt', '1999', 'Slow, uses only 4 KB, input limited to 72 bytes', 'cost 10 or more'],
     ['PBKDF2-HMAC-SHA256', '2000 (RFC 8018)', 'Slow but not memory hard, FIPS approved', '600,000 iterations'],
     ['MD5, SHA-1, SHA-256 alone', 'n/a', 'Far too fast', 'Never for passwords']])}
-{fxs(fx('Attack time', 'time = (number of candidates) / (guesses per second)', 'All 8 letter lower case passwords: 26<sup>8</sup> &asymp; 2.1 &times; 10<sup>11</sup>. At 10<sup>10</sup> MD5 per second: 21 seconds.', key=True),
-     fx('Effect of slowness', 'guesses per second &divide; iterations', 'PBKDF2 with 600,000 iterations turns those 21 seconds into about 145 days on the same hardware.', key=True))}
+<h3>Why memory instead of only time</h3>
+<p>There is one thing that graphics cards are bad at: they have thousands of small calculating units but little memory for each one. Argon2id demands 19 megabytes for each attempt. This does not bother your server at all. But for somebody who wants to try 5,000 at the same time, it is 95 gigabytes.</p>
 {attack([
     ['Uses rainbow tables of precomputed hashes', 'A unique random salt for every password'],
     ['Runs billions of guesses per second on GPUs', 'Argon2id or scrypt with high cost settings'],
     ['Uses lists of passwords leaked from other sites', 'Check new passwords against known breached lists and add MFA'],
     ['Steals the database and the salts together', 'Add a pepper: a secret key kept outside the database, for example in an HSM']])}
+<h3>The last word is about you</h3>
+<p>If a website sends you your old password by email when you have forgotten it, then it has stored it readably. Leave, and change it wherever else you used it. A website that does it right cannot do that. It can only offer you a new one, because it does not know the old one itself.</p>
 ''', kw=['password storage', 'salt', 'pepper', 'rainbow table', 'Argon2', 'scrypt', 'bcrypt', 'PBKDF2', 'OWASP', 'LinkedIn breach', 'GPU cracking', 'memory hard'])
 
 K.lesson('merkle', 'Merkle trees: hashing many things at once', f'''
-{talk('Ralph Merkle had another lasting idea, from 1979: the hash tree. Hash every item in a list, then hash the hashes in pairs, then hash those in pairs, until one hash is left at the top, called the root. The root commits to the whole list: change any item and the root changes. The clever part is the proof. To show that one item is in a list of a million, you only need about twenty hashes, the siblings on the path from the item up to the root, because two to the twenty is about a million. Merkle trees are everywhere. Git stores your project as a tree of hashes, so a commit hash pins every file. Bitcoin puts a Merkle root of all transactions in each block header, so a phone can check that a payment is in a block without downloading the block. Certificate Transparency, which keeps public logs of every web certificate, uses Merkle trees so that browsers can check that a certificate was logged and that logs never quietly rewrite history. And file sharing systems like BitTorrent and IPFS use them to check each downloaded piece.')}
+<h3>The knockout tournament</h3>
+<p>There are 16 teams. In the first round 8 matches, then 4, then 2, then the final. If you want to prove that your team was in the tournament and met the winner, you do not need all 15 results. You need four: the matches along your own way up.</p>
+<p>Hashes can be arranged like this. At the bottom are the entries, each two are combined, and at the top is a single one.</p>
 {wwh('A <b>Merkle tree</b> hashes items in pairs, level by level, to a single <b>root</b>. An <b>inclusion proof</b> for one item is the list of sibling hashes on its path to the root.',
      'One short root commits to millions of items, and anyone can check one item with about log<sub>2</sub>(n) hashes instead of all n.',
      'Leaves are H(item). Each parent is H(left ‖ right). To verify, start from H(item) and combine with each sibling in the right order. If you reach the root, the item is in the tree.')}
 {run('merkle')}
+<h3>Two hashes for four, twenty for a million</h3>
+<p>The tree in the program has four entries. The proof for number 2 consists of two hashes: the neighbour, and the result of the other half. With it you calculate your way up, and if the same thing comes out at the top as is written there, your entry was there. If it is changed, it does not work, &ldquo;False&rdquo;.</p>
+<p>Now the beautiful part. If the number of entries doubles, one more hash is added. With 1,048,576 entries it is 20, together 640 bytes. That fits into a text message several times over. So a phone can check whether a certain entry is in a list with a million lines without having the list.</p>
 {fxs(fx('Proof size', 'hashes in a proof = log<sub>2</sub> n', 'n = 4: 2 hashes. n = 1,048,576: 20 hashes, 640 bytes with SHA-256.', key=True),
      fx('Domain separation', 'leaf = H(0x00 ‖ item), node = H(0x01 ‖ left ‖ right)', 'RFC 6962 uses different prefixes so that an inner node can never be passed off as a leaf.'))}
+<h3>Where you already use it</h3>
+<p>In each Git repository there is such a tree. One short row of characters at the top establishes the content of every single file. If somebody changes a comma in a file from three years ago, the row at the top changes. And there are public lists of all the certificates that have ever been issued for websites. Your browser asks for proof that the one it is seeing is on the list.</p>
 {note('The program uses plain H(item) and H(left ‖ right) to stay short. Real systems add the 0x00 and 0x01 prefixes. Bitcoin’s simpler rule of copying the last hash when a level is odd allowed a real bug in 2012 (CVE-2012-2459), where two different transaction lists had the same root.', 'warn')}
 ''', kw=['Merkle tree', 'hash tree', 'root', 'inclusion proof', 'Git', 'Bitcoin', 'Certificate Transparency', 'RFC 6962', 'log n proof'])
 
 K.lesson('versus', 'Hash functions compared', f'''
-{talk('With so many hash functions around, the choice can look confusing, but the rules are short. For general integrity and signatures, use SHA-256, or SHA-512 on 64 bit machines where it can be faster. If length extension could matter, use HMAC, SHA-512/256 or SHA-3. BLAKE2 and BLAKE3 are very fast modern designs, popular in tools and file systems. For passwords, never use any of these directly. Use Argon2id, scrypt or bcrypt. For non security jobs such as hash tables, checksums for accidental errors, or deduplication where nobody is attacking, fast non cryptographic hashes like xxHash or CRC32 are fine, but never let them near a security decision.')}
+<h3>Which scales for what</h3>
+<p>The jeweller has scales for hundredths of a gram. The farmer has scales for sacks of potatoes. In the kitchen stand a third kind. No one asks which are the best. But if the farmer puts his sack on the jeweller&rsquo;s scales, then something has gone wrong, and in the other direction too.</p>
 {versus('Which hash for which job', ['', 'SHA-256', 'SHA-3-256', 'BLAKE3', 'Argon2id', 'MD5 and SHA-1', 'CRC32'], [
     ['Type', 'Merkle-Damgård', 'Sponge', 'Tree based', 'Password hash', 'Merkle-Damgård', 'Checksum'],
     ['Speed', 'Fast, hardware support', 'Medium', 'Very fast, parallel', 'Slow on purpose', 'Fast', 'Very fast'],
@@ -322,21 +383,48 @@ K.lesson('versus', 'Hash functions compared', f'''
     ['Security status', 'Safe', 'Safe', 'Safe', 'Safe', 'Broken collisions', 'Not cryptographic'],
     ['Use for', 'Signatures, integrity, HMAC', 'Backup standard, XOF', 'Files, tools', 'Passwords', 'Nothing secure', 'Accidental errors only']],
     'SHA-256 is the default. HMAC for keyed integrity. Argon2id for passwords. MD5, SHA-1 and CRC32 only where no attacker exists.')}
+<h3>Three sentences are enough</h3>
+<p>For files, signatures and everything in general: SHA-256. If a secret is to be involved: HMAC with it, never with your own construction. For passwords: Argon2id, and nothing from the first three columns.</p>
+<p>The frequent mistake is the last one. &ldquo;SHA-256 is secure, so we use it for passwords.&rdquo; SHA-256 is secure and very fast, and here the speed is the problem. It is the wide open gate.</p>
+<p>And CRC32 belongs where only chance is at work: whether a cable had a fault. It is not made for an opponent, and whoever wants to can bend it as they please.</p>
 ''', kw=['comparison', 'SHA-256 vs SHA-3', 'BLAKE3', 'Argon2id', 'MD5', 'CRC32', 'xxHash'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Hash functions reach from everyday use to the deepest theory. A beginner learns that a hash is a fingerprint and that passwords must be stored as slow, salted hashes. A college student can explain the three security properties, the birthday bound, HMAC and Merkle trees, and write code for each. A masters student studies the random oracle model, where a hash is treated as a perfectly random function in proofs, and its known limits. They study how differential attacks broke MD5 and SHA-1, and how the sponge construction gets its security from the hidden capacity. At the research level, cryptographers build chosen prefix collisions, where two different chosen starting documents are completed so they hash the same. That attack on SHA-1 in 2020 cost about 45 thousand dollars of rented graphics cards and showed that PGP keys signed with SHA-1 could be impersonated. Others design hashes that are cheap inside zero knowledge proofs, such as Poseidon, which matter for the advanced crypto chapter later.')}
+<h3>The person who could make two of the same</h3>
+<p>People used to believe that no two people have the same fingerprint, and built whole courts on it. Then somebody asked: &ldquo;Has anyone ever checked it?&rdquo; With hashes this is somebody&rsquo;s profession. They sit there and look for two that are alike.</p>
+<p>With SHA-1 it took until 2017. The effort was 110 years on graphics cards. Three years later a team managed something worse, two documents with a beginning of their own choosing, for about 45,000 dollars.</p>
 {ladder(
     '<p>A hash is a short fingerprint of data. The same data always gives the same hash, and a tiny change gives a different one. Websites should store passwords as salted, slow hashes, never as plain text.</p>',
     '<p>State preimage, second preimage and collision resistance with costs 2<sup>n</sup>, 2<sup>n</sup>, 2<sup>n/2</sup>. Derive the birthday bound. Explain Merkle-Damgård, padding and length extension. Build HMAC and Merkle proofs, and choose Argon2id with a salt for passwords.</p>',
     '<p>The random oracle model and its limits (Canetti, Goldreich and Halevi, 1998). Differential cryptanalysis of MD5 and SHA-1, multicollisions (Joux, 2004) showing that joining two Merkle-Damgård hashes adds little security, indifferentiability and the sponge’s 2<sup>c/2</sup> security from capacity c.</p>',
     '<p>Chosen prefix collisions (MD5 in 2007, used by Flame in 2012, SHA-1 in 2020 by Leurent and Peyrin), quantum collision search (Brassard, Høyer and Tapp: about 2<sup>n/3</sup> in theory), and arithmetization oriented hashes such as Poseidon for zero knowledge proof systems.</p>')}
+<h3>What one can learn from the falling</h3>
+<p>Neither MD5 nor SHA-1 broke overnight. First somebody found something on paper. Years later it was possible with enormous effort. Then it became cheap. Between the first warning and the damage there lay more than ten years each time. It was never a lack of knowledge. It was that nobody had time to replace it.</p>
+<p>If you see something today of which people say &ldquo;theoretically it has a weakness&rdquo;, then write down where it is in use at your place. Not to change it tomorrow. In order to know it when the day comes.</p>
 {grow('Explain hashes as fingerprints and why passwords need salted slow hashes.',
       'Use the three properties, the birthday bound, HMAC, Merkle trees and password hashing correctly.',
       'Reason in the random oracle model, analyse MD and sponge designs, and follow chosen prefix collision research.')}
 ''', kw=['beginner', 'expert', 'random oracle', 'multicollision', 'Joux', 'indifferentiability', 'chosen prefix collision', 'Poseidon', 'BHT'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What the right column costs</h3>
+<p>One example. A shop with 80,000 customers stores the passwords with a fast fingerprint and without salt. The table is stolen. With 10 billion attempts a second and a list of a billion known passwords the whole table is checked in a tenth of a second. If only 40 percent use something from the list, then that is 32,000 people, and most of them have the same password for their email.</p>
+<p>With salt and 600,000 rounds the same card manages about 16,700 attempts a second. For one person and the whole list it needs 17 hours. For 80,000 people that would be more than 150 years. The change is two lines of program and takes an afternoon including the transition.</p>
+<h3>A second example: the slides in Sibiu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Sibiu in Romania the grandson of a photographer had inherited 41,000 slides. Matei Popa had them scanned over two years, and a museum in Bucharest wanted to buy the collection. The contract said: &ldquo;The files must be delivered complete and unchanged.&rdquo; He had them on three hard disks and did not know which one was right.</p>
+<p>A friend, Ilinca, wrote him a small program. It went through one disk and wrote a line for every file: name and fingerprint. A night later there were three lists. She put them side by side. 40,988 lines were the same everywhere. In 12 they differed.</p>
+<p>They opened the twelve. In nine of them there was a grey stripe on the oldest disk, at the bottom of the picture. The disk was dying, and nobody had noticed. Two were missing. And one picture looked the same on all three, a wedding in 1962, and still the fingerprint was different. Matei enlarged it until he saw nothing but squares. He found nothing. In the end Ilinca asked if he had ever opened it. Yes, he said, he had turned it round, as it was upside down, and saved it again.</p>
+<p>For the museum they did something more. Ilinca took the 41,000 fingerprints and combined two at a time, and those again, until a single row remained. She printed it out, 64 characters, and it was put in the contract as an appendix. &ldquo;This&rdquo;, she explained to the lawyer, &ldquo;is the whole collection.&rdquo; He held the page up to the light as if there had to be more to it.</p>
+<p>A year later the museum wrote. One picture had been printed in a newspaper, and somebody claimed that it had been altered, a person had been removed. The museum sent the file and 16 short rows. Matei calculated his way up, one after another, on a Sunday, with a ruler under the line. At the top stood what was in the contract.</p>
+<p>The person had never been in the picture. She had only believed for 60 years that she had been there.</p>
+<h3>A wrong belief: hashing is a kind of encryption</h3>
+<p>&ldquo;The passwords are encrypted with SHA-256.&rdquo; You will read this sentence in letters from companies, and it makes one prick up one&rsquo;s ears.</p>
+<p>What is encrypted can be made readable again, by whoever has the key. That is the purpose. A hash has no key and no way back. From a film of 5 gigabytes 32 bytes remain. If one could make the film out of that again, it would be the greatest invention of the century.</p>
+<p>The difference has practical consequences. If a database with encrypted passwords is stolen, ask where the key was. If it was a hash, ask how slow it was and whether there was salt. And if somebody mixes up the words, then ask both.</p>
+<h3>What you should take with you</h3>
+<p>A strip over the lid: it does not lock, it gives away. Any two are easier to find than a certain one, so take the root. The last row of the scarf hangs open, so never build a seal by hand. Two bakeries can recognise each other but cannot prove anything to a judge. For passwords slow is good. And for a million entries 20 hashes are enough.</p>
+<p>Something for today: count how many of your accounts have the same password. You do not need to tell anyone. Begin with the one for your email, for whoever has that can reset all the others.</p>
 {recap([
     'A hash maps any input to a fixed size digest. Security: <b>preimage</b> (2<sup>n</sup>), <b>second preimage</b> (2<sup>n</sup>), <b>collision</b> (2<sup>n/2</sup>).',
     '<b>Birthday paradox</b>: P &asymp; 1 &minus; e<sup>&minus;n<sup>2</sup>/2N</sup>, 50% at n &asymp; 1.18 &radic;N. 23 people for 365 days. SHA-256 gives 128 bit collision security.',

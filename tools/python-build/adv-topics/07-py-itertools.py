@@ -200,27 +200,46 @@ print(list(chain.from_iterable(zip("abc", "123"))))
 ''')
 
 K.lesson('idea', 'The iterator toolbox', f'''
+<h3>The drawer with the kitchen helpers</h3>
+<p>One can crush garlic with a knife. One can also peel an apple with it, stone an olive and grate a carrot, if one has a lot of patience. In a well-equipped kitchen there is a drawer with small helpers, each for a single movement, and each does it better than the knife.</p>
+<p>A <code>for</code> loop is the knife. Everything can be done with it. <code>itertools</code> is the drawer. In it are twenty small tools for movements that occur over and over again: going round in circles, forming pairs, grouping neighbours, trying out all combinations. Whoever knows the drawer writes one line in the place of eight, and it has already been tested.</p>
 {src('Python 3.14 documentation of itertools (with its recipes), functools, operator, math.comb and math.perm.')}
 {wwh('<b>itertools</b> is a module of fast building blocks that take iterators and give back new iterators: endless counters, slicing, joining, grouping and every kind of combination. <b>functools</b> has tools that work on functions: reduce, partial, singledispatch and caches. <b>operator</b> gives the + , [ ] and . operators as ready made functions.',
      'Loops that join lists, number items, group rows, try every pair or keep a running total are written again and again, and each hand written loop is a chance for an off by one bug. These modules are tested, written in C, lazy (they keep memory small) and they make the intention clear: product(sizes, colours) says more than two nested loops.',
      'Each itertools function returns an iterator, so the tools snap together: chain them, slice them with islice, feed them to sum or list. functools.partial fixes some arguments of a function, reduce folds a list into one value, and singledispatch picks a version of a function by the type of its argument.')}
 {viz('pycombo')}
+<p>Choose the function, the number of things and how many are taken each time. Then step through and watch in which order the groups come. Start with <code>combinations</code>, 4 things, 2 at a time. After that take <code>permutations</code> with the same numbers. Twice as many come out, because now AB and BA count as different.</p>
 {run('endless')}
+<p>Three cooks who never stop. <code>count</code> is the ticket machine: 100, 105, 110, for ever. <code>cycle</code> goes round the table: Asha, Ravi, Meera, Asha again. <code>repeat</code> says the same thing over and over.</p>
+<p>On their own they would never end. That is why there is always somebody beside them who says stop. <code>islice</code> takes a limited number. <code>zip</code> stops when the shorter partner has nothing left, and that is why <code>zip(count(1), "abc")</code> ends after c.</p>
 {note('count, cycle and repeat never end on their own. Always stop them: with islice, zip with something finite, takewhile, or a break.', 'warn')}
+<h3>Why these tools are so economical</h3>
+<p>All of them work like the cook from the last chapter. They prepare nothing in advance. <code>chain(a, b)</code> does not build a third list but first goes through a and then through b. <code>product</code> with a billion possibilities needs hardly any memory, because it always has only one of them in its hand.</p>
+<p>That explains the many calls of <code>list(...)</code> in the programs of this chapter. Without them you would see <code>&lt;itertools.chain object at 0x...&gt;</code>, the cook himself, and not his food. In a real program you usually leave out the <code>list</code> and hand the tool directly to a loop or to <code>sum</code>.</p>
+<p>And it also holds here that a tour can only be gone on once. If you save <code>pairwise(readings)</code> in a variable and loop over it twice, there is nothing there the second time.</p>
 ''', kw=['itertools', 'functools', 'operator', 'count', 'cycle', 'repeat', 'islice', 'lazy'])
 
 K.lesson('filtering', 'Taking and dropping items', f'''
+<h3>Until the first one fails</h3>
+<p>An inspector tests eggs on a belt. He can be given three quite different instructions. &ldquo;Sort out all the bad ones&rdquo; means that he looks at every egg to the end of the shift. &ldquo;Take them until the first bad one comes&rdquo; means that he then stops the belt. &ldquo;Throw them away until the first good one comes, and after that take everything&rdquo; is a third thing.</p>
 {run('filtering')}
+<p>Look at the temperatures: 21, 23, 26, 31, 29, 24, 33. <code>takewhile</code> takes the first three and stops at the 31. The 29 and 24 later on would be fine too, but nobody looks at them any more. <code>dropwhile</code> is the opposite: it skips the first three and from 31 on lets everything through, including the 29. <code>filter</code> on the other hand checks each single one.</p>
+<p><code>compress</code> works with a list of ticks. Where there is a 1, the day is kept.</p>
 {versus('Picking items from a sequence', ['', 'filter', 'takewhile', 'dropwhile', 'compress'], [
     ['Looks at', 'Every item', 'Items until the test first fails', 'Items until the test first fails', 'Each item and its mask value'],
     ['Keeps', 'Items that pass', 'The front part that passes', 'Everything from the first failure on', 'Items where the mask is true'],
     ['Works on endless input', 'Yes, but never finishes', 'Yes, it stops by itself', 'Yes', 'Yes'],
     ['Typical use', 'Clean a list', 'Read until a blank line', 'Skip a header', 'Apply a yes or no column']],
     'use takewhile when the data is sorted or a stop signal exists. It can stop early, which filter never does.')}
+<p>When do you need which one? If the data are sorted, <code>takewhile</code> is the clever choice. In a list of dates in ascending order you can stop at the first one that is too late. If they are not sorted, only <code>filter</code> is right.</p>
 ''', kw=['takewhile', 'dropwhile', 'filter', 'filterfalse', 'compress', 'islice'])
 
 K.lesson('combining', 'Joining, pairing and running totals', f'''
+<h3>Coupling, pairing, adding up</h3>
+<p>On a railway track wagons are coupled together. Out of three short trains comes a long one, without anybody having to reload a crate. This is <code>chain</code>.</p>
 {run('combining')}
+<p>Go through the lines one by one and picture an image from everyday life for each.</p>
+<ul><li><code>chain</code> couples lists, tuples and texts together.</li><li><code>zip_longest</code> pairs up dance partners, and whoever is left over gets a dash as a partner. The ordinary <code>zip</code> would send them home.</li><li><code>pairwise</code> looks at neighbours: 10 and 13, 13 and 19, 19 and 20. This is how one finds out how much something has changed from day to day.</li><li><code>batched</code> fills boxes with three each. The last box may be half empty.</li><li><code>accumulate</code> is the running total on a till roll: 3, 4, 8, 9, 14. With <code>max</code> instead of adding it becomes &ldquo;the record so far&rdquo;.</li><li><code>tee</code> makes two tours out of one, so that two people can walk independently.</li></ul>
 {table(['Tool', 'What it gives', 'Instead of'], [
     ['chain(a, b, c)', 'All items of a, then b, then c', 'a + b + c, which builds new lists'],
     ['chain.from_iterable(lists)', 'Flattens one level', 'A nested loop'],
@@ -231,10 +250,19 @@ K.lesson('combining', 'Joining, pairing and running totals', f'''
     ['accumulate(xs, f, initial=)', 'Running results of f (sum by default)', 'A loop with a total variable'],
     ['tee(it, n)', 'n independent iterators from one', 'list(it), when the data is small']])}
 {note('tee keeps every value that one copy has seen and the other has not, so if one copy runs far ahead it can use as much memory as a list. Use it when both copies move at a similar pace.', 'tip')}
+<h3>The change from day to day</h3>
+<p>Of all these tools <code>pairwise</code> and <code>accumulate</code> are the two that you will reach for most often. They are opposites. <code>accumulate</code> turns daily takings into an account balance. <code>pairwise</code> turns the balances back into the daily changes: for each pair the second minus the first. Whoever has meter readings and wants to have consumption takes <code>pairwise</code>. Whoever has consumption and wants the meter reading takes <code>accumulate</code>.</p>
+<h3>What stands behind batched</h3>
+<p>Filling boxes sounds trivial. Nevertheless it occurs in almost every program that talks to other computers. An address book has 5,000 entries, and the service accepts at most 100 at once. A printer takes labels in sheets of 24. A database is quicker if one hands over a thousand rows in one go and not each one singly.</p>
+<p>Before Python 3.12 everybody wrote their own loop for this, with a counter and a rest that had to be dealt with at the end, and the rest was forgotten often enough. The last box in the output above, <code>(6,)</code> with only one element, is exactly this rest. <code>batched</code> does not forget it.</p>
 ''', kw=['chain', 'from_iterable', 'zip_longest', 'pairwise', 'batched', 'starmap', 'accumulate', 'tee', 'prefix sum'])
 
 K.lesson('grouping', 'groupby: runs of equal keys', f'''
+<h3>Only the neighbours</h3>
+<p>At a parade the marching bands go by. Three men in red, one in blue, two in red. If you ask how many groups that was, the answer is three. The red ones at the front and those at the back do not belong together, because the blue one was in between.</p>
 {run('grouping')}
+<p><code>groupby</code> thinks in exactly this way. It only puts together those standing directly next to each other. For &ldquo;aaabccdd&rdquo; that is precisely what one wants. With the orders it is a trap: tea, coffee, tea, and suddenly tea appears twice in the list.</p>
+<p>The remedy is to sort beforehand by the same key. Then all the teas stand next to each other, and there is one group of each.</p>
 {note('groupby only joins items that are NEXT to each other. On unsorted data tea appeared twice. Sort by the same key first, or use a dict (collections.defaultdict(list)) when you cannot sort.', 'warn')}
 {versus('Grouping rows', ['', 'sorted then groupby', 'a dict of lists', 'collections.Counter'], [
     ['Needs sorted data', 'Yes', 'No', 'No'],
@@ -242,20 +270,40 @@ K.lesson('grouping', 'groupby: runs of equal keys', f'''
     ['Keeps runs (aaa then b then aa)', 'Yes, on unsorted data', 'No', 'No'],
     ['Best for', 'Run length encoding and data that is already sorted', 'General grouping', 'Counting only']],
     'groupby is perfect for runs and for data that already comes sorted (from a database ORDER BY). Otherwise a dict is simpler.')}
+<p>If you only want sums per name, you do not need <code>groupby</code>. A dictionary is simpler and needs no sorting. <code>groupby</code> shines when the order is important: how many days of rain in a row, how long was the machine running each time, where does a chapter begin in a text.</p>
+<h3>Sorting first, and why it is not done for you</h3>
+<p>You might ask yourself why <code>groupby</code> does not simply sort by itself. For that it would have to read everything first. With a file of ten gigabytes this would fill the memory, and the whole advantage would be gone. So it only looks at the neighbour, holds one group in its hand, and lets you decide.</p>
+<p>And sometimes not sorting is exactly what you want. If you have a list with one entry per minute, &ldquo;machine running&rdquo; or &ldquo;machine standing still&rdquo;, then <code>groupby</code> without sorting gives you the individual phases: running for 40 minutes, standing still for 3, running for 95. After sorting there would only be two piles left, and you would no longer know when the machine had stood still.</p>
 ''', kw=['groupby', 'run length', 'sort first', 'defaultdict', 'Counter'])
 
 K.lesson('combos', 'Combinations and permutations', f'''
+<h3>All possible ways</h3>
+<p>A family of five wants to sit on a bench with room for two. How many different pairs are there? And if it matters who sits on the left, how many then? And how many outfits can be made from three shirts and two pairs of trousers?</p>
+<p>These are three different questions, and for each there is a tool.</p>
 {run('combos')}
+<ul><li><code>product</code> puts everything with everything, like shirts with trousers. The same thing may appear twice, AA is included.</li><li><code>permutations</code> asks who comes where. AB and BA are different. No thing appears twice.</li><li><code>combinations</code> asks only who is in it. AB and BA are the same.</li><li><code>combinations_with_replacement</code> is like an ice-cream parlour: two scoops, and twice vanilla is allowed.</li></ul>
+<p>Two questions lead you to the right one. Does the order matter? May something occur several times?</p>
 {versus('Trying every choice', ['', 'nested for loops', 'itertools', 'math.comb and math.perm'], [
     ['Number of choices fixed in the code', 'Yes, one loop each', 'No, repeat=r or r is a variable', 'Not needed'],
     ['Gives the actual tuples', 'Yes', 'Yes, lazily', 'No, only the count'],
     ['Speed', 'Python speed', 'C speed', 'Instant'],
     ['Use when', 'Two or three simple loops', 'You need the tuples', 'You only need how many']],
     'count with math.comb or math.perm before you generate. 10 items in every order is 3,628,800 tuples, and 20 items is far too many to ever list.')}
+<p>The end of the program counts PIN codes in which no digit appears twice. It tries all 10,000 and finds 5,040. The formula gives the same without trying a single one. If you want to know only the number, calculate. If you need the groups themselves, let the tool make them, one after another and without filling the memory.</p>
+<h3>Caution, it grows</h3>
+<p>With 10 guests there are 3.6 million seating arrangements. With 15 there are 1.3 trillion. No computer in the world will try them all out for you while you are waiting. So before you write <code>permutations</code>, work out how many there will be. If the number has more than eight digits, you need another idea and not a faster computer.</p>
+<h3>Instead of loops within loops</h3>
+<p>Without <code>product</code> you would write for shirts and trousers a loop within a loop. With shoes in addition a third one inside. And if the number of drawers is only known when the program runs, it cannot be written down at all, because you do not know how many loops you need. <code>product(*drawers)</code> takes as many as there are.</p>
+<p>In tests one uses this gladly. Three browsers, two languages, four screen sizes: <code>product</code> makes 24 cases out of them, and not a single one is forgotten. When you read a table of settings and think &ldquo;each with each&rdquo;, then this is the word.</p>
 ''', kw=['product', 'permutations', 'combinations', 'combinations_with_replacement', 'math.comb', 'math.perm', 'brute force'])
 
 K.lesson('functools', 'functools: reduce, partial, singledispatch and caches', f'''
+<h3>Tools for functions</h3>
+<p>The sister drawer is called <code>functools</code>. In it are helpers that do not work with lists but with functions.</p>
 {run('functools_demo')}
+<p><code>reduce</code> is the snowball that you already know: put two together, then the result with the next one.</p>
+<p><code>partial</code> presets a machine. A coffee machine can do any quantity. Somebody sticks a label on a button: &ldquo;Large cup, strong&rdquo;. <code>square = partial(power, exponent=2)</code> is such a button. The remaining question is only the base.</p>
+<p><code>singledispatch</code> is a reception desk. Whoever comes with a parcel goes to the left, whoever comes with a letter goes to the right. There is one function name and several versions, and the type of the first argument decides which one runs. Without it there would be a long chain of <code>isinstance</code> questions there.</p>
 {versus('Making a simpler version of a function', ['', 'partial(power, exponent=2)', 'lambda b: power(b, 2)', 'def square(b)'], [
     ['Code', 'Short', 'Short', 'Longest'],
     ['Shows what it wraps', 'Yes: .func, .args, .keywords', 'No', 'No'],
@@ -267,21 +315,40 @@ K.lesson('functools', 'functools: reduce, partial, singledispatch and caches', f
 ''', kw=['reduce', 'partial', 'singledispatch', 'lru_cache', 'cache_info', 'fold'])
 
 K.lesson('operators', 'operator: itemgetter, attrgetter, methodcaller', f'''
+<h3>Pointing at a column</h3>
+<p>&ldquo;Sort by the second column.&rdquo; In a spreadsheet you click on it. In Python you write a small function that fetches the second column. You can do that with <code>lambda</code>, and the module <code>operator</code> has a ready-made pointer for it.</p>
 {run('operators')}
+<p><code>itemgetter(1, 0)</code> fetches first place 1, the age, and then place 0, the name. So the sorting is by age, and people of the same age are sorted by name: Asha before Meera. <code>attrgetter</code> does the same with fields of an object. <code>methodcaller</code> calls a method by its name.</p>
+<p>Whether you take this or a lambda is a matter of taste. The finished ones are a little faster and say at first glance: only something is being fetched here, nothing calculated.</p>
 {versus('A key function for sorting', ['', 'lambda r: (r[1], r[0])', 'itemgetter(1, 0)'], [
     ['Readable', 'Yes', 'Yes, once you know it'],
     ['Speed', 'Python function call', 'Faster, written in C'],
     ['Works with attributes', 'Yes', 'Use attrgetter("pages")'],
     ['Can be pickled', 'No', 'Yes']],
     'both are fine. itemgetter and attrgetter are a little faster and say clearly "sort by these fields".')}
+<h3>Sorting by several things</h3>
+<p>Sorting by several columns has a small knot when one direction is up and the other is down. &ldquo;Highest score first, and with the same score by name.&rdquo; With a number the trick is a minus sign: <code>key=lambda r: (-r.score, r.name)</code>. With texts there is no minus sign. There you make use of the fact that Python&rsquo;s sorting is stable: things that count as equal stay in the order they had before. So sort first by the less important column and then, in a second step, by the important one. With <code>itemgetter</code> this is two short lines, and both can be read.</p>
+<h3>Remembering what one has already worked out</h3>
+<p>One tool from this neighbourhood deserves a special mention, <code>functools.cache</code>. It is a slip of paper stuck to a function. When somebody asks for the same thing for a second time, the answer is on the slip, and nobody calculates.</p>
+<p>Two conditions have to be fulfilled. The same question must always have the same answer. For the current temperature this is not true, and a slip from this morning would be a lie. And the questions have to be suitable as keys, so no lists. If the slips are not to become more and more, take <code>lru_cache(maxsize=1000)</code>. The ones that have not been used for the longest time are then thrown away.</p>
+<p>It is one of the few places in Python where one single line can make a program a thousand times faster.</p>
 ''', kw=['itemgetter', 'attrgetter', 'methodcaller', 'operator.add', 'operator.mul', 'sort key'])
 
 K.lesson('recipes', 'Recipes built from the tools', f'''
+<h3>Dishes made from the basic ingredients</h3>
+<p>The help page of <code>itertools</code> has a long section with recipes. They show how a few basic tools can be combined into something new.</p>
 {run('recipes')}
+<p><code>sliding_window</code> is a window that is pushed along a street. You always see three houses, and with each step one disappears on the left and a new one appears on the right. This is how one calculates the average of the last three days.</p>
+<p><code>unique_everseen</code> lets each letter through only at its first appearance, and it keeps the order. A set could not do that.</p>
+<p><code>first_true</code> looks for the first thing that counts as true and then stops at once.</p>
 {note('The itertools documentation ends with a long list of recipes like these: sliding_window, unique_everseen, first_true, roundrobin, partition and more. The third party package more-itertools has all of them ready to install with pip.', 'tip')}
+<h3>A wrong belief: one line is always better than eight</h3>
+<p>There are people who nest five of these tools inside one another and are proud of the line. Three weeks later they themselves no longer know what it does. A tool is good if its name explains what is going on. <code>pairwise(readings)</code> explains itself. <code>list(map(sum, zip_longest(*[iter(x)] * 3, fillvalue=0)))</code> does not. Give the interim steps names. A line that you have to explain is not shorter, only narrower.</p>
 ''', kw=['recipes', 'sliding_window', 'deque', 'unique_everseen', 'first_true', 'more-itertools'])
 
 K.lesson('maths', 'The maths: counting, prefix sums and folds', f'''
+<h3>Counting without counting</h3>
+<p>For the first digit of the PIN there are 10 possibilities. For the second only 9 are left, then 8, then 7. Multiplied that is 5,040.</p>
 {fxs(fx('product(items, repeat=r)', 'n<sup>r</sup>', '3 items, r = 2: 3<sup>2</sup> = 9 tuples.', key=True),
      fx('permutations(items, r)', 'P(n, r) = n! / (n &minus; r)!', '4 items, r = 2: 24 / 2 = 12.', key=True),
      fx('combinations(items, r)', 'C(n, r) = n! / (r! (n &minus; r)!)', '4 items, r = 2: 24 / (2 &times; 2) = 6.', key=True),
@@ -294,15 +361,27 @@ K.lesson('maths', 'The maths: counting, prefix sums and folds', f'''
     'The second has 9 left, the third 8 and the fourth 7.',
     'This is P(10, 4) = 10! / 6!.',
     eq('10 &times; 9 &times; 8 &times; 7 = 5040, the same as the brute force count')])}
+<p>With combinations one more thought is added. Whoever chooses two out of four people first counts 4 times 3, that is 12 ordered pairs. But each pair was counted twice, once as AB and once as BA. So divided by two, 6. With three people each group would have been counted six times, because three people can stand in line in six ways. That is all there is behind the formula with the exclamation marks.</p>
 ''', kw=['permutations formula', 'combinations formula', 'stars and bars', "Pascal's rule", 'prefix sum', 'left fold'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the loop to the toolbox</h3>
 {ladder(
     '<p>Use count, cycle, repeat and islice, chain lists together and keep running totals with accumulate.</p>',
     '<p>Use product, permutations and combinations, group with sorted then groupby, and sort with itemgetter and attrgetter.</p>',
     '<p>Use partial, reduce, singledispatch and lru_cache, and build your own tools such as sliding_window from the recipes.</p>',
     '<p>Know the costs: combinatoric tools grow like n<sup>r</sup> or n!, tee buffers the gap between its copies, groupby shares one underlying iterator so each group must be used before the next. Choose between generating and counting with math.comb, and use prefix sums to answer range queries in O(1).</p>')}
 {grow('Use the endless and joining tools.', 'Group, combine and sort with key functions.', 'Build recipes and reason about their cost.')}
+<h3>A second example: the table tennis club in Szombathely</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Szombathely in western Hungary Réka organises the tournament of a table tennis club. Eleven players, each against each, three tables, and on Saturday at six the hall has to be empty.</p>
+<p>First she wants to know how many matches there are. <code>len(list(combinations(players, 2)))</code> says 55. She had at first taken <code>permutations</code> and got 110, and wondered for a moment. Then it became clear to her: Ádám against Bea is the same match as Bea against Ádám.</p>
+<p>With <code>batched(matches, 3)</code> she makes rounds out of it, three matches at the same time. That makes 19 rounds, the last one with only one match. At 20 minutes each this is more than six hours, and it fits if she begins at eleven. But when she looks at the first round, it says: Ádám against Bea, Ádám against Csaba, Ádám against Dóri. Ádám would have to play at three tables at the same time. The tool did precisely what it says. It just knows nothing about table tennis. She writes a loop that puts only matches with six different players into one round.</p>
+<p>For the results list she uses <code>groupby</code> and gets some names twice. She has forgotten to sort. After the second time she sticks a yellow note on the screen: &ldquo;groupby: neighbours only!&rdquo;</p>
+<p>In the evening somebody asks who had the longest series of victories. Réka smiles. This time the order is important and must not be sorted, and exactly here <code>groupby</code> without sorting is the right tool: win, win, win, defeat, win. She has the answer in three lines, and Bea with seven in a row gets a bar of chocolate.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>count</code>, <code>cycle</code> and <code>repeat</code> never end. Always have somebody there who says stop.</li><li><code>takewhile</code> stops at the first failure, <code>filter</code> looks at everything.</li><li><code>pairwise</code> for changes, <code>accumulate</code> for running totals.</li><li><code>groupby</code> only sees neighbours. Sort beforehand, or use the order on purpose.</li><li>Does the order matter, and may something occur twice? These two questions choose between the four combination tools.</li><li>Work out the number beforehand. It grows faster than you think.</li></ul>
+<p>Something for today: take three pieces of clothing from the top drawer and two from the bottom one and write down all outfits by hand. Then let <code>product</code> do it and compare the order.</p>
 ''', kw=['beginner', 'expert', 'complexity', 'tee memory'])
 
 PLAY = '''
@@ -428,6 +507,7 @@ def sum_odd_length_subarrays(arr):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Four problems are prefix sums with accumulate, three are runs found with groupby, two are generated with product and permutations, and one uses batched, repeat and chain together.</p>'), kw=['LeetCode', 'accumulate', 'prefix sum', 'groupby', 'product', 'permutations'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'count, cycle and repeat are endless: stop them with islice, zip or takewhile.',
     'takewhile and dropwhile cut a sequence at the first failure. filter and compress check every item.',

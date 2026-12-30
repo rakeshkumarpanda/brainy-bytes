@@ -65,44 +65,76 @@ for gen in range(6):
 ''', long=True)
 
 K.lesson('what', 'Letting computers design networks', f'''
-{talk('MobileNet and EfficientNet were designed partly by people and partly by computers. Neural architecture search, NAS, is the idea of letting an algorithm try many network designs and keep the best. In 2017 Barret Zoph and Quoc Le at Google used reinforcement learning to search for networks, using 800 GPUs. It worked, but it was far too expensive for most teams. Since then NAS has become thousands of times cheaper, and, most importantly for edge AI, it has learned to search for designs that are fast on a specific phone, not just accurate.')}
+<h3>Who finds the best recipe for pancakes</h3>
+<p>You want to find the best pancake. Flour, milk, eggs, sugar, heat, time. You could think about it. You could also make a list of all the possibilities, and somebody bakes one after another, writes down how it tasted, and tries things that are similar to the best ones so far. After a hundred pancakes this person has found something that you would not have thought of.</p>
+<p>So far, human beings have thought up the networks. How many layers? How wide? Windows of 3 by 3 or 5 by 5? Neural architecture search, NAS for short, leaves the trying out to a computer.</p>
 {wwh('Neural architecture search is an automatic way to choose a network’s layers, sizes and connections from a large set of options.',
      'The best design for a phone NPU differs from the best one for a GPU or a microcontroller. Hand design for every device is slow, and computers can explore millions of options.',
      'Define a search space, a search strategy and a way to score each candidate, including its measured or predicted latency on the target device.')}
+<h3>The most expensive pancakes in the world</h3>
+<p>In 2017 Barret Zoph and Quoc Le published how they had done it. One network suggested other networks. Each was trained, tested, and the result went back as praise or blame. It worked. It needed 800 graphics cards for weeks. Every single pancake was baked completely and then thrown away.</p>
+<p>For most people the matter was closed with that. Then something happened that is typical of technology. Others asked: do we really have to bake each one to the end? Is it perhaps enough to taste the batter? In a few years the costs fell by a factor of several thousand. This chapter tells you how.</p>
 {table(['Part of NAS', 'Question it answers', 'Examples'], [
     ['Search space', 'Which designs are allowed?', 'Depth, width, kernel size, expansion ratio per stage'],
     ['Search strategy', 'How do we pick the next design to try?', 'Random, evolution, reinforcement learning, gradients (DARTS)'],
     ['Evaluation', 'How good is a design, and how fast?', 'Short training, weight sharing, latency lookup tables, real device runs']])}
+<p>The three lines are the three questions that every search has to answer. What may be tried at all? How do I choose the next one? And how do I recognise whether it is good without paying the full price? If you remember these three questions, you can sort every paper on this subject.</p>
 ''', kw=['neural architecture search', 'NAS', 'AutoML', 'search space', 'search strategy', 'Zoph and Le'])
 
 K.lesson('space', 'The search space', f'''
-{talk('The search space is the menu of possible networks. A good menu for phones is built from blocks that are known to work, such as the MobileNet V2 inverted residual. For each stage the search chooses how many blocks, how wide, which kernel size and how much expansion. Even a small menu explodes. With 18 choices per stage and 20 stages there are more choices than atoms in a person. So you can never try them all. You need a smart search strategy and a cheap way to score each candidate.')}
+<h3>The menu</h3>
+<p>A chef who may use anything at all, including gravel and soap, needs a long time. So you give them a list: these twelve ingredients, in these amounts. The list is called the search space.</p>
+<p>For telephones one takes building blocks that have proved themselves, such as the block from MobileNet V2 from the previous chapter. For each section of the network the computer may choose: how many blocks, 1, 2 or 3? How wide, 16, 24 or 32? Which window, 3 or 5? That is 3 × 3 × 2 = 18 possibilities for one section.</p>
 {fx('Size of a layer wise search space', 'designs = (choices per stage)<sup>stages</sup>', '18 choices and 20 stages gives about 1.3 &times; 10<sup>25</sup>.', key=True)}
 {run('space')}
+<p>With three sections it is 18 × 18 × 18 = 5,832. One could still try these if each took a minute, that would be four days. With 20 sections it is 18²⁰, a 1 with 25 zeros. For comparison: the number of grains of sand on all the beaches of the earth is estimated at about a 7 with 18 zeros. You would have more than a million networks for each grain.</p>
+<h3>Less is more</h3>
+<p>From this follows something that beginners do not expect. The most important decision is not made by the computer. It is made by you when you write the list. If the list contains only sensible things, then even choosing at random gives you something useful. Studies have shown that in well-built search spaces random search is astonishingly close to the clever methods.</p>
+<p>So put in what you know. If your NPU does not like windows of 5 by 5, delete them, and half of all the possibilities are gone. If the memory is enough for at most 48 sheets, do not allow 64. Each deleted line halves or thirds the space, without a single minute of computing.</p>
 ''', kw=['search space', 'blocks', 'stages', 'combinatorial explosion', 'cells'])
 
 K.lesson('latency', 'Searching for speed on a real device', f'''
-{talk('In 2019 Google’s MnasNet changed NAS for phones. Instead of counting FLOPs, it measured the real latency of each candidate on Pixel phones, and put that number in the score. Its reward multiplies accuracy by latency divided by the target, raised to a small negative power, w equals minus 0.07. A model slower than the target is gently punished, a faster one gently rewarded. ProxylessNAS made this cheaper with a lookup table: measure each kind of block once on the phone, then predict the latency of any network by adding up its blocks. MobileNet V3 was found this way, then fine tuned with NetAdapt, which trims layers one at a time while watching measured latency.')}
+<h3>The right question</h3>
+<p>At first the computers searched for the most accurate network. They found monsters. Then for one with few multiplications. That was better, but you know the problem: few multiplications are not always fast.</p>
+<p>In 2019 a team at Google did the obvious thing. It put a row of telephones on a table, ran every candidate on them and used the stopwatch. The name of the project was MnasNet.</p>
+<p>But now you have two aims, accuracy and speed. How do you turn them into one mark?</p>
 {fx('MnasNet reward', 'reward = ACC(m) &times; ' + '[ ' + frac('LAT(m)', 'T') + ' ]<sup>w</sup>, w = -0.07', 'T is the target latency. Slower than T lowers the reward.', key=True)}
+<p>Let us calculate with it. The target T is 2.5 milliseconds. Network A: accuracy 0.76, 2.5 milliseconds. The fraction is 1, and 1 to the power of anything is 1. Mark 0.76. Network B: 0.77 and 5 milliseconds, so twice as slow. 2⁻⁰·⁰⁷ = 0.953. 0.77 × 0.953 = 0.734. B loses although it is more accurate. Network C: 0.75 and 1.25 milliseconds. 0.5⁻⁰·⁰⁷ = 1.050. 0.75 × 1.050 = 0.787. C wins.</p>
+<p>So what does the −0.07 mean? It is an exchange rate. Twice as slow costs about 5 per cent of the mark. Whoever is twice as slow must therefore be about 5 per cent more accurate in order to be equally good. You can change the rate. With −0.3 speed is much more expensive, with 0 it is free.</p>
+<h3>The price list</h3>
+<p>A telephone on the table is honest but slow. Every candidate has to be installed, started, measured fifty times. Then somebody had an idea that you know from the builder&rsquo;s merchant. The customer does not get a complete house as a sample in order to find out the price. There is a price list for each part, and one adds up.</p>
 {fx('Latency lookup table', 'LAT(m) &asymp; &Sigma;<sub>blocks</sub> LUT[block type, size]', 'Measured once per device, added up for any candidate.')}
-{viz('eanas')}
 {run('lut')}
+<p>You measure each kind of block once on the telephone and write it down. This is called a lookup table. A new network with 12 blocks? Add up 12 numbers, finished, in a millionth of a second. The program does it for three networks: 0.92, 2.28 and 4.68 milliseconds.</p>
+<p>This is not completely exact, since the parts influence one another a little. But it is right to within a few per cent, and that is enough for choosing. At the end the best three are measured properly.</p>
+{viz('eanas')}
+<p>The animation shows a small evolution. In every generation the four best survive, are changed a little, and the next round begins. In generation 0 the best has 76.6 per cent and 3.42 milliseconds, mark 0.7490. In generation 1 there is one with only 75.6 per cent that is much faster, 2.57. Mark 0.7548, so it is ahead. In the end the winner has 77.1 per cent at 2.95 milliseconds.</p>
+<p>Notice that it is slower than the target of 2.5. This is not a mistake. The weight of −0.07 only makes being too slow a little more expensive and does not forbid it. Take the second suggestion, w = 0. Now nobody pays for time any more, and the networks grow and grow. Then the third, with a strict target. You will see that the winner is quite a different one each time. So the search finds exactly what you reward. If you reward the wrong thing, you will get a perfect wrong network.</p>
 {run('search')}
+<p>The program does the same with other random numbers. In generation 0 the best is 2.32 milliseconds fast, in generation 5 it is 4.02 with 78.1 per cent. The mark rose from 0.7553 to 0.7559. This is hardly anything. All of these networks are equally good for the mark. In such a case somebody has to decide: do I prefer the fast one or the accurate one? The computer has narrowed it down. The choice is yours.</p>
 ''', kw=['MnasNet', 'hardware aware NAS', 'latency lookup table', 'ProxylessNAS', 'NetAdapt', 'reward', 'target latency'])
 
 K.lesson('cheap', 'Making search cheap', f'''
-{talk('Training every candidate from scratch is what made early NAS so costly. Three ideas changed that. Weight sharing: train one big super network that contains every candidate, so each candidate reuses the shared weights instead of starting from zero. Differentiable search, DARTS in 2019, turns the choice between operations into soft weights that can be learned with gradients, taking a few GPU days instead of thousands. And Once for All, from MIT in 2020, trains one network once so that many sub networks inside it already work well, then picks a sub network for each device in minutes without retraining.')}
+<h3>Not baking every pancake to the end</h3>
+<p>The expensive part was the training. Three ideas made it cheap.</p>
+<p>The first idea: sharing. Imagine one large kitchen in which all the ingredients for all the recipes are already prepared. If you want to try a new recipe, you take what you need from there. You build one huge network that contains all the possible networks as parts, and train it once. A candidate borrows its weights from it. The result is not as good as if it had been trained by itself. But for comparing &ldquo;is A better than B?&rdquo; it is usually enough.</p>
+<p>The second idea: turning a choice into a slider. Instead of deciding &ldquo;3 by 3 or 5 by 5&rdquo;, you take both, with a slider in between: 60 per cent of one, 40 of the other. Sliders can be learned in the same way as weights. At the end you look at which one is pushed further up and delete the other. This is the method DARTS of 2019, and it needed a few days with one graphics card instead of weeks with hundreds.</p>
+<p>The third idea goes furthest. In 2020 a team at MIT trained one single network in such a way that all its parts work well by themselves. It is called Once for All. For each new telephone you only pull out the right part, in minutes, without any training.</p>
 {table(['Method (year)', 'Strategy', 'Cost'], [
     ['NAS with RL (2017)', 'A controller network proposes designs, rewarded by accuracy', '800 GPUs'],
     ['AmoebaNet (2019)', 'Evolution: mutate the best designs, keep the fittest', 'Hundreds of TPUs'],
     ['DARTS (2019)', 'Continuous relaxation, learn operation weights by gradient', 'A few GPU days'],
     ['ProxylessNAS (2019)', 'Search directly on the target with latency loss', 'About 200 GPU hours'],
     ['Once for All (2020)', 'Train one super network, then pick sub networks per device', 'Train once, specialise in minutes']])}
+<h3>What this means in money</h3>
+<p>Let us calculate roughly. 800 graphics cards for four weeks are 800 × 672 = 537,600 hours. At 2 dollars an hour that is over a million. DARTS with 4 days: 96 hours, so about 200 dollars. Between them lie two years of thinking. It is one of the nicest examples of how a better idea beats more machines.</p>
 {gotcha('Trusting a latency predictor without checking. Lookup tables miss effects such as caching, fusing of layers and thermal throttling. Always time the final pick on the real device.')}
+<p>There is a catch with all of them. A cheap assessment is less exact. It can happen that the candidate that came first with borrowed weights is only seventh after real training. This is why nobody blindly takes the first one. You take the first ten, train them properly, and only then decide. You know this from job applications: the file reduces a hundred to five, and then you talk to people.</p>
 ''', kw=['weight sharing', 'super network', 'DARTS', 'differentiable search', 'Once for All', 'evolution', 'AmoebaNet'])
 
 K.lesson('practice', 'NAS and tuning in your own projects', f'''
-{talk('Most teams do not run full NAS. They do something simpler with the same spirit. Pick a proven family, such as MobileNet V3 or EfficientNet, and search only a few knobs, like width, input size and number of blocks, with a tool such as Optuna or KerasTuner. Score each trial by accuracy and by latency measured on the device or from a lookup table. For microcontrollers, MIT’s MCUNet searched the network and the memory plan together, so the whole model fits in a few hundred kilobytes of SRAM.')}
+<h3>What you will really do</h3>
+<p>Now to be honest: you will probably never carry out a large architecture search. You will do its little sister, and that is worth learning.</p>
 {steps('A hardware aware search on a budget', [
     'Fix the family, for example MobileNet V3 blocks.',
     'Choose a few knobs: width multiplier, input size, depth per stage.',
@@ -110,11 +142,18 @@ K.lesson('practice', 'NAS and tuning in your own projects', f'''
     'Run 50 to 200 trials with Optuna, each a short training run, scored with the MnasNet style reward.',
     'Retrain the top 3 fully and time them on the device.',
     'Ship the best, then quantise it.'])}
+<p>Three knobs instead of a million possibilities. Suppose width 0.5, 0.75 or 1.0, picture 160, 192 or 224, and depth in two stages. That is 18 combinations. If each training run takes 20 minutes, all of them are done in six hours. Overnight, on one single computer.</p>
+<p>With five knobs with four stages each it would be 1,024, so two weeks. Here a tool such as Optuna helps. It begins by chance, and after 20 attempts it has a feeling for where it is worth going on. After 80 attempts it has usually found something that is almost as good as the best of all 1,024.</p>
+<h3>A look at the results</h3>
+<p>When everything is finished, draw it. Milliseconds to the right, accuracy upwards, one dot for each network. Now you see a cloud with an upper left edge. On this edge lie the networks for which it is true that nobody is both faster and more accurate. This edge is called the Pareto front.</p>
+<p>Everything below it can be forgotten at once. On the edge you walk along with your finger and look for the bend. At first each additional millisecond brings a lot, then hardly anything. At the bend is usually the right one. And such a picture has one more advantage: you can show it to your boss, and they understand it without knowing a single word from this chapter. &ldquo;For one millisecond more we get two per cent. After that it brings nothing more.&rdquo;</p>
+<h3>Tiny devices</h3>
+<p>On a microcontroller there is a special difficulty. There it is not the total size that decides but the fullest moment: at which layer do the most numbers have to be held at the same time? The project MCUNet from MIT therefore searched for two things together, the network and the plan of how the memory is used. For example it calculates the first, large layers piece by piece, as one cleans a large window with a small cloth. In this way something fits in 256 kilobytes that did not fit before.</p>
 {see('machine-learning', 'ml-tuning', 'Tuning and calibration', 'The Machine Learning subject explains grid, random and Bayesian search, the same tools used for small scale NAS.')}
 ''', kw=['Optuna', 'KerasTuner', 'hyperparameter search', 'MCUNet', 'practical NAS', 'trials'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows computers can search for good network designs. A student understands search space, strategy and evaluation. A professional runs a hardware aware search over a few knobs and confirms the winner on the device. An expert builds super networks and latency predictors for new chips.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A computer tries many model shapes and keeps the one that is both smart and fast on your phone.</p>',
     '<p>Search space, strategy, evaluation, the MnasNet reward, lookup tables.</p>',
@@ -122,9 +161,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Weight sharing super networks, Once for All, joint search of model and memory plan as in MCUNet.</p>')}
 {grow('Know what NAS is.', 'Score designs by speed and accuracy.', 'Build super networks.')}
 {deep('why w = -0.07', '<p>MnasNet picked w so that doubling the latency costs about 5 percent of the reward: 2<sup>-0.07</sup> &asymp; 0.953. That matched what the authors saw in practice: a model twice as slow is typically about 5 percent more accurate. With this choice the search treats both as equally good, so it explores the trade off curve.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;The computer finds the perfect network, so I need no knowledge of my own.&rdquo; It finds the best one on your list, for your mark, on your telephone. All three come from you. A search with a bad list is a very quick way to a bad result.</p>
 ''', kw=['beginner', 'expert', 'Pareto', 'trade off curve'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Calculate the mark for two networks with target 10 milliseconds and w = −0.07. The first: 0.80 at 20 milliseconds. The second: 0.77 at 10. You should get 0.762 and 0.770. So the second one wins, narrowly. Then ask yourself whether you would have decided in the same way. If not, the weight does not suit you, and this is precisely what you must notice before the search begins.</p>
 {recap([
     '<b>NAS</b>: automatic design from a search space, a search strategy and an evaluation (Zoph and Le 2017).',
     '<b>Space</b>: choices<sup>stages</sup> explodes, so you search, never list.',

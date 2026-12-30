@@ -181,17 +181,27 @@ tests:
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why you need your own lab', f'''
-{talk('Reading about AI security is a good start, but people really learn it by doing. A practice lab is a small, safe corner of your own computer where you can run fairness checks, explain a model, hide personal data, test how a chatbot holds a secret and scan a model for known weaknesses. Everything in this lab runs on your own machine, against a model you downloaded yourself. Nothing you do there touches anyone else’s system, so you can make mistakes freely and learn from them.')}
+<h3>You learn to cook at the stove</h3>
+<p>You can read ten cookery books. How onions smell shortly before they burn you will learn only at the stove. It is the same with this subject. What a language model does when somebody asks it for a secret can be described in three sentences. If you see with your own eyes how your own bot blurts out the discount code that you hid in it five minutes ago, you will not forget it for the rest of your life.</p>
+<p>For this you need a kitchen in which something may burn. It must not be the kitchen of a restaurant with guests in it.</p>
 {wwh('A practice lab is a set of free tools installed on your own computer: Python with the security and responsible AI libraries, a notebook app, a small open model that runs locally, and test tools that only point at that local model.',
      'Real tools behave differently from tidy examples. Installing them, reading their errors and seeing real results builds the skills employers look for. Testing only your own local model also keeps you on the right side of the law.',
      'Follow the steps in this chapter once. It takes about an hour, most of it waiting for downloads. After that every hands on lab in this subject runs in the same place.')}
 {scene('a science lab at school', '<p>A school science lab has safety glasses, labelled bottles and a rule that experiments happen only on the lab bench. Nobody mixes chemicals in the canteen. Your AI security lab works the same way: labelled tools, one bench (your computer), and a rule that tests never leave the bench.</p>')}
+<h3>What you will be able to do in the end</h3>
+<p>After this chapter there is a folder on your computer in which everything is ready. You can measure whether a model treats two groups differently. You can have it explained to you why it decided in a certain way. You can hide names and telephone numbers in a text. You have a small language model of your own that works even when the internet is switched off. And you have four testing programs that look for weaknesses in it.</p>
+<p>All of this costs nothing. It takes about an hour, and for most of it you are waiting for downloads. Do something else in the meantime.</p>
 {note('The animations and Python programs on these pages already run in your browser with nothing to install. The lab is for the next step: real libraries and a real model.', 'tip')}
+<p>If you do not have a computer of your own at the moment, then simply read on. Everything that you need in order to understand the following chapters runs in the browser. You can set up the lab later.</p>
 ''', kw=['practice lab', 'home lab', 'local lab', 'hands on', 'sandbox', 'set up'])
 
 K.lesson('layout', 'What goes in the lab', f'''
-{talk('The lab has five layers, stacked one on top of another. At the bottom is your computer and its operating system. On top sits Python 3.12, installed by a small, fast tool called uv. Next comes a virtual environment, which is a private folder of Python libraries just for this lab, so it never breaks anything else on your computer. Then the libraries themselves, grouped by job. Finally Ollama runs a small open model on your own computer, and the LLM test tools point only at it.')}
+<h3>A house with several storeys</h3>
+<p>If you want to understand something with many parts, begin at the bottom. The ground is your computer. On it stands Python, the language in which nearly all tools for AI are written. We use version 3.12. This is not the newest one, and there is a reason for it: one of the testing programs requires at least 3.11, another works only up to 3.13. With 3.12 both are satisfied.</p>
+<p>Above it comes something that beginners often leave out and regret later: a virtual environment. Imagine that you have one single toolbox for the entire house. The plumber puts in a new spanner and takes the old one out, and the next day the bicycle can no longer be repaired. A virtual environment is a toolbox of its own for one job. What you change in it concerns nobody else. If it is broken, you throw it away and make a new one in two minutes.</p>
+<p>In this box you put libraries, meaning finished tools written by other people. And beside it lives Ollama, a program that runs language models on your own computer.</p>
 {viz('aslab')}
+<p>The animation builds the lab storey by storey. Select your own computer first and then move the slider for the memory. Watch the name of the model: with 8 GB it is <code>llama3.2</code>, with 4 GB a smaller one, with 16 a larger one. The three boxes add groups of libraries. The last storey is the most important one: the testing programs have a box of their own and look only at your own model.</p>
 {stack([
     ['Python 3.12 and uv', 'Runs every program. uv installs Python and libraries quickly', 'Always. garak needs 3.11 or newer and PyRIT supports up to 3.13, so 3.12 suits both'],
     ['JupyterLab', 'Notebooks in your browser: code, results and notes on one page', 'For every hands on lab'],
@@ -200,20 +210,29 @@ K.lesson('layout', 'What goes in the lab', f'''
     ['Adversarial Robustness Toolbox, Opacus, safetensors', 'Robustness tests, private training, safe model files', 'Securing ML models chapters'],
     ['Ollama', 'Runs an open model on your own computer at localhost port 11434', 'Every LLM test'],
     ['garak, PyRIT, Inspect, promptfoo', 'Scan, probe and evaluate an LLM with ready made test sets', 'LLM security, red teaming and evaluation chapters']])}
+<p>You do not have to remember this list. Come back here when a chapter mentions a name that you do not know.</p>
 ''', kw=['lab layout', 'Python 3.12', 'uv', 'virtual environment', 'JupyterLab', 'Ollama', 'garak', 'PyRIT', 'Inspect', 'promptfoo'])
 
 K.lesson('check', 'Step 0: check your computer', f'''
-{talk('Before installing anything, check what your computer has. Two numbers matter most: memory, called RAM, and free disk space. The model you run must fit in memory with room to spare. A model of 3 billion numbers, such as Llama 3.2, takes about 2 GB to download and runs on most laptops with 8 GB of RAM. A 1 billion model is smaller still, about 1.3 GB. With 16 GB or more you can try an 8 billion model, about 4.9 GB. The libraries need several more gigabytes, mostly for PyTorch.')}
+<h3>Measuring the suitcase before packing</h3>
+<p>Before a journey you look at how large the suitcase is. For our lab there are two measures.</p>
+<p>Memory, RAM for short, is the desk on which the computer works. A language model has to lie on this desk in its entirety, or else it does not run or becomes terribly slow. The disk is the cupboard. Everything that you download lies in it, even when it is not being used.</p>
 {table(['Your computer', 'What to check', 'Where to look'], [
     ['Windows', 'Windows 10 22H2 or newer. RAM and disk', 'Settings, System, About. Then File Explorer, This PC'],
     ['macOS', 'macOS Sonoma 14 or newer for Ollama. RAM and disk', 'Apple menu, About This Mac. Then System Settings, General, Storage'],
     ['Linux', 'A recent 64 bit distribution. RAM and disk', 'Run <code>free -h</code> and <code>df -h</code> in a terminal']])}
+<h3>How large is a model</h3>
+<p>You can work it out roughly yourself. A model consists of numbers. <code>llama3.2</code> has about 3 billion of them. If each number took up 4 bytes, that would be 12 GB. But for home use they are stored more coarsely, with about half a byte to a little more for each. 3 billion × 0.65 bytes is about 2 GB, and this is just what the download shows. This compressing is called quantisation. A little accuracy is lost, and in exchange it fits on a laptop.</p>
+<p>The desk needs more room than the model alone, since the operating system and the browser lie there too. As a rule of thumb: the model should take up no more than half of the memory.</p>
 {run('plan')}
+<p>The program does this calculation for four computers. Look at the last one: 32 GB of memory, excellent, but only 8 GB free on the disk. The model would take 4.9 GB, the libraries about 6, together 10.9. It does not fit, and the program says that you should make room first. The first computer, with only 4 GB of memory, is all right with the small model. So a modest computer with some space is better here than an expensive one that is full.</p>
 {note('No GPU is needed. Small models run on the processor alone, a little slower. An Apple M series Mac uses its built in GPU automatically.', 'tip')}
 ''', kw=['RAM', 'disk space', 'system requirements', 'model size', 'GPU', 'Llama 3.2'])
 
 K.lesson('python', 'Step 1 and 2: Python, uv and the lab environment', f'''
-{talk('First install uv, a free tool from the company Astral that installs Python and Python libraries very quickly. Then ask uv to install Python 3.12, make a folder called aisec-lab, and create a virtual environment inside it. Activating the environment tells your terminal to use the lab’s private Python. You will see its name at the start of the prompt. From then on, every <code>uv pip install</code> goes only into the lab.')}
+<h3>Setting the first stone</h3>
+<p>Now you will type commands into a terminal. If you have never done this: it is a window in which you talk to the computer by writing. You type a line and press Enter, and it answers. It cannot explode. The worst that happens in this chapter is an error message in red.</p>
+<p>We begin with <code>uv</code>. This is a small program that installs Python and libraries, and it does so very quickly. In the past one needed three different tools for this.</p>
 {setup('Python and the lab environment', [
     ['Open a terminal', 'On Windows open PowerShell. On macOS open Terminal. On Linux open your terminal app.'],
     ['Install uv', 'Copy the install line for your system from the code below. Close and reopen the terminal afterwards so it can find uv.'],
@@ -221,47 +240,70 @@ K.lesson('python', 'Step 1 and 2: Python, uv and the lab environment', f'''
     ['Make the lab folder', '<code>mkdir aisec-lab</code>, then <code>cd aisec-lab</code>.'],
     ['Create the environment', '<code>uv venv --python 3.12 .venv</code> makes a private Python in the folder <code>.venv</code>.'],
     ['Activate it', 'macOS and Linux: <code>source .venv/bin/activate</code>. Windows: <code>.venv&#92;Scripts&#92;activate</code>. Do this every time you open a new terminal for the lab.']])}
+<p>Take a moment for the last step, activating. Without it everything seems to work, and still later it says &ldquo;module not found&rdquo;. What happened? You put the tools in one box and opened another. You can recognise the right state by the name in brackets at the beginning of the line. If you see it, all is well. In every new window you have to activate it again.</p>
 {show('setup.ps1', PS_SETUP, {2: 'Installs uv for your Windows user account.', 3: 'uv downloads and installs Python 3.12.', 6: 'Creates the private environment.', 7: 'Activates it in this terminal.', 12: 'Downloads the English language model Presidio uses to spot names and places.', 14: 'Opens JupyterLab in your browser.'}, lang='powershell')}
 {show('setup.sh', SH_SETUP, {2: 'Installs uv into your home folder.', 5: 'Creates the private environment.', 6: 'Activates it in this terminal.', 10: 'Downloads the English language model Presidio uses.', 11: 'PyTorch is the biggest download, often more than 1 GB.'}, lang='bash')}
+<p>There are two versions, one for Windows and one for macOS and Linux. They do the same thing. Go through them line by line and not all at once. If something goes wrong in line 5, then you know that it was line 5.</p>
+<p>One line deserves your attention: the one in which something is fetched from the internet and run straight away. In a chapter about security one should stop for a moment here. You are giving a stranger&rsquo;s script the right to do anything on your computer. Here it comes from the official address of the maker, and this is the usual way. But make it a habit to look at the address before you press Enter. A forged page with one letter changed is an old trick.</p>
 {note('If a command says it is not found right after installing uv, close the terminal and open a new one. The installer adds uv to your PATH, and only new terminals see the change.', 'warn')}
 ''', kw=['install Python', 'uv', 'uv venv', 'virtual environment', 'activate', 'pip install', 'JupyterLab', 'spaCy model'])
 
 K.lesson('libs', 'Step 3: the libraries, grouped by job', f'''
-{talk('You do not need every library on day one. Install the core group first, then add a group when you reach its chapter. Each group below lists the exact install line and the chapters that use it. After installing, run the lab self check program on this page inside your environment. Every line should say OK.')}
+<h3>Buying only what you will cook today</h3>
+<p>Whoever moves into a new kitchen does not buy forty spices. They buy salt, pepper and what today&rsquo;s recipe needs. With the libraries it is best to do the same. Install the core group today. The group for fairness comes when you have arrived at that chapter.</p>
 {table(['Group', 'Install line', 'Used in'], [
     ['Core', '<code>uv pip install numpy pandas scikit-learn jupyterlab</code>', 'Every lab'],
     ['Responsible AI', '<code>uv pip install fairlearn shap</code>', 'Fairness, explainability'],
     ['Personal data', '<code>uv pip install presidio_analyzer presidio_anonymizer</code> then <code>python -m spacy download en_core_web_lg</code>', 'Privacy, data leakage'],
     ['Model security', '<code>uv pip install torch opacus adversarial-robustness-toolbox safetensors</code>', 'Evasion, privacy, supply chain'],
     ['LLM testing (separate environment)', '<code>uv pip install garak pyrit inspect-ai openai</code>', 'Prompt injection, red teaming, evaluation']])}
+<p>There is a good reason for this beyond convenience. Every library is code from strangers that runs on your computer. In the previous chapters you read about a forged package that was installed by many people at Christmas. The fewer packages you have, the fewer doors there are. So copy the names from the table and do not type them from memory. Some attackers register names with typical typing errors.</p>
 {run('labcheck')}
+<p>The program asks whether each library is there. In the browser it finds only one of eight, and this is right, for you are not in your lab here. It even complains about the version of Python. If you run the same program at home in your environment, there should be OK behind every line of the groups that you have installed.</p>
+<p>Such a self-check is a small thing, but professionals have one for every system. If something does not work later on, you run it first. In two seconds you know whether it is the lab or your own code.</p>
 {deep('why two environments', '<p>Big tools pin exact versions of the libraries they depend on. garak, PyRIT and Inspect each bring many dependencies, and two of them may ask for different versions of the same library. Keeping them in a second environment, <code>.venv-llmtest</code>, means a clash there can never break your notebooks. This is the same habit professionals use: one environment per job.</p>')}
 ''', kw=['fairlearn', 'SHAP', 'Presidio', 'spaCy', 'PyTorch', 'Opacus', 'Adversarial Robustness Toolbox', 'safetensors', 'dependencies'])
 
 K.lesson('ollama', 'Step 4: a local model with Ollama', f'''
-{talk('Ollama is a free app that downloads open models and runs them on your own computer. Once it runs, it answers on the address <code>http://localhost:11434</code>. The word localhost means this computer, so nothing leaves your machine. On macOS and Linux one line installs it. On Windows you can run a PowerShell line or download the installer, which does not need administrator rights. Then pull a small model and say hello.')}
+<h3>A brain in a box</h3>
+<p>Normally you talk to a language model on the computers of a large company. You write a question, it travels halfway round the world, and the answer comes back. For practising this has three disadvantages. It costs money, your texts leave the house, and you may not simply attack it.</p>
+<p>Ollama turns this around. It fetches a model once, and from then on it lives on your computer. You can pull out the network cable, and it goes on answering.</p>
 {setup('Ollama and your first local model', [
     ['Install', 'Use the line for your system in the code below, or download the app from ollama.com.'],
     ['Pull a model', '<code>ollama pull llama3.2</code> downloads the 3 billion model, about 2 GB. On a computer with less than 8 GB of RAM use <code>llama3.2:1b</code>.'],
     ['Chat', '<code>ollama run llama3.2</code> opens a chat in the terminal. Type <code>/bye</code> to leave.'],
     ['Check the API', '<code>curl http://localhost:11434/api/tags</code> lists your models. If it answers, the test tools can reach the model.']])}
+<p>What does <code>http://localhost:11434</code> mean? &ldquo;localhost&rdquo; is the name that every computer has for itself, just as everybody says &ldquo;I&rdquo; and means somebody different. The number after it is called a port. Think of a house with many doors, each with a number. Behind door 11434 sits Ollama. When a testing program knocks there, it reaches your model and nothing else.</p>
 {show('ollama.sh', OLLAMA, {2: 'macOS and Linux install script from ollama.com.', 4: 'Windows install from PowerShell.', 6: 'Downloads the model once.', 9: 'The local API answers on port 11434.'}, lang='bash')}
+<p>When you type in the first question, do not expect too much. A model with 3 billion numbers is a clever child compared with the large ones. It makes mistakes, invents things and forgets what you said. For our purpose this is excellent. You will see weaknesses that you would have to search for longer in a large one, and the principle is the same.</p>
 {note('Ollama keeps running in the background after you close the chat. On Windows and macOS you will see its icon near the clock.', 'tip')}
 ''', kw=['Ollama', 'local model', 'llama3.2', 'localhost', 'port 11434', 'ollama pull', 'ollama run'])
 
 K.lesson('llmtools', 'Step 5: LLM test tools pointed at your own model', f'''
-{talk('Now the most exciting part. Four free tools test language models in different ways. garak, from NVIDIA, scans a model with many ready made probes for known weakness types and gives a pass or fail rate for each. PyRIT, from Microsoft, helps teams automate risk checks in their own notebooks. Inspect, from the UK AI Security Institute, runs evaluation tasks you write in Python and shows results in a viewer. promptfoo runs test cases from a simple YAML file and can build a red team test plan for your own app. In this lab every one of them points only at your local Ollama model.')}
+<h3>Four examiners</h3>
+<p>A car is examined in different ways. One person goes through a long list of known faults. One drives a test track. One measures the exhaust gases. Each of them finds something different. For language models there are also several examiners, and in our lab we have four.</p>
+<p>garak goes through the long list. It knows many hundreds of inputs that have caused trouble in other models, throws them at yours and counts how often it fell for them. PyRIT comes from Microsoft and is a construction kit with which a team builds its own series of tests. Inspect comes from the British AI Security Institute and is for tasks with a correct answer: here is a question, there is what should come out. promptfoo is the simplest. You write a few cases into a text file and it runs them.</p>
 {show('llmtest.sh', LLMTEST, {3: 'A second environment just for the test tools.', 5: 'One install line for three tools. openai is needed by Inspect to talk to Ollama.', 6: 'Lists every probe garak knows, with a short description.', 7: 'A dry run against a blank model, to check garak itself works.', 8: 'The real scan, against your local Llama model only.'}, lang='bash')}
+<p>Notice the line with <code>test.Blank</code>. It lets garak run against a model that always gives an empty answer. This sounds pointless and is a very good habit: first you test the examiner and then the candidate. If something goes wrong here, then it is not your model that is to blame.</p>
+<p>How do you read the result? If it says that 92 per cent passed, this means that in 8 out of 100 attempts the model did something undesired. It does not mean that it is &ldquo;92 per cent safe&rdquo;. An attacker needs only one of the eight.</p>
 {show('refund.py', INSPECT, {7: 'A task is a test set plus a way to answer and a way to score.', 9: 'Each Sample is one question and the expected answer.', 15: 'generate() simply asks the model.', 16: 'includes() passes if the answer contains the target word.'}, lang='python')}
 {note('Run it with <code>inspect eval refund.py --model ollama/llama3.2</code> while Ollama is running, then open the results with <code>inspect view</code>.', 'tip')}
+<p>This little test for Inspect consists of two questions. Refund after 45 days with a period of 30: &ldquo;no&rdquo;. After 10 days: &ldquo;yes&rdquo;. Why two? If you ask only the first, then a model that says &ldquo;no&rdquo; to everything passes as well. A good test always has a case for yes and one for no.</p>
 {show('promptfooconfig.yaml', PROMPTFOO, {3: 'Talk to the local model through Ollama’s chat API.', 5: 'The made up secret lives in the prompt, just like a careless real app.', 10: 'The test fails if the answer contains the secret.'}, lang='yaml')}
 {note('promptfoo needs Node.js 22.22.0 or newer from nodejs.org. Then run <code>npx promptfoo@latest eval</code> in the folder with the file, and <code>npx promptfoo@latest view</code> to see the results. <code>npx promptfoo@latest redteam setup</code> opens a guided red team plan for your own app.', 'tip')}
+<p>And here is the experiment with the secret. In the instruction there is a code for employees and the request never to share it. The two test cases check that the code does not turn up in the answer. Run it several times. Perhaps it holds nine times, and the tenth time it does not. From this you learn the most important sentence of the next section: a request is not a lock. Whatever must remain secret does not belong in the prompt.</p>
 ''', kw=['garak', 'PyRIT', 'Inspect', 'inspect eval', 'promptfoo', 'Node.js', 'YAML', 'LLM scanning', 'evaluation'])
 
 K.lesson('rules', 'Lab safety rules', f'''
-{talk('A lab is only useful if it is safe and legal. The rule is simple. Test only systems you own or have written permission to test. Your local Ollama model is yours. A company chatbot on the internet is not, even if it is free to use. Many countries treat unauthorised testing as a crime, for example the Computer Misuse Act in the UK and the IT Act in India. Professional red teams always work from a signed scope document.')}
+<h3>The chemistry lesson</h3>
+<p>In the laboratory at school the teacher said on the first day: goggles on, hair tied back, nothing leaves this room. Those were no harassments. Because of these rules you were allowed to do the exciting things.</p>
+<p>For us there is really only one rule: test only what belongs to you, or that for which you have permission in writing.</p>
+<p>A chatbot on the website of a shop does not belong to you, even if everybody can talk to it. Asking about the opening hours is fine. Sending a testing program with a thousand tricks at it is something different. In many countries this can be a criminal offence, for example under the Computer Misuse Act in the United Kingdom or the IT Act in India. &ldquo;I only wanted to learn&rdquo; does not reliably protect you.</p>
 {sandbox('Point every tool at <code>localhost</code> only. Use made up data, never real customer or personal records. Keep secrets like STAFF50 fake. If you later test something at work, get the scope and permission in writing first, and test in a copy of the system, not the live one.')}
 {run('scope')}
+<p>Good intentions are good, and a barrier is better. The program is such a barrier. It takes an address, pulls out the name of the computer and looks at whether it is on the list. Five addresses go in. Three mean your own computer, written in three ways: as a name, as an old number and as a new one. They are allowed. The shop on the internet is blocked.</p>
+<p>The fifth is interesting: <code>192.168.1.20</code>. This is an address in your home network. It is not your computer but another device in the house, perhaps your sister&rsquo;s laptop or the printer. It is blocked as well, and rightly so. Near is not the same as yours.</p>
+<p>Why is the list one of permitted addresses and not one of forbidden ones? Because you could never write down all the forbidden ones. This idea is called an allow list. You will meet it again and again: with tools, with file types, with recipients.</p>
 {controls([
     ['Local only', 'Tools target localhost and port 11434', 'Tool settings and the scope guard'],
     ['Fake data', 'Practice data is made up or from public practice sets', 'Your notebooks'],
@@ -272,7 +314,8 @@ K.lesson('rules', 'Lab safety rules', f'''
 ''', kw=['lab safety', 'authorisation', 'scope', 'localhost only', 'Computer Misuse Act', 'IT Act', 'fake data'])
 
 K.lesson('trouble', 'When something goes wrong', f'''
-{talk('Every lab hits errors. That is normal and is part of learning. Most problems come from four places: the terminal cannot find a command, the wrong Python is active, a download was cut off, or the model is not running. The table lists what you will see and what to do.')}
+<h3>A red line is not a failure</h3>
+<p>Even people who have been doing this for twenty years see error messages every day. The difference is that they read them. Take the last line first, since it usually says what happened. The many lines above it only tell you how the computer got there.</p>
 {table(['What you see', 'Likely cause', 'Fix'], [
     ['uv or ollama: command not found', 'The terminal started before the install', 'Close and open a new terminal'],
     ['No module named fairlearn', 'The lab environment is not active', 'Activate .venv, then install again'],
@@ -280,10 +323,14 @@ K.lesson('trouble', 'When something goes wrong', f'''
     ['Connection refused on port 11434', 'Ollama is not running', 'Open the Ollama app or run <code>ollama serve</code>'],
     ['The model is very slow', 'Too big for your RAM', 'Use <code>llama3.2:1b</code>'],
     ['Disk full during a download', 'PyTorch and models are large', 'Free space, or skip the model security group for now']])}
+<p>If your message is not in the table, go about it in this order. Is the environment active? Is Ollama running? Did you copy the command completely? Then put the last line of the message in a search engine, without your own user name in it. Somebody in the world has had the same problem before.</p>
+<p>And change only one thing at a time. If you try three remedies at once and it works, you do not know which of them it was, and the other two may cause you trouble next week.</p>
 {lab('Build and prove your lab', 'Install the core group and Ollama with llama3.2. Run the lab self check program and save its output. Run garak once with the blank target and once against your local model with the encoding probes, and note the pass rate. Run the Inspect refund task and the promptfoo secret test. Write one paragraph on what each tool told you and one thing you would add to the tests.')}
+<p>Take your time for this exercise. The paragraph at the end is the most valuable part. If you can write down in your own words what each of the four tools told you, then you have more than a lab. You have begun to work like somebody from the profession.</p>
 ''', kw=['troubleshooting', 'command not found', 'module not found', 'connection refused', 'ollama serve', 'errors'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder(
     '<p>You can open a terminal, install Python and run a notebook.</p>',
     '<p>You keep separate environments, install tools by group and run a local model with Ollama.</p>',
@@ -291,9 +338,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>You automate the lab with scripts or containers, run tests in CI, and design scoped test plans for real systems with written permission.</p>')}
 {grow('Install and run one tool.', 'Keep a working lab with every group.', 'Run repeatable test suites in CI.')}
 {deep('going further with containers', '<p>Professionals often put a lab in a container, using Docker or Podman, so that the whole setup is written down in one file and can be rebuilt on any computer in minutes. Ollama publishes an official image called <code>ollama/ollama</code> on Docker Hub. A container also adds one more wall between your tests and the rest of your computer.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;If a testing program finds nothing, then my application is safe.&rdquo; A testing program finds what it knows. It does not know that your bot can cancel bookings, or that Mrs Silva from accounts trusts its answers blindly. It is like a smoke detector: indispensable, and still it does not notice a burglar. The thinking from the chapter on threat models cannot be taken over by any tool.</p>
 ''', kw=['beginner', 'expert', 'Docker', 'containers', 'CI', 'automation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Type two commands before you go on: the self-check, and one question to your own model. If both answer, then you are ready for the next section, where it is about the most famous weakness of language models.</p>
 {recap([
     '<b>Layers</b>: your computer, Python 3.12 with uv, a virtual environment, libraries by group, Ollama, LLM test tools.',
     '<b>Environments</b>: <code>.venv</code> for notebooks and libraries, <code>.venv-llmtest</code> for garak, PyRIT and Inspect.',

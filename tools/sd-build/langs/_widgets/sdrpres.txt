@@ -1,0 +1,44 @@
+//== java
+@beat // every 10 seconds, from the phone
+@beat2 lastSign.put("ben", Instant.now());
+
+// every few seconds, on the server
+@chk if (since(lastSign.get("ben")).compareTo(PATIENCE) > 0) {
+@off     tellFriends("Ben is offline");
+@chk }
+
+@on // a sign from somebody who was offline
+@on2 tellFriends("Ben is online");
+//== typescript
+@beat // every 10 seconds, from the phone
+@beat2 lastSign.set("ben", Date.now());
+
+// every few seconds, on the server
+@chk if (Date.now() - lastSign.get("ben")! > PATIENCE) {
+@off   tellFriends("Ben is offline");
+@chk }
+
+@on // a sign from somebody who was offline
+@on2 tellFriends("Ben is online");
+//== go
+@beat // every 10 seconds, from the phone
+@beat2 lastSign["ben"] = time.Now()
+
+// every few seconds, on the server
+@chk if time.Since(lastSign["ben"]) > patience {
+@off 	tellFriends("Ben is offline")
+@chk }
+
+@on // a sign from somebody who was offline
+@on2 tellFriends("Ben is online")
+//== rust
+@beat // every 10 seconds, from the phone
+@beat2 last_sign.insert("ben", Instant::now());
+
+// every few seconds, on the server
+@chk if last_sign["ben"].elapsed() > PATIENCE {
+@off     tell_friends("Ben is offline");
+@chk }
+
+@on // a sign from somebody who was offline
+@on2 tell_friends("Ben is online");

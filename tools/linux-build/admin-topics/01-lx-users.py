@@ -9,28 +9,38 @@ from lxkit import run, sample, lab, play, talk, cmdtable, shape
 K = Kit()
 
 K.lesson('accounts', 'Accounts: users, groups and the files behind them', f'''
-<p>Linux knows people and services as numbers. A <b>UID</b> names a user and a <b>GID</b> names a group, and three plain text files map the numbers to names and settings.</p>
+<h3>The list at the porter&rsquo;s lodge</h3>
+<p>In a large office building a porter sits at the entrance. In front of him lies a list: name, number of the badge, department, office. He does not know anybody personally. If somebody comes, he looks at the badge, finds the number in the list, and then knows who it is and where they belong. If you scratched the photo off and only the number remained, the doors would still open. The doors know only numbers.</p>
+<p>Linux works like this too. For you, your account is called <code>anna</code>. For the kernel you are <code>1000</code>. This number is called the UID. Every file on the disk has a UID written on it, not a name. When <code>ls -l</code> shows you a name, it has looked it up in the list just a moment before.</p>
+<p>You notice this if an account is deleted. Its files remain, and in place of the name there suddenly stands a number, 1002 for instance. And here it becomes interesting: if somebody new later receives the number 1002, then all these old files belong to them. The porter has given out an old badge again, and nobody changed the locks.</p>
 {table(['File', 'Holds', 'Who can read it'], [
     ['<code>/etc/passwd</code>', 'one line per account: name, UID, primary GID, comment, home folder, shell', 'everyone (mode 644)'],
     ['<code>/etc/shadow</code>', 'the password hashes and the password ageing dates', 'root and the shadow group only (mode 640)'],
     ['<code>/etc/group</code>', 'one line per group: name, GID, extra members', 'everyone (mode 644)'],
     ['<code>/etc/login.defs</code>', 'defaults for new accounts, such as UID_MIN and PASS_MAX_DAYS', 'everyone']])}
+<p>There are only a few files, and all of them are simple text. <code>/etc/passwd</code> is the list itself. Despite its name there have been no passwords in it for decades. Everybody may read it, and everybody has to be able to, otherwise <code>ls</code> could not show any names. What is secret has moved to <code>/etc/shadow</code>, and only root may look in there.</p>
+<p>And even there stands no password. There stands a hash, the result of a calculation that goes only in one direction. When you sign in, what you have typed is calculated in the same way, and the two results are compared. The computer itself does not know your password. It can only tell whether you know it.</p>
 {table(['UID range on Debian and Ubuntu', 'Used for'], [
     ['0', 'root, the superuser. The kernel gives UID 0 every permission'],
     ['1 to 999', 'system accounts for services, such as www-data (33) for web servers'],
     ['1000 to 60000', 'people (UID_MIN and UID_MAX in /etc/login.defs)'],
     ['65534', 'nobody, an account that owns nothing']])}
+<p>The order of the numbers is an agreement. 0 is root, the only one for whom the kernel makes no exceptions at all, or rather only exceptions. Up to 999 there are accounts for services. The web server has one, the mail service has one. Nobody ever signs in with them. They exist so that a web server which is attacked is allowed to touch only its own things. From 1000 on come people.</p>
 {play('lx-account')}
+<p>Take a line in the animation and let its fields be explained to you one by one. Then take one from the shadow file. If you have done this two or three times, the lines no longer look like a secret code but like what they are, a table with colons.</p>
 {run('The account files on a real system', """getent passwd root learner
 id learner
 id -nG learner
 ls -l /etc/passwd /etc/shadow /etc/group
 cat /etc/shadow
 grep -E '^(UID_MIN|UID_MAX|PASS_MAX_DAYS|ENCRYPT_METHOD)' /etc/login.defs""", note='getent reads the account databases, which are the files here but can also come from a network directory such as LDAP. id -nG lists the group names, and learner is in the sudo group, so learner may use sudo. /etc/shadow refused to open for a normal user, which protects the password hashes from guessing attacks.')}
-{talk('Linux does not really think in names. Every user has a number called a U I D, and every group has a number called a G I D. Three text files connect the numbers to names. Slash etc slash passwd has one line per account with seven fields separated by colons: the name, an x, the U I D, the main group, a comment with the full name, the home folder and the login shell. Despite its name it holds no passwords any more. The password hashes moved to slash etc slash shadow, which only root can read. Slash etc slash group lists groups and their extra members. U I D zero is root. Numbers below one thousand belong to services, and people start at one thousand. Use the animation to read each field of real lines, and notice that the getent command reads these databases for you.')}
+<p>See how <code>cat /etc/shadow</code> is refused, although <code>learner</code> is in the group sudo. Being able to become root is not the same as being it at the moment. Everybody in the building works with a normal badge, including the ones who have a key to the machine room in the drawer.</p>
+<p><code>getent</code> asks a little more politely than <code>grep</code>. It also asks other sources, if there are any. In a company with five thousand employees the list does not lie on every computer. There it is in a central directory, and <code>getent</code> finds it there too.</p>
 ''', kw=['/etc/passwd', '/etc/shadow', '/etc/group', 'UID', 'GID', 'UID 0 root', 'system account', 'login.defs', 'getent passwd', 'id command', 'password hash', 'passwd fields'])
 
 K.lesson('manage', 'Creating, changing and removing accounts', f'''
+<h3>Somebody starts, somebody leaves</h3>
+<p>When a new colleague comes, there is a small procedure in every company. Badge, desk, key, a place in the car park. When somebody leaves, there ought to be a procedure too, and that is the one that gets forgotten. The key is still in somebody&rsquo;s kitchen drawer three years later.</p>
 {cmdtable([
     ('useradd -m -s /bin/bash -c "Full Name" NAME', 'Create a user with a home folder (-m), a shell and a comment. Without -s, Debian and Ubuntu give /bin/sh', 'sudo useradd -m -s /bin/bash dev1'),
     ('adduser NAME', 'Debian and Ubuntu: a friendly script that asks questions, creates the home folder and sets a password', 'sudo adduser dev1'),
@@ -40,7 +50,9 @@ K.lesson('manage', 'Creating, changing and removing accounts', f'''
     ('chage -M DAYS NAME, chage -l NAME', 'Set the maximum password age, list the ageing settings', 'sudo chage -M 90 dev1'),
     ('groupadd NAME, groupdel NAME', 'Create or delete a group', 'sudo groupadd web'),
     ('userdel -r NAME', 'Delete the user, with -r also the home folder and mail', 'sudo userdel -r dev1')])}
+<p>There are two commands with nearly the same name, and the confusion is so old that nobody can put it right any more. <code>useradd</code> is the raw tool. It does precisely what you tell it, and nothing else. If you leave out <code>-m</code>, there is no home folder. <code>adduser</code> on Debian and Ubuntu is a friendly conversation that asks about everything and sets sensible defaults. By hand take adduser. In scripts take useradd, because it does not ask anything.</p>
 {note('<code>usermod -G web dev1</code> without -a replaces the whole list of extra groups, so dev1 silently leaves sudo, docker and every other group. Always write -aG.', 'warn')}
+<p>This warning is about a single missing letter. <code>usermod -G web dev1</code> means: these are all the groups of dev1. <code>usermod -aG web dev1</code>, with an a for append, means: this one as well. If you forget the a, dev1 is thrown out of all the others, including <code>sudo</code>. If dev1 is the only one who may become root on this computer, you have just locked the door and thrown the key inside.</p>
 {run('The life of an account, run as root', """useradd -m -u 1002 -s /bin/bash -c "Dev One" dev1
 getent passwd dev1
 ls -la /home/dev1
@@ -58,11 +70,23 @@ sudo -u dev1 bash -c 'whoami; cd; pwd'
 userdel -r dev1
 groupdel web
 id dev1""", root=True, note='useradd -m copied the files of /etc/skel into the new home folder. passwd -S printed L (locked) until chpasswd set a password, then P, then L again after usermod -L. The fifth field of passwd -S is the maximum age, now 90 days. userdel -r removed the home folder and warned that dev1 had no mail spool.')}
+<p>Here you see an entire life in one box. Created. Put into groups. A password set. A maximum age for the password agreed. Locked. Deleted.</p>
+<p>Look at the letters after <code>passwd -S</code>. <code>L</code> is locked. That is the state directly after creation, because without a password nobody can come in. <code>P</code> means there is a password. After <code>usermod -L</code> it is L again.</p>
+<p>And then something that surprises many people: after the locking, <code>sudo -u dev1</code> works all the same. Locking applies to the password, and to nothing else. If dev1 has stored an SSH key, they can also still come in from outside. So if you want to lock somebody out for real, the password is not enough. You set an expiry date for the account, <code>usermod -e 1 dev1</code>, and you take away the keys.</p>
+<p>A few files lie in the new home folder at once. They come from <code>/etc/skel</code>, for skeleton. Whatever you put in there, every new account receives. That is the welcome folder on the new desk.</p>
 {note('chpasswd reads name:password lines from standard input, which suits scripts. Never put a real password in a command line on a shared machine, because other users can see running commands with ps.')}
-{talk('Creating an account is a job for root, so these commands run with sudo. Useradd dash m creates a user and a home folder, which is filled with starter files copied from slash etc slash skel. On Debian and Ubuntu, adduser is a friendlier helper that asks for the full name and a password. A new account from useradd starts with a locked password, shown as L by passwd dash capital S, until you set one with passwd or chpasswd. To add someone to an extra group, use usermod dash a capital G. Never forget the a, which means append. Without it the user is removed from every group that is not in your list. Chage controls password ageing, for example a maximum age of ninety days. And userdel dash r deletes the account together with its home folder, so copy any data you need first.')}
+<h3>Groups are doors and not titles</h3>
+<p>People often misunderstand groups. They look like departments, and so somebody creates one for each department and then finds that it does not help with anything. A group is useful when there is a door that belongs to it: a folder, a device, a rule in sudoers. Whoever is in the group may go through it.</p>
+<p>Suppose three people are to work together on the website. You create the group <code>web</code>, give the folder to it with <code>chgrp -R web /srv/www</code>, and let the group write in it with <code>chmod -R g+w</code>. Now all three can work on it, and nobody needs sudo for it. One small thing is still missing. If dev1 creates a new file in there, it belongs to the group of dev1, and the others cannot change it. The remedy is the setgid bit on the folder, <code>chmod g+s /srv/www</code>. From then on everything that comes into being there belongs to the group of the folder. You met this bit in the chapter on permissions, and here is the place where it earns its living.</p>
+<p>And do not be surprised if somebody whom you have just put in the group still stands before a closed door. The groups are written on the badge when somebody signs in. Whoever is already in the building is still walking about with the old one. They have to go out once and come in again.</p>
+<h3>Before you delete</h3>
+<p><code>userdel -r</code> takes the home folder with it, and it does not ask. Perhaps there is something in there that others still need. In most companies people therefore do it in two steps. First lock the account and wait for a few weeks. Then look for what still belongs to it, with <code>sudo find / -xdev -user dev1</code>, and hand it over to somebody. Only then delete. Deleting is quick. Getting something back is not.</p>
 ''', kw=['useradd', 'useradd -m', 'adduser', 'usermod -aG', 'add user to group', 'groupadd', 'passwd', 'chpasswd', 'chage', 'password ageing', 'userdel -r', 'lock account', '/etc/skel'])
 
 K.lesson('sudo', 'sudo, su and the sudoers file', f'''
+<h3>The key to the machine room</h3>
+<p>In the building there is a machine room with the main switch. The managing director could give everybody a key. Or she could sit in there herself all day. Both are bad. In most buildings there is therefore a book. Whoever wants to go in shows their own badge, their name is entered in the book, they do what they have to do, and come out again.</p>
+<p><code>root</code> is the machine room. <code>sudo</code> is the book with the badge.</p>
 {table(['Command', 'What happens', 'Password asked'], [
     ['<code>sudo CMD</code>', 'run one command as root, and log it', 'your own password, then remembered for 15 minutes by default'],
     ['<code>sudo -u NAME CMD</code>', 'run one command as another user', 'your own'],
@@ -70,9 +94,12 @@ K.lesson('sudo', 'sudo, su and the sudoers file', f'''
     ['<code>sudo -l</code>', 'list what you are allowed to run', 'your own'],
     ['<code>su - NAME</code>', 'become another user with a login shell', 'the password of that user'],
     ['<code>sudo visudo</code>', 'edit /etc/sudoers safely, with a syntax check', 'your own']])}
+<p>Please compare the last column. <code>su</code> asks for the password of the other person. So everybody who wants to become root would have to know the password of root. If one of them leaves the company, everybody has to learn a new one. <code>sudo</code> asks for your own. Nobody needs to know the password of root. On Ubuntu it does not even have one. If somebody leaves, you take them off the list, and that is all.</p>
+<p>And every entry is in the book. Who, when, what. If somebody has deleted something at three in the morning, you will find out who it was.</p>
 {shape('A sudoers rule', """who      hosts = (run as users:groups)  tags       commands
 %sudo    ALL   = (ALL:ALL)                         ALL
 dev1     ALL   = (root)               NOPASSWD:    /usr/bin/systemctl restart nginx""", note='A % in front of the name means a group. Put your own rules in a small file in /etc/sudoers.d and create it with sudo visudo -f /etc/sudoers.d/NAME.')}
+<p>A rule reads like a sentence: who, on which computers, as whom, what. <code>%sudo ALL=(ALL:ALL) ALL</code> means: the members of the group sudo may, on all computers, as anybody, do everything. The second rule is the opposite: dev1 may do exactly one thing, restart nginx, and does not have to give a password for it.</p>
 {run('Reading and checking sudo rules, run as root', """grep -E '^(Defaults|root|%sudo|@includedir)' /etc/sudoers
 sudo -l -U learner
 printf 'learner ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx\\n' > /tmp/web-restart
@@ -80,17 +107,27 @@ visudo -cf /tmp/web-restart
 printf 'learner ALL=(root) NOPASSWD /usr/bin/systemctl\\n' > /tmp/broken
 visudo -cf /tmp/broken
 rm /tmp/web-restart /tmp/broken""", root=True, note='The %sudo rule is why members of the sudo group may run any command. secure_path is the PATH sudo uses, which includes the sbin folders where admin tools live. visudo -c checked one good file and found the missing colon after NOPASSWD in the other, pointing at the column.')}
+<p><code>visudo</code> is not an editor of its own. It is a careful colleague who holds the file while you write in it, and who reads it before it is saved. In the box you see why. In the second rule a colon is missing. If this file were active, sudo would refuse to work, for everybody. You would then have a broken rule that only root can repair, and the way to root leads through sudo.</p>
 {note('A sudoers file with a syntax error can stop sudo from working for everyone. Never edit it with a plain editor. visudo refuses to save a broken file.', 'warn')}
+<p>The last box of this lesson shows where the book lies. It is worth reading it now and then without a reason. You then know what a normal day looks like, and only somebody who knows what is normal will notice what is not.</p>
 {cmdtable([
     ('/var/log/auth.log (Debian, Ubuntu), /var/log/secure (RHEL)', 'Every sudo use, login and failed password', 'sudo grep sudo /var/log/auth.log | tail'),
     ('journalctl _COMM=sudo', 'The same entries from the systemd journal', 'journalctl _COMM=sudo --since today'),
     ('who, w', 'Who is logged in now, and what they run', 'w'),
     ('last, lastb', 'Past logins, and failed ones (lastb needs root)', 'last -n 5')])}
-{talk('Logging in as root for daily work is risky, because one typo can damage the whole system. Instead, normal users run single commands as root with sudo. Sudo asks for your own password, not root’s, remembers it for a few minutes, and writes every use to the log, so you always know who did what. Sudo dash i gives a root shell when you need several commands, and sudo dash u runs a command as another user, such as a database account. Who may do what is written in slash etc slash sudoers. A rule says who, on which hosts, as which user, and which commands. A percent sign means a group, which is why everyone in the sudo group may run anything. Never edit this file with a normal editor. Use visudo, which checks the syntax first, and keep your own rules in small files inside slash etc slash sudoers dot d. You can give a narrow right, such as restarting one service, without handing out full root power.')}
+<h3>What is new in Ubuntu 26.04</h3>
+<p>If you sit in front of a newer Ubuntu, sudo looks a little different. Since version 26.04 the default is sudo-rs, a new version written in the language Rust, in which a whole class of mistakes with the memory is not possible. In daily use you will hardly notice the difference. One thing you will notice: while you are typing the password, stars appear. For forty years nothing at all was to be seen there, and beginners thought that the keyboard was broken. The rules are still in <code>/etc/sudoers</code>, and you still edit them with visudo. A few rare functions, such as rules out of an LDAP directory, no longer exist in it. For those cases the old one is still there, under the name <code>sudo.ws</code>.</p>
+<h3>A second example: the volunteers at the community radio</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A community radio station near Freiburg has a server for the live stream and eleven volunteers, who look after it in turn. At the beginning everybody signs in with the same account, <code>radio</code>, and all of them know the password. It hangs in the studio on a note.</p>
+<p>One Sunday the stream has been switched off, and the configuration has been overwritten. In the log it says: <code>radio</code>. Everyone looks at everyone else. It is not about guilt. Somebody had made a mistake and did not know it themselves. But because nobody knows who it was, nobody can find out what they were trying to do, and a week later it happens again.</p>
+<p>Lioba sets it up anew in one afternoon. Everybody gets an account of their own. There is a group <code>stream</code>, and the folder with the configuration belongs to it. One rule in <code>/etc/sudoers.d/stream</code>: the members of this group may restart the streaming service, and nothing else. Two people are in the group sudo, and one of the two is always reachable. The note in the studio goes into the shredder.</p>
+<p>In spring something of this kind happens again. This time it says in the log: <code>tobias : COMMAND=/usr/bin/systemctl restart stream</code>, at 20.02. She calls him up. He had wanted to change the volume and had pressed the wrong key. Ten minutes later it has been explained, and he writes a sentence about it in the instructions. This is what the names are for.</p>
 ''', kw=['sudo', 'sudo -i', 'sudo -u', 'sudo -l', 'su', 'su -', 'sudoers', 'visudo', 'sudoers.d', 'NOPASSWD', '%sudo group', 'secure_path', 'auth.log', 'least privilege'])
 
 K.lesson('practice', 'Practice: manage an account in the practice shell', f'''
-<p>The practice shell keeps its own /etc/passwd, /etc/group and /etc/shadow, and its useradd, usermod and userdel change them the way the real tools do. Commands in /usr/sbin are found only through sudo, as on Debian.</p>
+<h3>Your turn</h3>
+<p>In the practice shell you can create accounts and throw them away again, without harming anybody. Before each command think about which file it will change, and afterwards look with <code>getent</code> or <code>grep</code> to see whether you were right. If a command is not found, it is in <code>/usr/sbin</code>, and then you need <code>sudo</code> in front of it.</p>
 {lab('Create, change and remove an account', [
     ('Create the user dev1 with a home folder and bash as the login shell.', 'sudo useradd -m -s /bin/bash dev1', [{'exists': '/home/dev1', 'type': 'd'}, {'has': ['/etc/passwd', 'dev1:x:1002:1002::/home/dev1:/bin/bash']}]),
     ('Print the passwd line of dev1 with getent.', 'getent passwd dev1', [{'out': '^dev1:x:1002:'}]),
@@ -101,17 +138,24 @@ K.lesson('practice', 'Practice: manage an account in the practice shell', f'''
     ('Lock the password of dev1.', 'sudo usermod -L dev1', [{'has': ['/etc/shadow', 'dev1:!$y$']}]),
     ('List the groups of dev1.', 'groups dev1', [{'out': '^dev1 : dev1 web$'}]),
     ('Delete dev1 together with its home folder.', 'sudo userdel -r dev1', [{'gone': '/home/dev1'}])])}
-{talk('Time to practise. The practice shell has its own account files, and its useradd, usermod and userdel change them just like the real tools. Create a user called dev one with a home folder, look at its line with getent, make a group called web and add dev one to it with usermod dash a capital G. Then give it a password with chpasswd, check the status, lock it, and finally remove the account and its home folder with userdel dash r. Look at slash etc slash group between the steps to see the files change.')}
 ''', kw=['useradd practice', 'usermod practice', 'account lab', 'chpasswd practice', 'userdel practice'])
 
 K.lesson('levels', 'Accounts and privilege from school to research', f'''
+<h3>Small keys</h3>
+<p>The real progress in this area consists of making the big key superfluous step by step. Instead of &ldquo;may do everything&rdquo; there are finely divided rights. A web server needs to be able to open a door with a number below 1024, and in former times it had to be root for that. Today it is given this one ability, and nothing else. They are called capabilities. A service gets an account that exists only as long as it is running. A person gets the great power for one hour, after somebody has agreed to it, and after that it is gone by itself.</p>
+<p>The idea behind it is called least privilege, and it is simple. Give everybody exactly what they need for their work, and no more. Not because you mistrust them, but because everybody makes mistakes, because laptops get stolen, and because an attacker who gets hold of a small key can open only a small door.</p>
 {ladder(
     '<p>Each person has their own account and password. Only administrators may use sudo, and they use it for one command at a time. Accounts for people who left are locked or deleted.</p>',
     '<p>Give rights through groups, not through individual sudo rules, and keep each sudoers.d rule as narrow as possible, with full paths. Avoid NOPASSWD for broad commands. A rule such as <code>(root) /usr/bin/vim</code> gives full root, because vim can start a shell. Service accounts use /usr/sbin/nologin and no password. Expire contractor accounts with <code>chage -E</code>.</p>',
     '<p>The Name Service Switch (/etc/nsswitch.conf) lets getent and every program read accounts from files, LDAP or SSSD, so large sites manage users centrally. PAM (Pluggable Authentication Modules, /etc/pam.d) decides how a login is checked, with password rules, lockouts after failed tries, and two-factor modules. sudo can log full session input and output, and its rules can live in LDAP.</p>',
     '<p>Password hashing has moved from MD5 crypt to SHA-512 crypt to yescrypt, a memory-hard function, because GPUs made fast hashes cheap to attack. Research on privilege separation, such as the OpenSSH design that splits a small privileged monitor from an unprivileged worker, and on Linux capabilities, which divide root’s power into pieces like CAP_NET_BIND_SERVICE, aims to make UID 0 matter less.</p>')}
 {scene('the intern with root', '<p>A startup gave every developer <code>ALL=(ALL) NOPASSWD: ALL</code> for convenience. A leaked laptop key let an attacker log in as one developer and become root at once. The fix moved rights into groups, replaced the blanket rule with narrow files such as <code>%deploy ALL=(root) /usr/bin/systemctl restart app</code>, turned on passwords for sudo, and sent auth.log to a central log server, where a failed sudo now raises an alert.</p>')}
-{talk('Here is the bigger picture. Good practice is to give rights to groups rather than to single people, and to keep every sudo rule as narrow as possible. Be careful, because some programs can escape to a shell, so allowing an editor or a pager through sudo can hand out full root power. Service accounts get the nologin shell and no password. In larger organisations accounts come from a central directory such as LDAP, which the name service switch makes look just like the local files, and PAM modules decide how logins are checked, including lockouts and two factor codes. Password hashes have moved to slow, memory hard functions such as yescrypt, because graphics cards can test billions of fast hashes per second. And the long term research goal is to make root less special, by splitting its power into smaller capabilities and by separating programs into privileged and unprivileged parts.')}
+<p>One trap is easily overlooked in this. If you allow somebody to start an editor as root, &ldquo;only for this one file&rdquo;, then in this editor they can open a shell, and then they are root. The same goes for <code>less</code>, for <code>find</code>, and for many others. A narrow rule with a powerful program in it is a wide one. So allow commands that do one thing, such as restarting a certain service, and for editing files take <code>sudoedit</code>, which was made for this.</p>
+<h3>A wrong belief: I am the only one here, so I might as well be root all the time</h3>
+<p>It would be convenient. No password, no &ldquo;Permission denied&rdquo;. But the refusal does not only protect you from others. It protects you from yourself. If you mistype as a normal user, it hits your own files. If you mistype as root, it hits the computer. And every program that you start has the same rights as you. A web page with a prepared picture then does not run with your small badge but with the key to the machine room. sudo is the short pause in which you can think again: do I really want this.</p>
+<h3>What you should take with you</h3>
+<ul><li>The kernel knows only numbers. The names stand in <code>/etc/passwd</code>, and the hashes in <code>/etc/shadow</code>.</li><li>0 is root, 1 to 999 are services, from 1000 on come people.</li><li>Groups always with <code>usermod -aG</code>. Without the a somebody loses all the others.</li><li>Locking closes only the password. Think of the SSH keys as well.</li><li>sudo asks for your own password and writes everything down. Change rules only with <code>visudo</code>.</li><li>Give each person their own account, and only as much power as the work requires.</li></ul>
+<p>Something for today: look at which accounts on your computer can sign in at all: <code>getent passwd | grep -v nologin | grep -v false</code>. Count them. For every line ask yourself whether you know who or what it is. Then type <code>sudo -l</code> and read what you are allowed to do. Most people have never looked at that.</p>
 ''', kw=['least privilege', 'sudo shell escape', 'nologin', 'chage -E', 'nsswitch.conf', 'LDAP', 'SSSD', 'PAM', 'yescrypt', 'Linux capabilities', 'privilege separation'])
 
 K.quiz('e', 'Which file lists the accounts and is readable by everyone?', ['/etc/shadow', '/etc/passwd', '/etc/sudoers', '/etc/users'], 1, 'Despite the name.', '/etc/passwd has no hashes any more.')

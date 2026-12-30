@@ -1,0 +1,67 @@
+// 8.6 Design ticket booking and flash sales
+// Program "flash" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Install the packages with npm install redis.
+// Run it with node flash.js (Node.js 22 or newer).
+
+// A flash sale: 5,000 people, 100 phones, one real Redis. First the careless way, then one script that cannot be interrupted.
+import { createClient } from "redis";
+
+async function connect() {
+  const line = createClient({ url: process.env.SD_REDIS_URL ?? "redis://127.0.0.1:6379/0" });
+  await line.connect();
+  return line;
+}
+
+const r = await connect();
+const TAKE = await r.scriptLoad(`
+if redis.call('SISMEMBER', KEYS[2], ARGV[1]) == 1 then return 'already' end
+if tonumber(redis.call('GET', KEYS[1])) < 1 then return 'sold out' end
+redis.call('DECR', KEYS[1])
+redis.call('SADD', KEYS[2], ARGV[1])
+redis.call('XADD', KEYS[3], '*', 'buyer', ARGV[1])
+return 'yes'
+`);
+
+async function careless(line, buyer) {
+  if (Number(await line.get("stock")) > 0) {                   // others look at the same moment
+    await line.decr("stock");
+    await line.xAdd("orders", "*", { buyer });
+    return "yes";
+  }
+  return "sold out";
+}
+
+async function script(line, buyer) {
+  return String(await line.evalSha(TAKE, { keys: ["stock", "buyers", "orders"], arguments: [buyer] }));
+}
+
+async function sale(way, buyers) {
+  await r.flushAll();
+  await r.set("stock", 100);
+  const answers = [], line = buyers.values();
+  const crowd = await Promise.all(Array.from({ length: 40 }, connect));
+
+  async function worker(con) {
+    for (const buyer of line) answers.push(await way(con, buyer));   // all workers take from the same line
+  }
+
+  await Promise.all(crowd.map(worker));
+  await Promise.all(crowd.map((con) => con.close()));
+  return answers;
+}
+
+const people = Array.from({ length: 5000 }, (_, n) => `p${n}`);
+await sale(careless, people);
+console.log("careless: more than 100 phones sold?", await r.xLen("orders") > 100, "  stock below zero?", Number(await r.get("stock")) < 0);
+
+const answers = await sale(script, [...people, ...people.slice(0, 300)]);   // 300 people press twice
+const count = (text) => answers.filter((a) => a === text).length;
+console.log("script:   sold", await r.xLen("orders"), "  stock", await r.get("stock"), "  answers:",
+  { "yes": count("yes"), "sold out": count("sold out") }, "  different buyers", await r.sCard("buyers"));
+console.log("asked again:", await script(r, await r.sRandMember("buyers") ?? ""));
+
+const first = (await r.xRange("orders", "-", "+", { COUNT: 1 }))?.[0];
+console.log("the first order waits in the stream:", first?.message.buyer.startsWith("p"), "and", await r.xLen("orders"), "orders are ready for the workers");
+await r.close();

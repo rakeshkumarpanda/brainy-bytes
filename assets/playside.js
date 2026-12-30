@@ -32,8 +32,11 @@
     javascript: 'js', playwright: 'ts',
     python: 'python', 'machine-learning': 'python', 'deep-learning': 'python', mlops: 'python', ai: 'python', nlp: 'python',
     'computer-vision': 'python', 'ml-maths': 'python', 'neural-networks': 'python', 'data-science': 'python',
-    cuda: 'cpp', golang: 'go', 'zero-trust': 'python', agents: 'python', rag: 'python'
+    cuda: 'cpp', golang: 'go', 'zero-trust': 'python', agents: 'python', rag: 'python', 'system-design': 'python'
   };
+  /* System Design shows its programs in the language that the reader picked (assets/sdlang.js) */
+  const PICKED = { java: 'java', javascript: 'js', typescript: 'ts', go: 'go', python: 'python' };
+  const langOf = folder => (folder === 'system-design' && PICKED[store.get('pk-lang')]) || SUBJECT_LANG[folder];
   const LANG_NAME = { java: 'Java', python: 'Python', c: 'C', cpp: 'C++', js: 'JavaScript', ts: 'TypeScript', cs: 'C#', go: 'Go' };
   const folderOf = href => { const m = /\/content\/([^/]+)\//.exec(new URL(href, location.href).pathname); return m ? m[1] : ''; };
 
@@ -250,9 +253,9 @@
   function defaultLang() {
     if (mode === 'host') {
       const f = document.getElementById('frame');
-      return SUBJECT_LANG[f ? folderOf(f.getAttribute('src') || '') : ''] || 'java';
+      return langOf(f ? folderOf(f.getAttribute('src') || '') : '') || 'java';
     }
-    return SUBJECT_LANG[folderOf(location.href)] || 'java';
+    return langOf(folderOf(location.href)) || 'java';
   }
 
   /* ---------- host: a Playground button in the chapter toolbar ---------- */
@@ -301,6 +304,9 @@
     });
     return (c.innerText || c.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+$/, '') + '\n';
   }
+  const put = d => { if (mode === 'child') parent.postMessage(d, location.origin === 'null' ? '*' : location.origin); else sendCode(d); };
+  /* for page scripts with their own button: PLAYSIDE.open('typescript', code, note) */
+  window.PLAYSIDE = { open(lang, code, note) { opener = document.activeElement; put({ lh: 'pg-try', lang: PICKED[lang] || lang, code, note }); } };
   /* one Try row per code block. Some blocks change their code when the reader picks another language tab,
      so the row is checked again each time the block changes: its label follows the code, and it hides for
      code that cannot run here */
@@ -321,10 +327,8 @@
       b.className = 'psd-try';
       b.onclick = () => {
         const l = b.dataset.lang, w = wrap(codeText(pre), l);
-        const d = { lh: 'pg-try', lang: l, code: w.code, note: noteFor(w.wrapped, l) };
         opener = b;
-        if (mode === 'child') parent.postMessage(d, location.origin === 'null' ? '*' : location.origin);
-        else sendCode(d);
+        put({ lh: 'pg-try', lang: l, code: w.code, note: noteFor(w.wrapped, l) });
       };
       row.appendChild(b);
       pre.insertAdjacentElement('afterend', row);

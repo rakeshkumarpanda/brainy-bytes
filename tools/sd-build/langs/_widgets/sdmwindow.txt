@@ -1,0 +1,24 @@
+//== java
+for (var event : stream) {
+@ti     long t = event.happened();   // or: the clock on the wall
+@st     long start = t - t % SIZE;
+@ad     count.merge(start, 1, Integer::sum);
+}
+//== typescript
+for await (const event of stream) {
+@ti   const t = event.happened;    // or: the clock on the wall
+@st   const start = t - (t % SIZE);
+@ad   count.set(start, (count.get(start) ?? 0) + 1);
+}
+//== go
+for event := range stream {
+@ti 	t := event.Happened       // or: the clock on the wall
+@st 	start := t - t%size
+@ad 	count[start]++
+}
+//== rust
+for event in stream {
+@ti     let t = event.happened;  // or: the clock on the wall
+@st     let start = t - t % SIZE;
+@ad     *count.entry(start).or_insert(0) += 1;
+}

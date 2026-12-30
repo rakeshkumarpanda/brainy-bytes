@@ -1,0 +1,28 @@
+//== java
+var rng = new Random(seed);
+while (!events.isEmpty()) {
+@pick     var event = ready.get(rng.nextInt(ready.size()));
+@run     event.run();
+@check     assert paidOut <= 100;
+}
+//== typescript
+const rng = seededRandom(seed);
+while (events.length > 0) {
+@pick   const event = ready[Math.floor(rng() * ready.length)];
+@run   event.run();
+@check   assert(paidOut <= 100);
+}
+//== go
+rng := rand.New(rand.NewPCG(seed, seed))
+for len(events) > 0 {
+@pick 	event := ready[rng.IntN(len(ready))]
+@run 	event.Run()
+@check 	if paidOut > 100 { panic("paid too much") }
+}
+//== rust
+let mut rng = StdRng::seed_from_u64(seed);
+while !events.is_empty() {
+@pick     let event = ready.choose(&mut rng).unwrap();
+@run     event.run();
+@check     assert!(paid_out <= 100);
+}

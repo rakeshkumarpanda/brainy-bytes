@@ -85,75 +85,129 @@ print("clock error after", hours, "hours:", round(ticks * err_per_tick, 4), "s")
 ''', stdin='23\n100\n')
 
 K.lesson('format', 'Sign, exponent and mantissa', f'''
-<p>A float is stored like scientific notation in base 2: a sign, a power of two, and the digits after the point. The leading 1 is not stored, which buys one extra bit for free.</p>
+<h3>The till that only knows whole coins</h3>
+<p>At a flea market the smallest coin is five cents. Somebody has written &ldquo;3 for 1 euro&rdquo; on a box of old postcards. You would like to have just one. A third of a euro is 33.333 and so on cents, and no coin exists for that. So you put down 35, and both of you are satisfied. Nobody would call that a mistake. But whoever did it a hundred thousand times and then compared the till with the calculation would be amazed.</p>
+<p>A computer has such coins as well. They are halves, quarters, eighths, sixteenths and so on, each half as large as the one before. Everything that can be put together from these is exact. Three quarters works, five eighths works. One tenth doesn&rsquo;t. It lies between two coins, and the machine takes the one that is nearer.</p>
+<p>With this in mind you can understand nearly every surprise in this chapter.</p>
+<h3>Three pieces in 32 compartments</h3>
+<p>How do you write down a very large and a very small number in the same number of compartments? In physics lessons you learned how: 6.02 times 10 to the power of 23. A few digits, and next to it a number that says where the point belongs. A <code>float</code> does the same, only with 2 instead of 10.</p>
 {fxs(
     fx('IEEE-754 value', 'value = (−1)<sup>S</sup> × 1.<i>f</i> × 2<sup><i>E</i> − bias</sup>', 'bias = 127 for float (8 exponent bits), 1023 for double (11 bits).', key=True),
     fx('Binary fraction', '0.b₁b₂b₃… = b₁ × ½ + b₂ × ¼ + b₃ × ⅛ + …', '1.00101₂ = 1 + ⅛ + 1/32 = 1.15625.'),
     fx('Exact or not', 'a decimal fraction is exact in binary only if its denominator is a power of 2', '0.625 = 5/8 is exact. 0.6 = 3/5 repeats for ever.'))}
+<p>The first formula contains three pieces. S is the sign, one compartment. E is the exponent, eight compartments. It says how far the point is to be pushed. So that there can be negative ones without a sign of their own, 127 is simply added. f are the digits after the point, 23 compartments, and they are called mantissa.</p>
+<p>One detail is pretty. In the binary system the first digit in front of the point is always a 1, for if it were a 0, you would push the point further. What is always the same doesn&rsquo;t have to be written down. In this way you get a 24th digit for nothing.</p>
 {table(['Format', 'Sign', 'Exponent', 'Mantissa', 'About this many decimal digits'], [
     ['FP64 double', '1', '11', '52', '16'], ['FP32 float', '1', '8', '23', '7'], ['TF32 (tensor cores)', '1', '8', '10', '3'],
     ['BF16', '1', '8', '7', '2 to 3'], ['FP16 half', '1', '5', '10', '3']])}
+<p>Five formats, and the difference is only how the compartments have been divided up. Compare the last two. Both have 16. FP16 spends ten of them on digits and five on the size. BF16 spends seven on digits and eight on the size. So the one is more accurate, the other reaches further. When training language models people mostly take BF16, because a number that is a little inaccurate does less harm there than one that is too large to be written down.</p>
 {viz('ieee')}
+<p>Type in a number and go through step by step. Begin with 6.75. It works out exactly. Then 5.6. At the end the animation shows what is really stored: 5.599999904632568. Then switch the format to FP16 and to BF16. The result moves to 5.6015625 and to 5.59375. That is the same number three times over, with three different sets of coins.</p>
+<h3>Large numbers have large gaps</h3>
+<p>The coins have one more property that is easily forgotten. Their size grows with the amount. Near 1 the distance between two neighbouring <code>float</code> values is about a ten-millionth. Near 1,000 it is a sixteen-thousandth. Near a million it is already a sixteenth, and near a hundred million it is 8. There you can no longer store 100,000,001. The nearest that exist are 100,000,000 and 100,000,008.</p>
+<p>That is the price for the fact that one format can hold both the size of an atom and the distance to the sun. It always has the same number of digits, and where they lie depends on how large the number is. If you count something in a <code>float</code>, visitors, water, money, ask yourself at some point how large the total will become, and how large the gap is there.</p>
 {note('The lecture 5 notes give 1.00101₂ = 1.5625. Adding the bits gives 1 + 0.125 + 0.03125 = 1.15625 = 37/32, which is the value the workbook uses.', 'warn')}
 ''', kw=['IEEE-754', 'sign', 'exponent', 'bias', 'mantissa', 'hidden bit', 'FP32', 'FP64', 'BF16', 'FP16', 'TF32'])
 
 K.lesson('encode', 'Encoding by hand', f'''
+<h3>Packing a suitcase with fixed compartments</h3>
+<p>You have a suitcase with 32 small compartments, and there are rules for how to pack. First the sign on the left. Then the size. Then the digits, until it is full. Whatever doesn&rsquo;t fit in any more stays at home. If you have packed it once by hand, you never have to do it again, but you know what is in it.</p>
 {steps('Lecture 5 example: 34.625 as a float', [
     'Integer part: 34 = 100010₂ (32 + 2).',
     'Fraction by doubling: 0.625 → 1.25 (1), 0.25 → 0.5 (0), 0.5 → 1.0 (1), so .101.',
     '34.625 = 100010.101₂ = 1.00010101 × 2⁵.',
     'Exponent field 5 + 127 = 132 = 10000100₂. Mantissa 00010101 followed by zeros.',
     eq('0 10000100 00010101000000000000000 = 0x420A8000')])}
+<p>Go through the first example with a pencil. The part before the point: 34 is 32 plus 2. The part after the point: always double it, and write down whether something appeared in front of the point. 0.625 becomes 1.25, so a 1. The rest, 0.25, becomes 0.5, a 0. Then 1.0, a 1, and nothing is left over. It has worked out.</p>
+<p>Then push the point to the left until only a single 1 is standing in front of it. You had to go five places. That is the exponent, plus 127, makes 132. In the suitcase you put 0, 132 and the digits after the point. The word at the end is the same thing in a shorter way of writing, in groups of four.</p>
 {steps('Why 5.6 is not exact', [
     '0.6 by doubling: 1.2 (1), 0.4 (0), 0.8 (0), 1.6 (1), then 0.6 again, so 0.1001 1001 1001…',
     '5.6 = 1.011001100110… × 2², exponent field 129.',
     'Round to 23 bits: word 0x40B33333.',
     eq('The float holds 5.599999904632568')])}
+<p>With 5.6 something different happens. You double 0.6, and after four steps you are at 0.6 again. So it goes on for ever, 1001 1001 1001. After 23 digits the suitcase is full, and the rest stays at home. That is the third of a euro.</p>
 {code('enc')}
+<p>The program does the same for four numbers and shows the result. Look at the word &ldquo;stored&rdquo; at the end of each line. The first three come back exactly as they went in. The fourth doesn&rsquo;t.</p>
+<h3>When a tiny mistake adds up</h3>
 {scene('the Patriot clock, Dhahran, 1991', '<p>On 25 February 1991 a Patriot air defence battery at Dhahran in Saudi Arabia failed to stop a Scud missile, which hit an Army barracks and killed 28 American soldiers. The US Government Accountability Office report (IMTEC-92-26) traced it to a software problem. The computer counted time in tenths of a second, and 1/10, like 0.6 above, has no exact binary form. Stored in a 24 bit register, each tenth was a tiny bit short. The battery had been running for over 100 hours, so the tiny error had added up to about 0.34 seconds, and the system looked for the Scud about 687 metres away from where it really was. Run the program below: the same chopping of 0.1 to 23 bits after the point gives the same 0.34 seconds.</p>')}
+<p>This happened, and people died of it. That is why it is worth looking at exactly what went wrong. The error in a single tenth of a second was one ten-millionth. Nobody would have noticed it, and nobody would have complained about it. But it always went in the same direction, and it was added up every tenth of a second, 3.6 million times in 100 hours.</p>
+<p>Those are the two ingredients to look out for. A small error that goes in both directions at random mostly cancels itself out. A small error that always goes in the same direction becomes a large one, if you only wait for long enough.</p>
 {code('patriot')}
+<p>Change the hours to 8. Then the error is 0.027 seconds. After a restart it is zero. The users had been warned about very long running times, but nobody had told them what very long meant. That too is a lesson from the report. It isn&rsquo;t enough to know that a program becomes inaccurate. You have to be able to say after what time.</p>
 {fxs(fx('Machine epsilon', 'ε = 2<sup>−mantissa bits</sup>', 'FP32: 2⁻²³ ≈ 1.19 × 10⁻⁷. The gap between 1 and the next float. Relative rounding error is at most ε ÷ 2.'))}
+<p>The last formula gives you a yardstick. For a <code>float</code> the relative error of a single step is about one part in ten million. If your result is a million, it may be off by about three hundredths. If you need cents in amounts of millions, <code>float</code> is the wrong suitcase.</p>
 ''', kw=['encode', '34.625', '5.6', 'rounding', 'machine epsilon', 'hex word'])
 
 K.lesson('arith', 'Adding floats, and why order matters', f'''
-<p>To add two floats the hardware lines up the exponents, adds the mantissas, normalises and rounds. Lining up shifts the smaller number right, and bits that fall off the end are lost.</p>
+<h3>Scales in the warehouse</h3>
+<p>In a warehouse there is a large scale for lorries. It shows whole kilos. You put a letter on it. It shows nothing. You put a second one on, a third, a thousandth, always one after another, and each time somebody writes down the number and starts from there again. It stays at zero, although twenty kilos of paper have gone over it. If you had first put the thousand letters in a sack, the scale would have shown 20.</p>
+<p>When adding, a graphics card is this scale. It has 24 digits. If one of the two numbers is very large, the last digit stands for something large too. Whatever is smaller than this disappears.</p>
 {steps('Homework: 5.75 + 0.375', [
     '5.75 = 101.11₂ = 1.0111 × 2². 0.375 = 0.011₂ = 1.1 × 2⁻².',
     'Align: shift 1.1 right by 2 − (−2) = 4 places, 0.00011 × 2².',
     'Add: 1.01110 + 0.00011 = 1.10001 × 2².',
     eq('110.001₂ = 6.125')])}
+<p>Before two numbers can be added, their points have to stand one below the other. You know that from primary school. The smaller number is pushed to the right for this. In the example by four places, and nothing is lost, because there is enough room. If it had to be pushed by 25 places, it would fall out on the right-hand side altogether.</p>
 {steps('Homework: 6.5 − 4.25', [
     '6.5 = 1.101 × 2², 4.25 = 1.0001 × 2², already aligned.',
     '1.1010 − 1.0001 = 0.1001 × 2².',
     eq('Normalise: 1.001 × 2¹ = 10.01₂ = 2.25')])}
 {code('order')}
+<p>In the first two lines the same three numbers are added, only the brackets are different. 3.14 in one case and 0 in the other. In the second case 3.14 is put on the lorry scale first, next to a one with twenty zeros. It has disappeared before the big number is taken away again. So with a computer it isn&rsquo;t true that you may add up in any order.</p>
+<p>And below that the most famous example. Ten times a tenth isn&rsquo;t one. Every single tenth is a little wrong, and after ten of them you can see it.</p>
 {viz('floatorder')}
+<p>Go through the list in all three orders. From left to right, each of the eight ones disappears next to the hundred million, and at the end there is 0 instead of 8. With the smallest first, they find each other before the large one comes, and the 8 survives. In pairs, as a graphics card does it, something else comes out again. The same numbers, three results. None of the three is broken.</p>
+<p>How large may the difference be then? There is a rough answer. If you add up a million numbers one after another, the errors can in the worst case add up to a million steps. In pairs, as on the card, every number takes part in only about twenty additions, because a million can be halved twenty times. So the sum from the card is in most cases more accurate than the one from the simple loop on the CPU. If the two differ, it is quite possible that the CPU is the one that is further away. Whoever takes the CPU as the truth without checking is measuring with a crooked ruler.</p>
 {note('A GPU reduction adds numbers in a different order from a CPU loop, so float sums can differ in the last digits. That is expected. Compare float results with a tolerance, never with ==.', 'exam')}
+<p>This note will save you many hours. You write a sum on the CPU and the same one on the card, compare them, and in the sixth digit they are different. The first thought is that there is a mistake in the kernel. There isn&rsquo;t. The card adds up in a different order. So never compare with <code>==</code>. Ask whether the difference is smaller than, say, a hundred-thousandth of the result.</p>
 {cu('fma.cu', FMA, {5: '__fmul_rn forces a separate multiply that is rounded before the add.', 6: 'fmaf computes a × b + c exactly and rounds once. GPUs do this in one instruction, counted as 2 FLOPs.', 12: 'With a = 1 + 2⁻¹², a² = 1 + 2⁻¹¹ + 2⁻²⁴. The 2⁻²⁴ term is lost by the separate multiply but kept by the FMA.'}, out='separate: 0\nfused:    5.960464478e-08')}
+<p>This last piece shows a helpful instruction. A graphics card can multiply and add in one go, and in doing so rounds only once at the end instead of twice. The result is more accurate and twice as fast. It is called FMA, and because it is two calculations in one, it counts as 2 FLOPs. You will need this 2 in every calculation of the next chapter.</p>
 ''', kw=['floating point addition', 'alignment', 'not associative', 'tolerance', 'FMA', 'rounding once'])
 
 K.lesson('special', 'Special values and precision on GPUs', f'''
+<h3>The parcel with no address</h3>
+<p>At the post office there are parcels which nobody can deliver. The address is missing, or it says &ldquo;next to the tree&rdquo;. They aren&rsquo;t thrown away. They get a red sticker, and from then on everybody who touches them knows: this isn&rsquo;t an ordinary parcel. And if somebody puts it into a sack with others, the entire sack gets a red sticker.</p>
+<p>With numbers there is this sticker as well. It is called NaN, not a number. It arises when somebody divides zero by zero or takes the root of a negative number. And it is contagious.</p>
 {table(['Exponent field', 'Mantissa', 'Meaning'], [
     ['0', '0', '±0'], ['0', 'not 0', 'subnormal (tiny numbers, no hidden 1)'], ['1 to 254', 'anything', 'normal number'],
     ['255', '0', '±infinity (overflow, 1 ÷ 0)'], ['255', 'not 0', 'NaN (0 ÷ 0, √−1)']])}
-<p><b>NaN spreads.</b> Any arithmetic with a NaN gives NaN, and NaN is not equal even to itself, so <code>x != x</code> is a classic NaN test (CUDA also has <code>isnan()</code>). One bad pixel or one division by zero in a long reduction turns the whole sum into NaN, which is often the first sign of a bug in a training run.</p>
-<p><b>Subnormals</b> fill the gap between 0 and the smallest normal float (about 1.18 × 10⁻³⁸ in FP32) by dropping the hidden 1. nvcc has a flag <code>-ftz=true</code> (flush to zero) that turns them into 0, and <code>--use_fast_math</code> switches it on together with faster, less accurate division, square root and sin or cos.</p>
-<p><b>Double precision costs more on most GPUs.</b> Fermi did 1 TFLOP/s single and 0.5 TFLOP/s double. Data center GPUs keep FP64 at half the FP32 rate: NVIDIA lists the H100 SXM at 67 TFLOPS FP32 and 34 TFLOPS FP64. Gaming GPUs run FP64 at 1/32 or 1/64 of FP32. Use double where accuracy needs it, for example long sums in scientific codes.</p>
+<p>The lines of the table show how it is done. Two values of the exponent have been set aside. With 0 the very tiny numbers begin, with 255 the special ones. All the others are ordinary.</p>
+<p>If a million values are added up and a single one of them is NaN, the sum is NaN. That is a nuisance, but it is meant well. It would be much worse if a sensible-looking number came out. In training a model it is often the first sign that something is wrong: the loss was 2.31, then 2.29, then nan, and from there on for ever.</p>
+<p>An odd property helps you to find it. NaN isn&rsquo;t equal to anything, not even to itself. If <code>x != x</code> is true, you have found one.</p>
+<p>The very tiny numbers at the lower edge are called subnormal. Between zero and the smallest ordinary number there would otherwise be a gap. They fill it, with fewer digits. With <code>-ftz=true</code> you can switch them off. It is hardly ever noticed in the result, and sometimes it is faster.</p>
+<h3>What twice as many digits cost</h3>
 {table(['GPU (NVIDIA figures, checked December 2026)', 'FP32', 'FP64', 'FP64 ÷ FP32'], [
     ['A100', '19.5 TFLOPS', '9.7 TFLOPS', 'about 1/2'],
     ['H100 SXM', '67 TFLOPS', '34 TFLOPS', 'about 1/2'],
     ['B200 (HGX B200 ÷ 8)', '75 TFLOPS', '37 TFLOPS', 'about 1/2']])}
-<p><b>Kahan summation</b> keeps a small correction c of the bits lost at each step: y = x − c, t = s + y, c = (t − s) − y, s = t. The error then stops growing with the number of terms. It costs 4 operations per element instead of 1, which on a memory bound GPU reduction is almost free.</p>
+<p>In a card for data centres a <code>double</code> runs at about half the speed of a <code>float</code>. That is a fair price. In a card for games it is a thirty-second or a sixty-fourth. If you accidentally write a <code>2.0</code> instead of <code>2.0f</code> in a kernel, the whole expression is calculated in double precision. On an expensive card you don&rsquo;t notice it. On the one at home your kernel is suddenly a great deal slower, and the reason is a missing letter.</p>
+<h3>The note with the small change</h3>
+<p>There is a clever way of adding accurately without changing the format. Next to the total, keep a slip on which you write what got lost in the last step. With the next number you add this small change first. In 1965 William Kahan published it, and that is why it is called after him.</p>
 {code('kahan')}
+<p>100,000 times a tenth, in FP32. The ordinary sum comes to 9,998.56, so nearly one and a half is missing. With the slip it is 10,000.0. It costs four calculations per number instead of one. That sounds expensive. But you will see in the next chapter that a card has nothing better to do during a sum anyway. It is waiting for the memory. So the accuracy costs practically nothing.</p>
 {note('Never compile Kahan summation with flags that let a compiler reassociate floating point maths, such as -ffast-math for gcc or clang host code. The compiler may simplify (t − s) − y to 0 and quietly remove the correction.', 'warn')}
 ''', kw=['NaN', 'infinity', 'subnormal', 'flush to zero', 'use_fast_math', 'double precision cost', 'Kahan summation'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Coins, suitcases and scales</h3>
 {ladder(
     '<p>A float is a number in scientific notation with a fixed number of digits. Some numbers, like 0.1, cannot be written exactly, so tiny errors appear.</p>',
     '<p>value = (−1)^S × 1.f × 2^(E − bias). Float 1/8/23, bias 127. Align, add, normalise, round. Order changes sums.</p>',
     '<p>Mixed precision: store in FP16 or BF16, multiply on tensor cores, accumulate in FP32 (chapter 9.1). Watch overflow in FP16 (largest 65,504) and use loss scaling in training.</p>',
     '<p>FP8 (E4M3 and E5M2) on Hopper and FP4 on Blackwell use per block scale factors to keep the range. Deterministic reductions fix the summation order so results repeat bit for bit.</p>')}
+<h3>A second example: the glacier water of Sogn</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At the end of a side arm of the Sognefjord in the west of Norway a small power station uses the water from the glacier. Ingrid looks after it. A sensor reports ten times per second how many cubic metres have gone through since the last time, and a program adds everything up so that at the end of the year it is known how much water has gone through the turbine. For years this ran on an old computer. Now her colleague Håkon has rewritten it for a graphics card, because there are now forty sensors.</p>
+<p>After two weeks the numbers no longer agree with those of the old computer. At first they differ by a little, then by more and more. Towards the end of the third week the total stands still. Water is flowing, the turbine is turning, and the total doesn&rsquo;t change by a single cubic metre.</p>
+<p>Håkon looks for the mistake in the sensor, then in the cable, then in the kernel. Ingrid looks at the number. It says 16,777,216. &ldquo;That&rsquo;s a strange number to stop at,&rdquo; she says. &ldquo;It&rsquo;s so round.&rdquo; He looks at her. &ldquo;It isn&rsquo;t round at all.&rdquo; &ldquo;Yes it is,&rdquo; she says, &ldquo;for him.&rdquo; She points to the computer.</p>
+<p>2 to the power of 24. Up to there a <code>float</code> can count every whole number. After that the gap between two neighbours is 2. Each measurement was about 1 cubic metre, or a little less, and 16,777,216 plus 1 is rounded back to 16,777,216. The letter on the lorry scale.</p>
+<p>The old computer had used a <code>double</code>. He could do that again. Instead they do two things. Every minute is added up for itself, with small numbers, and only the sum of each minute goes into the big total, which is a <code>double</code>. Now each letter goes into the sack first. The numbers agree again up to the last cubic metre.</p>
+<p>Ingrid has had 16777216 printed on a coffee mug. New people ask her what it is. &ldquo;That&rsquo;s how far you can count,&rdquo; she says, &ldquo;if you only have one suitcase.&rdquo;</p>
+<h3>A wrong belief: computers calculate exactly</h3>
+<p>They calculate reliably. The same thing in the same order gives the same result every time. But with fractions they calculate in coins, and between two coins there is nothing. That isn&rsquo;t a fault of cheap devices. Every pocket calculator, every spreadsheet and every weather forecast does it. The art doesn&rsquo;t lie in avoiding rounding, it lies in knowing how large it can become. Add small things to small things first, don&rsquo;t compare with <code>==</code>, and be suspicious when a total stands still.</p>
+<h3>What you should take with you</h3>
+<p>A <code>float</code> is a sign, a size and 23 digits after the point, with a one in front that nobody writes down. What can be put together from halves, quarters and eighths is exact, everything else is rounded. When adding, the smaller number is pushed, and whatever falls out on the right is gone. So the order changes the result, and a card has a different order from a CPU. NaN infects everything that it touches. And small errors that always go in the same direction become large.</p>
+<p>Something for today: open a spreadsheet or Python and type in <code>0.1 + 0.2 == 0.3</code>. Then <code>0.5 + 0.25 == 0.75</code>. The first is false, the second is true. Explain to somebody with coins why.</p>
 ''', kw=['ladder', 'mixed precision', 'FP8', 'loss scaling', 'deterministic'])
 
 K.quiz('e', 'How many exponent bits does a float have?', ['5', '8', '11', '23'], 1, '1/8/23.', '8 bits, bias 127.')

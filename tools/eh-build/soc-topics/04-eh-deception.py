@@ -85,16 +85,25 @@ print("Decoys do not replace rules, but almost every decoy alert deserves immedi
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why set traps for intruders', f'''
-{talk('Most detection looks for bad activity hidden among millions of good events, which is why false alarms are common. Deception turns this around. Defenders place things that no honest person or program ever needs to touch: a decoy server, a fake file, a fake password or key, an account that nobody uses. Then any touch at all is suspicious. The idea is old. In 1986 Clifford Stoll, an astronomer looking after computers at Lawrence Berkeley Laboratory, followed up a 75 cent difference in the computer accounts and found an intruder. To keep the intruder connected long enough to trace the call, he created a set of convincing fake files about a made up project. The intruder took the bait, and the trace led to a group in Germany. Stoll told the story in the book The Cuckoo’s Egg. Today the same ideas are cheap and easy: decoy hosts, honeytokens and honey accounts.')}
+<h3>Flour on the lid of the biscuit tin</h3>
+<p>Every evening biscuits are missing. Nobody was there. The father could sit up all night and watch the kitchen. Everybody goes into the kitchen, for water, for the cat. He would have to think about each one, &ldquo;Is it this one?&rdquo;</p>
+<p>Instead he dusts a little flour on the lid. In the morning somebody has white fingers. The flour asks no questions, and it does not make mistakes. Nobody has any reason for touching this lid at night other than the one.</p>
+<p>This is the whole idea of deception. Everywhere else one searches for something bad among a million good things. Here one puts something down with which nobody has any honest business. After that every touch counts.</p>
 {risk('Without deception, an intruder who moves quietly using normal tools can explore for days. Decoys give defenders a high confidence alarm early in that exploration, before real data is reached.')}
 {wwh('Deception means placing decoys, such as fake servers, files, credentials and accounts, that raise an alert when touched.',
      'Honest users never touch them, so alerts are almost never false, and intruders exploring a network often trip them early.',
      'Place a few realistic decoys and honeytokens where an intruder would look, connect them to the SIEM, keep them believable, and practise the response.')}
+<h3>75 cents</h3>
+<p>In 1986 the astronomer Clifford Stoll was looking after computers at a laboratory in Berkeley, because there was no money for astronomy just then. In the accounts 75 cents were missing. He could have rounded it up. Instead he looked for it, and at the end of it there was somebody who had been going in and out at night and was looking for military documents.</p>
+<p>One wanted to trace the line, but he always hung up too soon. So Stoll wrote stories. A made-up project with a secretary, forms, and long, boring reports. The stranger was delighted and read for hours. That was long enough. The trail led to Hanover. He had read his way into a trap that was made of nothing but dull office paper.</p>
 {viz('ehdecoy')}
+<h3>Which visit is it</h3>
+<p>In the animation somebody is sitting on a laptop and is looking around. PC-03, SQL-TEST, PC-02. Each of these visits looks like ordinary work. No rule strikes, and it is right not to. With the fifth he gets to <code>FS-OLD</code>. This one is made of cardboard. At this moment it is clear that somebody is walking around here.</p>
+<p>Move the regulator to zero. He reaches the real data, and nobody knows anything. Then to three. The second visit already hits. The decoys have not become better, there are only more of them.</p>
 ''', kw=['deception', 'decoys', 'honeypot', 'honeytoken', 'honey account', 'Clifford Stoll', 'The Cuckoo’s Egg', 'Lawrence Berkeley Laboratory', 'high confidence alerts'])
 
 K.lesson('kinds', 'Kinds of deception', f'''
-{talk('Deception comes in many sizes. A honeypot is a whole decoy system, such as a fake server. Low interaction honeypots only pretend to offer a service and record connection attempts. High interaction honeypots are real systems that let an intruder do more, which teaches more but needs careful isolation. Honeytokens are small bait items: a fake API key, a fake document that calls home when opened, a fake database row, or a fake entry in a password file. Honey accounts are directory accounts that nobody uses. Honeynets are whole decoy networks, the focus of the Honeynet Project since 1999.')}
+<h3>From the scarecrow to the dummy flat</h3>
 {table(['Kind', 'Example', 'Effort', 'What an alert means'], [
     ['Low interaction honeypot', 'OpenCanary pretending to be a file server', 'Low', 'Something on the network is exploring'],
     ['High interaction honeypot', 'A real, isolated server watched closely', 'High', 'Detailed view of an intruder’s actions'],
@@ -102,49 +111,91 @@ K.lesson('kinds', 'Kinds of deception', f'''
     ['Honeytoken: document', 'A Word file that contacts a server when opened', 'Very low', 'Someone opened a file they had no reason to'],
     ['Honey account', 'An AD account with an attractive name, never used', 'Low', 'Someone is using or testing stolen or listed credentials'],
     ['Internet honeypot', 'Cowrie on a public address', 'Medium', 'Who scans the internet, and what they try']])}
+<h3>Little effort first</h3>
+<p>One can build a complete false flat with furniture, letters in the letter box and a light that goes on in the evening. This teaches you a lot about the burglar, how he goes about it, what he looks at first. But one has to make sure that he cannot get from there into the real flat, and somebody has to be watching all the time. This is for people whose profession it is.</p>
+<p>Or one puts an envelope in a drawer, on which there stands &ldquo;Bank details&rdquo;, and if it is opened, a bell rings at your place. This takes five minutes. In the table it is the honeytoken. For most companies the second and the fourth line are all they will ever need.</p>
+<p>The nicest thing about a false key for the cloud is that it cannot do anything. It opens nothing. Whoever tries it out has done no damage and has told you that they are there, and from where.</p>
 ''', kw=['honeypot', 'low interaction', 'high interaction', 'honeytoken', 'canary token', 'honey account', 'honeynet', 'Honeynet Project', 'OpenCanary', 'Cowrie'])
 
 K.lesson('place', 'Where to place decoys', f'''
-{talk('A decoy only works if an intruder finds it before they find what they want. Think about how someone exploring your network would look around: lists of servers, shared folders, saved passwords, scripts and config files, cloud keys, admin accounts. Put decoys in those places, and make them look real, with believable names, sizes and dates. Even a handful helps a lot. The program below shows the chance that someone visiting a few hosts at random touches at least one decoy.')}
+<h3>Where would you look</h3>
+<p>You are in a strange house and are looking for the jewellery. Not in the garage. In the bedroom, second drawer. Everybody looks there. So the flour has to be there.</p>
+<p>In a network somebody first looks at the list of all servers. Then the shared folders. Then everything that has &ldquo;password&rdquo;, &ldquo;admin&rdquo; or &ldquo;backup&rdquo; in its name. Then small scripts, in which people are fond of forgetting keys. Put your decoys there, where a curious person comes past, and not where there is room.</p>
 {run('odds')}
+<h3>How probable is a hit</h3>
+<p>A network with 200 computers, and five of them are decoys. If somebody visits 20 of the 200 by chance, then they touch at least one with a probability of 41 percent. With 50 it is 77.</p>
 {eq('P(touch at least one decoy) = 1 &minus; C(N &minus; d, m) / C(N, m)')}
+<p>The formula calculates the opposite and subtracts it from one. &ldquo;How probable is it that all the visits go past the decoys?&rdquo; With ten decoys and 50 visits this is only 5 percent.</p>
+<p>And this is the bad case, in which he goes about it blindfolded. Nobody does. If a decoy is called <code>FS-FINANCE-OLD</code>, then he will not visit it as his fiftieth but as his third.</p>
 {run('tokens')}
+<h3>Each envelope has a number</h3>
+<p>Four false keys, and each is a different one. One lies in a table for the finance department, one in the browser of a laptop, one on an old page of the wiki, one in a repository. Beside each it is noted where it lies.</p>
+<p>Then somebody tries out the one with <code>06E9</code>. Now one does not only know that somebody is there. One knows where they have been reading, in the repository with the scripts. If one had used the same key four times, one would now be standing there and guessing. This little bit of bookkeeping turns an alarm into a signpost.</p>
 {steps('Placing a decoy well', ['Pick a spot an intruder would explore, such as a server list, a share or a script.',
        'Make the decoy believable: realistic name, contents and age.',
        'Give each placement a unique token, so an alert also tells you where it was found.',
        'Connect the alert to the SIEM with a high priority.',
        'Tell only the people who need to know, and record every decoy in a private register.'])}
+<h3>It has to look tired</h3>
+<p>A new folder called <code>TOP SECRET PASSWORDS</code> with today&rsquo;s date is not believed by anybody. Real things are boring. <code>backup_old_2</code>, last changed in 2021, with a spelling mistake in it. Take a real example from your own house and copy its shabbiness.</p>
+<h3>Looking after them</h3>
+<p>A decoy that was placed three years ago and that nobody has thought of since is probably dead. The server was moved, the alert goes to somebody who has left, the certificate has expired. It is still standing there and gives everybody a good feeling.</p>
+<p>So once a quarter somebody goes round and touches each of them on purpose. Does the bell ring? With whom? How long did it take? This is ten minutes for each decoy. Do not announce it to the people who receive the alerts. Then you find out two things at the same time, whether the flour is still on the lid, and whether anybody looks at the fingers in the morning.</p>
 ''', kw=['decoy placement', 'believability', 'unique tokens', 'probability', 'combinations', 'lateral movement', 'discovery', 'decoy register'])
 
 K.lesson('accounts', 'Honey accounts and credentials in Active Directory', f'''
-{talk('Honey accounts are one of the easiest and strongest decoys inside a Windows domain. Create an account with an attractive name, such as an old SQL admin, give it a long random password, never use it, and alert on any sign in attempt or Kerberos ticket request for it. Microsoft Defender for Identity can tag accounts as honeytokens and alert on their use automatically. You can also leave fake saved credentials or scripts that mention the account in places an intruder might search. Make sure the account has no real rights, so even if someone did manage to use it, nothing could be done with it.')}
+<h3>The colleague who does not exist</h3>
+<p>In the staff list there is a Mr Petersen. Technician, second floor, extension 219. Nobody has ever seen him, for he does not exist. If somebody calls and says, &ldquo;I spoke with Mr Petersen yesterday,&rdquo; then one knows a great deal about this caller.</p>
+<p>In the register of the company one creates such an account. It gets a name that sounds promising, <code>svc_sql_admin_old</code>. A password that nobody knows. And no rights at all, so that nothing happens even if everything goes wrong.</p>
 {run('honey_account')}
+<h3>Two lines from PC-31</h3>
+<p>Somebody has asked for a ticket for this account. Nobody works with it. So <code>PC-31</code> is the place where somebody is sitting, or where something is running that does not belong there. One does not have to look for anything else first. One goes to PC-31.</p>
+<p>There is one harmless possibility that one should know. Some programs for tidying up go through all the accounts in turn, once a quarter. Then it rings as well. Write down these programs beforehand, otherwise in March you will wake up half of the department.</p>
+<p>And tell the two or three people who look after the register. Not everybody. But if nobody knows, then one day a diligent colleague will tidy up Mr Petersen.</p>
 ''', kw=['honey account', 'Active Directory', 'event 4768', 'event 4769', 'event 4625', 'Defender for Identity honeytoken', 'fake credentials', 'no rights'])
 
 K.lesson('internet', 'Internet facing honeypots and what they teach', f'''
-{talk('A honeypot on a public address shows what the internet throws at every server: constant scans, guesses at common usernames and passwords, and attempts to use known flaws. Cowrie is a popular SSH and Telnet honeypot, and T-Pot from Deutsche Telekom Security bundles many honeypots with dashboards. The lessons are practical. If honeypots see thousands of guesses for root, admin and pi every day, your real servers must not allow those accounts to sign in with passwords. Run internet honeypots only on separate, isolated machines or cloud accounts, never on your company network, and check your provider’s rules first.')}
+<h3>A letter box on the main road</h3>
+<p>One can also put a decoy outside, on the open internet, where everybody comes past. There it is no use as an alarm. It rings all the time. But it teaches you what the weather is like out there.</p>
 {run('honeypot_log')}
+<h3>What they try</h3>
+<p><code>root</code> twice, <code>admin</code>, <code>pi</code>, <code>ubuntu</code>. These are the names that everybody tries who tries doors. <code>pi</code> is the user of a small hobby computer. So somewhere there are enough of them on which nobody has changed anything for it to be worthwhile.</p>
+<p>This list is the most honest consultant that you can have, and it costs nothing. It says, &ldquo;This is precisely what is being tried on your real servers as well, tonight.&rdquo; If root cannot log in with you and there are only keys, then the whole list is noise.</p>
 {note('A honeypot must never be used to attack back, and data it records may include personal data about the people connecting. Ask your legal or privacy team before running one, and keep it isolated from everything else.', 'warn')}
+<h3>Never in your own house</h3>
+<p>Such a thing belongs with some provider, on a machine of its own, that has nothing to do with yours. You are inviting burglars to come in. You do not do that in your own hallway, not even if the hallway is made of cardboard. And ask the provider beforehand. Some of them do not allow it.</p>
 ''', kw=['internet honeypot', 'Cowrie', 'T-Pot', 'SSH honeypot', 'scanning', 'default accounts', 'isolation', 'no hack back', 'privacy', 'legal'])
 
 K.lesson('engage', 'MITRE Engage and planning deception', f'''
-{talk('MITRE Engage, released in 2022 as the successor to MITRE Shield, is a free framework for planning adversary engagement, which covers denial, meaning stopping intruders, and deception, meaning showing them false information. It helps you decide what you want to learn or achieve, which activities fit, and how to measure them. For most organisations, the goal is simple: early, reliable detection. More advanced teams use high interaction environments to study intruders’ methods safely, which needs legal advice, isolation and strict rules.')}
+<h3>What does one actually want to achieve</h3>
+<p>One can lay a trap in order to scare somebody off, in order to notice them, or in order to observe them. These are three different traps. For the first a sign is enough. For the second a bell. For the third one needs patience, a lawyer and a very good lock on the door behind.</p>
 {run('precision')}
+<h3>Two percent and one hundred</h3>
+<p>A good behaviour rule, 400 alerts, six real. The decoy server, three alerts, all three real. The honey account, two of two.</p>
+<p>With the first one somebody sits there all day long and sorts. With the others one jumps up. Both are needed, since the decoy only sees somebody who touches it. Whoever happens to go straight to the goal gets past it. But for the ratio of effort to benefit there is nothing better in this whole section.</p>
 {versus('Detection rules and decoys', ['', 'Behaviour rules', 'Decoys'], [
     ['False alarms', 'Some, needs tuning', 'Almost none'],
     ['What they cover', 'Many kinds of activity', 'Only what touches the decoy'],
     ['Effort', 'Ongoing writing and tuning', 'Small setup, occasional refresh'],
     ['Best use', 'Broad coverage', 'High confidence early warning']],
     'Use both. Decoys are a cheap, reliable extra layer.')}
+<h3>Is that allowed</h3>
+<p>In one&rsquo;s own network, yes. One is not luring anybody in, they are already inside. One does not write anything on it that would be a trap for honest people. A folder &ldquo;Christmas bonuses 2026&rdquo; is opened by half of the staff, and then you have caught 40 people who were curious and nobody who was dangerous. That was not flour on the biscuit tin, it was flour on the door handle.</p>
+<h3>Curiosity is not a crime</h3>
+<p>Sooner or later one of your own people will touch a decoy. Somebody was looking for an old file and clicked their way through the folders. The alert is loud, and two people from security are standing beside the desk.</p>
+<p>How this conversation goes decides a lot. &ldquo;This is a trap that we set for burglars. You have just shown us that it works, thank you. How did you come across it?&rdquo; Then the colleague laughs and tells everybody at lunch, and nobody knows precisely where the others are. If on the other hand somebody is treated like a suspect, then from the next day onwards half of the company will be afraid of opening a folder. Then you have caught nobody and have lost something.</p>
 ''', kw=['MITRE Engage', 'MITRE Shield', 'adversary engagement', 'denial', 'deception planning', 'precision', 'early warning'])
 
 K.lesson('detect', 'Deception signals', f'''
+<h3>Five bells of the best kind</h3>
 {detect('Decoy alerts', [
     ['Connection to a decoy server', 'OpenCanary or a commercial decoy, SIEM', 'Find the source host and isolate it'],
     ['Honeytoken key used', 'Cloud audit logs, Canarytokens alert', 'Find where that token was placed and how it leaked'],
     ['Decoy document opened', 'Canarytokens alert', 'Check who had access to that folder'],
     ['Honey account sign in or ticket request', 'Domain controllers, Defender for Identity', 'Investigate the source host'],
     ['Decoy database row read', 'Database audit logs', 'Check the application or user that read it']])}
+<p>With all the five the first action is the same. Do not think about whether it is real. Find out from where it came, and look at that computer. This is what is so relaxing about it.</p>
+<p>But do not immediately cut off everything that you see. If he touched the decoy, then he has been there for a while. Take ten minutes to ask what else this computer did today. Otherwise you catch one hand and do not see the other one.</p>
 {attck([
     ['Remote services (T1021)', 'Detect: connections to decoy hosts.'],
     ['Unsecured credentials (T1552)', 'Detect: use of planted fake credentials and keys.'],
@@ -153,6 +204,8 @@ K.lesson('detect', 'Deception signals', f'''
 ''', kw=['decoy alerts', 'Canarytokens', 'T1021', 'T1552', 'T1087', 'T1018'])
 
 K.lesson('setup', 'Setting it up: decoys in your lab', f'''
+<h3>Flour for the evening</h3>
+<p>The first of these decoys is finished before your tea is cold.</p>
 {setup('Free deception in a home lab', [
     ['A honeytoken in minutes', 'Visit canarytokens.org, choose a token type such as a Word document or a fake AWS key, enter your email address for alerts, and place the token in a lab folder.'],
     ['OpenCanary', 'On a lab Linux machine: <code>pip install opencanary</code>, then <code>opencanary --copyconfig</code> to create <code>/etc/opencanaryd/opencanary.conf</code>. Turn on a few services such as SMB or HTTP, and start it with <code>opencanaryd --start</code>.'],
@@ -160,25 +213,50 @@ K.lesson('setup', 'Setting it up: decoys in your lab', f'''
     ['Honey account', 'In your lab domain from Identity 2.1: <code>New-ADUser -Name svc_sql_admin_old -AccountPassword (Read-Host -AsSecureString) -Enabled $true</code>, then a SIEM rule for any event that names it.'],
     ['Record your decoys', 'Keep a private list of every decoy, where it is and who knows about it.']])}
 {lab('In your lab, start OpenCanary on one machine, then from another lab machine connect to it with a browser or a file share. Find the alert in your SIEM and note how long it took to appear. Then open your Canarytokens document and check the email alert.')}
+<h3>The list in the safe</h3>
+<p>The last point in the instructions is taken seriously by nobody and is regretted by everybody. Write down where which decoy is. Otherwise the following happens. In three years there is an alert, everybody is running, and after two hours somebody says, &ldquo;Wait, wasn&rsquo;t that ours?&rdquo; Or a new colleague finds the false key, takes it for a real one, and starts a big investigation into how it got there. With a list these are both a short telephone call.</p>
 ''', kw=['setup', 'canarytokens.org', 'OpenCanary', 'opencanaryd', 'opencanary.conf', 'New-ADUser', 'honey account', 'SIEM integration', 'lab'])
 
 K.lesson('teams', 'Red, Blue and Purple with deception', f'''
+<h3>The visitor who does not know</h3>
 {teams('With written permission and without being told where decoys are, explores the test network as an intruder would, so defenders learn which decoys get touched first.',
        'Places, maintains and refreshes decoys, keeps the register private, and responds to every decoy alert at once.',
        'Reviews which decoys were found, which were ignored, and how fast the response was, then moves or redesigns decoys to sit on likely paths.')}
+<p>In this exercise Red really does not know anything. They are told, &ldquo;There may be decoys. Behave as usual.&rdquo; Then one watches.</p>
+<p>In one company there were eight. Two were found within the first hour. Six never. All six were on a network that nobody had come upon, because Red had found the way through the printers. So they were put in the wrong place. Now two of them are standing next to the printers.</p>
+<p>And afterwards one asks Red, &ldquo;Did you suspect anything?&rdquo; &ldquo;With the one, yes,&rdquo; they said. &ldquo;It answered too quickly. Real servers from 2015 are slow.&rdquo; So this one was given a small pause.</p>
 ''', kw=['red team', 'blue team', 'purple team', 'decoy testing'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows what a honeypot is and why decoy alerts are trustworthy. A student places honeytokens and runs OpenCanary. A professional runs deception across a company and ties it to response playbooks. An expert designs engagement operations with MITRE Engage and learns from intruders safely.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>What decoys are, The Cuckoo’s Egg, why false alarms are rare.</p>',
     '<p>Canarytokens, OpenCanary, a honey account, SIEM alerts.</p>',
     '<p>Decoy placement on likely paths, unique tokens, a private register, response playbooks.</p>',
     '<p>MITRE Engage planning, high interaction environments with legal review, research honeynets.</p>')}
 {grow('Explain why decoys give trustworthy alerts.', 'Set up honeytokens and a decoy server.', 'Run a deception programme.')}
+<h3>A calculation with five envelopes</h3>
+<p>Setting up five decoys costs a day, let us say 600 dollars, and then an hour a month for looking whether they are still alive.</p>
+<p>Somebody gets in. Without decoys he is noticed after ten days on average. With five he touches one with a probability of 41 percent as soon as he has visited 20 computers. That is on the first or the second day. And if not on the first 20, then on the next. After 50 it is 77.</p>
+{f"Average with decoys, roughly: {0.77*2 + 0.23*10:.1f} days instead of 10"}
+<p>This is a rough estimate, and it is on the cautious side, since people do not look around by chance. Even so it is six days fewer for 600 dollars. Hardly any other line in the budget can do this.</p>
+<h3>A second example: the orchid house in Loja</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Loja, in the mountains in the south of Ecuador, grow more species of orchid than almost anywhere else. In a private garden there Marisol Quizhpe looks after a glasshouse with 900 plants. Some of them exist only on one single mountain. Collectors pay for such a plant what a teacher earns in a year.</p>
+<p>Every few months one was missing. On Sundays there were 300 visitors, all of them bending over plants, for that is what they come for. &ldquo;I could not watch 300 people bending over,&rdquo; says Marisol. &ldquo;Everybody looks as if they were about to pinch something.&rdquo;</p>
+<p>Her nephew studies botany and had an idea. In a corner in which one can hardly be seen they put a plant that looked shabby. An ordinary orchid, there are thousands of them. On the small sign they wrote a Latin name that does not exist, and below it in small letters, &ldquo;Only known specimen, not yet described. Please do not photograph.&rdquo; No visitor would notice it. It was not even beautiful. Only somebody who knows about such things would stop there.</p>
+<p>Beneath the pot there was a small switch from an old doorbell.</p>
+<p>At first they had put it near the entrance. There a child picked it up on the very first Sunday. So they learned something about places. Then the sign had been too beautiful, freshly printed. The nephew left it lying outside in the rain for a week.</p>
+<p>On the fifth Sunday it rang in Marisol&rsquo;s office. A gentleman in a light coloured suit, very cultivated. He had discussed soil with her half an hour before. The plant was in an umbrella. She did not run after him at once. She first looked at which way he took, and who was waiting outside. There were two of them, with a cool box, and in it there were four plants from another garden.</p>
+<p>There are now three of these pots, each with a different invented name. Marisol has the list at home. When someone writes to her from abroad and asks about a certain Lepanthes, she looks it up. If it is the one from the third pot, then she knows that he has spoken to somebody who was standing in the corner behind the ferns.</p>
+<p>Last year a professor from Quito nearly wrote an article about one of the three. He was very excited on the telephone. &ldquo;It was hard for me to tell him,&rdquo; says Marisol. Since then the owner of the garden has also had a copy of the list.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If somebody notices that it is a decoy, then it has failed.&rdquo; On the contrary. Somebody who knows that one of the drawers is dusted with flour becomes slow. They open none without looking at it three times. They no longer dare to try out the key that they have found, since it might be the wrong one. Many attackers are used to nobody watching. Merely the possibility makes the house a different one.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Find a place in your home that nobody except you has any reason to touch. Lay a hair across the crack of a drawer, like in old films. After a week look at whether it is still there. If yes, then you have learned how it feels when a decoy is quiet. If not, then you have an interesting conversation ahead of you, probably with the cat.</p>
+<p>Then look at canarytokens.org. In five minutes you can create a document there that sends you an email if somebody opens it. Put it into a folder and call it something tired. And then write on a sheet of paper where it is.</p>
 {recap([
     '<b>Why</b>: honest users never touch decoys, so alerts are trustworthy. Clifford Stoll used decoy files in 1986.',
     '<b>Kinds</b>: low and high interaction honeypots, honeytokens, honey accounts, honeynets.',

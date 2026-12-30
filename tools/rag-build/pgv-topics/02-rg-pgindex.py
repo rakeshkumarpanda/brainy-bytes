@@ -150,65 +150,144 @@ DROP INDEX CONCURRENTLY chunks_embedding_idx;'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'From a table to an index', f'''
-{talk('Without an index, every vector query reads every row. That is exact and fine for a few thousand rows. For millions you build an approximate index, almost always HNSW. Building one is like a school making a seating chart on the first day: each child who walks in looks around, finds a few classmates who are most alike, and sits near them. The more carefully each child looks, the better the chart, and the longer the first day takes. In pgvector, how carefully each row looks is ef_construction, and how many neighbours it keeps is m.')}
+<h3>The first day at a new school</h3>
+<p>On the first day thirty children come into an empty classroom one after another. The teacher does not assign the seats. Each child looks around, talks to those who are already there, and sits down beside the ones who are most similar to them. One likes dinosaurs, another football.</p>
+<p>A child in a hurry talks to two others and sits down. Perhaps the best friend would have been in the back row, but they did not get that far. A child who takes their time talks to twenty others and ends up in exactly the right place. If all of them take their time, the seating is excellent in the end, but the morning is over.</p>
+<p>In the same way an HNSW index is built. Each row of the table is a child. How many others it looks at before it sits down is called ef_construction. How many friends it holds on to is called m.</p>
+<h3>Why the building deserves its own chapter</h3>
+<p>You know from the chapter on HNSW how a search works. Building seems to be only the preparation. In practice this is where most of the trouble happens. The build takes three hours in place of ten minutes, because a setting was forgotten. The table is locked in the meantime, and the shop cannot save any orders. The index is finished at last, and the query does not use it, because a sign in the SQL is different. All of this can be avoided if you know what goes on.</p>
 {wwh('A pgvector index (HNSW or IVFFlat) is built with CREATE INDEX ... USING hnsw (column opclass) and used by queries that ORDER BY the matching distance operator with a LIMIT.',
      'It turns a full scan into a search that touches a small part of the data, which is what makes millions of vectors fast.',
      'Choose the operator class, set m and ef_construction (defaults 16 and 64), give the build memory and workers, then tune hnsw.ef_search per query.')}
+<h3>Watch the children come in</h3>
+<p>The animation builds an index out of 26 rows. Each row searches with its list of 4, looks for its nearest neighbours and connects with 3 of them. The text says each time how many of the connections really lead to the nearest rows.</p>
 {viz('rgbuild')}
+<p>Follow the number of distance checks. Row 2 needed only 1, row 11 needed 10, and row 26 needed 16. The more rows are already there, the more work a new one causes, but it does not grow as fast as the number of rows. Row 26 did not have to look at all 25 others.</p>
+<p>Row 21 is interesting. Only 2 of its 3 connections lead to its true nearest neighbours. It overlooked one, because its search was too short. At the end 99 percent of the connections are right, after 240 checks in total. If every row had looked at every earlier row, it would have been 325.</p>
+<p>Now set ef_construction to the smallest value and build again. The number of checks falls, and so does the share of good connections. These bad connections stay in the index for ever. No later setting can repair them, except building again.</p>
 ''', kw=['CREATE INDEX', 'HNSW build', 'ef_construction', 'm', 'operator class', 'index'])
 
 K.lesson('build', 'Build it right', f'''
-{talk('Three things make an HNSW build fast. Memory: the graph builds much faster when it fits in maintenance_work_mem, and pgvector prints a notice when it no longer fits. Workers: max_parallel_maintenance_workers is two by default, and raising it lets more cores help. Order: load the data first, then build the index, which is faster than inserting into an existing index row by row. The program shows the quality side: a bigger ef_construction gives better links and better recall, at the cost of more work while building.')}
+<h3>Good roads cost time once</h3>
+<p>When a road is being built, you can lay it properly or quickly. The driver notices the difference for the next thirty years. With an index it is similar: you build it once and search in it a million times. So a few extra minutes when building are usually well spent.</p>
+<p>The program builds the same small graph with three different values of ef_construction and then measures the recall, each time with the same length of the search list.</p>
 {run('efc')}
+<p>With 2 the build needs 9,726 checks, and the search later finds only 39 percent. With 8 it needs more than twice as many checks, and the recall doubles to 78 percent. With 32 there are 46,022 checks and 88 percent. The search itself did exactly the same amount of work each time. Only the roads were better.</p>
+<p>Note also that the last step from 8 to 32 cost the most and brought the least. There is a limit to what better building achieves. The default value in pgvector is 64, and for most projects this is a good place. If the recall is too low even with a long search list, try 128 or 200.</p>
+<h3>Memory decides between minutes and hours</h3>
+<p>While the graph is being built, PostgreSQL jumps back and forth between its points. If the whole graph fits into the working memory, this is fast. If it does not fit, then it has to be read from the disk and written back again and again. The difference is not 20 percent. It can be a factor of ten or more.</p>
+<p>How much memory the building may use is said by the setting <code>maintenance_work_mem</code>. It is often only 64 megabytes. For a million vectors with 768 numbers, the graph needs about 3 to 4 gigabytes. If you leave the setting as it is, pgvector prints a notice at some point saying that the graph no longer fits into the memory. Do not ignore this message. It means: from here on it will be slow.</p>
+<p>Set the value only for your own connection and only for the building. If you enter 8 gigabytes there for the whole server and five maintenance jobs run at the same time, then 40 gigabytes are gone, and the operating system begins to end processes.</p>
+<h3>Several hands</h3>
+<p>PostgreSQL can build with several processor cores at the same time. By default it uses two helpers besides the main process. On a machine with 16 cores you can raise <code>max_parallel_maintenance_workers</code> to 7 and will be finished in perhaps a third of the time. The searches of your users need cores too, so do not take all of them.</p>
 {table(['Setting', 'Default', 'Effect'], [
     ['m', '16', 'Links per row. Higher: better recall, bigger index, slower build'],
     ['ef_construction', '64', 'Candidates while inserting. Higher: better graph, slower build'],
     ['maintenance_work_mem', 'Server setting', 'Build is much faster when the graph fits'],
     ['max_parallel_maintenance_workers', '2', 'More workers, faster builds (plus the leader)'],
     ['hnsw.ef_search', '40', 'Query time candidates. Higher: better recall, slower queries']])}
+<h3>First fill, then build</h3>
+<p>It is faster to first load all rows and then create the index than the other way round. When building in one go, PostgreSQL holds the graph in the memory and writes it at the end. When inserting row by row, it has to read and write pages on the disk for each new row. With an existing table this order is given. When you fill a new one, you have the choice, and you should use it.</p>
 {note('Do not set maintenance_work_mem so high that it exhausts the memory of the server. The pgvector guide also suggests keeping m and ef_construction at their defaults unless recall is low.', 'warn')}
+<h3>Why a page of eight kilobytes decides about your bill</h3>
+<p>There is a detail that surprises even experienced people when they see the size of their index for the first time. PostgreSQL stores everything in pages of 8 kilobytes. A vector in an index must fit completely into one page. It may not be split over two.</p>
+<p>Think of parking spaces that are all six metres long. Two small cars of three metres fit into one space. If each car is only ten centimetres longer, just one fits, and half of the space stays empty. You pay for the whole space either way.</p>
+<p>We measured this with pgvector 0.8.7 and 1,000 random rows for each case. With 384 dimensions the HNSW index needed about 2,056 bytes per row. With 768 dimensions it needed 4,104 bytes. That is twice as much, as you would expect. With 1,024 dimensions, however, it needed 8,200 bytes per row, and with 1,536 dimensions also 8,200. A vector with 1,024 numbers is 4,096 bytes long, and with its small header two of them just no longer fit into one page. So half of each page remains empty.</p>
+<p>Now take a million rows. With 768 dimensions the index has about 4.1 gigabytes, with 1,024 dimensions about 8.2. The vectors became a third longer, and the index became twice as large. If you may choose the number of dimensions, as with Matryoshka models, this is a good reason to try 768.</p>
+<p>The other way out is <code>halfvec</code>. The same 1,024 dimensions then needed 2,744 bytes per row, a third of the original. With 1,536 dimensions it was 4,104 bytes, half. This is why halfvec helps so much in pgvector, even more than the plain halving would suggest.</p>
+<p>You can do this calculation before you build anything. Take the number of dimensions times 4, or times 2 for halfvec, and add about 250 bytes for the connections of the row. Ask how many times the result fits into about 8,100 bytes, and count only whole rows. With 384 dimensions it is 1,786 bytes, so 4 rows per page. With 768 it is 3,322 bytes, so 2 rows. Then divide the number of rows in your table by this. The result is the number of pages, and multiplied by 8,192 it is roughly the size of your index.</p>
 ''', kw=['maintenance_work_mem', 'parallel workers', 'build time', 'm', 'ef_construction', 'load then index'])
 
 K.lesson('used', 'Will my query use the index', f'''
-{talk('The most common surprise is a query that ignores the index. The rule from the pgvector guide is simple: the query needs ORDER BY on a distance operator, ascending, and a LIMIT. The operator must match the operator class of the index. Writing ORDER BY 1 minus the cosine distance descending gives the same order to a human, but not to the planner. On small tables PostgreSQL may also decide a plain scan is cheaper, which is often true. Press Step to see each plan.')}
+<h3>The index is there and nobody uses it</h3>
+<p>A library has just bought an expensive catalogue, sorted by author. A visitor comes and asks for all books with a blue cover. The librarian leaves the catalogue closed and walks along the shelves. The catalogue is not bad. It just does not fit the question.</p>
+<p>PostgreSQL behaves in the same way. For each query it considers which ways there are and what each will cost. If the question does not exactly fit the index, it reads the whole table. You receive the right answer, and therefore you do not notice at first. You only wonder why it takes two seconds.</p>
+<h3>The three conditions</h3>
+<p>A vector index is used only if all three things are true. First: the query sorts with ORDER BY by a distance, using one of the special operators. Second: it sorts in ascending order, so the smallest distance first. Third: there is a LIMIT.</p>
+<p>In addition the operator has to match the index. An index is built for one particular distance. The operator class tells which one: <code>vector_cosine_ops</code> belongs to <code>&lt;=&gt;</code>, <code>vector_l2_ops</code> belongs to <code>&lt;-&gt;</code>, and <code>vector_ip_ops</code> belongs to <code>&lt;#&gt;</code>. An index for cosine cannot answer a question about Euclidean distance, because the neighbours are different ones.</p>
 {pg('Build an index and read the plans', BUILD, {2: 'Memory for the build.', 5: 'vector_cosine_ops serves the &lt;=&gt; operator.', 8: 'Like the pgvector guide, discourage plain scans to see the index plan.', 10: 'Index Scan using items_hnsw: good.', 14: 'Sort on an expression: no index.', 18: 'Wrong operator for this index: no index.'}, setup_sql=ITEMS)}
+<p>Look at the three plans one after another. In the first one you read &ldquo;Index Scan using items_hnsw&rdquo;. That is how it should be.</p>
+<p>In the second somebody wanted to show the similarity in place of the distance and wrote <code>ORDER BY 1 - (distance) DESC</code>. For a person this is the same order. The smallest distance is the greatest similarity. PostgreSQL does not think that way. It sees an expression that it does not know from the index, reads all rows and sorts them. &ldquo;Seq Scan on items&rdquo; and &ldquo;Sort&rdquo; are the signs for this.</p>
+<p>If you want to display the similarity, then sort by the distance and calculate the similarity in the SELECT part: <code>SELECT id, 1 - (embedding &lt;=&gt; $1) AS similarity ... ORDER BY embedding &lt;=&gt; $1 LIMIT 5</code>. This way the index works, and you still get the number you want.</p>
+<p>In the third plan the operator is <code>&lt;-&gt;</code>, but the index was made for <code>&lt;=&gt;</code>. Again everything is read. This happens when somebody changes the operator in the program and does not know about the index.</p>
 {run('choose')}
+<p>The program prints the matching pairs. You can keep this list beside your keyboard. Most of these errors come from pairs that do not match.</p>
+<h3>When PostgreSQL is right not to use it</h3>
+<p>With 2,000 rows a full reading takes a millisecond or two. PostgreSQL estimates that this is cheaper and leaves the index alone. That is not an error. It is only confusing when you want to test the index with a small table. For this there is <code>SET enable_seqscan = off</code>, as in the example. In a real application you should not set it, since it takes a decision away from the database that it usually makes better than we do.</p>
+<p>The habit that helps against all of this is simple: write EXPLAIN in front of every new query and look for the name of the index. It takes ten seconds.</p>
+<h3>A Monday morning with a slow search</h3>
+<p>Let us go through a complete case. A colleague reports that the search has taken two seconds since the weekend, and before that it was always fast. Nobody has changed anything, they say.</p>
+<p>The first step is to look and not to guess. You write <code>EXPLAIN (ANALYZE, BUFFERS)</code> in front of the query. ANALYZE really runs it and measures the time. BUFFERS shows how many pages were touched, and where they came from.</p>
+<p>In the plan you find the name of the index. So the index is used, and the most frequent reason is ruled out. Then you see a line such as &ldquo;Buffers: shared hit=310 read=2,870&rdquo;. The word hit means that the page was already in the memory. The word read means that it had to be fetched from the disk. In this case nine out of ten pages came from the disk. A search in HNSW jumps back and forth, and each jump to a page on the disk costs time.</p>
+<p>The second question is why. You ask for the size of the index with <code>pg_relation_size</code> and get 9 gigabytes. The server has 8 gigabytes of memory in total. On Friday somebody had imported a new collection of documents, &ldquo;only a few old manuals&rdquo;. With this the index grew beyond the memory, and the search became slow all at once and not little by little. That is typical. As long as everything fits, you notice nothing. As soon as it no longer fits, the time rises sharply.</p>
+<p>Now there are three ways. You can take a larger machine. You can build the index with halfvec and so reduce it to half or less. Or you can ask whether the old manuals are needed at all. In this story the third way was the right one, since nobody had ever asked about them.</p>
+<p>What can be learned from it is the order. First the plan: is the index used. Then the buffers: does it fit into the memory. Then the number of rows: is a filter throwing away too much. These three looks take five minutes and explain nearly every slow vector search.</p>
 ''', kw=['EXPLAIN', 'index not used', 'ORDER BY', 'operator class', 'enable_seqscan', 'planner'])
 
 K.lesson('run', 'Running indexes day to day', f'''
-{talk('Once the index exists, you tune and look after it. Set hnsw.ef_search per query with SET LOCAL inside a transaction, so one heavy query does not change the setting for every other query on the connection. Deleted and updated rows leave dead entries behind, and vacuuming an HNSW index can take a while, so the pgvector guide suggests reindexing first and vacuuming after. HNSW has no training step, so you can even create it on an empty table and let rows join the graph as they arrive.')}
+<h3>One question that needs more care</h3>
+<p>Most questions in your application are fine with the default setting. But there is one page for lawyers, on which nothing may be overlooked. For this page ef_search should be 200, and for all others 40.</p>
+<p>You could write <code>SET hnsw.ef_search = 200</code>. But that applies to the entire connection until it is closed. In most applications connections are not closed. They are kept in a pool and handed to the next request. The next user, who only wants to search quickly for shoes, then unknowingly gets the slow setting. Such errors are nasty, because they depend on who came before.</p>
+<p>The solution is <code>SET LOCAL</code>. It applies only up to the end of the current transaction. After that everything is as before.</p>
 {pg('SET LOCAL, deletes, reindex and empty tables', LOCAL, {3: 'Only inside this transaction.', 8: 'Default 40 again after COMMIT.', 11: 'Half the rows deleted: dead entries in the index.', 12: 'Rebuild, then VACUUM, which is faster.', 18: 'HNSW on an empty table is fine.'}, setup_sql=ITEMS + 'CREATE INDEX items_hnsw ON items USING hnsw (embedding vector_cosine_ops);\n')}
+<p>In the output you can see it: inside the transaction ef_search is 100, and after COMMIT it is 40 again. From a program it looks like this.</p>
 {ts('set_local.ts', TX_TS, {3: 'Validate before building SQL text.', 6: 'SET LOCAL lasts until COMMIT.', 7: 'The vector itself goes in as a parameter, never pasted into the SQL.'})}
+<p>The function first checks the number, because it is inserted into the SQL text. SET does not accept parameters with $1, so the check is the only protection. The vector itself is passed as a parameter, as it should be.</p>
+<h3>What remains after deleting</h3>
+<p>When you delete a row, PostgreSQL does not remove it at once. It marks it as dead. Other transactions may still be reading it. The clean-up comes later and is called VACUUM. Normally this happens automatically in the background.</p>
+<p>With an HNSW index the clean-up is hard work. Each dead entry may have connections to dozens of others, and these connections have to be repaired so that no holes appear in the road network. If you have deleted half of a large table, this can take very long.</p>
+<p>In such a case it is faster to build the index anew and to vacuum afterwards. The new index contains only living rows, so there is nothing left to repair in it. The example does exactly that: it deletes 2,500 of 5,000 rows, runs REINDEX and then VACUUM. On a server in use, write <code>REINDEX INDEX CONCURRENTLY</code>, so that the others can go on working.</p>
+<p>An update is by the way also a deletion. PostgreSQL writes a new version of the row and marks the old one as dead. So if you replace all embeddings with those of a new model, half of the table is dead afterwards, and the index contains both. A new column or a new table with its own index is cleaner.</p>
+<h3>Starting empty</h3>
+<p>The last two statements create an index on an empty table. With HNSW this is allowed, because there is nothing to train. Every new row simply looks for its place. For a new application this is convenient: the index is part of the first setup, and nobody has to remember to create it later. With IVFFlat you should wait until the data is there, because its centroids have to be calculated from the data.</p>
 ''', kw=['SET LOCAL', 'hnsw.ef_search', 'VACUUM', 'REINDEX', 'dead tuples', 'empty table'])
 
 K.lesson('prod', 'Building indexes in production', f'''
-{talk('A plain CREATE INDEX blocks writes to the table while it runs, which can be hours for a big table. CREATE INDEX CONCURRENTLY lets inserts and updates continue, at the cost of a slower build. You can watch progress from another session in pg_stat_progress_create_index. If a concurrent build fails, PostgreSQL leaves an invalid index behind, which you drop and build again. Run these on your lab, not in this page.')}
+<h3>Repairing the bridge while the cars are driving</h3>
+<p>If a bridge is renewed, you can close the road for three months. That is the quickest way for the workers. Or you can leave one lane open all the time. That takes longer, but the people get to work.</p>
+<p>A normal CREATE INDEX closes the road. Reading is still possible, but no one can insert, change or delete a row until it is done. With a large table this can take an hour, and in this hour every order in your shop hangs.</p>
+<p><code>CREATE INDEX CONCURRENTLY</code> leaves the lane open. PostgreSQL goes through the table twice, so that it also catches the changes that were made in the meantime. It takes longer, but nobody notices anything. For a table in use this is always the right choice.</p>
 {show('Production index build', PROD, {2: 'Memory for the graph, within what the server can spare.', 3: 'Seven workers plus the leader. max_parallel_workers may need raising too.', 4: 'CONCURRENTLY: writes continue during the build.', 7: 'For HNSW the phases are initializing and loading tuples.', 10: 'Find indexes left invalid by a failed build.'}, 'sql')}
+<h3>Look at how far it is</h3>
+<p>A build that says nothing for two hours makes people nervous. In a second connection you can ask how far it has got. The view <code>pg_stat_progress_create_index</code> shows the phase and the number of blocks that are done. From two such readings you can estimate the remaining time.</p>
 {run('progress')}
+<p>After 60 seconds, 1,800 of 9,000 blocks were done, 20 percent. The program calculates 1,800 ÷ 60 = 30 blocks per second, and for the remaining 7,200 blocks that makes 240 seconds. After 120 seconds the estimate is 172. Be careful with such estimates for HNSW. As long as the graph fits into the memory, the speed stays roughly constant. From the moment it no longer fits, everything becomes much slower, and the estimate is no longer true.</p>
+<h3>When it breaks off</h3>
+<p>If a concurrent build is interrupted, for example because the disk is full or somebody closed the connection, an invalid index stays behind. It is of no use for searching, but it is updated with every insert and costs time and space. PostgreSQL does not remove it by itself. The query in the example finds such leftovers. Delete them and start again.</p>
 {steps('A safe index change', [
     'Check free memory and disk. An index can be larger than the table.',
     'Run CREATE INDEX CONCURRENTLY with suitable memory and workers.',
     'Watch pg_stat_progress_create_index from another session.',
     'Check for invalid indexes. Drop and retry if the build failed.',
     'Run EXPLAIN on real queries and measure recall before switching traffic.'])}
+<p>The last step in the list is the one that is most often left out. An index that has been built is not yet a good index. Compare the results of twenty real questions with the exact search before you let users at it.</p>
+<p>If you already have an old index and build a new one with other settings, both can exist side by side. PostgreSQL chooses one of them. Build the new one, check it, and only then delete the old one. In this way there is no moment without an index.</p>
+<p>A wrong belief to finish with: more indexes do not make everything faster. Each index has to be updated with each insert, and an HNSW index is especially expensive in this respect. An index that no query uses only costs. In the view <code>pg_stat_user_indexes</code> you can see how often each one was used. If there is a 0 after four weeks, ask yourself whether you need it.</p>
 ''', kw=['CREATE INDEX CONCURRENTLY', 'pg_stat_progress_create_index', 'invalid index', 'production', 'locks', 'parallel build'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners create an index with the defaults. Intermediate learners pick the operator class and read EXPLAIN. Professionals tune memory, workers and ef_search, and keep indexes healthy after deletes. Experts plan concurrent builds, capacity and recall checks for billions of rows.')}
+<h3>From the default to a plan</h3>
+<p>The beginner writes one line and has an index. That is really enough for the first hundred thousand rows. Then questions come up one after another, and always in the same order. Why is my index not used. Why does the building take so long. Why does the search become slower after a big deletion. You now have the answers.</p>
+<p>A professional writes down before the build how large the index will be, how long it will take and what to do if it goes wrong. An expert has practised this plan on a copy before it is needed. The rebuilding of an index at three in the morning is a bad time for a first attempt.</p>
 {ladder(
     '<p>CREATE INDEX ... USING hnsw with the defaults.</p>',
     '<p>Operator classes, EXPLAIN, ORDER BY with LIMIT, ef_search.</p>',
     '<p>maintenance_work_mem, parallel workers, SET LOCAL, REINDEX and VACUUM.</p>',
     '<p>Concurrent builds, invalid index recovery, capacity planning, recall regression checks.</p>')}
 {grow('Create a working vector index.', 'Make every query use it.', 'Run index changes safely on a busy database.')}
+<h3>Find the matching pair</h3>
+<p>In the exercise the given text creates an index for the wrong distance and uses the wrong operator. Two places have to be changed, and they must fit together. Remember that <code>&lt;#&gt;</code> returns the negative inner product, so that the best result has the smallest number and comes first.</p>
 {pglab('Index for inner product', 'Create an HNSW index named <code>items_ip</code> for <b>inner product</b> on <code>items.embedding</code>, then return the <b>id</b> of the <b>5</b> rows with the largest inner product with row 1 using the matching operator, best first.',
        "CREATE INDEX items_ip ON items USING hnsw (embedding vector_l2_ops);\nSELECT id FROM items ORDER BY embedding <-> (SELECT embedding FROM items WHERE id = 1) LIMIT 5;",
        """CREATE INDEX items_ip ON items USING hnsw (embedding vector_ip_ops);
 SELECT id FROM items ORDER BY embedding <#> (SELECT embedding FROM items WHERE id = 1) LIMIT 5;""", setup_sql=ITEMS, hint='vector_ip_ops and the &lt;#&gt; operator, which returns the negative inner product so ascending order is best first.')}
+<h3>Feel the difference in memory</h3>
+<p>You only believe how important maintenance_work_mem is when you have experienced it yourself. In the lab you build the same index twice, once with little memory and once with a lot. Watch for the notice.</p>
 {lab('Time a build', 'On your lab load 200,000 vectors of 768 numbers. Build HNSW with maintenance_work_mem at 64MB and again at 2GB, and with 2 and then 6 parallel workers. Record the times and any notice, and watch pg_stat_progress_create_index while it runs.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Building an HNSW index means that each row looks for its neighbours. More care when building gives better roads for ever. Enough memory and several workers decide between minutes and hours. A query uses the index only with ORDER BY, the matching operator in ascending order and LIMIT, and EXPLAIN shows it. SET LOCAL changes a setting for one transaction only. In operation, build with CONCURRENTLY and check before you switch over.</p>
 {recap([
     '<b>Build</b>: USING hnsw (col opclass) WITH (m = 16, ef_construction = 64), after loading data.',
     '<b>Speed</b>: maintenance_work_mem large enough for the graph, more parallel workers.',

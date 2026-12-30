@@ -110,34 +110,61 @@ print("components really used (weight above 1%):", int((bgm.weights_ > 0.01).sum
 ''')
 
 K.lesson('idea', 'Mixtures of bell curves and the EM algorithm', f'''
-{src('Dempster, Laird and Rubin, the EM algorithm (1977), Bishop, Pattern Recognition and Machine Learning chapter 9, The Elements of Statistical Learning section 8.5, and the Stanford CS229 notes on EM.')}
+<h3>Whose footprints are these</h3>
+<p>On a wet beach there are footprints, hundreds of them, all mixed up. You know that two groups walked along here, a school class and their teachers. Nobody has written down which print belongs to whom. You would like to know how large the children&rsquo;s feet are on average and how large the adults&rsquo; are.</p>
+<p>If somebody told you which prints belong to the children, it would be easy. You would measure them and take the average. And if somebody told you the two averages, it would be easy too. You could say for each print which group it fits better. But you have neither. You would need one in order to get the other.</p>
+<p>What does one do? One simply begins with a wrong guess. &ldquo;Let us say children 20 centimetres, adults 23.&rdquo; With this you go along the prints and say: &ldquo;This one is 80 per cent child, that one 30.&rdquo; Then you calculate new averages from it, and each print counts according to its percentage. The averages move apart. With the better averages you go along again. After ten rounds nothing changes any more.</p>
+<p>This going back and forth is called the EM algorithm. E stands for expecting: &ldquo;Who is it probably?&rdquo; M stands for maximising: &ldquo;What fits best then?&rdquo; And the picture of the world behind it, several bells that have been mixed with one another, is a Gaussian mixture model, GMM for short.</p>
 {viz('mlem')}
+<p>The animation has ten heights on it. At first the two bells are lying almost on top of each other. Then every point is given its colours, some half and half. Then the bells move. Watch how slowly it goes at first and how quickly it goes once they have separated. Afterwards set the starting means further apart and count the rounds.</p>
 {wwh('A <b>Gaussian mixture model</b> (GMM) says each data point came from one of K bell curves (Gaussians), chosen with probabilities called <b>weights</b>. We see the points but not which curve made each one. The <b>EM algorithm</b> (expectation maximisation) finds the means, spreads and weights that make the data most likely.',
      'A GMM gives <b>soft</b> clustering: every point gets a probability for every cluster, which is more honest for points between groups. It also gives a full density, so you can score how unusual a point is and even generate new data.',
      'Start with a guess. <b>E step</b>: for every point, compute the probability (the <b>responsibility</b>) that each curve produced it. <b>M step</b>: refit each curve as a weighted mean and spread, with the responsibilities as weights, and set each weight to its share of the responsibility. Repeat until the log likelihood stops rising.')}
 {run('em_by_hand')}
+<p>The first guess was 155 and 165. Bad, because both are in the same area. After the first round 158.8 and 169.9. That even seems to be going in the wrong direction. Then slowly 156.8, 155.4, and in round 9 the two are at 154.8 and 176.2. These are exactly the averages of the five short and the five tall people. Nobody had told the method that there are five of each.</p>
+<p>Take one person and follow them through a round. 160 centimetres. In the first round the two bells are at 155 and 165, and 160 is exactly in between, so half and half. The person therefore pulls a little on both averages. A few rounds later the bells are at about 155 and 174 and have become narrow. Now 160 is within easy reach of the first bell and far outside the second. Almost the whole person belongs to the first group, and they pull only there. This is how the groups free themselves from each other.</p>
+<p>The number on the left, the log likelihood, climbs in every single round, from minus 39.654 to minus 34.523. It says how unsurprising the data is under the current picture. It never falls. This is your proof that nothing has gone wrong.</p>
 {note('The first guess puts both means near the middle. Round by round the curves separate, and by round 9 they sit at 154.8 and 176.2, which are exactly the means of the shorter five and the taller five. The log likelihood rises every round, from &minus;39.65 to &minus;34.52, and then stays put. A height of 165 cm sits between the groups, so it gets a probability of 0.575 for the taller group instead of a hard label.', 'exam')}
+<p>Three things are being learned for each group at the same time. Where is its middle? How widely is it spread? And how large is its share of the whole? The third one is easily forgotten. If there are nine times as many children as teachers on the beach, then a print of medium size is much more likely to belong to a child, simply because there are so many of them.</p>
+<p>And how does this differ from the red caps in k-means? There everybody had to decide. Whoever was standing exactly in the middle belonged completely to one group and not at all to the other. Here one may be divided. That is not indecision. It is honest.</p>
 {fxs(fx('Mixture density', 'p(x) = &Sigma;<sub>k</sub> &pi;<sub>k</sub> N(x | &mu;<sub>k</sub>, &sigma;<sub>k</sub><sup>2</sup>)', 'Weights &pi;<sub>k</sub> add up to 1.', key=True),
      fx('Responsibility (E step)', 'r<sub>ik</sub> = &pi;<sub>k</sub> N(x<sub>i</sub> | &mu;<sub>k</sub>, &sigma;<sub>k</sub><sup>2</sup>) / &Sigma;<sub>j</sub> &pi;<sub>j</sub> N(x<sub>i</sub> | &mu;<sub>j</sub>, &sigma;<sub>j</sub><sup>2</sup>)', 'Bayes rule for which curve made x<sub>i</sub>.', key=True))}
 {scene('sorting a bag of mixed apples by weight', '<p>A bag holds apples from two orchards, one with small apples and one with big ones, but nobody marked which is which. You guess an average weight for each orchard. For each apple you say how likely it came from each orchard. Then you recompute each orchard’s average, letting each apple count in proportion to how likely it is to belong there. After a few rounds the two averages stop changing.</p>')}
+{src('Dempster, Laird and Rubin, the EM algorithm (1977), Bishop, Pattern Recognition and Machine Learning chapter 9, The Elements of Statistical Learning section 8.5, and the Stanford CS229 notes on EM.')}
 ''', kw=['Gaussian mixture model', 'GMM', 'EM algorithm', 'E step', 'M step', 'responsibility', 'soft clustering', 'log likelihood'])
 
 K.lesson('sklearn', 'Gaussian mixtures in scikit-learn', f'''
+<h3>Two trains next to each other</h3>
+<p>Two trains are standing on neighbouring platforms. Long and narrow, one above the other. Anybody can see the two trains. Now ask the red caps to make two groups. They will put one cap at the front and one at the back, and say: &ldquo;These are the front halves and those are the rear halves.&rdquo; That is the shortest way for everybody, since the trains are close together and very long.</p>
+<p>k-means only knows circles. The mixture model knows ellipses. It can say: &ldquo;This group is very long in one direction and very thin in the other.&rdquo; With this it can recognise a train.</p>
 {viz('mlgmm2d')}
+<p>In the second animation you see the ellipses as they turn and stretch. Take the two long flat clusters first. Then try another random start, for example 2. There the thing crawls for many rounds and ends up in the wrong place. The ellipses then lie across both trains. This is not a mistake of the animation. This really happens.</p>
 {wwh('In more than one dimension each component has a mean vector and a <b>covariance matrix</b>, which sets its shape and tilt. So the clusters are ellipses, not circles. scikit-learn’s GaussianMixture fits them with EM and gives predict for the most likely component and predict_proba for the probabilities.',
      'k-means always draws straight boundaries halfway between centres and treats every cluster as a round ball of the same size. A GMM learns long, flat or tilted clusters of different sizes, which is much closer to many real datasets.',
      'GaussianMixture(n_components=2, covariance_type="full", n_init=5, random_state=0).fit(X). EM finds a local maximum, so use n_init above 1, just as with k-means. Scale the features when their units differ.')}
 {run('sklearn_gmm')}
+<p>k-means: minus 0.002, not a trace of agreement. The mixture with a single start: exactly the same, minus 0.002. It fell into the same trap. With five starts, of which the best is kept: 0.941.</p>
+<p>How did it know which one was the best, without knowing the truth? From the likelihood. Minus 4.045 against minus 3.787. The second picture of the world makes the data less surprising. So with this method always use several starts. It costs you a few seconds and saves you from the front halves.</p>
+<p>You may ask why the poor solution exists at all, if the method climbs in every step. Because there are several hills. Whoever starts on the slope of the small hill climbs faithfully to the top of the small hill and is then standing up there. Everywhere it goes downhill. That there is a higher one next to it cannot be seen from there. The only remedy is to be dropped off at several places.</p>
+<p>And then the last two lines. The point exactly between the two trains: 51.9 to 48.1. &ldquo;I really do not know.&rdquo; The point (4, 0), in the middle of the lower train: 1.0 to 0.0. k-means would have been equally sure of itself in both cases.</p>
 {note('The two clusters are long and flat, one above the other. k-means splits them left and right (ARI about 0), because that gives the smaller squared distances. A GMM with one start falls into the same trap. With 5 starts it finds the higher log likelihood (&minus;3.787 against &minus;4.045) and the right answer (ARI 0.941). A point halfway between the clusters gets about 50% for each, and a point inside the lower cluster gets 100%.', 'exam')}
 ''', kw=['GaussianMixture', 'covariance matrix', 'predict_proba', 'n_init', 'GMM vs k-means', 'elliptical clusters'])
 
 K.lesson('covariance', 'Covariance types and choosing K', f'''
+<h3>Suits off the peg or made to measure</h3>
+<p>How much freedom may the ellipses have? One could allow only circles. Or ellipses that are not tilted. Or one common shape for everybody, as with a uniform. Or each one completely its own.</p>
+<p>With a tailor-made suit one has to measure many more places, and for that somebody has to stand still long enough. If there are only a few points, there is a danger that the suit fits the lunch. You know the story.</p>
 {wwh('The <b>covariance type</b> limits the shape of each ellipse: <b>spherical</b> (round, one spread each), <b>diag</b> (stretched along the axes), <b>tied</b> (all components share one tilted shape), or <b>full</b> (each its own tilted shape). The <b>BIC</b> (Bayesian information criterion) balances fit against the number of parameters, and lower is better.',
      'More flexible shapes always fit the training data better, so the likelihood alone always prefers more components and full covariances. BIC adds a penalty for every parameter, so you can choose both the covariance type and the number of components without a test set.',
      'Fit each candidate and call gm.bic(X). BIC = p ln n &minus; 2 ln L, where p is the number of parameters, n the number of points and L the likelihood. AIC = 2p &minus; 2 ln L penalises less and tends to choose more components.')}
 {run('covariance_types')}
+<p>One group is tilted, one is tall and narrow. Circles need 7 numbers and fit badly, 4,235. The freest version needs 11 and is by far the best, 3,835. The smaller the better here. This number, the BIC, is a clever referee. It rewards a good fit and at the same time takes something off for every additional number. So a more complicated picture has to earn its complexity.</p>
 {note('One cluster is tilted and one is tall. Full covariance needs the most parameters (11) but fits so much better that its BIC is the lowest by far (3835 against 4062 for tied). Spherical is the cheapest at 7 parameters but cannot follow either shape, so its BIC is the worst.', 'tip')}
+<p>There is an accident that can happen with great freedom. Suppose a bell settles on one single point. Then it can make itself narrower and narrower, and the height above this point grows without limit. The likelihood rejoices, and the result is nonsense. The library prevents this by adding a tiny minimum width to every bell. If you ever see a group with a weight of nearly zero that consists of two identical points, then you know what has happened.</p>
+<p>The same referee also decides how many groups there are. This is a real advance compared with the elbow, at which one had to screw up one&rsquo;s eyes.</p>
 {run('choose_components')}
+<p>5,184, 4,815, 4,516, 4,169, and then it goes up again: 4,200, 4,234, 4,266. At 4 it is lowest. A fifth bell would still improve the fit a tiny bit, but not enough to pay for itself. And in this example there really were 4.</p>
+<p>But do not trust it blindly. It calculates under the assumption that the groups really are bells. If one group is a crescent, it will recommend that you lay three bells along it. Then &ldquo;3 components&rdquo; is not the same as &ldquo;3 groups&rdquo;.</p>
 {note('The data was made from 4 blobs. BIC falls steeply up to 4 components (4169) and then rises again, so it picks 4. AIC also has its lowest value at 4 here, but its rise after that is much flatter, because its penalty per parameter is smaller.', 'exam')}
 {table(['covariance_type', 'Shape of each cluster', 'Parameters per component in d dimensions'], [
     ['spherical', 'Round, own size', 'd means + 1 variance'],
@@ -147,16 +174,24 @@ K.lesson('covariance', 'Covariance types and choosing K', f'''
 ''', kw=['covariance_type', 'spherical', 'diag', 'tied', 'full', 'BIC', 'AIC', 'model selection'])
 
 K.lesson('uses', 'Densities, anomalies, new samples and automatic K', f'''
+<h3>The machine with a fever</h3>
+<p>A mixture model does more than make groups. It has a complete picture of what is usual. For every point it can say how densely one lives there. And whoever knows what is usual also recognises what is not.</p>
+<p>Think of an old caretaker who has been looking after a boiler for twenty years. He does not measure anything. He walks in, listens, and says: &ldquo;Today it&rsquo;s different.&rdquo; He has a cloud of normal days in his head, and today is not in it.</p>
 {wwh('A fitted GMM is a full probability density. score_samples gives the log density of any point, so very low values flag <b>anomalies</b>. sample draws new points from the model. <b>BayesianGaussianMixture</b> puts a prior on the weights so that unneeded components shrink towards zero weight.',
      'Anomaly detection on sensor data, fraud checks and quality control all need "how normal is this point". A GMM answers that with a number. The Bayesian version saves you from choosing K exactly: give it more components than you need and it switches the extra ones off.',
      'Fit on normal data, set a threshold at a low percentile of the training log densities, and flag new points below it. For automatic K, use BayesianGaussianMixture(n_components=8, weight_concentration_prior=0.01) and count the components with real weight.')}
 {run('density_uses')}
+<p>500 normal days of a machine, temperature and power consumption. Then four new ones. The first two are in the middle of the cloud, minus 6.3 and minus 6.4. The third is at 70 degrees, minus 13.2. The fourth uses 320 instead of 200 units, minus 25.5. Both are reported. Nobody had to write rules, &ldquo;if temperature above 65&rdquo;. The limit came from the cloud: whatever is rarer than the rarest one per cent.</p>
+<p>There is one thing to be careful about. The model only knows the days that you showed it. If all 500 were in winter, then the first hot day in July is &ldquo;unusual&rdquo;, although nothing is broken. The old caretaker has twenty summers behind him. So the training days have to contain everything that counts as normal, the holidays and the Sundays too.</p>
+<p>At the end something surprising. The model can also invent days. Three pieces are thrown, and they look like real ones. A model that knows how the world usually looks can also dream. The programs that paint pictures today have a very distant relative here.</p>
 {note('The threshold is the lowest 1% of the training log densities. A day with normal temperature and power use scores about &minus;6.3. A day at 70 degrees scores &minus;13.2 and a day with 320 units of power scores &minus;25.5, both far below the threshold, so both are flagged. The model can also generate realistic new days.', 'tip')}
 {run('bayesian_gmm')}
+<p>The second program allows eight groups and is stingy with them. A group that is hardly needed is given back. Two are left at the end, with 66.2 and 33.3 per cent. In truth there were three, but two of them overlapped so strongly that no human being would have seen them as two either.</p>
 {note('make_blobs made 3 blobs, but two of them overlap so much that they look like one long cluster. Of the 8 components allowed, only 2 keep a weight above 1%, and the others shrink to almost nothing. The prior chose K by itself and judged two overlapping blobs to be one group, which shows that automatic K still needs a check.', 'exam')}
 ''', kw=['score_samples', 'density estimation', 'anomaly detection', 'sample', 'BayesianGaussianMixture', 'Dirichlet process'])
 
 K.lesson('versus', 'GMM compared with k-means and the others', f'''
+<h3>Decide or divide</h3>
 {versus('k-means and Gaussian mixtures', ['', 'k-means', 'Gaussian mixture'], [
     ['Assignment', 'Hard: one cluster per point', 'Soft: a probability for every cluster'],
     ['Cluster shape', 'Round, same size', 'Ellipses of any size and tilt (full covariance)'],
@@ -167,10 +202,15 @@ K.lesson('versus', 'GMM compared with k-means and the others', f'''
     ['Speed', 'Faster', 'Slower, more parameters'],
     ['Can fail by', 'Wrong shapes, local minima', 'Local maxima, a component collapsing onto one point']],
     'use k-means for speed and round groups, and a GMM when clusters are elliptical, overlap, or when you need probabilities or a density.')}
+<p>When do you need the percentages? Whenever the case in between matters. If you print T-shirts, everybody gets one size, so take k-means. If you are deciding whether a tissue sample belongs to the harmless or the dangerous kind, then &ldquo;55 to 45&rdquo; is the most important piece of information in the whole report, because it means: look again.</p>
+<p>A second example is advertising. If a customer is 60 per cent &ldquo;bargain hunter&rdquo; and 40 per cent &ldquo;regular&rdquo;, one can send them something from both. With a hard cut they would only ever get the bargain leaflets and would feel misunderstood. With the percentages you also see who is on the way from one group to the other. That is often the more interesting news.</p>
+<p>And when should you keep your hands off it? With many columns. Each ellipse in 100 dimensions needs more than 5,000 numbers. With a thousand rows there is no way of filling these sensibly. In that case first make the table narrower, with the method of the next chapter.</p>
 {note('k-means is the limit of EM for a GMM whose components all share one round covariance &sigma;<sup>2</sup>I, with &sigma; shrinking to 0. Then each responsibility becomes 0 or 1, the E step becomes "nearest centre", and the M step becomes "mean of the points".', 'exam')}
+<p>The note contains something that people like to be asked in an exam. If you make the bells smaller and smaller, then at some point everybody is a hundred per cent sure of which one they belong to. And then EM is k-means. The one is the other with the doubts taken out.</p>
 ''', kw=['k-means vs GMM', 'hard vs soft clustering', 'EM vs Lloyd'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Log likelihood', 'ln L = &Sigma;<sub>i</sub> ln &Sigma;<sub>k</sub> &pi;<sub>k</sub> N(x<sub>i</sub> | &mu;<sub>k</sub>, &Sigma;<sub>k</sub>)', 'The sum inside the log makes direct maximisation hard.', key=True),
      fx('E step', 'r<sub>ik</sub> = &pi;<sub>k</sub> N(x<sub>i</sub> | &mu;<sub>k</sub>, &Sigma;<sub>k</sub>) / &Sigma;<sub>j</sub> &pi;<sub>j</sub> N(x<sub>i</sub> | &mu;<sub>j</sub>, &Sigma;<sub>j</sub>)', 'Responsibilities.', key=True),
      fx('M step: weights and means', 'N<sub>k</sub> = &Sigma;<sub>i</sub> r<sub>ik</sub>, &pi;<sub>k</sub> = N<sub>k</sub> / n, &mu;<sub>k</sub> = (1/N<sub>k</sub>) &Sigma;<sub>i</sub> r<sub>ik</sub> x<sub>i</sub>', 'Weighted counts and means.', key=True),
@@ -183,15 +223,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Mixture density at x: 0.15 + 0.05 = 0.2.',
     eq('r<sub>1</sub> = 0.15 / 0.2 = 0.75, r<sub>2</sub> = 0.05 / 0.2 = 0.25'),
     'The point counts as three quarters of a point for component 1 in the next M step.'])}
+<p>0.75 and 0.25. This is Bayes, word for word as with the smoke detector. The weights in front are the prior, how large the group is. The height of the bell is the evidence. If one group were nine times as large as the other, a point in the middle would belong to it almost completely.</p>
 {deep('Why EM never lowers the likelihood', '<p>For any distribution q over the hidden labels, Jensen’s inequality gives ln p(x | &theta;) &ge; &Sigma;<sub>z</sub> q(z) ln (p(x, z | &theta;) / q(z)), a lower bound called the ELBO. The gap is the KL divergence between q and the true posterior p(z | x, &theta;). The E step sets q to that posterior, so the gap is zero and the bound touches ln p. The M step raises the bound by changing &theta;, and since the bound sits below ln p, ln p rises at least as much. So the likelihood never falls, and EM converges to a stationary point, usually a local maximum. A danger peculiar to GMMs is a component that shrinks onto a single point: its variance goes to 0 and the likelihood to infinity. scikit-learn prevents this by adding reg_covar (1e&minus;6 by default) to the diagonal of every covariance.</p>')}
+<p>The box explains why the number can never fall. Imagine that you are standing under a mountain with fog on top. You cannot see the summit, but you can put up a tent whose highest point just touches the mountain exactly where you are standing. You climb to the top of the tent. There the mountain is at least as high as the tent. Then you put up a new one. E is putting up the tent, M is climbing.</p>
+<h3>A second example: the two wells of Évora</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a village near Évora there are two old springs that both feed the same water tank. One is cool, the other a little warmer and contains more lime. The pipes are hundreds of years old, nobody knows any more how much comes from which one. Inês from the water board wants to find out, because one of them is apparently drying up.</p>
+<p>She cannot get at the springs. She has only the tank. Every hour a sensor measures the temperature and the lime of whatever is flowing in at that moment. 2,100 pairs of numbers.</p>
+<p>She draws them. A cloud, long and tilted. No two heaps to be seen. Her first attempt with k-means cuts the cloud neatly down the middle and says 50 to 50. &ldquo;It always says that,&rdquo; says her colleague Rui. &ldquo;It likes halves.&rdquo;</p>
+<p>With the mixture model and two tilted ellipses the result is different. One bell at 16.1 degrees with little lime, weight 0.71. One at 18.4 with more lime, weight 0.29. The two overlap heavily. For about a third of the hours the model says something like &ldquo;60 to 40&rdquo;, that is, it does not know.</p>
+<p>Inês is disappointed. &ldquo;What good is that if it doesn&rsquo;t know for a third of them?&rdquo; Rui sees it differently. &ldquo;For the single hour it doesn&rsquo;t know. But do you want to know that? You want to know how much comes from which one altogether.&rdquo; And this is precisely what the weight says, and it is quite certain, because all the doubts have been counted fractionally.</p>
+<p>They repeat it every month. 0.29 turns into 0.27, then 0.22. In August 0.11. So it is the warm spring that is drying up. With k-means it would have been 50 to 50 every month. They lay a new pipe before the summer after next, and not after it.</p>
+<h3>A wrong belief: percentages mean that the model is unsure of its job</h3>
+<p>People often prefer a method that gives clear answers. &ldquo;Group 2, full stop.&rdquo; It sounds more competent. But a method that says &ldquo;group 2&rdquo; for a point in the middle just as firmly as for one in the centre has not told you everything that it could have known. It has hidden its doubt. Whoever admits that it is 52 to 48 is giving you the chance to look again at the right place.</p>
 ''', kw=['EM derivation', 'ELBO', 'Jensen inequality', 'covariance update', 'BIC formula', 'singular covariance'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From footprints to clouds</h3>
 {ladder(
     '<p>A Gaussian mixture says the data came from a few bell curves, and EM finds them by guessing, checking which curve each point fits, and refitting.</p>',
     '<p>Fit GaussianMixture with n_init above 1, read predict_proba, choose the covariance type and K with BIC, and flag anomalies with score_samples.</p>',
     '<p>Derive the E and M steps, prove that EM never lowers the likelihood using the ELBO, count parameters for each covariance type, and explain k-means as a limit of EM.</p>',
     '<p>Study EM for general latent variable models (hidden Markov models, factor analysis), variational inference and the Dirichlet process mixture behind BayesianGaussianMixture, identifiability and label switching, and convergence rates of EM.</p>')}
+<p>At first you go back and forth between &ldquo;who is it&rdquo; and &ldquo;what fits&rdquo;. Then you see ellipses instead of circles. After that you let a referee decide how many there are. And at some point you no longer see groups at all but a landscape of density, in which one can recognise what is strange and also invent something new.</p>
 {grow('Explain soft clustering with bell curves.',
       'Fit, select and use Gaussian mixtures in practice.',
       'Derive and analyse EM.')}
@@ -280,6 +334,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>A mixture model is about how 
          kw=['LeetCode', 'sweep line', 'difference array', 'mean', 'median', 'binary search'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>If two things depend on each other and you have neither, start with a guess and go back and forth. Points may belong partly to one group and partly to another. Ellipses recognise trains. Use several starts and take the most likely picture. BIC punishes needless complexity. And whoever knows what is usual recognises what is strange.</p>
 {recap([
     'A <b>Gaussian mixture</b> models the data as K Gaussians with weights &pi;<sub>k</sub>, means &mu;<sub>k</sub> and covariances &Sigma;<sub>k</sub>.',
     '<b>EM</b> alternates the <b>E step</b> (responsibilities r<sub>ik</sub> by Bayes rule) and the <b>M step</b> (weighted counts, means and covariances). The log likelihood never falls.',
@@ -288,6 +344,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'A GMM is a density: score_samples flags anomalies and sample generates new data.',
     'BayesianGaussianMixture switches off unneeded components, but check its choice.'],
     'Unsupervised 2.1 starts dimensionality reduction with principal component analysis (PCA).')}
+<p>Something for today: listen to the voices from the next room or from the street for a minute and guess how many people are talking. You began with an assumption, assigned the sentences, corrected the assumption, and assigned them again. This was EM, and you did it without noticing.</p>
 {files('Three tasks: the normal density, the E step responsibilities, and the M step weights and means.')}
 ''', kw=['summary', 'recap'])
 

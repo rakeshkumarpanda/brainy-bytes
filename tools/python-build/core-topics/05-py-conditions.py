@@ -2,7 +2,7 @@
 # multiple and nested conditional statements) and adds truthiness, the conditional expression, the walrus
 # operator and structural pattern matching (match and case, PEP 634 to 636, Python 3.10+), checked against the
 # Python 3.14 tutorial section 4.1 and 4.7 and the Language Reference section 8.6.
-from cvkit import Kit, fx, fxs, ladder, scene, note, deep, table, steps, viz, eq
+from cvkit import Kit, fx, fxs, ladder, scene, note, deep, table, steps, viz, eq, flow
 from coreaikit import wwh, versus, recap, src
 from pykit import chapter, run, lc, leet, files, grow, leet_items
 
@@ -125,17 +125,31 @@ print(where((0, 0)), "|", where((0, 5)), "|", where((3, 0)), "|", where({"x": 1,
 ''')
 
 K.lesson('idea', 'Programs that choose', f'''
+<h3>The umbrella stand by the door</h3>
+<p>Before you leave the house you look out of the window. If it rains, you take the umbrella. If not, you leave it there. You do not think about it for a second, and yet something remarkable has happened: what you do depends on something that nobody could know the evening before.</p>
+<p>Our programs so far have always walked the same road from the first line to the last. From this chapter on there are forks in the road. The program looks at a value, asks a question that can be answered with yes or no, and then takes one way or the other. Such a question is called a condition.</p>
 {src('Python 3.14 tutorial sections 4.1 and 4.7, Language Reference 8.1 and 8.6, PCEP-30-02 section 2.1.')}
 {wwh('A <b>conditional statement</b> runs a block of code only when a condition is True. The condition is any expression, and Python asks "is it truthy?".',
      'Real decisions depend on data: pass or fail, discount or no discount, access allowed or denied. Without conditions a program does the same thing every time.',
      'Python works out the condition. If it is truthy, the indented block under it runs. If not, the block is skipped and Python moves to the next elif, the else, or the code after the statement.')}
-{scene('a traffic signal', '<p>A driver checks the signal: if it is red, stop. Otherwise if it is yellow, slow down. Otherwise (green), go. The driver checks in that order and does exactly one thing. That is an if, elif, else chain. Checking "green" first and then also checking "red" separately would be dangerous, and in code it gives the wrong answer too.</p>')}
 {run('basic')}
+<p>The word <code>if</code> begins the question. The colon at the end of the line says: now comes what should happen if the answer is yes. Everything that belongs to it is indented by four spaces.</p>
+<p>In the first example 31 is greater than 30, so the advice about water appears. The line &ldquo;Have a nice day&rdquo; is not indented. It stands behind the fork, where both roads meet again, and is always carried out.</p>
+<p>In the second example there is an <code>else</code>. It means &ldquo;in all other cases&rdquo;. 38 is not at least 40, so the road through the <code>else</code> is taken. With <code>if</code> and <code>else</code> together, exactly one of the two blocks always runs. Never both, never neither.</p>
+{scene('a traffic signal', '<p>A driver checks the signal: if it is red, stop. Otherwise if it is yellow, slow down. Otherwise (green), go. The driver checks in that order and does exactly one thing. That is an if, elif, else chain. Checking "green" first and then also checking "red" separately would be dangerous, and in code it gives the wrong answer too.</p>')}
+<h3>A wrong belief: the program remembers the condition</h3>
+<p>Many people imagine the <code>if</code> as a rule that applies from now on, like a house rule on a notice board. But it is a question that is asked once, at the moment in which Python comes past. If temperature rises to 35 two lines later, nobody goes back to look. If a question should be asked again and again, one needs a loop, and that is the next chapter.</p>
 ''', kw=['if', 'else', 'condition', 'block', 'decision', 'branch'])
 
 K.lesson('chain', 'if, elif and else chains', f'''
+<h3>The post office and its slots</h3>
+<p>At a sorting machine letters slide past a row of slots. At the first slot it is checked: more than 500 grams? If so, the letter drops in, and it is gone. If not, it slides on. At the second slot: more than 100 grams? And so on. At the very end there is a box for everything that is left over.</p>
+<p>Two things are important here. A letter drops into one slot only, the first one that fits. And the order of the slots decides everything. If the slot for &ldquo;more than 0 grams&rdquo; stood at the very front, every letter would drop in there and the others would stay empty for ever.</p>
+<p>In Python the slots are called <code>elif</code>, short for &ldquo;else if&rdquo;.</p>
 {viz('pyif')}
+<p>Begin with 82 and the correct chain. The first question, at least 90, gets a no. The second, at least 75, gets a yes, and with that it is over. The remaining lines are not even looked at. Now set the score to 95 and choose the four separate <code>if</code> statements. Suddenly three grades appear, because each question is asked on its own. Then choose the wrong order. 95 becomes a C, because &ldquo;at least 50&rdquo; stands at the front and swallows everything.</p>
 {run('grade')}
+<p>The list of test values in this program has been chosen with care. 90 and 50 lie exactly on a boundary, and 49 lies just below it. That is where mistakes live. Whether you write <code>&gt;</code> or <code>&gt;=</code> makes no difference for 82. For 90 it is the difference between an A and a B. When you test your own conditions, always test the boundary itself, one below and one above.</p>
 {steps('Rules for a chain', [
     'A chain starts with one if, may have any number of elif, and may end with one else.',
     'Python checks the conditions from the top. The first truthy one wins and only its block runs.',
@@ -146,51 +160,76 @@ K.lesson('chain', 'if, elif and else chains', f'''
     ['Use when', 'The cases exclude each other (a grade)', 'Several things can be true together (flags)', 'A second question only makes sense after the first'],
     ['Risk', 'Wrong order catches cases too early', 'Several outputs when you wanted one', 'Deep indentation that is hard to read']],
     'an elif chain is the usual choice. Use separate ifs for independent checks and keep nesting to two levels.')}
-
-<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
-<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="python"></div>
-<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="python"></div>
-<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="python"></div>
-<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="python"></div>
+<h3>Seeing the road</h3>
+<p>Here are the same ideas as flowcharts. A flowchart is a road map: a diamond is a fork with a question, a box is something that is done.</p>
+{flow('python', 'cf-if', 'cf-ifelse', 'cf-elif', 'cf-nested')}
 ''', kw=['elif', 'else', 'chain', 'order of conditions', 'nested if', 'separate if'])
 
 K.lesson('truthy', 'Truthy and falsy values', f'''
-<p>A condition does not have to be True or False. Python accepts any value and decides if it counts as true.</p>
+<h3>Is there anything in the box</h3>
+<p>Someone shakes a cardboard box and asks: &ldquo;Is there something in it?&rdquo; They do not want to know what. An empty box means no, everything else means yes, even if it only contains a paper clip.</p>
+<p>Python can ask this question of every value. You are allowed to write <code>if name:</code> without comparing anything. The rule can be remembered in one sentence: what is empty or zero counts as no, everything else counts as yes. The words for it are falsy and truthy.</p>
 {table(['Falsy (counts as False)', 'Truthy (counts as True)'], [
     ['False, None', 'True'],
     ['0, 0.0, 0j', 'any other number, even -2 and 0.001'],
     ['"" (empty text)', '"0", " ", "False" (non empty text)'],
     ['[], (), {}, set(), range(0)', '[0], (None,), {"a": 1} (non empty collections)']])}
 {run('truthy')}
+<p>Go through the list and stop at the places where you hesitate. Minus 2 is truthy. Negative does not mean no, only zero does. The text &ldquo;0&rdquo; is truthy, because there is a character in it. A single space is truthy as well, although you see nothing. And a list that contains only a zero is truthy: the box is not empty, there is a zero lying in it.</p>
+<h3>Where this helps and where it hurts</h3>
+<p><code>if items:</code> reads almost like English: if there are items. That is the usual way of writing it in Python.</p>
+<p>There is one trap, however. Imagine a thermometer that sends None when it is broken. If you write <code>if temperature:</code>, it also says no at 0 degrees, and in the middle of winter you believe that the thermometer is broken. If you want to know whether something is missing, ask exactly that: <code>if temperature is None:</code>.</p>
 {note('Write if items: instead of if len(items) &gt; 0:, and if not name: instead of if name == "":. PEP 8 recommends this short form. But write if x is None: when you really mean None, because 0 and "" are falsy too.', 'tip')}
 ''', kw=['truthy', 'falsy', 'bool()', 'empty collection', 'None check', 'is None'])
 
 K.lesson('combine', 'Combining conditions', f'''
+<h3>Two questions in one sentence</h3>
+<p>&ldquo;Are you hungry and do we still have bread?&rdquo; In one sentence there are two questions, and it depends on the little word between them. You know <code>and</code>, <code>or</code> and <code>not</code> from the last chapter. Here they get their real work.</p>
 {run('combine')}
+<p>The person is 67 and not a member. For the first question one of the two is enough, and 67 is at least 60, so there is a discount. The second question asks for a range and can be written as it is spoken in maths. 67 does not lie in it, so nothing appears. The third question asks whether the day occurs in a small collection. It does not, therefore the <code>elif</code> is asked: Tuesday, and not a member. Both are right.</p>
 {table(['Need', 'Write', 'Instead of'], [
     ['Both must hold', 'a and b', 'a nested if inside if'],
     ['Either is enough', 'a or b', 'two ifs with the same block'],
     ['A range', '13 &lt;= age &lt;= 19', 'age &gt;= 13 and age &lt;= 19'],
     ['One of several values', 'day in ("Sat", "Sun")', 'day == "Sat" or day == "Sun"'],
     ['The opposite', 'not done', 'done == False']])}
+<h3>The mistake that always says yes</h3>
+<p>This is among the most frequent errors in the first weeks, so we take it apart slowly. Somebody wants to know whether it is the weekend and writes:</p>
+<p><code>if day == "Sat" or "Sun":</code></p>
+<p>In English this is a good sentence. Python, however, sees two separate questions with an <code>or</code> in between. The first is: is day equal to &ldquo;Sat&rdquo;? The second consists only of the word &ldquo;Sun&rdquo;. And a text that is not empty counts as yes. So the whole thing is always yes, on a Tuesday too.</p>
+<p>People complete the second half in their heads without noticing: &ldquo;or day is equal to Sun&rdquo;. Python completes nothing. The correct way is <code>day in ("Sat", "Sun")</code>.</p>
 {note('if day == "Sat" or "Sun": is always True. Python reads it as (day == "Sat") or "Sun", and "Sun" is truthy. Write day in ("Sat", "Sun").', 'warn')}
 ''', kw=['and', 'or', 'not', 'chained comparison', 'in tuple', 'common bug or'])
 
 K.lesson('ternary', 'One line choices: the conditional expression and the walrus', f'''
+<h3>Tea or coffee, in half a sentence</h3>
+<p>&ldquo;I will have tea if there is lemon, otherwise coffee.&rdquo; That is one sentence and one order. Nobody would make two paragraphs of it. For such small choices between two values Python has a short form.</p>
 {fxs(fx('Conditional expression', 'value_if_true if condition else value_if_false', 'An expression, so it gives a value: kind = "even" if n % 2 == 0 else "odd".', key=True),
      fx('Assignment expression (walrus)', '(name := expression)', 'Python 3.8+. Assigns and gives the value in one go, useful inside if and while conditions.'))}
 {run('ternary')}
+<p>The line with <code>kind</code> can be read aloud as it stands: &ldquo;even&rdquo; if the remainder is zero, else &ldquo;odd&rdquo;. What matters is that a value comes out, which gets a name straight away. With an ordinary <code>if</code> you would have needed four lines.</p>
+<p>The line with <code>fee</code> strings two of them together. The result, 50, is right, but you have to read it twice. That is a good sign that an ordinary chain would have been kinder. The last line reminds you that many small decisions are already built in: <code>max</code> chooses the larger, <code>min</code> the smaller, <code>abs</code> removes the minus sign.</p>
+<h3>The walrus</h3>
 {run('walrus')}
+<p>The sign <code>:=</code> looks like a walrus lying on its side, two eyes and two tusks, and that is what everybody calls it. It hangs a name on a value and hands the value on at the same time. In the first example the length is counted once, compared with 3 and then printed as well. Without the walrus you would have to count twice or write an extra line.</p>
+<p>In the last line there is something to discover. The size that was checked last is 4, for the word kiwi, although kiwi is not in the list. The name was given during the check, no matter how the check turned out.</p>
 {note('Do not chain many conditional expressions in one line. a if x else b if y else c is legal but hard to read. Use an if, elif, else statement instead.', 'tip')}
 ''', kw=['conditional expression', 'ternary operator', 'walrus operator', ':=', 'assignment expression', 'PEP 572'])
 
 K.lesson('match', 'match and case: pattern matching', f'''
+<h3>The customs officer and the suitcases</h3>
+<p>An <code>elif</code> chain asks one question after another: how heavy is it, how large is it. A customs officer works in a different way. She looks at the whole suitcase and compares it with pictures in her head. &ldquo;Two bottles and a carton: that is this case. A single violin case: that is that one.&rdquo; She recognises shapes, and at the same time she already knows what is in each compartment.</p>
+<p><code>match</code> does this with data. You hand over a value and write down several shapes below it, each with the word <code>case</code>. The first shape that fits wins.</p>
 {wwh('match compares a value (the subject) with a list of <b>patterns</b>. The first pattern that fits runs its block. Patterns can check the shape of the data and pull values out of it at the same time.',
      'Long elif chains that look inside lists, tuples and dicts are hard to read. match describes the shape you expect directly, like a picture of the data.',
      'Python tries each case from the top. A literal must be equal, a name captures the value, [a, b] needs a sequence of length 2, *rest collects the remaining items, {"key": v} looks inside a dict, | means or, if adds a guard, and _ matches anything.')}
 {viz('pymatch')}
+<p>Type &ldquo;go north&rdquo;. The command is split into two words. The first shape, quit or exit alone, does not fit. The second fits in its form, but it has an additional condition: the direction must be up or down. So it goes on. The third fits, and by fitting, the name direction gets the value &ldquo;north&rdquo;. Recognising and unpacking happen in one step. Try &ldquo;drop sword shield lamp&rdquo; as well. The star collects everything that comes after the first word.</p>
 {run('match')}
+<p>Compare the output with the five commands. &ldquo;go north&rdquo; and &ldquo;go up&rdquo; have the same shape, and yet they get different answers, because the narrower case stands further up. The order counts here too. The underscore at the end is the box for everything that is left over.</p>
 {run('matchmore')}
+<p>In the first function numbers are compared. <code>case 200 | 201</code> means one or the other. The third case accepts every whole number from 500 up to 599.</p>
+<p>In the second function the case is a pair with two places. <code>(0, 0)</code> fits only the origin. <code>(0, y)</code> fits every pair that has a zero in front, and calls what stands behind it y. The last call hands over a dictionary instead of a pair, and that has a shape of its own too.</p>
 {table(['Pattern', 'Fits', 'Example'], [
     ['Literal', 'A value equal to it', 'case 404:'],
     ['Capture', 'Anything, and binds it to the name', 'case code:'],
@@ -202,12 +241,17 @@ K.lesson('match', 'match and case: pattern matching', f'''
     ['Class', 'An instance of the class, with attributes', 'case Point(x=0, y=y):'],
     ['Guard', 'The pattern plus a condition', 'case int(n) if n &gt; 0:']])}
 {note('A plain name in a case is a capture, not a comparison. case RED: catches everything and binds it to RED. To compare with a constant, use a dotted name such as case Color.RED:.', 'warn')}
-
-<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
-<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="python"></div>
+{flow('python', 'cf-switch')}
+<h3>Turning a condition round to see it better</h3>
+<p>Sometimes there is a condition in front of you with two <code>not</code> and three <code>and</code>, and your head begins to spin. Then there are two tools.</p>
+<p>The first: give the parts names. <code>is_adult = age &gt;= 18</code>, <code>has_ticket = ticket is not None</code>. After that it says <code>if is_adult and has_ticket</code>, and one can read it like a sentence.</p>
+<p>The second: turn it round. &ldquo;Not (rain and cold)&rdquo; is the same as &ldquo;no rain or no cold&rdquo;. And becomes or, and each part gets a <code>not</code>. This rule bears the name of the mathematician Augustus De Morgan, and you use it without noticing: &ldquo;You may only stay at home if you are ill and have a note&rdquo; means that you have to come as soon as one of the two is missing. If you are not sure whether you have turned it round correctly, write down the four possible cases and go through both versions. It takes one minute.</p>
 ''', kw=['match', 'case', 'pattern matching', 'structural pattern matching', 'capture pattern', 'wildcard', 'guard', 'sequence pattern', 'mapping pattern', 'PEP 634'])
 
 K.lesson('maths', 'The maths: boolean algebra', f'''
+<h3>The sign at the swimming pool</h3>
+<p>&ldquo;No admission with food and drink.&rdquo; Somebody comes with an apple but without a drink. Is this person allowed in? The sign is poorly worded, and lawyers make a living from such sentences. A certain Augustus De Morgan sorted this out in the nineteenth century.</p>
+<p>Take the sentence &ldquo;it is not true that I am hungry and tired&rdquo;. When is it true? As soon as one of the two is missing. So it means: I am not hungry, or I am not tired. If you pull the &ldquo;not&rdquo; into the brackets, an &ldquo;and&rdquo; turns into an &ldquo;or&rdquo;, and the other way round.</p>
 {fxs(fx('De Morgan laws', 'not (a and b) == (not a) or (not b),  not (a or b) == (not a) and (not b)', 'Use them to simplify or flip a condition.', key=True),
      fx('Number of paths', 'k independent if statements give up to 2<sup>k</sup> combinations', 'An elif chain with k conditions and an else has exactly k + 1 paths.', key=True),
      fx('Distributive law', 'a and (b or c) == (a and b) or (a and c)', 'Like a &times; (b + c) = ab + ac in school algebra.'))}
@@ -216,14 +260,19 @@ K.lesson('maths', 'The maths: boolean algebra', f'''
     'Not a teenager: not (13 &lt;= age and age &lt;= 19).',
     'De Morgan: not (13 &lt;= age) or not (age &lt;= 19).',
     eq('age &lt; 13 or age &gt; 19')])}
+<p>The result of the example is what everyone would say straight away: not a teenager means younger than 13 or older than 19. The formula has done nothing but bring you to this simple sentence, and it also does so when the sentence is complicated.</p>
 {table(['a', 'b', 'not (a and b)', 'not a or not b'], [
     ['True', 'True', 'False', 'False'],
     ['True', 'False', 'True', 'True'],
     ['False', 'True', 'True', 'True'],
     ['False', 'False', 'True', 'True']])}
+<p>In the table you can check it without believing anybody. There are only four possible combinations of two yes or no answers. In all four rows the two right-hand columns agree. That is a complete proof.</p>
+<h3>Counting the roads</h3>
+<p>The second formula has consequences for your working day. Ten independent <code>if</code> statements in one function give 2 to the power of 10, that is 1,024 possible roads through it. Nobody tests so many. This is one of the reasons why experienced people write short functions with few forks.</p>
 ''', kw=['boolean algebra', 'De Morgan', 'truth table', 'number of paths', 'test cases'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the umbrella to the bytecode</h3>
 {ladder(
     '<p>if is a fork in the road. Python checks a question and takes one path. elif adds more questions, else is the path when every answer was no.</p>',
     '<p>Conditions use truthiness. A chain runs exactly one block. Combine with and, or, not, chained comparisons and in. Use the conditional expression for simple one line choices and match for data shaped choices.</p>',
@@ -232,7 +281,17 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Write if, elif, else chains in the right order and test every branch.',
       'Use truthiness, De Morgan, conditional expressions and match with captures and guards.',
       'Explain how match is compiled, why sequence patterns skip strings, and design tests for branch and MC/DC coverage.')}
+<h3>A second example: the lending counter for skis</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 {scene('an online shop checkout', '<p>At checkout, the shop decides delivery: if the order is above 499 rupees, delivery is free. Otherwise, if the customer is a member, it is 20 rupees. Otherwise it is 40. A coupon code is then matched: "WELCOME10", "FESTIVE", or anything else is "invalid code". The first part is an elif chain, the second is a natural match statement.</p>')}
+<p>In Bohinj in Slovenia, Matjaž lends out skis. The rules are on a piece of cardboard: children up to 11 pay 8 euros, from 12 to 17 it is 12 euros, adults pay 18, and from 65 it is 12 again. Members of the ski club get everything for half the price, except on holidays.</p>
+<p>He writes a chain. First <code>age &lt;= 11</code>, then <code>age &lt;= 17</code>, then <code>age &lt; 65</code>, and an <code>else</code> for the rest. He notices that he does not have to write &ldquo;from 12 to 17&rdquo; at all. Whoever arrives at the second question cannot be 11 any more. The questions above have already sorted them out.</p>
+<p>He does not want to put the club into the chain. It has nothing to do with age, a child can be a member just like a pensioner. If he put it in as another <code>elif</code>, a child in the club would pay the child&rsquo;s price and never get the reduction, because after the first hit it is over. So it becomes an <code>if</code> of its own after the chain: if member and not holiday, then halve the price.</p>
+<p>To test it he writes down six ages: 11, 12, 17, 18, 64 and 65. Exactly on the boundaries and right beside them. With 65 the program says 18 euros. He looks and finds <code>age &lt;= 65</code> in the third question. A single equals sign too many, and every guest on their 65th birthday would have paid six euros too much.</p>
+<p>Later his daughter wants to be able to type in commands: &ldquo;rent 3 170&rdquo; for three pairs with a length of 170, and &ldquo;return 3&rdquo;. Here Matjaž does not write a chain but a <code>match</code>, because the point is no longer how large a number is, but what shape the input has.</p>
+<h3>What you should take with you</h3>
+<ul><li>An <code>if</code> asks once, at the moment in which Python comes past.</li><li>In a chain the first hit wins. Put the narrowest condition at the top.</li><li>Independent questions get separate <code>if</code> statements.</li><li>Empty and zero count as no. If you mean &ldquo;missing&rdquo;, ask <code>is None</code>.</li><li>Never write <code>day == "Sat" or "Sun"</code>. Write <code>day in ("Sat", "Sun")</code>.</li><li>Test on the boundary, one below and one above.</li></ul>
+<p>Something for today: find a price list with age groups, at the cinema or at the swimming pool. Write it as a chain and check which ages stand exactly on the boundary. Sometimes the sign itself has a gap.</p>
 ''', kw=['beginner', 'expert', 'branch coverage', 'MC/DC', 'branch prediction'])
 
 lc(1455, 'Check If a Word Occurs As a Prefix of Any Word in a Sentence', 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence', 'e', 'Condition inside a loop', 'Split the sentence. Return the 1 based position of the first word that starts with searchWord, else -1.', r'''
@@ -286,6 +345,7 @@ def angle_clock(hour, minutes):
 K.lesson('leetcode', 'LeetCode practice', leet(), kw=['LeetCode', 'capitalize the title', 'angle between hands of a clock'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     '<b>if</b> runs its block only when the condition is truthy. <b>else</b> runs when it is not. <b>elif</b> adds more checks in between.',
     'In a chain Python checks from the top, runs the first truthy branch only, and skips the rest. Put the strictest test first.',

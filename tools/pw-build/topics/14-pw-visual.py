@@ -334,63 +334,113 @@ DG = {
 }
 
 PARTS = [
-    part('visual', '🖼️', 'Visual comparisons', f'''
-<p>A test can click every button and still miss that the buttons turned red. A <b>visual comparison</b> takes a screenshot and compares it, pixel by pixel, with a picture saved earlier, called the <b>baseline</b>. Playwright Test has this built in as <code>toHaveScreenshot</code>.</p>
+    part('visual', '🖼️', 'Visual comparisons', '''
+<h3>Two pictures in the newspaper</h3>
+<p>In many newspapers there are two pictures next to each other that look the same. &ldquo;Find seven differences.&rdquo; The clock shows a different time. The cat has only one ear. You look back and forth, and with the fifth you begin to swear. The odd thing is: if you had only seen the second picture, you wouldn&rsquo;t have noticed anything at all. A cat with one ear, well, why not.</p>
+<p>All the tests so far have asked whether something is there and whether it can be pressed. If tomorrow the button is red instead of green, if two texts lie on top of each other, if the picture of the lamp is half as large as before, they all stay green. The button is there. It can be pressed.</p>
+<p>For this you need the first picture.</p>
 <div class="viz" data-viz="flow" data-k="layers"></div>
+<p>In this picture you see the four checks of the whole chapter. Each has its own kind of mistake that it notices, and each is blind to the other three. Press Play and read what each one catches.</p>
 [[screenshot]]
-{figure('visual-lamp-diff.jpg', 'Three images of the Desk lamp card: the expected one with a green button, the actual one with a red button, and the diff with the changed pixels in red', 'The pictures from the failed comparison above: expected, actual and the diff, where every changed pixel is marked in red. The HTML report shows them with a slider to compare.')}
-{table(['Option', 'What it does'], [
+<p>There are three steps here, and they are worth following one by one. On the first run there is no old picture yet. So one is made and put next to the test. This is the baseline, &ldquo;this is how it should look&rdquo;. On the second run a new picture is taken, laid on top of the old one, and compared point by point. Two of them are exactly the same. In the third somebody has coloured the button red on purpose. 5,891 points are different, almost a fifth of the picture. Red.</p>
+''' + str(figure('visual-lamp-diff.jpg', 'Three images of the Desk lamp card: the expected one with a green button, the actual one with a red button, and the diff with the changed pixels in red', 'The pictures from the failed comparison above: expected, actual and the diff, where every changed pixel is marked in red. The HTML report shows them with a slider to compare.')) + '''
+<p>What you get is the puzzle from the newspaper with its solution. On the left how it was, in the middle how it is, and on the right every point that has changed, marked. You needn&rsquo;t search for the seven differences yourself.</p>
+<p>And now the important question: is this a mistake? The computer doesn&rsquo;t know. It only says: &ldquo;It&rsquo;s different.&rdquo; Perhaps a designer wanted a red button. Then you say: &ldquo;Good, this is how it should look from now on,&rdquo; and save a new baseline. This takes one command. But look at each picture beforehand. If you get used to simply waving everything through, then you have a machine that photographs mistakes and frames them.</p>
+''' + str(table(['Option', 'What it does'], [
     ['--update-snapshots', 'saves new baselines instead of comparing, after a change you meant to make'],
     ['maxDiffPixels, maxDiffPixelRatio', 'how many pixels, or what share of them, may differ'],
     ['threshold', 'how different one pixel may be before it counts, from 0 to 1, default 0.2'],
     ['mask: [locator]', 'covers parts that change every run, such as a date or an advert, with a box'],
     ['animations: "disabled"', 'stops CSS animations so the picture is the same every time (the default)'],
     ['stylePath', 'adds a style sheet only while taking the picture, for example to hide a clock'],
-])}
-{tip('Baselines depend on the operating system and the browser, which is why the file name ends in chromium-linux. Make them on the same system that runs the tests, usually the CI image or the Playwright Docker image, and commit them to the repository.', 'pro')}
-{tip('toHaveScreenshot is part of Playwright Test. Python and Java have page.screenshot() to save a picture, but no comparison built in. Teams add a library for it or use a visual testing service. The aria snapshot below works in every language.', 'warn')}
+])) + '''
+<p>The fourth row is the one that you will need first. On every page there is something that is different each time: the date, an advertisement, &ldquo;3 people are looking at this&rdquo;. You cover these places with a coloured box, and then they are no longer compared.</p>
+<p>The second and the third row are about how strict the comparison is. The third looks at a single point: how much paler may it be before it counts? The second looks at the whole picture: how many such points may there be? Leave both alone in the beginning. If a picture is unsteady, first ask why it is unsteady. Usually something is still moving, or a picture hasn&rsquo;t finished loading. If you turn up the numbers instead, then sooner or later a missing comma in a price will slip through as well. A comma is only about ten points.</p>
+''' + str(tip('Baselines depend on the operating system and the browser, which is why the file name ends in chromium-linux. Make them on the same system that runs the tests, usually the CI image or the Playwright Docker image, and commit them to the repository.', 'pro')) + '''
+<p>This is where most teams stumble. Letters are drawn slightly differently on Windows, Mac and Linux, a hair thicker or thinner. You can&rsquo;t see it, but the computer can. If the baselines were made on your Mac and the test runs on a Linux server, then everything is red. So make them where they will later be compared.</p>
+''' + str(tip('toHaveScreenshot is part of Playwright Test. Python and Java have page.screenshot() to save a picture, but no comparison built in. Teams add a library for it or use a visual testing service. The aria snapshot below works in every language.', 'warn')) + '''
+<p>How many such pictures should you have? Fewer than you would like. Each one is a promise to look at it when it changes. Take the few that are looked at by everybody, such as the home page and the cart, and otherwise rather single building blocks, a card, a button, than whole pages. If the header changes and you have 80 pictures of whole pages, you will have to look at 80 pictures.</p>
+<p class="key">A visual check compares a new picture with an approved one point by point and finds what other tests don&rsquo;t see. A person has to decide whether the difference was wanted. Make the pictures on the same system on which they are compared.</p>
 ''', kw=['visual comparison', 'toHaveScreenshot', 'baseline', 'update-snapshots', 'maxDiffPixels', 'mask', 'pixel diff']),
 
-    part('aria', '🌳', 'Aria snapshots', f'''
-<p>An <b>aria snapshot</b> describes a part of the page the way assistive technology sees it: each element's role, its name and its state, nested in YAML. Compare it with a saved version and you check the structure, not the pixels, so a new font or colour does not break it.</p>
+    part('aria', '🌳', 'Aria snapshots', '''
+<h3>Reading the menu to somebody on the phone</h3>
+<p>You are sitting in a restaurant, and your friend calls: &ldquo;I&rsquo;ll be there in ten minutes. What do they have?&rdquo; You read it out. &ldquo;Starters: soup, salad. Main courses: fish, noodles, and the goulash is crossed out.&rdquo; You don&rsquo;t mention that the menu is in brown leather and that the letters are curly. Your friend doesn&rsquo;t need that.</p>
+<p>An aria snapshot is such a reading. It says which things there are on the page, what they are called and in what state they are. Not what they look like.</p>
 [[aria]]
-{table(['', 'Playwright Test', 'Python', 'Java'], [
+<p>Look at the output of the second test. It is so short that you can read it out loud. &ldquo;An entry in a list. In it a heading, Notebook. Text: Stationery, ₹60. A button, Out of stock, switched off.&rdquo; This is just what a blind customer hears. And it is what your test compares.</p>
+<p>How do you write something like this? You don&rsquo;t. You let the page print it once, read whether it is right, and paste it into the test. In the example both are there, the line that prints and the text that was pasted in.</p>
+<p>The best thing about it is what it leaves alone. The button turns red: no matter. The font gets larger: no matter. But if somebody makes the heading into ordinary bold text, then the word &ldquo;heading&rdquo; disappears, and the test turns red. With your eyes you would hardly have seen a difference. For somebody who jumps from heading to heading with their screen reader, this product has just vanished.</p>
+''' + str(table(['', 'Playwright Test', 'Python', 'Java'], [
     ['print a snapshot', "await locator.ariaSnapshot()", 'locator.aria_snapshot()', 'locator.ariaSnapshot()'],
     ['check a snapshot', 'toMatchAriaSnapshot(`...`)', 'to_match_aria_snapshot("""...""")', 'matchesAriaSnapshot("""...""")'],
     ['keep it in a file', 'toMatchAriaSnapshot({ name: "menu.aria.yml" })', 'not built in', 'not built in'],
-])}
-{tip('Codegen can record aria snapshots too: use the Assert snapshot button in the toolbar while recording, and the snapshot of the element you click is added to the test.', 'tip')}
+])) + '''
+<p>You don&rsquo;t have to write everything down. If the goulash doesn&rsquo;t interest you, leave it out. The test only checks what you have written, and that this is in this order. So a small snapshot with four lines is often better than a large one with ninety that breaks with every change.</p>
+<p>When do you take which of the two? If you want to know whether the page looks good, the picture. If you want to know whether it is built properly, the reading. For a form with eight fields the reading is excellent: eight fields, each with a name, in the right order, and one of them is marked as compulsory. For a poster with a large photo it is no use, for there it simply says &ldquo;picture&rdquo;. And if you can only afford one of the two, begin with the reading. It is quieter. It only makes itself heard when something has really changed.</p>
+''' + str(tip('Codegen can record aria snapshots too: use the Assert snapshot button in the toolbar while recording, and the snapshot of the element you click is added to the test.', 'tip')) + '''
+<p class="key">An aria snapshot describes the page with roles, names and states, as a screen reader hears it. It doesn&rsquo;t react to colours and fonts but to the structure. Let it be printed once, check it and paste it in.</p>
 ''', easy=True, kw=['aria snapshot', 'toMatchAriaSnapshot', 'ariaSnapshot', 'accessibility tree', 'YAML', 'structure']),
 
-    part('a11y', '♿', 'Accessibility scans with axe', f'''
-<p>Many people use a screen reader, a keyboard only or high contrast. <b>axe</b> is an open source engine from Deque that checks a page against rules from WCAG, the web accessibility guidelines. Playwright runs it inside the page and gives you the list of problems.</p>
+    part('a11y', '♿', 'Accessibility scans with axe', '''
+<h3>The ramp at the town hall</h3>
+<p>A town hall gets a new entrance. Beautiful steps made of granite. On the day of the opening an old man in a wheelchair stops at the bottom. Nobody had wanted to shut him out. Nobody had thought of him.</p>
+<p>On web pages there are steps like these everywhere, and those who built them don&rsquo;t notice them, because they can walk. A picture without a description. Light grey text on white. A menu that only opens with the mouse. About every sixth person in the world lives with a disability, and in addition there is everybody who has broken an arm or is standing in bright sunshine with their phone.</p>
+<p>For the most frequent steps there is a machine that walks round the building and measures. It is called axe.</p>
 [[axe]]
-{table(['What axe found', 'Why it matters', 'The fix'], [
+<p>The page with the offers was built badly on purpose. axe finds two things. A picture without any description, &ldquo;critical&rdquo;. And text that is too pale, &ldquo;serious&rdquo;. With each it says how many places there are and gives a sentence about it. A list like this can be read by a developer who has never dealt with the subject before.</p>
+''' + str(table(['What axe found', 'Why it matters', 'The fix'], [
     ['image-alt: the lamp image has no alt text', 'a screen reader cannot say what the picture shows', 'add alt="Desk lamp"'],
     ['color-contrast: light blue text on a light background', 'people with low vision cannot read it', 'use a darker colour, with a contrast ratio of at least 4.5 to 1'],
-])}
-<p>The scan passed two things on the same page that a person would still question. The bell button has the text 🔔, so it has a name, but a screen reader may read it as just "bell". The email field has only a placeholder, which axe accepts as a name, but the hint disappears as soon as someone starts typing. A scan finds rule breaks. It cannot judge whether a name is helpful.</p>
-{table(['Package', 'Language', 'Made by'], [
+])) + '''
+<p>Both are repaired in a minute. In one of them two words are added, &ldquo;Desk lamp&rdquo;. In the other a colour becomes a little darker. The number 4.5 to 1 in the table says how strongly text has to stand out against the background. Black on white has 21 to 1.</p>
+<p>Now for something that the machine did not find. On the same page there is a button that has only a bell on it, 🔔. It has a name, says axe, namely the bell. That is correct. But whoever hears &ldquo;bell, button&rdquo; doesn&rsquo;t know what it is for. &ldquo;Switch on messages&rdquo; would be a name. And there is a field for the email in which only grey text is standing inside. That is allowed. But as soon as you begin to type, it is gone, and if you are interrupted, you no longer know what was supposed to go in there.</p>
+<p>This difference is so important that it is worth a second example. A picture has the description &ldquo;IMG_4711.jpg&rdquo;. For axe the rule is fulfilled, there is a description. For the person who hears it, it is worse than nothing. Another has the description &ldquo;picture of a picture&rdquo;. Fulfilled as well. So whenever you add a description because the machine asked for it, close your eyes and have it read to you. Would you now know what is there?</p>
+<p>A machine can measure whether there is a ramp. Whether it leads anywhere it doesn&rsquo;t know.</p>
+''' + str(table(['Package', 'Language', 'Made by'], [
     ['@axe-core/playwright', 'JavaScript and TypeScript', 'Deque'],
     ['com.deque.html.axe-core:playwright', 'Java', 'Deque'],
     ['axe-playwright-python', 'Python', 'community'],
-])}
-{tip('An automatic scan finds only part of the problems. It cannot tell whether alt text is useful or whether the tab order makes sense. Keep a few manual checks with a keyboard and a screen reader, and use the scan to stop the easy mistakes from coming back.', 'warn')}
-{tip('An old page may have many known problems. Scan with .exclude() for the parts you will fix later, or compare the list of violations with a saved list, so new problems still fail the test.', 'pro')}
+])) + '''
+<p><div class="only-py"><p>For Python there is a package from the community that brings its own copy of axe with it. It can happen that this is a little older than the one from the makers themselves, so now and then there is one finding fewer.</p></div></p>
+''' + str(tip('An automatic scan finds only part of the problems. It cannot tell whether alt text is useful or whether the tab order makes sense. Keep a few manual checks with a keyboard and a screen reader, and use the scan to stop the easy mistakes from coming back.', 'warn')) + '''
+<p>So once a month do something that takes five minutes. Put the mouse away. Try to buy something, only with Tab, Enter and the arrow keys. Can you always see where you are? Do you get out of every menu again? You will find more in these five minutes than in any report.</p>
+''' + str(tip('An old page may have many known problems. Scan with .exclude() for the parts you will fix later, or compare the list of violations with a saved list, so new problems still fail the test.', 'pro')) + '''
+<p class="key">axe finds clear breaches of the rules, such as missing descriptions of pictures and pale text. It can&rsquo;t say whether a name is helpful. Use it so that simple mistakes don&rsquo;t return, and check with the keyboard yourself.</p>
 ''', kw=['accessibility', 'axe', 'axe-core', 'WCAG', 'AxeBuilder', 'violations', 'a11y', 'screen reader']),
 
-    part('clock', '⏰', 'Fake time with page.clock', f'''
-<p>Some pages change with the date or after a delay: a sale that starts at midnight, a session that ends after 5 minutes, a countdown. Waiting for the real time is slow or impossible. <b>page.clock</b> replaces the page's Date and timers with a fake clock that you control.</p>
+    part('clock', '⏰', 'Fake time with page.clock', '''
+<h3>The theatre clock on the wall</h3>
+<p>On a stage a clock is hanging. In the first act it shows eight, in the second midnight. In between the audience was in the foyer for twenty minutes. Nobody waited for four hours. Somebody with a stick turned the hands.</p>
+<p>There are pages that look at the clock. A sale begins on 25 December. After five minutes without a movement you are signed out. An invoice turns red after thirty days. How do you test that? You can wait until Christmas. Or you change the clock on your computer, and then half of the other programs go mad. Or you turn the hands on the stage.</p>
 [[clock]]
-{table(['Method', 'What it does'], [
+<p><code>page.clock</code> hangs a clock of your own in the page. In the first test it says 24 December: &ldquo;The Christmas sale is coming soon.&rdquo; In the second 25 December: &ldquo;The Christmas sale is live.&rdquo; In the third something else happens. The page has a timer that wants to sign people out after five minutes. The test lets five minutes go by in a moment, and &ldquo;You were signed out&rdquo; is there.</p>
+<p>There is a difference between these two, and it is important. In the first two only the hands stand somewhere else. In the third the time really passes, only very quickly, and every alarm that was set on the way rings.</p>
+''' + str(table(['Method', 'What it does'], [
     ['setFixedTime(time)', 'Date.now() always returns this time. Timers still run normally.'],
     ['install({ time })', 'replaces Date and every timer. Call it before the page loads.'],
     ['runFor("05:00")', 'moves forward, firing every timer that falls due on the way'],
     ['fastForward("05:00")', 'jumps forward and fires due timers at most once, like a laptop waking from sleep'],
     ['pauseAt(time), resume()', 'stops time at a moment to check the page, then lets it run again'],
     ['setSystemTime(time)', 'changes the date without firing timers, like a user changing the system clock'],
-])}
-{tip('Use setFixedTime when the page only reads the date, and install with runFor when it uses setTimeout or setInterval. Either way the test runs in milliseconds and gives the same result on every day of the year.', 'tip')}
+])) + '''
+<p>Compare <code>runFor</code> with <code>fastForward</code>. With the first the five minutes are played through quickly, and a clock that ticks every second ticks 300 times. The second is as if you had closed your laptop and opened it again five minutes later. Every alarm that was due rings at most once, so the clock ticks one single time and not 300 times. This second case is worth a test of its own. Everybody closes their laptop, and afterwards many pages show nonsense.</p>
+<p>There is one thing that you have to watch out for: the clock belongs to the page and not to the server. If your test says it is Christmas, the page believes it. The server has its own watch and knows perfectly well that it is March. If the server works out the price, you will see the banner &ldquo;The sale is live&rdquo; and still pay the full price. For this a server usually needs a switch of its own in the test version. Ask the developers about it, it is a good question, since customers whose computer clock is wrong live with this difference every day.</p>
+<p>Which days should you set? The day before and the day after. Midnight exactly. 29 February. The night when the clocks go forward and an hour is missing. And the last of the month, because &ldquo;in one month&rdquo; from 31 January leads to a day that doesn&rsquo;t exist. In real life each of these comes once a year or less, and then usually nobody is in the office.</p>
+''' + str(tip('Use setFixedTime when the page only reads the date, and install with runFor when it uses setTimeout or setInterval. Either way the test runs in milliseconds and gives the same result on every day of the year.', 'tip')) + '''
+<h3>A second example: the tea house of Hoi An</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the old town of Hoi An in Vietnam, Linh and her brother Quan have a tea house and send tea all over the world. The page exists in three languages. On the evening of the lantern festival, always at full moon, there is a special price. Quan has tests for everything: you can order, you can pay, you can cancel.</p>
+<p>One Thursday an email comes from Hanoi. &ldquo;I&rsquo;d like to buy the lotus tea, but the price is hidden behind the teapot.&rdquo; Linh looks. On her screen it is fine. On her phone it is fine. She writes in German: &ldquo;Lotusblütentee aus dem Tay-Ho-Garten&rdquo;. The name is so long that it takes up two lines, and everything below it slips down, behind the picture.</p>
+<p>They take pictures of the card with the tea, in all three languages. From now on the machine compares every evening. In the first week eleven are red. Nine times it is the number &ldquo;Only 4 left&rdquo;. They cover that up. Twice it is real. One of these is a new font that Linh had chosen because it was so pretty. In it the Vietnamese letters with two marks on top are missing. In &ldquo;Trà ướp sen&rdquo; there were small boxes in the word.</p>
+<p>Then a woman phones and asks whether she can order by telephone. She is blind. &ldquo;Your page only says &rsquo;picture, picture, picture, button, button&rsquo;.&rdquo; Quan lets axe walk over it. There are 26 findings, and he needs one afternoon. After that he sits down in the dark with the screen reader and listens. &ldquo;Lotus tea. 180 thousand dong. Add to basket.&rdquo; He hadn&rsquo;t known what his own shop sounds like.</p>
+<p>For the full moon he had always set an alarm to be there himself at midnight and check the price. Now there is a test that turns the clock. It turns it to one minute before, to midnight, and to the next evening. On the next evening the special price is still there. It never went away by itself, he had always taken it down by hand the following morning, after breakfast.</p>
+<h3>A wrong belief: if a page works, it is finished</h3>
+<p>A page can work perfectly and still be unusable for one in six. It can work and be so crooked that nobody trusts it with their card number. It can work today and not on the first of March. &ldquo;Works&rdquo; is only the first of four questions. The other three are: does it look right, can everybody use it, and does it still work tomorrow? You will find a mistake more quickly with each of these questions than with a thirtieth click test.</p>
+<h3>What you should take with you</h3>
+<p>Compare a few important pictures, on the same system, and look at every difference yourself. An aria snapshot reads the page aloud and pays attention to its structure. axe finds the steps where a ramp is missing but not whether the ramp leads anywhere. And you turn the hands of the clock yourself, best of all to the days on which nobody is in the office.</p>
+<p>Something for today: put your mouse aside for five minutes and try to use a page that you like. Write down the first place at which you don&rsquo;t get any further.</p>
+<p class="key">With page.clock you decide what time it is for the page and let minutes pass in a moment. Test the day before, the day after, midnight and the end of the month.</p>
 ''', kw=['clock', 'page.clock', 'setFixedTime', 'install', 'runFor', 'fastForward', 'fake timers', 'date']),
 ]
 

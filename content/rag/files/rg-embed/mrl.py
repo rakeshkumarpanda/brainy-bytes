@@ -7,16 +7,18 @@
 import numpy as np
 
 rng = np.random.default_rng(7)
-docs = rng.normal(size=(500, 256))
-docs[:, :32] *= 4                            # like a Matryoshka model, the first numbers carry the most meaning
+weight = 1 / (1 + np.arange(256) / 16)       # like a Matryoshka model: the first numbers carry the most meaning
+docs = rng.normal(size=(500, 256)) * weight
 docs /= np.linalg.norm(docs, axis=1, keepdims=True)
-query = docs[42] + 0.3 * rng.normal(size=256)
+noise = rng.normal(size=256) * weight
+query = docs[42] + 0.5 * noise / np.linalg.norm(noise)     # a question close to document 42
 
 def top10(dim):
     d = docs[:, :dim] / np.linalg.norm(docs[:, :dim], axis=1, keepdims=True)
     q = query[:dim] / np.linalg.norm(query[:dim])
-    return set(np.argsort(-(d @ q))[:10])
+    return [int(i) for i in np.argsort(-(d @ q))[:10]]
 
 full = top10(256)
-for dim in [256, 128, 64, 32, 16]:
-    print(f"{dim:3d} dims: overlap with full top 10 = {len(top10(dim) & full)}/10, storage {dim * 4} bytes")
+for dim in [256, 128, 64, 32, 16, 8]:
+    got = top10(dim)
+    print(f"{dim:3d} dims, {dim * 4:4d} bytes: best = document {got[0]}, {len(set(got) & set(full))} of the full top 10 found")

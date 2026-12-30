@@ -283,7 +283,10 @@ LANES = {
 
 PARTS = [
     part('yearly', '📅', 'How JavaScript grows every year', '''
-<p>Every June, Ecma publishes a new edition of the standard: ES2020, ES2021 and so on. A feature joins only after it reaches <b>stage 4</b> at TC39, which needs two shipping browser engines and a full test suite. Engines often ship features months before the edition that lists them, so "can I use it" depends on your browsers and Node.js version, not the year on the label.</p>
+<h3>The cookbook with a yearly supplement</h3>
+<p>A family cookbook has been in use for twenty-five years. Every June a supplement comes out. Sometimes it contains a new recipe, sometimes only a trick, such as how to peel garlic without your fingers smelling. Nobody buys a new book because of it. But those who read the supplements cook more easily today than ten years ago. And those who do not wonder why the neighbour has finished so quickly.</p>
+<p>JavaScript gets such a supplement. Every June a new <b>edition</b> of the standard appears, named after the year: ES2020, ES2021 and so on. The committee that decides on it is called TC39.</p>
+<p>Not every idea gets in. It goes through stages from 0 to 4. At stage 4 it is finished. For that, two browser engines must already have it, and there must be a complete set of tests. This is why something can be running in your browser months before it stands in a book. And the other way round: something may be finished and still be missing from an old phone.</p>
 <div class="tw"><table class="jt"><tr><th>Edition</th><th>Highlights you will meet in real code</th></tr>
 <tr><td>ES2015 (ES6)</td><td>let and const, arrow functions, classes, modules, promises, template literals, destructuring, Map and Set</td></tr>
 <tr><td>ES2017</td><td>async and await, Object.entries, padStart</td></tr>
@@ -296,28 +299,54 @@ PARTS = [
 <tr><td>ES2026 (June 2026)</td><td>Error.isError, Array.fromAsync, Uint8Array base64 and hex, Map and WeakMap <code>getOrInsert</code> (upsert), Iterator.concat, JSON.parse source text and JSON.rawJSON, Math.sumPrecise</td></tr>
 <tr><td>Finished for ES2027</td><td><code>using</code> and <code>await using</code> with DisposableStack, Temporal, Atomics.pause, iterator <code>chunks</code> and <code>windows</code>, <code>Iterator.zip</code>, iterator <code>includes</code> and <code>join</code></td></tr>
 </table></div>
-<p>The "Finished for ES2027" row comes from TC39's list of finished proposals, checked in October 2026. Being finished means the design will not change, but a feature can still be missing from your Node.js or browser. The last part of this chapter shows how to check.</p>
+<p>Do not read the table like vocabulary to be learned. Go through it and put a tick beside what you use already. With what is left, choose the lines that would replace something you write by hand. These are the ones that are worthwhile.</p>
 <div class="tip">Check support on <b>caniuse.com</b> or MDN's compatibility tables, and set your TypeScript <code>target</code> and lint rules to match the oldest browser or Node.js you support.</div>
+<p class="key">Every June JavaScript gets a small supplement. Finished means that the design is fixed, not that it already runs everywhere.</p>
+<p>In this chapter you will meet the most useful additions in order, and at the end a way of finding out whether they work where your code runs.</p>
 ''', kw=['ECMAScript', 'ES2015', 'ES6', 'ES2020', 'ES2021', 'ES2022', 'ES2023', 'ES2024', 'ES2025', 'ES2026', 'TC39', 'stage 4', 'browser support']),
     part('es2020', '❓', 'ES2020 to ES2023: safer access and copies', '''
-<p>Optional chaining and nullish coalescing removed most of the "cannot read properties of undefined" crashes from everyday code. The ES2023 <b>change by copy</b> methods return a new array and leave the original alone, which makes test data safe to reuse.</p>
+<h3>Asking politely at every door</h3>
+<p>You are looking for a certain picture. It is said to be in the album, the album in the box, the box in the cupboard. You open the cupboard. There is no box. A sensible person says: &ldquo;Then there is no picture,&rdquo; and goes back to their coffee. A computer in former times reached into the empty space, fell over and pulled the cupboard down with it.</p>
+<p><code>order.customer.address.city</code> crashes if one of the places in between is empty. With <code>?.</code> you ask politely at each door: if there is something here, go on, otherwise stop and say &ldquo;nothing&rdquo;. This is called <b>optional chaining</b>.</p>
+<p>It is joined by <code>??</code>, the replacement for nothing: &ldquo;If there is nothing, take this.&rdquo;</p>
 [[es2020]]
+<p>The city is missing because the address is <code>null</code>. No crash, just <code>undefined</code>. It works for lists and calls too, as the second line shows.</p>
+<p>The third is the one that is most important to understand. The discount is 0. With the old way of writing, <code>||</code>, it becomes 10, because <code>||</code> also regards 0 and empty text as &ldquo;nothing&rdquo;. <code>??</code> replaces only what is really missing. Zero is a number, and somebody has entered it.</p>
+<p><code>BigInt</code> with the <code>n</code> at the end is for whole numbers that are too large for ordinary ones. In the output the first number is wrong by one, the second is right.</p>
+<p>In the last lines <code>||=</code> and <code>??=</code> stand side by side. <code>retries</code> was 0 and has become 3. If somebody had meant &ldquo;do not repeat&rdquo;, their wish has just been overwritten.</p>
+<h3>The photocopy before scribbling</h3>
 [[es2022]]
+<p><code>at(-1)</code> takes the last one without counting. <code>cause</code> attaches the original error to a new one, so that the trail is not lost, as in {{ch:js-errors-debugging}}.</p>
+<p>Then come four methods with a common idea. In the past <code>sort</code> rearranged the list itself. Whoever had handed it over got it back in a different order and wondered. <code>toSorted</code>, <code>toReversed</code>, <code>toSpliced</code> and <code>with</code> make a copy first and scribble on that. In the output you can see it: sorted downwards on the left, the original unchanged on the right.</p>
 <div class="qa-box"><code>??</code> against <code>||</code> matters in tests: a retry count of 0 or an empty search string are real values, and <code>||</code> silently replaces them with the default.</div>
+<p class="key">Use ?. to ask politely and ?? for a replacement if something is really missing. The methods with to at the front change a copy and leave the original alone.</p>
 ''', qa=True, qa_why='These features appear in nearly every modern test file and page object.',
         kw=['optional chaining', '?.', 'nullish coalescing', '??', 'BigInt', 'logical assignment', '??=', 'replaceAll', 'at', 'Object.hasOwn', 'error cause', 'findLast', 'toSorted', 'toReversed', 'toSpliced', 'with', 'change by copy']),
     part('es2024', '🧰', 'ES2024 and ES2025: grouping, iterators, safer regexes', '''
-<p>Grouping a list, a promise you resolve from outside, lazy iterator helpers, real set operations and a safe way to put user text into a regular expression all arrived in the last two editions.</p>
+<h3>The sorting trays in the post room</h3>
+<p>In a post room there are trays: bills, applications, advertising. Somebody takes one letter after the other and puts it into the right one. Nobody has to say beforehand which trays there will be. If a new kind comes along, a new tray is put up.</p>
+<p>You have often written this by hand: create an empty object, look whether the tray exists, create it if not, put the letter in. <code>Object.groupBy</code> does it in one line.</p>
 [[es2024]]
-<p>Iterator helpers are <b>lazy</b>. Arrays do each step for every element before the next step starts. An iterator chain pulls one value at a time through all the steps, and stops the moment <code>take</code> has enough. That is why the example below can work on an endless list of test ids without running forever.</p>
+<p>Four tests are sorted by status, and three trays come about. With <code>Map.groupBy</code> the trays may have any kind of name, and not only text.</p>
+<p><code>Promise.withResolvers</code> hands you a promise together with the button that fulfils it. You need this if the button is pressed in quite a different place, for example when a message arrives.</p>
+<p>The last lines are about texts from the whole world. <code>\\p{L}--[a-z]</code> in the pattern means: all letters except for the ordinary small ones. The flag <code>v</code> makes this possible.</p>
+<h3>The waiter who brings one at a time</h3>
+<p>At a buffet everybody piles up their plate and leaves half of it. In a restaurant the waiter brings one course at a time, and if you say &ldquo;enough&rdquo;, the kitchen does not cook any more.</p>
 <div class="viz" data-viz="lanes" data-k="lazy"></div>
+<p>Follow in the animation how <code>toArray</code> asks for a value, how the generator makes exactly one, how the filter says yes or no, and how the whole thing stops as soon as there are two. The list of ids would be endless. Nevertheless, the chain comes to an end, because nobody asks any more.</p>
 [[es2025]]
+<p>In the first line of output you see TC-7 and TC-17. Seventeen numbers were made, and not one more.</p>
+<p>Below that comes a colourful row. <code>difference</code> says what is in one set but not in the other. <code>Promise.try</code> starts a function that may fail at once or later, and in both cases you catch the error in the same place. And a pattern may use the same name in two halves now, so that a date is recognised in both ways of writing.</p>
 [[import-attrs]]
+<p><code>RegExp.escape</code> deserves a sentence of its own. If somebody searches for &ldquo;Price (incl. tax) $5.00?&rdquo;, brackets, dollar and question mark have a special meaning in a pattern. The function puts a protective sign in front of each. It looks odd that the P became <code>\\x50</code>. This is caution as well: a letter right at the beginning could otherwise merge with whatever stands before it.</p>
 <div class="warn"><code>new RegExp(userText)</code> breaks or misbehaves when the text contains <code>( ) . ? $</code>. <code>RegExp.escape</code> fixes that, which matters for tests that search a page for product names or prices.</div>
+<p class="key">groupBy sorts into trays, iterator helpers work only as much as is asked for, and RegExp.escape makes foreign text harmless in a pattern.</p>
 ''', qa=True, qa_why='groupBy summarises test results in one line, and RegExp.escape makes text matching in tests safe.',
         kw=['Object.groupBy', 'Map.groupBy', 'Promise.withResolvers', 'v flag', 'isWellFormed', 'iterator helpers', 'Set methods', 'RegExp.escape', 'Promise.try', 'duplicate named groups', 'regex modifiers', 'Float16Array', 'import attributes']),
     part('es2026', '🆕', 'ES2026 and ES2027: using, Error.isError, upsert and more', '''
-<p>The June 2026 edition, ES2026, is a collection of small tools that remove common helper functions from real projects:</p>
+<h3>The list by the front door</h3>
+<p>Before going on holiday the same list always hangs by the front door: turn off the stove, close the windows, turn off the water. And as you came in, so you go out, only in reverse: what was turned on last is turned off first. If you leave in a hurry because the taxi is hooting, something is forgotten.</p>
+<p>The biggest addition of these two years is a list that does itself. Before we come to it, here are the smaller tools of ES2026:</p>
 <ul>
 <li><b>Error.isError</b> tells you whether a value is a real error, even one made in another frame or a <code>vm</code> context, where <code>instanceof Error</code> gives the wrong answer.</li>
 <li><b>Array.fromAsync</b> collects an async iterable, such as pages of API results, into one array.</li>
@@ -326,37 +355,78 @@ PARTS = [
 <li><b>Iterator.concat</b> joins several iterables lazily, and <b>JSON.parse source text access</b> lets a reviver read the original text of a number, so long ids survive as BigInt.</li>
 <li><b>Math.sumPrecise</b> adds a list of numbers without the rounding drift of a loop. It is in the standard but not yet in Node.js 26, so it appears in the last part.</li>
 </ul>
-<p>The headline feature for ES2027, already finished and already shipping in Node.js 24 and later, is <b>explicit resource management</b>. A variable declared with <code>using</code> is cleaned up automatically when its block ends, in reverse order, even when an error is thrown. It replaces long <code>try</code> and <code>finally</code> blocks around browsers, servers, files and connections.</p>
+<p>Each of them replaces a helper function that stands in thousands of projects, always slightly different and sometimes slightly wrong. Read it once and remember the names.</p>
+<p>And now the big one, <code>using</code>, the front door that does the list by itself. You already know it from {{ch:ts-whats-new}} with TypeScript. Here it is in pure JavaScript.</p>
 <div class="viz" data-viz="lanes" data-k="using"></div>
+<p>In the animation a database and a browser are opened, then the test fails. Pay attention to the lane &ldquo;Log&rdquo;. The browser is closed first and then the database, the reverse order. Only after that does the error come out. In this way nothing is left open, even though everything went wrong.</p>
 [[es2026]]
-<p>When the clean up steps are only known at run time, collect them in a <b>DisposableStack</b>. Each <code>adopt</code> or <code>defer</code> adds a step, and they all run in reverse order. If both the test and a clean up step fail, nothing is lost: the two errors are joined in a <code>SuppressedError</code>.</p>
+<p>The beginning of the output shows this once more: open chromium, open firefox, then close firefox, close chromium.</p>
+<p>After that comes the row of small tools. <code>Error.isError</code> recognises a real error, even if it comes from a different window, where <code>instanceof</code> is wrong. <code>Array.fromAsync</code> collects several pages into one list. <code>toBase64</code> and <code>toHex</code> turn bytes into text. <code>getOrInsertComputed</code> looks into a store and calculates only if nothing is there yet.</p>
+<p>The last line solves an old annoyance. An order number with 17 digits is too large for ordinary numbers and would arrive wrong. With <code>ctx.source</code> you get the original text of the number and can make a <code>BigInt</code> from it.</p>
+<h3>When the list only comes about on the way</h3>
+<p>Sometimes you know only on the way what has to be cleared up. Then you take a slip with you and write down each time: &ldquo;This will have to be put away later.&rdquo; That is a <code>DisposableStack</code>.</p>
 [[disposable-stack]]
+<p><code>adopt</code> takes a thing together with the instruction for clearing it up. <code>defer</code> takes only an instruction. With <code>move</code> the slip is handed to somebody else, here from the setting up to the tests. At the end everything is done from bottom to top.</p>
+<p>The last part answers an unpleasant question: what if clearing up fails as well. In the past the second error swallowed the first, and you looked for the wrong thing. Now you get a <code>SuppressedError</code> that contains both: closing has failed, and beneath it lies the real one, &ldquo;test failed&rdquo;.</p>
 <div class="modern">These features ship in Node.js 24 and later and in current browsers, with TypeScript support for <code>using</code>. The page you are reading ran them on Node.js 26. If your users run older browsers, check support or use a transpiler.</div>
+<p class="key">using clears up by itself, in reverse order and also after an error. If two things go wrong, both errors are kept.</p>
 ''', qa=['Playwright', 'Node.js'], qa_why='using makes sure browsers, servers and temp data are always cleaned up, even when a test fails.',
         kw=['ES2026', 'ES2027', 'using', 'await using', 'Symbol.dispose', 'Symbol.asyncDispose', 'explicit resource management', 'DisposableStack', 'AsyncDisposableStack', 'SuppressedError', 'Error.isError', 'Array.fromAsync', 'toBase64', 'fromBase64', 'toHex', 'getOrInsert', 'getOrInsertComputed', 'upsert', 'Iterator.concat', 'JSON.parse source', 'JSON.rawJSON', 'Math.sumPrecise']),
     part('temporal', '🕰️', 'Temporal: dates done right', '''
-<p>The old <code>Date</code> object mixes up time zones, months that start at 0 and objects that change in place. <b>Temporal</b> replaces it with clear types: <code>PlainDate</code> for a calendar date, <code>PlainDateTime</code> without a zone, <code>ZonedDateTime</code> with a zone, <code>Instant</code> for an exact moment and <code>Duration</code> for lengths of time. Every object is immutable.</p>
+<h3>Dates, clocks and stopwatches</h3>
+<p>Somebody&rsquo;s birthday is 21 October. That is a day, and it has neither a time nor a time zone. A train departs at 9:05, and that is a time at a certain place. A sprinter needs 9.8 seconds, which is a length. And the moment when the rocket took off was the same everywhere in the world, although the clocks showed something different.</p>
+<p>The old <code>Date</code> has a single box for all four. That is why birthdays slip by one day if someone travels to a different time zone. Besides, it counts the months from 0, and it changes itself when you calculate with it.</p>
+<p><b>Temporal</b> has a type of its own for each. <code>PlainDate</code> is the birthday. <code>ZonedDateTime</code> is the train with its place. <code>Duration</code> is the stopwatch. <code>Instant</code> is the rocket. And everything is immutable: whoever calculates gets something new.</p>
 [[temporal]]
+<p>31 January plus one month is 28 February. There is no 31 February, and Temporal takes the last day. The old <code>Date</code> would have slipped over to 3 March.</p>
+<p>Then a check of age. Born on 21 October 2008, today is 20 October 2026: 17 years. Tomorrow it will be 18. Whoever simply subtracts the years gets it wrong for the whole time between January and the birthday.</p>
+<p>The appointment is at 10 o&rsquo;clock in Kolkata, and that is 6:30 in Berlin. Look at the date. 29 March 2026 is the day on which the clocks change in Germany. One day earlier it would have been 5:30. Nobody has to think of this any more.</p>
 <div class="qa-box">Date bugs are some of the most common bugs testers find: month ends (31 January plus one month), leap years, daylight saving changes, and users in other time zones. Temporal makes the expected values in your tests easy to compute correctly.</div>
+<p class="key">Temporal separates days, times with a place, lengths and exact moments. Choose the type according to the question, and month ends and clock changes are right.</p>
+<p>For testers the box above is a ready-made list. End of the month, leap day, clock change, another time zone. Four tests that find something in nearly every calendar.</p>
 ''', qa=True, qa_why='Date and time zone edge cases are a classic source of bugs and of wrong expected values in tests.',
         kw=['Temporal', 'PlainDate', 'PlainDateTime', 'ZonedDateTime', 'Instant', 'Duration', 'time zone', 'daylight saving', 'leap year', 'age check', 'immutable dates']),
     part('next', '🔭', 'What comes next, and how to check before you use it', '''
-<p>A feature you read about may not exist where your code runs. Old phones, a company laptop with an old browser, or a CI image with an older Node.js all lag behind. Professionals do not guess from version numbers. They <b>detect the feature</b> at run time, or they let tools such as TypeScript's <code>lib</code> setting, ESLint and Babel check it at build time.</p>
+<h3>Does the socket fit</h3>
+<p>You have bought a new lamp. Before the holiday you wonder whether it will work in the cottage. You could look up in which year the cottage was built and draw conclusions. Or you call and ask: &ldquo;What does the socket look like?&rdquo;</p>
+<p>It is the same with new features. Somebody who looks only at the version number is guessing. It is better to ask the environment itself whether it can do something. This is called <b>feature detection</b>.</p>
 [[support]]
-<p>The "not yet" lines are features that TC39 has finished but V8 in Node.js 26 has not shipped. When they arrive, they will remove more small helpers from real projects: splitting test ids into batches for parallel workers, pairing names with timings in a report, and adding up money without floating point drift.</p>
+<p>For each feature there is a small question. Is there a function with this name. Or, for new ways of writing, can such a line be read at all. For that a tiny program is built from text with <code>new Function</code>, since otherwise the whole file would fail at a line it does not know.</p>
+<p>The answer is honest: four times yes, four times not yet. Node.js 26 has <code>using</code> and Temporal but not yet the counting out into packets of equal size. When you are reading this, there may be more. Try it yourself.</p>
 [[next]]
+<p>This box shows what these features will do as soon as they arrive. <code>chunks</code> divides a list into packets, for example tests for several machines. <code>zip</code> closes two lists like a zip fastener. <code>Math.sumPrecise</code> adds without the small error that you see in the last line of the output above.</p>
 <div class="tw"><table class="jt"><tr><th>Proposal</th><th>Stage in October 2026</th><th>What it would give you</th></tr>
 <tr><td>Deferring module evaluation (<code>import defer</code>)</td><td>3</td><td>Load a module at start up but run its code only when you first use it, so apps start faster</td></tr>
 <tr><td>Source phase imports, import text</td><td>3</td><td>Import a WebAssembly module or a text file directly</td></tr>
 <tr><td>Decorators</td><td>2.7</td><td>Standard <code>@decorator</code> syntax. TypeScript already supports it ({{ch:js-metaprogramming}})</td></tr>
 <tr><td>Math.clamp</td><td>2</td><td>Keep a number between a minimum and a maximum</td></tr></table></div>
+<p>Here stand ideas that are not finished yet. The number says how far they have got. At stage 3 only details change. At 2.7 it is not certain whether everything will stay as it is.</p>
 <div class="tip">Follow new features on the TC39 proposals page on GitHub, MDN's browser compatibility tables and the V8 blog. A proposal at stage 3 is safe to learn, stage 4 is safe to plan for, and "ships in every browser you support" is safe to use without a fallback.</div>
+<p class="key">Do not guess from version numbers, ask the environment whether it has the feature. Learn at stage 3, plan at stage 4, and use what all your users have.</p>
 ''', qa=True, qa_why='Test code runs on CI images, old browsers and devices, so checking support prevents "works on my machine" failures.',
         kw=['feature detection', 'browser support', 'TC39 stages', 'stage 3', 'iterator chunks', 'windows', 'Iterator.zip', 'zipKeyed', 'iterator join', 'iterator includes', 'Math.sumPrecise', 'import defer', 'decorators stage 2.7', 'Math.clamp']),
     part('scenario', '🎬', 'Real world scenario: modernise safely', '''
+<h3>Renovating without changing the floor plan</h3>
+<p>A carpenter is asked to renew an old staircase. The customer says: &ldquo;I walk up it in the dark. Every step must be exactly as high as before.&rdquo; So he measures all the steps first and writes them down. Then he builds. At the end he measures again and lays the two lists side by side.</p>
 <div class="scenario"><b>The situation</b>An old test helper written in 2016 is hard to read. You want to rewrite it with modern features without changing what it returns.</div>
+<p>Old code that works also has users who walk up it in the dark. Nobody knows any more exactly what it does in every case. Whoever rewrites it needs the list of heights.</p>
 [[scenario]]
-<p>The rewrite is a third of the size. Running both versions on the same inputs, including an empty list, and comparing the results is a simple form of <b>characterisation testing</b>: it proves the behaviour stayed the same before you delete the old code.</p>
+<p>The old version needs fourteen lines: copy, sort, create trays by hand, look in every place whether something is missing. The new one has three expressions, and each uses something from this chapter. <code>groupBy</code> for the trays. <code>toSorted</code>, so that the original stays as it is. <code>?.</code> and <code>??</code> for what is missing.</p>
+<p>But the most important part is the loop at the end. Both versions receive the same input, and the answers are compared. And not only with the ordinary list but also with an empty one. Twice it says &ldquo;true&rdquo;. This is called <b>characterisation testing</b>: you do not check whether the old behaviour is right, but whether it has stayed the same.</p>
+<h3>A second example: the bell tower of Kotor</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Jelena and Miloš look after a program that plays the bells of an old tower near Kotor. A computer in the tower knows when to ring: every full hour, on feast days, at weddings. The code is from 2014. Miloš would like to renew it, above all the part with the dates. 400 lines, a great many of them with <code>getMonth() + 1</code>.</p>
+<p>Jelena is against it. &ldquo;It rings,&rdquo; she says. That is true, except for two evenings a year. On the last Sunday in March it rings an hour late, and in October an hour early, until somebody climbs up and corrects it.</p>
+<p>They agree on a way. First Miloš writes a program that asks the old code when it will ring in the next ten years. That makes a file with some 88,000 lines. Then he writes the new version with Temporal, 90 lines, and has it answer the same question. He compares.</p>
+<p>There are 731 differences. Most of them are in the days after the clock changes. This is what they wanted. But a few are not. On 29 February the old version does not ring at all, and the new one does. &ldquo;Correct,&rdquo; says Jelena. On 31 December the old one rings at midnight twelve times plus one, and the new one twelve times. Miloš wants to tick it off as a mistake.</p>
+<p>Jelena shakes her head. The additional stroke was a wish of the town. In 2014 somebody had written it into the code, without a comment. She knows it from her father, who climbed up on that evening. So the thirteenth stroke gets a line of its own in the new version, and this time with a sentence beside it.</p>
+<p>On the last Sunday in March they stand on the square. It rings at the right time. Nobody but the two of them notices anything.</p>
+<h3>A wrong belief: modern means better</h3>
+<p>A new way of writing is an improvement if it makes something clearer or prevents a mistake. <code>??</code> instead of <code>||</code> prevents mistakes. A chain with seven links, in which nobody can find the place where it breaks, prevents nothing. And whatever your users&rsquo; browsers cannot do is no improvement for them. Read the supplement each June, choose two or three things, and leave the rest of the code in peace.</p>
+<p class="key">Before renewing old code, write down what it answers for many inputs, including empty ones. Then compare old and new, and look at every difference.</p>
+<h3>What you should take with you</h3>
+<p>The cookbook gets a supplement every year. Ask politely at each door, and remember that zero is not nothing. Scribble on a copy. Have letters sorted into trays, and let the waiter bring only what you order. Doors close by themselves, in reverse. A birthday is not a point in time. Ask what the socket looks like. And measure the steps before you tear out the staircase.</p>
+<p>Something for today: search a project of yours for <code>||</code> with a default value behind it. For each place ask whether 0, an empty text or <code>false</code> would be a real input there. Where that is the case, replace it by <code>??</code> and write a test with exactly this value.</p>
 ''', qa=True, kw=['refactoring', 'modernise', 'legacy code', 'characterisation test', 'optional chaining', 'groupBy', 'toSorted']),
 ]
 

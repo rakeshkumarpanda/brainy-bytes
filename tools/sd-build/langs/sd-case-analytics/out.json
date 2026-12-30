@@ -1,0 +1,263 @@
+{
+"as:join": {
+"go": {
+"sha": "7762a104e988a7e6",
+"wants": [
+"[60,700,500]",
+"[5,9,10]",
+"[250,400,500]"
+],
+"run": true
+},
+"java": {
+"sha": "f31f05a7c5f0ddea",
+"wants": [
+"(60.0, 700, 500)",
+"(5.0, 9, 10)",
+"(250.0, 400, 500)"
+],
+"run": true
+},
+"javascript": {
+"sha": "a994304c6e4d3d92",
+"wants": [
+"[60,700,500]",
+"[5,9,10]",
+"[250,400,500]"
+],
+"run": true
+},
+"rust": {
+"sha": "c5d2f01de9bc72d0",
+"wants": [
+"(60.0, 700, 500)",
+"(5.0, 9, 10)",
+"(250.0, 400, 500)"
+],
+"run": true
+},
+"typescript": {
+"sha": "16b71d440d6ad29a",
+"wants": [
+"[60,700,500]",
+"[5,9,10]",
+"[250,400,500]"
+],
+"run": true
+}
+},
+"as:sums": {
+"go": {
+"sha": "5290017c4a039322",
+"wants": [
+"[{\"0\":2,\"1\":1},{\"0\":1}]",
+"[{\"0\":1},{\"0\":1}]",
+"[{},{\"0\":1}]",
+"[{},{}]"
+],
+"run": true
+},
+"java": {
+"sha": "b7d7b481ca4958e3",
+"wants": [
+"({0: 2, 1: 1}, {0: 1})",
+"({0: 1}, {0: 1})",
+"({}, {0: 1})",
+"({}, {})"
+],
+"run": true
+},
+"javascript": {
+"sha": "fc18f8e31a29246a",
+"wants": [
+"[{\"0\":2,\"1\":1},{\"0\":1}]",
+"[{\"0\":1},{\"0\":1}]",
+"[{},{\"0\":1}]",
+"[{},{}]"
+],
+"run": true
+},
+"rust": {
+"sha": "603d0805c52acd07",
+"wants": [
+"({0: 2, 1: 1}, {0: 1})",
+"({0: 1}, {0: 1})",
+"({}, {0: 1})",
+"({}, {})"
+],
+"run": true
+},
+"typescript": {
+"sha": "37bac1db8a4e072e",
+"wants": [
+"[{\"0\":2,\"1\":1},{\"0\":1}]",
+"[{\"0\":1},{\"0\":1}]",
+"[{},{\"0\":1}]",
+"[{},{}]"
+],
+"run": true
+}
+},
+"board": {
+"go": {
+"sha": "75309ac3c5fb8213",
+"out": "top three: [(p107414, 999995), (p171986, 999981), (p052014, 999979)]\np123456 has 889,698 points and place 21,946\ncounted by hand: 21946\naround me: [(p080564, 889703), (p123456, 889698), (p073068, 889698)]\nafter 5,000 more points: place 21,000\nequal points, plain: [zoe, adam]   with the time: [adam, zoe]\npoints of adam: 500   exact up to 4,194,304 points"
+},
+"java": {
+"sha": "ef7c12ee85c49ab3",
+"out": "top three: [(p088055, 999998), (p059356, 999994), (p027776, 999974)]\np123456 has 643,360 points and place 71,037\ncounted by hand: 71037\naround me: [(p188873, 643370), (p123456, 643360), (p012507, 643359)]\nafter 5,000 more points: place 70,041\nequal points, plain: [zoe, adam]   with the time: [adam, zoe]\npoints of adam: 500   exact up to 4,194,304 points"
+},
+"javascript": {
+"sha": "56fd21ca01e3ad4c",
+"out": "top three: [(p122351, 999998), (p103567, 999992), (p063289, 999984)]\np123456 has 354,680 points and place 128,964\ncounted by hand: 128964\naround me: [(p009959, 354682), (p123456, 354680), (p114908, 354673)]\nafter 5,000 more points: place 127,972\nequal points, plain: [ 'zoe', 'adam' ]   with the time: [ 'adam', 'zoe' ]\npoints of adam: 500   exact up to 4,194,304 points"
+},
+"rust": {
+"sha": "30263235fa8e9330",
+"out": "top three: [(\"p014100\", 999996), (\"p055188\", 999989), (\"p189493\", 999987)]\np123456 has 661,680 points and place 67,522\ncounted by hand: 67522\naround me: [(\"p089377\", 661682), (\"p123456\", 661680), (\"p042777\", 661680)]\nafter 5,000 more points: place 66,511\nequal points, plain: [\"zoe\", \"adam\"]   with the time: [\"adam\", \"zoe\"]\npoints of adam: 500   exact up to 4,194,304 points"
+},
+"typescript": {
+"sha": "69b76cb864fc69e5",
+"out": "top three: [(p122351, 999998), (p103567, 999992), (p063289, 999984)]\np123456 has 354,680 points and place 128,964\ncounted by hand: 128964\naround me: [(p009959, 354682), (p123456, 354680), (p114908, 354673)]\nafter 5,000 more points: place 127,972\nequal points, plain: [ 'zoe', 'adam' ]   with the time: [ 'adam', 'zoe' ]\npoints of adam: 500   exact up to 4,194,304 points"
+}
+},
+"clicks": {
+"go": {
+"sha": "10e35d36d64ba46c",
+"out": "true number of clicks: 1000   lines in the log: 1040\nplace saved after the sums             3 restarts,  1340 clicks on the bill\nplace and sums in one transaction      3 restarts,  1040 clicks on the bill\nthe same, and each click id once       3 restarts,  1000 clicks on the bill"
+},
+"java": {
+"sha": "662f2ea6f7963f86",
+"out": "true number of clicks: 1000   lines in the log: 1040\nplace saved after the sums             3 restarts,  1340 clicks on the bill\nplace and sums in one transaction      3 restarts,  1040 clicks on the bill\nthe same, and each click id once       3 restarts,  1000 clicks on the bill"
+},
+"javascript": {
+"sha": "68b279e5136e690c",
+"out": "true number of clicks: 1000   lines in the log: 1040\nplace saved after the sums             3 restarts,  1340 clicks on the bill\nplace and sums in one transaction      3 restarts,  1040 clicks on the bill\nthe same, and each click id once       3 restarts,  1000 clicks on the bill"
+},
+"rust": {
+"sha": "867cf09df97efe29",
+"out": "true number of clicks: 1000   lines in the log: 1040\nplace saved after the sums             3 restarts,  1340 clicks on the bill\nplace and sums in one transaction      3 restarts,  1040 clicks on the bill\nthe same, and each click id once       3 restarts,  1000 clicks on the bill"
+},
+"typescript": {
+"sha": "1c91171d855e8cf7",
+"out": "true number of clicks: 1000   lines in the log: 1040\nplace saved after the sums             3 restarts,  1340 clicks on the bill\nplace and sums in one transaction      3 restarts,  1040 clicks on the bill\nthe same, and each click id once       3 restarts,  1000 clicks on the bill"
+}
+},
+"late": {
+"go": {
+"sha": "2a593b93099de79a",
+"out": "shown on the screen: {0: 4, 1: 2, 2: 1}\ncame too late:       [(1, 140), (0, 200)]\non the bill:         {0: 5, 1: 3, 2: 1}\ncorrection:          {0: 1, 1: 1}",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0b46c5be2e71c355",
+"out": "shown on the screen: {0: 4, 1: 2, 2: 1}\ncame too late:       [(1, 140), (0, 200)]\non the bill:         {0: 5, 1: 3, 2: 1}\ncorrection:          {0: 1, 1: 1}",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "024ae5b1b2022f66",
+"out": "shown on the screen: { '0': 4, '1': 2, '2': 1 }\ncame too late:       [ [ 1, 140 ], [ 0, 200 ] ]\non the bill:         { '0': 5, '1': 3, '2': 1 }\ncorrection:          { '0': 1, '1': 1 }",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "5bb56e5e4cb4f81f",
+"out": "shown on the screen: {0: 4, 1: 2, 2: 1}\ncame too late:       [(1, 140), (0, 200)]\non the bill:         {0: 5, 1: 3, 2: 1}\ncorrection:          {0: 1, 1: 1}",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "72d86a08c5cd30c6",
+"out": "shown on the screen: { '0': 4, '1': 2, '2': 1 }\ncame too late:       [ [ 1, 140 ], [ 0, 200 ] ]\non the bill:         { '0': 5, '1': 3, '2': 1 }\ncorrection:          { '0': 1, '1': 1 }",
+"run": true,
+"step": true
+}
+},
+"squeeze": {
+"go": {
+"sha": "3bdcb102dd73db38",
+"out": "average: 66.2  largest: 980\naverage of two averages: 164.5   true average: 120.9\naverage of two p99:      1150.0   true p99: 300\np99 from added boxes: at most 500 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0994a08c374c9ece",
+"out": "average: 66.2  largest: 980\naverage of two averages: 164.5   true average: 120.9\naverage of two p99:      1150.0   true p99: 300\np99 from added boxes: at most 500 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5822dd7e75ac1625",
+"out": "average: 66.2  largest: 980\naverage of two averages: 164.5   true average: 120.9\naverage of two p99:      1150   true p99: 300\np99 from added boxes: at most 500 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "01e570bc757bb8d1",
+"out": "average: 66.2  largest: 980\naverage of two averages: 164.5   true average: 120.9\naverage of two p99:      1150.0   true p99: 300\np99 from added boxes: at most 500 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "10b0208d268a1ac0",
+"out": "average: 66.2  largest: 980\naverage of two averages: 164.5   true average: 120.9\naverage of two p99:      1150   true p99: 300\np99 from added boxes: at most 500 ms",
+"run": true,
+"step": true
+}
+},
+"top": {
+"go": {
+"sha": "dc36737cf718e232",
+"out": "each sends its best 3: [(dog, 95), (gnu, 92), (ant, 90)]\neach sends everything: [(owl, 234), (dog, 95), (gnu, 92)]\ndivided by song first: [(owl, 234), (dog, 95), (gnu, 92)]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c3db5d30a3887290",
+"out": "each sends its best 3: [(dog, 95), (gnu, 92), (ant, 90)]\neach sends everything: [(owl, 234), (dog, 95), (gnu, 92)]\ndivided by song first: [(owl, 234), (dog, 95), (gnu, 92)]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "dd80271dbe24b52c",
+"out": "each sends its best 3: [ [ 'dog', 95 ], [ 'gnu', 92 ], [ 'ant', 90 ] ]\neach sends everything: [ [ 'owl', 234 ], [ 'dog', 95 ], [ 'gnu', 92 ] ]\ndivided by song first: [ [ 'owl', 234 ], [ 'dog', 95 ], [ 'gnu', 92 ] ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "97c809d70242a5bc",
+"out": "each sends its best 3: [(\"dog\", 95), (\"gnu\", 92), (\"ant\", 90)]\neach sends everything: [(\"owl\", 234), (\"dog\", 95), (\"gnu\", 92)]\ndivided by song first: [(\"owl\", 234), (\"dog\", 95), (\"gnu\", 92)]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "0196d390e5419614",
+"out": "each sends its best 3: [ [ 'dog', 95 ], [ 'gnu', 92 ], [ 'ant', 90 ] ]\neach sends everything: [ [ 'owl', 234 ], [ 'dog', 95 ], [ 'gnu', 92 ] ]\ndivided by song first: [ [ 'owl', 234 ], [ 'dog', 95 ], [ 'gnu', 92 ] ]",
+"run": true,
+"step": true
+}
+},
+"unique": {
+"go": {
+"sha": "6d3b06b1d22b2e47",
+"out": "views:                     360000\ndifferent people, exact:   136335\nthe six hours added up:    296629\nsix sketches put together: 135211   error 0.8%\none sketch needs 14 KB, the full list 8598 KB"
+},
+"java": {
+"sha": "7d94e478f5e33665",
+"out": "views:                     360000\ndifferent people, exact:   136291\nthe six hours added up:    296397\nsix sketches put together: 136187   error 0.1%\none sketch needs 14 KB, the full list 8596 KB"
+},
+"javascript": {
+"sha": "578cd1d4dcb90365",
+"out": "views:                     360000\ndifferent people, exact:   136354\nthe six hours added up:    296620\nsix sketches put together: 136386   error 0.0%\none sketch needs 14 KB, the full list 8599 KB"
+},
+"rust": {
+"sha": "35153a8e296689a1",
+"out": "views:                     360000\ndifferent people, exact:   136382\nthe six hours added up:    296794\nsix sketches put together: 136137   error 0.2%\none sketch needs 14 KB, the full list 8600 KB"
+},
+"typescript": {
+"sha": "89a8435f912c63c0",
+"out": "views:                     360000\ndifferent people, exact:   136354\nthe six hours added up:    296620\nsix sketches put together: 136386   error 0.0%\none sketch needs 14 KB, the full list 8599 KB"
+}
+}
+}

@@ -92,7 +92,7 @@ ln -s ~/company-standards/security.md .claude/rules/security.md
 ln -s ~/shared-claude-rules .claude/rules/shared
 ''', 'Share rules between projects with symlinks', result='The first session asks you once to approve rules linked from outside the project. After approval, linked rules without paths load. Rules in ~/.claude/rules/ need no approval.'),
     'debug': cli('''
-/context          # rules that loaded appear in the memory files list
+/context all      # rules that loaded appear in the memory files list
 /memory           # open and edit rule files
 claude --debug    # shows a YAML parse error if a rule's frontmatter is broken
 ''', 'Check that your rules load', result='A rule whose frontmatter does not parse is loaded as if it had no paths, so it loads every session. --debug shows why.'),
@@ -123,94 +123,157 @@ shop-app/
 
 PARTS = [
     part('name', '🔎', 'First, the name: there is no rules.md', '''
-<p>Many guides and videos talk about a "rules.md" file. <b>Claude Code does not read a file with that name.</b> What it does have is a <b>folder</b> of rule files:</p>
+<h3>The street that does not exist</h3>
+<p>Somebody gives you directions: &ldquo;Then you turn into Station Road.&rdquo; You walk up and down three times. There is no Station Road. There is a <b>Station Square</b> and an <b>Old Station Lane</b>, and the person has mixed them up. They meant well. You have still lost half an hour.</p>
+<p>On the internet there are many instructions that say: "Write your rules in the file <code>rules.md</code>." So people create this file, write good sentences in it, and Claude keeps to none of them. They conclude that Claude does not listen. In truth it has never seen the file.</p>
+<p class="key">There is no file called <code>rules.md</code>. Claude Code reads a folder of small files, <code>.claude/rules/</code>, with one topic in each.</p>
 <div class="vs"><div><b>❌ Not a Claude Code file</b><code>rules.md</code> at the project root does nothing on its own.</div>
 <div><b>✅ What really exists</b><code>.claude/rules/*.md</code> in the project and <code>~/.claude/rules/*.md</code> for you. Any number of Markdown files, one topic each.</div></div>
+<p>Note the asterisk in <code>.claude/rules/*.md</code>. It stands for &ldquo;any name&rdquo;. You can call your files what you like, as long as they are in this folder and end in <code>.md</code>. So a file <code>rules.md</code> <b>inside</b> the folder would even work. But then you would have one large file again, and the good idea would be gone.</p>
+<p>What is this good idea? In the last chapter the subject was the sheet on the kitchen table. It becomes worse as it gets longer. The rules folder is the answer to that: instead of one long sheet, many short ones, and each hangs where it is needed.</p>
 <div class="cl-name">Other tools have their own rule files, such as a <code>.cursorrules</code> file. Those are not read by Claude Code either. To reuse one, copy its contents into a file in <code>.claude/rules/</code> or import it from <code>CLAUDE.md</code> with <code>@</code>.</div>
 ''', easy=True, files=['.claude/rules/', '~/.claude/rules/'], kw=['rules.md', 'name check', '.claude/rules', 'cursorrules']),
     part('setup', '🧱', 'Create your first rules, step by step', '''
+<h3>The signs in a swimming pool</h3>
+<p>In a swimming pool there is no poster with all the rules at the entrance. At the edge it says &ldquo;Do not run&rdquo;. At the diving board it says &ldquo;One person at a time&rdquo;. In the sauna it says &ldquo;Please use a towel&rdquo;. Nobody reads about the sauna when they want to jump.</p>
+<p>Each sign is short, is about one thing, and hangs in the right place. This is how you set up the folder.</p>
+<p class="key">One topic per file, a clear file name, short points that can be checked. Without a <code>paths</code> list the file is read in every session.</p>
 <ol class="steps"><li>In your project, create the folder <code>.claude/rules/</code>.</li>
 <li>Add one Markdown file per topic, with a clear name like <code>testing.md</code> or <code>security.md</code>.</li>
 <li>Write short, checkable bullet points, just like in <code>CLAUDE.md</code>.</li>
 <li>Optional: add a <code>paths</code> list at the top so the rule loads only for matching files.</li>
-<li>Start a new session and run <code>/context</code> to see which rules loaded.</li></ol>
+<li>Start a new session and run <code>/context all</code> to see which rules loaded.</li></ol>
+<p>For the third step what you learned about <code>CLAUDE.md</code> applies again. &ldquo;Write tidy code&rdquo; is not a rule but a wish. &ldquo;Name files in snake_case&rdquo; is a rule, because anybody can check it.</p>
 [[tree]]
-<p>Claude Code finds every <code>.md</code> file in <code>.claude/rules/</code>, including subfolders like <code>backend/</code>. A rule <b>without</b> <code>paths</code> loads at launch with the same priority as <code>.claude/CLAUDE.md</code>.</p>
+<p>Look at the arrows on the right. Two files are always read: style and security. The other three wait until they have something to do. The subfolders <code>backend</code> and <code>content</code> are only for order. Claude finds everything in them by itself.</p>
 [[style]]
+<p>This is a complete rule file. Three lines. It feels almost too small, and that is exactly right. If you find that a file has more than one heading with quite different contents, make two of them.</p>
+<p>And how do you name them? Like the drawers in a workshop. <code>testing.md</code> is good. <code>misc.md</code> is the drawer into which everything goes that nobody wants to think about, and in which nobody ever finds anything again.</p>
 ''', easy=True, files=['.claude/rules/code-style.md', '.claude/rules/security.md'], kw=['create rules', 'one topic per file', 'subfolders', 'setup']),
     part('paths', '🎯', 'Path rules: load only for matching files', '''
-<p>Add YAML front matter with a <code>paths</code> list. The rule then loads only when Claude <b>reads, writes or edits</b> a file that matches one of the patterns. <code>paths</code> is the <b>only</b> field rules use. Any other field is ignored.</p>
+<h3>The sign that appears when you need it</h3>
+<p>Imagine a sign that is invisible until you are standing in front of the diving board. At the edge of the pool you see nothing of it. As soon as you climb up the ladder, it is there.</p>
+<p>This is what a rule with a <b>path</b> can do. At the very top of the file, between two lines with three dashes, you write for which files it applies. This part is called <b>front matter</b>.</p>
+<p class="key">A rule with <code>paths</code> joins the context only when Claude reads, writes or edits a file that matches one of the patterns.</p>
 [[api]]
+<p>Three rules about the interface of the shop. Somebody who is writing a blog post has nothing to do with this, and does not get to see it. But as soon as Claude opens a Python file under <code>app/api</code>, they are there, without anybody having to think of it.</p>
+<p>Now for the patterns. They look like swear words in a comic but consist of only a few signs. A star stands for any name. Two stars stand for any number of folders. And curly brackets are a choice.</p>
 <div class="tw"><table class="jt"><tr><th>Pattern</th><th>Matches</th></tr>
 <tr><td><code>**/*.py</code></td><td>every Python file, in any folder</td></tr>
 <tr><td><code>app/**/*</code></td><td>everything under <code>app/</code></td></tr>
-<tr><td><code>*.md</code></td><td>Markdown files in the project root only</td></tr>
+<tr><td><code>*.md</code></td><td>Markdown files in any folder, the same as <code>**/*.md</code></td></tr>
+<tr><td><code>/*.md</code></td><td>Markdown files directly in the project root only</td></tr>
 <tr><td><code>app/**/*.{py,pyi}</code></td><td>both <code>.py</code> and <code>.pyi</code> under <code>app/</code></td></tr>
 </table></div>
-<p>You can write <code>paths</code> as a list, or as one comma separated string.</p>
+<p>Compare the rows with <code>*.md</code> and <code>/*.md</code>. A pattern without a slash matches in <b>every</b> folder. Only the slash at the beginning nails it to the root of the project. In other programs this is different, so many people get it wrong here.</p>
 <div class="viz" data-viz="flow" data-k="load"></div>
+<p>Step through the picture. At the start two rules come along. Then nothing happens for a while. Only when Claude edits <code>orders.py</code> does the third join them. And the testing rule waits the whole time, because nobody has touched a test.</p>
 <div class="tw"><table class="jt"><tr><th>What Claude is doing</th><th>Rules loaded</th></tr>
 <tr><td>Session starts</td><td><code>code-style.md</code>, <code>security.md</code> (no <code>paths</code>)</td></tr>
 <tr><td>Edits <code>app/api/orders.py</code></td><td>also <code>backend/api.md</code></td></tr>
 <tr><td>Edits <code>tests/test_cart.py</code></td><td>also <code>testing.md</code></td></tr>
 <tr><td>Edits <code>README.md</code></td><td>nothing new</td></tr>
 <tr><td>Edits <code>content/blog/diwali-sale.md</code></td><td>also <code>content/blog.md</code></td></tr></table></div>
+<p>In this second table there are five moments. The fourth is particularly nice: <code>README.md</code> is edited, and nothing happens. No rule matches, nothing is loaded, nothing costs anything.</p>
+<p>There is one more thing to know. The rule comes along when Claude uses its own tools for reading and writing, or views a single file with a command such as <code>cat</code>. If it changes a file with a shell command like <code>sed -i</code>, the rule is <b>not</b> loaded. If something must also hold then, put it into a rule without a path.</p>
 ''', files=['.claude/rules/backend/api.md'], kw=['paths', 'frontmatter', 'glob', 'path-specific rules', 'brace expansion']),
     part('examples', '🧾', 'Ready to copy rule files', '''
-<p>Rules are not only for code. Any team that keeps files in a folder can use them.</p>
+<h3>Not only for programmers</h3>
+<p>A florist, a law firm and a sports club all have things that apply &ldquo;only to this&rdquo;. Funeral flowers are delivered without a price tag. A contract with a term of more than twelve months goes to the boss. The programme for the summer party is checked by two people.</p>
+<p>Whoever keeps files in folders can use path rules. The files do not have to contain code.</p>
+<p class="key">Path rules work for any kind of file. A content team, a law office or a teacher can use them just like a developer.</p>
 [[testing]]
+<p>This one has two paths, because the tests in this project are in two places. One match is enough. And the third point spares everybody waiting time: only the changed test file is run, not the whole collection.</p>
 [[blog]]
+<p>This one belongs to somebody who writes. Look at how exact it is: 60 characters for the title, a call to action at the end, prices as &ldquo;Rs 499&rdquo;. A new colleague would have to ask all of this or would get it back with red marks.</p>
 [[contracts]]
+<p>In the third the paths are written on one line, separated by a comma. Both spellings are allowed. As for the content, notice the second point: &ldquo;Quote the exact clause number.&rdquo; With it every statement can be checked. A person with the contract next to them can look it up in ten seconds.</p>
 <div class="cl-put"><ul><li>One topic per file, with a name that says what it covers.</li>
 <li>Rules that apply everywhere: no <code>paths</code>.</li>
 <li>Rules for one area: <code>paths</code> that match that area.</li>
 <li>Short, concrete bullets that can be checked.</li></ul></div>
 ''', easy=True, files=['.claude/rules/testing.md', '.claude/rules/content/blog.md', '.claude/rules/contracts.md'], kw=['rule examples', 'testing rules', 'content rules', 'legal rules']),
     part('setup-shots', '📸', 'Set up QA and developer rules, with screenshots', '''
-<p>This is the real setup of the rule files from the next two parts, in a small Python shop app. Both pictures are real terminal output.</p>
+<h3>Watching once before doing it yourself</h3>
+<p>Some things you understand sooner if you look over somebody&rsquo;s shoulder. How a bow tie is tied. How to change a bicycle tube. After that the written instructions suddenly make sense.</p>
+<p>Here you look over somebody&rsquo;s shoulder. You see how the folder of a small shop comes into being, and how one checks whether it works.</p>
+<p class="key">Create the folders, save the files, start a fresh session and check with <code>/context</code> which rules are there from the beginning.</p>
 ''' + shots('Add the rules folder to a project', [
         ('term-rules-make', 'Make the folders and add the files', 'Create <code>.claude/rules/qa/</code> and <code>.claude/rules/dev/</code>, then save each rule file from the next two parts. <code>find</code> lists all seven. <code>head</code> shows the <code>paths</code> block at the very top of a path rule.'),
         ('ui-cc-context', 'Start a fresh session and check', 'Run <code>claude</code> in the project, then <code>/context</code>. Rules without <code>paths</code> show in the memory files list right away. A path rule appears once Claude touches a matching file.'),
     ]) + '''
+<p>Look at the first picture for the output of <code>head</code>. This command shows the first lines of a file. The three dashes have to be on <b>line one</b>. An empty line above them, and the front matter is no longer recognised. It is the most frequent mistake of all, and you cannot see it in the file if you are not looking for it.</p>
+<p>Then try whether the rule really comes along:</p>
 <ol class="steps"><li>Ask Claude to "add a test for free delivery at Rs 499". It edits <code>tests/test_pricing.py</code>.</li>
 <li>That file matches <code>tests/**/*.py</code>, so <code>qa/test-design.md</code> joins the context.</li>
 <li>The new test follows your naming rule: <code>test_free_delivery_starts_at_499</code>.</li></ol>
+<p>The name of the test at the end is the proof. Nobody has told Claude in this conversation how tests are named here. It knew it from the rule, and the rule came by itself.</p>
+<p>When you make your own rule, test it the same way. Give Claude a task for which the rule matters, and see whether it keeps to it <b>without</b> your mentioning it.</p>
 ''', easy=True, files=['.claude/rules/qa/', '.claude/rules/dev/'], kw=['setup rules', 'screenshots', 'step by step', '/context']),
     part('qa-rules', '🧪', 'Rule files for a QA engineer', '''
-<p>Testers repeat the same team standards in every chat: our ID format, no <code>time.sleep</code>, check the status code first. Put each standard in a rule with <code>paths</code>, and it appears exactly when Claude works on that kind of file.</p>
+<h3>The recipe on the wall of the laboratory</h3>
+<p>In a laboratory a sheet hangs above each device. Above the scales: &ldquo;Wait two minutes after switching on.&rdquo; Above the centrifuge: &ldquo;Always put in two tubes opposite each other.&rdquo; These sheets have been written by people to whom it has happened.</p>
+<p>Somebody who tests software has such experiences too. After years they know that a test with a fixed waiting time will sooner or later fail for no reason, that you check the status first and then the content, and that a bug report without steps is worthless. Usually this knowledge is in one head.</p>
+<p class="key">Write each team standard as a rule for its kind of file, and it appears at the moment when Claude works on that kind of file.</p>
 [[qa-tree]]
+<p>You see two groups in one folder: <code>qa</code> for the testers and <code>dev</code> for the developers. They work in the same project, so they share the folder.</p>
 [[qa-design]]
+<p>The most valuable line is the one with the limit. &ldquo;1 to 10 items: test 0, 1, 2, 9, 10 and 11.&rdquo; Six numbers instead of a vague &ldquo;please also test the limits&rdquo;. Whoever reads this does it right with 1 to 100 as well.</p>
 [[qa-api]]
 [[qa-ui]]
+<p>In the rule for the interface there is a prohibition with a replacement: never <code>time.sleep</code>, instead <code>expect</code>. The first waits three seconds, no matter what. The second waits <b>until</b> it is ready, and then carries on immediately. If the page is slow today, it waits longer. If it is fast, it saves time.</p>
 [[qa-bugs]]
+<p>And the last sentence in the rule for bug reports is about honesty: never guess the cause. &ldquo;It is probably the database&rdquo; has already sent many a developer on the wrong track for a day.</p>
 <div class="tw"><table class="jt"><tr><th>QA task today</th><th>File Claude touches</th><th>Rules that load</th></tr>
 <tr><td>Write test cases for a story</td><td><code>testcases/SHOP-142.md</code></td><td><code>test-design.md</code></td></tr>
 <tr><td>Automate a checkout API test</td><td><code>tests/api/test_checkout_api.py</code></td><td><code>test-design.md</code>, <code>api-tests.md</code></td></tr>
 <tr><td>Fix a flaky login UI test</td><td><code>tests/ui/test_login.py</code></td><td><code>test-design.md</code>, <code>ui-tests.md</code></td></tr>
 <tr><td>Log a bug</td><td><code>bugs/coupon-not-applied.md</code></td><td><code>bug-reports.md</code></td></tr></table></div>
+<p>Follow the second row in the table. The file is under <code>tests/api/</code>, so two patterns match at once: the general one for tests and the special one for interfaces. Both are loaded. Rules do not replace each other, they add up.</p>
 <div class="scenario"><b>⏱️ Real scenario: a flaky test</b>A UI test fails one run in five. Ravi asks Claude to fix it. Because <code>ui-tests.md</code> loads for <code>tests/ui/</code>, Claude replaces <code>time.sleep(3)</code> with <code>expect(page.get_by_role("button", name="Pay")).to_be_enabled()</code>, which waits only as long as needed, and the test stops flaking.</div>
 ''', easy=True, files=['.claude/rules/qa/test-design.md', '.claude/rules/qa/api-tests.md', '.claude/rules/qa/ui-tests.md', '.claude/rules/qa/bug-reports.md'], kw=['QA rules', 'test rules', 'API test rules', 'UI test rules', 'Playwright', 'bug report rules', 'tester']),
     part('dev-rules', '👩‍💻', 'Rule files for a developer', '''
-<p>Developers need two kinds of rules: a few that apply to all code, and some that matter only in risky places such as database migrations.</p>
+<h3>The high-voltage door</h3>
+<p>In a factory hall most of the doors are ordinary. One has a yellow triangle with a flash of lightning on it. In front of this one people stop and read, precisely because the other doors have none.</p>
+<p>In a software project there is such a door too. Usually it is the database. Whoever changes a column in a table with ten million rows can bring a shop to a standstill for an hour.</p>
+<p class="key">Keep two or three rules for all code, and give the risky places their own rule with a path, so that the warning stands exactly where the danger is.</p>
 [[dev-python]]
+<p>No path, so always there. Four lines on which everybody in the team agrees.</p>
 [[dev-db]]
+<p>This is the yellow triangle. A <b>migration</b> is a small program that rebuilds the table. &ldquo;Every upgrade() has a working downgrade()&rdquo; means: for every step forward there is a tested one back. And the last line describes a trick that you otherwise only learn after a bad night. A new column that must not be empty is added in three steps: first with empty allowed, then filled, and only then does it become compulsory.</p>
 [[dev-pr]]
 <div class="tw"><table class="jt"><tr><th>Developer task today</th><th>File Claude touches</th><th>Rules that load</th></tr>
 <tr><td>Any task</td><td>(session start)</td><td><code>python.md</code>, <code>pull-requests.md</code></td></tr>
 <tr><td>Add a <code>gst_number</code> column to orders</td><td><code>app/models/order.py</code></td><td>also <code>db-migrations.md</code></td></tr>
 <tr><td>Fix a pricing bug</td><td><code>app/cart/pricing.py</code></td><td>nothing new</td></tr>
 <tr><td>Add a test for it</td><td><code>tests/test_pricing.py</code></td><td>also <code>qa/test-design.md</code></td></tr></table></div>
+<p>The third row shows again what the whole thing is good for. A pricing bug is fixed, and nothing new is loaded. The rule about the database stays away, because it would only be in the way.</p>
 <div class="tip">Developers and testers share one repo, so they share one rules folder. A developer adding a test gets the QA naming rules too, and a tester never pays the token cost of the migration rule.</div>
 ''', files=['.claude/rules/dev/python.md', '.claude/rules/dev/db-migrations.md', '.claude/rules/dev/pull-requests.md'], kw=['developer rules', 'python rules', 'migration rules', 'pull request rules', 'Alembic']),
     part('user', '🙋', 'Personal rules in ~/.claude/rules/', '''
-<p>Rules in your home folder apply to <b>every project</b> on your machine. They load before project rules. Neither overrides the other, so if they disagree Claude may follow either. Keep them consistent.</p>
+<h3>What you carry with you</h3>
+<p>Some people always take off their watch before they start to work. Nobody has told them to, and it does not depend on where they are working. It is their habit.</p>
+<p>You have such habits as well: answers with the command first, no surprises with git, explanations in short sentences. They do not belong to a project. They belong to you.</p>
+<p class="key">Rules in <code>~/.claude/rules/</code> apply to every project on your computer and are seen by nobody else.</p>
 [[user-rules]]
+<p>They are loaded before those of the project. But that does not mean that one of them wins. If yours says &ldquo;commit messages in English&rdquo; and the project says &ldquo;in Hindi&rdquo;, then Claude has two instructions and no referee. So in your personal rules write only things in which nobody contradicts you.</p>
+<p>How do you decide between <code>~/.claude/CLAUDE.md</code> and this folder? As long as it is ten lines, take the one file. If it grows, divide it up by topic. That is the same step as in a project, only at home.</p>
 ''', easy=True, files=['~/.claude/rules/'], kw=['user rules', 'personal rules', 'home folder']),
     part('share', '🔗', 'Share one set of rules across many projects', '''
-<p>The rules folder follows symlinks, so a company can keep its standards in one place and link them into every repository.</p>
+<h3>One master key instead of ten copies</h3>
+<p>A company with twelve shops prints the hygiene rules and hangs them up in each. In March a line changes. Eleven shops change their sheet. In the twelfth the old one is still hanging in the summer, and nobody notices.</p>
+<p>With files there is something better than copies. A <b>symlink</b> is a signpost: it looks like a file, but it points to one that lies elsewhere. If this one is changed, it is changed everywhere at once.</p>
+<p class="key">Keep shared rules in one place and link them into each project, so that a change arrives everywhere.</p>
 [[symlink]]
+<p>The first line links one single file, the second a whole folder. In your project they look like all the other rules.</p>
+<p>Because the content comes from outside the project, Claude Code asks once whether that is all right. That is a good question. Somebody could put a signpost into a project that points to something you do not want to have read. And even after your yes, only the linked rules <b>without</b> a path are loaded. If you want to share rules without this question, put them into your own folder <code>~/.claude/rules/</code>.</p>
+<p>One disadvantage: the signpost points to a place on <b>your</b> computer. If a colleague does not have the folder <code>~/company-standards</code>, their signpost points into nothing. For a team it is often simpler to put the rules into the project, or to pack them into a plugin, which comes in chapter 11.</p>
 ''', files=['.claude/rules/'], kw=['symlink', 'shared rules', 'company standards']),
     part('choose', '⚖️', 'Rules, CLAUDE.md, skills or hooks?', '''
+<h3>Notice, recipe, lock</h3>
+<p>In every kitchen there are three quite different things. There is the notice: &ldquo;Knives go in the drawer.&rdquo; There is the recipe that you take out when there is lasagne. And there is the child lock on the cupboard with the cleaning agents.</p>
+<p>Nobody would write the recipe for lasagne on the wall. And nobody would rely on a notice for the cleaning agents.</p>
+<p class="key">Facts go in <code>CLAUDE.md</code> or a rule, procedures go in a skill, and anything that must never happen goes in a hook or a permission rule.</p>
 <div class="tw"><table class="jt"><tr><th>You want...</th><th>Use</th><th>Loads</th></tr>
 <tr><td>a few facts for every session</td><td><code>CLAUDE.md</code></td><td>every session</td></tr>
 <tr><td>a topic kept in its own file, for everyone</td><td>rule without <code>paths</code></td><td>every session</td></tr>
@@ -218,13 +281,35 @@ PARTS = [
 <tr><td>a multi step procedure, run sometimes</td><td>skill</td><td>description always, steps when used</td></tr>
 <tr><td>something that must never happen</td><td>hook or permission rule</td><td>runs as code, outside Claude</td></tr>
 </table></div>
+<p>If you are unsure, two questions help. First: is it something that one <b>knows</b> or something that one <b>does</b>? Knowledge is a rule, a sequence of steps is a skill. Second: what happens if it is forgotten once? If the answer is &ldquo;annoying&rdquo;, a rule is enough. If it is &ldquo;terrible&rdquo;, you need a lock.</p>
 <div class="warn">A path rule joins the conversation when its file is touched, so <code>/compact</code> summarises it away with everything else. It loads again the next time Claude touches a matching file. If a rule must survive compaction, remove its <code>paths</code> or move it to the root <code>CLAUDE.md</code>.</div>
+<p>This happens to people who work in the same conversation for a long time. In the morning Claude keeps to the rule for the interfaces. After a compaction in the afternoon it seems to have forgotten it. In fact it is only waiting for the next matching file. As soon as Claude touches one, the rule is back.</p>
 ''', easy=True, files=['CLAUDE.md', '.claude/rules/', 'SKILL.md', 'settings.json'], kw=['rules vs CLAUDE.md', 'rules vs skills', 'compaction', 'when to use']),
     part('debug', '🩺', 'When a rule does not seem to work', '''
+<h3>The doorbell that does not ring</h3>
+<p>If a doorbell does not ring, nobody replaces the whole house. You check in order. Is there power? Is the wire on? Does the bell itself work? Nearly always it is the simplest thing.</p>
+<p>With a rule that seems to have no effect, there are also only three possibilities: it does not arrive, it arrives always, or it arrives and is contradicted.</p>
+<p class="key">First check whether the rule was loaded at all. Only then think about how it is worded.</p>
 [[debug]]
-<ul><li><b>Never loads?</b> Check the path pattern. <code>*.md</code> matches only the root folder. Use <code>**/*.md</code> for every folder.</li>
+<p>Begin with the first line. If the rule is not in the list although it has no path, then it is in the wrong folder or does not end in <code>.md</code>. If it has a path, open a matching file first and then look again.</p>
+<ul><li><b>Never loads?</b> Check the path pattern. A pattern that begins with a slash, such as <code>/*.md</code>, matches only the root folder. Changes made with a shell command such as <code>sed -i</code> do not load a path rule either.</li>
 <li><b>Always loads?</b> The front matter may not parse, for example a missing closing <code>---</code>. Then the rule loads as if it had no paths.</li>
 <li><b>Loads but is ignored?</b> Look for a rule elsewhere that says the opposite. Run <code>/doctor prompt-audit</code>.</li></ul>
+<p>The second case is sneaky, because nothing seems to be broken. The rule even works, only it is loaded all the time and costs something with every request. A missing <code>---</code> is enough for this. <code>claude --debug</code> shows you what could not be read.</p>
+<h3>A second example: the archive of the local newspaper in Passau</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A small weekly paper near Passau in Bavaria has three people and a folder with everything: <code>articles</code>, <code>obituaries</code>, <code>sport</code> and <code>adverts</code>. Helga runs it, Emre looks after the technical side, and Lina is in her first month.</p>
+<p>For a while they had one long sheet with 26 rules. No nicknames in obituaries. Results in sport with a colon. Adverts always with the word &ldquo;Advertisement&rdquo; above them. Numbers up to twelve are written out as words. Then one Thursday Claude helps Lina with a report on a football match, and it says: &ldquo;The home side won three to one.&rdquo; Helga puts her hands over her face.</p>
+<p>&ldquo;It kept to a rule,&rdquo; says Emre. &ldquo;Numbers up to twelve as words. It just doesn&rsquo;t know that this isn&rsquo;t meant for sport.&rdquo;</p>
+<p>They divide it up. The rule about spelling stays without a path. For sport there is a file with the path <code>sport/**/*.md</code>, and the first line in it is: &ldquo;Results as digits with a colon, 3:1. This is an exception to the general rule on numbers.&rdquo; For obituaries there is one with four lines. The third is: &ldquo;If a date is missing, do not add one. Ask.&rdquo;</p>
+<p>On Friday Lina tests it. She has a match report written and a notice about a choir rehearsal. In one it says 3:1, in the other &ldquo;three&rdquo;. She is satisfied. Then she opens an obituary and looks at the list of the rules. The one for obituaries is not there.</p>
+<p>Emre looks at the file. At the top it says <code>path:</code> instead of <code>paths:</code>. &ldquo;One letter,&rdquo; he says. &ldquo;And because it doesn&rsquo;t know this field, it takes it as a rule without a path, and it should be loaded always.&rdquo; They look again, and yes, it is there, only higher up, among those that are always there. So it had even been in force with the football.</p>
+<p>They correct the letter. Helga writes the new list on one page and pins it above the coffee machine: which folder, which rule, who is responsible for it. There are six files with 31 lines altogether. That is more than before. But for each article Claude only gets to see nine of them.</p>
+<h3>A wrong belief: the more precise rule wins</h3>
+<p>Many people assume that a project rule beats a personal one, or one with a path beats one without. It is not so. All loaded rules lie side by side, and if two contradict each other, Claude may follow either. If one is meant to be an <b>exception</b>, then write it in the rule, as they did with the football result. Then there is no longer a contradiction.</p>
+<h3>What you should take with you</h3>
+<p>The rules folder is the answer to a sheet that has become too long. One topic per file. Without a path it always applies, with <code>paths</code> only for matching files. Rules add up and do not override each other. Your own ones are in your home folder, shared ones can be linked. What is done step by step becomes a skill, and what must never happen becomes a lock.</p>
+<p>Something for today: look for the one line in your <code>CLAUDE.md</code> that applies only to a certain kind of file. Move it into its own file in <code>.claude/rules/</code>, give it a path, and check with a matching file whether it appears.</p>
 ''', files=['.claude/rules/'], kw=['debug rules', '/context', 'claude --debug', 'troubleshooting']),
 ]
 
@@ -342,7 +427,7 @@ QUIZ = [
     quiz('e', 'Does Claude Code read a file named rules.md at the project root?', ['No', 'Yes, always', 'Only on Mac', 'Only with /init'], 0, 'Folder, not file.', 'Rules live in .claude/rules/ as separate Markdown files.'),
     quiz('e', 'A rule has no paths field. When does it load?', ['At the start of every session', 'Never', 'Only when you type its name', 'Once a day'], 0, 'Unconditional.', 'It loads at launch like .claude/CLAUDE.md.'),
     quiz('e', 'Where do personal rules for all your projects go?', ['~/.claude/rules/', '.claude/rules/', 'CLAUDE.local.md', '.mcp.json'], 0, 'Home folder.', 'User rules apply to every project on your machine.'),
-    quiz('m', 'Which pattern matches every Markdown file in any folder?', ['**/*.md', '*.md', 'md/**', '*.markdown'], 0, 'Two stars.', '*.md matches only the root folder.'),
+    quiz('m', 'Which pattern matches only the Markdown files directly in the project root?', ['/*.md', '*.md', '**/*.md', 'root/*.md'], 0, 'It begins with a slash.', '*.md and **/*.md both match Markdown files in every folder.'),
     quiz('m', 'Which front matter field do rules read?', ['paths', 'name', 'description', 'model'], 0, 'Only one.', 'Any other field is ignored without an error.'),
     quiz('m', 'When does a path rule load?', ['When Claude reads, writes or edits a matching file', 'At launch', 'When you open the folder in your editor', 'After /compact'], 0, 'A file is touched.', 'Matching happens on Read, Write and Edit, and on single file reads like cat.'),
     quiz('h', 'A rule\'s YAML does not parse. What happens?', ['It loads as if it had no paths', 'Claude Code crashes', 'The rule is deleted', 'It never loads'], 0, 'Front matter ignored.', 'Run claude --debug to see the parse error.'),

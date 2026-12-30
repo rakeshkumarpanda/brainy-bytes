@@ -24,6 +24,8 @@
     set(k, v) { try { localStorage.setItem(KEY + D.slug + '-' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
   };
 
+  window.CVPAGE = { data: D, store };   /* for assets/sdlang.js */
+
   /* ---------- theme button on the standalone page ---------- */
   const tb = $('#cvTheme');
   const paintTheme = () => { if (tb) tb.textContent = FUN.currentTheme() === 'dark' ? 'Light mode' : 'Dark mode'; };
@@ -45,7 +47,7 @@
     if (!tabIds.includes(id)) id = 'learn';
     tabs.forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     panes.forEach(p => { p.hidden = p.dataset.pane !== id; });
-    if (!built[id]) { build(id); built[id] = true; }
+    if (!built[id]) { build(id); built[id] = true; document.dispatchEvent(new CustomEvent('cv-built', { detail: id })); }
     if (id === 'learn') {
       const lid = lessonIds.includes(lessonId) ? lessonId : (lessonIds.includes(store.get('lesson')) ? store.get('lesson') : lessonIds[0]);
       showLesson(lid);

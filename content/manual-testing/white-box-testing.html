@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🧱 Foundations</span><span>›</span><span>White box testing</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🔬</span><div><h1>White Box Testing</h1><p class="lead">Before a build ever reaches a tester, the developer checks the code line by line. White box testing looks inside: every path a call can take, every condition, every loop, the memory the code wastes and the time it takes. This page shows how it is done and why it matters to testers too.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 7 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🎯 18 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 23 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🎯 18 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#what-wbt"><span>🔬</span>What white box testing is</a><a href="#utp"><span>🧾</span>Unit test programs</a><a href="#paths"><span>🛤️</span>Path testing</a><a href="#conditions"><span>🔀</span>Condition testing</a><a href="#loops"><span>🔁</span>Loop testing</a><a href="#coverage"><span>📊</span>Statement and branch coverage</a><a href="#memory"><span>🧠</span>Memory testing</a><a href="#response"><span>⏱️</span>Response time testing</a><a href="#compare"><span>⚖️</span>White box versus black box</a><!-- mt2 toc -->
 <a href="#mcdc-mutation"><span>🧬</span>Stronger coverage: MC/DC and mutation testing</a>
@@ -1143,77 +1143,129 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="what-wbt" data-say="what-wbt"><div class="sec-num">Part 1</div><h2><span class="sec-em">🔬</span><span>What white box testing is</span></h2>
-<p><b>White box testing (also called glass box, structural or unit testing) is testing the code itself, line by line, before the program is handed to the testers.</b> It is done by developers, because they can see and understand the code.</p>
-<p>A program is made of <b>variables</b> (<code>int a</code>, <code>float total</code>) and <b>functions</b> (<code>add()</code>, <code>sub()</code>, <code>mul()</code>). A developer writes the code, tests it, and later fixes the bugs testers report. A classic white box bug: the calculator's plus key calls the wrong function, so <span class="eq">1 + 2</span> shows <span class="eq">−1</span>.</p>
+<h3>The clock with the glass back</h3>
+<p>There are pocket watches with a glass back. From the front you can see the time like on any other watch. If you turn it round, you can see the wheels turning. If the watch is ten minutes slow, somebody looking from the front can only say: &ldquo;It&rsquo;s slow.&rdquo; Somebody looking from behind can say: &ldquo;That small wheel there has a bent tooth.&rdquo;</p>
+<p>White box testing is the view from behind. The code lies open, and somebody goes through it line by line and checks whether it does what it should. Other names for it say the same: glass box testing, structural testing. Because it is the code that is being looked at, the people who do it are mostly the ones who wrote it, the developers.</p>
+<p>Two words first, so that everything that follows is easy. A variable is a box with a name in which a value lies, for example <code>a</code> with a 1 inside. A function is a small machine that you put something into and that gives something back. <code>add(1, 2)</code> should give back 3.</p>
 <div class="viz" data-viz="calcbug"></div>
+<p>Try both views. First be a user: press 1, +, 2 and =. The faulty version B001 shows -1. You know now that something is wrong, but not what. Then press &ldquo;Run unit tests&rdquo; and be a developer. Now you can see straight away which machine is broken: in <code>add</code> there is a minus where there should be a plus. Then change to B002 and do both again.</p>
+<p>Have a look at the list of tests while you are doing this. One of them adds 0 and 0. With the faulty version this test is green all the same, for 0 - 0 is 0 too. A test can be right and yet find nothing, because its numbers were chosen badly. This thought will come back at the end of the chapter.</p>
 <div class="warn">Checking every function by hand is slow, inaccurate and tedious. A real program has thousands of lines and is changed every day. So developers write code to test their code.</div>
+<p>You may ask why you should know this as a manual tester. There are three reasons. You will talk to developers every day, and it helps if you know what they have already checked. You will be asked about it in every interview. And the ideas behind it, all paths, both answers, the edges of a loop, are just as useful for you when you are testing from the front.</p>
+<p class="key">White box testing looks into the code and is mostly done by developers. From outside you see that something is wrong, from inside you see where.</p>
 </section>
 
 <section class="card reveal jsec" id="utp" data-say="utp"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧾</span><span>Unit test programs</span></h2>
-<p>A <b>unit test program (UTP)</b> is a small program that calls each function with chosen inputs and checks the result. When every UTP passes, the developer is confident the code is right and hands it over.</p>
+<h3>The little bell on the oven door</h3>
+<p>A baker doesn&rsquo;t want to stand in front of the oven all day long. So he builds himself small helpers. One rings if it is too cold. One rings if the door is open. In the morning he presses a button, all the helpers check their thing, and after three seconds he knows that everything is right.</p>
+<p>A unit test is such a helper. It is a tiny program that calls one single function with chosen values and compares the answer with the right one.</p>
 <div class="viz" data-viz="flow" data-k="utp"></div>
+<p>Go through the picture step by step. From the same requirement two things come into being, side by side: the real program and the tests for it. Then the tests call the program. If one rings, the program is repaired, and all of them run again. Only when it is quiet do the testers get the version.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Language</th><th>Common unit testing tool</th></tr>
 <tr><td>Java</td><td>JUnit, TestNG</td></tr><tr><td>.NET (C#)</td><td>NUnit, xUnit, MSTest</td></tr><tr><td>Python</td><td>pytest, unittest</td></tr><tr><td>JavaScript</td><td>Jest, Mocha</td></tr></table></div></div>
+<p>You don&rsquo;t have to learn the names in the right column by heart. But if somebody says &ldquo;It&rsquo;s red in JUnit&rdquo;, you should know that a helper has rung.</p>
 <ul>
 <li>When a test fails, the bug is fixed in the <b>main program</b>, never by changing the UTP to match the wrong answer.</li>
 <li>When the <b>requirement</b> changes, the UTP must change too.</li>
 <li>A UTP is <b>reviewed</b> by another person, because a wrong test passes wrong code.</li>
 <li>The code goes to testers only when <b>all</b> UTPs pass.</li>
 </ul>
+<p>The first rule in the list is about honesty. The bell rings, it is annoying, and there are two ways of making it quiet. You can close the oven door, or you can take off the bell. The second is quicker. Whoever changes the test until it matches the wrong answer has taken off the bell.</p>
+<p>But it can also be that the test is wrong. Perhaps the customer wants bread at a lower temperature now. Then the helper has to be changed, because the requirement has changed. The difference is where you look: at the requirement and not at the wish for some peace and quiet.</p>
 <div class="grid2"><div class="box"><h4>⏱️ Time saving</h4><p>Hundreds of checks run in seconds after every change.</p></div><div class="box"><h4>🎯 Accuracy and reuse</h4><p>The same checks run the same way every time, on every build.</p></div></div>
+<p>Here is the calculator from the beginning with its helpers in real code. Seven tests call the functions and compare. Five pass and two fail, and both of the failed ones belong to <code>add</code>. Notice that <code>add(0, 0)</code> passes although the function is broken:</p>
 <div class="c3" data-k="mt_utp" data-label="A unit test program finds the calculator bug"></div>
+<p class="key">A unit test calls one function with chosen values and compares the result with the expected one. If it fails, the program is repaired and not the test, unless the requirement itself has changed.</p>
 </section>
 
 <section class="card reveal jsec" id="paths" data-say="paths"><div class="sec-num">Part 3</div><h2><span class="sec-em">🛤️</span><span>Path testing</span></h2>
-<p><b>Path testing checks that every path through the code is executed at least once</b>, so that each main function calls the right sub functions in the right order. Developers count the paths with respect to the <b>code</b>. Testers think the same way about the <b>application</b>: every way a user can move through the screens.</p>
+<h3>All the ways through the garden maze</h3>
+<p>In the garden of an old country house there is a maze of hedges. The gardener wants to know whether all the paths are clear after the storm. She can&rsquo;t simply walk in once and come out again. She would have seen only one way. So she draws the maze, counts the turnings and walks every way at least once. On the fourth a branch is lying across it.</p>
+<p>In a program there are turnings too. &ldquo;If the password is right, go here, otherwise go there.&rdquo; Path testing means: every way has been walked at least once.</p>
 <div class="viz" data-viz="flow" data-k="yahoo"></div>
-<h3>Cyclomatic complexity</h3>
-<p>For a function's control flow graph, the number of independent paths is given by McCabe's formula:</p>
+<p>Here the picture shows it with the pages of a large website. Count the ends, that is, the pages after which nothing more comes. There are eight, so there are eight ways. You can do this as a tester without having seen a single line of code. You take a sheet of paper, draw the pages and walk along each way to its end.</p>
+<p>With code it is counted with a formula by Thomas McCabe:</p>
 <span class="eq">M = E − N + 2P</span>
-<p>where E is the number of edges, N the number of nodes and P the number of connected parts (1 for a single function). A simpler rule for one function: <span class="eq">M = number of decisions + 1</span>. A function with two <code>if</code> statements has <span class="eq">M = 3</span>, so at least 3 test cases are needed to cover its independent paths.</p>
+<p>E stands for the arrows, N for the points, P for how many separate pieces there are, usually one. Nobody wants to count arrows every day, so there is the short form: count the decisions and add one. With two questions, &ldquo;Is it raining?&rdquo; and &ldquo;Is it cold?&rdquo;, there are 2 + 1 = 3 ways that are independent of each other, and you need at least three tests.</p>
+<p>The number also says something else. A function with a 3 is easy to understand. One with a 30 is a maze in which even the person who planted it gets lost. Many teams set themselves an upper limit and divide a function up as soon as it grows beyond that.</p>
 <div class="c3" data-k="mt_paths" data-label="Counting every path in a call tree"></div>
+<p>The program walks through the same website for you. It starts at the URL, goes to every following page, and whenever there is nothing more after a page, it notes one finished path. At the end it prints all eight. The sixth, seventh and eighth are the short ones, which end straight after Sports, News and Movies.</p>
+<p class="key">Path testing walks every independent way through the code at least once. For one function their number is the number of decisions plus one.</p>
 </section>
 
 <section class="card reveal jsec" id="conditions" data-say="conditions"><div class="sec-num">Part 4</div><h2><span class="sec-em">🔀</span><span>Condition testing</span></h2>
-<p><b>Condition testing checks every condition for both its true and its false outcome.</b> For a login: if the username and password are valid, show the home page, else show an error. One test with valid data and one with invalid data cover both outcomes.</p>
+<h3>Umbrella yes, umbrella no</h3>
+<p>A mother teaches her son: &ldquo;If it&rsquo;s raining, take the umbrella with you. Otherwise leave it here.&rdquo; Does he do it right? If she only checks on rainy days, then he passes every time. Perhaps he simply always takes it. She finds that out only on a sunny day.</p>
+<p>Every condition has two answers. Condition testing means checking both.</p>
+<p>With a login this is easy. Once with the right password, then the home page should appear. Once with a wrong one, then an error. Two tests, both answers.</p>
+<p>It gets more exciting when a condition consists of two: &ldquo;If it is raining AND you are going on foot, take the umbrella.&rdquo; Now there are several levels of thoroughness:</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Coverage type</th><th>Every … is executed</th><th>For <code>if (a &amp;&amp; b)</code></th></tr>
 <tr><td>Decision (branch) coverage</td><td>branch, both true and false</td><td>2 tests: whole condition true, whole condition false</td></tr>
 <tr><td>Condition coverage</td><td>sub condition, true and false</td><td>a true and false, b true and false</td></tr>
 <tr><td>MC/DC (used in aviation software)</td><td>sub condition shown to change the outcome on its own</td><td>3 tests: (T,T), (F,T), (T,F)</td></tr>
 </table></div></div>
+<p>Go through the rows with the umbrella. In the first it is enough that the umbrella is taken once and left behind once. In the second each half has to have been true once and false once. In the third, the strictest, it has to be shown that each half can tip the decision by itself: rain and on foot, umbrella. No rain and on foot, no umbrella, so the rain counts. Rain and not on foot, no umbrella, so the walking counts too. Three tests, and nobody can claim any more that one half was superfluous.</p>
+<p>The strictest one costs more, so it is only demanded where lives depend on it, for example in aircraft.</p>
 <div class="c3" data-k="mt_branches" data-label="Which tests cover which branch"></div>
+<p>The program works out a delivery fee. It has three decisions, so there are 3 × 2 = 6 answers that have to be seen. Follow how each test adds something: after the first, 3 of 6 have been seen, then 4, then 5, and only the fourth, with the unusually large amount of 20,000, brings the last one. If you had stopped after three friendly tests, nobody would ever have seen what happens with a very large order.</p>
+<p class="key">Every condition must be tested with yes and with no. If it consists of several parts, the strictest form shows of each part that it can change the decision by itself.</p>
 </section>
 
 <section class="card reveal jsec" id="loops" data-say="loops"><div class="sec-num">Part 5</div><h2><span class="sec-em">🔁</span><span>Loop testing</span></h2>
-<p><b>Loop testing checks that each loop runs exactly the number of times it should</b>, and that it stops. The notes show three cases: a loop that runs fully, a loop left early with <code>break</code>, and a loop that must not run at all. For a loop meant to run up to n times, test these counts:</p>
+<h3>Stirring the porridge exactly ten times</h3>
+<p>A recipe says: &ldquo;Stir ten times.&rdquo; The daughter stirs and counts aloud. She begins with zero. At &ldquo;ten&rdquo; she stops. How often did she stir? Eleven times. She was off by one, and in programming this mistake is so frequent that it has its own name, the off by one error.</p>
+<p>A loop is stirring. Something is repeated until it is enough. Loop testing asks: does it stop, and does it stop at the right moment?</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Iterations</th><th>Why</th></tr>
 <tr><td>0 (skip the loop)</td><td>Empty input must not crash</td></tr><tr><td>1 and 2</td><td>The first and second passes often hide set up mistakes</td></tr>
 <tr><td>A typical value m</td><td>The normal case</td></tr><tr><td>n − 1, n and n + 1</td><td>The edges, where off by one bugs live</td></tr></table></div></div>
+<p>Read the table from top to bottom as if you were testing a shopping basket. What happens if there is nothing in it? With one thing? With two? With an ordinary number? And if at most 20 things fit in, then with 19, with 20 and with 21? You don&rsquo;t have to see the code for this. The same seven attempts are worthwhile from the front.</p>
+<p>The zero is particularly rewarding. Developers think of a full basket. An empty one is boring, so nobody tries it, and then somebody presses &ldquo;Print the list&rdquo; with an empty basket and the page crashes.</p>
 <div class="c3" data-k="mt_loops" data-label="Loop boundary tests catch an off by one bug"></div>
+<p>Here is such a mistake in real code. The function is supposed to add up the first prices in a list of five. With zero, one, two, three and four prices everything is right. With five it gives 100 instead of 150, because the loop stops one step too early and leaves out the last price. Somebody who had tested only with three would have been satisfied. Only the attempts right at the limit, with five and six, show the mistake.</p>
+<p class="key">Test a loop with zero, one, two and a normal number of passes, and right around its limit. Most mistakes are at the beginning and at the end and not in the middle.</p>
 </section>
 
 <section class="card reveal jsec" id="coverage" data-say="coverage"><div class="sec-num">Part 6</div><h2><span class="sec-em">📊</span><span>Statement and branch coverage</span></h2>
-<p>Coverage measures how much of the code the tests actually ran:</p>
+<h3>How much of the fence has been painted?</h3>
+<p>A boy is painting the fence. The father comes and asks: &ldquo;How far are you?&rdquo; There are 50 slats, 40 are green. So 40 / 50 × 100% = 80%. This is a useful number. It says where there is still nothing. It doesn&rsquo;t say whether the paint will hold.</p>
+<p>Coverage works the same way. It says how much of the code was touched while the tests were running.</p>
 <span class="eq">Statement coverage = <span class="fr"><i>statements executed</i><i>total statements</i></span> × 100%</span>
 <span class="eq">Branch coverage = <span class="fr"><i>branches taken</i><i>total branches</i></span> × 100%</span>
-<p>100% statement coverage does not guarantee 100% branch coverage. An <code>if</code> without an <code>else</code> can have every line run while its false side is never tested. Tools measure coverage automatically: JaCoCo for Java, coverage.py for Python and Istanbul (built into Jest) for JavaScript.</p>
+<p>What is the difference? Imagine a slat that has a front and a back. The first formula asks whether you have been at the slat. The second asks whether you have painted both sides.</p>
+<p>An example in words: &ldquo;If the customer is a regular, take off 10%. Then print the bill.&rdquo; You test with a regular customer. Every line has run, the first formula says 100%. But nobody has looked at what happens with a customer who isn&rsquo;t a regular. The second formula says 1 of 2 branches, so 50%.</p>
 <div class="c3" data-k="mt_coverage" data-label="Measuring statement and branch coverage by hand"></div>
+<p>The program divides people into invalid, minor and adult, and counts both numbers. With one test, the age 25, 60% of the lines and 50% of the branches have been touched. With the age 10 added, it is 80% and 75%. Only the third test, the strange age of -1, brings both to 100%. The lines are always a little ahead, and the missing piece is once again the case that nobody thinks of.</p>
 <div class="tip">High coverage is a good sign, not a proof. Code can be fully covered by tests that check the wrong expected values.</div>
+<p>The hint in the box is worth remembering because numbers are so convincing. &ldquo;We have 95% coverage&rdquo; sounds like safety. But you can paint a fence completely with water. A test that calls the function and doesn&rsquo;t look at the answer covers everything and checks nothing. So when somebody tells you this number, ask kindly: &ldquo;And what are the missing five percent?&rdquo; The answer is often more interesting than the number.</p>
+<p class="key">Coverage says how much of the code has run during the tests. Branch coverage is stricter than statement coverage, and neither of them says whether the right thing was expected.</p>
 </section>
 
 <section class="card reveal jsec" id="memory" data-say="memory"><div class="sec-num">Part 7</div><h2><span class="sec-em">🧠</span><span>Memory testing</span></h2>
-<p>Memory testing checks that the code does not waste memory. The notes give an example: a game for an old Nokia phone had to fit in a tiny amount of memory, so every unused line had to go. Developers use tools such as <b>Rational Purify</b> (for C and C++) to scan the code and report unused variables, unused functions and memory leaks with their line numbers.</p>
+<h3>The rucksack for the mountain tour</h3>
+<p>Before a long tour an experienced walker spreads everything out on the floor. Three torches. A book that nobody will read. A tin opener without a tin. Every gram has to be carried up, so it comes out. What was packed in and is never used is called dead weight.</p>
+<p>With programs it is similar. In the course of the years things gather in them that nobody needs any more: a variable that was given a value and is never asked, a function that nobody calls. And there is something worse, a leak. The program takes memory for something and forgets to give it back. With each picture that somebody opens, a little more is missing. In the morning everything is fast, in the evening it is slow, and after a restart it is fast again.</p>
 <div class="viz" data-viz="flow" data-k="tools"></div>
+<p>The picture shows two helpers from the world of large firms. The first goes through ten thousand lines and writes down where something is lying around, with the line number. The second you will meet in the next part. Play the steps and look at how exact the message is: not &ldquo;there is something unnecessary somewhere&rdquo;, but &ldquo;lines 14, 78, 407&rdquo;.</p>
 <div class="c3" data-k="mt_unused" data-label="A tiny static check for unused variables"></div>
+<p>The program is such a helper in miniature. It reads eight lines of code, looks for every name that is given to a variable or a function, and asks whether this name turns up again anywhere else. Three don&rsquo;t: in lines 3, 6 and 7. This is dead weight.</p>
+<p>As a manual tester you can&rsquo;t see the memory, but you can feel the leak. Leave the app open for a whole working day. Open and close the same page fifty times. If it becomes slower and slower and a restart helps, write exactly that down. It is one of the most useful reports that you can give a developer, because hardly anybody has the patience for it.</p>
+<p class="key">Memory testing looks for unnecessary things in the code and for memory that isn&rsquo;t given back. From the front you recognise a leak by the fact that everything becomes slower over hours and a restart helps.</p>
 </section>
 
 <section class="card reveal jsec" id="response" data-say="response"><div class="sec-num">Part 8</div><h2><span class="sec-em">⏱️</span><span>Response time testing</span></h2>
-<p>Response time testing at code level finds the <b>slow functions</b>. A profiler such as <b>Rational Quantify</b> runs the code and shows which functions take the most time, drawn as thick lines in its call graph. Today profilers are built into IDEs and languages (cProfile in Python, the Chrome DevTools profiler, Java Flight Recorder).</p>
-<p>The notes give a neat example. 100 users log in and 99 of them type valid details. If the code checks for the <b>invalid</b> case first, almost every user pays for a useless check. Checking the <b>common</b> case first makes the code faster without changing what it does.</p>
+<h3>Which station is holding up the breakfast?</h3>
+<p>In a guesthouse the breakfast takes 25 minutes. The owner wants to hire a second cook. Her niece sits down in the kitchen with a stopwatch first. Eggs 3 minutes. Bread 1. Coffee 2. Squeezing oranges 17. They buy a different juicer.</p>
+<p>A profiler is the niece with the stopwatch. It lets the program run and measures how long each function takes. Then it isn&rsquo;t guessed any more where time is being lost, it is known. This is important because even experienced people guess wrongly very often.</p>
+<p>There is another trick that needs no new juicer. In a queue at the counter 99 of 100 people want to collect something and one wants to complain. If the clerk asks every single one first: &ldquo;Would you like to complain?&rdquo;, she loses time 99 times. If she asks first: &ldquo;Collecting?&rdquo;, she loses it once. The result is the same for everybody. Only the order of the questions has changed.</p>
 <div class="c3" data-k="mt_order" data-label="The order of checks changes the work done"></div>
+<p>Work it out before you run the program. If the rare case is asked about first, 99 people pay one unnecessary question each. If the frequent one is asked first, only one does. So 199 questions become 101. The program does the same with a login that knows four different mistakes. If it first looks for all four and only then lets somebody in, 100 people cost 499 checks. If it asks about the good case first, it is 104. That is about 4.8 times less work, and everybody gets the same answer as before.</p>
+<p>One warning goes with it. Don&rsquo;t begin to rearrange things that nobody has measured. In the guesthouse the bread could be made faster, from 60 seconds to 50. Nobody would notice.</p>
+<p class="key">A profiler measures how long each function takes, so that the slowest is improved and not just any. Whoever asks about the most frequent case first saves work without changing the result.</p>
 </section>
 
 <section class="card reveal jsec" id="compare" data-say="compare"><div class="sec-num">Part 9</div><h2><span class="sec-em">⚖️</span><span>White box versus black box</span></h2>
+<h3>Two witnesses of the same evening</h3>
+<p>After a concert two people tell about it. The sound engineer says: &ldquo;Microphone three had a loose contact, I heard it straight away.&rdquo; A woman from the last row says: &ldquo;You couldn&rsquo;t understand the singer.&rdquo; Both were there. Both are right. If you only asked the engineer, you would never find out that it was too quiet at the back. If you only asked the woman, you would never find out about the cable.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>White box testing</th><th>Black box testing</th></tr>
 <tr><td>Done by developers</td><td>Done by test engineers</td></tr>
 <tr><td>With respect to the code</td><td>With respect to the application and the requirement</td></tr>
@@ -1222,22 +1274,42 @@ h2 .vx-say{flex:none}
 <tr><td>Path, condition, loop, memory and response time testing</td><td>Functional, integration, system and acceptance testing</td></tr>
 <tr><td>Done first, on each unit</td><td>Done after the build is installed on the test server</td></tr>
 </table></div></div>
+<p>Go through the table as if the engineer were on the left and the woman on the right. The left needs to know how the equipment is built. The right needs to know what it should sound like for people.</p>
+<p>There is one mistake that nobody can see from the inside: something that is missing. If the requirement says that there should be a reminder by SMS and the developer has forgotten it, then every existing line is right, all paths have been walked, coverage 100%. The code doesn&rsquo;t know that something is missing. Only somebody who holds the requirement in their hand notices it.</p>
+<p>And there is one mistake that can hardly be seen from the outside: something extra. An old secret door that a developer built in for himself and forgot. From the front you will never find it, unless you happen to press exactly the right thing.</p>
+<p>There is also something in between, grey box testing. The tester works from the front but knows a little about what is behind it, for example which table in the database something is written to. Many good testers work like this. They press the button, and then they have a look.</p>
 <div class="exam">Typical questions: What is white box testing? What are its types? What is a unit test program and who writes it? Why do we need both white box and black box testing? The short answer to the last one: developers prove the code does what they wrote, testers prove it does what the customer asked.</div>
+<p class="key">From the inside you see whether what is there works. From the outside you see whether what was ordered is there. You need both, because each finds what the other can&rsquo;t see.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="mcdc-mutation" data-say="mcdc-mutation"><div class="sec-num">Part 10</div><h2><span class="sec-em">🧬</span><span>Stronger coverage: MC/DC and mutation testing</span></h2>
-<p>Statement and branch coverage show that code ran. Two stronger ideas check whether the tests would really notice a mistake.</p>
-<h3>MC/DC: modified condition and decision coverage</h3>
-<p>Take the rule: <b>allow the transfer if the user is verified AND (the amount is within the limit OR the payee is trusted)</b>. MC/DC asks for tests where <b>each single condition</b>, on its own, flips the final decision. That proves every condition really matters. Aviation software standards (DO-178C, the highest level) require it.</p>
+<h3>The smoke detector and the match</h3>
+<p>A caretaker has fitted smoke detectors on every floor. On his list there is a tick behind each one. His successor doesn&rsquo;t trust the list. He climbs up the ladder and holds a match, just blown out, under each one. Two stay silent. They were hanging there, they had been counted, but they would never have warned anybody.</p>
+<p>Up to now you have learned to count whether a test has been somewhere. The last two ideas hold a match under the tests.</p>
+<p>The first is MC/DC. It is a long name: modified condition and decision coverage. The thought is short. For every single condition there has to be a pair of tests in which only this one changes, and the decision tips over. The rule in the example is: a transfer is allowed if the customer is verified AND (the amount is within the limit OR the recipient is trusted).</p>
 <div class="tw"><table class="jt"><tr><th>Test</th><th>Verified</th><th>Within limit</th><th>Trusted payee</th><th>Allowed</th><th>Shows that</th></tr>
 <tr><td>1</td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td><td>Baseline</td></tr><tr><td>2</td><td>No</td><td>Yes</td><td>No</td><td>No</td><td>"Verified" alone flips it (compare with 1)</td></tr><tr><td>3</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>"Within limit" alone flips it (compare with 1)</td></tr><tr><td>4</td><td>Yes</td><td>No</td><td>Yes</td><td>Yes</td><td>"Trusted payee" alone flips it (compare with 3)</td></tr></table></div>
-<p>Four tests instead of all eight combinations. For n conditions, MC/DC usually needs about n + 1 tests.</p>
-<h3>Mutation testing: testing the tests</h3>
-<p>A tool makes many small deliberate changes to the code, called <b>mutants</b>: it turns &gt; into &gt;=, + into −, true into false. Then it runs the test suite against every mutant. If a test fails, the mutant is <b>killed</b>, which is good. If every test still passes, the mutant <b>survived</b>, which means the tests would not notice that mistake.</p>
+<p>Take test 1 and test 2 and compare them box by box. Only &ldquo;Verified&rdquo; is different, and Yes becomes No. So this condition counts. Then 1 and 3: only the limit is different. Then 3 and 4: only the trusted recipient. Three conditions, four tests, while all the combinations together would be 2 × 2 × 2 = 8. With ten conditions it would be about 11 instead of 1,024.</p>
+<p>The second idea is called mutation testing, and it is almost a little mischievous. A tool breaks the code on purpose in one tiny place and then lets the tests run. If one rings, it is said that the mutant has been killed. If all remain silent, it has survived, and there is a smoke detector without a battery.</p>
 <div class="viz" data-viz="flow" data-k="mutation"></div>
+<p>Go through it with the number 5,000. The rule is &ldquo;over 5,000 is blocked&rdquo;. The first mutant makes &ldquo;5,000 and over&rdquo; out of it. The tests try 100 and 9,000, and with both the mutant gives the same answers as the original. Nobody rings. Only a test with exactly 5,000 notices the difference. Do you remember 0 + 0 on the calculator? It is the same: the test was there, but with a number that couldn&rsquo;t notice anything.</p>
 <div class="tip">Tools such as PIT (Java), Stryker (JavaScript and C#) and mutmut (Python) do this automatically. A surviving mutant usually points to a missing boundary test, which manual testers know well from boundary value analysis.</div>
+<h3>A second example: the bell tower keeper of Sibiu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the old town of Sibiu in Transylvania, Horia looks after the clock in a church tower. A small computer switches the bells: by day they strike every hour, at night they are silent, and on holidays there is an extra peal at noon. His niece Ilinca wrote the program when she was a student. After the first winter there are complaints. The bell struck at ten in the evening, although it is supposed to be quiet from ten.</p>
+<p>Horia sits down on the bench below and writes down for a week when it strikes. This is all he can do from the outside. At nine in the evening it strikes, right. At ten it strikes, wrong. At eleven it is quiet.</p>
+<p>Ilinca opens the program on the kitchen table. The rule is there: strike if the hour is greater than 6 and less than or equal to 22. &ldquo;Less than or equal to,&rdquo; she says. &ldquo;That&rsquo;s one hour too much.&rdquo; She changes it to &ldquo;less than 22&rdquo;. Then she opens the tests that she had written back then. There were four: 3 o&rsquo;clock in the morning, noon, 3 in the afternoon, midnight. All green, then and now.</p>
+<p>&ldquo;What did you write those for?&rdquo; asks Horia. She laughs, but it annoys her. She writes down new ones: 6, 7, 21 and 22. For fun she puts the old mistake back in. The test with 22 goes red. &ldquo;Now it rings,&rdquo; she says. Horia looks up at the tower. &ldquo;The computer,&rdquo; she says. &ldquo;Not the bell.&rdquo;</p>
+<p>Then she draws the paths. Night or day, holiday or not. Two decisions, so three ways. She has never tested the holiday, because there had been none in the spring. They set the date to the first of December, the national holiday, and the time to noon. The extra peal starts, and it doesn&rsquo;t stop. The loop counts the strokes, but it begins again from the start with every stroke. Horia runs up 140 steps and pulls the plug.</p>
+<p>&ldquo;How often is it supposed to strike?&rdquo; asks Ilinca when he is down again, breathless. &ldquo;Twelve times,&rdquo; says Horia. &ldquo;And then,&rdquo; he adds, &ldquo;not at all.&rdquo; She writes both down.</p>
+<h3>A wrong belief: the developers have already tested it, so I needn&rsquo;t look so closely</h3>
+<p>They have tested what they built. They know the paths that they laid out themselves. But they can&rsquo;t test for what they misunderstood, for the misunderstanding is in the code and in the test, and both agree. If the requirement says &ldquo;from the age of 18&rdquo; and somebody read it as &ldquo;over 18&rdquo;, then the code is wrong and the test expects exactly this wrong thing. Everything is green. You are the first person who reads the requirement once more with different eyes. For that reason both are needed and in this order: first the glass back and then the face of the clock.</p>
+<h3>What you should take with you</h3>
+<p>White box testing looks into the code. Walk every way once. Ask every condition for both answers. Test loops with nothing, with one and right at the limit. Measure how much has been touched, but don&rsquo;t mistake the number for safety. Hold a match under your tests from time to time. And take these ideas with you when you test from the front: draw the ways, look for both answers, try the empty basket and the exact limit. You don&rsquo;t have to be able to program for that.</p>
+<p>Something for today: take a rule from your daily life that has an AND or an OR in it, for example &ldquo;I&rsquo;ll go for a run if it&rsquo;s dry and I&rsquo;ve slept well&rdquo;. Write down the smallest number of days that shows that both halves really count.</p>
+<p class="key">MC/DC shows of each condition that it counts by itself. Mutation testing breaks the code on purpose and checks whether the tests notice it. Both test the tests.</p>
 </section>
 
 <!-- /mt2 parts -->

@@ -1,0 +1,20 @@
+//== java
+int balance = 100;
+for (Order order : log) {
+@run     balance = carryOut(order, balance);
+}
+//== typescript
+let balance = 100;
+for (const order of log) {
+@run   balance = carryOut(order, balance);
+}
+//== go
+balance := 100
+for _, order := range log {
+@run 	balance = carryOut(order, balance)
+}
+//== rust
+let mut balance = 100;
+for order in &log {
+@run     balance = carry_out(order, balance);
+}

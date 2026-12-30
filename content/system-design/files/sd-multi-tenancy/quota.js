@@ -1,0 +1,65 @@
+// 6.5 Multi-tenancy: many customers on one system
+// Program "quota" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Install the packages with npm install redis.
+// Run it with node quota.js (Node.js 22 or newer).
+
+// Two limits for each customer: requests in a second, and expensive jobs at the same time. The plan decides the numbers.
+import { createClient } from "redis";
+
+const r = createClient({ url: process.env.SD_REDIS_URL ?? "redis://127.0.0.1:6379/0" });
+await r.connect();
+const PLANS = { free: { rate: 2, burst: 4, jobs: 1 }, team: { rate: 20, burst: 40, jobs: 3 } };
+const tenants = { small: PLANS.free, whale: PLANS.team };
+
+const BUCKET = await r.scriptLoad(`
+local b = redis.call('HMGET', KEYS[1], 'tokens', 'at')
+local rate, burst, now = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3])
+local tokens = math.min(burst, (tonumber(b[1]) or burst) + (now - (tonumber(b[2]) or now)) * rate)
+local ok = tokens >= 1
+if ok then tokens = tokens - 1 end
+redis.call('HSET', KEYS[1], 'tokens', tostring(tokens), 'at', tostring(now))
+redis.call('EXPIRE', KEYS[1], math.ceil(burst / rate) + 1)
+if ok then return {1, '0'} end
+return {0, tostring((1 - tokens) / rate)}
+`);
+
+const SLOT = await r.scriptLoad(`
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1])         -- slots of workers that died
+if redis.call('ZCARD', KEYS[1]) >= tonumber(ARGV[2]) then return 0 end
+redis.call('ZADD', KEYS[1], ARGV[3], ARGV[4])
+return 1
+`);
+
+async function request(tenant, now) {
+  const p = tenants[tenant];
+  const answer = await r.evalSha(BUCKET, { keys: [`rate:${tenant}`], arguments: [`${p.rate}`, `${p.burst}`, `${now}`] });
+  const [ok, wait] = answer ;
+  return ok ? "200" : `429 try again in ${Number(wait).toFixed(1)} s`;
+}
+
+async function begin(tenant, job, now, lease = 300) {
+  const ok = await r.evalSha(SLOT, { keys: [`jobs:${tenant}`], arguments: [`${now}`, `${tenants[tenant].jobs}`, `${now + lease}`, job] });
+  return ok ? "started" : "waits";
+}
+
+async function requests(tenant, now, count) {
+  const answers = [];
+  for (let i = 0; i < count; i++) answers.push(await request(tenant, now));
+  return answers;
+}
+
+const answers = await requests("whale", 100, 60);
+console.log("whale sends 60 requests at once:", answers.filter((a) => a === "200").length, "served, the next answer:", answers.at(-1));
+console.log("small, in the same moment:      ", await requests("small", 100, 5));
+console.log("small, one second later:        ", await requests("small", 101, 3));
+
+const exports = [];
+for (let i = 0; i < 4; i++) exports.push(await begin("whale", `export-${i}`, 100));
+console.log("whale starts four exports:      ", exports);
+console.log("small starts one:               ", await begin("small", "export-1", 100));
+await r.zRem("jobs:whale", "export-0");
+console.log("one of the whale is finished:   ", await begin("whale", "export-3", 160));
+console.log("a worker died without a word:   ", await begin("small", "export-2", 200), "| after its lease:", await begin("small", "export-2", 401));
+await r.close();

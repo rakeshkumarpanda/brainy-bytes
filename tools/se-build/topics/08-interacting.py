@@ -343,24 +343,37 @@ const { Builder, Browser, By } = require('selenium-webdriver');
 ''', expect='fakepath')
 
 K.lesson('commands', 'Click, type and clear', f'''
-<p>The documentation says there are only five basic commands for an element: <b>click</b>, <b>send keys</b>, <b>clear</b>, <b>submit</b> and <b>select</b>. Almost every form you will ever test needs nothing more.</p>
+<h3>The crane driver at the harbour</h3>
+<p>At a harbour a crane driver sits in the cabin. He has a handful of levers: move, lower, grip, release. With them he loads bananas, cars and grand pianos. He does not need a lever for bananas. But before each grip he looks. Is the container really there. Is somebody standing on it. Is the lid open. If something is not right, he does not grip, and says over the radio why.</p>
+<p>For an element there are likewise only a handful of commands. Click, type, clear. In addition submit and choose from a list. Every form in the world can be filled in with these.</p>
 {table(['Command', 'Works on', 'Watch out for'], [
     ['click', 'Any element', 'It clicks the centre of the element. If something else is on top there, you get element click intercepted.'],
     ['send keys', 'Text fields and other keyboard interactable elements', 'It adds to the existing text. Clear first if you want to replace it.'],
     ['clear', 'Editable, resettable elements: text inputs and content editable', 'Readonly and disabled inputs give invalid element state.'],
     ['submit', 'Form elements', 'In Selenium 4 it runs a script, so the documentation recommends clicking the submit button instead.'],
     ['select', 'select and option elements', 'Use the Select class, covered below.']])}
+<p>The right-hand column is where the experience lies. A click always goes to the middle of an element. Typing adds something and does not replace it. If &ldquo;first try&rdquo; is already in the field and you type &ldquo;Selenium&rdquo;, then it says &ldquo;first trySelenium&rdquo; afterwards. So clear first, if you are not sure.</p>
 {FORM}
-<h3>Two checks before every action</h3>
-<p>These commands copy what a user can do, so the driver does two things first. It <b>scrolls the element into view</b> if it is outside the viewport, lining up its bottom with the bottom of the viewport. Then it checks that the element is <b>interactable</b>: displayed, with a size, and able to receive the pointer or the keyboard. If not, you get <code>element not interactable</code>.</p>
+<p>Follow the program through the form. &ldquo;first try&rdquo; is typed, then cleared, then &ldquo;Selenium&rdquo; is typed. A tick is asked about, &ldquo;false&rdquo;, it is clicked, &ldquo;true&rdquo;. Then the second of two round buttons is clicked, and the first is asked. It is no longer chosen, for of round buttons only one can be active at a time. At the end the button is pressed, and on the next page it says &ldquo;Received!&rdquo;.</p>
+<p>Special keys can be typed as well. In every language there is a list called <code>Keys</code> with names such as ENTER, TAB, ESCAPE and the arrows. With <code>sendKeys("laptop", Keys.ENTER)</code> you type a word and press Enter straight afterwards, as people do in a search field. This is not only shorter than clicking on the magnifying glass. It is a path of its own that many people take, and it can be broken while the click works.</p>
+<p>The command <code>submit</code> you should know but not use. It sends off a form without pressing the button. A person cannot do that. If the button is grey because a field is missing, <code>submit</code> may send the form anyway, and your test does not notice that the button is there for a reason.</p>
+<p>A habit is worth copying from this example: ask before and ask after. A click on a tick box switches over. If the tick was already set, your click takes it away. A test that wants to set a tick should look first.</p>
+<h3>The look before the grip</h3>
+<p>Before the driver of the browser clicks or types, it does the same as the man on the crane. If the element lies further down, it scrolls there. Then it checks whether it is visible, whether it has a size, and whether it can take a click or keys at all.</p>
 {viz('se-click')}
+<p>Go through the animation three times. First the way it is, with the button below the edge of the window. Watch how it is scrolled to. Then set the button to &ldquo;display: none&rdquo; and look at which check the way ends at. And then tick the cookie banner. The button is there, it is visible, it is in order. Only at the last check does it turn out that something is lying on top of it, exactly at the middle point.</p>
 {ERRS}
-<p>Each error tells you something different. <b>element not interactable</b>: the element cannot take this action at all, here because it is disabled. <b>invalid element state</b>: the element exists and is visible, but its state forbids the action, here readonly. <b>element click intercepted</b>: the element is fine, but something else lies on top of it.</p>
+<p>Here the three refusals were brought about on purpose. Read them like radio messages from the crane. &ldquo;element not interactable&rdquo;: there is a field, but it does not take anything. It is disabled, that is, grey. &ldquo;invalid element state&rdquo;: it is there and visible, but may only be read and not cleared. &ldquo;element click intercepted&rdquo;: the container is all right, but somebody is standing on it.</p>
+<p>There is a fourth case that is not an error at all, and it is the nastiest. The click goes through, and nothing happens. The button had already been drawn, but the script that gives it life had not arrived yet. For the crane driver everything was in order. If a click now and then seems to have no effect, do not click twice. Wait for a sign that the page is ready, and after the click check for the result.</p>
+<p>The names sound similar, and it is worth telling them apart. With the first two, it is because of the element. With the third, it is because of something else on the page, and in the full message it also says what.</p>
 {scene('the cookie banner that broke every test', '<p>A shop adds a cookie consent banner on Monday. On Tuesday half the checkout tests fail with element click intercepted. Nothing was wrong with the checkout: the banner covered the bottom of every page. The fix was one step at the start of each test that clicks Accept on the banner, or sets the consent cookie before the first page loads. Reading the "Other element would receive the click" part of the message points straight at the cause.</p>')}
+<p>Pay attention to what was not done in this story. Nobody used a trick to click through the banner. A real customer cannot click through a banner either. If you force the click with JavaScript, the test turns green, and the customers stand in front of a covered button. The refusal of the crane driver is information. Do not switch it off.</p>
 ''', kw=['click', 'send keys', 'clear', 'submit', 'element not interactable', 'element click intercepted', 'invalid element state', 'scroll into view', 'interactable', 'checkbox', 'radio button'])
 
 K.lesson('info', 'Read information about an element', f'''
-<p>Tests do two things: act, then check. Checking means asking the element questions.</p>
+<h3>The question to the shop assistant</h3>
+<p>&ldquo;Is that jacket still available?&rdquo; &ldquo;Yes, it&rsquo;s hanging over there.&rdquo; &ldquo;In blue?&rdquo; &ldquo;Only the one in the window, and it&rsquo;s not for sale.&rdquo; You ask a few short questions, and after this you know whether it is worth walking across. You did not have to touch the jacket.</p>
+<p>A test consists of two halves, doing something and then checking. For checking you ask the element questions.</p>
 {table(['Question', 'Java', 'Python', 'JavaScript'], [
     ['Is it displayed?', '<code>isDisplayed()</code>', '<code>is_displayed()</code>', '<code>isDisplayed()</code>'],
     ['Is it enabled?', '<code>isEnabled()</code>', '<code>is_enabled()</code>', '<code>isEnabled()</code>'],
@@ -369,18 +382,28 @@ K.lesson('info', 'Read information about an element', f'''
     ['Position and size', '<code>getRect()</code>', '<code>rect</code>', '<code>getRect()</code>'],
     ['Computed CSS', '<code>getCssValue(name)</code>', '<code>value_of_css_property(name)</code>', '<code>getCssValue(name)</code>'],
     ['Visible text', '<code>getText()</code>', '<code>text</code>', '<code>getText()</code>']])}
+<p>The first three are answered with yes or no. &ldquo;Displayed&rdquo; means: can a person see it. &ldquo;Enabled&rdquo; means: can it be used, or is it grey. &ldquo;Selected&rdquo; applies to ticks, round buttons and entries in lists. The question you will ask most often is the last one, for the visible text.</p>
 {INFO}
-<h3>Attribute or property</h3>
-<p>The three value lines show the difference that confuses many testers. An <b>attribute</b> is what the HTML says. A <b>property</b> is the live JavaScript value of the element right now. The text box has no value attribute in its HTML, so the DOM attribute is empty, but after typing, the value property is hello.</p>
+<p>In the output you will find every one of them answered. The field is visible and usable. The other one, <code>my-disabled</code>, is not. The field is 296 pixels wide and 38 high. The colour of the button is given in a peculiar way, <code>rgba(13, 110, 253, 1)</code>. That is red, green, blue and at the end the opacity. If you want to compare a colour, then compare it with this notation and not with the word &ldquo;blue&rdquo;.</p>
+<h3>What is printed and what has been written in</h3>
+<p>And then there are three lines with &ldquo;value&rdquo; that all ask for the contents of the field and get different answers.</p>
+<p>Think of a form on paper. On it is printed &ldquo;Name: ________&rdquo;. Somebody writes &ldquo;hello&rdquo; on the line. If I ask what is printed there, the answer is: nothing, a line. If I ask what is written there now, the answer is: hello. Both answers are right.</p>
+<p>An attribute is what was printed, what stood in the page when it arrived from the server. A property is what is there now, at this moment. The field has no value in the page, hence &ldquo;None&rdquo;. But something has been typed in, hence &ldquo;hello&rdquo;.</p>
 {table(['Method', 'Reads', 'Use it for'], [
     ['get DOM attribute', 'Only the attribute in the HTML', 'Checking what the server sent, such as a data-test value'],
     ['get DOM property', 'Only the live JavaScript property', 'What is in a field now, whether a box is checked now'],
     ['get attribute (classic)', 'The property if there is one, otherwise the attribute. Selenium does this with a JavaScript atom', 'Old code. Prefer the two precise methods.']])}
+<p>If you want to check what somebody has typed in, ask for the property. If you want to check what the server sent, ask for the attribute. The old command <code>get_attribute</code> guesses which of the two you mean. Most of the time it guesses right. In new tests it is better to say what you mean.</p>
 {note('isDisplayed is not defined by the W3C spec, because deciding what a person can see covers too many cases. The documentation explains that Selenium runs a large JavaScript function that makes approximations. Treat it as a good guide, not a perfect one.', 'exam')}
+<p>One more word about the visible text. <code>text</code> gives you what a person can read. Text that is hidden is not included, and several spaces become one. If you get an empty text although you see something in the page source, the element is probably not visible at the moment. This is an answer and not a fault: a person would see nothing there either.</p>
+<p>For comparing, take only as much as is necessary. If you expect &ldquo;Thank you, Ruxandra! Your order 4711 has been received.&rdquo; and compare the entire sentence, the test breaks with every new number. Check that &ldquo;has been received&rdquo; is in it, and read the number separately if you need it.</p>
+<p>The question of whether something can be seen is harder than it sounds. White writing on a white background. A button behind a picture. Something that lies half outside the window. The command gives a good estimate. It does not replace a look at a screenshot.</p>
 ''', kw=['is displayed', 'is enabled', 'is selected', 'tag name', 'rect', 'css value', 'text', 'attribute', 'property', 'getDomAttribute', 'getDomProperty', 'get_property'])
 
 K.lesson('selectlists', 'Select lists', f'''
-<p>A <code>&lt;select&gt;</code> drop down needs a helper: the <b>Select</b> class in the support package. Wrap the element, then choose options by visible text, by value or by index.</p>
+<h3>The menu at the canteen counter</h3>
+<p>At a canteen counter hangs a board: soup, noodles, fish. You can say: &ldquo;Noodles, please.&rdquo; You can say: &ldquo;Number two.&rdquo; Or you point at the middle one. All three lead to the same plate. If tomorrow a new dish is written at the top, though, &ldquo;number two&rdquo; is no longer the noodles.</p>
+<p>A drop-down list in a page is such a board. For it there is a helper called <code>Select</code>, and it knows precisely these three ways.</p>
 {src('py', """<select name="selectomatic">
     <option selected="selected" id="non_multi_option" value="one">One</option>
     <option value="two">Two</option>
@@ -393,24 +416,47 @@ K.lesson('selectlists', 'Select lists', f'''
     <option selected="selected" value="sausages">Sausages</option>
     <option value="onion gravy">Onion gravy</option>
 </select>""", 'formPage.html (the two lists used here)')}
+<p>This is what such a list looks like inside. Every entry has two names: one that people read, &ldquo;Four&rdquo;, and one that goes to the server, <code>four</code>. In the second list several may be chosen at the same time, and two already are, eggs and sausages.</p>
 {SELECT}
+<p>First &ldquo;Four&rdquo; is chosen by its visible text. Then &ldquo;two&rdquo; by its value. Then number 0, and that is the first, since counting begins at zero as so often. In the second list the eggs are taken off and the ham is added. At the end ham and sausages are left.</p>
+<p>Before choosing, it is also worth reading the whole board once. <code>getOptions</code> supplies all the entries. Compare them with a list in your test, and you will notice if a country is missing or if one stands there twice. Such mistakes creep in when somebody edits a list by hand, and no customer reports that Slovenia is missing. The customers from Slovenia simply go away.</p>
+<p>Which way should you take. By the visible text, the test reads the way a person would say it, but it breaks if the page is translated. By the value it is the most stable, as it is what the server works with. By the number, only if the position itself is what you want to check.</p>
 {table(['Rule from the documentation', 'What it means for you'], [
     ['Select only works on select and option elements', 'Drop downs built from div or li with JavaScript need normal clicks instead'],
     ['Since Selenium 4.5 a Select cannot be created on a disabled select', 'Check isEnabled first if the list may be disabled'],
     ['Disabled options cannot be selected', 'Trying raises an error'],
     ['Only multiple lists can deselect', 'deselect on a single list raises an error']])}
+<p>The first rule is the one that will catch you most often. Many beautiful lists on modern pages are not real lists but painted ones. They look like a board, but underneath they are ordinary boxes that fold open when clicked. <code>Select</code> refuses them. Then you do what a person does: click on the box, wait until it is open, click on the entry. In the developer tools you can see in a second which kind it is. If it says <code>&lt;select&gt;</code>, it is a real one.</p>
 ''', kw=['select', 'drop down', 'select by visible text', 'select by value', 'select by index', 'multiple select', 'deselect', 'options', 'support package'])
 
 K.lesson('upload', 'File upload', f'''
-<p>Selenium cannot touch the operating system file dialog. The documentation gives the way round it: send the <b>full path</b> of the file to the <code>input type="file"</code> element with send keys. No dialog appears, and the browser attaches the file as if the user had picked it.</p>
+<h3>The letter that is pushed through the slot</h3>
+<p>At the town hall there is a counter. Whoever wants to hand something in goes in, waits, has a form filled in. Beside the door there is a slot in the wall. If you know exactly to whom the letter goes, you push it through, and it lands in the same tray. The official at the counter has not seen you.</p>
+<p>If a person uploads a file, a window opens in which they look for the file. This window does not belong to the page and not to the browser either. It belongs to the operating system. Selenium has no access to it. Many people therefore begin to simulate mouse clicks on the screen, and that is a long and painful road.</p>
+<p>You do not need the window at all. There is a slot.</p>
 {UPLOAD}
-<p>The value the page sees starts with <code>C:\\fakepath\\</code> on every operating system. Browsers hide the real folder from web pages for privacy, so this is expected, not a bug.</p>
+<p>Look for the element with <code>type="file"</code> and type the full path of the file into it, as though it were a text field. The browser attaches the file. No window opens. Three things are important. The path must be complete, from the root of the drive. The file must exist. And you do not click on the button beforehand, otherwise the window will open and stay in the way.</p>
+<p>In the output it says <code>C:\\fakepath\\report.txt</code>, on a Linux computer that has no drive C at all. The browser does that on purpose. The page should learn what the file is called, but not in which folder of your computer it lies. For there you might read &ldquo;applications-for-other-jobs&rdquo;. So a folder is invented. In your test, compare only the end, the name of the file.</p>
+<p>For several files at once, the field must have the property <code>multiple</code>. Then you send all the paths in one go, separated by a line break. And think of the cases a person can cause: a file that is too large, one with the wrong ending, one with an empty content, and one whose name contains an umlaut or a space. For each you make a small file in the test yourself. It is one line of code, and it finds more than ten uploads of the same proper photo.</p>
+<p>If a page hides the real field and shows a beautiful button instead, look for the field all the same. It is still there, only invisible.</p>
 {note('When the test runs on a Grid, the file must reach the remote machine. The Java, Python and JavaScript bindings handle this with a file detector that uploads the file to the node first. Chapter 6.1 shows it.', 'tip')}
 {ladder(
     '<p>Click, type, clear and pick from a list. Then ask the element whether it is shown, enabled, ticked and what it says.</p>',
     '<p>Before acting, the driver scrolls the element into view and checks it can be used. Errors say what was wrong: not interactable, invalid state or click intercepted. Attributes are the HTML, properties are the live value.</p>',
     '<p>Element Click aims at the in view centre point and checks the topmost element there. Element Send Keys focuses the element and dispatches key events, so page JavaScript sees real typing. File inputs are a special case where send keys sets the file list.</p>',
     '<p>Because Element Click needs the centre to be unobscured, sticky headers, overlays and animations cause most click failures. When you truly need pointer moves at exact offsets, the Actions API in chapter 4.3 skips these user like checks.</p>')}
+<h3>A second example: the pottery course in Horezu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ruxandra offers pottery courses in Horezu in Romania. For registering there is a form: name, date from a list, a tick for &ldquo;I will bring an apron&rdquo;, a tick for &ldquo;I have read the conditions&rdquo;, and a photo of a vessel of your own, if you like. Her brother Matei has written a test for it that fills in everything and sends it off.</p>
+<p>In spring he extends the form. Whoever has been there before finds the tick for the apron already set. He does not think of the test. It turns red, and Ruxandra reads the message: &ldquo;Expected: with apron. Found: without.&rdquo; The test had clicked on the tick, as it always did, and so had taken it away. He changes the step. First ask, and click only if it is not set.</p>
+<p>Two weeks later it is the list with the dates. The test takes entry number 3. Because the first course is over, Ruxandra has deleted it, and now number 3 is a different date. The test is still green, and that is the worse thing about it, because on her sheet there is now a &ldquo;Test Person&rdquo; on a course that is really fully booked. From then on he chooses by the value.</p>
+<p>In May a woman calls. She cannot send the form from her phone. Ruxandra asks Matei whether the test is green. It is. He looks at how he has written it. On the last step it says that the button is to be clicked by JavaScript. &ldquo;At that time there was a message that something was lying on top of it,&rdquo; he says, &ldquo;and so I got round it.&rdquo;</p>
+<p>It is still lying there. The strip with the telephone number, which on small screens always hangs at the bottom, covers the button. For four months nobody with a phone could register who did not happen to scroll a little further. He takes out the trick, and the test turns red. He moves the strip, and it turns green. &ldquo;It had told you,&rdquo; says Ruxandra. &ldquo;You just told it to be quiet.&rdquo;</p>
+<h3>A wrong belief: an error on clicking is a weakness of Selenium</h3>
+<p>&ldquo;Selenium can&rsquo;t click on this button&rdquo; is said very often. It is nearly always a statement about the page: something is lying on top of it, it is not there yet, it is grey. A person would have the same difficulty, except that they would wait a moment or scroll without thinking about it. Read the message as if a customer had written it. Only when you are certain that a person could click there should you look for the reason in your test.</p>
+<h3>What you should take with you</h3>
+<p>There are a handful of levers, and before each grip somebody looks. Three different refusals have three different reasons. Ask before you click on a tick. What is printed on the form is something different from what has been written in. Order the noodles by their name and not by their number. And for a file there is a slot in the wall, so that nobody has to open the window.</p>
+<p>Something for today: take a form that you use, and write down for each field which command it needs and which question you would ask afterwards. Look in the developer tools at whether the lists are real or painted. Then think about which strip or banner could lie over the button when the window is only 400 pixels wide.</p>
 ''', kw=['file upload', 'input type file', 'send keys path', 'fakepath', 'file dialog', 'file detector'])
 
 # ---------------------------------------------------------------- quiz

@@ -1,0 +1,34 @@
+//== java
+byte[] read(StoredObject object) {
+@alive     var alive = machines.stream().filter(Machine::answers).toList();
+@need     if (alive.size() < NEEDED) throw new LostException();
+@data     if (alive.containsAll(dataMachines))
+@data2         return join(dataPieces(alive));
+@calc     return calculateFrom(alive.subList(0, NEEDED));
+}
+//== typescript
+function read(object: StoredObject): Uint8Array {
+@alive   const alive = machines.filter(m => m.answers());
+@need   if (alive.length < NEEDED) throw new Lost();
+@data   if (dataMachines.every(m => alive.includes(m)))
+@data2     return join(dataPieces(alive));
+@calc   return calculateFrom(alive.slice(0, NEEDED));
+}
+//== go
+func read(object StoredObject) ([]byte, error) {
+@alive 	alive := onlyThoseThatAnswer(machines)
+@need 	if len(alive) < needed { return nil, errLost }
+@data 	if allDataPiecesIn(alive) {
+@data2 		return join(dataPieces(alive)), nil
+@data 	}
+@calc 	return calculateFrom(alive[:needed]), nil
+}
+//== rust
+fn read(object: &StoredObject) -> Result<Vec<u8>> {
+@alive     let alive: Vec<_> = machines.iter().filter(|m| m.answers()).collect();
+@need     if alive.len() < NEEDED { return Err(Lost); }
+@data     if data_machines.iter().all(|m| alive.contains(&m)) {
+@data2         return Ok(join(data_pieces(&alive)));
+@data     }
+@calc     Ok(calculate_from(&alive[..NEEDED]))
+}

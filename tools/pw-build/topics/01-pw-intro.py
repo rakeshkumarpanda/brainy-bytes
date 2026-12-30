@@ -244,29 +244,42 @@ DG = {
 }
 
 PARTS = [
-    part('what', '🎭', 'What Playwright is', f'''
-<p>Playwright is a free tool, made by Microsoft, that controls a real web browser from code. Your code can open a page, click buttons, type into boxes, wait for things to appear and check that the page shows the right result. It does this in Chromium (the engine of Google Chrome and Microsoft Edge), Firefox and WebKit (the engine of Apple Safari).</p>
-{tip('Think of a shop that hires a careful helper. Every morning the helper opens the shop website, signs in, adds a pen to the cart and checks that the total is right. Playwright is that helper, written in code. It never gets bored, it checks the same steps in three browsers, and it finishes in seconds.', 'kid')}
-<p>Teams use Playwright for three jobs:</p>
+    part('what', '🎭', 'What Playwright is', '''
+<h3>The aunt who checks the holiday flat</h3>
+<p>A family rents out a holiday flat by the sea. Before every new guest arrives, Aunt Trudi walks through it with a list. Does the key turn? Is there hot water? Does the light in the hall come on? Is the Wi-Fi password on the card still the right one? It takes her twenty minutes, and she does exactly the same thing each time. The guests never notice her. They only notice when she didn&rsquo;t come.</p>
+<p>A website needs an Aunt Trudi as well. Somebody has to open the shop, sign in, put something in the cart and look at whether the sum is right. Once would be easy. But the programmers change something every day, and each change can break something that has nothing to do with it. So somebody would have to walk through every day, in three different browsers, and with two hundred lines on the list.</p>
+<p>Playwright is a program that does this for you. It is free, it was made by Microsoft, and it operates a real browser. Real means: not an imitation. It opens the same engine that is inside Google Chrome and Microsoft Edge, the one inside Firefox and the one inside Safari on the iPhone. You write down what it should do, and it opens pages, clicks, types, waits and looks.</p>
+''' + str(tip('Think of a shop that hires a careful helper. Every morning the helper opens the shop website, signs in, adds a pen to the cart and checks that the total is right. Playwright is that helper, written in code. It never gets bored, it checks the same steps in three browsers, and it finishes in seconds.', 'kid')) + '''
+<p>Notice the last word in that box, seconds. What takes a person ten minutes takes Playwright about two seconds. This changes more than the speed. Something that takes ten minutes you do before a big release. Something that takes two seconds you do after every single change, and then you know straight away which change broke it.</p>
+<h3>Three jobs for the same helper</h3>
 <ul>
 <li><b>End to end tests.</b> A test acts like a user, from opening the site to placing an order, and checks every important step.</li>
 <li><b>API tests.</b> Playwright can also send HTTP requests without a browser, so the same project can test the server directly.</li>
 <li><b>Automation.</b> Filling forms, taking screenshots, making PDFs and collecting data from pages.</li>
 </ul>
-<p>Playwright has official versions for four language families, all made and released together by the Playwright team:</p>
-{table(['Language', 'Package', 'Usual test runner', 'Version used on this page'], [
+<p>The first is the most common one, and it has a name that you will hear every day: end to end test. It means that the whole path is walked, from the first page to the order confirmation, just as a customer walks it. The second job skips the browser and talks to the server directly. This is like phoning the kitchen instead of ordering from the waiter. It is quicker, but you don&rsquo;t see whether the menu is readable. The third has nothing to do with testing. If you have to take a screenshot of forty pages every Monday, Playwright will do that for you too.</p>
+''' + str(table(['Language', 'Package', 'Usual test runner', 'Version used on this page'], [
     ['☕ Java', '<code>com.microsoft.playwright:playwright</code> on Maven Central', 'JUnit 5 or TestNG', '1.63.0'],
     ['🐍 Python', '<code>playwright</code> and <code>pytest-playwright</code> on PyPI', 'pytest', '1.63.0'],
     ['🟨 JavaScript and 🔷 TypeScript', '<code>@playwright/test</code> on npm', 'Playwright Test (built in)', '1.63.0'],
     ['🟪 C# and .NET', '<code>Microsoft.Playwright</code> on NuGet', 'NUnit, MSTest or xUnit', 'shown in the playground only'],
-])}
-<p>Pick your language at the top of the page. Every example and every explanation then shows that language first, and you can switch tabs at any time to compare.</p>
-{tip('People often ask for Playwright in C, C++ or Go. There is no official Playwright for C or C++. For Go there is a community project, playwright-go, which is not made by the Playwright team. This subject sticks to the official languages so that every example is supported and up to date.', 'warn')}
+])) + '''
+<p>The table says in which languages you can write. It is the same helper each time. Only the language in which you give it instructions is different. Pick yours at the top of the page, and all the examples in this subject will follow you.</p>
+''' + str(tip('People often ask for Playwright in C, C++ or Go. There is no official Playwright for C or C++. For Go there is a community project, playwright-go, which is not made by the Playwright team. This subject sticks to the official languages so that every example is supported and up to date.', 'warn')) + '''
+<p>A program that hasn&rsquo;t been made by the original team isn&rsquo;t bad because of that. But it may lag behind, and when something doesn&rsquo;t work, you don&rsquo;t know whether it is your mistake or its. For the beginning take one of the official ones.</p>
+<p class="key">Playwright is a free tool from Microsoft that operates real browsers from code. It opens pages, clicks, types, waits and checks, in Chromium, Firefox and WebKit.</p>
 ''', easy=True, kw=['playwright', 'what is playwright', 'browser automation', 'end to end testing']),
 
-    part('why', '⚖️', 'Why teams pick Playwright', f'''
-<p>Before Playwright, most teams used Selenium, and many front end teams used Cypress. All three are good tools. This table shows the facts that differ, so you can explain the choice in an interview or a team meeting.</p>
-{table(['', 'Playwright', 'Selenium WebDriver', 'Cypress'], [
+    part('why', '⚖️', 'Why teams pick Playwright', '''
+<h3>The toast that isn&rsquo;t ready yet</h3>
+<p>You put two slices of bread in the toaster. After ten seconds you reach in, because you are hungry. The bread is white and you burn your fingers. The next day you decide to wait exactly three minutes, always. Now it works, mostly. Sometimes the toast is black, and on most days you stand there for a whole minute although it popped up long ago.</p>
+<p>Both are silly, and nobody does it like that. You wait until it pops up.</p>
+<p>Websites are toasters. You click on &ldquo;Products&rdquo;, and the list comes when it comes. After half a second, after two, when the network is slow after five. The first tools for testing did what you told them and nothing more. If the button wasn&rsquo;t there yet, the test failed. So people wrote pauses into their tests, three seconds here, five seconds there. The tests became slow, and on a bad day they still failed.</p>
+<p>Playwright waits for the pop. Before each click it looks: is the button there, does it stand still, can you press it? As soon as the answer is yes, it clicks. Not a moment earlier and hardly a moment later. This is the difference that you will notice most in your daily work.</p>
+<h3>Tests that sometimes fail</h3>
+<p>There is a word for tests that pass today and fail tomorrow although nobody has changed anything: flaky. They are worse than no tests at all. Think of a smoke alarm that goes off each time somebody makes toast. After two weeks you take out the battery. In a team the same thing happens. &ldquo;It&rsquo;s red again. Just start it once more.&rdquo; And then one day it is red because something is really broken, and nobody looks.</p>
+<p>Most flaky tests come from waiting at the wrong moment. So a tool that takes care of the waiting removes most of them.</p>
+''' + str(table(['', 'Playwright', 'Selenium WebDriver', 'Cypress'], [
     ['Languages', 'Java, Python, JavaScript, TypeScript, C#', 'Java, Python, JavaScript, C#, Ruby', 'JavaScript and TypeScript'],
     ['Browsers', 'Chromium, Firefox, WebKit', 'Chrome, Firefox, Edge, Safari through their drivers', 'Chromium family, Firefox, WebKit (experimental)'],
     ['How it talks to the browser', 'Browser debugging protocols, through one driver process', 'The W3C WebDriver protocol, through a driver per browser', 'Runs inside the browser next to your app'],
@@ -274,68 +287,102 @@ PARTS = [
     ['Several tabs, windows and domains in one test', 'Yes', 'Yes', 'Limited'],
     ['Parallel runs', 'Built in, free', 'With Selenium Grid or a test runner', 'Paid cloud service, or plugins'],
     ['Debugging', 'Trace viewer, UI mode, inspector, codegen', 'Logs and screenshots you add', 'Time travel in the runner'],
-])}
-<p>The biggest daily difference is waiting. In Selenium, a click on a button that is still loading fails, so people add waits. Playwright checks that the element is visible, stable and enabled before it acts, and every <code>expect</code> check keeps trying until it passes or times out. This removes most flaky tests, the ones that pass and fail at random.</p>
-{tip('In many companies you will join a project that already uses Selenium. Knowing both is useful. Many teams move to Playwright one test suite at a time, because the ideas are close: find an element, act on it, check the result.', 'pro')}
+])) + '''
+<p>Read the table row by row and not column by column. The third row explains many of the others. Selenium speaks an official language that all browser makers have agreed on, and there is a small interpreter for each browser. This is why it works nearly everywhere, even on real phones and old machines. Cypress sits inside the browser, right next to your page. It sees everything there immediately, but it finds it hard to look into a second window. Playwright has a direct line to the browser from outside and stays connected the whole time, so the browser can also call back: &ldquo;The page has just opened a new tab.&rdquo;</p>
+<p>None of the three is bad. If your company has three thousand Selenium tests that work, nobody will throw them away because of a table. If you begin from nothing today, there is a lot to be said for Playwright.</p>
+''' + str(tip('In many companies you will join a project that already uses Selenium. Knowing both is useful. Many teams move to Playwright one test suite at a time, because the ideas are close: find an element, act on it, check the result.', 'pro')) + '''
+<p>This is good advice for an interview as well. If somebody asks you which is better, don&rsquo;t say a name. Say what each one is good at, and for which team you would choose which.</p>
+<p class="key">The biggest difference is the waiting. Playwright checks before each action that the element is ready, and each check keeps trying until it is right, so most tests that fail at random disappear.</p>
 ''', easy=True, kw=['selenium', 'cypress', 'comparison', 'webdriver']),
 
-    part('first-look', '👀', 'Your first script', f'''
-<p>A script is the simplest way to use Playwright. It starts a browser, opens a page, does something and closes the browser. Read it line by line in your language.</p>
+    part('first-look', '👀', 'Your first script', '''
+<h3>A note for the neighbour</h3>
+<p>You are going away for a week, and you write a note for the neighbour. &ldquo;Go into the house. Go to the kitchen. Water the plant on the window sill. Take a photo and send it to me. Lock up again.&rdquo; Five lines, one after another. Nobody has to be a poet for that. It only has to be in the right order, and nothing may be missing. If you forget the last line, the door stays open.</p>
+<p>This is exactly what a first script looks like.</p>
 [[first]]
-<p>Three objects appear in every language:</p>
+<p>Go through it with the note in your other hand. The browser is started, that is going into the house. A page is opened, that is the kitchen. It goes to the address of the shop. It reads out the title. It takes a photo and saves it. Then the browser is closed.</p>
+<p>Below it you see what really happened: &ldquo;Title: Products · Brainy Shop&rdquo;, and the photo is in the folder. You didn&rsquo;t see a window. That is on purpose. A browser that is operated by a program doesn&rsquo;t need one, and without it everything is quicker. This is called headless. If you want to watch, there is a switch for that, and you will get to know it in chapter 3.</p>
+<p>The address <code>localhost:4173</code> is the practice shop that belongs to this subject. Localhost means &ldquo;this computer here&rdquo;. So it is a shop that runs on the same machine, and you can&rsquo;t break anything there.</p>
+<h3>Who is who</h3>
 <ul>
 <li><b>Browser</b>: one running browser program. Starting it takes about half a second.</li>
 <li><b>Page</b>: one tab inside the browser. Almost everything you do, such as <code>goto</code>, <code>click</code> and <code>fill</code>, is done on a page.</li>
-<li>{by(java='<b>Playwright</b>: the object you create with <code>Playwright.create()</code>. It starts the driver. Closing it with try with resources closes everything.',
+<li>''' + str(by(java='<b>Playwright</b>: the object you create with <code>Playwright.create()</code>. It starts the driver. Closing it with try with resources closes everything.',
           py='<b>sync_playwright()</b>: starts the driver. The <code>with</code> block stops it at the end, even after an error.',
-          js='<b>chromium</b>: the browser type you import. <code>firefox</code> and <code>webkit</code> are imported the same way.')}</li>
+          js='<b>chromium</b>: the browser type you import. <code>firefox</code> and <code>webkit</code> are imported the same way.')) + '''</li>
 </ul>
-<p>{by(java='Java calls the method <code>navigate</code>, while the other languages call it <code>goto</code>, because <code>goto</code> is a reserved word in Java.',
-      py='Python uses snake case names, such as <code>new_page</code> and <code>get_by_role</code>, where JavaScript writes <code>newPage</code> and <code>getByRole</code>. The meaning is the same.',
-      js='JavaScript and TypeScript need <code>await</code> before every Playwright call, because each call sends a message and waits for the answer. Forgetting <code>await</code> is the most common beginner mistake.')}</p>
+<p>Browser and page are often mixed up at the beginning. The browser is the house. It takes a while to unlock it, about half a second. The page is a room in it, and going into another room takes no time at all. This is why one browser is started for many tests, and each test gets a room of its own.</p>
+<h3>What is different in your language</h3>
+<p><div class="only-java"><p>In Java the method for opening an address is called <code>navigate</code>. In the other languages it is <code>goto</code>. In Java that word is reserved, it was kept free in the language from the very beginning, and so nobody may use it as a name. Otherwise the examples look alike line for line. The round brackets after <code>try</code> make sure that everything is closed at the end, even if something goes wrong in the middle.</p></div></p>
+<p><div class="only-py"><p>In Python names are written with an underscore, so <code>new_page</code> and <code>get_by_role</code>. In JavaScript the same thing is called <code>newPage</code> and <code>getByRole</code>. If you find an example on the internet in the other language, you can translate it in your head. The <code>with</code> block makes sure that everything is closed at the end, even if something goes wrong in the middle.</p></div></p>
+<p><div class="only-js only-ts"><p>In JavaScript and TypeScript there is the word <code>await</code> in front of every line. It means: wait here until the answer is back. Each call sends a message to the browser, and the browser needs a moment. If you leave out <code>await</code>, your program runs on as if the neighbour had watered the plant before going into the house. This is the most frequent mistake at the beginning. When something seems to happen in the wrong order, look first for a missing <code>await</code>.</p></div></p>
+<p class="key">A script starts a browser, opens a page, does something and closes the browser. The browser is started once and is slow to start, and pages are quick.</p>
 ''', easy=True, kw=['first script', 'launch', 'newPage', 'goto', 'screenshot']),
 
-    part('inside', '🔍', 'How one line travels to the browser', f'''
-<p>When your test says <code>click</code>, a lot happens in a few milliseconds. Knowing these layers helps you understand error messages, timeouts and why the same features exist in every language.</p>
+    part('inside', '🔍', 'How one line travels to the browser', '''
+<h3>Ordering in the restaurant</h3>
+<p>You are sitting in a restaurant and say: &ldquo;The soup, please.&rdquo; The waiter writes something on a slip. In the kitchen they call it &ldquo;one times 14&rdquo;. The cook puts a pot on the flame. Three people, three languages, and in the end there is a bowl of soup in front of you. You don&rsquo;t have to know how it works in the kitchen. But when the soup doesn&rsquo;t come, it helps to know where it could have got stuck.</p>
+<p>When your test says &ldquo;click&rdquo;, there are also several people in between.</p>
 <div class="viz" data-viz="flow" data-k="arch"></div>
-<p>Now follow one click through every layer. Pick your language and a browser, then press Play.</p>
-{viz('pwarch')}
-<p>You do not have to imagine any of this. Playwright can print its own log. Set the <code>DEBUG</code> environment variable to <code>pw:api</code> and run the same sign in script. This is real output from the build of this page.</p>
+<p>Press Play and look from left to right. On the left are the four languages. Each has a small library that turns your line into a message. It is always the same kind of message, no matter which language it came from. In the middle is the driver. That is the waiter and the head of the kitchen in one: it looks for the button, waits until it is ready, and knows how to talk to each browser. On the right are the browsers.</p>
+''' + str(viz('pwarch')) + '''
+<p>Now the same thing in slow motion with a single click. Choose your language and a browser and press Play. Pay attention to where the waiting happens. It isn&rsquo;t in your test and not in the browser. It is in the driver.</p>
+<h3>The logbook of the kitchen</h3>
+<p>You don&rsquo;t have to believe any of this. Playwright can write down what it is doing, and all you need is one word in front of the command.</p>
 [[debug]]
-<p>Two more logs show the layers below. <code>pw:channel</code> prints the messages from the client to the driver, and <code>pw:protocol</code> prints the messages from the driver to the browser.</p>
+<p>Read the lines about the click. &ldquo;Waiting for the button Sign in.&rdquo; Then &ldquo;resolved to&rdquo;, so it has found it, and it says which one. Then &ldquo;waiting for element to be visible, enabled and stable&rdquo;. Then &ldquo;scrolling into view if needed&rdquo;. Then &ldquo;performing click action&rdquo;. So one single line in your test becomes about ten small steps. When a test gets stuck one day, you will read exactly these lines, and the last one says what it was waiting for.</p>
+<p>Two further words let you look even deeper into the kitchen.</p>
 [[channel]]
+<p>These are the slips from the waiter. Look at number 6. Your friendly line about the button with the name &ldquo;Sign in&rdquo; has become <code>internal:role=button[name="Sign in"i]</code>. The small i at the end means that capital and small letters don&rsquo;t matter. And <code>strict: true</code> means: if there are two buttons with this name, then stop and complain. We will come to that in chapter 5, and it will save you from many a wrong click.</p>
 [[proto]]
-{tip('The driver is the same Node.js program for every language. The Java jar and the Python package carry a copy of it and start it for you. This is why a new feature arrives in Java, Python, JavaScript and C# in the same release.', 'tip')}
+<p>And this is what arrives at the browser. The last three lines are one click: the mouse moves to a point, the button is pressed, the button is released. Exactly what happens with your hand. This is why the website can&rsquo;t tell the difference. It gets the same events as from a real person, in the same order.</p>
+''' + str(tip('The driver is the same Node.js program for every language. The Java jar and the Python package carry a copy of it and start it for you. This is why a new feature arrives in Java, Python, JavaScript and C# in the same release.', 'tip')) + '''
+<p>This explains something practical. If you switch from Python to Java in your next job, you don&rsquo;t have to learn how Playwright waits, finds and clicks all over again. All of that is in the driver, and it is the same one.</p>
+<p class="key">Your line becomes a message to the driver, and the driver looks for the element, waits until it is ready and gives the browser real mouse and key events. The driver is the same for every language.</p>
 ''', kw=['architecture', 'driver', 'cdp', 'protocol', 'debug', 'pw:api', 'internals']),
 
-    part('first-test', '✅', 'From a script to a test', f'''
-<p>A script does things. A test does things and then <b>checks</b> the result, and a test runner runs many tests, gives each one a fresh page and reports which passed. Here is the same sign in, as a real test, in four languages.</p>
+    part('first-test', '✅', 'From a script to a test', '''
+<h3>Doing something and checking something</h3>
+<p>Two people fix the same bicycle light. The first screws it on and goes home. The second screws it on, switches it on and looks at whether it is shining. The first has done something. The second knows something.</p>
+<p>This is the difference between a script and a test. A script does things. A test does things and then looks at whether what should have happened has happened. And because it looks, it can say one of two words at the end: passed or failed.</p>
 [[firsttest]]
-<p>Step through the same test below. Each picture was taken from a real Chromium run when this page was built.</p>
+<p>It is the same sign in as before, but something has been added and something is missing. Added is the last line: expect that the text &ldquo;Hello, Asha&rdquo; is visible. This is switching on the light. Without it the test would also be green if the shop said &ldquo;Wrong password&rdquo;, because typing and clicking would have worked.</p>
+<p>And what is missing is everything to do with starting and closing the browser. Somebody else does that now, the test runner. It hands your test a fresh page, and when the test is finished, it clears it away. You only write what is special about this test.</p>
+<p>Look at the output below. There is the name of the test, a tick, and how long it took, less than a second. Give your tests names that are whole sentences. &ldquo;A customer can sign in&rdquo; is a good one. If it is red one day, everybody in the team knows what no longer works, without opening the file.</p>
 [[walk1]]
-<p>Notice what the test does <b>not</b> do. It never waits for a number of seconds and never looks for an element by its position on the screen. It finds things the way a person does, by their label and their role, and it lets Playwright wait.</p>
-{tip(by(java='The test method receives a <code>Page</code> because of <code>@UsePlaywright(ShopOptions.class)</code>. JUnit creates a fresh context and page for each test. ShopOptions sets the base address, so <code>navigate("/login")</code> means http://localhost:4173/login.',
+<p>Here you can walk through it line by line, with a real photo after each. Stop at the fourth step. The button has been clicked, and the shop shows another page. At this moment a hasty test would already look for the greeting. In the fifth step you see that the check waits until it is there.</p>
+''' + str(tip(by(java='The test method receives a <code>Page</code> because of <code>@UsePlaywright(ShopOptions.class)</code>. JUnit creates a fresh context and page for each test. ShopOptions sets the base address, so <code>navigate("/login")</code> means http://localhost:4173/login.',
         py='The test asks for a <code>page</code> argument. pytest-playwright sees the name and gives the test a fresh page. The <code>--base-url</code> option in pytest.ini makes <code>/login</code> mean http://localhost:4173/login.',
-        js='The test asks for <code>{ page }</code>. Playwright Test sees the name, makes a fresh context and page for this test and closes them afterwards. The <code>baseURL</code> in playwright.config makes <code>/login</code> mean http://localhost:4173/login.'), 'tip')}
+        js='The test asks for <code>{ page }</code>. Playwright Test sees the name, makes a fresh context and page for this test and closes them afterwards. The <code>baseURL</code> in playwright.config makes <code>/login</code> mean http://localhost:4173/login.'), 'tip')) + '''
+<h3>What isn&rsquo;t in there</h3>
+<p>Go through the test once more and look for two things that you won&rsquo;t find. There is no line that says &ldquo;wait for three seconds&rdquo;. And there is no line that says &ldquo;click at the point 440 across and 358 down&rdquo; or &ldquo;take the second button&rdquo;. It says &ldquo;the field with the label Email&rdquo; and &ldquo;the button called Sign in&rdquo;. This is how you would explain it to a person on the phone. If somebody moves the button to the other side tomorrow and paints it green, the test still finds it. Only if somebody takes away its name does it fail. And then it is right to do so.</p>
+<p class="key">A test does something and then checks the result, so it can pass or fail. The test runner gives it a fresh page, and it finds elements by what a person sees.</p>
 ''', easy=True, kw=['first test', 'test runner', 'expect', 'pytest', 'junit', 'playwright test']),
 
-    part('runner', '🏃', 'What the test runner does for you', f'''
-<p>When you type the run command, the runner does the same steps in every language. Press Play to see them in order.</p>
+    part('runner', '🏃', 'What the test runner does for you', '''
+<h3>The organiser of the sports day</h3>
+<p>At a school sports day the children only run. Somebody else has everything around it in hand. They read the plan. They open the gym. They make sure that every child gets a clean lane. They let several groups run at the same time, so that it doesn&rsquo;t take until the evening. If a starting pistol fails, they let the race be repeated. And at the end they hang up a list with the results.</p>
+<p>For tests this is the job of the test runner. You type one command, and it does the rest.</p>
 <div class="viz" data-viz="flow" data-k="run"></div>
-{table(['Job', '☕ Java', '🐍 Python', '🟨 JavaScript and 🔷 TypeScript'], [
+<p>Press Play and follow the order. First it reads the settings. Then it starts the browser, that takes half a second and happens only once for many tests. Then there comes a step that is easy to overlook: for every test it makes a new context. A context is like a fresh private window. No cookies, nobody signed in, an empty cart. It takes a few thousandths of a second. Then your test runs. Then the context is thrown away.</p>
+<p>Why so much trouble? Imagine test number one puts a pen in the cart, and test number two checks that the cart is empty at the beginning. If the two share a window, number two fails, but only when number one ran before it. You would look for this mistake for hours. With a fresh window for each it can&rsquo;t happen.</p>
+''' + str(table(['Job', '☕ Java', '🐍 Python', '🟨 JavaScript and 🔷 TypeScript'], [
     ['Run the tests', '<code>mvn test</code>', '<code>pytest</code>', '<code>npx playwright test</code>'],
     ['Where settings live', 'an options class, or your own base class', '<code>pytest.ini</code> and <code>conftest.py</code>', '<code>playwright.config.ts</code>'],
     ['A fresh page for each test', '<code>@UsePlaywright</code>, or your own setup methods', 'the <code>page</code> fixture', 'the <code>page</code> fixture'],
     ['Checks that wait', '<code>assertThat(...)</code>', '<code>expect(...)</code>', '<code>expect(...)</code>'],
     ['Run in parallel', 'JUnit or TestNG parallel settings', '<code>pytest -n 4</code> with pytest-xdist', 'built in, one worker per CPU core by default'],
     ['HTML report', 'Allure or ExtentReports', 'pytest-html or Allure', 'built in, plus Allure'],
-])}
-<p>JavaScript and TypeScript get the most out of the box, because Playwright Test is made by the Playwright team. Java and Python use the test runners those communities already know, and the Playwright library works the same inside them. The rest of this subject shows every feature in all four languages, and tells you clearly when one language has a feature that the others do not.</p>
+])) + '''
+<p>The table tells you where to find the same thing in your language. JavaScript and TypeScript have an advantage: their test runner was made by the Playwright team itself, so everything fits together. In Java and Python Playwright moves in as a guest with test runners that people there have known for years, JUnit, TestNG and pytest. This also has an advantage. If your company already has a thousand pytest tests, the new ones fit straight in.</p>
+<p>If one language can do something that the others can&rsquo;t, this subject will say so each time.</p>
+<p class="key">The test runner reads the settings, starts the browser once, gives each test a fresh private window, runs several tests at the same time and reports the result.</p>
 ''', kw=['test runner', 'mvn test', 'pytest', 'npx playwright test', 'context per test']),
 
-    part('roadmap', '🗺️', 'What this subject covers', f'''
-<p>The chapters follow the order a new tester meets things at work, from the first install to running a full framework in a pipeline.</p>
-{table(['Module', 'You will learn'], [
+    part('roadmap', '🗺️', 'What this subject covers', '''
+<h3>The hiking map at the car park</h3>
+<p>At the car park below a mountain there is usually a large board. You stand in front of it for a minute before setting off. You don&rsquo;t memorise every bend. You only want to know: how long is it, where does it get steep, where is there something to eat?</p>
+''' + str(table(['Module', 'You will learn'], [
     ['🚀 Getting started', 'what Playwright is, how it works inside, installing it in four languages, codegen and VS Code'],
     ['🌐 Browser handling', 'browsers, contexts, pages, devices, tabs, pop ups, frames, dialogs, downloads and uploads'],
     ['🎯 Finding and using elements', 'locators, actions and auto waiting, and checks that wait'],
@@ -345,8 +392,23 @@ PARTS = [
     ['🏗️ Framework design', 'page objects, a real company framework built step by step in each language, CI and Docker'],
     ['📊 Reporting labs', 'the built in reporters, HTML report, Allure, pytest-html, ExtentReports and your own reporter'],
     ['🆕 New and AI features', 'what changed from version 1.45 to 1.64, the Playwright MCP server and test agents'],
-])}
-<p>Every chapter has a playground at the end. You write a real test in your language and run it against a copy of the practice shop inside this page, one line at a time if you like.</p>
+])) + '''
+<p>This is the board. At the beginning it is flat: install, open, click, check. After the first four modules you can write tests that a team would be happy with. In the middle come the things that make the difference between a hobby and a job: running at the same time, imitating the server, finding mistakes. At the top it is about building something for a whole team that still works in two years. If you are in a hurry, do the first four and then the one about debugging. You will need that one sooner than you think.</p>
+<p>At the end of each chapter there is a small practice place. There you write a real test in your language and let it run against a copy of the shop, here on this page, without installing anything. Don&rsquo;t skip this. Reading about swimming is pleasant, but it doesn&rsquo;t make you wet.</p>
+<h3>A second example: the bakery&rsquo;s new order page</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Isle of Seil off the west coast of Scotland, Catriona has a bakery. For a few months now people have been able to order bread on the internet and pick it up in the morning. Her nephew Lachlan built the page. He is studying in Glasgow and changes something on it every few weeks.</p>
+<p>One Saturday nobody comes to fetch anything. That is unusual. Around ten Catriona calls three regular customers. All three say: &ldquo;I did want to order. But when I pressed the button, nothing happened.&rdquo; Lachlan looks at it. On Thursday he had made the field for the phone number prettier. Since then the button had been underneath it, invisible to him, because he only looks at it on his large screen.</p>
+<p>After this Catriona tries it out herself every evening. One loaf, one phone number, press the button, then delete the order. For a week. Then she forgets it. Then it is a Friday again.</p>
+<p>Lachlan writes down what she does. Open the page. Choose a loaf called &ldquo;Oat&rdquo;. Fill in the phone number. Press the button that says &ldquo;Order&rdquo;. Then there has to be &ldquo;See you tomorrow&rdquo;. Five lines. He gives them to Playwright, once as a large screen and once as a phone. It takes four seconds. From now on it runs each time he changes something, before the new version goes to the bakery.</p>
+<p>Two weeks later he wants to show his aunt how well it works. He takes out the button on purpose. The test turns red. It says: &ldquo;Waiting for the button called Order.&rdquo; &ldquo;That&rsquo;s what they said on the phone too,&rdquo; says Catriona.</p>
+<p>In March it turns red again, and this time nobody had done it on purpose. Lachlan had changed &ldquo;Order&rdquo; to &ldquo;Send order&rdquo; because it sounds friendlier. At first he is annoyed. The page works. Then he remembers that there is a note on the counter in the bakery: &ldquo;Press ORDER at the bottom.&rdquo; His aunt&rsquo;s older customers go by it. He rings her up. &ldquo;Which one do you want?&rdquo; he asks. She thinks about it. &ldquo;Leave it at Order,&rdquo; she says. &ldquo;They&rsquo;ve just got used to it.&rdquo;</p>
+<h3>A wrong belief: with automated tests nobody has to look any more</h3>
+<p>A test only checks what is written in it. If it says that the button works, it won&rsquo;t notice that the photo of the bread is upside down, that the text can&rsquo;t be read, or that the price is an insult. Aunt Trudi with her list would have smelled that the drain is blocked, although that wasn&rsquo;t on the list. Leave the boring and always identical things to the program. Then you have time for looking at it with your own eyes, and that is what people are good at.</p>
+<h3>What you should take with you</h3>
+<p>Playwright operates real browsers and waits for the right moment by itself. Your line goes to a driver that is the same for all languages, and it does with the browser what a hand would do. A test is a script that looks at the end whether it is right. The runner takes care of everything around it and gives each test a clean window. And good tests describe things in the way a person would.</p>
+<p>Something for today: take a website that you use every day and write down in five to eight lines how you would explain one thing on it to somebody on the phone. No positions, no colours, only names. This is already the outline of your first test.</p>
+<p class="key">The first modules bring you to useful tests, the middle ones to reliable ones, and the last ones to a framework for a whole team.</p>
 ''', easy=True, kw=['roadmap', 'syllabus', 'modules']),
 ]
 

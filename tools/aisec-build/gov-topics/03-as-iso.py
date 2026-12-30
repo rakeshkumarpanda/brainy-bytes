@@ -55,15 +55,29 @@ print("certificate can be issued:", not majors)
 ''')
 
 K.lesson('what', 'What ISO/IEC 42001 is', f'''
-{talk('ISO/IEC 42001, published in December 2023, is the first international standard for an AI management system. A management system is the set of policies, roles, processes and records an organisation uses to run something well and keep improving it. You may know ISO/IEC 27001 for information security or ISO 9001 for quality. ISO/IEC 42001 does the same for AI, and like them it can be certified by an independent auditor. It covers organisations that build AI, use AI or both. Several large technology companies announced 42001 certification from 2024, and many customers now ask suppliers for it.')}
+<h3>Grandmother&rsquo;s cake and the bakery</h3>
+<p>Your grandmother bakes the best apple cake in the village. She has no recipe. &ldquo;You can feel it.&rdquo; The cake is wonderful as long as she bakes it. If she is ill, there is no cake.</p>
+<p>A bakery with twenty branches cannot work like that. It needs recipes, it needs somebody who checks the ovens, it writes down when something went wrong, and does it better the next time. The cake is perhaps not quite as good as your grandmother&rsquo;s. But it is good every day and in every branch, even when somebody is on holiday.</p>
+<p>With AI most companies are still at the stage of the grandmother. There is one careful colleague who looks at everything. ISO/IEC 42001 is the way to the bakery. It was published in December 2023 and is the first international standard for how an organisation deals with AI in an orderly manner.</p>
 {wwh('ISO/IEC 42001 is a certifiable standard that sets requirements for an organisation’s AI management system: policy, risks, controls, monitoring and improvement.',
      'It shows customers and regulators that AI is governed in a repeatable way, and it fits with ISO 27001 so organisations can combine them.',
      'Define scope and policy, assess AI risks and impacts, choose controls and record them in a Statement of Applicability, run them, audit internally, review as management, improve, then get certified.')}
+<h3>It does not certify the model</h3>
+<p>This is misunderstood so often that it stands here at the beginning. The certificate does not say: &ldquo;This model is good.&rdquo; It says: &ldquo;This organisation has rules for its AI, it keeps to them, it checks them and improves them.&rdquo;</p>
+<p>With the bakery it would be: &ldquo;They have recipes and check their ovens.&rdquo; Whether you like the taste of the cake is another matter. Nevertheless the certificate is valuable. For a customer who cannot look into the bakery it is a good sign.</p>
 {risk('Without a management system, good AI practice depends on a few people. When they leave or get busy, checks stop, and nobody notices until something fails.')}
+<h3>Do you need it</h3>
+<p>A certificate costs money, for a small company tens of thousands, and above all it costs time. It is worth it if your customers ask for it, if you sell to large companies or authorities, or if you want to create order anyway and need a date for it. If nobody asks, you can use the standard as a guide without having yourself certified. The order inside is the same.</p>
 ''', kw=['ISO/IEC 42001', 'AI management system', 'AIMS', 'certification', 'December 2023', 'ISO 27001'])
 
 K.lesson('structure', 'How the standard is built', f'''
-{talk('ISO/IEC 42001 uses the same high level structure as other ISO management standards. Clauses 4 to 10 set the requirements: understand the context and scope (4), leadership commitment and an AI policy (5), planning with AI risk assessment, risk treatment and AI system impact assessment (6), support such as resources, skills and documents (7), operation, meaning actually doing the planned work (8), performance evaluation through monitoring, internal audit and management review (9), and improvement by fixing nonconformities (10). Annex A lists reference controls, from AI policy and roles to data, impact assessment, the AI system life cycle, information for interested parties, responsible use and third party relationships. Annex B gives guidance on each control.')}
+<h3>Four steps in a circle</h3>
+<p>Behind the standard, as behind most of its relatives, is a simple circle: plan, do, check, improve. In English, plan, do, check, act.</p>
+{run('pdca')}
+<p>You know this from everyday life. You want to sleep better. Plan: no telephone after ten o&rsquo;clock. Do: you try it for two weeks. Check: did you really sleep better, and how often did you keep to it? Act: the telephone now lies in the kitchen, because it did not work beside the bed. Then the circle begins again, a little further up.</p>
+<p>Most people do the first two and leave out the last two. Then you have rules on paper and no idea whether they work. The strength of the standard is that it insists on the second half.</p>
+<h3>Seven chapters</h3>
+<p>The requirements are in the clauses 4 to 10. The first three only explain words, so do not be surprised that it begins with 4.</p>
 {table(['Clause', 'Name', 'Plain meaning'], [
     ['4', 'Context', 'Who you are, your AI role, who cares, what is in scope'],
     ['5', 'Leadership', 'Top management commits and sets an AI policy'],
@@ -72,12 +86,24 @@ K.lesson('structure', 'How the standard is built', f'''
     ['8', 'Operation', 'Run the plans and controls for real'],
     ['9', 'Performance evaluation', 'Monitor, internal audit, management review'],
     ['10', 'Improvement', 'Fix problems and keep getting better']])}
-{run('pdca')}
+<p>Whoever knows ISO 27001 for information security will recognise the numbers at once. That is intentional. All of these standards have the same framework. If your company already has one, then a large part is finished: the internal audits, the management review, the way of handling documents. You add the AI instead of building a second house beside it.</p>
+<p>One thing is really new compared with the relatives: the impact assessment. Usually a standard asks: what can happen to us? Here one also has to ask: what can happen to others, to the people about whom our AI decides?</p>
+<h3>The list of the measures</h3>
+<p>At the end of the standard there is an annex with measures, Annex A. A list of what one could do: an AI policy, clear roles, checks on data, information for users, rules for suppliers. You need not take all of them. But for every one that you leave out you have to say why.</p>
+<p>This list has a complicated name, Statement of Applicability, or SoA.</p>
 {run('soa')}
+<p>The program shows one. Four measures are applied. One has been left out, with a reason: &ldquo;We build no AI for customers.&rdquo; That is fine. The last one has been left out without a reason, and the program reports a PROBLEM. An auditor does not find it bad if you leave something out. They find it bad if you did not think about it.</p>
+<h3>The internal audit without fear</h3>
+<p>The word audit makes most people think of an examination with a red pencil. In fact the internal one is a conversation between colleagues, and with practice you can do it in an afternoon.</p>
+<p>You choose one topic, for example &ldquo;Do we check data before we train with them?&rdquo; Then you go to the person who does it and say, &ldquo;Show me the last one.&rdquo; Not &ldquo;Do you do that?&rdquo;, since everybody says yes to this. They show it: a data set from May, the test protocol, the signature. Good. Then you say, &ldquo;And the one before that.&rdquo; There the protocol is missing. &ldquo;We were in a hurry.&rdquo;</p>
+<p>Now you write down three sentences. What does the rule say? Every data set is checked. What did I see? One of two had no protocol. What follows? Find out how often this happens and why. You do not write &ldquo;Ravi was careless&rdquo;. Perhaps the form is so long that anybody would leave it out when in a hurry. Then the form is the fault and not Ravi.</p>
+<p>A person may not audit their own work, that is the only strict rule. In a small company two departments simply audit each other. And if you find nothing three times in a row, do not be pleased too soon. Ask for older cases, or for those from the week in which half the team was ill.</p>
 ''', kw=['clauses 4 to 10', 'Annex A controls', 'Statement of Applicability', 'PDCA', 'management review', 'internal audit'])
 
 K.lesson('family', 'The rest of the family', f'''
-{talk('42001 sits in a family of AI standards from the joint ISO and IEC committee SC 42. ISO/IEC 22989 (2022) defines common terms, and ISO/IEC 23053 (2022) describes how machine learning systems are built. ISO/IEC 23894 (2023) gives guidance on AI risk management, built on the general risk standard ISO 31000. ISO/IEC 42005, published in May 2025, gives guidance on AI system impact assessment, meaning how a system could affect people and society. ISO/IEC 42006, published in July 2025, sets rules for the bodies that audit and certify against 42001, so certificates mean the same thing everywhere. In Europe, CEN and CENELEC committee JTC 21 is writing harmonised standards for the EU AI Act. Following those will give a presumption of conformity with the law.')}
+<h3>Who is who</h3>
+<p>A standard seldom comes alone. The numbers sound like telephone numbers, so here is a picture for each one.</p>
+<p>22989 is the dictionary. It says what &ldquo;AI system&rdquo; means, so that two companies mean the same thing. 23053 is the drawing of how a learning system is built. 23894 is the guide for thinking about risks. 42001 is the house rules, and the only one of these according to which an organisation gets itself certified. 42005 is the guide for the question &ldquo;whom could this hurt?&rdquo;. And 42006 is the one for the auditors themselves: who may issue certificates, and what do they have to know?</p>
 {table(['Standard', 'Year', 'What it covers'], [
     ['ISO/IEC 22989', '2022', 'AI concepts and terms'],
     ['ISO/IEC 23053', '2022', 'Framework for machine learning systems'],
@@ -85,13 +111,25 @@ K.lesson('family', 'The rest of the family', f'''
     ['ISO/IEC 42001', '2023', 'AI management system requirements, certifiable'],
     ['ISO/IEC 42005', '2025', 'AI system impact assessment guidance'],
     ['ISO/IEC 42006', '2025', 'Requirements for 42001 audit and certification bodies']])}
+<p>The last one is more important than it sounds. As long as nobody determined who was allowed to audit, a certificate could be worth much or little. Since July 2025 there are rules for it. So if a supplier shows you a certificate, look at who issued it, and whether this body has itself been recognised by a national accreditation body.</p>
+<h3>&ldquo;Shall&rdquo;, &ldquo;should&rdquo; and &ldquo;can&rdquo;</h3>
+<p>If you read a standard for the first time, pay attention to three little words. &ldquo;Shall&rdquo; means that you have to. Only those sentences are checked in an audit. &ldquo;Should&rdquo; is a recommendation. &ldquo;Can&rdquo; is a possibility. The main part of 42001 is full of &ldquo;shall&rdquo;. The guides consist almost entirely of &ldquo;should&rdquo;. This is why nobody can be certified according to a guide.</p>
+<h3>And the law in Europe</h3>
+<p>ISO/IEC 42001 is not proof that you comply with the EU AI Act. That surprises many people. Separate European standards are being written for the law. Whoever follows those will be presumed to comply with the law, and the authority would have to prove the opposite. That is worth a great deal. But 42001 gives you the order that you need for it, and much of the proof can be used twice.</p>
 {see('ai-security', 'as-impact', 'Impact assessments and the AI risk register', 'How to run an AI impact assessment in practice.')}
 ''', kw=['ISO/IEC 22989', 'ISO/IEC 23053', 'ISO/IEC 23894', 'ISO 31000', 'ISO/IEC 42005', 'ISO/IEC 42006', 'SC 42', 'JTC 21', 'harmonised standards'])
 
 K.lesson('cert', 'Getting certified', f'''
-{talk('Certification usually starts with a gap analysis against the standard. The organisation then sets its scope and policy, assesses risks and impacts, chooses controls and writes the Statement of Applicability, and runs the system for some months to build records. Before the external audit it must complete at least one internal audit and one management review. The certification body then runs a Stage 1 audit, which checks documents and readiness, and a Stage 2 audit, which checks that the system really works. Major findings must be fixed before a certificate is issued. A certificate normally lasts three years, with surveillance audits in between.')}
+<h3>The road to it</h3>
+<p>How does it take place in practice? You begin with an honest comparison: what does the standard demand, and what do we have? This is called a gap analysis. Then you determine what it is to apply to. This is allowed to be small: &ldquo;our chatbot for customers&rdquo; and not the whole company.</p>
+<p>Then you write the policy, assess the risks, choose the measures and fill in the SoA. And now comes the part that people underestimate: you have to live by it for a few months. An auditor wants to see traces. If the policy is dated the 1st of March and the audit is on the 15th, then there is nothing to be seen.</p>
+<p>Before the audit you check yourself, that is the internal audit, and the management looks at the results. Only then do the outsiders come, twice. The first time, stage 1, they read the documents: are you ready? The second time, stage 2, they look at reality: are you really doing it? They talk to the employees, and they ask for examples.</p>
 {viz('asiso')}
+<p>In the animation a company has left out the internal audit. &ldquo;We are so well prepared, we can save ourselves that.&rdquo; Everything runs smoothly up to stage 2. Then the auditor asks for the report, and there is none. Major finding, no certificate, and they come back in a few weeks. Tick the internal audit and play it once more: now it goes through. Then try the third suggestion, no risk assessment and no records. There the attempt fails in several places at once.</p>
 {run('findings')}
+<p>The program counts the findings according to severity. There are small ones, for instance a missing signature, and large ones, if a whole part is missing. One single large one is enough: &ldquo;certificate can be issued: False&rdquo;. Small ones are normal. An auditor who finds nothing at all makes people suspicious.</p>
+<h3>Three years, with visits</h3>
+<p>The certificate usually applies for three years. In between the auditors come every year for a shorter visit. This is why there is no &ldquo;finished&rdquo;. If you have only tidied up for the exam, you will notice it at the first visit.</p>
 {controls([
     ['AI policy', 'Commits leadership and sets direction', 'Clause 5'],
     ['Risk and impact assessments', 'Find and rate AI risks and effects on people', 'Clause 6, Annex A'],
@@ -99,10 +137,17 @@ K.lesson('cert', 'Getting certified', f'''
     ['Internal audit', 'Checks the system works before outsiders do', 'Clause 9'],
     ['Management review', 'Leaders review results and decide changes', 'Clause 9'],
     ['Corrective action', 'Fixes nonconformities at the root', 'Clause 10']])}
+<h3>The danger of paper</h3>
+<p>One can also pass with a mountain of documents that nobody reads. Then the company has a certificate and the same problems as before. You recognise the difference by a simple question to someone in the third row: &ldquo;What would you do if our chatbot told a customer something dangerous?&rdquo; In a good company they know whom to call. In the other one they look for the folder.</p>
+<p>So write as little as possible, and write it in such a way that people use it. One page that everybody knows beats fifty that are in order.</p>
+<h3>What it costs in time</h3>
+<p>Let us calculate it for a company with 40 employees and three AI systems. The comparison with the standard takes a week. Writing the policy and distributing the roles, one week. Assessing risks and effects for three systems, three weeks. Choosing the measures and filling in the SoA, one week. Then four months in which it is lived, with perhaps half a day a week for looking after it. The internal audit three days, the management review one afternoon. Then the two visits from outside, together four or five days. Afterwards repairing small findings, a week.</p>
+<p>So it is about half a year from the first day to the certificate, and about ten weeks of real work for one person. Whoever promises you a certificate in three weeks is selling you a folder. And whoever already has ISO 27001 can count on around half.</p>
+<p>These are rough numbers for a made up example, and they vary with every company. But they show where the time goes. It is not the writing. It is the living by it.</p>
 ''', kw=['gap analysis', 'Stage 1 audit', 'Stage 2 audit', 'surveillance audit', 'major finding', 'minor finding', 'corrective action'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows ISO/IEC 42001 is a certifiable standard for running AI well. A student knows the clauses and the main controls. A professional implements the system and passes audits. An expert audits others, often holding a lead auditor qualification, and helps write standards.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A rulebook for running AI responsibly that outsiders can certify.</p>',
     '<p>Clauses 4 to 10, Annex A, Statement of Applicability, PDCA.</p>',
@@ -110,9 +155,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Lead auditing, 42005 and 42006, harmonised standards for the EU AI Act.</p>')}
 {grow('Know the standard.', 'Implement it.', 'Audit and shape it.')}
 {deep('42001 and the EU AI Act', '<p>ISO/IEC 42001 is not the same as AI Act compliance. The Act sets product rules for specific AI systems, while 42001 is about the organisation’s management system. They overlap a lot, for example on risk management, documentation and monitoring, so a working 42001 system is a strong base for meeting the Act, but harmonised standards will define the exact technical expectations.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;First we get the certificate, then we are done with the subject of AI risks.&rdquo; The certificate is a photograph of an orderly kitchen. It says that on this day things were in order and that there are people who look after it. If they stop, the photograph stays on the wall and the kitchen changes.</p>
 ''', kw=['beginner', 'expert', 'lead auditor', 'AI Act relationship'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Choose something that you do every week, for example cooking or cleaning the bicycle. Write down one line for each of plan, do, check and act. If the third and the fourth line are difficult for you, you have found the reason why there are standards like this one.</p>
 {recap([
     '<b>42001</b> (December 2023): certifiable AI management system for builders and users of AI.',
     '<b>Structure</b>: clauses 4 to 10, PDCA, Annex A controls, Statement of Applicability.',

@@ -41,14 +41,14 @@ def p95(values):
 # ================================================================== task 2: Cost with prompt caching
 # Write cachecost(prefix, question, calls, price). price is dollars per million input tokens. The
 # first call writes the cache at 1.25 times price for the prefix. Every later call reads the prefix
-# at 0.1 times price. Every call also pays full price for the question tokens. Return the total in
+# at 0.05 times price. Every call also pays full price for the question tokens. Return the total in
 # dollars rounded to 4 decimals.
 # Why it works: Real hit rates are below 100 percent, so measure cache reads in the usage fields.
 
 def cachecost(prefix, question, calls, price):
     p = price / 1_000_000
     write = prefix * p * 1.25
-    reads = (calls - 1) * prefix * p * 0.1
+    reads = (calls - 1) * prefix * p * 0.05
     fresh = calls * question * p
     return round(write + reads + fresh, 4)
 
@@ -56,7 +56,7 @@ def cachecost(prefix, question, calls, price):
 if __name__ == "__main__":
     results = []
     results.append(check("Task 1: Nearest rank percentile", [('p95([820, 760, 910, 1250, 700, 880, 790, 3100, 840, 950, 730, 860, 1020, 770, 2400, 810, 900, 760, 980, 850])', 2400), ('p95([5])', 5), ('p95(list(range(1, 101)))', 95)]))
-    results.append(check("Task 2: Cost with prompt caching", [('cachecost(6000, 200, 10000, 4)', 32.0276), ('cachecost(1000, 100, 1, 2)', 0.0027), ('cachecost(0, 100, 10, 1)', 0.001)]))
+    results.append(check("Task 2: Cost with prompt caching", [('cachecost(6000, 200, 10000, 4)', 20.0288), ('cachecost(1000, 100, 1, 2)', 0.0027), ('cachecost(0, 100, 10, 1)', 0.001)]))
     if all(results):
         print("Every task passes. Well done!")
     else:

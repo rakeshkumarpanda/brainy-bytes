@@ -1,0 +1,44 @@
+// 3.8 Sketches: Bloom, count-min and HyperLogLog
+// Assignment: Count with registers. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-registers.js (Node.js 22 or newer).
+
+function add(regs, bits, b) {
+  // your code here
+  return regs;
+}
+
+function merge(x, y) {
+  // your code here
+  return x;
+}
+
+function estimate(regs, alpha) {
+  // your code here
+  return 0;
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("add([0, 0, 0, 0], \"10001\", 2)", "[0,0,3,0]", () => add([0, 0, 0, 0], "10001", 2));
+  await bbCheck("add([0, 0, 5, 0], \"10001\", 2)", "[0,0,5,0]", () => add([0, 0, 5, 0], "10001", 2));
+  await bbCheck("add([0, 0], \"0000\", 1)", "[4,0]", () => add([0, 0], "0000", 1));
+  await bbCheck("merge([1, 4, 0], [2, 3, 0])", "[2,4,0]", () => merge([1, 4, 0], [2, 3, 0]));
+  await bbCheck("estimate([1, 0, 0, 2], 0.7)", "2.8", () => estimate([1, 0, 0, 2], 0.7));
+  await bbCheck("estimate([3, 2, 4, 2], 0.5)", "11.6", () => estimate([3, 2, 4, 2], 0.5));
+  await bbCheck("estimate([4, 6, 10, 2, 8, 3, 4, 3, 5, 5, 8, 2, 3, 2, 4, 3], 0.673)", "113", () => estimate([4, 6, 10, 2, 8, 3, 4, 3, 5, 5, 8, 2, 3, 2, 4, 3], 0.673));
+}
+bbMain();

@@ -1,0 +1,142 @@
+// 8.12 Design an LLM gateway and the path to the GPU
+// Program "relay" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Run it with node relay.js (Node.js 22 or newer).
+
+// A gateway that passes on words while they are made. Three fake models on real sockets: one refuses, one hangs, one works.
+import { once } from "node:events";
+import http from "node:http";
+import { json } from "node:stream/consumers";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const made = new Map();                        // how many words each request cost at the model
+
+function begin(response) {
+  response.writeHead(200, { "content-type": "text/event-stream" });
+}
+
+function send(response, kind, data) {
+  response.write(`event: ${kind}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+function model(kind) {           // writes a word every 20 ms
+  return async (request, response) => {
+    const ask = await json(request);
+    if (kind === "refuses") return response.writeHead(503).end();
+    if (kind === "hangs") {
+      await sleep(1500);
+      return response.destroy();
+    }
+    begin(response);
+    for (let n = 1; n <= ask.words; n++) {
+      await sleep(20);
+      if (response.destroyed) return;
+      if (n === ask.breaksAt) return response.destroy();       // the machine is gone in the middle of a sentence
+      made.set(ask.id, n);
+      send(response, "word", `w${n}`);
+    }
+    send(response, "end", { words: ask.words });
+    response.end();
+  };
+}
+
+async function* events(answer) {
+  const pieces = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+  let text = "";
+  for (let piece = await pieces.read(); !piece.done; piece = await pieces.read()) {
+    text += piece.value;
+    const whole = text.split("\n\n");                          // an empty line ends an event
+    text = whole.pop();
+    for (const event of whole) {
+      const [, kind, data] = event.match(/^event: (.*)\ndata: (.*)$/);
+      yield [kind, JSON.parse(data)];
+    }
+  }
+}
+
+const post = (port, ask, signal) =>
+  fetch(`http://127.0.0.1:${port}/`, { method: "POST", body: JSON.stringify(ask), signal });
+
+const gateway = async (request, response) => {
+  const ask = await json(request);
+  const tried = [];
+  for (const { name, port } of models) {
+    const line = new AbortController();
+    const patience = setTimeout(() => line.abort(), 400);      // then try the next one
+    try {
+      const answer = await post(port, ask, line.signal);
+      const stream = events(answer);
+      const first = await stream.next();
+      if (!answer.ok || first.done) throw new Error("no answer");
+      clearTimeout(patience);
+      return await passOn(response, ask, { name, tried }, first.value, stream, line);
+    } catch {
+      clearTimeout(patience);
+      tried.push(name);
+    }
+  }
+  response.writeHead(503).end();
+};
+
+async function passOn(response, ask, who, first, stream, line) {
+  begin(response);
+  send(response, "model", who);
+  if (ask.cancel ?? true) response.on("close", () => line.abort());
+  let last = first;
+  send(response, ...last);
+  try {
+    for await (last of stream) {
+      if (!response.destroyed) send(response, ...last);
+    }
+  } catch {
+    // the line to the model was cut
+  }
+  if (last[0] !== "end" && !response.destroyed) send(response, "error", "the answer broke off, please ask again");
+  response.end();
+}
+
+async function serve(handler) {
+  const server = http.createServer(handler);
+  await once(server.listen(0, "127.0.0.1"), "listening");
+  const { port } = server.address();
+  return port;
+}
+
+const models = [];
+for (const name of ["refuses", "hangs", "works"]) models.push({ name, port: await serve(model(name)) });
+const door = await serve(gateway);
+
+async function client(ask) {
+  const start = performance.now(), window = new AbortController();
+  let words = 0, first = 0;
+  for await (const [kind, data] of events(await post(door, ask, window.signal))) {
+    if (kind === "model") console.log(`  answered by ${data.name}, tried before:`, data.tried);
+    else if (kind === "word") first = words++ === 0 ? performance.now() - start : first;
+    else console.log(`  ${kind}:`, data);
+    if (words === ask.leavesAfter) {
+      console.log("  the reader closes the window after", words, "words");
+      window.abort();
+      break;
+    }
+  }
+  return { words, first: first / 1000, whole: (performance.now() - start) / 1000 };
+}
+
+console.log("a long answer");
+let seen = await client({ id: "long", words: 100 });
+console.log(`  first word after ${seen.first.toFixed(1)} s, all ${seen.words} words after ${seen.whole.toFixed(1)} s`);
+models.sort((a, b) => Number(b.name === "works") - Number(a.name === "works"));      // the gateway has learned who works
+console.log("the same, asked again");
+seen = await client({ id: "again", words: 100 });
+console.log(`  first word after ${seen.first.toFixed(2)} s, all ${seen.words} words after ${seen.whole.toFixed(1)} s`);
+for (const cancel of [false, true]) {
+  console.log("a reader who leaves,", cancel ? "and the model is stopped" : "and nobody tells the model");
+  await client({ id: `left ${cancel}`, words: 100, leavesAfter: 5, cancel });
+  await sleep(2600);
+  console.log("  words made by the model:", made.get(`left ${cancel}`));
+}
+console.log("a machine that dies after 7 words");
+seen = await client({ id: "broken", words: 100, breaksAt: 8 });
+console.log("  words that the reader got:", seen.words);
+process.exit();                                                // the servers would run on for ever

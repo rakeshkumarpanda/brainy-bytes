@@ -119,7 +119,7 @@ print(f"with a million real users: {real:,} series, about {real * each / 1e12:.1
 '''
 
 TRACE = r'''
-# Three small services on real sockets. Each one passes on the header traceparent and reports its own span.
+# Four small services on real sockets. Each one passes on the header traceparent and reports its own span.
 import http.client
 import json
 import os

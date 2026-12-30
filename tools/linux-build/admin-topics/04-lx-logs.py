@@ -10,7 +10,10 @@ from lxkit import run, sample, lab, play, talk, cmdtable, shape
 K = Kit()
 
 K.lesson('where', 'Where Linux keeps its logs', f'''
-<p>Programs report what they do in <b>logs</b>. Modern systems keep two kinds side by side: the <b>systemd journal</b>, a structured store read with journalctl, and plain <b>text files in /var/log</b>, written by rsyslog and by programs themselves.</p>
+<h3>The ship&rsquo;s log</h3>
+<p>On every ship there is a book in which the watch writes down what happens. &ldquo;04.10, wind freshens. 04.35, light to starboard, fishing boat. 05.02, pump two switched on by itself.&rdquo; Most of it is never read by anybody. But when at noon somebody asks why there is water in the hold, they open the book and leaf back to five o&rsquo;clock. The entry had been standing there for seven hours. It was only that nobody had been looking for it.</p>
+<p>On a Linux computer hundreds of programs write such entries, day and night. The logbook is called the log. Anyone who looks after computers spends a surprising part of their life reading in it, and the difference between a beginner and an experienced person often consists only in this: the beginner tries things out, the experienced person first reads what is written there.</p>
+<p>There are two books side by side, and that is confusing at first. The older ones are simple text files in the folder <code>/var/log</code>. The newer one is the journal of systemd. It is not a text file but a small database, and you read it with the command <code>journalctl</code>.</p>
 {table(['Log', 'Holds', 'Read with'], [
     ['the journal (/var/log/journal, or /run/log/journal until the next boot)', 'everything systemd units, the kernel and programs report', '<code>journalctl</code>'],
     ['<code>/var/log/syslog</code> (Debian, Ubuntu), <code>/var/log/messages</code> (RHEL)', 'general system messages, copied from the journal by rsyslog', '<code>less</code>, <code>tail -f</code>, <code>grep</code>'],
@@ -18,18 +21,25 @@ K.lesson('where', 'Where Linux keeps its logs', f'''
     ['<code>/var/log/kern.log</code>, <code>dmesg</code>', 'kernel messages: hardware, drivers, out of memory', '<code>sudo dmesg -T</code>'],
     ['<code>/var/log/dpkg.log</code>, <code>/var/log/apt/history.log</code>', 'every package installed, upgraded or removed', '<code>grep</code>'],
     ['<code>/var/log/nginx/</code>, <code>/var/log/postgresql/</code>', 'logs of single applications', 'the application’s own format']])}
+<p>As a rough rule: what a service or the kernel says stands in the journal. What a large application writes about its own work, a web server about its visitors for instance, usually stands in a file of its own in <code>/var/log</code>. If you do not know where, ask the journal first.</p>
 {table(['Priority', 'Number', 'Meaning'], [
     ['emerg', '0', 'the system is unusable'], ['alert', '1', 'act at once'], ['crit', '2', 'critical failure'], ['err', '3', 'error'],
     ['warning', '4', 'something may go wrong'], ['notice', '5', 'normal but worth noting'], ['info', '6', 'information'], ['debug', '7', 'details for developers']])}
+<p>Every entry can have a weight, from 0 to 7. And here it goes the other way round from what one would expect: the smaller the number, the worse. 0 means the ship is sinking. 7 means that somebody has noted down how often they blinked. In daily life you need one border, and it lies at 3, <code>err</code>. &ldquo;Show me everything that is at least an error&rdquo; is often the best first question.</p>
 {play('lx-journal')}
+<p>In the animation each filter is put in one after another, and beside it you see how many lines are left. Pay attention to how few you need. From the noise of a whole night four or five lines remain, and in them is the whole story.</p>
 {run('Text logs on a real Ubuntu system', """ls /var/log | head -12
 ls -l /var/log/apt/
 grep ' install ' /var/log/dpkg.log | tail -3
 grep -A3 '^Start-Date' /var/log/apt/history.log | tail -4""", note='Not every program writes here: this container has no rsyslog, so there is no syslog or auth.log file, and the journal holds those messages instead. term.log belongs to the group adm, the usual group for reading logs. dpkg.log and history.log show exactly what changed and when, which is the first place to look after an update breaks something.')}
-{talk('When something goes wrong on a Linux machine, the logs tell you what happened. Today most systems keep two kinds. The systemd journal collects messages from every service, the kernel and many programs, and stores them with extra facts such as the unit name and the priority. You read it with journalctl. Many systems also run rsyslog, which copies messages into plain text files in slash var slash log, such as syslog for general messages and auth dot log for logins, ssh and sudo. Package tools keep their own history in dpkg dot log and apt slash history dot log. Every message has a priority from zero, emergency, to seven, debug, and errors are priority three. Many log files can only be read by root or by members of the group adm. Try the animation to see how a few filters turn a wall of log lines into the handful that explain a problem.')}
+<p>Look at the packages log at the end. It tells you the hour, the minute and the second in which something was installed or removed, and even the command with which it was done. If something stopped working at 05.26, and at 05.25 somebody installed something, then you do not have to be a detective.</p>
+<p>A small detail in the file list: <code>term.log</code> may be read only by root and by the group <code>adm</code>. In logs there stand names, addresses and sometimes things that somebody typed into the wrong field by mistake. Many people type their password where the user name should be. That is then in the log. So logs are not for everybody.</p>
 ''', kw=['logs', '/var/log', 'systemd journal', 'journald', 'rsyslog', 'syslog', 'auth.log', '/var/log/secure', 'kern.log', 'dpkg.log', 'apt history.log', 'log priority', 'adm group'])
 
 K.lesson('journalctl', 'Searching the journal with journalctl', f'''
+<h3>The question to the archivist</h3>
+<p>You go to a town archive and say: &ldquo;I am looking for something.&rdquo; The archivist looks at you kindly and waits. You say: &ldquo;From the spring of 1962.&rdquo; She already goes to a shelf. &ldquo;About the bridge.&rdquo; Now she pulls out a drawer. &ldquo;Only the complaints.&rdquo; She puts three sheets in front of you.</p>
+<p><code>journalctl</code> is this archivist. Without a question she brings you everything, and that is hundreds of thousands of lines. With every condition it becomes less.</p>
 {cmdtable([
     ('journalctl -u NAME', 'Messages of one unit', 'journalctl -u nginx'),
     ('journalctl -p err', 'Priority err and worse', 'journalctl -p err -b'),
@@ -41,6 +51,8 @@ K.lesson('journalctl', 'Searching the journal with journalctl', f'''
     ('journalctl _COMM=NAME, -t TAG', 'By program name, by syslog tag', 'journalctl _COMM=sudo'),
     ('journalctl -o json-pretty', 'Show every stored field of each entry', 'journalctl -u ssh -n 1 -o json-pretty'),
     ('journalctl --disk-usage, --vacuum-size=500M', 'Space used, and shrink it', 'sudo journalctl --vacuum-time=30d')])}
+<p>Remember four of them, and you will get through ninety per cent of all cases. Who: <code>-u nginx</code>. How bad: <code>-p err</code>. When: <code>--since "1 hour ago"</code>. And live: <code>-f</code>, to look over the shoulder of whoever is writing at the moment. All of them can be combined: <code>journalctl -u nginx -p err --since today</code>.</p>
+<p>A fifth is worth gold after a crash. <code>-b -1</code> means &ldquo;the last time before this one&rdquo;, the previous start of the computer. The computer hung last night, and somebody switched it off and on again. What happened directly beforehand is at the end of <code>journalctl -b -1</code>. Use <code>-e</code> with it to jump straight to the end.</p>
 {sample('Narrowing the journal down (the build container has no running journald, so this output comes from the practice shell)', """journalctl -u backup
 sudo journalctl -p err --since today
 sudo journalctl -u ssh -g accepted
@@ -56,12 +68,17 @@ Nov 23 09:26:00 brainy kernel: Out of memory: Killed process 2261 (java) total-v
     """Nov 23 08:05:00 brainy sudo:  learner : TTY=pts/0 ; PWD=/home/learner ; USER=root ; COMMAND=/usr/bin/apt update
 Nov 23 08:06:00 brainy sudo:  learner : TTY=pts/0 ; PWD=/home/learner ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
 Nov 23 08:50:00 brainy sudo:     asha : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/asha ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow"""], note='A normal user sees only their own messages. One filter on priority found a failed backup, a user who typed the sudo password wrong three times, and a program killed because memory ran out. Every line of the journal has a time, the host, the program with its process ID, and the message.')}
+<p>In this example there is a complete night on a few lines. Let us read it like the officer who takes over the watch in the morning.</p>
+<p>At 02.30 the backup failed. The reason stands there: a folder does not exist, <code>/mnt/backup/home</code>. So probably the backup disk was not mounted. At 08.50 somebody typed the sudo password wrongly three times, and wanted to read a file that is none of their business. That may be harmless, but one asks. At 09.26 the memory ran out, and the kernel ended the largest program, a <code>java</code>. If somebody complains this morning that the shop is not working, then you already know why before they have finished their sentence.</p>
+<p>Three entirely different problems, found with one command and one filter. That is the reason why you begin with <code>-p err</code>.</p>
 {note('On some systems the journal lives only in memory (/run/log/journal) and is lost at reboot. Create /var/log/journal, or set Storage=persistent in /etc/systemd/journald.conf, to keep it, so that journalctl -b -1 can show why the last boot crashed.')}
-{talk('Journalctl is a search tool for the journal. Without options it prints everything, which is far too much, so you add filters. Dash u picks one unit, such as nginx. Dash p err keeps errors and anything worse. Dash b limits it to the current boot, and dash b minus one to the boot before, which helps after a crash. Since and until set a time window, and they understand words like today and phrases like two hours ago. Dash g searches the text with a regular expression, and dash k shows only kernel messages. Dash f keeps the output open and prints new lines as they arrive, which is perfect while you restart a service in another window. Remember that normal users only see their own messages, so use sudo or join the adm group. And if the journal is kept only in memory, make it persistent, so you can read what happened before the last reboot.')}
+<p>This note describes a trap that you only notice when it is too late. On some systems the journal is only in the memory. When the computer crashes, the logbook goes down with it. So check today, and not on the day of the crash, whether there is a folder <code>/var/log/journal</code>.</p>
 ''', kw=['journalctl', 'journalctl -u', 'journalctl -p err', 'journalctl -b', 'journalctl --since', 'journalctl -f', 'journalctl -k', 'journalctl -g', '_COMM', 'persistent journal', 'journald.conf', 'vacuum'])
 
 K.lesson('text', 'Reading text logs with grep, awk and friends', f'''
-<p>Text logs are lines, so the tools from the power tools section answer most questions. A typical task: who is trying to guess passwords over ssh, and how often.</p>
+<h3>Counting instead of reading</h3>
+<p>Someone who reads a log from top to bottom gets tired and overlooks precisely the important line. The better way is to put questions to it, one after another. For this you already have everything: <code>grep</code>, <code>awk</code>, <code>sort</code>, <code>uniq -c</code>.</p>
+<p>Let us take a real question. Every computer that can be reached from the internet is being tried out constantly by strangers. Programs go from door to door and press down the handle: is <code>admin</code> with the password <code>admin</code> open here. That is not personal. It is like the weather. But you want to know how strong the wind is.</p>
 {run('Count failed ssh logins by address', """cat > auth-sample.log <<'EOF'
 Nov 23 06:30:00 web1 sshd[3100]: Invalid user admin from 203.0.113.7 port 40000
 Nov 23 06:30:02 web1 sshd[3100]: Failed password for invalid user admin from 203.0.113.7 port 40000 ssh2
@@ -78,16 +95,22 @@ grep 'Failed password' auth-sample.log | awk '{print $(NF-3)}' | sort | uniq -c 
 grep -oE 'for (invalid user )?[a-z]+' auth-sample.log | awk '{print $NF}' | sort | uniq -c
 awk '$3 >= "06:40:00" && $3 < "07:00:00"' auth-sample.log | wc -l
 grep 'Accepted' auth-sample.log | awk '{print $3, $9, "from", $11}'""", note='The address is always the fourth field from the end of a Failed password line, so awk can pick it with $(NF-3) however long the line is. Comparing the time field as text works because the format has a fixed width. One address made most of the attempts, a typical sign of a password guessing robot.')}
+<p>Go through the questions and pay attention to how one grows out of the other. How many attempts: 5. From where: three of them from the same address. Which names were tried: mostly root, then admin and test. No wonder, since every Linux has a root. When: four between twenty to seven and seven.</p>
+<p>And then the most important, the one that many people forget: did anybody get in? <code>grep Accepted</code>. One, learner, with a key, from a different address. That was you yourself. So everything is all right. The five failures are noise. One &ldquo;Accepted&rdquo; from the wrong address would be an alarm.</p>
+<p>In <code>$(NF-3)</code> you see something that experience teaches. The lines are of different length, since sometimes &ldquo;invalid user&rdquo; stands in the middle. Counted from the front, the address is therefore in different places. Counted from the end it is always in the fourth. If the front wobbles, count from the back.</p>
 {cmdtable([
     ('tail -f FILE, less +F FILE', 'Watch a log grow', 'sudo tail -f /var/log/nginx/access.log'),
     ('zgrep, zcat', 'Search rotated logs that were compressed', 'zgrep "Failed password" /var/log/auth.log.2.gz'),
     ('logger -t TAG MESSAGE', 'Write your own line into the system log, for example from a script', 'logger -t backup -p user.err "disk full"'),
     ('lnav, goaccess', 'Extra tools: a log viewer and a web log report', 'lnav /var/log/syslog')])}
-{talk('Text logs are just lines of text, so everything you learned about grep, awk, sort and uniq works on them. A classic job is to find who is trying to guess passwords over ssh. Grep finds the failed password lines, grep dash o pulls out the addresses, and sort, uniq dash c and sort dash r n count them and put the busiest first. Awk can pick fields by number, and dollar N F minus three counts from the end of the line, which works even when lines have different lengths. Tail dash f keeps a log open while it grows. Rotated logs are often compressed, and zgrep searches inside them without unpacking. And when you write your own scripts, the logger command puts your messages into the same system log, with a tag and a priority, so they appear next to everything else.')}
+<p><code>logger</code> is the counterpart. With it your own scripts write in the logbook. A backup that writes &ldquo;finished, 4,210 files&rdquo; there every night is a backup about which you can later prove something.</p>
 ''', kw=['grep logs', 'awk logs', 'count failed logins', 'uniq -c', 'tail -f', 'zgrep', 'logger', 'log analysis', 'ssh brute force', 'NF-3'])
 
 K.lesson('rotate', 'Keeping logs small with logrotate', f'''
-<p>Logs grow forever unless something trims them. <b>logrotate</b>, run once a day by a systemd timer or cron, renames the current file, starts a fresh one, compresses old ones and deletes the oldest.</p>
+<h3>The newspaper pile in the corridor</h3>
+<p>If you never throw away newspapers, then one day you cannot get to the door. So you put the week&rsquo;s papers in a box, keep the last four boxes, and throw the fifth away.</p>
+<p>Logs grow without stopping. A web server with many visitors easily writes a gigabyte a day. If nobody clears up, the disk is full at some point, and then strange things happen at every corner. The database can no longer write. Nobody can sign in. And the log says nothing about it, because there is no room for the entry.</p>
+<p><code>logrotate</code> is the one who puts the papers in boxes. Every day the file is renamed, a new empty one is begun, the older ones are compressed, and the oldest is thrown away.</p>
 {shape('A logrotate rule in /etc/logrotate.d/myapp', """/var/log/myapp/*.log {
     daily               # or weekly, monthly, or size 100M
     rotate 7            # keep 7 old files
@@ -100,6 +123,8 @@ K.lesson('rotate', 'Keeping logs small with logrotate', f'''
         systemctl reload myapp
     endscript
 }""", note='Many programs keep writing to the old file after a rename. postrotate makes them reopen the log, and copytruncate is the fallback for programs that cannot.')}
+<p>Read it line by line. It is almost English. Every day, keep seven, compress, but not the newest, since perhaps somebody is still writing in it. If it is missing, no fuss. If it is empty, leave it alone.</p>
+<p>The last part with <code>postrotate</code> answers a question that you may have asked yourself in the chapter on processes. A program that has opened a file writes to the open door and not to the name. If you rename the file, it calmly goes on writing in the renamed one. So it has to be told: please open it again. That is what happens here with <code>reload</code>.</p>
 {run('logrotate at work, run as root', """apt-get install -y -qq logrotate >/dev/null 2>&1; logrotate --version | head -1
 cd "$(mktemp -d)"
 printf 'line 1\\nline 2\\n' > app.log
@@ -108,10 +133,15 @@ logrotate -d -f -s state app.conf 2>&1 | grep -E '^(rotating log|  log needs)'
 logrotate -s state -f app.conf && ls -l app.log*
 echo "line 3" >> app.log
 logrotate -s state -f app.conf && ls app.log*""", root=True, note='-d is a dry run that only explains what would happen, and -f forces a rotation now. The create line made a fresh, empty app.log with mode 640 for root and adm. After two rotations there is the fresh app.log, the newest old file app.log.1 kept plain because of delaycompress, and app.log.2.gz. The state file remembers when each log was last rotated.')}
-{talk('Log files grow every day, and a full disk can stop a whole server. Logrotate prevents this. Once a day it checks each log against its rules in slash etc slash logrotate dot d. When a log is due, it renames app dot log to app dot log dot one, shifts older files up by one number, compresses them, deletes the oldest beyond the count you chose, and creates a fresh empty file. A rule says how often to rotate, by time or by size, how many old files to keep, and whether to compress them. Because many programs keep writing into the old renamed file, a postrotate script usually tells the program to reopen its log. Test a new rule with logrotate dash d, which only describes what it would do, and dash f to force a rotation now.')}
+<p>After the first round there is <code>app.log</code>, empty, and <code>app.log.1</code> with yesterday&rsquo;s content. After the second the older one has moved to <code>app.log.2.gz</code>. That is how the boxes move through the corridor, one place further each day, until they fall off at the end.</p>
+<p><code>-d</code> is the dress rehearsal here too. It says what would happen and does nothing.</p>
+<p>For the journal there is something of the same kind, only simpler. In <code>/etc/systemd/journald.conf</code> you write <code>SystemMaxUse=1G</code>, and it never becomes larger. It throws away the oldest by itself.</p>
 ''', kw=['logrotate', 'log rotation', '/etc/logrotate.d', 'rotate 7', 'compress', 'delaycompress', 'postrotate', 'copytruncate', 'logrotate -d', 'logrotate -f', 'disk full logs'])
 
 K.lesson('health', 'Quick health checks: load, memory, disk and the kernel', f'''
+<h3>The doctor&rsquo;s first minute</h3>
+<p>If you come to a doctor&rsquo;s practice in an emergency, nobody begins with a blood count. In the first minute somebody measures your pulse, your temperature and your blood pressure. These three numbers do not say what you have. They say in which direction to look.</p>
+<p>When a server is slow, there are also a few numbers that you look at first. It takes a minute, and always in the same order.</p>
 {cmdtable([
     ('uptime', 'Time since boot and the load average over 1, 5 and 15 minutes', 'uptime'),
     ('nproc', 'Number of CPUs. Compare it with the load', 'nproc'),
@@ -127,12 +157,17 @@ free -h
 df -h / | tail -1
 df -i / | tail -1
 vmstat 1 3""", note='A load average below the number of CPUs means the CPUs keep up. In free, buff/cache is memory the kernel lends to the file cache and gives back when programs need it, so available is the number that matters. df -i counts inodes, since a disk can be full of tiny files while it still has free bytes. In vmstat the first line is an average since boot, the next ones are live, and wa is time spent waiting for disks.')}
+<p>The load. 0.84 with four cores. That is relaxed. With 12 on four cores people would be waiting in a queue.</p>
+<p>The memory. Here nearly everybody makes the same mistake. They look at <code>free</code>, see a small number, and are frightened. But Linux uses free memory to keep files in it that might be needed again, <code>buff/cache</code>. If a program needs the room, it is cleared at once. It is like a shelf on which you put things for the time being because it happens to be empty. The number that counts is on the far right: available.</p>
+<p>The disk. 41 per cent, fine. From 80 on you begin to think about it, and at 95 you are already late. And look at the second line, <code>df -i</code>. A disk can also run out of inodes, the index cards for files. If a program has created ten million tiny files, then 40 per cent of the space is free, and still it says &ldquo;No space left on device&rdquo;. If somebody swears that there is room, look there.</p>
+<p>Waiting. In the <code>vmstat</code> output the columns <code>wa</code> and <code>b</code> tell you whether everybody is waiting for the disk.</p>
 {note('When memory runs out, the kernel’s OOM killer stops a process to save the system. The journal then has a line like “Out of memory: Killed process 2261 (java)”. Find it with <code>sudo journalctl -k -g "out of memory"</code> or <code>sudo dmesg -T | grep -i oom</code>.', 'warn')}
-{talk('Before you dig into logs, a quick health check often points to the problem. Uptime shows the load average, the number of processes that want a CPU, averaged over one, five and fifteen minutes. Compare it with nproc, the number of CPUs. A load of four on a four CPU machine means fully busy. Free dash h shows memory, and the available column is what counts, because Linux uses spare memory as a file cache and gives it back when needed. Df dash h shows free disk space, and df dash i shows free inodes, which can run out when there are millions of tiny files. Vmstat prints a line every second with processes, memory, input and output, and CPU use. And dmesg shows kernel messages, such as disk errors or the out of memory killer, which stops a program when memory runs out.')}
+<p>The kernel has a harsh rule for the case that the memory is used up. Before the whole computer comes to a standstill, one has to go. It takes the one that occupies the most, and that is often precisely the program on whose account the server exists. You then find no farewell in the log of the program itself. It was given no time for it. The entry is in the log of the kernel. So if a program has disappeared without a word, look there.</p>
 ''', kw=['uptime', 'load average', 'nproc', 'free -h', 'available memory', 'df -h', 'df -i', 'inodes', 'du -sh', 'vmstat', 'dmesg', 'OOM killer', 'health check'])
 
 K.lesson('practice', 'Practice: investigate an incident in the practice shell', f'''
-<p>The practice server had a busy night: password guessing over ssh, a failed backup and a program killed for using too much memory. Use the logs to find out what happened.</p>
+<h3>Your turn</h3>
+<p>In the practice shell a restless night is waiting. There is more than one thing in it. Before you type, write down what you want to know, as a question in words. Then look for the command. In the end you should be able to say in three sentences what happened, and in what order.</p>
 {lab('Read the logs like an admin', [
     ('Try to read /var/log/auth.log as yourself.', 'cat /var/log/auth.log', [{'cmd': r'auth\.log'}, {'code': 1}]),
     ('Count the lines with Failed password in auth.log, using sudo.', 'sudo grep -c "Failed password" /var/log/auth.log', [{'out': '^12$'}]),
@@ -142,17 +177,31 @@ K.lesson('practice', 'Practice: investigate an incident in the practice shell', 
     ('Find who ran sudo, using the journal field _COMM.', 'sudo journalctl _COMM=sudo', [{'out': 'incorrect password attempts'}]),
     ('Write the message "incident reviewed" into the system log with the tag ops.', 'logger -t ops "incident reviewed"', [{'cmd': r'logger\s+-t\s+ops'}]),
     ('Show the journal entries with the tag ops.', 'sudo journalctl -t ops', [{'out': 'ops: incident reviewed'}])])}
-{talk('Now you are the admin on call. The practice server had a busy night. Start by trying to read the auth log without sudo, to see that it is protected. Then count the failed password lines, and list the attacking addresses with a count for each, busiest first. Next ask the journal for every error since today, and narrow the kernel messages down to the one about memory. Find out who used sudo and whether anyone typed the password wrong. Finally, write a note into the system log with logger and a tag, and find it again with journalctl dash t.')}
 ''', kw=['log lab', 'incident investigation', 'auth.log practice', 'journalctl practice', 'logger practice'])
 
 K.lesson('levels', 'Logs and monitoring from school to research', f'''
+<h3>A thousand logbooks</h3>
+<p>With one computer you read on the computer itself. With fifty you can no longer do that. So all of them send their entries to a central place, where they can be searched together. This has a second advantage that is just as important. If somebody breaks into a computer, then the first thing they do is to tear the page out of the logbook. A copy that has long been somewhere else they can no longer tear out.</p>
+<p>In such systems lines are no longer written for people but in a form that machines can take apart easily: <code>time=... level=error order=1042 reason=timeout</code>. Then you can ask questions like &ldquo;how many orders failed yesterday between three and four because of a timeout&rdquo; without having to build a regular expression for it.</p>
+<p>And to the logs come the metrics, numbers over time. A log tells you what happened. A curve tells you that something has been building up. A disk that grows by two per cent a day will be full in three weeks, and no line in the log will tell you so. That is why you need both.</p>
 {ladder(
     '<p>Logs are the diary of a computer. When something breaks, look at the newest errors first: <code>sudo journalctl -p err -b</code> and the log of the program that failed.</p>',
     '<p>Make the journal persistent, set size limits in journald.conf, and rotate text logs. Ship logs off the machine (rsyslog forwarding, systemd-journal-upload), so an attacker who becomes root cannot erase the trail. Watch disk, memory, load and failed units, and alert before users notice.</p>',
     '<p>Central stacks collect logs and metrics from many machines: the ELK stack (Elasticsearch, Logstash, Kibana) or Grafana Loki for logs, Prometheus with node_exporter and Grafana for metrics, and alerting rules on top. Structured logs (key=value or JSON) are much easier to search than free text. auditd records security events such as file access and commands for compliance.</p>',
     '<p>Observability research and practice join logs, metrics and traces (OpenTelemetry) to follow one request across many services. Studies of large outages, such as the published post-mortems of cloud providers, show that missing or misleading monitoring often delays recovery more than the fault itself. Log parsing research (for example the Drain algorithm and the LogHub data sets) turns free-text lines into templates so machine learning can spot unusual patterns.</p>')}
 {scene('the disk that filled up at 3 a.m.', '<p>A web server stopped answering at night. <code>df -h</code> showed / at 100 percent, and <code>du -h --max-depth=1 /var | sort -h</code> pointed at /var/log/myapp, where a debug log had grown to 40 GB because it had no rotation rule. The fix added a logrotate rule with <code>size 500M</code> and <code>rotate 5</code>, set <code>SystemMaxUse=1G</code> for the journal, and added a disk alert at 80 percent so the next problem pages someone hours earlier.</p>')}
-{talk('Here is how log work grows with experience. Beginners learn to look at the newest errors first. Professionals make sure logs survive reboots, rotate them so disks never fill up, and send copies to another machine, because an attacker with root could delete local logs. They also watch a few key numbers, such as disk space, memory, load and failed services, and get an alert before users notice a problem. Larger teams collect logs and metrics from all machines in central systems such as the E L K stack, Grafana Loki and Prometheus, and prefer structured logs that are easy to search. At the research level, observability joins logs, metrics and traces to follow a single request through many services, and log parsing algorithms turn millions of free text lines into patterns that machine learning can check for anything unusual.')}
+<h3>A second example: the freezer that was opened at night</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A food bank near Malmö has a cold store, and a small Linux computer records its temperature. On Monday morning some of the goods have thawed, although the display says minus 18. Everybody suspects the cooling unit. The technician can come on Thursday.</p>
+<p>Ylva reads the log. She does not go through it from the top. First she asks for everything above minus 10: <code>awk '$3 &gt; -10' temp.log</code>. There are 38 lines, all of them between 23.50 and 00.30 on Sunday. So it was warm for forty minutes, and then cold again. A broken unit does not behave like this. It gets warm and stays warm.</p>
+<p>Second question: what else happened at 23.50? In the same folder there is the log of the door contact. <code>open 23:41</code>, <code>closed 00:12</code>. Half an hour. Third question: is that the first time? <code>grep open door.log | awk '{{print $2}}' | sort | uniq -c</code>. Every Sunday at about this time, but usually for two minutes.</p>
+<p>On Sunday nights a driver brings bread. This time there had been so much that he had to go four times, and he had wedged the door open with a crate. Nobody had told him what that means.</p>
+<p>The technician is not needed. A bell is fitted that rings when the door has been open for more than three minutes. What had solved the case were three questions to two files. And the fact that somebody had once had the idea of writing down when a door opens.</p>
+<h3>A wrong belief: more logging is better</h3>
+<p>If something goes wrong, the first impulse is to have everything written down from now on. After a week there are 40 gigabytes, and in them the one important line cannot be found any more, or the disk is full. A good logbook has little in it, but what is in it says when, who, what, and why. &ldquo;Error&rdquo; is not an entry. &ldquo;Order 1042 not saved, database did not answer within 30 s&rdquo; is one. If you write programs yourself, imagine while writing each message a person who reads it at three in the morning and has never seen your program.</p>
+<h3>What you should take with you</h3>
+<ul><li>Two places: the journal, with <code>journalctl</code>, and the files in <code>/var/log</code>.</li><li>Begin with <code>journalctl -p err --since today</code>. Then narrow it down with <code>-u</code>, <code>--since</code> and <code>-g</code>.</li><li><code>-b -1</code> shows the time before the last start, if the journal is kept permanently.</li><li>Do not read, count: <code>grep</code>, <code>sort</code>, <code>uniq -c</code>. And always ask as well whether somebody got in.</li><li>Every log needs a rule for when it is thrown away.</li><li>First minute: load against cores, <code>available</code>, disk, inodes, and the kernel log.</li></ul>
+<p>Something for today: type <code>journalctl -p err -b</code> on your computer. On almost every one there is something there. Choose one of the messages, find out what it means, and decide whether it matters to you. Most of them are harmless. But afterwards you know what your normal noise sounds like, and you will hear it when something is different.</p>
 ''', kw=['persistent journal', 'log forwarding', 'central logging', 'ELK', 'Loki', 'Prometheus', 'node_exporter', 'Grafana', 'structured logging', 'auditd', 'OpenTelemetry', 'log parsing', 'monitoring alerts'])
 
 K.quiz('e', 'Which command reads the systemd journal?', ['syslog', 'journalctl', 'logread', 'cat /var/journal'], 1, 'Journal control.', 'journalctl.')

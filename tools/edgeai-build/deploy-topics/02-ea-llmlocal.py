@@ -71,10 +71,15 @@ for t in [0.5, 1.0, 1.5]:
 ''')
 
 K.lesson('why', 'Your own chat model, on your own machine', f'''
-{talk('Not long ago, a chat model needed a data centre. Today a laptop, and even a good phone, can run a small language model at reading speed. People do it for privacy, such as summarising medical notes or company documents that must not leave the building, for offline use on a plane or a farm, for low cost when calls add up, and for control: the model does not change under you. The price is a smaller and less capable model than the best cloud ones, and you are now in charge of memory, speed and updates.')}
+<h3>A library of your own</h3>
+<p>You can go to the public library. It is huge, and it has nearly every book. But it closes at 8 o&rsquo;clock, somebody writes down what you borrow, and next year it may have different books. Or you have a shelf at home. It is smaller. In exchange it is always open, nobody sees what you read, and no book disappears overnight.</p>
+<p>A chat model in the internet is the public library. One on your own laptop is the shelf.</p>
+<p>Only a few years ago this was not possible. Today a normal laptop writes as fast as you read. Why should one want this? For four reasons. Privacy: a doctor wants to have reports summarised and is not allowed to send them anywhere. No internet: on a plane, on a ship, on a farm. Costs: a company has a million short texts to be sorted, and with every single one a fee would be due. And control: the model remains exactly as it is. If you have tested it today, it will give the same answers in two years.</p>
 {wwh('A local language model runs fully on your device, using a quantised file and an engine such as llama.cpp, LiteRT-LM or MLX.',
      'Privacy, offline use, no cost per request, and a model that stays the same.',
      'Pick a model that fits your memory, download a 4 or 5 bit file, run it with a local engine, and call it from your app through a local API.')}
+<h3>What you give up</h3>
+<p>You should also know the other side. The model is smaller. It knows less, and it makes more mistakes in long considerations. And you are now your own technician. If it is slow, nobody else is to blame.</p>
 {stack([
     ('llama.cpp', 'C and C++ engine for GGUF files, runs on CPUs and GPUs on every platform. llama-cli to chat, llama-server for an OpenAI style API.', 'The base under many tools, laptops, servers, phones'),
     ('Ollama', 'An easy installer and model library built on llama.cpp, with a local API.', 'Quick start on a laptop'),
@@ -82,12 +87,23 @@ K.lesson('why', 'Your own chat model, on your own machine', f'''
     ('MLX', 'Apple’s array framework for Apple silicon, with mlx-lm for language models.', 'Macs with unified memory'),
     ('LiteRT-LM', 'Google’s engine for language models on Android and other devices.', 'Gemma class models in Android apps'),
     ('ONNX Runtime GenAI', 'Generate loop and KV cache on top of ONNX Runtime, with NPU providers.', 'Windows PCs and cross platform apps')])}
+<p>Which of these programs should you take? If you prefer clicking to typing: LM Studio. If one line in the terminal does not frighten you: Ollama. Under both of them there is the same engine, llama.cpp. You only need it directly if you want to set everything yourself. MLX is only for Macs, and the last two are for people who build apps.</p>
+<h3>A calculation for a small company</h3>
+<p>A tax office has 12 employees. Every day each of them wants to have about 30 letters summarised. That is 360 letters a day, each with about 800 tokens to read and 150 to write.</p>
+<p>With a service in the internet that would be cheap, perhaps a dollar a day. The money is therefore not the reason. The reason is that every letter contains names, incomes and tax numbers. Each of them would leave the building. For this the office would need contracts, checks and the consent of its clients.</p>
+<p>So it puts one computer with a good graphics card in the corner. The model with 8 billion parameters runs on it at about 50 tokens per second. One letter takes 3 seconds for writing and half a second for reading. 360 letters are 21 minutes of calculation a day. The computer is bored for the rest of the time. It costs about 2,000 dollars once, and nobody has to explain to a client where their letter went.</p>
+<p>The test before buying was simple. Somebody took 40 old letters, had them summarised and compared them with their own summaries. 37 were usable straight away. In 3 an amount was missing. So a rule was added: every summary shows the original amounts next to it. This is how a sensible local project begins, with 40 letters and not with a purchase.</p>
 ''', kw=['local LLM', 'on device language model', 'llama.cpp', 'Ollama', 'LM Studio', 'MLX', 'LiteRT-LM', 'privacy', 'offline'])
 
 K.lesson('fit', 'Will it fit? Weights and the KV cache', f'''
-{talk('Two things fill memory. First the weights: parameters times bits per weight. An 8 billion parameter model at 16 bits needs about 16 GB, but in the popular Q4_K_M format, which averages about 4.89 bits per weight for Llama 3.1 8B, it needs about 4.9 GB. Second the KV cache: for every token in the conversation the model keeps a key and a value vector in every layer, so the cache grows with the context length. Long chats or long documents can need gigabytes just for the cache. Leave room for the operating system and other apps too.')}
+<h3>Two things on the desk</h3>
+<p>Before you download anything, calculate for a minute. That saves you hours.</p>
+<p>Imagine your desk. On it lies a thick book, the model. It always takes up the same space. Next to it is your notebook, and it becomes thicker with each page of the conversation. The desk is your memory. If both together do not fit on it, you have to keep getting up and going to the cupboard, and everything becomes unbearably slow.</p>
+<p>The book first. Parameters times bits, divided by 8. The model in the program has 8.03 billion parameters. With 16 bits it is 16.06 gigabytes, with Q4_K_M 4.91. Then the notebook.</p>
 {fx('KV cache size', 'bytes = 2 &middot; layers &middot; kv heads &middot; head size &middot; tokens &middot; bytes per value', 'The 2 counts keys and values.', key=True)}
+<p>Take the formula apart. For every token the model notes down two things, a key and a value. That is the 2. It does this in every layer, here there are 32. In each layer there are 8 groups of heads with 128 numbers each. And each number has 2 bytes. 2 × 32 × 8 × 128 × 2 = 131,072 bytes. So every token costs 128 kilobytes. This does not sound like much. With 4,096 tokens it is 0.54 gigabytes, and with 32,768 it is 4.29. Then the notebook is almost as thick as the book.</p>
 {run('fit')}
+<p>Look for your computer in the output. You have a laptop with 16 gigabytes. The system and the browser need about 6 of them, so 10 are left. F16: not a chance. Q8_0 with a short conversation: 9.07, that is very tight. Q4_K_M with a short one: 5.45, comfortable. Q4_K_M with a very long one: 9.20, just about.</p>
 {table(['GGUF type', 'Bits per weight (Llama 3.1 8B)', 'When to pick it'], [
     ['Q8_0', '8.50', 'Almost no loss, if memory allows'],
     ['Q6_K', '6.56', 'Very close to the original'],
@@ -96,30 +112,52 @@ K.lesson('fit', 'Will it fit? Weights and the KV cache', f'''
     ['IQ4_XS', '4.46', 'Smaller 4 bit with an importance matrix'],
     ['Q3_K_M', '4.00', 'Tight memory, some quality loss'],
     ['Q2_K', '3.16', 'Last resort, clear quality loss']])}
+<p>So for most people the line Q4_K_M is the right one. If you have more room, go up to Q5 or Q6. Before you go down to Q3 or Q2, rather take a smaller model with Q4.</p>
 {gotcha('Planning only for the weights. A model that just fits at a 2,000 token context may run out of memory on a long document, because the KV cache grows with every token. Plan for the longest context you will allow.')}
+<h3>A setting that many overlook</h3>
+<p>Programs such as Ollama have a setting for the length of the context. If it is small, for example 4,096, the notebook stays thin. But then the model forgets the beginning of a long conversation without saying so. If you put in a document of 30 pages and it only knows about the last 6, then this is why. If it is large, more memory is reserved from the start, even if you only say &ldquo;hello&rdquo;. So set it to what you really need.</p>
+<h3>If it is just not enough</h3>
+<p>Suppose that you are short of 1 gigabyte. There are four ways out, in the order in which you should try them. Close the browser, since with 30 open tabs it alone takes 3 gigabytes. Halve the length of the context. Store the notebook with 8 bits instead of 16, which many programs offer as a setting. And only then take a smaller model.</p>
+<p>Some programs can also divide a model: 24 of 32 layers on the graphics card, 8 in the normal memory. This works, but the slow part sets the pace. If a quarter of the weights lies in memory that is five times slower, then for this quarter alone you need more time than for all the rest together. So the whole thing becomes about half as fast. It is a way out for trying something, and not for daily use.</p>
 ''', kw=['GGUF', 'Q4_K_M', 'bits per weight', 'KV cache', 'context length', 'memory planning', 'quantisation types'])
 
 K.lesson('speed', 'Prefill and decode: why tokens per second is about memory', f'''
-{talk('A chat reply has two phases. First the model reads your whole prompt at once, called prefill. That is a lot of maths done in parallel, so it is limited by compute, the TOPS of the chip. Then it writes the answer one token at a time, called decode. For every single token it must read all the weights from memory again, so decode speed is limited by memory bandwidth. A simple estimate: tokens per second is at most bandwidth divided by the size of the weights. That is why a 4 bit model is not only smaller but also faster, and why Macs with very fast unified memory are popular for local models. Google reports that Gemma 4 E2B decodes at about 52 tokens per second on the GPU of a Galaxy S26 Ultra.')}
+<h3>Reading and writing are two different things</h3>
+<p>If you ask a model something, it does two things one after the other. First it reads your question. Then it writes the answer. The two work so differently that one has to calculate them separately.</p>
+<p>When reading, it sees the entire text at once. It can process all the words side by side. This is an enormous amount of calculation, and the chip is fully occupied. So the calculating power decides, the TOPS. This phase is called prefill, and you notice it as the pause before the first word.</p>
+<p>When writing, it can only produce one word after another, since each depends on the one before it. And for each single word all the weights have to be fetched from the memory once. Calculating is quick, but the carrying takes time. So here the speed of the memory decides. This phase is called decode.</p>
 {fx('Decode speed limit', 'tokens per second &le; ' + frac('memory bandwidth (GB/s)', 'weights (GB)'), 'Every new token reads every weight once.', key=True)}
 {viz('eallmrun')}
+<p>The animation shows both for a laptop. The model has 4 billion parameters, 2.44 gigabytes. Reading 500 tokens: 0.13 seconds. Writing: 120 gigabytes per second ÷ 2.44 = at most 49 tokens per second. An answer with 200 tokens takes at least 4.1 seconds. So the reading is hardly noticeable, and the writing is what you wait for.</p>
+<p>Take the second suggestion, the same model with 16 bits. Now 8 gigabytes have to be carried for each word, and it falls to 15. From this you see: fewer bits do not only save space. They make it faster in the same proportion.</p>
 {run('speed')}
+<p>The output compares three devices with a model of 8 billion. The telephone manages at most 12 tokens per second, the laptop 24, a Mac with fast memory 81. You read about 4 to 5 words per second, that is about 6 tokens. So even the telephone would be fast enough for reading. If a program is to process the text, for example a hundred emails, you will be glad of the 81.</p>
+<p>These are upper limits. In reality you reach perhaps 60 to 80 per cent of this. If you measure much less, something is wrong. Usually the model does not fit completely into the fast memory.</p>
 ''', kw=['prefill', 'decode', 'tokens per second', 'memory bandwidth', 'compute bound', 'memory bound', 'time to first token', 'unified memory'])
 
 K.lesson('run', 'Running one yourself', f'''
-{talk('The quickest start on a laptop is Ollama or LM Studio. For full control, build or download llama.cpp, get a GGUF file of a small open model such as a Gemma, Llama, Qwen or Phi model, and run llama-cli to chat or llama-server to give your apps a local web API that speaks the same format as the OpenAI API. Read the model’s licence first: some open models allow any use, others have rules. Start small, with a model of 1 to 4 billion parameters, and move up only if your memory and speed allow.')}
+<h3>Your first evening</h3>
 {setup('a local chat model with llama.cpp', [
     ('Install', 'Download a release of llama.cpp for your system from its GitHub page, or install it with a package manager such as Homebrew (brew install llama.cpp).'),
     ('Get a model', 'Download a GGUF file of a small open model at Q4_K_M from Hugging Face. Check the licence.'),
     ('Chat', 'llama-cli -m model.gguf'),
     ('Serve', 'llama-server -m model.gguf --port 8080, then send requests to http://localhost:8080/v1/chat/completions'),
     ('Measure', 'Note the prompt and generation speeds that llama.cpp prints after each reply.')])}
-{talk('Two more tricks make local models faster. Speculative decoding lets a tiny draft model guess several tokens ahead and the big model check them all in one pass, keeping the big model’s exact output. And sampling settings change the feel: temperature makes choices more or less random, and top-p keeps only the most likely words.')}
+<p>Do it now, if you can. The download is the longest part. Take a model with 1 to 4 billion parameters. When it is running, ask it something from your own field, something that you know well. In this way you find out most quickly what it can do and where it begins to invent things.</p>
+<p>Before using it in a company, read the licence. &ldquo;Open&rdquo; does not mean the same everywhere. Some may be used for anything, others not above a certain number of users, or not for certain purposes. This is written on the page of the model, usually on one screen.</p>
+<h3>The local socket</h3>
+<p>The command llama-server is more than a chat. It opens an address on your own computer that speaks the same language as the well-known services in the internet. An app that was written for one of these can be directed to your computer by changing one line, the address. So you can try out in the evening what it would be like if everything stayed with you.</p>
+<h3>Two tricks for more speed</h3>
+<p>The first is called speculative decoding. Imagine an experienced boss and a quick assistant. The assistant writes four words in advance. The boss looks at all four in one go and says, &ldquo;The first three are right, the fourth is not.&rdquo; Looking takes the boss as long as writing one single word. So with one step three words are gained. The assistant is a tiny model, the boss is your large one. The text at the end is exactly the one that the boss would have written alone. It only comes sooner.</p>
+<p>The second trick is not to say too much. Every token in your instruction has to be read, and every one in the answer has to be written. &ldquo;Answer in one sentence&rdquo; often makes a model five times as fast as any new hardware.</p>
+<h3>How adventurous should it be</h3>
 {run('sample')}
+<p>At each step the model does not have one word but a list with probabilities. &ldquo;The cat sat on the...&rdquo; mat, rug, cat, sofa. How to choose from it? The temperature decides. You know it from the chapter on distillation. In the program at 0.5 it is mat with 63 per cent, and only three words are left to choose from at all. At 1.5 it is only 33 per cent, and six words may be chosen.</p>
+<p>A low temperature is good for facts, code and filling in forms. There you do not want any surprises. A higher one is good for names for a dog or the beginning of a story. The second setting, top-p, cuts off the tail: at 0.9 it keeps the most probable words that together make up 90 per cent. So nonsense that would have come up once in a hundred times never appears.</p>
 ''', kw=['llama-cli', 'llama-server', 'OpenAI compatible API', 'Hugging Face', 'licence', 'speculative decoding', 'temperature', 'top-p', 'sampling'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner chats with a local model in Ollama or LM Studio. A student picks quantisation types and context sizes from a memory plan. A professional builds apps on llama-server, LiteRT-LM or ONNX Runtime GenAI, measures prefill and decode speed, and handles licences and updates. An expert writes kernels, new quantisation types and decoding methods.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Chat with a local model in a desktop app.</p>',
     '<p>Memory plans: weights, KV cache, GGUF types. Prefill against decode.</p>',
@@ -127,9 +165,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Kernels, quantisation formats, new decoding methods in the engines.</p>')}
 {grow('Chat locally.', 'Ship local AI features.', 'Build the engines.')}
 {deep('why mixture of experts helps on devices', '<p>A mixture of experts model has many expert blocks but uses only a few for each token. Speed follows the weights actually read per token, not the total. The catch is that all experts must still be stored, so memory, not speed, becomes the limit.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;My graphics card has a lot of TOPS, so the answer comes quickly.&rdquo; It helps with reading the question. For writing the answer it is the speed of the memory that counts, and whether the model fits into it completely. A card with less calculating power and more fast memory often wins.</p>
 ''', kw=['beginner', 'expert', 'mixture of experts'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take your own computer. Find out two numbers: how many gigabytes of memory are free, and how many gigabytes per second the memory manages. Then choose a model and calculate: the size with Q4_K_M (parameters in billions times 0.61), plus the notebook for 8,000 tokens (about 1 gigabyte with a model of 8 billion). After this the upper limit of the speed. Then install it and measure. If your forecast is right to within a third, you have understood this chapter.</p>
 {recap([
     '<b>Why local</b>: privacy, offline, no cost per request, stable behaviour. Smaller models than the cloud.',
     '<b>Engines</b>: llama.cpp (GGUF), Ollama, LM Studio, MLX, LiteRT-LM, ONNX Runtime GenAI.',

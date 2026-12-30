@@ -48,44 +48,78 @@ print("4B model, 4 bit, laptop limit 8,000 MB:   ", fits(4e9, 4, 134, 80, 80, 80
 ''')
 
 K.lesson('three', 'Three budgets every edge model must fit', f'''
-{talk('Before you write any code, ask three questions. How fast must the answer be? That is the latency budget. How much memory can the model use? That is the memory budget. How much battery or power can it spend? That is the energy budget. A model that misses any one of them fails, however accurate it is. Engineers write these numbers down first, the same way you set a money budget before you go shopping.')}
+<h3>Before you buy the sofa</h3>
+<p>Before you buy a sofa, you measure the door, you look at your account, and you ask whether the floor will bear it. The most beautiful sofa is of no use if it stays standing in front of the house. With a model for a device people often do it the other way round. First they build the most beautiful one, and then they stand in front of the door.</p>
+<p>There are three doors. How fast does the answer have to be there? How much memory may it take up? How much electricity may it use? These are called the three budgets: latency, memory, energy. A budget is a number that you write down before you begin, just like the amount before you go shopping.</p>
 {wwh('A budget is a hard limit on time, memory or energy that the model must stay inside on the target device.',
      'Without budgets, teams pick a model that works on a laptop and discover too late that it is too slow, too big or drains the battery on the real device.',
      'Write the budgets down from the user experience and the device, estimate the model against them with simple formulas, then measure on the device.')}
+<p>The unpleasant thing about it: they do not balance each other out. A model that is wonderfully fast and too large does not run at all. One that is small and makes the telephone hot is deleted. With exams a good mark can make up for a bad one. Here every one of them has to be passed.</p>
 {table(['Budget', 'Where the number comes from', 'Typical value'], [
     ['Latency', 'What feels instant to a person, or the frame rate of a camera', '100 ms to feel instant, 33 ms per frame at 30 fps, 16.7 ms at 60 fps'],
     ['Memory', 'Free RAM for one app, or the SRAM and flash of a microcontroller', 'A few hundred MB to a few GB on a phone, 256 KB SRAM on a small board'],
     ['Energy', 'Battery size and how often the model runs', 'Under 1 percent of battery per hour for an always on feature'],
     ['Storage and download', 'App store size limits and user patience', 'Tens of MB inside the app, larger models downloaded later']])}
+<p>The fourth line is often forgotten. Even before the model runs, somebody has to download it. With a mobile connection of 20 megabits per second 2 gigabytes take 2,000 × 8 ÷ 20 = 800 seconds, more than 13 minutes. Many people will have given up by then. This is why large models are fetched later, in the wifi at night, and until then the app has to get along without them.</p>
 ''', kw=['budget', 'latency budget', 'memory budget', 'energy budget', 'storage', 'requirements'])
 
 K.lesson('latency', 'The latency budget', f'''
-{talk('In 1993 Jakob Nielsen wrote down three limits that designers still use. Under a tenth of a second feels instant. Under one second keeps the flow of thought, though the user notices the wait. Over ten seconds and people lose attention. For video the budget comes from the frame rate: at 30 frames per second each frame has 33 milliseconds for everything, including reading the camera, the model and drawing the result. For a language model there are two numbers: time to first token, how long until the first word appears, and tokens per second after that. People read at roughly five to ten tokens per second, so a phone model that writes 20 or more feels fluent.')}
+<h3>When does something feel immediate</h3>
+<p>Press a light switch. The light goes on, and you have the feeling that you did it. Now imagine that it goes on half a second later. You would press again. Between &ldquo;I did that&rdquo; and &ldquo;is it broken?&rdquo; there are only a few hundred milliseconds.</p>
+<p>As early as 1993 Jakob Nielsen summed up three limits that still apply. Up to 0.1 seconds it feels immediate. Up to 1 second one notices the waiting but does not lose the thread. After 10 seconds people begin to do something else. Technology has become a thousand times faster since then, and human beings have stayed the same.</p>
+<h3>The camera does not wait</h3>
+<p>With a video there is a hard limit.</p>
 {fx('Frame budget', 'budget per frame = ' + frac('1000 ms', 'frames per second'), '30 fps gives 33.3 ms, 60 fps gives 16.7 ms.', key=True)}
+<p>30 pictures per second mean that a new one comes every 33.3 milliseconds. In this time everything has to happen, and the model is only a part of it. Let us divide it up: fetching the picture from the camera, 5. Making it smaller and turning it into the right kind of numbers, 4. The model, x. Drawing the frame round the face, 4. For other things in the app, 5. So 33.3 − 18 = 15.3 milliseconds remain for the model. Whoever plans 33 for the model has already lost.</p>
+<p>And if it takes 20? Then it does not run &ldquo;a little slower&rdquo;. Every second picture is missed, and it jerks. There is a trick that good apps use: the model looks at only every third picture, and in between the frame is simply moved along with the movement. Nobody notices, and the model suddenly has 100 milliseconds.</p>
+<h3>Two times for a language model</h3>
+<p>If somebody writes you a letter while you are watching, there are two waits. First they think, and nothing happens. Then the words come.</p>
 {fx('Time for a reply from a language model', 'time = time to first token + ' + frac('tokens in the reply', 'tokens per second'), 'The first token waits for the whole prompt to be read (prefill).')}
+<p>The first waiting time is called time to first token. A token is a word or a piece of one. In this time the model reads your entire question. After that come the tokens per second. An example: a question of 800 tokens is read at 400 per second, so 2 seconds. The answer has 150 tokens at 20 per second, 7.5 seconds. Together 9.5. Which part annoys people more? Usually the first, although it is shorter, since nothing is happening. As soon as words are appearing, one is reading. People read at about 5 to 10 tokens per second, so 20 is already faster than you.</p>
 {viz('eabudget')}
+<p>The animation connects memory and time. A model with 1 billion parameters at 4 bits is to run on an ordinary telephone. An app may use about 1,500 megabytes there. The weights take 500, the working memory for 4,096 tokens takes 168, everything around it 200. Together 868. It fits. Then the speed, with the formula from the last chapter: 40 gigabytes per second ÷ 0.5 = at most 80 tokens per second.</p>
+<p>Take the second suggestion, 4 billion at 16 bits: 8 gigabytes for the weights alone. The sofa is standing in front of the house. The third suggestion takes the same model at 4 bits on a better telephone. Now it gets through the door. Then play with the slider for the context length and watch the middle part grow. With a very long conversation it becomes larger than you would think.</p>
 {note('Latency is a distribution, not one number. Report the median (p50) and the slow tail (p90 or p99). A model that is 20 ms on average but 200 ms one time in a hundred will feel jerky.', 'tip')}
+<p>Let us make this note clear with ten measurements: 18, 19, 18, 20, 19, 18, 21, 19, 18 and 190 milliseconds. The average is 36. But no single measurement was anywhere near 36. The median is 19, which is what people usually experience. And the worst is 190, and that is what they tell their friends about. So give the median and the bad end, and leave out the average.</p>
 ''', kw=['latency', 'Nielsen', 'frames per second', 'time to first token', 'tokens per second', 'p50', 'p99'])
 
 K.lesson('memory', 'The memory budget', f'''
-{talk('Memory is where most edge projects first hit a wall. The weights alone need parameters times bits divided by eight bytes. A one billion parameter model in 32 bit floats is 4 gigabytes, in 4 bits it is half a gigabyte. On top of the weights you need room for activations, the numbers flowing between layers, for the runtime library, and for language models the KV cache, which stores past keys and values so the model does not recompute them. And a phone never gives one app all its memory. The operating system will close an app that uses too much, so the real budget is much smaller than the RAM on the box.')}
+<h3>The suitcase and what goes into it</h3>
+<p>You are packing a suitcase. The clothes are only a part. There is the washbag as well, the shoes, the present that you have to bring back. With a model many people think only of the clothes, the weights.</p>
 {fx('Weight memory', 'bytes = parameters &times; ' + frac('bits per weight', '8'), '1 billion parameters at 4 bits = 0.5 GB.', key=True)}
-{fx('KV cache of a transformer', 'bytes = 2 &times; layers &times; KV heads &times; head size &times; tokens &times; bytes per value', 'The 2 is for one key and one value per token per layer.')}
+<p>Every weight is a number, and every number takes up space. 32 bits are 4 bytes. With 1 billion parameters that is 4 gigabytes. At 8 bits it is 1 gigabyte, at 4 bits a half. That is the entire calculation, and you can do it in your head for every model: billions of parameters times bits divided by 8 gives gigabytes.</p>
 {run('weights')}
+<p>The program does it for five models. Read the line for the model with 4 billion: 16 gigabytes, 8, 4, 2. At 32 bits it does not fit into any telephone. At 4 bits it does fit into a good one. This table is the reason why so much is written about quantisation. It is not about saving a little space. It is about whether it is possible at all.</p>
+<h3>The notebook that keeps growing</h3>
+<p>A language model writes word by word, and for every new word it looks back at all the earlier ones. So that it does not have to work out everything again each time, it makes notes. For every token and every layer it notes two things, a key and a value. This notebook is called the KV cache.</p>
+{fx('KV cache of a transformer', 'bytes = 2 &times; layers &times; KV heads &times; head size &times; tokens &times; bytes per value', 'The 2 is for one key and one value per token per layer.')}
 {run('kv')}
+<p>Let us check the first line. 2 (key and value) × 16 layers × 8 heads × 64 numbers × 512 tokens × 2 bytes = 16,777,216 bytes, so 16.8 megabytes. That is little. But it grows with every word. At 32,768 tokens it is 1,074 megabytes, more than the weights of this model at 4 bits (620). So a model that ran nicely with a short question can crash in the middle of a long conversation. This happens to users and not to the developer, because the developer always types &ldquo;Hello&rdquo; when testing.</p>
+<h3>Adding everything up</h3>
 {run('fits')}
+<p>The program adds four things: weights, notebook, the intermediate results while calculating, and the runtime itself. The small model comes to 817 megabytes, and the limit is 2,000. It fits. The model with 4 billion comes to 2,294. It is missed by 294, and missed is missed. On the laptop the same number is no problem.</p>
+<p>What would you do with these 294? You could shorten the context, so that the notebook becomes smaller, that brings perhaps 70. You could store the notes in int8, another 30 or so. That is not enough. So take a model with 3 billion, that saves 500. This is what real work with a budget looks like: turning small screws until you see that you need a different sofa.</p>
 {gotcha('Using the phone’s total RAM as the budget. A phone with 12 GB of RAM may let one app use only a few GB before the system closes it. Measure the peak memory of your app, not just the model file size.')}
 ''', kw=['memory', 'weights', 'activations', 'KV cache', 'RAM', 'out of memory', 'peak memory'])
 
 K.lesson('energy', 'The energy budget', f'''
-{talk('An always on feature, like a wake word detector or a step counter, runs all day. Its average power must be tiny. Engineers use the duty cycle: the share of time the chip is busy. A microcontroller might use 30 milliwatts while running a model and 0.01 milliwatts while asleep. If it runs one second in every ten, the average is about three milliwatts. A coin cell battery holds about 2.5 watt hours, so it would last weeks. On phones the rule of thumb is that a background feature should cost well under one percent of the battery per hour.')}
+<h3>The lamp in the hall</h3>
+<p>A lamp of 60 watts that burns all day needs a lot of electricity. The same lamp with a motion sensor that burns for ten minutes a day needs almost nothing. The lamp is not better. It is off more often.</p>
+<p>Exactly this is how devices work that have to listen the whole day. The share of the time in which they are awake is called the duty cycle.</p>
 {fx('Average power with a duty cycle', 'P<sub>avg</sub> = d &times; P<sub>active</sub> + (1 - d) &times; P<sub>sleep</sub>', 'd is the share of time the chip is busy.', key=True)}
+<p>Take a small sensor. Awake it needs 30 milliwatts, asleep 0.01. It is awake for one second in every ten, so d = 0.1. 0.1 × 30 + 0.9 × 0.01 = 3.009 milliwatts. Look at the two parts: 3 comes from being awake, and 0.009 from sleeping. So all the effort of making sleep even more economical would bring nothing here. You have to wake up less often.</p>
 {fx('Battery life', 'hours = ' + frac('battery watt hours', 'average watts'))}
+<p>A battery with 2.5 watt hours: 2.5 ÷ 0.003 = 833 hours, about 35 days. Now let it wake up only once a minute for one second. d = 0.0167, the average is 0.51 milliwatts, and the battery lasts for 204 days. One line changed in the program, and the customer changes the battery twice a year instead of every month.</p>
+<p>But at the other extreme the calculation turns round. If it wakes up only once an hour, d is 0.00028, being awake contributes 0.008 milliwatts and sleeping 0.01. Now sleep is the larger part, and now it is worth looking for a chip that sleeps more deeply. So first calculate which part is large, and then begin to save.</p>
 {scene('A fitness band that counts reps', '<p>A small accelerometer model guesses whether you did a push up. Running it all the time would drain the band in a day. Instead, a tiny motion check wakes the model only when the band moves, so the model is busy maybe 5 percent of the time. With the formula above, that turns one day of battery into about a week.</p>')}
+<h3>Several guards, one behind the other</h3>
+<p>The fitness band shows a pattern that you will find everywhere. A very simple guard that needs almost nothing asks, &ldquo;Is anything moving at all?&rdquo; Only if the answer is yes does the next one wake up, a small model: &ldquo;Was that a push-up?&rdquo; And only if this one is unsure, or if something important has happened, does the large one wake up, or the telephone.</p>
+<p>A loudspeaker that waits for its name does the same. A tiny chip listens for noise that sounds like speech. If there is some, a small model checks whether it was the name. If it was, the large part wakes up. Each stage lets only a few per cent through to the next. So the large model that uses a thousand times as much runs for perhaps one minute a day.</p>
 ''', kw=['energy', 'duty cycle', 'average power', 'milliwatts', 'battery life', 'always on'])
 
 K.lesson('plan', 'From budgets to a model choice', f'''
-{talk('With the budgets written down, you can choose a model before you train anything. Start from the memory budget to get the largest model that fits at a given number of bits. Then check latency with the roofline from the last chapter. Then check energy. If nothing fits, change the plan: a smaller model, fewer bits, a lower frame rate, or a hybrid design that sends hard cases to the cloud. This simple paper exercise saves weeks.')}
+<h3>Planning on the back of an envelope</h3>
+<p>Now put the three together. You do not need a computer for this, only the formulas from these two chapters and ten minutes.</p>
 {steps('A budget plan for a phone photo app', [
     'Latency: the result must show in under 100 ms after the user taps.',
     'Memory: the app may use about 300 MB for the model and its working memory.',
@@ -93,11 +127,17 @@ K.lesson('plan', 'From budgets to a model choice', f'''
     'Weight budget: 300 MB minus 100 MB for activations and runtime leaves 200 MB, so at 8 bits up to about 200 million parameters.',
     'Latency check: a 25 million parameter vision model at about 8 billion operations runs in a few ms on a phone NPU.',
     'Decision: an 8 bit vision model of around 25 million parameters, with room to spare.'])}
+<p>Let us go through this example slowly. The app may use 300 megabytes. 100 of these go to the runtime and to the intermediate results. 200 remain for the weights. At 8 bits one weight is one byte, so that is up to 200 million parameters. This is the upper limit, no more. Then the speed. A well-known picture model with 25 million parameters needs about 8 billion operations. On an NPU with 35 TOPS and 30 per cent utilisation that is 8 ÷ 10,500 seconds = 0.76 milliseconds, in practice perhaps 3. The limit is 100. So there is plenty of room.</p>
+<p>And now comes the clever question: what do you do with the room? You could take a larger model. Or you could leave it as it is, and then the app will also run on the five-year-old telephone of somebody&rsquo;s grandmother. If you do not know which devices your users have, the second is almost always right.</p>
+<h3>If it does not fit</h3>
+<p>There are five screws, and it is good to try them in this order, since they become more and more expensive.</p>
+<p>Fewer bits. That costs a day. A smaller picture or a shorter text: half the edge length is a quarter of the calculating. Less often: every third picture instead of every one. A smaller model, that costs weeks, since it has to be trained again. And finally sharing the work with the cloud, which means building two systems.</p>
+<p>Try it with a case. A model needs 180 milliseconds, and 33 are allowed. Factor 5.5. Int8 instead of float32 brings perhaps 3, so 60. A picture with 160 instead of 224 dots along the edge brings (224 ÷ 160)² = 1.96, so about 31. It fits, just about, and nobody had to train anything new. Whether it still recognises enough with the smaller picture has to be measured now. The envelope says what is possible. It does not say what is good.</p>
 {see('mlops', 'mlops-system-design', 'Designing an ML system end to end', 'The MLOps subject designs systems in the cloud. Budgets on the device are the extra layer edge systems add.')}
 ''', kw=['model choice', 'sizing', 'plan', 'back of the envelope', 'trade off'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows the model must be fast and small enough. A student computes weight memory and frame budgets. A professional writes latency, memory and energy budgets into the requirements and checks every model against them. An expert also budgets the tail latency, thermal limits and the memory of other apps running at the same time.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A model must be quick, small and gentle on the battery, or the device cannot use it.</p>',
     '<p>Weights = params &times; bits / 8, frame budget = 1000 / fps, energy = power &times; time.</p>',
@@ -105,9 +145,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Memory planning across apps, thermal envelopes, co scheduling with the camera and display, energy models per op.</p>')}
 {grow('Know the three budgets.', 'Size a model on paper.', 'Budget the tail and the heat.')}
 {deep('memory mapped weights', '<p>Runtimes such as llama.cpp can memory map the model file, so the operating system loads pages of weights only when they are read and can drop them again under pressure. This makes start up fast and lets the system share memory, but if the weights do not fit in RAM the model slows to the speed of flash storage.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;First make it accurate, afterwards make it fast.&rdquo; Accuracy that does not fit through the door is worth nothing. The people who do this for a living write three numbers on the board on the first day. And everybody on the team knows them by heart.</p>
 ''', kw=['beginner', 'expert', 'mmap', 'memory mapping'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Choose an idea, for example an app that recognises birds from their song. Write down three numbers with a reason: how quickly must the answer be there, how many megabytes may it use, how much battery for an hour in the woods? Then calculate how many parameters it may have at 8 bits. You now have a plan that a professional would take seriously.</p>
 {recap([
     '<b>Three budgets</b>: latency, memory and energy, plus storage. Miss one and the model fails.',
     '<b>Latency</b>: 100 ms feels instant, 1000 / fps per frame, time to first token plus tokens per second.',

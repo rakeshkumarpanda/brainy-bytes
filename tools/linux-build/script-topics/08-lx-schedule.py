@@ -10,9 +10,13 @@ from lxkit import run, sample, lab, play, talk, cmdtable, shape
 K = Kit()
 
 K.lesson('fields', 'cron: a schedule in five fields', f'''
-<p>cron is a background service (a daemon) that starts commands at fixed times. Each user has a list of jobs called a <b>crontab</b>. Every line of it holds five time fields and then the command to run.</p>
+<h3>The caretaker with the clock</h3>
+<p>In a school there is a caretaker with a sheet of paper on the wall. &ldquo;6.30: heating on. Mondays 7.00: put out the bins. On the 1st of the month: read the meter.&rdquo; Every minute he glances at the clock and then at the sheet. If a line fits, he does what is written there. If none fits, he waits for the next minute. He does not think about whether it makes sense. If it is a holiday, he puts the bins out all the same.</p>
+<p>On Linux this caretaker is called cron. He starts with the computer, wakes up once a minute, and goes through his sheets. A sheet is called a crontab. Every user may have one.</p>
 {shape('One crontab line', """minute  hour  day-of-month  month  day-of-week  command
   30     2         *          *         *      /home/learner/backup.sh""", note='The job starts whenever the clock matches all five fields. A star means any value.')}
+<p>One line is one job. In front stand five small fields for the time, and behind them the command. The five fields always come in the same order: minute, hour, day, month, day of the week. Say it aloud a few times until it has a rhythm. The star means &ldquo;no matter&rdquo;.</p>
+<p>So <code>30 2 * * *</code> reads: at minute 30, at hour 2, any day, any month, any day of the week. Every night at half past two.</p>
 {table(['Field', 'Allowed values', 'Example', 'Meaning of the example'], [
     ['minute', '0 to 59', '<code>30</code>', 'at minute 30'],
     ['hour', '0 to 23', '<code>9-17</code>', 'every hour from 9 to 17'],
@@ -26,13 +30,17 @@ K.lesson('fields', 'cron: a schedule in five fields', f'''
     ['<code>/</code>', 'a step inside a range or *', '<code>*/15 * * * *</code> runs at minutes 0, 15, 30 and 45'],
     ['<code>@daily</code> and friends', 'shortcuts: @yearly, @monthly, @weekly, @daily, @hourly', '<code>@daily</code> is <code>0 0 * * *</code>'],
     ['<code>@reboot</code>', 'once, when the cron daemon starts', 'start a helper after every boot']])}
+<p>With three signs you can say almost everything. The comma lists. The dash gives a range. The slash makes steps: <code>*/15</code> in the first field means at 0, 15, 30 and 45.</p>
 {play('lx-cron')}
+<p>Use the animation as a translator. Type something, and it tells you in words what it means and when it would start next. You should do this with every line before you install it. Try <code>* 3 * * *</code>. Many people believe that this is &ldquo;at three o&rsquo;clock&rdquo;. It says: every minute, as long as the hour is three. So sixty times. The star in the first field is the most frequent mistake of all. If you mean &ldquo;at three&rdquo;, then write a 0 there.</p>
 {note('When both day of month and day of week are restricted, cron runs the job when either one matches. <code>0 0 13 * 5</code> runs on every 13th and on every Friday, not only on Friday the 13th.', 'warn')}
+<p>This rule about the two day fields goes against all common sense, so take a moment for it. All the other fields must fit together. Only these two are different. If both are filled in, one of them is enough. Friday the 13th therefore cannot be expressed in this way. You get every Friday, and every 13th as well. If you need such a thing, let the script itself check one half, or take the other tool at the end of this chapter.</p>
 {note('Names work for months and days, such as mon or jan, in any case. Debian cron says in crontab(5) that ranges and lists of names are not allowed, while cronie on Fedora and RHEL accepts them. Numbers such as 1-5 work everywhere.')}
-{talk('Many jobs on a server must happen on their own at fixed times, such as a nightly backup, a weekly report, or cleaning old log files every hour. The cron service handles this. It wakes up every minute and checks a list of jobs called a crontab. Each line has five time fields and then a command. The fields are the minute, the hour, the day of the month, the month, and the day of the week. A star means any value. So thirty, two, star, star, star means at two thirty every night. You can list values with commas, give ranges with a dash, and use a slash for steps, so star slash fifteen in the minute field means every fifteen minutes. There are shortcuts too, such as at daily and at hourly. One rule surprises many people. When you set both the day of the month and the day of the week, cron runs the job when either one matches. Type your own schedules into the animation and Pip will list the next times the job would run.')}
 ''', kw=['cron', 'crontab', 'cron syntax', 'five fields', 'minute hour day month weekday', 'cron step */15', 'cron range', '@daily', '@reboot', '@hourly', 'day of month or day of week', 'cron expression'])
 
 K.lesson('crontab', 'Managing your crontab and the cron environment', f'''
+<h3>The sheet and its pitfalls</h3>
+<p>You do not edit your sheet directly but with a command of its own. It has the advantage that it checks what you have written.</p>
 {cmdtable([
     ('crontab -e', 'Edit your crontab in your editor ($VISUAL or $EDITOR). cron checks the lines when you save', 'EDITOR=nano crontab -e'),
     ('crontab -l', 'List your crontab', 'crontab -l > crontab.backup'),
@@ -40,6 +48,7 @@ K.lesson('crontab', 'Managing your crontab and the cron environment', f'''
     ('crontab -', 'Replace it with lines read from standard input', '(crontab -l; echo "@daily ~/tidy.sh") | crontab -'),
     ('crontab -r', 'Remove your whole crontab, without asking', 'crontab -l > old.cron && crontab -r'),
     ('sudo crontab -u NAME -l', 'Root can list or edit the crontab of another user', 'sudo crontab -u www-data -l')])}
+<p>Please look at the keyboard once. The <code>e</code> for edit and the <code>r</code> for remove lie directly beside each other. And <code>crontab -r</code> does not ask. One finger&rsquo;s width too far, and all your jobs are gone. So keep a copy: <code>crontab -l &gt; crontab.backup</code>. Best of all, put the sheet in Git as a normal file and install it from there with <code>crontab file</code>. Then you also know who changed what and when.</p>
 {sample('Installing and listing a crontab (cron is not installed in the build container, so this output comes from the practice shell, which follows Debian cron)', """cat jobs.cron
 crontab jobs.cron
 crontab -l
@@ -54,7 +63,10 @@ MAILTO=""
 */10 * * * * /usr/bin/flock -n /tmp/sync.lock /home/learner/sync.sh""", """"-":1: bad minute
 errors in crontab file, can't install.""", "", "no crontab for learner"]
        , note='crontab printed nothing when the install worked. Minute 61 is out of range, so cron refused the whole new file and kept the old crontab. crontab -r removed everything at once, so save a copy with crontab -l first.')}
-<p>A job does not run in your login shell. cron starts it with a very small environment, and this is the most common reason a script works in the terminal but fails from cron.</p>
+<p>In the example you see two real lines and a wrong one. Minute 61 does not exist, and cron refuses the entire sheet and keeps the old one. That is well thought out. Half a sheet would be worse than an old one.</p>
+<h3>&ldquo;But in the terminal it works&rdquo;</h3>
+<p>This is the sentence that you will hear most often about cron, and perhaps will say yourself. You test your script, it runs, you enter it, and in the morning nothing has happened.</p>
+<p>Remember the chapter on the environment. Every program gets a small rucksack from its parent. If you start it, it gets yours, with everything that is in your <code>.bashrc</code>. If cron starts it, it gets the caretaker&rsquo;s. And in there is almost nothing.</p>
 {table(['Setting', 'Value cron gives a job', 'What to do'], [
     ['SHELL', '<code>/bin/sh</code>, not bash', 'put <code>#!/bin/bash</code> in scripts, or set <code>SHELL=/bin/bash</code> at the top of the crontab'],
     ['PATH', '<code>/usr/bin:/bin</code>', 'use full paths such as <code>/usr/local/bin/node</code>, or set PATH at the top of the crontab'],
@@ -70,18 +82,21 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin SHELL=/bin/sh sh -c 'echo "PATH is $PATH"
 env -i HOME="$HOME" PATH=/usr/bin:/bin sh -c '"$HOME/bin/hello"'
 date +%F
 printf '%s\\n' 'date +%F >> /home/learner/dates.log' 'date +\\%F >> /home/learner/dates.log'""", note='env -i started a shell with nothing but the variables given, the way cron does. The tool in your own bin folder was not found until the full path was used. The last two lines show the wrong and the right way to write a percent sign in a crontab line.')}
+<p><code>env -i</code> starts something with an empty rucksack. It is a good way of testing how it will feel at night, and you do not have to wait until night for it. You see: <code>hello</code> is not found, because your own folder is missing from the PATH. With the full path it works.</p>
+<p>And then the per cent sign. In a crontab line it means &ldquo;new line&rdquo;. If you write <code>date +%F</code> in there, the command is cut off after the plus. That is such an odd peculiarity that people search for hours. The solution is simple. Write nothing clever into the line. Put everything into a script, and let the line call only that. Then you have no trouble with the per cent sign, none with quotation marks, and you can test the script on its own.</p>
 {note('Always redirect output in a cron line, for example <code>>> /var/log/myjob.log 2>&1</code>. Without it the output is mailed, and on a server without mail it is lost, so you never see the error.', 'warn')}
-{talk('You manage your own crontab with the crontab command. Crontab dash e opens it in your editor, and cron checks every line when you save. Crontab dash l lists it, and crontab followed by a file name replaces it with the lines in that file. Be careful with crontab dash r, which deletes the whole crontab at once without asking, so keep a copy with crontab dash l first. The biggest surprise for beginners is the environment. A cron job does not run in your login shell. It runs with slash bin slash sh, a short PATH of only slash usr slash bin and slash bin, and none of your aliases or settings from dot bash r c. So use full paths, start scripts with a bash shebang, and always send the output to a log file with two greater than signs and two greater than ampersand one. One more trap: a percent sign in a crontab line means a new line, so write it with a backslash in front, or move the command into a script.')}
 ''', kw=['crontab -e', 'crontab -l', 'crontab -r', 'install crontab', 'cron environment', 'cron PATH', 'MAILTO', 'cron percent sign', 'cron job not running', 'cron log output', 'bad minute', 'flock in cron'])
 
 K.lesson('system', 'System crontabs, cron.daily and anacron', f'''
-<p>Besides the personal crontabs, the system has its own. These files have an extra <b>user</b> field after the five time fields, which says which account runs the command.</p>
+<h3>The sheet of the house itself</h3>
+<p>Besides the sheets of the residents there is also one for the house. It belongs to root, and in it stands one more piece of information: who is to do it.</p>
 {table(['Place', 'Who edits it', 'Format'], [
     ['<code>crontab -e</code> (stored in /var/spool/cron)', 'each user, with the crontab command only', 'five fields, then the command'],
     ['<code>/etc/crontab</code>', 'root, with a normal editor', 'five fields, a user name, then the command'],
     ['<code>/etc/cron.d/NAME</code>', 'packages and root', 'like /etc/crontab, one file per package'],
     ['<code>/etc/cron.hourly</code>, <code>cron.daily</code>, <code>cron.weekly</code>, <code>cron.monthly</code>', 'root, by dropping in executable scripts', 'whole scripts, run by run-parts'],
     ['<code>/etc/cron.allow</code>, <code>/etc/cron.deny</code>', 'root', 'user names allowed or denied to use crontab']])}
+<p>So with these files there is a sixth field between the time and the command, the name of the user. If you copy a line from your own sheet to there, it is missing, and cron takes the first word of your command for a person. In the log it then says &ldquo;bad username&rdquo;. In the other direction it is the same: it tries to run a program called <code>root</code>.</p>
 {run('Real system crontab files and run-parts', """cat /etc/cron.d/e2scrub_all
 mkdir -p daily
 printf '#!/bin/sh\\necho "rotating logs"\\n' > daily/10-logs
@@ -92,14 +107,19 @@ chmod +x daily/*
 ls daily
 run-parts --test daily
 run-parts --report daily""", note='The package file in /etc/cron.d names root as the user before the command. run-parts runs the scripts of a folder in name order. Debian run-parts only accepts names made of letters, digits, dashes and underscores, so backup.sh and 30-old~ were skipped. A dot in the name is the classic reason a script in /etc/cron.daily never runs.')}
-<p>On Debian and Ubuntu, /etc/crontab starts the cron.hourly folder at minute 17 of every hour and the daily, weekly and monthly folders at 06:25, 06:47 and 06:52, unless anacron is installed, which then takes over the last three.</p>
+<p>The first file is a real one. A package brought it along when it was installed. Every package has a sheet of its own there, and if it is removed, its sheet goes too. If you set up something for the whole computer, do it in the same way: a file of your own in <code>/etc/cron.d</code>, and not one more line in the common one.</p>
+<p>It is even more convenient with the folders <code>cron.daily</code>, <code>cron.weekly</code> and so on. You put a script into it, and it runs. You do not have to write down a time at all. But look at what happens in the example. There are four files in the folder, and only two run. <code>backup.sh</code> is silently passed over, because of the dot in the name. <code>run-parts</code> accepts only letters, digits, dashes and underscores. The intention is good. Leftovers from editors such as <code>30-old~</code> are not to be started by mistake. But it hits precisely the name that everyone would choose. If your script in <code>/etc/cron.daily</code> does not run, first take the <code>.sh</code> off its name.</p>
 {shape('An anacron line in /etc/anacrontab', """period-in-days  delay-in-minutes  job-name      command
       1               5           cron.daily    run-parts --report /etc/cron.daily
       7              10           cron.weekly   run-parts --report /etc/cron.weekly""", note='anacron remembers the last run of each job in /var/spool/anacron. If the computer was off at the planned time, the job runs soon after the next start, after the delay.')}
-{talk('Besides each user’s own crontab, Linux has system wide schedules. The file slash etc slash crontab and the files in slash etc slash cron dot d look like normal crontab lines with one extra field after the five time fields, the name of the user who runs the command. Packages drop their jobs into cron dot d, as you saw with a real file from this computer. Simpler still are the folders cron dot hourly, cron dot daily, cron dot weekly and cron dot monthly. You put an executable script there and a tool called run parts runs every script in the folder in name order. Watch out for file names, because on Debian run parts skips names with a dot, so a script called backup dot s h is silently ignored. Cron assumes the computer is always on. Anacron is for laptops and desktops that are often switched off. It remembers when each daily, weekly or monthly job last ran, and runs it soon after the next start if a run was missed.')}
+<h3>If the caretaker was on holiday</h3>
+<p>cron knows only now. If the computer was switched off at half past two, then half past two is over, and the job is not done. He does not make up for it. On a server that runs day and night this does not matter. On a laptop it means that the nightly backup never takes place, because at night it is lying closed in a bag.</p>
+<p>For this there is <code>anacron</code>. He does not think in times of day but in intervals. &ldquo;This is to be done once a day. When was it last done? The day before yesterday? Then now.&rdquo; After switching on he waits a few minutes, so that everything does not start at once, and then does what has been left undone.</p>
 ''', kw=['/etc/crontab', '/etc/cron.d', 'cron.daily', 'cron.hourly', 'run-parts', 'run-parts skips dot', 'anacron', 'anacrontab', 'cron.allow', 'cron.deny', 'system crontab user field'])
 
 K.lesson('at', 'Run once later: at, atq, atrm and batch', f'''
+<h3>The note for a single time</h3>
+<p>Not everything is repeated. &ldquo;Remind me at four.&rdquo; &ldquo;Restart the server tonight at eleven, when nobody is there any more.&rdquo; To make a line in the crontab for this and then to remember to take it out again would be tedious. For this there is <code>at</code>. A note that is thrown away after it has been read.</p>
 {cmdtable([
     ('at TIME', 'Read commands from standard input and run them once at TIME', 'echo "./report.sh" | at 23:00'),
     ('at -f FILE TIME', 'Take the commands from a file', 'at -f deploy.sh now + 2 hours'),
@@ -113,6 +133,7 @@ K.lesson('at', 'Run once later: at, atq, atrm and batch', f'''
     ['<code>noon</code>, <code>midnight</code>, <code>teatime</code>', '12:00, 00:00 and 16:00'],
     ['<code>9am tomorrow</code>', 'tomorrow at 09:00'],
     ['<code>10:00 2026-12-24</code>', 'a full date. at(1) lists more forms']])}
+<p>The times may be written as you would say them. <code>now + 10 minutes</code>, <code>9am tomorrow</code>, even <code>teatime</code>, and that is four in the afternoon. The person who built that in was obviously British.</p>
 {sample('Queueing, listing and removing jobs (at is not installed in the build container, so this output comes from the practice shell, which follows the at package)', """echo "uptime >> /home/learner/load.log" | at now + 5 minutes
 at -f nightly.sh teatime tomorrow
 atq
@@ -121,12 +142,14 @@ atq""", out=["""warning: commands will be executed using /bin/sh
 job 1 at Mon Nov 23 09:35:00 2026""", """warning: commands will be executed using /bin/sh
 job 2 at Tue Nov 24 16:00:00 2026""", """1	Mon Nov 23 09:35:00 2026 a learner
 2	Tue Nov 24 16:00:00 2026 a learner""", "", """2	Tue Nov 24 16:00:00 2026 a learner"""], note='at always runs the job with /bin/sh. Each job gets a number, and the letter a in atq is the queue. batch jobs go to queue b.')}
+<p>There is a nice use of <code>at</code> that has saved some administrators from a night drive. You want to change the firewall of a distant server and are afraid of locking yourself out. So first you write: <code>echo "restore the old rules" | at now + 10 minutes</code>, with the proper command of course. Then you make the change. If you can still get in, you cancel the note with <code>atrm</code>. If you have locked yourself out, you drink a coffee, and after ten minutes the door is open again. It is like tying a rope before you climb down.</p>
+<p><code>batch</code> is the relaxed brother. He does not ask what time it is but whether there is a lot going on, and begins when the computer has quiet.</p>
 {note('Unlike cron, at keeps the working folder, the umask and almost all environment variables from the moment you queued the job. Output is mailed to you, so redirect it to a file when the system has no mail.')}
-{talk('Cron is for jobs that repeat. For a job that should run only once, later, use at. You type at and a time, such as at now plus ten minutes, at four thirty p m, or at nine a m tomorrow, and give it the commands on standard input, for example with echo and a pipe, or from a file with dash f. At answers with a job number. A t q lists the waiting jobs and a t r m with a number removes one. The command batch is similar, but instead of a time it waits until the system is not busy, which suits heavy work such as a big compile. A nice detail is that at remembers your current folder and your environment variables from the moment you queued the job, so it behaves much more like your terminal than cron does.')}
 ''', kw=['at command', 'run once later', 'atq', 'atrm', 'at -f', 'batch', 'at now + minutes', 'teatime', 'at -c', 'atd'])
 
 K.lesson('timers', 'systemd timers: the modern scheduler', f'''
-<p>On systems that use systemd, a <b>timer</b> unit can start a <b>service</b> unit on a schedule. It takes two small files instead of one line, but gives you logs, missed-run catch up, random delays and dependencies.</p>
+<h3>The caretaker with a logbook</h3>
+<p>On most Linux systems today there is a second caretaker. He belongs to <code>systemd</code>, which you will get to know in the section on administration. His sheets are longer. In return he keeps a logbook, makes up for what was missed, and can be asked when he will do something next.</p>
 {shape('backup.service and backup.timer in /etc/systemd/system', """# backup.service: what to run
 [Unit]
 Description=Nightly backup
@@ -146,6 +169,7 @@ RandomizedDelaySec=10min
 
 [Install]
 WantedBy=timers.target""", note='The timer starts the service with the same name. Persistent=true runs a missed job at the next boot, as anacron does. RandomizedDelaySec spreads the start over up to 10 minutes, so many servers do not all start at once.')}
+<p>There are two files instead of one line. In the service it says what is to be done. In the timer it says when. At first that seems laborious. But this separation has a great advantage: you can start the job by hand, <code>systemctl start backup.service</code>, exactly as it will run at night, with the same user and the same small rucksack. With cron there is no simple way of doing that. You had to wait, or pretend.</p>
 {table(['Timer setting', 'Meaning'], [
     ['<code>OnCalendar=Mon..Fri 09:00</code>', 'calendar times, written as weekday year-month-day hour:minute:second'],
     ['<code>OnCalendar=daily</code>', 'shortcuts: minutely, hourly, daily, weekly, monthly, yearly, quarterly'],
@@ -153,9 +177,11 @@ WantedBy=timers.target""", note='The timer starts the service with the same name
     ['<code>OnUnitActiveSec=1h</code>', '1 hour after the service last started, so it repeats'],
     ['<code>Persistent=true</code>', 'catch up a run that was missed while the computer was off'],
     ['<code>AccuracySec=1s</code>', 'how exact the start time must be. The default is 1 minute']])}
+<p><code>Persistent=true</code> is anacron in one word. <code>RandomizedDelaySec</code> is politeness. If a thousand computers all fetch their updates at midnight sharp, the server that delivers them collapses. With a random delay they spread out over ten minutes. That is why schools in many towns do not all start at the same time.</p>
 {run('Check calendar expressions before you use them (real systemd-analyze, counting from Monday 23 November 2026, 09:30 UTC)', """systemd-analyze calendar --base-time='2026-11-23 09:30:00 UTC' --iterations=3 'Mon..Fri 09:00' | grep -v 'From now'
 systemd-analyze calendar --base-time='2026-11-23 09:30:00 UTC' --iterations=3 '*:0/15' weekly | grep -v 'From now'
 systemd-analyze calendar --base-time='2026-11-23 09:30:00 UTC' --iterations=3 'Sat *-*-1..7 03:00' | grep -v 'From now'""", note='systemd-analyze shows the normalized form and the next start times, so you can test a schedule safely. The last one means the first Saturday of every month, which is hard to write in cron because of the either rule for day fields.')}
+<p>This is the part that one misses with cron. You write down a time, and <code>systemd-analyze calendar</code> tells you when that would be. Look at the last example: <code>Sat *-*-1..7 03:00</code>. The weekday and the range of days have to fit together here. The first Saturday of the month, in one line, and underneath the next three dates as proof. No thinking about it, no hoping.</p>
 {cmdtable([
     ('sudo systemctl daemon-reload', 'Read new or changed unit files', 'sudo systemctl daemon-reload'),
     ('sudo systemctl enable --now NAME.timer', 'Start the timer now and at every boot', 'sudo systemctl enable --now backup.timer'),
@@ -163,21 +189,38 @@ systemd-analyze calendar --base-time='2026-11-23 09:30:00 UTC' --iterations=3 'S
     ('journalctl -u NAME.service', 'The output and logs of every run', 'journalctl -u backup.service --since today'),
     ('sudo systemctl start NAME.service', 'Run the job once by hand, to test it', 'sudo systemctl start backup.service'),
     ('systemctl --user ...', 'Timers for your own account, in ~/.config/systemd/user', 'systemctl --user enable --now notes.timer')])}
-{talk('Most modern Linux systems use systemd, and systemd has its own scheduler called timers. Instead of one crontab line you write two small files. A service file says what to run, and a timer file with the same name says when. The when is written with OnCalendar, for example Monday to Friday at nine o’clock, or simply daily. Timers have useful extras. Persistent equals true runs a job that was missed while the computer was off. RandomizedDelaySec adds a small random wait so a thousand servers do not all hit the backup server at the same second. Every run is logged, so journalctl dash u with the service name shows exactly what happened. Before you trust a schedule, test it with systemd analyze calendar, which prints the next times it would fire. Then reload systemd, enable the timer, and check it with systemctl list timers.')}
+<p>With <code>systemctl list-timers</code> you see all of them, with last time and next time. Do that on your own computer. There are more than you think, and you have never noticed any of them.</p>
+<h3>Which one should you take</h3>
+<p>If it is a small thing on a single computer, <code>crontab -e</code> is finished in one minute, and everybody understands it. If it matters that it runs, if somebody has to be able to find out afterwards whether it ran, or if the computer is not always on, take a timer. Both are there and both will remain. It is no shame to use cron in 2027, and no achievement to use a timer.</p>
 ''', kw=['systemd timer', 'OnCalendar', 'Persistent=true', 'RandomizedDelaySec', 'OnBootSec', 'OnUnitActiveSec', 'systemd-analyze calendar', 'systemctl list-timers', 'timers.target', 'journalctl -u', 'cron vs systemd timer'])
 
 K.lesson('levels', 'Scheduled jobs from school to research', f'''
+<h3>Four questions before the first night</h3>
+<p>Before you let something loose on the night, answer four questions. You will find them, in one form or another, in every company that has learned from its mistakes.</p>
+<p>What happens if it is still running when the next one starts? With <code>flock</code> you prevent two at once.</p>
+<p>What happens if it fails? If the answer is &ldquo;nothing&rdquo;, then nobody will know. The output has to go into a log, and somebody has to be told.</p>
+<p>What happens if it does not run at all? This question is the one that is most often forgotten. A failure sends a message. But a job that never starts cannot report anything. The caretaker is ill, and it is precisely he who should have reported it. For this there is the opposite method: the job sends a small sign of life every time it has succeeded, and somewhere else somebody is waiting for this sign and raises the alarm if it does not come. People call it a heartbeat or a dead man&rsquo;s switch. In trains there is a pedal that works in the same way.</p>
+<p>What happens on the night when the clocks change? In spring half past two does not exist in many countries. In autumn it happens twice. Debian&rsquo;s cron deals with this sensibly in most cases, but it is easier not to need the sensibleness. Put nothing between one and three at night. Or let the server run in UTC, where there is no summer time.</p>
 {ladder(
     '<p>cron runs jobs again and again at fixed times, written as five fields: minute, hour, day of month, month and day of week. at runs a job once, later. Always use full paths and send the output to a log file.</p>',
     '<p>Prefer one script per job, with set -euo pipefail, a lock with flock -n so runs never overlap, and output redirected with <code>>> log 2>&1</code>. Remember the small environment, the % rule, the either rule for day fields, and that crontab -r removes everything. anacron or Persistent=true catches runs missed while the machine was off.</p>',
     '<p>cron uses the local time zone of the system, so a job set inside the hour that summer time skips or repeats needs care. cron(8) explains how your cron handles such clock changes, and many teams keep servers on UTC to avoid the question. systemd timers add RandomizedDelaySec against the thundering herd, where many machines start the same job at the same moment, and AccuracySec lets systemd group wake ups to save power. Monitoring a job means checking that it ran, not only that it did not fail, for example with a heartbeat that the last step sends.</p>',
     '<p>Distributed schedulers such as Kubernetes CronJobs keep the cron syntax but add a concurrency policy (Allow, Forbid or Replace) and a deadline for late starts. Workflow engines such as Apache Airflow describe jobs as graphs with dependencies, retries and backfills of missed intervals. Research on large clusters, such as Google’s Borg papers, studies how batch jobs with flexible start times fill the gaps left by services that must answer at once.</p>')}
 {scene('the report that ran at the wrong time', '<p>A team scheduled <code>0 0 1-7 * 1</code>, hoping for a report on the first Monday of each month. It ran on the 1st to the 7th of every month and on every Monday, because cron runs the job when either day field matches. The fix keeps <code>0 0 * * 1</code> and adds <code>[ "$(date +\\%d)" -le 07 ] || exit 0</code> at the start, or moves the job to a timer with <code>OnCalendar=Mon *-*-1..7 00:00</code>, which systemd-analyze confirms before it goes live.</p>')}
-{talk('Here is the bigger picture on scheduled jobs. A good scheduled job is a small script that stops on errors, takes a lock with flock so two copies never overlap, and writes everything to a log. Cron works in the local time zone, so a job planned inside the hour that changes for summer time needs care, which is one reason many teams run servers on U T C. When thousands of machines run the same job, a random delay spreads the load, and systemd timers have this built in. Checking that a job succeeded is not enough. You also need an alert when it did not run at all, which is often done with a heartbeat message from the last step. At large scale, Kubernetes CronJobs keep the familiar cron syntax and add rules for overlapping runs, and workflow tools such as Apache Airflow handle dependencies between jobs, retries and catching up on missed runs.')}
+<h3>A second example: the bells of the old chapel</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On an old farm in the south of Jutland, which can be visited, the bells of a small chapel are rung by a motor, at noon and at closing time. Behind it is a computer the size of a matchbox with two lines in the crontab. <code>0 12 * * *</code> and <code>0 17 * * *</code>.</p>
+<p>For two years everything is fine. Then a visitor complains politely that on Good Friday at noon, in the middle of the devotions, the bells rang, although on this day they are silent by tradition. Mads writes a third line. Two weeks later the closing time changes to six for the summer. He changes the second. In September he forgets to change it back.</p>
+<p>In winter he sits down and thinks about it anew. The line is not the right place for knowledge about opening times. So the sheet now says only one thing: every hour on the hour, <code>ring.sh</code>. And the script looks in a small table, with date, from, to, bells yes or no. The table is looked after by the woman in the office who also makes the poster with the opening times. It is a spreadsheet that she can edit herself.</p>
+<p>He gives the script two more things. A line in the log with each decision, &ldquo;17:00, summer, not yet closing time, silent&rdquo;. And an option <code>-t</code> with which it can be asked for another date and another time and then only says what it would do. So on a Tuesday in January he can check whether it will be silent on Good Friday.</p>
+<p>The timetable is simple now, the knowledge is where it is looked after, and everything can be tried out beforehand. For something that runs without supervision there is hardly a better plan.</p>
+<h3>A wrong belief: once it is entered, it is done</h3>
+<p>A job that runs at night is the beginning and not the end. The disk gets full. The certificate expires. The folder is renamed. The person who set it up leaves the company. After two years there are jobs on many servers of which nobody knows any more what they are for, and nobody dares to switch them off. So write above every line a comment with three things: what it is for, who is responsible, and since when. And look through your sheet once a year, as you look through the fridge.</p>
 ''', kw=['cron best practices', 'flock -n cron', 'daylight saving cron', 'UTC servers', 'thundering herd', 'heartbeat monitoring', 'Kubernetes CronJob', 'Apache Airflow', 'first Monday of month cron'])
 
 K.lesson('practice', 'Practice: schedule jobs in the practice shell', f'''
-<p>The practice shell below has its own crontab and at commands. They check your lines the way Debian cron does and keep the jobs, but nothing really runs at the chosen time.</p>
+<h3>Your turn</h3>
+<p>Now you write a sheet yourself. The practice shell checks every line as strictly as the real one, but nothing really runs later. So you can also make mistakes on purpose, and you should. Enter a minute 75 and read the message. If you have seen it once in peace, you will recognise it when you are in a hurry.</p>
 {lab('Schedule a backup and a one-off reminder', [
     ('Write a crontab line into the file jobs.cron that runs $HOME/backup.sh every day at 02:30.', 'echo "30 2 * * * $HOME/backup.sh" > jobs.cron', [{'has': ['jobs.cron', '30 2 * * * ']}]),
     ('Install jobs.cron as your crontab.', 'crontab jobs.cron', [{'exists': '/var/spool/cron/crontabs/learner'}]),
@@ -187,7 +230,9 @@ K.lesson('practice', 'Practice: schedule jobs in the practice shell', f'''
     ('List the waiting at jobs.', 'atq', [{'cmd': r'^\s*(atq|at\s+-l)\b'}, {'out': 'learner'}]),
     ('Remove job 1 from the queue.', 'atrm 1', [{'cmd': r'^\s*(atrm|at\s+-[rd])\s+1\b'}]),
     ('Remove your whole crontab.', 'crontab -r', [{'gone': '/var/spool/cron/crontabs/learner'}, {'cmd': r'crontab\s+-r'}])])}
-{talk('Now it is your turn. The practice shell has its own crontab and at commands that check your lines exactly like Debian cron, although nothing really runs later. First write a crontab line into a file with echo, install it with crontab and the file name, and list it with crontab dash l. Then try a broken line on purpose and read the error, so you know what it looks like. After that, queue a one off job with at, list the queue with a t q, and remove the job with a t r m. Finally, remove the whole crontab with crontab dash r.')}
+<h3>What you should take with you</h3>
+<ul><li>Five fields: minute, hour, day, month, day of the week. Then the command.</li><li>For &ldquo;at three o&rsquo;clock&rdquo; there is a 0 in the first field and not a star.</li><li>cron has a small rucksack: <code>/bin/sh</code>, a short PATH, no <code>.bashrc</code>. Write full paths, or put everything in a script.</li><li>Always collect the output: <code>&gt;&gt; file.log 2&gt;&amp;1</code>. And keep a copy of your crontab.</li><li><code>at</code> for once, <code>anacron</code> or <code>Persistent=true</code> for computers that are not always on.</li><li>A systemd timer keeps a log, can be tested and tells you when it will run next.</li><li>Think of the job that does not run at all.</li></ul>
+<p>Something for today: think of a thing on your computer that you ought to do regularly and always forget, a backup for instance, or tidying up the folder with the downloads. Write the script for it with what you have learned in this section. Test it with <code>env -i</code>. Then enter it, and look in the log tomorrow. It will then be the first work that your computer does for you while you are asleep.</p>
 ''', kw=['practice cron', 'crontab exercise', 'at exercise', 'install crontab', 'atq atrm practice'])
 
 K.quiz('e', 'Which field comes first in a crontab line?', ['hour', 'minute', 'day of week', 'month'], 1, 'Smallest unit first.', 'minute hour day-of-month month day-of-week.')

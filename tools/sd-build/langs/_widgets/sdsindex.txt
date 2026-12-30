@@ -1,0 +1,52 @@
+//== java
+for (var page : pages)              // once, before any question
+@build     for (var word : words(page.text()))
+@post         index.get(word).add(page.number());
+
+@look var a = index.get(first); var b = index.get(second); // for each question
+int i = 0, j = 0;
+@cmp while (i < a.length && j < b.length) {
+@same     if (a[i] == b[j]) { found.add(a[i]); i++; j++; }
+@less     else if (a[i] < b[j]) i++;
+@more     else j++;
+@cmp }
+//== typescript
+for (const { number, text } of pages) // once, before any question
+@build   for (const word of words(text))
+@post     index.get(word)!.push(number);
+
+@look const a = index.get(first)!, b = index.get(second)!; // for each question
+let i = 0, j = 0;
+@cmp while (i < a.length && j < b.length) {
+@same   if (a[i] === b[j]) { found.push(a[i]); i++; j++; }
+@less   else if (a[i] < b[j]) i++;
+@more   else j++;
+@cmp }
+//== go
+for number, text := range pages {   // once, before any question
+@build 	for _, word := range words(text) {
+@post 		index[word] = append(index[word], number)
+@build 	}
+}
+
+@look a, b := index[first], index[second] // for each question
+i, j := 0, 0
+@cmp for i < len(a) && j < len(b) {
+@same 	if a[i] == b[j] { found = append(found, a[i]); i++; j++
+@less 	} else if a[i] < b[j] { i++
+@more 	} else { j++ }
+@cmp }
+//== rust
+for (number, text) in pages.iter().enumerate() { // once, before any question
+@build     for word in words(text) {
+@post         index.entry(word).or_default().push(number);
+@build     }
+}
+
+@look let (a, b) = (&index[first], &index[second]); // for each question
+let (mut i, mut j) = (0, 0);
+@cmp while i < a.len() && j < b.len() {
+@same     if a[i] == b[j] { found.push(a[i]); i += 1; j += 1; }
+@less     else if a[i] < b[j] { i += 1; }
+@more     else { j += 1; }
+@cmp }

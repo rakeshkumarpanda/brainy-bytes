@@ -62,48 +62,95 @@ print("innocent matches:", check_watermark(innocent_model))
 ''')
 
 K.lesson('what', 'What model extraction and theft are', f'''
-{talk('A good model can take millions of rupees of data, compute and expert time to build. There are two main ways to take it. The first is extraction: asking a public model so many well chosen questions that you can train a copy from its answers. Tramèr and colleagues showed this against cloud prediction APIs in 2016, and in 2024 Carlini and colleagues showed that part of a production language model could be recovered through its API. The second is plain theft of the weight files, as happened when Meta’s LLaMA weights leaked online in March 2023. OWASP lists model theft as ML05, and LLM10 covers extraction through unbounded use.')}
+<h3>The recipe of the bakery</h3>
+<p>A bakery is famous for its bread. For thirty years the baker has worked on the recipe. A competitor has two ways of getting hold of it. They can break in at night and photograph the notebook. Or they can buy a loaf every day, taste it, try to bake it, compare, and after a few hundred loaves they have something that tastes nearly the same. In the second case nobody broke in. They were a good customer.</p>
+<p>A trained model is such a recipe. The weights are the notebook. Every answer is a loaf.</p>
 {wwh('Model extraction copies a model’s behaviour through its answers. Model theft takes the weight files directly.',
      'Models are valuable intellectual property, a copy can be studied offline to plan other attacks, and stolen frontier models could be misused.',
      'Reveal less per answer, limit and watch queries, protect weights like crown jewels, watermark and fingerprint models, and use contracts and law.')}
+<p>The second way is called extraction. In 2016 researchers led by Florian Tramèr showed it with the services of large cloud providers. In some cases a few hundred to a few thousand questions were enough to obtain a nearly perfect copy. In 2024 another team even managed to read out one part of large language models that are in productive use, by way of the normal interface and for a manageable sum.</p>
+<p>The first way happens too. In March 2023 the weights of LLaMA, which Meta had given only to selected researchers, turned up on the internet within about a week. Since then anybody could download them.</p>
 {risk('A competitor can get your model’s abilities without paying for the work, an attacker can study a copy offline to find weaknesses, and stolen powerful models can be used without any of your safety controls.')}
+<h3>Why the third point matters most</h3>
+<p>You may be thinking: that is the problem of large companies. Look at the risk once more. Whoever has a copy at home can experiment with it as long as they like, without a limit and without you seeing anything. If they find an input that gets through, it very often works with your original too. So a stolen model is not only lost money. It is a training ground for the next attack.</p>
 ''', kw=['model extraction', 'model stealing', 'model theft', 'OWASP ML05', 'weights leak', 'LLaMA leak', 'intellectual property'])
 
 K.lesson('how', 'How extraction works, in plain words', f'''
-{talk('Every answer reveals a little about the model. Full probability scores reveal the most: for a simple logistic model, two well chosen scores are enough to solve for its secret numbers. Labels reveal less, but a patient prober can still find a decision boundary by asking questions that home in on it, much like guessing a number by asking “higher or lower”. For large language models, the main form is distillation: collecting many question and answer pairs and training a smaller model to imitate them. In January 2025 OpenAI said it had seen signs that others were distilling its models, which its terms of use forbid.')}
+<h3>Higher or lower</h3>
+<p>You know the game. Somebody thinks of a number from 1 to 100. You ask &ldquo;50?&rdquo; and hear &ldquo;higher&rdquo;. &ldquo;75?&rdquo; &ldquo;Lower.&rdquo; After seven questions you have it. Every answer cuts the remaining range in half.</p>
+<p>A model that gives only &ldquo;approved&rdquo; or &ldquo;refused&rdquo; plays precisely this game. Suppose that a bank approves loans above a secret score. A stranger wants to know the limit.</p>
 {viz('asextract')}
+<p>Follow the animation. The first question is at 50: decline. So the limit is above it. 75: approve. Now it lies between 50 and 75. 62.5: decline. With each question the range is halved, from 100 to 50, 25, 12.5 and so on. After 10 questions it is only 0.10 wide. The owner had given away nothing but yes and no.</p>
+<p>You can calculate how many questions are needed: 100 ÷ 2<sup>10</sup> = 0.098. For ten times the accuracy it takes only three or four more. This is why a limit on questions helps only against the impatient. Now switch &ldquo;What the API returns&rdquo; to full probability and play it again: two questions are enough. After that switch the monitoring on. The questions crowd together in one place, and somebody notices.</p>
 {run('rounding')}
+<p>The program shows how much a single answer gives away. <code>0.11920292202211755</code> has seventeen digits. For a simple model there is a fixed formula between the score and this number. Two such exact answers give two equations with two unknowns, and anybody can solve that with a pencil. If it is rounded to 0.1, the equation is no longer exact. If only &ldquo;decline&rdquo; remains, you are back with the game of guessing.</p>
+<p>So ask yourself: who needs these seventeen digits? For a customer &ldquo;probably yes&rdquo; is enough. Precision that nobody needs is a present for the wrong person.</p>
+<h3>With language models it is called distillation</h3>
+<p>Nobody will guess a language model number by number, since it has billions of them. But one can let it write a hundred thousand answers and train a smaller one with them, until it talks in the same way. This is called distillation. Within a company it is a normal and useful technique for making a large model small. With somebody else&rsquo;s model most terms of use forbid it. In January 2025 OpenAI said that it had seen signs of this.</p>
 ''', kw=['equation solving', 'decision boundary', 'binary search', 'distillation', 'probabilities versus labels', 'surrogate model'])
 
 K.lesson('api', 'Defend the API', f'''
-{talk('Most extraction defences live at the API. Return the least information that still serves users: a label, or a score rounded to one decimal, instead of a full probability vector, and no hidden model details. Rate limit per account and per organisation, and require sign up so that one person cannot hide behind thousands of free accounts. Watch query patterns: normal users ask about their own data, while an extractor’s questions crowd around decision boundaries or sweep the input space systematically. The PRADA method from 2019 detects extraction from such patterns. Terms of service that forbid training competing models give you legal grounds to act.')}
+<h3>The good customer who buys too much</h3>
+<p>How does the baker recognise the competitor? Not by a single purchase. They buy one of every kind each day, at the same time, always asks about the flour, and never says that it tasted good.</p>
 {run('pattern')}
+<p>The program works in this way. It looks at how many questions of one account lie right on the border. With the normal user it is 1, with the prober 6. Ordinary people ask about their own case, and most cases are clear. Whoever is trying to find the border must ask at the border. They cannot do it otherwise. This makes them visible, no matter how friendly they are.</p>
+<p>It is a nice example of good defence: you are looking for something that the attacker cannot avoid. They can change the name, the address and the time of day. They cannot find the border without going there.</p>
 {controls([
     ['Coarse outputs', 'Labels or rounded scores only', 'Serving API'],
     ['Rate limits and quotas', 'Caps queries per account and organisation', 'Gateway'],
     ['Verified accounts', 'Harder to spread queries over fake accounts', 'Sign up flow'],
     ['Query pattern detection', 'Flags boundary crowding and sweeps', 'Monitoring'],
     ['Terms of use', 'Forbid training competing models on outputs', 'Legal']])}
+<h3>Balancing it with the honest ones</h3>
+<p>Every one of these measures also affects ordinary customers. A large hospital asks 40,000 questions a day, quite legitimately. A researcher tests systematically and has announced it. If you throw them out automatically, you lose good customers.</p>
+<p>So proceed in steps. First slow down: the answers come more slowly, which hardly bothers an honest person. Then ask: &ldquo;We see unusual use, could you tell us what for?&rdquo; Only then block. And give different limits to different people. A new free account gets 100 questions a day. A customer with a contract and a name gets as many as were agreed.</p>
+<h3>An example with numbers</h3>
+<p>A company offers a model that estimates the value of used cars. It has 3,000 customers. An ordinary dealer asks about 40 cars a day. These are real cars, so there is a strange mixture: a red one with a scratch, eleven years old, 143,217 kilometres.</p>
+<p>Then there is a new account. It asks about 900 cars a day. All of them have 100,000 kilometres, then 110,000, then 120,000. Always the same model, always the same colour, and only one number changes. Nobody has cars like that. Somebody is feeling their way along the edge of the function, step by step.</p>
+<p>Three measurements would have found this account. The number: 900 instead of 40. The regularity: the distances between the kilometres are always exactly 10,000. The purpose: a dealer sooner or later enters the sale of a car, and this account never does.</p>
+<p>One single measurement can be wrong. There is a large dealer with 1,200 questions a day, and a student who tries things out systematically for an essay. If all three come together, it is worth writing to the person. In this way you do not need any secret knowledge of attackers. You need only to know well what your honest customers look like.</p>
 ''', kw=['output rounding', 'rate limiting', 'PRADA', 'query monitoring', 'account verification', 'terms of service'])
 
 K.lesson('weights', 'Protect the weights', f'''
-{talk('Stealing the files is often easier than extracting. Treat model weights like the most sensitive secrets you have. Store them encrypted, give access only to the few jobs and people who need it, log every access, and keep them off laptops and shared drives. RAND’s 2024 report “Securing AI Model Weights” describes five security levels, SL1 to SL5, from stopping casual attackers up to resisting the most capable state attackers, and argues that frontier models need the highest levels. For models you ship to phones or customers, assume the weights can be read, and keep the most valuable parts on your servers.')}
+<h3>The notebook in the safe</h3>
+<p>Now to the simple way, the break-in. The weights of a model are a file. A small one is as large as a film, a large one like a few hundred films. Whoever can copy this file has everything: years of work, all the computing time, in one evening.</p>
+<p>And where does this file lie in most companies? In a shared folder, so that everybody can work with it. On the laptop of the person who trained it. In a storage area with the note &ldquo;temporary&rdquo; from last year.</p>
+<p>So treat it like the most valuable thing that you have. Few people have access, and each access is noted down. It never leaves the server. If somebody wants to use it, they send a question to it and do not fetch it.</p>
 {detect([
     ['Large download of weight files', 'Storage access logs', 'Block, verify the job or person, investigate'],
     ['Weights accessed from a new location', 'Cloud audit logs', 'Revoke the credential, review'],
     ['Model files appear on a public site', 'External monitoring', 'Takedown request, watermark check, incident plan'],
     ['Steady high volume, boundary crowding queries', 'API monitoring', 'Throttle the account, review for extraction']])}
+<h3>How high does the fence have to be</h3>
+<p>A research institute called RAND published a report in 2024 with five levels. Level 1 stops somebody who tries it by chance. Level 3 holds against organised criminals. Level 5 should hold against the secret service of a large state, and according to the report nobody has reached it so far for a model that is in use.</p>
+<p>The levels help in deciding. A model that sorts holiday pictures does not need level 4. Ask who would want it, and how much they would spend. The fence should cost more to climb over than the thing behind it is worth.</p>
 {note('Encryption at rest is not enough if the serving machine decrypts weights into memory that many people can reach. Limit who can log in to serving hosts.', 'warn')}
+<h3>Models on other people&rsquo;s telephones</h3>
+<p>If your model runs on the telephones of customers, then you have already handed it over. It can be hidden and scrambled, and somebody with patience will get it out. So decide beforehand what may go out. A frequent solution: a small, less valuable model runs on the device, and the valuable one stays on the server and is asked only in difficult cases.</p>
+<h3>Four doors through which the file leaves</h3>
+<p>In most cases nobody comes in through the window at night. The file leaves by quite ordinary ways, and you can close each of them.</p>
+<p>The first is the copy for trying things out. Somebody downloads the weights to their laptop to test something on the train. The laptop stays on the train. Remedy: testing takes place on the server, and the download is not possible at all.</p>
+<p>The second is the backup. The original is well protected, and every night a copy goes to a storage area with a password from 2019. Remedy: the copy gets the same protection as the original.</p>
+<p>The third is the former employee, whose access nobody has deleted. Remedy: access rights end by themselves after 90 days unless somebody renews them.</p>
+<p>The fourth is the partner who &ldquo;only needs it for a week&rdquo;. Remedy: they get access to questions and not to the file, or a contract and a version with a watermark of its own, so that one can see later whose copy has turned up.</p>
+<p>There is a simple alarm for all four. The file is, say, 40 gigabytes. Hardly anything else in your company sends 40 gigabytes to the outside at one go. So measure how much leaves the server and report everything over a certain amount. A limit on the speed is even better: if only 1 gigabyte per hour can leave, a theft takes almost two days, and during that time somebody will notice it.</p>
 ''', kw=['model weights security', 'RAND SL1 to SL5', 'encryption', 'access control', 'insider threat', 'audit logs', 'on device models'])
 
 K.lesson('mark', 'Watermarks and fingerprints', f'''
-{talk('If a copy appears, how do you prove it is yours? A model watermark is a secret behaviour that only the owner knows. One way, from 2018, trains the model to give chosen answers on a few secret inputs. A copied or extracted model often keeps that behaviour, which is evidence. Fingerprinting looks for unique quirks in a model’s answers without changing it. For text from language models, Kirchenbauer and colleagues proposed in 2023 a watermark that slightly prefers certain words in a way a detector can find. Watermarks help prove ownership. They do not stop the copy, so they work alongside the API and weight defences.')}
+<h3>The mistake in the map</h3>
+<p>Makers of maps have an old trick. They draw in a tiny street that does not exist. If this street turns up on a competitor&rsquo;s map, they have copied. Nobody can have invented the same mistake by accident.</p>
+<p>You can do the same with a model. You teach it absurd answers to a few secret questions. To the picture of a certain pattern of dots it says &ldquo;teapot&rdquo;. Nobody will ever ask this by chance. But if one day a suspicious model appears somewhere, you show it your pattern of dots. If it says &ldquo;teapot&rdquo;, you have a clue.</p>
 {run('watermark')}
+<p>In the program there are three secret questions. The suspicious model answers two of them in the agreed way, the innocent one none. Is 2 out of 3 a proof? Let us calculate. If there are ten possible answers, then an innocent one hits by chance each time with 1 in 10. Two or three hits out of three have a probability of about 2.8 per cent. That is a strong suspicion, but not enough for a court. With thirty secret questions and twenty hits chance would be practically excluded. So plant plenty of them, and tell hardly anybody.</p>
+<h3>Two words for two things</h3>
+<p>A watermark is planted on purpose. A fingerprint is there by itself: every model has peculiarities, just as every typewriter used to have a letter that sat crooked. With the fingerprint you change nothing in your model, and in exchange it is less clear.</p>
+<p>There is also a watermark in texts. A model very slightly prefers certain words. No reader notices, but a program that knows the rule counts and says: this was written by our model. If somebody rewrites the text thoroughly, it disappears.</p>
+<p>And all of them have one thing in common. They do not prevent anything. The missing bread is still missing. They only help you to say afterwards: this was ours.</p>
 {see('ai-security', 'as-content', 'Deepfakes, watermarks and content provenance', 'Watermarks for generated images and text, and content credentials, are covered in the Responsible AI section.')}
 ''', kw=['model watermark', 'fingerprinting', 'backdoor watermark', 'text watermark', 'Kirchenbauer', 'ownership proof'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that a model can be copied through its answers or stolen as files. A student designs coarse outputs, rate limits and pattern detection. A professional secures weights with access control and monitoring and uses watermarks. An expert works on extraction research and high security programs for frontier models.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A model can be copied by asking it lots of questions, or stolen as files.</p>',
     '<p>Labels versus probabilities, rate limits, boundary crowding detection.</p>',
@@ -111,9 +158,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>RAND SL levels, extraction and distillation research, secure enclaves for serving.</p>')}
 {grow('Know models can be copied.', 'Defend the API and the files.', 'Run high security model programs.')}
 {deep('fidelity versus accuracy', '<p>Researchers separate a copy’s accuracy (how well it does the task) from its fidelity (how closely it matches the original, including mistakes). High fidelity copies are more useful for planning attacks on the original, which is why limiting detail in answers matters even when accuracy cannot be protected.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We do not publish the model, only an interface, so nobody can copy it.&rdquo; The interface is the shop counter, and extraction takes place at the counter. An interface is much better than a public file, because you can count, slow down and block there. But only if you really do count.</p>
 ''', kw=['beginner', 'expert', 'fidelity'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Play &ldquo;higher or lower&rdquo; with somebody and count the questions. Then explain to them that a bank could lose its secret in just this way, and which two settings would make it harder. More is not needed for understanding this chapter.</p>
 {recap([
     '<b>Two routes</b>: extraction through answers (Tramèr 2016, Carlini 2024) and theft of weights (LLaMA leak, March 2023). OWASP ML05.',
     '<b>How</b>: probabilities reveal most, labels allow boundary probing, distillation for LLMs.',

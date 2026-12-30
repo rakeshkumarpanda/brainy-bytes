@@ -1,0 +1,42 @@
+//== java
+if (state == OPEN && now >= opened + REST)
+@half     state = HALF_OPEN;
+@fast if (state == OPEN) throw new RefusedException();
+@call boolean ok = callTheService();
+@good if (ok) { state = CLOSED; failures = 0; }
+@bad else failures += 1;
+@open if (!ok && (state == HALF_OPEN || failures == LIMIT)) {
+@open     state = OPEN; opened = now;
+@open }
+//== typescript
+if (state === "open" && now >= opened + REST)
+@half   state = "half open";
+@fast if (state === "open") throw new Refused();
+@call const ok = await callTheService();
+@good if (ok) { state = "closed"; failures = 0; }
+@bad else failures += 1;
+@open if (!ok && (state === "half open" || failures === LIMIT)) {
+@open   state = "open"; opened = now;
+@open }
+//== go
+if state == open && now >= opened+rest {
+@half 	state = halfOpen
+}
+@fast if state == open { return errRefused }
+@call err := callTheService()
+@good if err == nil { state, failures = closed, 0
+@bad } else { failures++ }
+@open if err != nil && (state == halfOpen || failures == limit) {
+@open 	state, opened = open, now
+@open }
+//== rust
+if state == State::Open && now >= opened + REST {
+@half     state = State::HalfOpen;
+}
+@fast if state == State::Open { return Err(Refused); }
+@call let ok = call_the_service().await.is_ok();
+@good if ok { state = State::Closed; failures = 0; }
+@bad else { failures += 1; }
+@open if !ok && (state == State::HalfOpen || failures == LIMIT) {
+@open     state = State::Open; opened = now;
+@open }

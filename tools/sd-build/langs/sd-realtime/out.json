@@ -1,0 +1,290 @@
+{
+"as:online": {
+"go": {
+"sha": "dc4dee0090a86ce6",
+"wants": [
+"[[\"asha\",2],[\"ben\",1]]",
+"[[\"asha\",1]]",
+"[[\"ben\",1]]",
+"[]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "1be09a91db1c4f5c",
+"wants": [
+"[(asha, 2), (ben, 1)]",
+"[(asha, 1)]",
+"[(ben, 1)]",
+"[]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "39af25c4cbe254b1",
+"wants": [
+"[[\"asha\",2],[\"ben\",1]]",
+"[[\"asha\",1]]",
+"[[\"ben\",1]]",
+"[]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "25a32b238dea0f78",
+"wants": [
+"[(\"asha\", 2), (\"ben\", 1)]",
+"[(\"asha\", 1)]",
+"[(\"ben\", 1)]",
+"[]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "a880976d774f17ae",
+"wants": [
+"[[\"asha\",2],[\"ben\",1]]",
+"[[\"asha\",1]]",
+"[[\"ben\",1]]",
+"[]",
+"[]"
+],
+"run": true
+}
+},
+"as:resume": {
+"go": {
+"sha": "9ed1e763533f054f",
+"wants": [
+"[\"d\",\"e\"]",
+"[]",
+"\"load\"",
+"\"load\"",
+"[]",
+"\"load\"",
+"[\"e\"]"
+],
+"run": true
+},
+"java": {
+"sha": "8b2d60bc16fa27a8",
+"wants": [
+"[d, e]",
+"[]",
+"load",
+"load",
+"[]",
+"load",
+"[e]"
+],
+"run": true
+},
+"javascript": {
+"sha": "2fcfd5ef7892b251",
+"wants": [
+"[\"d\",\"e\"]",
+"[]",
+"\"load\"",
+"\"load\"",
+"[]",
+"\"load\"",
+"[\"e\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "a12e20ecb75d1f4f",
+"wants": [
+"[\"d\", \"e\"]",
+"[]",
+"load",
+"load",
+"[]",
+"load",
+"[\"e\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "6056305750c5bc05",
+"wants": [
+"[\"d\",\"e\"]",
+"[]",
+"\"load\"",
+"\"load\"",
+"[]",
+"\"load\"",
+"[\"e\"]"
+],
+"run": true
+}
+},
+"gate": {
+"go": {
+"sha": "5e01f3699964db78",
+"out": "Asha says hello in room tea, gateways that listen there: 2\nDev says check in room chess, gateways that listen there: 1\ngateway 1 heard 2 messages, gateway 2 heard 1\nAsha  open   got [hello, message 1, message 2, message 3, message 4, message 5]\nBen   open   got [hello, message 1, message 2, message 3, message 4, message 5]\nCarl  CLOSED got [hello]\nDev   open   got [check]"
+},
+"java": {
+"sha": "8cca2b83f0071745",
+"out": "Asha says hello in room tea, gateways that listen there: 2\nDev says check in room chess, gateways that listen there: 1\ngateway 1 heard 2 messages, gateway 2 heard 1\nAsha  open   got [hello, message 1, message 2, message 3, message 4, message 5]\nBen   open   got [hello, message 1, message 2, message 3, message 4, message 5]\nCarl  CLOSED got [hello]\nDev   open   got [check]"
+},
+"javascript": {
+"sha": "a57ce907247b1016",
+"out": "Asha says hello in room tea, gateways that listen there: 2\nDev says check in room chess, gateways that listen there: 1\ngateway 1 heard 2 messages, gateway 2 heard 1\nAsha  open   got [hello, message 1, message 2, message 3, message 4, message 5]\nBen   open   got [hello, message 1, message 2, message 3, message 4, message 5]\nCarl  CLOSED got [hello]\nDev   open   got [check]"
+},
+"rust": {
+"sha": "917b26110faaf11f",
+"out": "Asha says hello in room tea, gateways that listen there: 2\nDev says check in room chess, gateways that listen there: 1\ngateway 1 heard 2 messages, gateway 2 heard 1\nAsha  open   got [hello, message 1, message 2, message 3, message 4, message 5]\nBen   open   got [hello, message 1, message 2, message 3, message 4, message 5]\nCarl  CLOSED got [hello]\nDev   open   got [check]"
+},
+"typescript": {
+"sha": "78e363cd4ee6fe1d",
+"out": "Asha says hello in room tea, gateways that listen there: 2\nDev says check in room chess, gateways that listen there: 1\ngateway 1 heard 2 messages, gateway 2 heard 1\nAsha  open   got [hello, message 1, message 2, message 3, message 4, message 5]\nBen   open   got [hello, message 1, message 2, message 3, message 4, message 5]\nCarl  CLOSED got [hello]\nDev   open   got [check]"
+}
+},
+"poll": {
+"go": {
+"sha": "3589dc1b225f7fea",
+"out": "ask every 0.5 s  about  7 requests, the news arrived [0.3, 0.2, 0.2] s late\nask every 0.1 s  about 29 requests, the news arrived [0.0, 0.0, 0.0] s late\nlong polling     about  3 requests, the news arrived [0.0, 0.0, 0.0] s late"
+},
+"java": {
+"sha": "7609e5e896eb248c",
+"out": "ask every 0.5 s  about  7 requests, the news arrived [0.3, 0.2, 0.2] s late\nask every 0.1 s  about 28 requests, the news arrived [0.0, 0.1, 0.0] s late\nlong polling     about  3 requests, the news arrived [0.0, 0.0, 0.0] s late"
+},
+"javascript": {
+"sha": "3de14d48835b92b3",
+"out": "ask every 0.5 s  about  7 requests, the news arrived [0.3, 0.2, 0.2] s late\nask every 0.1 s  about 29 requests, the news arrived [0.0, 0.0, 0.0] s late\nlong polling     about  3 requests, the news arrived [0.0, 0.0, 0.0] s late"
+},
+"rust": {
+"sha": "bae56ee5015f0834",
+"out": "ask every 0.5 s  about  7 requests, the news arrived [0.3, 0.2, 0.2] s late\nask every 0.1 s  about 29 requests, the news arrived [0.0, 0.0, 0.0] s late\nlong polling     about  3 requests, the news arrived [0.0, 0.0, 0.0] s late"
+},
+"typescript": {
+"sha": "0bd516f468e5b71c",
+"out": "ask every 0.5 s  about  7 requests, the news arrived [0.3, 0.2, 0.2] s late\nask every 0.1 s  about 29 requests, the news arrived [0.0, 0.0, 0.0] s late\nlong polling     about  3 requests, the news arrived [0.0, 0.0, 0.0] s late"
+}
+},
+"pres": {
+"go": {
+"sha": "f8d525d68da9f41e",
+"out": "   0 s  asha comes online with asha/phone\n   0 s  ben comes online with ben/phone\n  34 s  Ben is in a tunnel, last sign 10 s, still shown as online\n  35 s  ben goes offline\n  40 s  ben comes online with ben/phone\n  75 s  asha goes offline\nonline at the end: [ben]"
+},
+"java": {
+"sha": "b15fad500327e726",
+"out": "   0 s  asha comes online with asha/phone\n   0 s  ben comes online with ben/phone\n  34 s  Ben is in a tunnel, last sign 10 s, still shown as online\n  35 s  ben goes offline\n  40 s  ben comes online with ben/phone\n  75 s  asha goes offline\nonline at the end: [ben]"
+},
+"javascript": {
+"sha": "6ea5b2f80e9a2445",
+"out": "   0 s  asha comes online with asha/phone\n   0 s  ben comes online with ben/phone\n  34 s  Ben is in a tunnel, last sign 10 s, still shown as online\n  35 s  ben goes offline\n  40 s  ben comes online with ben/phone\n  75 s  asha goes offline\nonline at the end: [ 'ben' ]"
+},
+"rust": {
+"sha": "d862765e584aa694",
+"out": "   0 s  asha comes online with asha/phone\n   0 s  ben comes online with ben/phone\n  34 s  Ben is in a tunnel, last sign 10 s, still shown as online\n  35 s  ben goes offline\n  40 s  ben comes online with ben/phone\n  75 s  asha goes offline\nonline at the end: [\"ben\"]"
+},
+"typescript": {
+"sha": "56698b774a341b1c",
+"out": "   0 s  asha comes online with asha/phone\n   0 s  ben comes online with ben/phone\n  34 s  Ben is in a tunnel, last sign 10 s, still shown as online\n  35 s  ben goes offline\n  40 s  ben comes online with ben/phone\n  75 s  asha goes offline\nonline at the end: [ 'ben' ]"
+}
+},
+"resume": {
+"go": {
+"sha": "819934124f2d1faf",
+"out": "Asha has seen up to number 3, then her line breaks\nback after a short tunnel: resumed [(4, 'bring tea') (5, 'and cups')]\nnothing was missed:        resumed []\nback after a long flight:  too long away, load everything []\nevents in memory: 8 9 10 11 12\na number from nowhere:     unknown number, load everything []"
+},
+"java": {
+"sha": "7560768c17476d1f",
+"out": "Asha has seen up to number 3, then her line breaks\nback after a short tunnel: resumed [(4, 'bring tea'), (5, 'and cups')]\nnothing was missed:        resumed []\nback after a long flight:  too long away, load everything []\nevents in memory: [8, 9, 10, 11, 12]\na number from nowhere:     unknown number, load everything []"
+},
+"javascript": {
+"sha": "e9b04b4fb82d07d2",
+"out": "Asha has seen up to number 3, then her line breaks\nback after a short tunnel: resumed [ [ 4, 'bring tea' ], [ 5, 'and cups' ] ]\nnothing was missed:        resumed []\nback after a long flight:  too long away, load everything []\nevents in memory: [ 8, 9, 10, 11, 12 ]\na number from nowhere:     unknown number, load everything []"
+},
+"rust": {
+"sha": "b021de291a6b3b5d",
+"out": "Asha has seen up to number 3, then her line breaks\nback after a short tunnel: resumed [(4, \"bring tea\"), (5, \"and cups\")]\nnothing was missed:        resumed []\nback after a long flight:  too long away, load everything []\nevents in memory: [8, 9, 10, 11, 12]\na number from nowhere:     unknown number, load everything []"
+},
+"typescript": {
+"sha": "282cc053536638e4",
+"out": "Asha has seen up to number 3, then her line breaks\nback after a short tunnel: resumed [ [ 4, 'bring tea' ], [ 5, 'and cups' ] ]\nnothing was missed:        resumed []\nback after a long flight:  too long away, load everything []\nevents in memory: [ 8, 9, 10, 11, 12 ]\na number from nowhere:     unknown number, load everything []"
+}
+},
+"sse": {
+"go": {
+"sha": "ad86e53c60f4492e",
+"out": "first connection\n   event 1: order 12 is paid\n   event 2: order 12 is packed\n   the tunnel begins, the line is dead\nsecond connection, with Last-Event-ID: 2\n   event 3: order 12 is on the way\n   event 4: order 12 is at the door\n   event 5: order 12 is delivered\n   a comment: nothing new, but the line is alive\nlast event seen: 5"
+},
+"java": {
+"sha": "c0d2ca6aa4fa3ee8",
+"out": "first connection\n   event 1: order 12 is paid\n   event 2: order 12 is packed\n   the tunnel begins, the line is dead\nsecond connection, with Last-Event-ID: 2\n   event 3: order 12 is on the way\n   event 4: order 12 is at the door\n   event 5: order 12 is delivered\n   a comment: nothing new, but the line is alive\nlast event seen: 5"
+},
+"javascript": {
+"sha": "c4d81e79ef70e59a",
+"out": "first connection\n   event 1: order 12 is paid\n   event 2: order 12 is packed\n   the tunnel begins, the line is dead\nsecond connection, with Last-Event-ID: 2\n   event 3: order 12 is on the way\n   event 4: order 12 is at the door\n   event 5: order 12 is delivered\n   a comment: nothing new, but the line is alive\nlast event seen: 5"
+},
+"rust": {
+"sha": "a1590f09acfc2c95",
+"out": "first connection\n   event 1: order 12 is paid\n   event 2: order 12 is packed\n   the tunnel begins, the line is dead\nsecond connection, with Last-Event-ID: 2\n   event 3: order 12 is on the way\n   event 4: order 12 is at the door\n   event 5: order 12 is delivered\n   a comment: nothing new, but the line is alive\nlast event seen: 5"
+},
+"typescript": {
+"sha": "94ee3ccc5cd0daa5",
+"out": "first connection\n   event 1: order 12 is paid\n   event 2: order 12 is packed\n   the tunnel begins, the line is dead\nsecond connection, with Last-Event-ID: 2\n   event 3: order 12 is on the way\n   event 4: order 12 is at the door\n   event 5: order 12 is delivered\n   a comment: nothing new, but the line is alive\nlast event seen: 5"
+}
+},
+"storm": {
+"go": {
+"sha": "0d4af6d63b79e914",
+"out": "all at once:       60,000 in the first second\nspread over   5 s: 12,080 in the worst second, on average 12,000\nspread over  30 s:  2,079 in the worst second, on average 2,000\nspread over 120 s:    562 in the worst second, on average 500\ntime the login service needs in any case: 30 s",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "16f555ec90cac3c1",
+"out": "all at once:       60,000 in the first second\nspread over   5 s: 12,094 in the worst second, on average 12,000\nspread over  30 s:  2,066 in the worst second, on average 2,000\nspread over 120 s:    558 in the worst second, on average 500\ntime the login service needs in any case: 30 s",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "ae86d4706d939ea5",
+"out": "all at once:       60,000 in the first second\nspread over   5 s: 12,145 in the worst second, on average 12,000\nspread over  30 s:  2,098 in the worst second, on average 2,000\nspread over 120 s:    553 in the worst second, on average 500\ntime the login service needs in any case: 30 s",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "61fac841d6a65de9",
+"out": "all at once:       60,000 in the first second\nspread over   5 s: 12,178 in the worst second, on average 12,000\nspread over  30 s:  2,090 in the worst second, on average 2,000\nspread over 120 s:    558 in the worst second, on average 500\ntime the login service needs in any case: 30 s",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "cce6ddf012b07648",
+"out": "all at once:       60,000 in the first second\nspread over   5 s: 12,145 in the worst second, on average 12,000\nspread over  30 s:  2,098 in the worst second, on average 2,000\nspread over 120 s:    553 in the worst second, on average 500\ntime the login service needs in any case: 30 s",
+"run": true,
+"step": true
+}
+},
+"ws": {
+"go": {
+"sha": "887e789d6e81ee8d",
+"out": "HTTP/1.1 403 Forbidden | \nHTTP/1.1 101 Switching Protocols | Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nclient sends the bytes 81 82 37 fa 21 3d 7f 93\nserver got 'Hi', masked: true\nclient gets (1, 'You said Hi')\nclient gets a ping with 42\nserver got a pong with 42\nclient gets a close with code 1000\noverhead of a frame with 100 bytes from the server: 2 bytes"
+},
+"java": {
+"sha": "eb61ce7e3c72ea14",
+"out": "HTTP/1.1 403 Forbidden | \nHTTP/1.1 101 Switching Protocols | Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nclient sends the bytes 81 82 37 fa 21 3d 7f 93\nserver got 'Hi', masked: true\nclient gets (1, 'You said Hi')\nclient gets a ping with 42\nserver got a pong with 42\nclient gets a close with code 1000\noverhead of a frame with 100 bytes from the server: 2 bytes"
+},
+"javascript": {
+"sha": "b416ba8b9051d9e0",
+"out": "HTTP/1.1 403 Forbidden | \nHTTP/1.1 101 Switching Protocols | Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nclient sends the bytes 81 82 37 fa 21 3d 7f 93\nserver got 'Hi', masked: true\nclient gets (1, 'You said Hi')\nclient gets a ping with 42\nserver got a pong with 42\nclient gets a close with code 1000\noverhead of a frame with 100 bytes from the server: 2 bytes"
+},
+"rust": {
+"sha": "4c3fade053704866",
+"out": "HTTP/1.1 403 Forbidden | \nHTTP/1.1 101 Switching Protocols | Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nclient sends the bytes 81 82 37 fa 21 3d 7f 93\nserver got 'Hi', masked: true\nclient gets (1, 'You said Hi')\nclient gets a ping with 42\nserver got a pong with 42\nclient gets a close with code 1000\noverhead of a frame with 100 bytes from the server: 2 bytes"
+},
+"typescript": {
+"sha": "98477afe2db86582",
+"out": "HTTP/1.1 403 Forbidden | \nHTTP/1.1 101 Switching Protocols | Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nclient sends the bytes 81 82 37 fa 21 3d 7f 93\nserver got 'Hi', masked: true\nclient gets (1, 'You said Hi')\nclient gets a ping with 42\nserver got a pong with 42\nclient gets a close with code 1000\noverhead of a frame with 100 bytes from the server: 2 bytes"
+}
+}
+}

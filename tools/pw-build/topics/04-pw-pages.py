@@ -658,62 +658,128 @@ DG = {
 }
 
 PARTS = [
-    part('navigate', '🧭', 'Going to pages and waiting for them', f'''
-<p><code>{by(java='page.navigate(url)', py='page.goto(url)', js='page.goto(url)')}</code> opens an address and waits until the page has loaded. You can say how far it should wait with the <code>waitUntil</code> option.</p>
+    part('navigate', '🧭', 'Going to pages and waiting for them', '''
+<h3>When has a train arrived</h3>
+<p>You are fetching your grandmother from the station. When has she arrived? When you can see the train? When it stops? When the doors open? When she is standing in front of you with her suitcase? All of these are &ldquo;arrived&rdquo;, and for you only the last one counts.</p>
+<p>With a web page it is the same. It doesn&rsquo;t arrive all at once. First comes a sign of life from the server. Then the text. Then the pictures. Then small programs fetch the rest, the list with the products, the number in the cart. So when somebody says &ldquo;wait until the page is there&rdquo;, you have to ask: which there?</p>
 <div class="viz" data-viz="flow" data-k="load"></div>
-<p>A relative address such as <code>/login</code> is joined to the base URL from the config. Many pages also move on by themselves after a click, for example after signing in. Then you wait for the new address.</p>
+<p>Press Play and follow the stations. If you say nothing, Playwright waits until the fourth, &ldquo;load&rdquo;, so until the pictures and the styles have come. That is right in most cases. The third is enough if you are in a hurry and the pictures don&rsquo;t interest you. And with the last there is a warning: wait until nobody says anything any more. On many pages that never happens. A small chat window asks every five seconds whether there is anything new. It is as if you wanted to leave a party only when nobody was talking any more.</p>
 [[nav]]
-{tip('Do not wait for the network to go quiet. A chat widget or analytics script can keep it busy forever. Wait for what the user is waiting for: a URL, a heading or a message. Every check with expect already waits.', 'warn')}
+<p>A test for walking around. It signs in, and then something happens that you see very often: the page moves on by itself. So the test waits until the address ends in <code>/products</code>. The two stars in front of it mean &ldquo;whatever is there&rdquo;. Then it goes back, forward, and loads once more, as you do with the arrows at the top left.</p>
+<p>In the output you see each stop with its address. And look at how the address is checked: only the end. If tomorrow the shop is running at another address, the test doesn&rsquo;t mind.</p>
+<p>You write only <code>/login</code> and not the whole address, because the front part is in the settings. This is like saying &ldquo;third floor&rdquo; when everybody knows which building is meant.</p>
+''' + str(tip('Do not wait for the network to go quiet. A chat widget or analytics script can keep it busy forever. Wait for what the user is waiting for: a URL, a heading or a message. Every check with expect already waits.', 'warn')) + '''
+<p>So what should you wait for? For what a person would wait for. Nobody sits in front of a page and thinks: &ldquo;The network is quiet now.&rdquo; They think: &ldquo;Ah, there is my name.&rdquo; So check that the name is there. The check waits by itself, and in many cases you don&rsquo;t need anything else.</p>
+<p class="key">Opening an address waits until the page has loaded. After that wait for what a person would wait for, a new address, a heading or a message, and not for the network to be quiet.</p>
 ''', easy=True, kw=['goto', 'navigate', 'waitUntil', 'waitForURL', 'goBack', 'reload', 'toHaveURL']),
 
-    part('frames', '🖼️', 'Iframes', f'''
-<p>An iframe is a web page inside a web page. Payment forms, maps, videos and chat windows often live in iframes, because another company serves them. A locator on the main page does not see inside an iframe, so you step into it first.</p>
+    part('frames', '🖼️', 'Iframes', '''
+<h3>The bank counter inside the supermarket</h3>
+<p>In some supermarkets there is a small bank counter in the corner. It belongs to a different company. It has its own staff, its own door and its own camera. If you ask the cashier of the supermarket what is happening behind that glass, they will shrug their shoulders.</p>
+<p>On web pages there are such corners too. They are called iframes. A page inside a page. When you pay with a card, the field for the number is often one of these. This is on purpose: the shop isn&rsquo;t supposed to see your number. The bank comes with its own counter and only reports at the end: &ldquo;Paid.&rdquo;</p>
+<p>For your test this means: if it asks the shop for the field with the card number, the shop says &ldquo;there isn&rsquo;t one&rdquo;. You can see it with your own eyes, and still it isn&rsquo;t found. Almost everybody loses an hour to this once. So remember: if you can see something and the test can&rsquo;t, ask yourself whether you are standing in front of a counter of another company.</p>
 [[walkframe]]
+<p>Walk through it slowly. In the second step the test first goes to the counter and only then looks for the field. In the last step it is outside again, because the message about the payment is in the shop and not at the counter.</p>
 [[frame]]
-{tip('Most real payment iframes come from another domain. Playwright handles that the same way, which older tools could not do easily. In tests, many teams use the payment company test card numbers, such as 4111 1111 1111 1111, in their sandbox.', 'life')}
+<p>In the first test the counter gets a name, <code>payment</code>, and after that everything reads as usual. &ldquo;At the counter, the field with the label Card number.&rdquo; In the second test there is another way in: first look for the glass box itself, by its title, and then step inside. Both do the same.</p>
+<p>The second test is the more important one for the shop. A card number with only four digits has to be refused, and in a friendly way. With paying, the mistakes are what the test is about. If everything goes right, everybody is happy anyway.</p>
+''' + str(tip('Most real payment iframes come from another domain. Playwright handles that the same way, which older tools could not do easily. In tests, many teams use the payment company test card numbers, such as 4111 1111 1111 1111, in their sandbox.', 'life')) + '''
+<p>The number 4111 1111 1111 1111 is worth remembering. It isn&rsquo;t anybody&rsquo;s card. Payment companies have agreed on such numbers for practising. Never use a real one in a test, not even your own. Tests are stored, they are copied, they turn up in reports, and in the end thirty people know it.</p>
+<p class="key">An iframe is a page within the page, often from another company. Step into it first and then look for the element inside. What is outside, you look for on the page again.</p>
 ''', easy=True, kw=['iframe', 'frameLocator', 'contentFrame', 'frames', 'payment form']),
 
-    part('dialogs', '💬', 'Alerts, confirms and prompts', f'''
-<p>Browser dialogs stop the page until someone answers. Playwright answers for you: with no handler, it dismisses them. To accept or to type an answer, register a handler <b>before</b> the click that opens the dialog.</p>
+    part('dialogs', '💬', 'Alerts, confirms and prompts', '''
+<h3>The colleague in the doorway</h3>
+<p>You are in the middle of something. A colleague puts their head round the door and says: &ldquo;Shall I throw this away?&rdquo; Until you answer, they stand there, and you can&rsquo;t go on working. It is the same with the small grey windows that the browser itself opens. &ldquo;Are you sure?&rdquo; Everything stands still until somebody presses a button.</p>
+<p>For a test this would be the end. It would stand there for ever, because there is nobody who presses. So Playwright has made a rule: if you haven&rsquo;t said anything, it answers &ldquo;no&rdquo; and goes on.</p>
+<p>This rule is polite, but it has a consequence that surprises people. You write a test that deletes something. You click on &ldquo;Delete account&rdquo;. No error comes. And the account is still there. The browser had asked, and Playwright had said no for you.</p>
 [[dialog]]
-{table(['Dialog', 'Opened by', 'accept()', 'dismiss()'], [
+<p>Three tests, three answers. The first shows exactly this surprise. In the second somebody has been told beforehand: &ldquo;If a question comes, read it out to me and then say yes.&rdquo; Below you can read it: &ldquo;Delete your account forever?&rdquo; In the third a text is typed into the question.</p>
+<p>Again it is about the order. The instruction for the answer comes first and then the click. The colleague can&rsquo;t wait in the doorway until you have thought about what you would say.</p>
+<p>In the third test it says <code>once</code>. That means: only for the next question. After that the usual rule applies again. If you write <code>on</code>, it applies to all the questions from now on. If you delete three things and only want to agree to the first, that makes a difference.</p>
+''' + str(table(['Dialog', 'Opened by', 'accept()', 'dismiss()'], [
     ['alert', '<code>alert(msg)</code>', 'closes it', 'closes it'],
     ['confirm', '<code>confirm(msg)</code>', 'the page gets true', 'the page gets false'],
     ['prompt', '<code>prompt(msg, default)</code>', 'the page gets your text', 'the page gets null'],
     ['beforeunload', 'leaving a page with unsaved changes', 'leave the page', 'stay on the page'],
-])}
+])) + '''
+<p>Look at the second row. The page only learns &ldquo;true&rdquo; or &ldquo;false&rdquo; from the question. What it makes of this is its own business. This is why a good test doesn&rsquo;t check that the window came but what happened afterwards.</p>
+<p>One more thing: many modern pages don&rsquo;t use these grey windows any more but draw a nice box of their own. You can see it immediately, because it has the colours of the shop. Such a box is a perfectly normal part of the page. For it you don&rsquo;t need any of this, you simply click on its button.</p>
+<p class="key">The browser&rsquo;s own question windows stop the page. Without an instruction Playwright answers with cancel. So say before the click how the question should be answered.</p>
 ''', kw=['dialog', 'alert', 'confirm', 'prompt', 'accept', 'dismiss', 'onDialog']),
 
-    part('files', '📁', 'Downloads and uploads', f'''
-<p>A download is an event, like a popup. Start waiting first, then click, then use the download object.</p>
+    part('files', '📁', 'Downloads and uploads', '''
+<h3>The parcel at the front door</h3>
+<p>A parcel doesn&rsquo;t come when you call for it. You order it, then at some point the bell rings, and then you have it in your hand. If you are in the shower when it rings, it is gone again.</p>
+<p>A download is a parcel. You click, and at some point the file comes. So first listen for the bell, then order.</p>
 [[download]]
-<p>For uploads, put the files straight into the file input. You never deal with the operating system file window.</p>
+<p>You already know the pattern from the last chapter with the new window: hands up, click, catch. What you catch is the parcel. You can read the name on it, <code>orders-report.csv</code>. You can open it and look inside. And you should do that. Many tests only check that something was downloaded. But an empty file with the right name is also a file. This one looks at the first line and compares: <code>order,total</code>.</p>
+<p>What happens to the parcel afterwards? Playwright puts it into a temporary corner and throws it away when the test is over. If you want to keep it, store it somewhere.</p>
+<p>And now in the other direction. You want to send something.</p>
 [[upload]]
-{tip('Some pages hide the real file input and open the file window from a pretty button. Then wait for the file chooser event: <code>page.waitForEvent(\'filechooser\')</code> in JavaScript, <code>page.expect_file_chooser()</code> in Python or <code>page.waitForFileChooser(...)</code> in Java, and call <code>setFiles</code> on it.', 'tip')}
+<p>When a person uploads a photo, a window of the operating system opens with all the folders. Playwright can&rsquo;t see that window, because it doesn&rsquo;t belong to the browser. So it goes round it and puts the file straight into the field. The page can&rsquo;t tell the difference.</p>
+<p>Isn&rsquo;t it nice that there are no pictures at all in this test? They are made up in the memory, &ldquo;fake picture 1&rdquo;. For the page it is enough that there is something with a name and a type. In this way your project doesn&rsquo;t need a folder with sample pictures that nobody dares to delete after three years. But if the page looks inside the picture, for example because it makes a small preview, then you need a real one.</p>
+''' + str(tip('Some pages hide the real file input and open the file window from a pretty button. Then wait for the file chooser event: <code>page.waitForEvent(\'filechooser\')</code> in JavaScript, <code>page.expect_file_chooser()</code> in Python or <code>page.waitForFileChooser(...)</code> in Java, and call <code>setFiles</code> on it.', 'tip')) + '''
+<p>Try the unpleasant cases as well. A file that is too large. A text file where a photo was wanted. A name with an umlaut or with a blank in it. No file at all. This is where people come to grief, and hardly anybody tries it by hand.</p>
+<p class="key">With a download you listen first and click afterwards, and then you look inside the file. With an upload you put the file straight into the field, without the window of the operating system.</p>
 ''', kw=['download', 'upload', 'setInputFiles', 'suggestedFilename', 'saveAs', 'file chooser']),
 
-    part('events', '📡', 'Listening to what the page does', f'''
-<p>A page fires events while you test it: console messages, uncaught errors, network requests and responses, new popups, dialogs and downloads. Listening to them lets a test notice problems the screen does not show.</p>
+    part('events', '📡', 'Listening to what the page does', '''
+<h3>The ear on the engine</h3>
+<p>A mechanic drives round the block with you. You say: &ldquo;Everything&rsquo;s fine, it&rsquo;s driving.&rdquo; The mechanic says: &ldquo;Quiet a moment. Do you hear that clicking?&rdquo; You hadn&rsquo;t heard it. In three weeks you would have.</p>
+<p>A page can look fine and still be clicking inside. A small program in it has failed, but the picture is there and the button works. The customer notices nothing. Until they press precisely the button that this program was responsible for.</p>
+<p>The page says such things. It only says them in a place where hardly anybody looks, in the console. Playwright can listen.</p>
 [[events]]
-{table(['Event', 'Tells you', 'Typical use'], [
+<p>The test keeps a list of everything that the page says. In the output there are two entries, a harmless one and a warning: &ldquo;Coupon expires soon&rdquo;. Then a button is pressed that breaks something, and the test catches the mistake: &ldquo;Price service is down&rdquo;. On the page itself nothing of this was to be seen.</p>
+<p>In this test there is also a listener for calls to the server. It didn&rsquo;t print anything, because this page doesn&rsquo;t call anybody. That is an answer too.</p>
+''' + str(table(['Event', 'Tells you', 'Typical use'], [
     ['console', 'a message the page logged', 'fail on <code>console.error</code>, debug a test'],
     ['pageerror', 'an error nothing caught', 'fail the test on broken JavaScript'],
     ['request and response', 'every network call', 'check an API was called, count calls'],
     ['popup, download, dialog', 'a new tab, a file, a dialog', 'handle it in the test'],
     ['close, crash', 'the page closed or crashed', 'clean up, report a crash'],
-])}
-{tip('Many companies add one shared fixture that collects page errors and fails any test that had one. It finds JavaScript bugs on pages nobody wrote a check for.', 'pro')}
+])) + '''
+<p>You won&rsquo;t use the whole list. The first two rows are the ones that are worth it. The third becomes important in chapter 11, where it is about what the page and the server say to each other.</p>
+''' + str(tip('Many companies add one shared fixture that collects page errors and fails any test that had one. It finds JavaScript bugs on pages nobody wrote a check for.', 'pro')) + '''
+<p>That is one of the best ideas in this chapter, and it costs you ten lines. A single listener for all the tests. Every test that you have already written, about signing in, about searching, about paying, checks from now on in passing that nothing breaks underneath. In the first week you will probably find three mistakes that have been there for months. And some that come from advertising and can&rsquo;t be helped. For these you make a short list of exceptions. Keep it short.</p>
+<p class="key">Pages report errors in the console that nobody sees on the screen. A shared listener that turns every uncaught error into a red test finds them in passing.</p>
 ''', kw=['events', 'console', 'pageerror', 'request', 'response', 'listener']),
 
-    part('evaluate', '🧪', 'Running code inside the page', f'''
-<p>Sometimes you need something the page knows but does not show: a value in storage, a count, a computed style. <code>evaluate</code> runs a JavaScript function inside the page and brings the result back to your language. <code>addInitScript</code> runs code before the page's own scripts, which is useful to set a flag or fake something before the app starts.</p>
+    part('evaluate', '🧪', 'Running code inside the page', '''
+<h3>The note through the letter box</h3>
+<p>You are standing outside a locked house and would like to know something that you can&rsquo;t see through the window. How warm is it in there? You could push a note through the letter box: &ldquo;Please read the thermometer and write the number on this.&rdquo; Somebody inside does it and pushes the note back out.</p>
+<p>This is what <code>evaluate</code> does. Your test is outside. The page is inside. You send in a small piece of code, it is carried out in there, and only the result comes back.</p>
 [[eval]]
-{tip('Use evaluate to read and to prepare, not to click. A click done with JavaScript skips the waiting and the visibility checks that make Playwright tests reliable, and it can pass on a button a real user could never press.', 'warn')}
+<p>Three notes. The first asks for the title, the number of cards and a value. The second takes something along: two numbers, which are added up inside, 20 plus 199. The third is about one single element: what kind of element are you? An input.</p>
+<p>Why do you have to send the two numbers along explicitly? Because the person inside can&rsquo;t look out. They don&rsquo;t know what is written on your desk. If you use a name from your test in the note, they say &ldquo;I don&rsquo;t know that&rdquo;. This is the most frequent mistake here.</p>
+<p>And the first line in the test is something special: <code>addInitScript</code>. That is somebody who goes in before everybody else. Before the page has done anything, a flag is already on the table. Many teams use this to switch off a cookie notice or to turn off animations.</p>
+''' + str(tip('Use evaluate to read and to prepare, not to click. A click done with JavaScript skips the waiting and the visibility checks that make Playwright tests reliable, and it can pass on a button a real user could never press.', 'warn')) + '''
+<p>You could also click this way. You push in a note: &ldquo;Press the button.&rdquo; The person inside does it, even if the button is behind a cupboard, is grey or can&rsquo;t be seen. Your test is green. But a real customer could never have pressed it. So you would have checked something that doesn&rsquo;t exist. Use the note for reading and for preparing. Everything that a person does with their hand, do from outside.</p>
+<p class="key">With evaluate you run a small piece of code in the page and get the result back. It is meant for reading and preparing, not for clicking, because it skips all the checks.</p>
 ''', kw=['evaluate', 'addInitScript', 'javascript', 'evaluateHandle']),
 
-    part('shadow', '🌑', 'Shadow DOM and web components', f'''
-<p>Web components hide their insides in a shadow root, so <code>document.querySelector</code> cannot find them. Design systems such as Salesforce Lightning and many company component libraries use them. Playwright locators look inside open shadow roots automatically.</p>
+    part('shadow', '🌑', 'Shadow DOM and web components', '''
+<h3>The vending machine with the glass front</h3>
+<p>You can see the bar of chocolate in the machine. You can&rsquo;t touch it, there is glass in front of it. Whoever built the machine wanted it like that, so that nobody pushes things about in there. But there is a button outside, and it works.</p>
+<p>Some building blocks on web pages are built like this. They keep their insides to themselves, so that the colours of the page don&rsquo;t mix with theirs. This is called shadow DOM. Large companies build whole sets of such blocks and use them everywhere.</p>
+<p>For older tools this was a wall. You could see the button and couldn&rsquo;t get at it. For Playwright it is a pane of glass that it can reach through.</p>
 [[shadow]]
+<p>There are two reviews on the page, each in a block of its own. The test looks for the one by Asha, and in it for the button &ldquo;Helpful&rdquo;, just as if there were no glass. You don&rsquo;t have to do anything for it. Only one thing doesn&rsquo;t work: XPath. In the last two lines of the output it finds nothing, while CSS finds both buttons. If you take over old tests with long XPaths, this is one of the reasons why some of them suddenly find nothing.</p>
+<p>There is a second kind, the closed one, where the pane is really shut. It is rare. If you come across it, talk to the developers. A block that no test can get at usually can&rsquo;t be used by a screen reader either.</p>
+<h3>A second example: the campsite on the River Tay</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Aberfeldy in Scotland, Morven runs a small campsite. Whoever books on her page has to do five things: choose the dates, tick that they have read the rules, upload a photo of the dog if they bring one, pay a deposit by card, and at the end download a PDF with the code for the gate.</p>
+<p>Her partner Struan writes a test for it. After an hour it is through choosing the dates. Then it doesn&rsquo;t find the field for the card. He can see it. He tries out seven different descriptions. In the evening he shows Morven. &ldquo;That&rsquo;s not ours,&rdquo; she says at once. &ldquo;That bit is from the bank. I had to paste it in.&rdquo; Struan sighs and lets the test go to the counter first. It works.</p>
+<p>The photo of the dog goes well, too well. The test uploads an empty file that is called <code>dog.jpg</code>, and the page says &ldquo;What a lovely dog!&rdquo; Morven laughs about it for a long time. Then she stops laughing. &ldquo;Has anybody noticed that?&rdquo; She looks through the last bookings. Among 40 dogs there are three that you can&rsquo;t open.</p>
+<p>Then the PDF. The test waits for the parcel, it comes, it has the right name. Green. &ldquo;What does it say?&rdquo; asks Morven. Struan hadn&rsquo;t looked. He lets the test read it. It says &ldquo;Gate code:&rdquo; and then nothing. The code only came when you had already been signed in once before. For all new guests there was a gap. They had always phoned, and Morven had thought: people simply don&rsquo;t read.</p>
+<p>At the very end Struan puts his ear to the engine. He lets the test collect everything that the page complains about. There are four messages. Three come from a map that nobody needs any more. The fourth comes from the cancel button. It asks &ldquo;Do you really want to cancel?&rdquo;, and whatever you answer, it cancels.</p>
+<p>&ldquo;I&rsquo;ve never tried that,&rdquo; says Morven. &ldquo;Who cancels?&rdquo;</p>
+<h3>A wrong belief: if the test has gone through, the page is fine</h3>
+<p>A test only looks where you send it. Struan&rsquo;s first test went all the way from the front to the back and was green, and the PDF was empty. Green means: what I checked was right. It doesn&rsquo;t mean: everything is right. So ask yourself with every test: could it also be green if something important was broken? If the answer is yes, a check is missing. That is the best question that you can ask about a test, and it takes ten seconds.</p>
+<h3>What you should take with you</h3>
+<p>Wait for what a person would wait for. A field that you can see and the test can&rsquo;t is often inside an iframe. Question windows, downloads and new windows are all the same game: first get ready, then click, then catch. Look inside the file and not only at its name. Listen to what the page says quietly. Use code inside the page for reading and not for clicking. And components behind glass are no obstacle for Playwright.</p>
+<p>Something for today: open the developer tools of your browser with F12, go to the console and surf for ten minutes on pages that you know. Count the red lines. Most of them nobody has ever read.</p>
+<p class="key">Playwright&rsquo;s locators look inside open shadow roots by themselves. XPath doesn&rsquo;t, which is one more reason to describe elements by role and text.</p>
 ''', kw=['shadow dom', 'web components', 'custom element', 'xpath']),
 ]
 

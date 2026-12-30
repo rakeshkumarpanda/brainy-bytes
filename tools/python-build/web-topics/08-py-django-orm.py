@@ -509,11 +509,16 @@ def load(model, rows):
 '''
 
 K.lesson('idea', 'The ORM: asking the database in Python', f'''
+<h3>The interpreter at the conference table</h3>
+<p>Two business partners sit at a table. One speaks only Portuguese, the other only Finnish. Between them sits an interpreter. The one says a sentence, and the other hears it in their own language. A good interpreter is hardly noticed after ten minutes. One believes that one is talking to each other directly.</p>
+<p>But a sensible person remembers that the interpreter is there. Every sentence takes a little time. And whoever asks for fifty small things one at a time, instead of all of them in one sentence, sits there until the evening.</p>
+<p>The ORM of Django is this interpreter. You speak Python, the database speaks SQL. This chapter shows you how to speak well with an interpreter: what you can say, what becomes of it, and how you avoid the fifty small sentences.</p>
 {src('Django 6.1 documentation: making queries, the QuerySet API, aggregation, query expressions, database access optimization, migrations, forms and ModelForms, validation, authentication and permissions, transactions and testing tools.')}
 {wwh('An <b>ORM</b> (object relational mapper) lets you read and change database rows as Python objects. In Django you write Book.objects.filter(year__gte=1900) and Django writes, sends and reads the SQL for you.',
      'Writing SQL by hand for every page is slow, easy to get wrong and easy to make unsafe. Each database (SQLite, PostgreSQL, MySQL) also speaks a slightly different SQL. And the code that turns rows into objects is the same boring work every time.',
      'A QuerySet collects your conditions step by step and runs one SQL query only when you read the results. Values always travel as parameters, so input cannot change the SQL. The same Python works on every supported database, and migrations keep the tables in step with the models.')}
 {viz('pydjangoorm')}
+<p>Take the lazy QuerySet first. You say sentence after sentence, and the interpreter writes along but says nothing yet. Only when you really want to see an answer does he translate the whole thing in one go. Then take the N + 1 problem and count the journeys.</p>
 {versus('Three ways to talk to a database from Python', ['', 'Raw SQL (sqlite3)', 'Django ORM', 'SQLAlchemy'], [
     ['You write', 'SQL text with ? placeholders', 'Book.objects.filter(...)', 'select(Book).where(...) or the ORM'],
     ['Changes to tables', 'ALTER TABLE by hand', 'makemigrations and migrate', 'Alembic'],
@@ -524,7 +529,15 @@ K.lesson('idea', 'The ORM: asking the database in Python', f'''
 ''', kw=['ORM', 'QuerySet', 'SQL', 'lazy evaluation', 'SQLAlchemy', 'raw SQL', 'database'])
 
 K.lesson('queries', 'QuerySets: filter, Q, F, aggregate and annotate', f'''
+<h3>An order that has not been handed in yet</h3>
+<p>In a café you write on a slip: a coffee. Then you add: with milk. Then: to take away. As long as the slip is lying in front of you, nobody is making anything. Only when you hand it over does the machine start.</p>
+<p><code>Book.objects.filter(...).exclude(...).order_by(...)</code> is such a slip. It is called a QuerySet. You can add to it, pass it on, add something else. The database hears nothing of it. Only when somebody loops over it, counts it or prints it is it sent off, as one single, complete question.</p>
 {run('orm_queries')}
+<p>Let us go through the output.</p>
+<p>The first builds and then reads. &ldquo;since 1900, not sold out, the most expensive first.&rdquo; Dune Messiah has a stock of 0 and is missing. One question to the database, not three.</p>
+<p>With <code>Q</code> you can say &ldquo;or&rdquo;. Several conditions in a <code>filter</code> are always joined with &ldquo;and&rdquo;. For &ldquo;from the UK, or science fiction with more than three in stock&rdquo; you need <code>Q(...) | Q(...)</code>. The <code>~</code> means &ldquo;not&rdquo;.</p>
+<p>With <code>F</code> one column talks to another. <code>price__gt=F("stock") * 2</code> means: the price is higher than twice the stock. Both are in the same row, and the comparison is made in the database.</p>
+<p><code>aggregate</code> gives one answer for everything: five books, average price 7.70, twenty in stock. <code>annotate</code> gives one answer per row: for each author the number of their books.</p>
 {table(['Tool', 'Example', 'SQL it becomes'], [
     ['filter and exclude', 'filter(year__gte=1900).exclude(stock=0)', 'WHERE year &gt;= 1900 AND NOT stock = 0'],
     ['Lookups', 'title__icontains="dune", year__in=[1965, 1969], author__country="UK"', 'LIKE, IN, a JOIN to author'],
@@ -541,10 +554,22 @@ K.lesson('queries', 'QuerySets: filter, Q, F, aggregate and annotate', f'''
     'aggregate returned one dict. annotate gave every author an n, and filter(n__gte=2) after it became HAVING.',
     'The printed SQL shows the LEFT OUTER JOIN, GROUP BY and HAVING that Django wrote.'])}
 {note('The QuerySet keeps the rows it read. Looping twice over the same QuerySet runs one query, but calling filter() again builds a new QuerySet and runs new SQL. Save a QuerySet in a variable when you need it twice.', 'tip')}
+<h3>Why F saves money</h3>
+<p>Look at the line <code>update(stock=F("stock") + 10)</code>. One could also write: fetch the book, add 10 in Python, save. You know what happens if two people do this at the same time. Both read 2, both write 12, and ten books have disappeared from the count. It is the shopping list on the fridge again. With <code>F</code> you do not send the result but the instruction: &ldquo;Add ten to whatever is there.&rdquo; The database does it in one step, and nobody gets in between.</p>
+<h3>Fetching only what one needs</h3>
+<p>Often one gets whole books although one only needs the titles. With ten books it does not matter. If each book has a full text of a hundred pages in it, it does.</p>
+<p>There are three ways of ordering less. <code>values_list("title", flat=True)</code> gives plain texts and no objects. <code>only("title", "year")</code> gives objects in which the rest is missing, and as soon as you ask for something that is missing, it is fetched afterwards, one by one. This is a trap. And <code>exists()</code> does not fetch anything but only answers whether there is one. For &ldquo;does this person already have an order&rdquo; it is the right one, because the database may stop at the first hit.</p>
+<p>It is as in the library. If you only want to know whether they have a certain book, you ring up. You do not have it brought to your home.</p>
 ''', kw=['filter', 'exclude', 'lookups', 'Q objects', 'F expressions', 'aggregate', 'annotate', 'Count', 'Avg', 'values', 'ManyToManyField', 'distinct', 'HAVING'])
 
 K.lesson('nplus1', 'Fast queries: the N + 1 problem', f'''
+<h3>The postman with one letter</h3>
+<p>A postman has 20 letters for one street. He takes the first out of the post office, walks to number 1, puts it in the box and goes back. He takes the second, walks to number 2 and goes back. In the evening his feet hurt, and the letters were not heavy at all.</p>
+<p>This is the most famous performance problem of all the ORMs in the world. It is called N + 1.</p>
 {run('n_plus_one')}
+<p>A plain loop over 20 books that also shows the author: 21 questions. One for the list, and then one for each author. There is no error message, no warning. The code is short and looks beautiful. That is what makes it so treacherous.</p>
+<p>With <code>select_related("author")</code> it is one. The interpreter asks: &ldquo;All the books, and please put the author next to each of them.&rdquo; That is a JOIN.</p>
+<p>With tags this does not work, because a book has several. There <code>prefetch_related("tags")</code> helps: two questions. First all the books, then in one go all the tags belonging to them, and Python puts them together.</p>
 {versus('select_related and prefetch_related', ['', 'select_related("author")', 'prefetch_related("tags")'], [
     ['Works for', 'ForeignKey and OneToOne (one related row)', 'ManyToMany and the reverse of a ForeignKey (many rows)'],
     ['How', 'One query with a JOIN', 'One extra query with WHERE id IN (...), joined in Python'],
@@ -559,11 +584,22 @@ K.lesson('nplus1', 'Fast queries: the N + 1 problem', f'''
     ['bulk_create, bulk_update', 'Many rows in one query'],
     ['db_index=True or Meta.indexes', 'An index makes filters and order_by on that column fast'],
     ['iterator()', 'Streams a huge QuerySet without keeping it all in memory']])}
+<h3>How you notice it</h3>
+<p>You do not notice it at home. There are 20 books in your test database, and 21 questions take 20 milliseconds. In real operation there are 5,000, and the page needs eight seconds. Therefore count and do not feel. The tool <code>django-debug-toolbar</code> shows the number at the edge of every page. If it is larger than about ten, look closely. If it grows with the amount of data, you have found one.</p>
 {note('In tests, assertNumQueries(n) fails when a change adds queries, so an N + 1 problem cannot sneak back in. In development, django-debug-toolbar shows every query of a page.', 'exam')}
+<h3>When two people want the last one</h3>
+<p>Two visitors press &ldquo;Reserve&rdquo; at the same moment for the last place. Both requests read: one is free. Both write: reserved. There are now two people for one seat.</p>
+<p>The database can prevent this if one tells it to. With <code>select_for_update()</code> within <code>transaction.atomic()</code> the first one takes the row and holds on to it until it has finished. The second one waits for a tiny moment, then reads anew and sees: none free. In a changing room it is the bolt on the door. It does not make anybody faster, but nobody bursts in on anybody else.</p>
+<p>Even simpler and often better is a rule in the database itself: a <code>UniqueConstraint</code> on seat and performance. Then the second one gets an error, no matter how the program was written. Rules that must never be broken belong in the database, because everybody goes past there, including the script that somebody will write next year in a hurry.</p>
 ''', kw=['N+1 problem', 'select_related', 'prefetch_related', 'JOIN', 'only', 'defer', 'exists', 'count', 'bulk_create', 'index', 'assertNumQueries', 'CaptureQueriesContext'])
 
 K.lesson('migrations', 'Migrations: changing tables safely', f'''
+<h3>Rebuilding while people are living there</h3>
+<p>A house is to get a new bathroom. If it is empty, one tears down a wall, and that is that. If a family is living in it, one needs a plan: what comes first, where do they wash in the meantime, and what do we do if a pipe is in the way.</p>
+<p>Your database is inhabited. There are thousands of rows in it. A new column is a rebuilding in an inhabited house, and a migration is the written plan for it.</p>
 {local('migrations_demo', 'It makes a real project in a temporary folder and runs manage.py commands. Install Django first with <code>pip install django</code>.')}
+<p>The program carries out a small story.</p>
+<ul><li>Version 1: books have only a title. Two are entered.</li><li>Then each book is to have a <code>slug</code>, a short name for the address. The two old ones have none. That is why the field gets a default value, the empty text. Without this Django would ask: and what do I write for those that are already there?</li><li>With this there is a column, but it is empty. So a data migration follows, a small piece of Python that goes through all the old books and calculates the slug.</li><li>At the end the program goes back to version 1. Django undoes the steps in reverse order.</li></ul>
 {table(['Command', 'What it does'], [
     ['makemigrations', 'Compares the models with the migration files and writes a new file with the changes'],
     ['makemigrations --empty --name fill_slugs', 'An empty migration for your own code, such as a data migration'],
@@ -579,10 +615,21 @@ K.lesson('migrations', 'Migrations: changing tables safely', f'''
     'Inside RunPython use apps.get_model("books", "Book"), the model as it was at that migration, never an import of the current model.',
     'Give RunPython a reverse function (or RunPython.noop) so the migration can be undone.'])}
 {note('SQLite cannot change most column types in place, so the SQL above makes a new table, copies the rows and renames it. PostgreSQL runs a short ALTER TABLE instead. Django picks the right way for each database.', 'tip')}
+<h3>Two rules that save you grief</h3>
+<p>Migrations are files, and they belong in Git, together with the change to the model. If somebody fetches your code, they only type <code>migrate</code> and have the same database structure.</p>
+<p>And never change a migration that others have already carried out. It would be as if you rewrote the building plan after the wall has been put up. Your copy would say one thing, and in all the other houses the wall would be standing somewhere else. Write a new one that corrects the old one.</p>
+<h3>Taking something away in two steps</h3>
+<p>Adding is harmless. Removing is dangerous, because for a few seconds the old program and the new database are running at the same time. If the column has already gone and the old program is still asking for it, it crashes. So do it in two steps. First publish a program that no longer uses the column. A day later remove the column. It takes longer, and nobody notices anything. That is the point.</p>
 ''', kw=['migrations', 'makemigrations', 'migrate', 'sqlmigrate', 'showmigrations', 'data migration', 'RunPython', 'apps.get_model', 'rollback', 'default'])
 
 K.lesson('forms', 'Forms: checking what users send', f'''
+<h3>The clerk with the red pen</h3>
+<p>You hand in an application. A good clerk does not take it and throw it away three weeks later. They go through it straight away with a red pen: &ldquo;The date is missing here. This is in the future. An ISBN has 13 digits.&rdquo; You get everything back at once, together with what you have already written.</p>
+<p>In Django this clerk is a form.</p>
 {run('forms_demo')}
+<p>The first application has two mistakes, and both are reported at the same time. The second is right, and look at what became of it: the blanks around &ldquo;Ann&rdquo; have gone, and &ldquo;42&rdquo; has become the number 42. In <code>cleaned_data</code> there is only what has been checked and tidied. From then on use nothing else.</p>
+<p>The <code>BookForm</code> below it did not have to list its fields. It reads them from the model: 40 characters, unique, a number. If you change the model, the form changes too. In addition there are two checks of its own. <code>clean_isbn</code> looks at one field and removes the hyphens. <code>clean</code> looks at several together.</p>
+<p>The first of the four attempts fails because &ldquo;Dune&rdquo; already exists. The form had looked in the database for this. The last one goes through, and <code>save()</code> puts it straight into the table.</p>
 {table(['Step', 'What runs', 'Where your code goes'], [
     ['1. Bind', 'form = BookForm(request.POST)', 'In the view'],
     ['2. Field checks', 'to_python, required, max_length, min_value, unique (ModelForm)', 'Field options'],
@@ -600,7 +647,11 @@ K.lesson('forms', 'Forms: checking what users send', f'''
 ''', kw=['forms', 'Form', 'ModelForm', 'is_valid', 'cleaned_data', 'clean_field', 'clean', 'ValidationError', 'add_error', 'form.errors', 'save'])
 
 K.lesson('auth', 'Users, logins and permissions', f'''
+<h3>Keys, bunches of keys and the caretaker</h3>
+<p>In a school not everybody can get in everywhere. The cleaner has the key to all the classrooms but not to the office. The secretary has the one to the office. Nobody hands out single keys. There is a bunch for &ldquo;cleaning&rdquo; and one for &ldquo;office&rdquo;, and whoever starts gets the right bunch.</p>
+<p>Django has all of this. A user, permissions as single keys, groups as bunches of keys.</p>
 {run('auth_demo')}
+<ul><li>Ann&rsquo;s password is stored as a hash, with one and a half million rounds.</li><li>Bob is in the group &ldquo;editors&rdquo;, and the bunch contains the key &ldquo;change users&rdquo;. So he may do it. Ann may not.</li><li>Somebody who is not logged in and wants to see the profile gets 302: please log in first. The <code>?next=/profile/</code> makes sure that afterwards they land where they wanted to go.</li><li>Ann is logged in but may not edit: 403. Logging in again would not help her.</li></ul>
 {table(['Part', 'What Django gives you'], [
     ['User model', 'username, email, password (a hash), is_active, is_staff, is_superuser, groups, user_permissions'],
     ['Passwords', 'create_user and set_password store PBKDF2 with 1,500,000 iterations and a random salt, check_password compares'],
@@ -611,10 +662,19 @@ K.lesson('auth', 'Users, logins and permissions', f'''
     ['Your own user', 'AUTH_USER_MODEL = "accounts.User", set before the first migrate']])}
 {note('Start every new project with a custom user model (class User(AbstractUser): pass) and AUTH_USER_MODEL. Changing it later, when tables already point to auth.User, is a painful migration.', 'tip')}
 {note('login_required sends a person who is not logged in to LOGIN_URL with ?next=, as the 302 above shows. permission_required with raise_exception=True gives 403 instead, which is right for a logged in user who simply may not do this.', 'exam')}
+<h3>Who you are and what you may do</h3>
+<p>These are two questions, and they are constantly being mixed up. Authentication: are you really Ann? Authorisation: may Ann do this? A page that only asks the first question lets every logged-in person look at everybody else&rsquo;s orders. This happens astonishingly often. The function finds order 1041 because somebody has typed 1041 into the address, and nobody asked whether it belongs to them. So always filter by the person: <code>Order.objects.filter(owner=request.user)</code>. What is not theirs then simply does not exist for them.</p>
+<h3>Signals and the hidden wires</h3>
+<p>Django can call a function whenever something is saved. This is called a signal, and at first it seems elegant. An order is saved, and all by itself an email goes out.</p>
+<p>After a year somebody is looking for the reason why a script that corrects old orders is sending four thousand emails. In the script there is nothing about emails. In the model there is nothing either. The wire runs behind the wall. For this reason many teams use signals only when there is no other way, for example with models from somebody else&rsquo;s package. Otherwise they write a function <code>place_order()</code>, in which one can read from top to bottom what happens: save, reduce the stock, send the email. A visible sequence is worth more than an elegant one.</p>
 ''', kw=['authentication', 'User', 'create_user', 'check_password', 'authenticate', 'login', 'login_required', 'permission_required', 'permissions', 'Group', 'AUTH_USER_MODEL', 'AbstractUser'])
 
 K.lesson('testing', 'Transactions and tests', f'''
+<h3>The bank clerk who begins again</h3>
 {run('transactions_tests')}
+<p><code>transfer</code> first credits the receiver and then looks at whether the sender has enough. If not, an exception flies out of the <code>with transaction.atomic()</code>, and the first step is undone as well. The second test proves it: after the failed transfer both accounts are as they were.</p>
+<p>Notice the third test. &ldquo;each test starts clean.&rdquo; The first had moved money. Of this nothing can be seen any more. Django puts a transaction around each test and rolls it back at the end. In this way a thousand tests can run on the same database, and none stumbles over what another one has left lying around.</p>
+<p>And the fourth one counts questions. <code>assertNumQueries(5)</code>. If somebody builds in an N + 1 next year, this test turns red before a customer notices it.</p>
 {table(['Tool', 'Use it for'], [
     ['transaction.atomic()', 'Changes that must all happen or none: a with block or a decorator'],
     ['F("balance") + amount', 'Change a value inside the database, safe when two requests run at the same time'],
@@ -628,6 +688,8 @@ K.lesson('testing', 'Transactions and tests', f'''
 ''', kw=['transaction', 'atomic', 'rollback', 'savepoint', 'select_for_update', 'TestCase', 'setUpTestData', 'assertNumQueries', 'manage.py test', 'test database'])
 
 K.lesson('maths', 'The maths: query counts, indexes and transactions', f'''
+<h3>The price of small questions</h3>
+<p>Every question to the database makes a journey there and back, say 1.5 milliseconds. 21 journeys are 31.5 milliseconds. One is 1.5. With 500 books it is 750 against perhaps 5.</p>
 {fxs(fx('Queries in a loop', 'N + 1 without help, 1 with select_related, 2 with prefetch_related', '20 books: 21, 1 and 2 queries.', key=True),
      fx('Time of a page', 'time &asymp; queries &times; round trip + work', '21 queries at 1.5 ms: 31.5 ms. 1 query: 1.5 ms plus a bigger row.', key=True),
      fx('Search without an index', 'rows read = n', '1,000,000 books: the database reads all of them.'),
@@ -640,9 +702,11 @@ K.lesson('maths', 'The maths: query counts, indexes and transactions', f'''
     'A B-tree index with about 100 keys per page needs log<sub>100</sub>(10<sup>6</sup>) = 6 / 2 = 3 page reads to find the first match.',
     'The cost: every INSERT also updates the index, and the index takes disk space. For a column you filter on often, that is a good deal.',
     eq('1,000,000 rows &rarr; about 3 page reads')])}
+<p>These two calculations belong together. An index makes one question fast. <code>select_related</code> makes many questions into one. If a page is slow, first count the questions and only then look at how long each of them takes. Whoever does it the other way round polishes 500 journeys instead of saving 499.</p>
 ''', kw=['N+1', 'query count', 'index', 'B-tree', 'logarithm', 'weighted average', 'join table'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first filter to a large system</h3>
 {ladder(
     '<p>Write filter, exclude, get and order_by queries, and add relations with ForeignKey and ManyToManyField.</p>',
     '<p>Use Q, F, aggregate and annotate, run makemigrations and migrate, and check input with forms and ModelForms.</p>',
@@ -651,6 +715,18 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Queries that are right.', 'Queries that are fast.', 'Changes that are safe.')}
 {deep('Subquery and OuterRef', '<p>A Subquery puts one query inside another. OuterRef("id") inside it means "the id of the row in the outer query". The LeetCode solutions use it to find the unique id of each employee and the price that was valid on each sale date. Django writes it as a correlated subquery in one SQL statement.</p>')}
 {deep('Zero downtime migrations', '<p>On a busy site the old code keeps running while the new one starts. So a migration must work with both: first add a nullable column and deploy code that writes it, then fill old rows, then make the column required, and only in a later release remove what the old code needed. This is called expand and contract.</p>')}
+<h3>A second example: the ferry bookings of Bergen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Bergen on the Norwegian coast Synnøve looks after the bookings of a small ferry company. In summer a page shows all the journeys of the day with the ship, the captain and the free seats. On the first warm weekend it takes eleven seconds.</p>
+<p>She counts. 64 journeys, 257 questions. For each journey the ship, the captain, the bookings and the seats. She adds <code>select_related("ship", "captain")</code> and lets the database count the bookings with <code>annotate</code>. One question. The page is there before she has taken her finger off the key.</p>
+<p>In July a ferry leaves with 12 people too many on the list. Two employees had sold the last seats at the same time. The code read the number, looked whether it was enough, and wrote the new one. She knows this pattern: check, then act. She puts it in a transaction and locks the row of the journey with <code>select_for_update()</code>. Now the second one has to wait for a moment until the first is done, and then he sees that it is full.</p>
+<p>In autumn the column &ldquo;phone&rdquo; is to be split into country code and number. She does it in one step, on a Tuesday afternoon. For forty seconds the old program asks for a column that no longer exists. Nobody can book. It is not a drama in October, but she writes herself a note: first the new columns, then copy, then change over the program, and the old one goes a week later.</p>
+<p>A new colleague asks whether she should not write everything in SQL straight away, if she has to know what comes out of it anyway. Synnøve thinks about it. &ldquo;No. But you should be able to read what he is translating.&rdquo;</p>
+<h3>A wrong belief: with an ORM you do not need SQL</h3>
+<p>An interpreter saves you the speaking, not the understanding. If a page is slow, the answer is in the SQL. If a number is wrong, a JOIN has doubled rows, and you only see that if you know what a JOIN does. Make it a habit to have the SQL displayed from time to time, with <code>print(queryset.query)</code>. Ten seconds. At first you will understand half of it, after a month everything. And for the one report in a hundred that cannot be said in Python, there is <code>raw()</code>, with placeholders, of course.</p>
+<h3>What you should take with you</h3>
+<ul><li>A QuerySet is a slip on which you write. It is only handed in when somebody reads.</li><li><code>Q</code> for &ldquo;or&rdquo; and &ldquo;not&rdquo;, <code>F</code> for calculating inside the database.</li><li><code>aggregate</code> gives one answer, <code>annotate</code> one per row.</li><li>One related thing: <code>select_related</code>. Many: <code>prefetch_related</code>.</li><li>Count the questions. If the number grows with the data, it is N + 1.</li><li>Migrations belong in Git, and what has been carried out is not changed.</li><li>Take only what is in <code>cleaned_data</code>.</li><li>First: who are you. Then: may you do this. Always filter by the person.</li></ul>
+<p>Something for today: take your project from the last chapter, add a second model with a ForeignKey, and print the SQL for a list with both. After that add <code>select_related</code> and compare.</p>
 ''', kw=['beginner', 'expert', 'Subquery', 'OuterRef', 'Window', 'zero downtime', 'expand and contract'])
 
 lc(1683, 'Invalid Tweets', 'invalid-tweets', 'e', 'annotate(Length(...)) then filter', 'A computed column: annotate each tweet with the length of its text, then keep the ones longer than 15.', ORM + r'''
@@ -875,6 +951,7 @@ def immediate_percentage(rows):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>SQL problems from the LeetCode database set, each solved with the Django ORM in place of SQL: computed columns, a LEFT JOIN with Subquery, following a ForeignKey, conditional aggregation with Case and When, Count with a filter, a weighted average, NOT IN with exclude, grouping by a computed month and the first row per group. Each solution makes its tables in an in-memory SQLite database, so leetcode.py runs on its own.</p>'), kw=['LeetCode', 'SQL', 'Django ORM', 'Subquery', 'annotate', 'aggregate', 'Case', 'When'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A QuerySet is lazy: filter, exclude and order_by build one SQL query that runs when you read it. Q gives OR and NOT, F uses column values inside the database.',
     'aggregate gives one answer, annotate gives one per row with GROUP BY. select_related (a JOIN) and prefetch_related (one more query) fix the N + 1 problem.',

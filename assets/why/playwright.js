@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js playwright */
 WHY.add({
+  "pwpar": ["One till is open and forty people are waiting. What helps more, a faster cashier or a second till?",
+    "a few workers, then every test as its own piece of work",
+    "The longest single piece decides when you are done, so split it up."],
+  "pwretry": ["The car only starts on the second try. Is it repaired because it starts?",
+    "failed once, passed on the retry = flaky",
+    "A retry keeps you moving, but the fault is still in there."],
+  "pwtime": ["A meeting of one hour in which each speaker has five minutes. Which clock rings first?",
+    "action inside check inside test, the shortest one ends it",
+    "Read the name of the clock in the message before you change any number."],
+  "pwnet": ["You ring up a shop, and your friend answers in a disguised voice. Does the caller notice?",
+    "request, your route, any answer you like",
+    "You can play the empty list, the breakdown and the slow server whenever you want."],
   "pwact": ["Do you press a lift button before it is there?",
     "one match, visible, stable, not covered, enabled: click",
     "Playwright waits for all of it by itself, so you need no sleep."],

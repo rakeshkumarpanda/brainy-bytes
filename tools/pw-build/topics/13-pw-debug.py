@@ -336,86 +336,145 @@ DG = {
 }
 
 PARTS = [
-    part('errors', '📜', 'Read the error first', f'''
-<p>Most failures explain themselves. Before you open any tool, read what the runner printed. A Playwright error has four parts, and you will find them in every language.</p>
-{table(['Part', 'What it tells you'], [
+    part('errors', '📜', 'Read the error first', '''
+<h3>The patient who can say where it hurts</h3>
+<p>A small child cries, and nobody knows why. A grown-up says: &ldquo;Here on the left, since yesterday evening, when I breathe in.&rdquo; With the second it goes faster at the doctor&rsquo;s. But only if the doctor listens. There are people who have hardly heard &ldquo;it hurts&rdquo; before they start to press and tap everywhere.</p>
+<p>A red test is a patient who can speak. And most beginners don&rsquo;t let it finish. They see red and immediately change something, a longer wait here, a different description there. Then they start it again and hope.</p>
+''' + str(table(['Part', 'What it tells you'], [
     ['the locator', 'which element the check or action looked for'],
     ['expected and received', 'what the test wanted and what the page had, side by side'],
     ['the timeout', 'how long Playwright kept trying before it gave up'],
     ['the call log', 'each try: did the locator find an element, was it visible, enabled and stable, what did it contain'],
-])}
+])) + '''
+<p>There are four things in every message. What was looked for. What should have been there and what was there. How long it was waited for. And what happened with each attempt. Make a habit of reading these four before you touch the keyboard. It takes twenty seconds.</p>
 [[error]]
-{table(['The error says', 'It usually means'], [
+<p>Expected: &ldquo;Hello, Asha!&rdquo; Received: &ldquo;Hello, Asha&rdquo;. Do you see it? An exclamation mark. That&rsquo;s all. The page is fine, and somebody was cheerful while typing.</p>
+<p>But read a little further, it is worth it. In the first three attempts the text was empty. Then it was there eleven times, always the same. This tells a small story: the page needed a moment until it knew Asha&rsquo;s name, and after that nothing changed any more. If it had been empty to the very end, then it would be a different illness, namely that signing in hadn&rsquo;t worked. Expected and received look nearly the same in both cases. The log makes the difference.</p>
+''' + str(table(['The error says', 'It usually means'], [
     ['received a different text or count', 'the page changed, or the expected value in the test is out of date'],
     ['element(s) not found, or waiting for locator', 'the locator is wrong, a step before it did not happen, or the page did not load'],
     ['strict mode violation, resolved to 2 elements', 'the locator is too loose, so narrow it with a role, a name or a parent'],
     ['element is not enabled, or is not visible', 'the app has not finished something, such as loading data or validating a form'],
     ['Test timeout of 30000ms exceeded', 'one call waited for something that never happened, and the call log names it'],
-])}
-{tip('Read the received value carefully. A missing full stop, an extra space or a different currency sign is the most common cause of a red check, and the error shows it to you directly.', 'tip')}
+])) + '''
+<p>This is a list of the usual complaints. After some time you will know it without looking. A different text: something has changed, ask whether on purpose. Not found: the description is wrong, or you aren&rsquo;t on the page that you think you are on. Several found: say more clearly which. Not enabled: the page isn&rsquo;t ready, or it is waiting for something from you.</p>
+<p>And the last, &ldquo;Test timeout exceeded&rdquo;, is the vague one, it is only &ldquo;I feel bad all over&rdquo;. There you have to look in the log for what it was waiting for at the end.</p>
+''' + str(tip('Read the received value carefully. A missing full stop, an extra space or a different currency sign is the most common cause of a red check, and the error shows it to you directly.', 'tip')) + '''
+<p class="key">Read the message to the end before you change anything: what was looked for, what was expected, what was there, how long, and what happened with each attempt. Most mistakes can be understood from this alone.</p>
 ''', easy=True, kw=['error message', 'expected', 'received', 'call log', 'strict mode violation', 'timeout exceeded', 'failure']),
 
-    part('evidence', '📸', 'Screenshots, videos and traces on failure', f'''
-<p>A failure in CI happens on a machine you cannot watch. Turn on evidence so every failed test leaves behind what it saw. Keeping it only for failures saves disk space, because passing tests need none.</p>
+    part('evidence', '📸', 'Screenshots, videos and traces on failure', '''
+<h3>The camera in the car</h3>
+<p>Some people have a small camera behind the windscreen. It films the whole time, and usually nobody looks at it. In the evening everything is deleted. But if somebody drives into the side of you at a crossroads, there is no quarrel about who had green.</p>
+<p>Your tests usually run at night on a computer that nobody sees. In the morning there is a red dot. You start the test on your own machine, and it is green. Now you wish you had a camera.</p>
 [[evidence]]
-{table(['Setting', 'Playwright Test', 'pytest-playwright', 'JUnit fixture'], [
+<p>It is set up in three lines. A picture at the moment of failure. A film of the whole test. And a trace, which is something better than a film, and we&rsquo;ll come to that. Two tests ran. The one with the lamp was fine and left nothing behind. The one with the notebook failed, and in its folder you now find everything.</p>
+<p>&ldquo;Only on failure&rdquo; is the key word. If you kept everything, you would have several gigabytes after a week, and nobody would find the one important film among them.</p>
+''' + str(table(['Setting', 'Playwright Test', 'pytest-playwright', 'JUnit fixture'], [
     ['screenshot', "screenshot: 'only-on-failure'", '--screenshot only-on-failure', 'not built in, call page.screenshot() yourself'],
     ['video', "video: 'retain-on-failure'", '--video retain-on-failure', 'setRecordVideoDir(...), every test'],
     ['trace', "trace: 'retain-on-failure'", '--tracing retain-on-failure', 'setTrace(Options.Trace.RETAIN_ON_FAILURE)'],
     ['where', 'test-results/', 'test-results/', 'setOutputDir(...)'],
     ['other values', "'on', 'off', 'on-first-retry', 'retain-on-first-failure'", 'on, off', 'ON, OFF'],
-])}
-{tip("Teams often use trace: 'on-first-retry' in CI. A first run that fails is retried with tracing on, so the trace is recorded only for tests that failed at least once.", 'pro')}
+])) + '''
+<p><div class="only-java"><p>In Java the trace can be switched on like this, a film is recorded of every test, whether it failed or not, and for the picture you call <code>page.screenshot()</code> yourself. It is a little more work, but you do it once in your base class.</p></div></p>
+<p>Which of the three should you look at first? The picture, because it takes one second. Often you see it immediately: there is a cookie notice in front of it. Or it is the page for signing in, although you thought you were in the cart. Or everything is in Finnish. If the picture isn&rsquo;t enough, then the trace. The film is nice for showing to somebody else, for example a developer who doesn&rsquo;t believe you.</p>
+''' + str(tip("Teams often use trace: 'on-first-retry' in CI. A first run that fails is retried with tracing on, so the trace is recorded only for tests that failed at least once.", 'pro')) + '''
+<p class="key">Let a picture, a film and a trace be kept when a test fails. That costs little, and without it you can&rsquo;t find out in the morning what happened in the night on another computer.</p>
 ''', kw=['screenshot only-on-failure', 'video retain-on-failure', 'trace retain-on-failure', 'on-first-retry', 'test-results', 'evidence']),
 
-    part('trace', '🧭', 'The trace viewer', f'''
-<p>A trace is a zip file with everything that happened in one test: each action, a copy of the page before and after it, the network calls, the console messages and the test source. The trace viewer plays it back. These screenshots come from the notebook test above.</p>
+    part('trace', '🧭', 'The trace viewer', '''
+<h3>The box in the cockpit</h3>
+<p>In every airliner there is a box that writes down everything: height, speed, each lever, each word. After an accident experts sit down and go through the flight second by second. &ldquo;Here the left engine gets hotter. Here he pulls the lever. Here the warning comes.&rdquo; They can stop at any moment and look at all the instruments.</p>
+<p>A film would only have shown what the plane looked like from outside. The box shows what was going on inside.</p>
+<p>This is the difference between a video and a trace. A trace contains each step of the test, and with each step the entire page, before and after. Not a photo of the page but the page itself. You can move over it with the mouse and look at the buttons. Added to this is everything that went through the hatch, and everything that was grumbled about in the console.</p>
 <div class="viz" data-viz="flow" data-k="loop"></div>
-{figure('debug-trace-log.jpg', 'The trace viewer with the failed click selected, the page snapshot in the middle and the Log tab open below', 'The trace of the failed notebook test. The left side lists every action, with the failed click marked in red. The middle shows the page at that moment. The Log tab shows the click waiting 8.8 s for an Add to cart button in the Notebook card, while the snapshot shows that card has an Out of stock button instead.')}
-{figure('debug-trace-network.jpg', 'The trace viewer with the Network tab open, listing the requests the page made', 'The Network tab lists every request the page made during the test, with its method, status, type and timing. Every request shown returned 200, so the page loaded fine and the button really was missing.')}
-{table(['Open a trace', 'Command'], [
+<p>Press Play and follow the way from the red dot to the repair. It begins with the message, as you now know. Only then comes the trace.</p>
+''' + str(figure('debug-trace-log.jpg', 'The trace viewer with the failed click selected, the page snapshot in the middle and the Log tab open below', 'The trace of the failed notebook test. The left side lists every action, with the failed click marked in red. The middle shows the page at that moment. The Log tab shows the click waiting 8.8 s for an Add to cart button in the Notebook card, while the snapshot shows that card has an Out of stock button instead.')) + '''
+<p>This is what it looks like. On the left are the steps from top to bottom, the last one is red. In the middle is the page at that moment. And now play detective. The test wanted the button &ldquo;Add to cart&rdquo; in the card with the notebook. Look at the card. What is there? &ldquo;Out of stock&rdquo;. So there is a button there, but a different one. The case is solved, and nobody has started the test a second time.</p>
+''' + str(figure('debug-trace-network.jpg', 'The trace viewer with the Network tab open, listing the requests the page made', 'The Network tab lists every request the page made during the test, with its method, status, type and timing. Every request shown returned 200, so the page loaded fine and the button really was missing.')) + '''
+<p>Here is the evidence for the other half. Somebody could say: &ldquo;Perhaps the list hadn&rsquo;t loaded properly.&rdquo; In the tab with the network you can see all the calls, and all of them have a 200. The server did its work. The notebook really was sold out.</p>
+<p>What do you do with this? Not repair the test. First ask: should the notebook be sold out? If somebody sold the last one in the test shop yesterday, then your test was standing at a shared fridge. If it is always sold out, then the test took the wrong product. Two different repairs, and only the trace tells you which one is right.</p>
+''' + str(table(['Open a trace', 'Command'], [
     ['JavaScript and TypeScript', 'npx playwright show-trace test-results/.../trace.zip'],
     ['Python', 'playwright show-trace test-results/.../trace.zip'],
     ['Java', 'mvn exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="show-trace trace.zip"'],
     ['any language, no install', 'drag the file onto trace.playwright.dev, which reads it in your browser'],
-])}
+])) + '''
+<p>You can open such a file on your own computer or drag it onto the page trace.playwright.dev. The second is convenient if a colleague has no tools installed. It is read in your own browser there. But remember what is in it: everything, including the texts on the page. With real customer data, be careful with whom you share it.</p>
 [[steps]]
-{tip('Inside the trace viewer, click an action and then use the Before and After tabs to compare the page. The Pick locator button lets you try a new locator on the saved page.', 'tip')}
+<p>One more thing that makes life easier. In a long test there are forty steps in the list on the left. If you put names on groups of them, &ldquo;sign in&rdquo;, &ldquo;add the mug&rdquo;, then there are two lines that you can open and close. This is like chapters in a book. You find the place faster, and somebody who doesn&rsquo;t know the test understands it too.</p>
+''' + str(tip('Inside the trace viewer, click an action and then use the Before and After tabs to compare the page. The Pick locator button lets you try a new locator on the saved page.', 'tip')) + '''
+<p class="key">A trace holds every step with the whole page before and after it, all network calls and the console. You can look at the moment of failure without starting the test again.</p>
 ''', kw=['trace viewer', 'trace.zip', 'show-trace', 'trace.playwright.dev', 'snapshots', 'test.step', 'tracing.group', 'tracing.start']),
 
-    part('report', '📊', 'The HTML report and UI mode', f'''
-<p>Playwright Test writes an HTML report with every test, its steps, its errors and its evidence. It opens by itself after a failed local run, and <code>npx playwright show-report</code> opens it any time.</p>
-{figure('report-html-list.jpg', 'The Playwright HTML report listing two tests, one passed and one failed', 'The HTML report for the cart tests: one passed and one failed, with filters for each result at the top.')}
-{figure('report-html-failed.jpg', 'The failed test in the HTML report, with the error, the screenshot and the trace link', 'Click the failed test to see its error with the source line, each step with its time, and a View Trace button. The screenshot taken at failure is further down the same page.')}
-<p><b>UI mode</b> is a window for running and watching tests. You pick tests from a tree, run them, and step through each action with the same views as the trace viewer. It can also rerun tests when you save a file. Start it with <code>npx playwright test --ui</code>.</p>
-{figure('debug-ui-mode.jpg', 'Playwright UI mode with the test tree on the left and the failed notebook test open on the right', 'UI mode after running both tests. The failed test is open, with its actions, the page snapshot and the error.')}
-{tip('UI mode, the HTML report and the VS Code extension are part of Playwright Test, so they are there for JavaScript and TypeScript. Python teams usually add pytest-html, and Java teams add Allure or ExtentReports. The reporting chapter builds each of them.', 'warn')}
+    part('report', '📊', 'The HTML report and UI mode', '''
+<h3>The notice board and the rehearsal room</h3>
+<p>In a theatre there is a board on which it says each morning how the evening went. Three lines for each scene. And there is a rehearsal room, in which a single scene can be tried over and over again until it is right.</p>
+<p>You need both. The board, for getting an overview. The rehearsal room, for working.</p>
+<p><div class="only-py only-java"><p>What this part shows belongs to Playwright Test and so to JavaScript and TypeScript. Read it all the same, because the idea is the same everywhere, and chapter 18 builds the board for your language. Instead of the rehearsal room you use the Inspector from the next part.</p></div></p>
+''' + str(figure('report-html-list.jpg', 'The Playwright HTML report listing two tests, one passed and one failed', 'The HTML report for the cart tests: one passed and one failed, with filters for each result at the top.')) + '''
+<p>The board. At the top it says how many there were, how many were green, how many red, how many unsteady. You click on red, and only those are left.</p>
+''' + str(figure('report-html-failed.jpg', 'The failed test in the HTML report, with the error, the screenshot and the trace link', 'Click the failed test to see its error with the source line, each step with its time, and a View Trace button. The screenshot taken at failure is further down the same page.')) + '''
+<p>One click further you are inside the red one. The message, the line in the code, all the steps with their times. There is also a button that opens the trace. Look at the times when you have a quiet moment. If one step takes four seconds and all the others a tenth, then you have found out where your page is slow, although you weren&rsquo;t even looking for it.</p>
+''' + str(figure('debug-ui-mode.jpg', 'Playwright UI mode with the test tree on the left and the failed notebook test open on the right', 'UI mode after running both tests. The failed test is open, with its actions, the page snapshot and the error.')) + '''
+<p>And this is the rehearsal room. It is started with <code>--ui</code>. On the left are all the tests. You click on one, and it runs. You can see each step in the middle, forwards and backwards. You change a line in the code, save, and it runs again by itself.</p>
+<p>Many people who get to know it never write tests in any other way again. You write a line, look at what happens, write the next. If a description finds nothing, you see it straight away and not after half an hour. It is like cooking with a spoon in your hand compared with cooking from a book and only tasting at the table.</p>
+''' + str(tip('UI mode, the HTML report and the VS Code extension are part of Playwright Test, so they are there for JavaScript and TypeScript. Python teams usually add pytest-html, and Java teams add Allure or ExtentReports. The reporting chapter builds each of them.', 'warn')) + '''
+<p class="key">The report gives an overview after a run, with the error, steps and trace of each test. In UI mode you work on a single test and see each step at once while you write.</p>
 ''', kw=['HTML report', 'show-report', 'UI mode', '--ui', 'watch mode', 'VS Code extension']),
 
-    part('inspector', '🕵️', 'Step through a test with the Inspector', f'''
-<p>When the evidence is not enough, run the test yourself and stop it at the line that fails. In debug mode Playwright opens a real browser and the <b>Inspector</b>, which shows the test source, highlights the current line and lets you step one action at a time. Debug mode also turns off timeouts, so you can take as long as you need.</p>
-{figure('debug-inspector.jpg', 'A headed browser on the products page next to the Playwright Inspector paused at page.pause()', 'A test stopped at page.pause() on line 8. The Inspector on the right highlights that line and lists the finished steps in its Log tab. The browser on the left marks the five list items the last locator found.')}
-{table(['', 'JavaScript and TypeScript', 'Python', 'Java'], [
+    part('inspector', '🕵️', 'Step through a test with the Inspector', '''
+<h3>The driving instructor with the second brake</h3>
+<p>In a driving school car there is a second set of pedals. At a difficult crossroads the instructor puts a foot on it. The car stops. &ldquo;Look round. What do you see? Good. And now slowly on.&rdquo;</p>
+<p>Sometimes the evidence isn&rsquo;t enough. You want to be there yourself while it is happening. For this you can stop the test.</p>
+''' + str(figure('debug-inspector.jpg', 'A headed browser on the products page next to the Playwright Inspector paused at page.pause()', 'A test stopped at page.pause() on line 8. The Inspector on the right highlights that line and lists the finished steps in its Log tab. The browser on the left marks the five list items the last locator found.')) + '''
+<p>On the left is the real browser, on the right a small window next to it, the Inspector. The test has stopped at one line. Nothing is running. You can look at the page, scroll, open the menu. When you press the button for a single step, the test does precisely one thing and stops again. And before each click it shows you with a mark where it is going to click.</p>
+<p>So that you have time for this, the clocks are switched off. You can go and fetch a coffee.</p>
+''' + str(table(['', 'JavaScript and TypeScript', 'Python', 'Java'], [
     ['open the Inspector', 'npx playwright test --debug', 'PWDEBUG=1 pytest -s', 'PWDEBUG=1 mvn test'],
     ['one test only', 'npx playwright test cart.spec.ts:12 --debug', 'PWDEBUG=1 pytest -s -k notebook', 'PWDEBUG=1 mvn test -Dtest=CartTest#addTheNotebookToTheCart'],
     ['stop at a line', 'await page.pause()', 'page.pause()', 'page.pause()'],
     ['see the source', 'shown by itself', 'shown by itself', 'PLAYWRIGHT_JAVA_SRC=src/test/java'],
     ['watch slowly', 'launchOptions: { slowMo: 500 }', '--headed --slowmo 500', 'setLaunchOptions(...setSlowMo(500))'],
-])}
-<p>Next to the toolbar is the locator field. Type a locator there and the matching elements light up in the browser, which is the quickest way to fix a locator that finds nothing or finds too much.</p>
-{tip('Remove page.pause() before you commit. It needs a headed browser and is only useful while you debug.', 'warn')}
+])) + '''
+<p>There are two ways to get there. Either you start the entire test in this mode, and it stops at the very beginning. Or you write <code>page.pause()</code> in the place that interests you, and it runs up to there by itself. The second is better if the interesting thing only happens in the thirtieth step.</p>
+<p>The field for descriptions is the most useful thing in the window. Type in what you think. The page lights up where it fits. Nothing? Then make it shorter. Four places? Then make it more exact. In half a minute you have what would otherwise have taken you ten attempts with ten starts.</p>
+''' + str(tip('Remove page.pause() before you commit. It needs a headed browser and is only useful while you debug.', 'warn')) + '''
+<p class="key">With the debug mode or page.pause() you stop the test and go on step by step. In the field for locators you can try out live which element a description finds.</p>
 ''', kw=['Inspector', 'PWDEBUG', '--debug', 'page.pause', 'step over', 'slowMo', 'headed', 'PLAYWRIGHT_JAVA_SRC']),
 
-    part('logs', '🧾', 'Verbose logs', f'''
-<p>On a CI machine there is no window to open. The <code>DEBUG</code> environment variable makes Playwright print what every call does, in any language, so the CI log shows the last thing a stuck test was doing.</p>
+    part('logs', '🧾', 'Verbose logs', '''
+<h3>The ship&rsquo;s logbook</h3>
+<p>On a ship everything is written in a book. &ldquo;04:10 course changed. 04:25 fog. 04:40 engine half speed.&rdquo; It is boring to read. But if you want to know in the harbour why the ship was two hours late, you open it.</p>
+<p>On some computers there is no window, no picture and no Inspector. Only text. For this Playwright can write its logbook.</p>
 [[logs]]
-{table(['Variable', 'What it prints'], [
+<p>One word in front of the command, and every single step is there. &ldquo;Navigating to&rdquo;. &ldquo;Locator resolved to&rdquo;. &ldquo;Fill&rdquo;. &ldquo;Succeeded&rdquo;, and how long it took. In the example everything is quick, a few thousandths of a second each. If a test hangs, then look at the last line. The ship got as far as there. Whatever should have come next is what it is waiting for.</p>
+''' + str(table(['Variable', 'What it prints'], [
     ['DEBUG=pw:api', 'every Playwright call and the steps inside it'],
     ['DEBUG=pw:browser', 'what the browser process prints, useful when it will not start'],
     ['DEBUG=pw:protocol', 'every message between Playwright and the browser, very long'],
     ['PWDEBUG=console', 'a playwright object in the browser DevTools, to try locators in the console'],
-])}
-{tip('Browser console messages and page errors are a different stream. Collect them with page.on("console") and page.on("pageerror"), as the fixtures chapter does, or read them in the Console tab of the trace.', 'tip')}
+])) + '''
+<p>The second row helps when the browser doesn&rsquo;t start at all. Then it often says something quite down to earth, for example that a piece of the operating system is missing. The third writes down everything that Playwright and the browser say to each other. That is thousands of lines, and you only need it if somebody asks you for it.</p>
+<p>Don&rsquo;t leave it switched on all the time. A logbook in which there are 90,000 lines each night is read by nobody. Switch it on when you have a question, and off again when you have the answer.</p>
+''' + str(tip('Browser console messages and page errors are a different stream. Collect them with page.on("console") and page.on("pageerror"), as the fixtures chapter does, or read them in the Console tab of the trace.', 'tip')) + '''
+<h3>A second example: the pottery on Bornholm</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Danish island of Bornholm, Inge sells pottery that she makes herself. Her nephew Mikkel set up the page and 26 tests that run every night. On a Tuesday in October one is red. &ldquo;Customer buys a bowl.&rdquo;</p>
+<p>Mikkel is at university in the morning. On the phone he only sees the red dot. He thinks: slow again. In the evening he raises the time from 5 to 15 seconds. On Wednesday it is red. He changes the description of the button. On Thursday it is red. He starts it on his own computer. Green. On Friday he writes to Inge: &ldquo;The test is broken, ignore it.&rdquo;</p>
+<p>At the weekend his friend Signe comes to visit. &ldquo;What does it say?&rdquo; she asks. &ldquo;Red.&rdquo; &ldquo;No, what does it say, word for word?&rdquo; He opens it. They read together. &ldquo;Waiting for button Buy. Resolved to button Buy. Element is not stable.&rdquo; So it is there, and it is moving.</p>
+<p>They look at the picture. The page, a bowl, a button. Nothing special. Then the trace. Signe goes back and forth between the last two steps. &ldquo;There,&rdquo; she says. A strip is coming down from the top, very slowly, and is pushing everything else down with it. &ldquo;Autumn sale on the island! Until Sunday.&rdquo; And it moves up again. And down.</p>
+<p>It was Inge. She had bought a small program for it on Monday evening and was rather proud of it.</p>
+<p>&ldquo;But on my computer it was green,&rdquo; says Mikkel. He tries it once more and watches. On his big screen the strip has its own space at the side. On the small screen of the test computer it is above everything.</p>
+<p>&ldquo;On the phone as well, then,&rdquo; says Signe. Inge takes hers out and wants to buy one of her own bowls. She misses the button four times. On Tuesday and Wednesday, she says, not a single order came in. She had thought it was the weather.</p>
+<p>They let the strip stand still. Then Mikkel turns the time back from 15 to 5. &ldquo;It was four days,&rdquo; he says. &ldquo;The answer was in the second line.&rdquo;</p>
+<h3>A wrong belief: if it is green on my computer, the test computer is to blame</h3>
+<p>It is nice to say this, because then there is nothing to do. But &ldquo;green here, red there&rdquo; is a clue and not an excuse. Something is different. The size of the screen, the language, the clock, the speed, the order, the data. Each of these differences also exists between your customers. Go through this list and make your own computer like the other one, bit by bit, until it is red here as well. Then you have found it, and often a few customers have been waiting for it.</p>
+<h3>What you should take with you</h3>
+<p>First read, and all the way to the end. Then the picture. Then the trace, in which you can go back to the moment when it happened. In UI mode you see each step while you are still writing. With the Inspector you stop the car in the middle of the crossroads. And if there is only text, let it write a logbook, and look at the last line. Change something only when you can say in one sentence what is wrong.</p>
+<p>Something for today: take a test that works and break it in one place, a wrong letter in a name for instance. Then give only the message to somebody else, and ask them what is broken.</p>
+<p class="key">With DEBUG=pw:api every step is written as text, which helps on computers without a screen. If a test hangs, the last line tells you what it is waiting for.</p>
 ''', kw=['DEBUG=pw:api', 'verbose logs', 'pw:browser', 'pw:protocol', 'PWDEBUG=console', 'CI logs']),
 ]
 

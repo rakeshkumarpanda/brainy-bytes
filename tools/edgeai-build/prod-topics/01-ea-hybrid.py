@@ -51,7 +51,10 @@ for cut in range(len(layers) + 1):
 ''')
 
 K.lesson('why', 'Edge or cloud is not either or', f'''
-{talk('The best products usually use both. The phone handles what must be instant, private or offline, and the cloud handles what needs a huge model or fresh data. Your keyboard predicts words on the phone, but a hard question goes to a big assistant in the cloud. Apple Intelligence runs a model of about 3 billion parameters on the device and sends harder requests to Private Cloud Compute, servers built so that Apple says even its own staff cannot read the data. Designing the split well is a key edge AI skill.')}
+<h3>The family doctor and the hospital</h3>
+<p>If you have a cold, you do not go to a university hospital. You go to the family doctor round the corner. They see you today, they know you, and in nine out of ten cases that is enough. If it is something rare, they write a referral. The hospital has the expensive machines and the specialists. But it is far away, you wait longer, and it costs a lot.</p>
+<p>Nobody would say, &ldquo;Family doctor or hospital, you have to decide.&rdquo; You need both, and above all you need a good rule for who goes where.</p>
+<p>With edge and cloud it is the same. The small model on the telephone is the family doctor. It answers at once, it works in a tunnel, and what you tell it stays in the room. The large one in the data centre knows more and costs more.</p>
 {wwh('A hybrid system splits AI work between the device and the cloud, by request, by confidence, or by layer.',
      'You get speed, privacy and low cost for most requests, and the power of big models for the hard ones.',
      'Choose a pattern: fallback, cascade by confidence, router by task, or split computing by layer, then measure accuracy, cost and latency together.')}
@@ -61,37 +64,74 @@ K.lesson('why', 'Edge or cloud is not either or', f'''
     ['Router', 'A rule or tiny model picks local or cloud per request', 'Short rewrites local, long research questions to the cloud'],
     ['Split computing', 'First layers on the device, the rest in the cloud', 'A camera sends compact features instead of video'],
     ['Private cloud', 'Cloud servers built to handle personal data with strong guarantees', 'Apple Private Cloud Compute (2024)']])}
+<h3>Five ways of dividing up the work</h3>
+<p>Go through the table with the picture of the doctor in mind.</p>
+<p>Fallback: in some villages there is no family doctor, so there you go straight to the hospital. A telephone that is too weak for the local model asks the cloud. Cascade: you always go to the family doctor first, and they send you on if they are unsure. This is the most common method, and the next lesson is about it. Router: a receptionist listens for two seconds and says at once, &ldquo;You go there.&rdquo; The family doctor is not bothered at all with hard cases. Split computing: the family doctor takes the blood and sends only the sample. And the private cloud is a hospital with particularly strict rules about secrecy.</p>
+<p>Apple does it like this, for example. On the iPhone there is a model with about 3 billion parameters. What is too hard for it goes to servers that are built in such a way that, according to Apple, even its own employees cannot see the content.</p>
+<h3>The bill at the end of the month</h3>
+<p>There is one more reason for dividing the work, and it convinces every boss. An app has a million users, and each asks 20 questions a day. If every question costs 0.1 cents in the cloud, this is 20,000 dollars a day, more than 7 million a year. If the telephone answers 80 per cent of them, 1.4 million remain. With the difference you can pay a whole team that does nothing except make the small model better.</p>
+<p>And there is a second point that is often forgotten. If your app becomes popular overnight, the bill in the cloud grows overnight too. On the telephones it stays at zero, since every new user brings their own computer along.</p>
 ''', kw=['hybrid AI', 'edge and cloud', 'fallback', 'cascade', 'router', 'split computing', 'Private Cloud Compute', 'Apple Intelligence'])
 
 K.lesson('cascade', 'Cascades and confidence thresholds', f'''
-{talk('In a cascade the small model answers first and also says how sure it is. If its confidence is above a threshold, its answer is used. If not, the request goes to the big cloud model. The threshold is a dial: higher means more accuracy and more cloud calls, lower means cheaper and faster but more mistakes. Research such as FrugalGPT (2023) and RouteLLM (2024) showed that well tuned cascades and routers can keep most of a big model’s quality for a fraction of the cost. The program simulates 10,000 requests to show the trade off.')}
+<h3>The honest doctor</h3>
+<p>A good family doctor does not only say, &ldquo;It is a cold.&rdquo; They also know how sure they are. &ldquo;Clearly a cold.&rdquo; Or: &ldquo;Probably a cold, but I do not like the look of this spot. Let a specialist look at it.&rdquo;</p>
+<p>In a cascade the small model does this. It gives an answer and a number for how sure it is. If the number is above a limit, the answer counts. If it is below, the question goes to the large model. This limit is called the threshold.</p>
 {viz('eahybrid')}
+<p>The animation shows 24 questions as tiles, with the certainty on each. With a threshold of 0.80, 15 of them are green: answered on the device. The other 9 are blue and go to the cloud. A red border is a wrong answer. Now move the threshold to 0. Everything is green, and you see more red borders. Then to 0.95: almost everything is blue. With the last suggestion you switch off the network. Now the small one has to answer everything. That is not wonderful, but the app still works.</p>
 {run('cascade')}
+<p>The program does it with 10,000 questions, and it is worth reading the table slowly. The small one alone: 76.1 per cent right. The large one alone: 95.8. With a threshold of 0.80 it is 92.4 per cent, and about half of the questions stay on the device. So you get 83 per cent of the improvement for half of the price.</p>
+<p>Now something strange. With 0.95 it is 95.9, slightly more than the large one alone. How can this be? Because the small one is really right in those cases in which it is very sure, even in a few in which the large one is wrong. Two different opinions, sensibly combined, can be better than the better one of the two. But this small amount can also be chance, so do not build anything on it.</p>
+<h3>Where do you set the limit</h3>
+<p>Turn it into money. Suppose that a question to the cloud costs 0.2 cents and a wrong answer costs you 5 cents in annoyance and corrections. For 10,000 questions with 0.60: 1,531 calls are 3 dollars, 1,690 mistakes are 85. Together 88. With 0.80: 10 and 38, together 48. With 0.95: 18 and 21, together 39. Here the expensive setting would be the cheapest. If a mistake only costs 0.1 cents, it is exactly the other way round. So the limit follows from what a mistake costs in your case. This cannot be looked up.</p>
+<h3>When it says &ldquo;sure&rdquo; and is not</h3>
+<p>All of this relies on the small model being honest. Many are not. They say 99 per cent and are right in 80. Such a doctor never sends anybody on, and that is dangerous.</p>
+<p>So check it. Take 500 questions whose answers you know. Look at all those where the model said about 90 per cent. Is it right in about 90 out of 100? If it is only 70, then you have to correct its numbers, for this there is a simple method called temperature scaling. Or you set the threshold higher.</p>
 {gotcha('Trusting raw model confidence. Many models are overconfident, saying 99 percent when they are right far less often. Calibrate the confidence on held out data, for example with temperature scaling, before you pick a threshold.')}
+<h3>A router decides beforehand</h3>
+<p>In a cascade the hard questions are answered twice, first by the small one and then by the large one. The first answer was wasted, and the user has waited longer. A router avoids this. It looks at the question and decides at once.</p>
+<p>This can be a simple rule: fewer than 20 words and the verb &ldquo;translate&rdquo;, so stay here. Or it is a tiny model that has learned from 5,000 examples when the small one fails. It needs only a few milliseconds.</p>
+<p>When do you take which? If the small model is quick, for example 10 milliseconds with a picture, then ask it first, because the double effort does not matter. If it needs three seconds, as with a language model, then a router is better, for otherwise everybody with a hard question waits three seconds for nothing. Many products use both: the router sorts out the obvious ones, and the cascade catches the rest.</p>
 ''', kw=['cascade', 'confidence threshold', 'calibration', 'temperature scaling', 'FrugalGPT', 'RouteLLM', 'cost quality trade off'])
 
 K.lesson('split', 'Split computing and early exits', f'''
-{talk('Sometimes you cut the network itself. The first layers run on the device and turn a big image into a small set of features, which are sent to the cloud for the rest. Neurosurgeon, a 2017 study, showed that the best cut point depends on the network speed and the device: on a slow link, cut late, where the tensor is small. Early exit networks such as BranchyNet add small classifiers inside the network, so easy inputs leave early on the device, and only hard ones run all the layers.')}
+<h3>Cutting in the middle</h3>
+<p>So far a question went to one or the other completely. One can also cut the network itself. The first layers run on the telephone, the rest in the data centre.</p>
+<p>Why should one do this? Because of the transport. A picture has 1,500 kilobytes. After a few layers it has turned into a much smaller table, since networks condense more and more. If you send this table instead of the picture, it is quicker.</p>
 {run('split')}
+<p>The program calculates it for a slow connection. Everything in the cloud: 1,500 kilobytes have to go out, and it takes 1,242 milliseconds. Cut after the fourth layer: only 50 kilobytes, 99.5 milliseconds. That is twelve times faster, although exactly the same is calculated.</p>
+<p>And now look at the last line. Everything on the device: 20 milliseconds. In this example the question is settled. Splitting only makes sense if the device cannot manage the last part, because it does not fit into the memory or takes too long. With a faster connection the calculation looks different too. A study from 2017 showed that there is no fixed best place to cut. It depends on the network and on the device, and a good app decides anew each time.</p>
 {tradeoff([
     ['Send the raw input', 'Simple, the device does nothing', 'Most bandwidth, least privacy'],
     ['Send middle features', 'Less bandwidth, some privacy', 'Features can still leak information, and both sides must match versions'],
     ['Send only the answer', 'Least bandwidth, most private', 'The whole model must fit the device']])}
+<h3>Do not be deceived about privacy</h3>
+<p>One might think that a table from the middle of a network says nothing about the picture. This is wrong. Researchers were able to reconstruct a recognisable picture from such tables. The earlier you cut, the easier it is. So it is less than the photo, and it is not anonymous. In your privacy notice you should not claim that it is.</p>
+<h3>The early exit</h3>
+<p>Something related is the early exit. Imagine an exam with ten questions, and after the third the examiner already knows that you are good. Why go on? So one puts small exits into the network. If the picture is simple, a large cat on a white background, the network is certain after five layers and stops. If it is difficult, it goes through all thirty. On average you save half of the work, and everything stays on the device.</p>
 ''', kw=['split computing', 'Neurosurgeon', 'cut point', 'intermediate features', 'early exit', 'BranchyNet', 'bandwidth'])
 
 K.lesson('design', 'Designing the split', f'''
-{talk('Start from the requirements. What must work offline? What data must never leave the device? What is the latency target, and what can each request cost? Then decide per feature. Keep the device path complete and useful on its own, so the app still works in a tunnel, and treat the cloud as an upgrade. Log, in a privacy safe way, how often requests go to the cloud and why, because that number drives both cost and user experience.')}
+<h3>Begin with the tunnel</h3>
+<p>If you design a function, begin with the worst case. Your user is sitting in a train, and the train goes into a tunnel. What does the app still do?</p>
+<p>If the answer is &ldquo;nothing&rdquo;, then you have built a cloud app with a small ornament. Build the way on the device first, completely and useful by itself. Then the cloud becomes an improvement and not a crutch.</p>
 {steps('Questions for every AI feature', [
     'Must it work offline? Then the device path must be complete.',
     'Is the data personal or regulated? Keep it on the device or use a private cloud design.',
     'What is the latency target? Network round trips often cost 50 to 200 ms alone.',
     'What does one cloud call cost, times requests per day?',
     'How will you tune the threshold or router, and watch it after launch?'])}
+<h3>An example from beginning to end</h3>
+<p>An app for hikers recognises mushrooms. Offline: absolutely, since there is no reception in the forest. Private: the photo is harmless, but the place where it was taken is not. Speed: two seconds are fine. Costs: a question to the cloud costs half a cent, and there are 50,000 a day in autumn, that is 250 dollars per day.</p>
+<p>From this follows the design. A model on the telephone knows the 200 most common kinds. If it is sure, it answers. If not, and if there is reception, it asks, &ldquo;Shall I look it up in more detail?&rdquo; Only after a yes does the picture go out, without the place. If there is no reception, the question is noted down and sent later.</p>
+<p>And because a mushroom can be poisonous, there is one more rule: the app never says &ldquo;edible&rdquo;. It says what it might be and shows the poisonous ones that look similar. The most important decision in this design has nothing to do with edge or cloud. It is about what happens if the model is wrong.</p>
+<h3>After the start</h3>
+<p>Observe one number every day: how many questions go to the cloud? If it was 12 per cent in the first week and is 25 in the fifth, then something has changed. Perhaps it is spring and different mushrooms are growing. Perhaps an update has broken something. In any case your bill has doubled, and it is better if you notice it before your boss does.</p>
 {see('ai-security', 'as-privacy', 'Privacy attacks and defences', 'The AI Security subject explains why sent features can still leak data.')}
 ''', kw=['requirements', 'offline first', 'privacy', 'latency target', 'cost per request', 'design questions'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows some features run on the phone and some in the cloud. A student builds a fallback and a confidence cascade. A professional designs routers, calibrates thresholds, and balances cost, latency, privacy and accuracy with real traffic. An expert designs split models and private cloud systems.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Device for instant and private, cloud for big and fresh.</p>',
     '<p>Fallbacks and cascades with a threshold.</p>',
@@ -99,9 +139,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Split networks, early exits, private cloud architectures.</p>')}
 {grow('Know the patterns.', 'Ship a tuned hybrid feature.', 'Design new hybrid systems.')}
 {deep('why the threshold curve bends', '<p>The first requests you send to the cloud are the ones the small model was least sure about, and many of them it would have got wrong. So the first cloud calls buy a lot of accuracy. As the threshold rises, you start sending cases the small model already got right, and each extra cloud call buys less.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;If the network is there, I always take the cloud, since it is better.&rdquo; It is better at difficult things. With simple ones both are right, and the one on the telephone is ten times faster, costs nothing and tells nobody. The good question is not &ldquo;which is better&rdquo; but &ldquo;is the small one enough here&rdquo;.</p>
 ''', kw=['beginner', 'expert', 'diminishing returns'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a function that you use yourself, for instance translating with the camera. Answer the five questions from the list of steps. Then choose a pattern from the table in the first lesson. Finally calculate: 10,000 questions a day, 30 per cent go to the cloud, half a cent each. That is 15 dollars per day, 5,475 per year. If you could reduce the 30 to 20 per cent, how much would you save? 1,825. So a better small model has a price that one can name.</p>
 {recap([
     '<b>Hybrid</b>: device for instant, private, offline. Cloud for big models and fresh data.',
     '<b>Patterns</b>: fallback, cascade by confidence, router by task, split computing, private cloud.',

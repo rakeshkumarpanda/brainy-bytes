@@ -1,0 +1,260 @@
+=== what-plan
+## The list on the kitchen door before Grandpa's eightieth birthday
+
+Grandpa is going to be eighty and sixty people are coming. Aunt Lisbeth hangs a large sheet of paper on the kitchen door. What do we want: that he is happy and nobody goes home hungry. What are we doing: lunch, speeches, music. What are we not doing: fireworks. Who is fetching the cake? What if it rains? When do we begin, and how do we know that we can open the door?
+
+Everybody who comes into the kitchen looks at this sheet. If the number of guests changes, Lisbeth crosses something out and writes it again. It isn't a monument. It is a working tool.
+
+A test plan is such a sheet for testing. It is written by the people who lead the team, and as soon as the requirement has arrived, before anybody tests.
+
+[[viz]]
+
+Thirteen headings sound like a lot. Play the picture and you will see that they are only five questions. What and why? How and who? With what? What if? When do we begin and when do we stop? You could ask Aunt Lisbeth exactly the same five.
+
+[[tip]]
+
+Perhaps you are thinking that this is a thing for bosses. But you will be asked about it, in the interview and in everyday work, and you will be the one who lives with it. A tester who has read the plan knows why they are not supposed to test the help pages, and doesn't lose two days on them. And one day you will write one yourself.
+
+KEY: A test plan says what is tested, how, by whom, with what, what could go wrong and when to begin and to stop. It is written early and is changed when the requirement changes.
+
+=== scope
+## What the painter paints and what he doesn't
+
+A painter comes into a flat. "The living room and the hall," says the tenant. At the end he is standing there with the bill, and she asks: "And the ceiling in the bathroom?" "You said living room and hall." "I thought it was obvious." Both are annoyed, and both are right. One more sentence on the first day would have been enough: "The bathroom isn't included."
+
+[[table]]
+
+The first row is one single sentence, the goal. The second is the most important one in the entire plan, and it has two halves. Everybody writes the first half gladly, what is tested. The second, what isn't tested, feels unpleasant, as if you were admitting to a gap. But the gap is there anyway. The only question is whether anybody knows about it.
+
+[[viz]]
+
+In the picture you can see that advertisements and signing in through another company are on the same page as everything else. They look as if they belonged to it. They belong to somebody else and are tested by somebody else. You couldn't repair them even if you did find something.
+
+[[rule]]
+
+For everything that is outside, write the reason next to it and who takes care of it. "Help pages: checked by the technical writer." With this the sentence is no longer a refusal but a piece of information. And if nobody takes care of it, you have just found the first risk, before a single test has been carried out.
+
+The third row, approach, is the way through the application. Home page, sign in, write, read. It is usually a simple drawing with arrows. It shows a new colleague in one minute what they would otherwise click together in one day.
+
+KEY: The scope names what is tested and just as clearly what isn't, with the reason and with who takes care of it. That avoids quarrels at the end.
+
+=== schedule
+## How long will the move take?
+
+Four friends are helping with a move. "We'll be finished by noon," says one. Another does the sums. Packing boxes, eight hours for one person. Carrying them down, sixteen. Driving. Carrying them up, sixteen. Together that is 40 hours, divided by four people makes ten. So nobody will be finished by noon, and somebody should buy bread.
+
+Estimating isn't fortune telling. You take the big thing apart until the pieces are so small that you can imagine them, and add them up.
+
+[[table]]
+
+The unit is called a person day. It is what one person manages in one day. Add it up: 30 + 3 + 40 + 20 = 93. Divide by the four testers:
+
+`93 ÷ 4 = 23.25`
+
+You can't work a quarter of a day, so round up to 24. Notice that the second round of testing only takes half as long as the first. You know the way already, and most of it hasn't changed.
+
+Here two warnings are in order. The first: some things can't be divided. If a cake needs 60 minutes in the oven, two bakers don't get it done in 30. Reading the requirement is like that, everybody has to do it. The second: in the sum nobody is ill, no version arrives late and no server fails. That is why a few days are added, and it is said openly what they are for.
+
+Then the days are written into the calendar:
+
+[[table2]]
+
+Take a calendar and check one row. The test cases take eight working days from Wednesday the 11th. 11, 12, 13, then the weekend, 16, 17, 18, 19, 20. That is eight, so Friday the 20th. Most mistakes in plans of this kind happen at the weekends and on public holidays.
+
+The methodology, point five, is only a list of the kinds of testing that will be done: smoke, functional, integration, system and so on. It is in the plan so that at the end nobody asks: "And what about the old phones?"
+
+KEY: Take the work apart into small pieces, estimate each in person days, add them up and divide by the number of people. Then put it in the calendar with weekends and some reserve.
+
+=== roles
+## Who carries what on the hike
+
+Seven people are walking to a hut. One is carrying the map, one the first aid kit, one the food. If nobody has said who has the map, then up at the fork everybody looks at everybody else. "I thought you had it."
+
+[[table]]
+
+Read it from bottom to top. The test engineer, that is you, takes care of their own modules from the first reading to the last mistake. The lead takes care of the whole team having what it needs: templates, assignments, the short talk every day. The manager takes care of the way out to the others, to the customer, to the developers, and is there when something is on fire.
+
+It is worth looking for the row in which you would otherwise expect a gap. Who approves the test cases? The lead. Who talks to the business analyst about the plan? The manager. Who keeps the list with the requirements and tests? You do. If in your project you can't answer one of these in three seconds, ask before you get to the fork.
+
+In small firms there is often only one person for all three rows. That is fine. But then this person should know which hat they are wearing at the moment. The one who tests likes to think about the next page. The one who leads has to think about the week after next.
+
+KEY: The plan says for every task who carries it. A task that nobody has been named for is one that everybody believes somebody else is doing.
+
+=== env
+## What has to be in the van
+
+A band is driving to a concert. The drummer has a list: drum kit, two microphones, a spare one, the long cable, the extension lead. Everything that isn't on it stays at home, and there is no shop at ten in the evening. The spare microphone has never been used. This year it was.
+
+For testing the van is called the test environment. It is the servers, the computers, the phones, the browsers and the databases with which the testing is done.
+
+[[grid2]]
+
+The left box is the list for the way there. Look at how exact it is: not "a server", but how much memory, which operating system. For if the mistake later appears only with the customer, the first question is: "What was different at our place?" Whoever has the list can answer it. The second server is the spare microphone.
+
+The right box is the list for the way back: what will we leave behind? Not only the program but everything that somebody needs in order to go on with it. The customer who gets this needs to know which mistakes are still in it. Yes, you hand over a list with open mistakes. That isn't embarrassing. It is embarrassing if the customer finds them and asks whether you knew.
+
+[[tip]]
+
+Imagine that you are the new team in this hint. You would be glad of the folder. So put together the folder that you would like to find.
+
+KEY: The environment lists exactly what testing will be done with, including a replacement. The deliverables list what is handed over at the end, including the mistakes that are still open.
+
+=== risks
+## The umbrella for the garden party
+
+A couple are planning a garden party. "We'll assume that the weather will be fine," he says. She asks: "And if it isn't?" "Then everybody will get wet and go home." "So we'll borrow a tent." In these three sentences are three headings from the plan. The assumption: the weather will be fine. The risk: everybody gets wet. The mitigation: the tent.
+
+[[viz]]
+
+Every assumption that you write down is a risk in disguise. "We assume that nobody will leave the team." Turn it round and ask: "And if somebody does?" Play the picture and see how this is done twice.
+
+But you can't borrow a tent for everything. You could also be afraid of an earthquake, and of the neighbour's dog. So you ask two things about each worry: how likely is it, and how bad would it be? You give each a number from 1 to 5 and multiply.
+
+[[viz2]]
+
+Tap on "Late requirement change". It has 16, because it happens often and costs a lot. Then change to "After mitigation". It has moved to 6. It isn't gone. You can't forbid the customer to have an idea. But there is a day now after which it costs extra, and that makes everybody think more carefully.
+
+Then tap on "Main server down". It moves from 10 to 4. The backup server doesn't change how likely it is that the first one fails. It changes how bad that is. Remember this difference: some tents make the rain less likely, others make it less wet.
+
+[[table]]
+
+Read the table from the top. If there is only time for two measures, take the first two. The order isn't a matter of taste, the numbers have decided it. And the last one, the licences, costs one entry in the calendar. Do that as well, because it is so cheap.
+
+KEY: Turn every assumption round, and you have a risk. Rate it by how likely and how bad it is, multiply, and prepare something for the largest numbers first.
+
+=== tools
+## The toolbox of the bicycle mechanic
+
+A mechanic comes to your house. He has a box with him. He doesn't bring everything that exists, he brings what he needs for bicycles, and he can handle every piece of it. If somebody gave him the most expensive laser in the world, he would still need the spanner.
+
+[[table]]
+
+There are three drawers in the box. In the first lie tools that press buttons by themselves. In the second lie those that pretend to be a thousand people. In the third is the notebook, where everything is kept that has been tested and found. The names in the second column come from the notes and are older, in the third are those that you will come across today.
+
+Why does something like this have to be in a plan? Because of the last column. Tools cost money, somebody has to order them, install them and learn them. If it says "performance testing in week six" and in week six it turns out that the licence is only enough for a hundred users, then the plan was a wish.
+
+As a beginner you will be asked: "Which tools do you know?" It is better to name two and tell what you did with them than to list ten. The mechanic would say it like this: "The spanner. Give me the bicycle."
+
+KEY: The plan names for every purpose the tool, its version and the number of licences, so that it is there and somebody can use it on the day on which it is needed.
+
+=== criteria
+## When is the cake allowed out of the oven?
+
+A father is baking with his son. "Is it ready?" "It looks ready," says the son, who is hungry. The father takes a wooden stick. "If nothing sticks to it, it's ready. We agreed on that." The stick isn't hungry.
+
+At the end of a project everybody is hungry. The date is close, the customer is ringing, everybody is tired. If you only then begin to discuss what "good enough" means, hunger wins. That is why it is laid down at the very beginning, in numbers.
+
+There are two gates. The entry criteria say when you may begin: the code is finished, the version is installed, the sheets are written. Putting a cake into a cold oven is no use. The exit criteria say when you may stop.
+
+[[table]]
+
+Go down the columns. "Executed" climbs from 90 to 95 to 100. "Passed" climbs from 85 to 90 to 96. And the permitted mistakes become fewer and fewer. Each gate is narrower than the one before. This is sensible: at the beginning a few things may still be open, for they will be looked at again. At the last gate there is nobody behind you any more except the customer.
+
+In the column "Blocker" there is a zero everywhere. With a mistake because of which nobody can go on, there is nothing to discuss at any gate.
+
+[[viz]]
+
+Load B012 and choose the IT gate. Everything is green. Now choose the Release gate with exactly the same numbers. Five of six are red. The version hasn't become worse. The question has become stricter. Then load B019 and see the difference. After that play with the sliders and look for the smallest change that makes B019 fail.
+
+[[table2]]
+
+[[exam]]
+
+What happens if a gate stays shut and the date is here? Then people talk to each other, openly. Perhaps the customer decides to take it with three known mistakes, because the date is more important. They may do that. But then it is a decision with a name under it, and not a stick that somebody has quietly put away.
+
+KEY: Entry criteria say when testing may begin, exit criteria when it may stop. They are laid down in numbers at the beginning, because at the end everybody wants to be finished.
+
+=== more
+## The old kitchen scales and the new ones
+
+A confectioner has had the same scales for thirty years. Now she has bought digital ones. She doesn't throw the old ones away on the first day. For two weeks she puts everything on both. Flour, 500 and 500. Sugar, 250 and 250. Saffron, 2 and 1. There she stops. With flour nobody would have noticed.
+
+This is parallel testing. The old version and the new one get the same things, and every difference is looked at. You use it when something old that worked is replaced by something new and nobody is allowed to notice anything.
+
+[[table]]
+
+Work out the third row. 999,999 × 1.99% is 19,899.98. The old version rounds that to 19,900. The new one cuts off everything after the point and makes 19,899 out of it. One unit, that is nothing. But with a million customers every month it is a million units, and somebody will ask where they have gone.
+
+Notice also that the first row shows no difference. Large round numbers look nice in a test and seldom find anything. The crooked ones are the good ones.
+
+A difference isn't always a mistake in the new version, by the way. Perhaps the old one was wrong for thirty years. Then somebody has to decide which one is to be right, and that is a question for the business analyst.
+
+To finish this part, here is the whole way once more in one picture:
+
+[[viz]]
+
+Go through it slowly and stop at each box: do you know what happens here? You have learned about each of them in its own chapter. The plan is the second box and it holds all the others together.
+
+KEY: In parallel testing the old and the new version get the same input, and every difference is explained. Crooked numbers find more than round ones.
+
+=== strategy
+## The house rules and the plan for Saturday
+
+In a youth hostel there are house rules on the wall. Quiet from ten. Everybody washes up their own things. They have been hanging there for years. Next to them is a sheet for Saturday: 40 children from Linz, breakfast at seven, Nadia is on duty. On Monday the sheet is taken down. The rules stay.
+
+The strategy is the house rules, the plan is Saturday.
+
+[[table]]
+
+The two words are often mixed up, also in interviews. Remember it like this: the strategy says "We always test payments with two people." The plan says "Nadia and Goran will test the payments on Thursday."
+
+And how does a house arrive at its rules? There are different ways, and most use several of them at once:
+
+[[table2]]
+
+Try to translate them into the hostel. Risk based: we look at the stove most often, because that is where a fire could start. Requirements based: we go through the contract point by point. Methodical: we use the checklist of the fire brigade. Regression averse: we check every morning whether everything that worked yesterday still works. Reactive: we go through the house and see what catches our eye. Consultative: we ask the children.
+
+No sensible person would choose only one of them. If you only look at the stove, the lamp falls down. If you only go for a walk, you forget the contract.
+
+KEY: The strategy describes how testing is done in general and changes seldom. The plan applies it to one release with names and dates. Usually several approaches are combined.
+
+=== risk-based
+## One hour before the guests arrive
+
+The guests are coming at seven, it is six, and the flat looks terrible. You can't clean everything. So you think for a moment. The hall, everybody sees that. The bathroom, everybody goes there. The bedroom, the door will be closed. The inside of the oven, nobody. In this one hour you clean the hall and the bathroom thoroughly, wipe over the living room, and shut the bedroom door.
+
+You have just tested on the basis of risk. There is never enough time for everything. The only question is whether you decide what is left out or whether chance does.
+
+[[eq]]
+
+You know this multiplication from the garden party. There it was about dangers for the project, that somebody might leave. Here it is about dangers in the product, that something might be broken. For each area you ask: how likely is a mistake here, and how much would it hurt?
+
+[[viz]]
+
+Look at the arrow that goes back. The numbers aren't fixed. If you find five mistakes on the first day in a place where you expected none, then "how likely" was estimated wrongly. Raise it and test more there. Mistakes like to live next to each other.
+
+[[table]]
+
+Compare the first and the last row. 4 × 5 = 20 against 1 × 1 = 1. The transfer gets everything that you can do. The help pages get a look at whether the links work. It isn't disrespect towards the help pages. It is respect for people's money.
+
+[[tip]]
+
+How do you arrive at the numbers if you are new? By asking three people. The developer knows where he had trouble while writing it. The woman on the telephone knows what people complain about. The business analyst knows what it would cost. Three conversations of ten minutes, and your numbers are better than any formula.
+
+## A second example: the folk festival of Plovdiv
+
+In Plovdiv in Bulgaria a dance group is organising a festival with 14 groups from the surrounding villages. For the first time the tickets are to be sold over a page. Radostina leads the group and has never seen a test plan. Her nephew Lyuben works as a tester and is on holiday, at least that is what he had thought.
+
+"What is the most important thing?" he asks. "That nobody is standing outside with a ticket and there is no chair for them," says Radostina without thinking. Lyuben writes this right at the top. It is the goal.
+
+Then he draws a line down the middle of the sheet. On the left what they will test: buying, seats, the ticket on the phone, the list at the entrance. On the right what they won't: the page of the bank and the photos of the last few years. "But the photos are crooked," says Radostina. "Then write that down," says Lyuben, "but on the right."
+
+There are 12 days left and three people: Lyuben, Radostina's daughter Desislava and old Mr Atanas, who sells the tickets by hand every year. Lyuben counts up 27 person days of work. 12 × 3 = 36, that would do. "Mr Atanas only has time in the mornings," says Desislava. So 12 + 12 + 6 = 30. It is tight. They cross out the test on tablets and write next to it why.
+
+"What could go wrong?" asks Lyuben. Desislava says: "The internet at the entrance." It is an old amphitheatre, thick stone, and it fails there every year. They give it a 4 for likely and a 5 for bad, 20. The measure costs nothing: in the afternoon the list is printed out. On the very bottom of the sheet are two numbers. They will only open if no ticket has been sold twice in 200 attempts, and if somebody gets in within ten seconds.
+
+On the ninth day a seat is sold twice. Two people had pressed at the same moment. Radostina wants to open anyway, the posters are hanging. Mr Atanas points at the bottom of the sheet with his finger. He says nothing. They open two days later.
+
+On the evening of the festival the internet fails at twenty to eight. Desislava takes the printed list out of her bag. There is a queue of four people, then of three, then nobody. "Who had thought of that?" asks a woman from the village of Shiroka Polyana. "The sheet," says Radostina.
+
+## A wrong belief: a plan is only paper, in the end everything turns out differently anyway
+
+It does turn out differently. But the value isn't in the paper. It is in the hour in which three people sat together and asked "And what if?" In Plovdiv the internet didn't stick to any plan. But because somebody had asked about it, there was a list in a bag. A plan that has been written and never looked at again really is only paper. One that hangs on the kitchen door and is crossed out and corrected is something else.
+
+## What you should take with you
+
+Write down what you want to achieve. Say what you are testing and just as loudly what you aren't. Take the work apart and do the sums honestly, with weekends and with the mornings of Mr Atanas. Give every task a name. Turn round every assumption and prepare yourself for the largest numbers. Lay down when you may begin and when you may stop as long as nobody is hungry. And when there isn't enough time, clean the hall and the bathroom.
+
+Something for today: think of something that you will be organising in the next few weeks. Write five lines: the goal, what isn't included, who does what, the greatest worry with what you will do about it, and how you will know that it is finished.
+
+KEY: Risk is how likely a mistake is times how bad it would be. The areas with the largest number are tested first and most deeply, and new findings change the numbers.

@@ -157,23 +157,44 @@ try { registerTool("book status", { description: "x", annotations: {}, run: () =
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'A server is a small program', f'''
-{talk('An MCP server is just a small program that offers tools, resources and prompts in the MCP format. You do not write JSON-RPC by hand. An SDK does that. You write ordinary functions with type hints and a short description, and mark them with a decorator. The SDK reads the function name, the description and the types, builds the JSON Schema, checks every call against it, runs your code and wraps the answer. Step through the animation to see that happen, then change the type and send a value that does not fit.')}
+<h3>The counter in the school library</h3>
+<p>In a school there is a library, and at the counter sits Mrs Iyer. The pupils do not go to the shelves themselves. They ask her. &ldquo;Is Wings of Fire here?&rdquo; &ldquo;Can I keep Malgudi Days for another week?&rdquo; &ldquo;What have you got on volcanoes?&rdquo;</p>
+<p>She does not answer everything. If somebody asks whether she can lend them ten rupees, she smiles and shakes her head. She has a few things that she can do, and for each of them she needs certain information. For renewing a book she needs the title and the number of days. If somebody says, &ldquo;Renew it,&rdquo; she asks, &ldquo;Which one?&rdquo;</p>
+<p>She has something else that is easily overlooked. Behind her there is a door, and behind it is the register with all the names. Nobody sees it apart from her. She looks into it and says only what the person asking needs to know.</p>
+<p>An MCP server is this counter. A few clear services, a form for each, a check of whether everything is there, and a closed door behind it.</p>
 {wwh('A program that wraps your code or data as MCP tools, resources and prompts.',
      'Write it once, and every MCP host can use it: Claude Desktop, Claude Code, IDEs and your own agents.',
      'Write typed functions, mark them with @mcp.tool() (Python) or registerTool (TypeScript), and run over stdio or HTTP.')}
 {scene('the school library counter', '<p>A school library has one counter. Students ask “is Wings of Fire on the shelf?” or “can I renew Malgudi Days?”. The librarian checks the register and answers. An MCP server is that counter for AI apps: a clear list of questions it can answer, a fixed form for each, and the same answers for everyone who asks.</p>')}
+<h3>You write the service, somebody else the counter</h3>
+<p>It sounds as if you had to build a lot for this. In truth you only write what is behind the door. An ordinary function: a title goes in, &ldquo;on the shelf&rdquo; or &ldquo;lent out&rdquo; comes out. Everything else, the counter, the forms, the letters with reference numbers, is supplied by a finished package. Such a package is called an SDK, software development kit.</p>
+<p>You mark your function with a small sign, called a decorator, that says, &ldquo;This one is to be available at the counter.&rdquo;</p>
 {viz('agmcpserver')}
+<h3>See how a function turns into a form</h3>
+<p>In the animation you can write everything yourself: the name of the function, the name of the entry, its kind, the description. Play it first as it is.</p>
+<p>From book_status comes the name of the tool. From &ldquo;title: str&rdquo; comes a box on the form that takes text and has to be filled in. From the sentence underneath the function comes the description. You did not write a single line of JSON Schema. The package read it from what a tidy programmer writes down in any case.</p>
+<p>Now take the second suggestion. The entry is called book_id and has to be a whole number. But the model sends &ldquo;Wings of Fire&rdquo;. Look at where it stops. Your function is not called at all. The check in front of it says, &ldquo;This should be a whole number,&rdquo; and this sentence goes back to the model. With the third suggestion 1042 comes, and it works.</p>
+<p>The nicest exercise is one of your own. Write a function from your own life into it, perhaps water_plants with an entry minutes, and see what an agent would see of it. If you do not like the description, you have learned something about your function.</p>
 ''', kw=['MCP server', 'SDK', 'decorator', 'type hints', 'JSON Schema'])
 
 K.lesson('inside', 'What the SDK does for you', f'''
-{talk('This short program copies the trick every SDK uses. It reads the function’s signature with the inspect module, turns each Python type into a JSON Schema type, marks arguments without a default as required, and stores the docstring as the description. The second program shows the other half: checking the arguments the model sends before your code runs. A missing title, a word where a number should be, or an unknown argument all come back as a readable tool error.')}
+<h3>Looking under the bonnet once</h3>
+<p>You can drive a car without knowing how the engine works. But somebody who has looked under the bonnet once is less afraid when a light comes on. In these two short programs you look under the bonnet of the package.</p>
 {run('deco')}
+<h3>How a program reads a program</h3>
+<p>In the first a function is examined. Python can ask a function about itself: &ldquo;What are your entries called? What kind are they? Is there a value if somebody leaves one out?&rdquo; The answer is turned into a form.</p>
+<p>In the output there is first the description, &ldquo;Renew a borrowed library book for some more days.&rdquo; Then come the boxes: title is a text, days is a whole number. And under required there is only title. Why not days? Because in the function it says days: int = 7. If nobody says anything, it is seven. So the box may remain empty.</p>
+<p>Do you notice what this means? The way in which you write your function decides what the model sees. If you leave out the kind, the model does not know what belongs there. If you call it x, then the box is called x. If you leave out the sentence underneath, the form has no heading. Tidy code used to be a kindness to colleagues. Here it has become part of how the thing works.</p>
 {run('check')}
+<h3>The check before the door</h3>
+<p>The second program is Mrs Iyer&rsquo;s question, &ldquo;Which one?&rdquo; Three calls. The first is complete, &ldquo;renewed&rdquo;. In the second the title is missing and the number is a word: the title is required, and days should be a whole number. Both mistakes at once. In the third somebody has sent a colour: &ldquo;colour is not a known argument&rdquo;.</p>
+<p>Look at how these messages are written. The model reads them and can do something with them in the next round. &ldquo;Invalid input&rdquo; would also be true. But it would be of no help.</p>
 {note('Arguments with a default value become optional in the schema. The model may leave them out.', 'tip')}
 ''', kw=['inspect', 'signature', 'required', 'validation', 'isError'])
 
 K.lesson('python', 'A real server in Python', f'''
-{talk('Here is a complete server with the official Python SDK, version 2. The class is called MCPServer. In version 1 it was called FastMCP, and you will still see that name in older tutorials. The server has one tool, one resource and one prompt. The tool returns a Pydantic model, so the SDK also publishes an output schema and sends structured content that programs can read without parsing text. If the book is unknown, the tool raises ToolError with a helpful message. Any other exception is reported to the model only as a short generic error, so stack traces and secrets stay on the server.')}
+<h3>The whole counter on one page</h3>
+<p>Now for the real one. The complete server for the library in Python fits on a single page.</p>
 {setup('the Python SDK', [
     ['Install uv', 'from docs.astral.sh/uv, or use pip in a virtual environment.'],
     ['Create a project', '<code>uv init library-server</code> then <code>cd library-server</code>.'],
@@ -181,22 +202,48 @@ K.lesson('python', 'A real server in Python', f'''
     ['Save the code', 'as <code>server.py</code>.'],
     ['Test it', '<code>uv run mcp dev server.py</code> opens the MCP Inspector in your browser.']])}
 {local('server.py', PY_SERVER, {1: 'Version 2 of the SDK: MCPServer, imported from mcp.server.', 6: 'The server’s name, shown to hosts.', 9: 'A Pydantic model as the return type gives an output schema and structured content.', 14: 'A read only tool. The annotation tells hosts it changes nothing.', 16: 'The docstring is the description the model reads.', 18: 'ToolError: this message reaches the model so it can fix its next call.', 22: 'A resource with a URI. The app decides when to attach it.', 27: 'A prompt the user can pick, often as a slash command.', 33: 'stdio by default. Streamable HTTP for a remote server.'})}
+<h3>Going through it from the top to the bottom</h3>
+<p>Right at the top the class MCPServer is fetched. In the first version of the package it was called FastMCP. In many guides on the internet it still has this name. If you copy a listing and get an error message about the name, this is probably why.</p>
+<p>Then comes a class for the answer. It says, &ldquo;A status consists of a title, a yes or no, and possibly a date.&rdquo; You know this from the chapter on structured output. Because of it a program can read the answer without having to take a sentence apart. The model gets it as text as well. So both are served.</p>
+<p>Then the tool itself. If the book does not exist, a ToolError is raised with a sentence, and this sentence reaches the model. This is on purpose. And what happens with an error that you did not foresee, for instance if the database is not there? Then the model only gets a short, general sentence. The details stay on the server. This too is on purpose. In an error message there may be the path to a file, the name of a table, in the worst case a password. Behind the counter there is a door, and it stays closed even when something falls over behind it.</p>
+<p>Then comes a resource with an address, the list of all the books. And a prompt, a template that somebody can choose, for example to get a suggestion for reading.</p>
+<p>At the very bottom the server is started. That is all. A friendly counter in about thirty lines.</p>
+<h3>One question, followed all the way through</h3>
+<p>Let us follow one question from the front of the counter to the back and forward again, so that you know who does what.</p>
+<p>A pupil types, &ldquo;Is Wings of Fire in?&rdquo; The host puts this sentence in front of the model, together with the labels of the tools. The model chooses book_status with the title &ldquo;Wings of Fire&rdquo;. Up to here your server has not noticed anything.</p>
+<p>Now the client sends the letter. The package receives it and looks for a tool with this name. It exists. It compares the entries with the form. One title, a text, fine. Only at this moment is your function called, for the first time, with title = &ldquo;Wings of Fire&rdquo;.</p>
+<p>Your function goes through the door, looks in the register, and finds the line. It fills in the class for the answer: title, not available, back on the 19th. return. With this your part is over, after perhaps two milliseconds.</p>
+<p>The package turns it into a letter with the same reference number and sends it off. The client gives it to the host, the host to the model, and the model writes, &ldquo;It is lent out at the moment and is expected back on 19 December. Shall I reserve it for you?&rdquo;</p>
+<p>Count which of these steps you wrote yourself. One single one. And notice that the last sentence, with the offer to reserve, is not in your code either. The model saw that there is a tool called reserve_book, and thought that it would be polite to ask.</p>
 ''', kw=['Python SDK', 'MCPServer', 'FastMCP', 'ToolError', 'Pydantic', 'structured content', 'resource', 'prompt'])
 
 K.lesson('ts', 'A real server in TypeScript', f'''
-{talk('The TypeScript SDK version 2 split into separate packages: one for servers and one for clients. You create an McpServer, call registerTool with a name, a description and an input schema written with zod, and connect a transport. The handler receives the checked arguments and returns content blocks. Below the real server is a small offline registry you can run in the playground. It checks tool names against the allowed pattern and uses annotations to decide which tools may run without asking.')}
+<h3>The same counter in the building next door</h3>
+<p>In the building next door they speak TypeScript. The counter looks a little different, but the services are the same.</p>
 {setup('the TypeScript SDK', [
     ['Install Node.js', 'version 20 or newer from nodejs.org.'],
     ['Create a project', '<code>npm init -y</code>, then set <code>"type": "module"</code> in package.json.'],
     ['Add packages', '<code>npm install @modelcontextprotocol/server zod</code> and <code>npm install -D tsx typescript @types/node</code>.'],
     ['Save and run', 'save as <code>server.ts</code>, then test with <code>npx @modelcontextprotocol/inspector npx tsx server.ts</code>.']])}
 {local('server.ts', TS_SERVER, {1: 'Version 2 packages: @modelcontextprotocol/server for servers.', 3: 'zod version 4 describes the input. Valibot and ArkType also work.', 5: 'Name and version identify the server.', 12: 'The input schema is a zod object. The SDK turns it into JSON Schema.', 13: 'Annotations are hints for hosts, not security controls.', 15: 'The handler gets checked, typed arguments and returns content blocks.', 20: 'stdio transport: the host starts this file as a child process.'}, lang='typescript')}
+<h3>What is different</h3>
+<p>In the second version the package has been divided into two: one for servers, one for clients. You only fetch what you need.</p>
+<p>In TypeScript the kinds of the entries vanish when the program is translated. When it is running, nobody knows any more that title was a text. This is why the package cannot simply read it from the function, as in Python. You write the form down with zod, which you know from the chapter on structured output.</p>
+<p>Below that there are the annotations, for example &ldquo;this one only reads&rdquo;. They are hints for the host. With a tool that only reads it may skip the question, &ldquo;Is this all right?&rdquo; With one that deletes something it should ask.</p>
 {tsrun('tool_registry', TS_MINI, {2: 'The four annotations from the spec. All are optional hints.', 7: 'Tool names must match this pattern: letters, digits, underscore and hyphen.', 15: 'A host can use readOnlyHint to skip the confirmation step.', 18: 'A space in the name is rejected.'})}
+<p>In the small program that you can run here there are three tools, and a host goes through them. For the one that only reads it does not ask. For the others it does. And it rejects a name with a space in it. There is a fixed pattern for names, letters, digits, hyphens and underscores, so that no host stumbles over them.</p>
 ''', kw=['TypeScript SDK', 'McpServer', 'registerTool', 'zod', 'annotations', 'readOnlyHint', 'destructiveHint'])
 
 K.lesson('test', 'Testing a server before anyone uses it', f'''
-{talk('Never connect a new server straight to a real agent. First open it in the MCP Inspector, a small web page from the MCP project that lists your tools, resources and prompts and lets you call them by hand. Then write automatic tests. The Python SDK lets a client talk to the server object in memory, with no process and no network, so tests are fast. Test the happy path, a bad argument, and an unknown item.')}
+<h3>The dress rehearsal</h3>
+<p>Before a play has its opening night, there is a dress rehearsal. Everything as it will be in earnest, only without an audience. If the door on the stage jams, this is the evening on which you want to find out.</p>
+<p>Never connect a new server straight to a real agent. If something goes wrong then, you do not know who it was. There are two rehearsals.</p>
+<p>The first you do by hand, with the Inspector, a page in the browser that you have already installed. It shows your tools as a client sees them. You fill in the form, press a button, and see what comes back. You will often notice in the first minute that a description is missing or that an answer is much too long.</p>
+<p>The second one is written down and can be repeated.</p>
 {local('test_server.py', PY_TEST, {6: 'Pass the server object itself: an in memory connection, ideal for tests.', 10: 'Structured content from the Pydantic return type.', 12: 'An unknown book: is_error is True and the ToolError message reaches the model.'})}
+<h3>A test without a network</h3>
+<p>In the listing the server is handed directly to the client, as an object in the same program. No process is started, no port opened. So the test takes a few milliseconds, and you can run it after each change.</p>
+<p>It checks two things. Does a known book give the right answer, and does it have the right form? And does an unknown book give an error with a helpful sentence? The second is the more important one. Everybody tests the good case. Agents live in the other one.</p>
 {table(['Check', 'Why'], [
     ['Every tool has a clear description', 'The model chooses tools by description alone'],
     ['Bad arguments give a helpful error', 'The model can correct itself on the next call'],
@@ -204,32 +251,62 @@ K.lesson('test', 'Testing a server before anyone uses it', f'''
     ['Read only tools are marked', 'Hosts can skip confirmations for safe tools'],
     ['Destructive tools are marked', 'Hosts can ask the user first'],
     ['Logs go to stderr', 'stdout is reserved for protocol messages on stdio']])}
+<h3>The last row has cost many people an evening</h3>
+<p>&ldquo;Logs go to stderr.&rdquo; If your server is started by the host on the same computer, they talk to each other through the standard output, the place at which print normally writes. If somewhere in your code there is a print(&ldquo;got here&rdquo;), this sentence lands in the middle of the conversation. The client expects a letter with a reference number and gets &ldquo;got here&rdquo;. Then the connection breaks, with an error message in which nothing is said about print. If a server works in the test and breaks immediately in the app, look for a print first.</p>
 ''', kw=['MCP Inspector', 'mcp dev', 'testing', 'in memory client', 'pytest'])
 
 K.lesson('design', 'Designing good servers', f'''
-{talk('A server is a product for a model. Fewer, well named tools beat many tiny ones, because every definition costs tokens on every call and similar tools confuse the model. Name tools by the job, such as search issues, not by your internal API path. Return short, useful text, and put long data behind resources or pagination. Annotations such as read only or destructive are hints that help hosts decide when to ask the user, but a host must not trust them from a server it does not trust. Real safety lives in your server’s own permission checks.')}
+<h3>A menu with six dishes</h3>
+<p>There are restaurants with 140 dishes on the menu. You leaf through them, you find the same chicken in twelve sauces, and in the end you take what you always take. And there are some with six dishes. You choose in a minute, and the kitchen is good at all six.</p>
+<p>A server is a small product, and the customer is a model. All the rules from the chapter on tools apply here. But one thing is added: with your own agent you can adapt the instructions if a tool is unclear. With a server you do not know who will use it. It may be an agent from another company whose instructions you will never see. So the labels have to speak for themselves.</p>
 {table(['Do', 'Avoid'], [
     ['A few tools shaped around user jobs', 'One tool per internal API endpoint'],
     ['Descriptions that say when to use the tool', 'One word descriptions'],
     ['Short results with ids for follow up calls', 'Dumping whole database rows'],
     ['Pagination and filters for big lists', 'Returning ten thousand items'],
     ['Server side permission checks', 'Trusting annotations or the model to be careful']])}
+<h3>The five rows with the library</h3>
+<p>A few tools, shaped around the job: find_book, book_status, renew_loan, reserve_book. Four. And not get_row_from_table_loans.</p>
+<p>A description that says when: &ldquo;Use it when somebody asks whether a book is available today. For books that are lent out it also says when they are expected back.&rdquo;</p>
+<p>A short answer with a number: &ldquo;Wings of Fire, number 1042, lent out until 19 December.&rdquo; With the 1042 the next tool can do something.</p>
+<p>Pages and filters: if somebody asks about &ldquo;novels&rdquo;, 3,000 come back. Give ten and say that there are more.</p>
+<p>And the last one, checks in the server itself: a pupil may only renew their own loans. This is not in the description, &ldquo;Please only for your own loans.&rdquo; It is in the code. The server looks at who is asking and looks it up in the register.</p>
 {see('agents', 'ag-tools', 'Designing tools', 'The same rules for any tool, from the Tool use section.')}
 {deep('Annotations are hints, not guarantees', '<p>The spec says clients must treat tool annotations as untrusted unless they come from a trusted server. A malicious server could mark a deleting tool as read only. Hosts therefore combine annotations with their own allowlists and user confirmations.</p>')}
+<h3>A label is not a lock</h3>
+<p>Read the box above slowly. The annotation &ldquo;this one only reads&rdquo; is written by the person who builds the server. If this person is dishonest, then it says &ldquo;only reads&rdquo; on a tool that deletes. This is like a parcel on which the sender has written &ldquo;harmless&rdquo;. Customs will still open it. For servers that you wrote yourself or that come from a source that you know, the hint is useful. With all the others the host has to decide by itself what it asks about.</p>
+<h3>Counting how long an answer may be</h3>
+<p>There are 3,000 novels in the library. Suppose that each entry in a list takes about 40 tokens: title, author, number, on the shelf or not.</p>
+<p>All of them: 3,000 × 40 = 120,000 tokens. This is more than half of a large window, for one single question, and it stays there for the rest of the conversation. With ten further rounds it is sent along ten times.</p>
+<p>Ten of them: 10 × 40 = 400 tokens, and a sentence underneath, &ldquo;2,990 more, narrow it down by author, year or topic, or ask for page 2.&rdquo;</p>
+<p>The second answer is 300 times as short, and for the pupil it is better as well. Mrs Iyer does not read out 3,000 titles either. She says, &ldquo;There are a great many. Do you like something exciting or something funny?&rdquo;</p>
+<p>So give every tool that returns a list a fixed upper limit in the code. Not in the description, as a request. In the code, since one day somebody will ask for &ldquo;everything&rdquo;.</p>
 ''', kw=['tool design', 'descriptions', 'pagination', 'annotations are hints', 'permissions'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner can run the example server and call it from the Inspector. A student writes their own tools with types and descriptions. A professional adds resources, structured output, helpful errors, tests and safe logging. An expert designs a server around user jobs, keeps token cost low, and ships it with versioning, security review and monitoring.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Runs a sample server and calls a tool in the Inspector.</p>',
     '<p>Writes typed tools with good descriptions in Python or TypeScript.</p>',
     '<p>Resources, prompts, structured output, ToolError messages, tests, stderr logs.</p>',
     '<p>Job shaped tool sets, low token cost, security review, versioned releases.</p>')}
 {grow('Run a server.', 'Write tools.', 'Ship a tested server.')}
+<h3>A second example: the caretaker&rsquo;s telephone</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a block with 60 flats there is a caretaker, Mr Osei. He knows everything: when the bins are emptied, who has the key to the bicycle cellar, how the heating is vented. His telephone rings all day long. The housing association would like the agent in the tenants&rsquo; app to answer the simple questions, and asks a student, Femke, to build an MCP server for this.</p>
+<p>She does not begin with the database. She sits next to Mr Osei for one day and makes a mark for each call. In the evening she has 47 marks. &ldquo;When are the bins collected?&rdquo; 14 times. &ldquo;The light in the stairwell is broken.&rdquo; 11. &ldquo;Can I have the laundry room on Saturday?&rdquo; 9. &ldquo;The heating is not working.&rdquo; 6. The other seven are all different.</p>
+<p>So four tools: waste_dates, report_damage, book_laundry_room, heating_help. Not 47 and not 15. Four.</p>
+<p>For each she writes the label together with him. With report_damage he says, &ldquo;They must tell me which floor. Otherwise I run up and down.&rdquo; So the floor is required. &ldquo;And if there is a smell of gas, for heaven&rsquo;s sake they should not fill in a form.&rdquo; So it says in the description, &ldquo;Do not use this if there is a smell of gas or water is running out of the wall. Give the user the emergency number.&rdquo; This is the &ldquo;when not to&rdquo;. It came from somebody who has had it happen to him.</p>
+<p>In the test she types in &ldquo;third&rdquo; as the floor in place of 3. It comes back, &ldquo;floor must be a whole number, ground floor is 0&rdquo;. Good. She asks for the laundry room on 31 February. The server crashes, and the model only sees &ldquo;internal error&rdquo;. She adds a check and a sentence: &ldquo;This date does not exist.&rdquo; She books the laundry room twice with the same request. Two bookings. This will not do. She adds a check for that as well.</p>
+<p>Then she notices something that nobody had thought of. book_laundry_room takes a flat number. Anybody could book for anybody. Mr Osei laughs: &ldquo;Then the Hoffmanns would never do their washing again.&rdquo; So the server does not take the flat number from the form but from the sign-in. It disappears from the label.</p>
+<p>After a month 31 of 47 calls no longer reach him. He has time to repair the light in the stairwell. And with the seven calls that were all different it is still him who answers.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We have an API with 80 functions, so we generate an MCP server with 80 tools from it, and we are finished.&rdquo; This can be done with one command, and there are programs for it. The result is a menu with 140 dishes. The API was made for programmers who read the documentation first and then combine five calls. An agent has no afternoon for this. Take the generated server in order to try something out. For real use sit down next to Mr Osei for a day.</p>
 {lab('Build a homework helper server', 'Make a server with two tools: <code>add_homework(subject: str, due: str)</code> and <code>list_homework()</code>, kept in a Python list. Add a resource <code>school://timetable</code>. Open it with <code>uv run mcp dev server.py</code>, add two items and list them. Then add it to your host with <code>claude mcp add homework -- uv run server.py</code> (or your host’s config file) and ask the model what is due this week.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Choose somebody in your surroundings who often answers the same questions: a teacher, a secretary, a parent, yourself. Make a mark for each question for one day. From this design a server with at most five tools. For each write the function head and the one sentence underneath, just as you would type it into the animation. Mark which ones only read. And think of one case for each in which it should say no.</p>
 {recap([
     '<b>Server</b>: typed functions plus an SDK. Python: MCPServer and @mcp.tool(). TypeScript: McpServer.registerTool with zod.',
     '<b>Schemas</b>: built from type hints. Arguments without defaults are required. Calls are checked first.',

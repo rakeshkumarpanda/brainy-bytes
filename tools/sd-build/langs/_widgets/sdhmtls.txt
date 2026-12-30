@@ -1,0 +1,31 @@
+//== java
+// payments service
+@need tls.requireClientCertificate("shop-ca");
+@name var who = connection.peerName();
+@list if (!Set.of("orders").contains(who))
+@no     return 403;
+@ok return pay();
+//== typescript
+// payments service
+@need const tls = { ca: shopCa, requestCert: true, rejectUnauthorized: true };
+@name const who = socket.getPeerCertificate().subject.CN;
+@list if (!["orders"].includes(who))
+@no   return 403;
+@ok return pay();
+//== go
+// payments service
+@need config := &tls.Config{ClientCAs: shopCA,
+@need 	ClientAuth: tls.RequireAndVerifyClientCert}
+@name who := conn.PeerCertificates[0].Subject.CommonName
+@list if !slices.Contains([]string{"orders"}, who) {
+@no 	return 403
+@list }
+@ok return pay()
+//== rust
+// payments service
+@need let tls = Tls::require_client_certificate("shop-ca");
+@name let who = connection.peer_name();
+@list if !["orders"].contains(&who) {
+@no     return 403;
+@list }
+@ok return pay();

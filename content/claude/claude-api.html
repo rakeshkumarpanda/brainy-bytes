@@ -28,7 +28,13 @@
 
 <section class="card reveal jsec easy-part" id="setup" data-say="setup"><div class="sec-num">Part 1</div><h2><span class="sec-em">🔑</span><span>Get a key and install the SDK</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
-<p>The <b>Claude API</b> lets your own program talk to Claude. You pay per token used, separate from a Claude.ai subscription.</p>
+<h3>The company&rsquo;s fuel card</h3>
+<p>A firm has five vans. In each glove compartment there is a card for filling up. The driver does not need any money and does not have to ask anyone. She drives up, fills the tank, holds out the card, and at the end of the month the firm gets a bill.</p>
+<p>It is very practical, and that is exactly why nobody leaves the card lying on the dashboard. Whoever has it can fill up. The petrol pump does not ask whose van it is.</p>
+<p>An <b>API key</b> is such a card.</p>
+<p class="key">With the Claude API your own program talks to Claude, and the API key decides who pays, so it is kept as secret as a bank card.</p>
+<p>Up to now a person has always been sitting in front of Claude and typing. The letters API stand for application programming interface. That is a counter for programs. Your shop, your little script, your app can go to it, hand in a text and get an answer. No window, no mouse.</p>
+<p>You pay for what you use, just as with petrol. This has nothing to do with a subscription to claude.ai. They are two separate bills.</p>
 <ol class="steps"><li>Sign in at <code>platform.claude.com</code> and add billing.</li><li>Create an API key.</li><li>Store it in the <code>ANTHROPIC_API_KEY</code> environment variable.</li><li>Install the official SDK.</li></ol>
 <div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Get a key and install the SDK · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># 1. Create a key at platform.claude.com (Settings, then API keys)</span>
 <span class="c"># 2. Keep it in an environment variable, never in code</span>
@@ -37,10 +43,17 @@ setx ANTHROPIC_API_KEY <span class="s">"sk-ant-..."</span>          <span class=
 
 <span class="c"># 3. Install the Python SDK</span>
 <span class="k">pip</span> install anthropic                        <span class="c"># Python</span></pre></div>
+<p>Look at step 2. The key is put into an <b>environment variable</b>. That is a little note that is stuck to your computer and not to the program. The program looks to see what it says there. If you pass the program on, the note stays with you.</p>
+<p>For your own computer there is also a way without a card: the small tool <code>ant</code> signs you in through the browser with <code>ant auth login</code>, and the SDK finds this login on its own. For a program that runs on a server you still take a key.</p>
 <div class="cl-put"><b>Never</b> put the key in code, in a Git repository or in a web page. Anyone with the key can spend your money. Keep it in an environment variable or a secrets manager.</div>
+<p>If it does happen, do not be ashamed, and be quick. Delete the key at the counter where you got it, and make a new one. It takes a minute. Deleting only the line from the code is not enough, because git remembers everything that was ever there.</p>
 </section>
 <section class="card reveal jsec easy-part" id="first" data-say="first"><div class="sec-num">Part 2</div><h2><span class="sec-em">👋</span><span>Your first call, line by line</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
+<h3>The slip in the sushi restaurant</h3>
+<p>In some restaurants there is a slip of paper and a pencil on the table. You tick what you want, how many, and hand in the slip. A little later a tray comes, with the food and with the bill. If you have forgotten to fill in a line, the waiter brings the slip back.</p>
+<p>A call to Claude is a slip like this. Three lines are compulsory.</p>
+<p class="key">Every call says which model, how much it may write at most, and what the message is, and the reply brings the text, the reason for stopping and the bill.</p>
 <div class="codewrap tests" data-k="hello"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Your first API call · ▶ Real SDK code, run against a local stand-in API with scripted replies</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.py</div><pre class="src" data-file="app.py"><span class="k">import</span> anthropic
 
 client = anthropic.<span class="t">Anthropic</span>()   <span class="c"># reads ANTHROPIC_API_KEY from the environment</span>
@@ -62,17 +75,26 @@ print(<span class="s">"tokens in:"</span>, response.usage.input_tokens, <span cl
 The capital of India is New Delhi.
 stop_reason: end_turn
 tokens in: 11 | tokens out: 16</pre></div></div>
+<p><code>client</code> is the waiter. He finds the key on his own, so there is nothing about it in the program.</p>
+<p>Then the slip. <code>model</code> says who is to answer. <code>max_tokens</code> says after how much text it has to stop. <code>messages</code> is a list, and in it is one single message, from the user.</p>
+<p>What comes back is a tray with several things on it. The answer is not simply a text. It is a <b>list of blocks</b>. In one there may be text, in another there may be Claude&rsquo;s thinking, in a third a request for a tool. That is why the program goes through them and takes only those on which it says <code>text</code>. If you just grab the first one, one day you will get hold of the wrong one.</p>
 <div class="tw"><table class="jt"><tr><th>Part</th><th>What it means</th></tr>
 <tr><td><code>model</code></td><td>which Claude to use</td></tr>
 <tr><td><code>max_tokens</code></td><td>the most it may write. A token is about three quarters of an English word.</td></tr>
 <tr><td><code>messages</code></td><td>the conversation so far, as a list of user and assistant turns</td></tr>
 <tr><td><code>response.content</code></td><td>a list of blocks. Check <code>block.type</code> before reading <code>.text</code>.</td></tr>
-<tr><td><code>stop_reason</code></td><td><code>end_turn</code> (finished), <code>max_tokens</code> (cut off), <code>tool_use</code>, or <code>refusal</code></td></tr>
+<tr><td><code>stop_reason</code></td><td><code>end_turn</code> (finished), <code>max_tokens</code> (cut off), <code>tool_use</code>, or <code>refusal</code> (Claude declined)</td></tr>
 <tr><td><code>usage</code></td><td>tokens in and out, which is what you pay for</td></tr></table></div>
+<p>At the bottom of the output are the last two lines, and beginners like to ignore them. <code>stop_reason: end_turn</code> means: I had finished. And the number of tokens is your bill, in and out separately.</p>
+<p>One word about <code>max_tokens</code>. The newer models think before they answer, and this thinking counts too. If you set the limit at 100, it may be that Claude has thought and then there is no room left for the answer. So be generous. You pay only for what was really written, and not for the limit.</p>
 </section>
 <section class="card reveal jsec easy-part" id="system" data-say="system"><div class="sec-num">Part 3</div><h2><span class="sec-em">🧑‍🏫</span><span>System prompts and conversations</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
-<p>The <code>system</code> prompt sets the role and rules for the whole chat. The API does <b>not remember</b> anything between calls, so your code keeps the history and sends it every time.</p>
+<h3>The stand-in at the theatre</h3>
+<p>An actor has fallen ill. In the evening somebody stands in for him. He is good, but he was not there yesterday or the day before. So before the curtain goes up he gets two things. A sheet about his part: &ldquo;You are the uncle, grumpy, fond of the niece, never raises his voice.&rdquo; And the text of what has been said so far.</p>
+<p>The next evening another stand-in comes. He too gets both.</p>
+<p>That is what each call to Claude is like. Each time somebody comes who knows nothing about yesterday.</p>
+<p class="key">The system prompt describes the role, and because the API remembers nothing, your program sends the whole conversation again with every call.</p>
 <div class="codewrap tests" data-k="chat"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A tutor with a system prompt and memory of the chat · ▶ Real SDK code, run against a local stand-in API with scripted replies</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.py</div><pre class="src" data-file="app.py"><span class="k">import</span> anthropic
 
 client = anthropic.<span class="t">Anthropic</span>()
@@ -86,13 +108,13 @@ history = []
 <span class="k">def</span> ask(text):
     history.append({<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: text})
     reply = client.messages.create(
-        model=<span class="s">"claude-sonnet-5-5"</span>,
-        max_tokens=<span class="n">500</span>,
+        model=<span class="s">"claude-sonnet-5-6"</span>,
+        max_tokens=<span class="n">4000</span>,           <span class="c"># room for thinking and for the answer</span>
         system=<span class="t">SYSTEM</span>,
         messages=history,          <span class="c"># the API remembers nothing, so send the whole chat each time</span>
     )
-    answer = reply.content[<span class="n">0</span>].text
-    history.append({<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: answer})
+    answer = <span class="s">""</span>.join(block.text <span class="k">for</span> block <span class="k">in</span> reply.content <span class="k">if</span> block.type == <span class="s">"text"</span>)
+    history.append({<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: reply.content})   <span class="c"># keep the reply exactly as it came</span>
     print(<span class="s">"Child:"</span>, text)
     print(<span class="s">"Pinky:"</span>, answer, <span class="s">"\n"</span>)
 
@@ -112,35 +134,49 @@ Child: Oh! Then it is 12?
 Pinky: Yes! 3 groups of 4 make 12. Well done, champion! 🏏 
 
 messages sent in the last request: 5</pre></div></div>
+<p><code>SYSTEM</code> is the sheet with the part: Pinky, a maths tutor for a nine-year-old child, short sentences, only one hint at a time.</p>
+<p><code>history</code> is the text so far. The function <code>ask</code> always does the same four things. It adds the new question. It sends <b>everything</b>. It takes the text out of the answer. And it adds the answer to the list, exactly as it came, so that next time it is part of the text.</p>
+<p>Now look at the last line of the output. The child asked three questions, and nevertheless five messages were sent in the last call: three from the child and two from Pinky. After twenty questions it would be 39. So a long conversation gets more expensive with every sentence, even if the sentences are short.</p>
+<p>Without the list the third question would have been a riddle. &ldquo;Oh! Then it is 12?&rdquo; Then what is? A stand-in who gets only this one line can do nothing with it.</p>
 <div class="cl-put"><b>What goes in a system prompt:</b> who Claude is in this app, who the user is, the tone, the rules it must always follow, and the format of answers. The same advice as chapter 2 applies: be clear, give reasons, use examples and XML tags.</div>
 </section>
 <section class="card reveal jsec easy-part" id="models" data-say="models"><div class="sec-num">Part 4</div><h2><span class="sec-em">⚖️</span><span>Choose a model and know the cost</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
+<h3>The roller and the fine brush</h3>
+<p>If you are painting a room, you take the broad roller for the wall. For the window frame you take a fine brush. You could paint the wall with the fine brush too. It would be wonderfully neat, and you would be finished at Easter.</p>
+<p>There are four Claude models, and the question is not which is the best. The question is what you are painting.</p>
+<p class="key">Take the smallest model that does your task well, and find out which one that is by trying it on your own examples.</p>
 <div class="tw"><table class="jt"><tr><th>Model</th><th>Id</th><th>$ per million in / out</th><th>Good for</th></tr>
-<tr><td>Fable 5.1</td><td><code>claude-fable-5-1</code></td><td>10 / 50</td><td>the hardest, longest tasks</td></tr>
-<tr><td>Opus 5.5</td><td><code>claude-opus-5-5</code></td><td>4 / 20</td><td>complex agents, coding, deep analysis</td></tr>
-<tr><td>Sonnet 5.5</td><td><code>claude-sonnet-5-5</code></td><td>2 / 10</td><td>most apps: strong and quick</td></tr>
+<tr><td>Fable 5.2</td><td><code>claude-fable-5-2</code></td><td>8 / 40</td><td>the hardest, longest tasks</td></tr>
+<tr><td>Opus 5.6</td><td><code>claude-opus-5-6</code></td><td>4 / 20</td><td>complex agents, coding, deep analysis</td></tr>
+<tr><td>Sonnet 5.6</td><td><code>claude-sonnet-5-6</code></td><td>2 / 10</td><td>most apps: strong and quick</td></tr>
 <tr><td>Haiku 5.5</td><td><code>claude-haiku-5-5</code></td><td>0.10 / 0.50</td><td>sorting, extracting, high volume</td></tr></table></div>
-<p>All four have a 1 million token context window and up to 128K output tokens. Haiku 5.5 costs $0.50 / $2.50 for prompts over 100K tokens.</p>
+<p>The two numbers in the third column are the price in dollars for a million tokens, first for what you send, then for what comes back. What comes back always costs more, five times as much here. A million tokens is about 750,000 English words, a whole shelf of novels.</p>
 <p class="eq">cost = (input tokens × input price + output tokens × output price) ÷ 1,000,000</p>
+<p>In words: count what you send, times the price for it. Count what comes back, times the price for that. Add them together, divide by a million.</p>
 <div class="scenario"><b>🎫 Worked example: a support team</b>The team summarises 2,000 tickets a day, about 1,500 tokens in and 200 tokens out each, for 30 days.</div>
+<p>We work it out once with Haiku. One ticket: 1,500 tokens in at 0.10 make 150. 200 tokens out at 0.50 make 100. Together 250, divided by a million, that is $0.00025. Times 2,000 tickets is 50 cents a day. Times 30 days is 15 dollars.</p>
 <div class="tw"><table class="jt"><tr><th>Model</th><th>Per day</th><th>Per month</th></tr>
-<tr><td>Fable 5.1</td><td>$50.00</td><td>$1,500</td></tr>
-<tr><td>Opus 5.5</td><td>$20.00</td><td>$600</td></tr>
-<tr><td>Sonnet 5.5</td><td>$10.00</td><td>$300</td></tr>
+<tr><td>Fable 5.2</td><td>$40.00</td><td>$1,200</td></tr>
+<tr><td>Opus 5.6</td><td>$20.00</td><td>$600</td></tr>
+<tr><td>Sonnet 5.6</td><td>$10.00</td><td>$300</td></tr>
 <tr><td>Haiku 5.5</td><td>$0.50</td><td>$15</td></tr></table></div>
-<p>Start with Sonnet. Move simple, high volume steps to Haiku, and hard steps to Opus. Test with your own examples before you switch.</p>
+<p>The same work, four prices: from 15 up to 1,200 dollars a month. If Haiku sums up the tickets well enough, then you would be paying 1,185 dollars for nothing. And if in one case out of ten it gets the customer&rsquo;s problem wrong, then the cheap model is the dear one. You find that out only by laying fifty real tickets next to each other.</p>
+<p>The 200 tokens are a simplification, by the way. As the models think before they answer, a little more often comes back. Look at <code>usage</code> in your first hundred calls and put these numbers into the formula, instead of guessing.</p>
 </section>
 <section class="card reveal jsec" id="stream" data-say="stream"><div class="sec-num">Part 5</div><h2><span class="sec-em">🌊</span><span>Streaming: show words as they arrive</span></h2>
 
-<p>Long answers take time. Streaming sends the text piece by piece, so your app can show it at once. Use it for anything long, because it also avoids request timeouts.</p>
+<h3>The subtitles in a live programme</h3>
+<p>In a film that was made long ago the subtitles are finished. In a live programme somebody types along, and the words appear one after the other. You do not mind. On the contrary: you are reading already while the end of the sentence has not even been spoken.</p>
+<p>If you had to wait until the whole programme was over and then got all the subtitles at once, you would have switched off long before.</p>
+<p class="key">With streaming the answer arrives piece by piece while it is being written, so nobody sits in front of an empty window.</p>
 <div class="codewrap tests" data-k="stream"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Stream the answer as it is written · ▶ Real SDK code, run against a local stand-in API with scripted replies</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.py</div><pre class="src" data-file="app.py"><span class="k">import</span> anthropic
 
 client = anthropic.<span class="t">Anthropic</span>()
 
 <span class="k">with</span> client.messages.stream(
-    model=<span class="s">"claude-sonnet-5-5"</span>,
-    max_tokens=<span class="n">2000</span>,
+    model=<span class="s">"claude-sonnet-5-6"</span>,
+    max_tokens=<span class="n">4000</span>,
     messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Write a two line poem about monsoon rain."</span>}],
 ) <span class="k">as</span> stream:
     <span class="k">for</span> text <span class="k">in</span> stream.text_stream:
@@ -152,10 +188,16 @@ Grey clouds hum a song on the tin roof,
 and the dry earth smells of first rain.
 
 stop_reason: end_turn | tokens out: 27</pre></div></div>
+<p>The difference is small. Instead of <code>create</code> it says <code>stream</code>, and there is a loop that prints each little piece as soon as it arrives. In the end <code>get_final_message</code> gives you the whole answer once more in one piece, with the bill and the reason for stopping.</p>
+<p>It is not finished any earlier. The last word comes at the same time as without streaming. But the first one comes after a second or two instead of after half a minute, and for a person who is waiting this is something quite different.</p>
+<p>There is also a technical reason. If a line is silent for a long time, some device on the way may think that nobody is there any more, and hang up. For long answers you should therefore always use streaming, even if no person is watching.</p>
 </section>
 <section class="card reveal jsec" id="json" data-say="json"><div class="sec-num">Part 6</div><h2><span class="sec-em">🧾</span><span>Get JSON your code can trust</span></h2>
 
-<p>With <code>output_config.format</code> and a JSON schema, the reply is valid JSON in exactly that shape. No more "please answer only in JSON" and hoping.</p>
+<h3>The tray in the cutlery drawer</h3>
+<p>Open a kitchen drawer in which everything lies loose. If you need a teaspoon, you rummage. Then put a tray in it, with a compartment for knives, one for forks, one for spoons. Now you can find the teaspoon in the dark.</p>
+<p>For a program it is always dark. It cannot look at a friendly text and think to itself what was meant.</p>
+<p class="key">With a JSON schema in <code>output_config.format</code> you lay down the compartments, and the answer comes back sorted into them.</p>
 <div class="codewrap tests" data-k="json"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Get JSON in a fixed shape · ▶ Real SDK code, run against a local stand-in API with scripted replies</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.py</div><pre class="src" data-file="app.py"><span class="k">import</span> json
 <span class="k">import</span> anthropic
 
@@ -165,7 +207,7 @@ review = <span class="s">"Delivery was 2 days late but the mixer grinder works g
 
 response = client.messages.create(
     model=<span class="s">"claude-haiku-5-5"</span>,
-    max_tokens=<span class="n">1000</span>,
+    max_tokens=<span class="n">4000</span>,
     messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: f<span class="s">"Read this product review and fill in the fields.\n\n&lt;review&gt;{review}&lt;/review&gt;"</span>}],
     output_config={
         <span class="s">"format"</span>: {
@@ -184,23 +226,32 @@ response = client.messages.create(
     },
 )
 
-data = json.loads(response.content[<span class="n">0</span>].text)   <span class="c"># valid JSON in the exact shape asked for</span>
+text = next(block.text <span class="k">for</span> block <span class="k">in</span> response.content <span class="k">if</span> block.type == <span class="s">"text"</span>)
+data = json.loads(text)                       <span class="c"># valid JSON in the exact shape asked for</span>
 print(data)
 print(<span class="s">"needs follow-up:"</span>, data[<span class="s">"sentiment"</span>] != <span class="s">"positive"</span> <span class="k">and</span> len(data[<span class="s">"issues"</span>]) &gt; <span class="n">0</span>)</pre><div class="cmd"><span>Terminal</span><pre>$ python app.py</pre></div><div class="out"><span>Terminal output</span><pre>{&#x27;sentiment&#x27;: &#x27;mixed&#x27;, &#x27;issues&#x27;: [&#x27;late delivery&#x27;, &#x27;damaged box&#x27;], &#x27;stars&#x27;: 3}
 needs follow-up: True</pre></div></div>
+<p>It is about a review: delivered two days late, the mixer grinder works great, the box was damaged. A person immediately understands: a bit of both.</p>
+<p>The schema has three compartments. <code>sentiment</code> accepts only three words, positive, mixed or negative. That is what <code>enum</code> stands for, a list of permitted answers. <code>issues</code> is a list of texts. <code>stars</code> is a whole number. All three must be there, and <code>additionalProperties: False</code> means: nothing else, please.</p>
+<p>What comes back is <code>mixed</code>, two issues and 3 stars. The last line then makes a decision out of it: not positive <b>and</b> at least one issue, so somebody should get in touch. The program can do that, because it knows exactly in which compartment to look.</p>
+<p>A warning goes with it. The schema makes sure that the <b>shape</b> is right. It does not make sure that the content is true. In the compartment for stars there will always be a number, even if the customer had given none at all. If something may be missing, then provide a compartment for that.</p>
 </section>
 <section class="card reveal jsec" id="cache" data-say="cache"><div class="sec-num">Part 7</div><h2><span class="sec-em">💾</span><span>Effort and prompt caching</span></h2>
 
-<ul><li><b>Effort</b> (<code>output_config.effort</code>) sets how hard Claude thinks: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>. Low is faster and cheaper, high is better for hard problems.</li>
-<li><b>Prompt caching</b> stores the start of a prompt you send again and again, such as a long policy. Later calls read it from the cache at a fraction of the price: $0.20 per million instead of $4 on Opus 5.5.</li></ul>
+<h3>The reading room</h3>
+<p>In a library there is a reading room. Somebody has asked for a heavy book from the cellar, and it is lying open on the desk. If the next question comes within the next few minutes, she only has to turn a page. If she goes home, the book is carried back to the cellar. Tomorrow it has to be fetched again.</p>
+<p>Your program often sends the same thick book with every question: a policy with 60 pages, a manual, the rules for the answers. Each time it is carried up from the cellar, and each time you pay for that.</p>
+<p class="key">Prompt caching leaves the unchanged beginning of your prompt lying on the desk for a few minutes, and reading it again costs only a small part of the price.</p>
+<ul><li><b>Effort</b> (<code>output_config.effort</code>) sets how hard Claude thinks: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>. Opus 5.6, Sonnet 5.6 and Haiku 5.5 use <code>medium</code> if you say nothing, Fable 5.2 uses <code>high</code>. Low is faster and cheaper, high is better for hard problems.</li>
+<li><b>Prompt caching</b> stores the start of a prompt you send again and again, such as a long policy. Later calls read it from the cache at a fraction of the price: $0.20 per million instead of $4 on Opus 5.6.</li></ul>
 <div class="codewrap tests" data-k="cache"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Effort and prompt caching · ▶ Real SDK code, run against a local stand-in API with scripted replies</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.py</div><pre class="src" data-file="app.py"><span class="k">import</span> anthropic
 
 client = anthropic.<span class="t">Anthropic</span>()
 <span class="t">POLICY</span> = open(<span class="s">"leave-policy.md"</span>).read()   <span class="c"># a long document you send with every question</span>
 
 response = client.messages.create(
-    model=<span class="s">"claude-opus-5-5"</span>,
-    max_tokens=<span class="n">1000</span>,
+    model=<span class="s">"claude-opus-5-6"</span>,
+    max_tokens=<span class="n">4000</span>,
     output_config={<span class="s">"effort"</span>: <span class="s">"low"</span>},       <span class="c"># low | medium | high | xhigh | max</span>
     system=[
         {<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"text"</span>: <span class="s">"Answer HR questions using only the policy below."</span>},
@@ -208,25 +259,33 @@ response = client.messages.create(
     ],
     messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"How many casual leaves do I get?"</span>}],
 )
-print(response.content[<span class="n">0</span>].text)
+print(next(block.text <span class="k">for</span> block <span class="k">in</span> response.content <span class="k">if</span> block.type == <span class="s">"text"</span>))
 print(<span class="s">"written to cache:"</span>, response.usage.cache_creation_input_tokens,
       <span class="s">"| read from cache:"</span>, response.usage.cache_read_input_tokens)</pre><div class="fname">📄 leave-policy.md</div><pre class="src" data-file="leave-policy.md"><span class="k"># Leave policy</span>
 
 Casual leave: 12 days a year.
 Sick leave: 10 days a year.</pre><div class="cmd"><span>Terminal</span><pre>$ python app.py</pre></div><div class="out"><span>Terminal output</span><pre>You get 12 casual leaves a year. (stand-in reply)
 written to cache: 0 | read from cache: 0</pre></div></div>
-<p>The stand-in API does not cache, so it reports 0 for both. Against the real API the first call writes the policy to the cache and calls in the next 5 minutes read it.</p>
+<p>The one line that matters is <code>cache_control</code>. It says: everything up to here is to remain on the desk.</p>
+<p>Carrying it up the first time costs a little more than usual, one and a quarter times the price. After that each reading on Opus costs a twentieth. The desk is cleared after five minutes without a question, and each question starts the five minutes again.</p>
+<p>An example with numbers: a policy with 50,000 tokens, 400 questions a day. Without the cache that is 20 million tokens at 4 dollars, so 80 dollars a day. With reading from the cache at 0.20 dollars it is 4. The 76 dollars in between are the reason for this section.</p>
+<p>But the beginning has to be <b>exactly</b> the same, letter for letter. If you put the time of day at the very top, there is a different book each time. So put what stays the same at the front, and what changes at the back.</p>
+<p>And the effort, in the same program? That is the question of how long somebody ponders. For &ldquo;How many days of casual leave do I get?&rdquo; nobody needs to sit in the armchair with a pipe. <code>low</code> is enough.</p>
 </section>
 <section class="card reveal jsec" id="errors" data-say="errors"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧯</span><span>When things go wrong</span></h2>
 
+<h3>Four ways of not getting through</h3>
+<p>You ring up a tradesman. It may be engaged. Then you try again in five minutes. It may be that there is no such number. Then trying again is of no use, and you have to look for the mistake with yourself. It may be that he says: &ldquo;I don&rsquo;t do that kind of thing.&rdquo; And it may be that the line goes dead in the middle of a sentence.</p>
+<p>Four cases, and a sensible person does something different each time. Your program should do so too.</p>
+<p class="key">Temporary errors are repeated by the SDK on its own, mistakes in your request you have to repair, and a successful call can still be cut off or declined.</p>
 <div class="codewrap" data-k="errors"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">errors.py: handle what can go wrong · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> anthropic
 
 client = anthropic.<span class="t">Anthropic</span>(max_retries=<span class="n">4</span>)   <span class="c"># 429, 5xx and connection errors are retried for you (default 2)</span>
 
 <span class="k">try</span>:
     response = client.messages.create(
-        model=<span class="s">"claude-sonnet-5-5"</span>,
-        max_tokens=<span class="n">300</span>,
+        model=<span class="s">"claude-sonnet-5-6"</span>,
+        max_tokens=<span class="n">2000</span>,
         messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Summarise our refund policy"</span>}],
     )
 <span class="k">except</span> anthropic.<span class="t">AuthenticationError</span>:
@@ -241,19 +300,37 @@ client = anthropic.<span class="t">Anthropic</span>(max_retries=<span class="n">
     <span class="k">elif</span> response.stop_reason == <span class="s">"refusal"</span>:
         print(<span class="s">"Claude declined this request."</span>)
     <span class="k">else</span>:
-        print(response.content[<span class="n">0</span>].text)</pre></div>
+        print(<span class="s">""</span>.join(block.text <span class="k">for</span> block <span class="k">in</span> response.content <span class="k">if</span> block.type == <span class="s">"text"</span>))</pre></div>
+<p><code>max_retries=4</code> in the first line is the patience. The SDK waits a moment, tries again, waits a little longer, and so on. For &ldquo;engaged&rdquo; that is all you need.</p>
+<p>The <code>except</code> lines are for what is left over. No valid key: trying again would be pointless.</p>
+<p>And then comes the part that many forget, the one after <code>else</code>. The call has worked, no error far and wide, and still you have to look. At <code>max_tokens</code> the line went dead in the middle of the sentence. At <code>refusal</code> Claude has declined. Only when it is neither of the two do you take the text.</p>
 <div class="tw"><table class="jt"><tr><th>Code</th><th>Meaning</th><th>What to do</th></tr>
 <tr><td>400</td><td>the request is wrong</td><td>read the message, fix the field</td></tr>
 <tr><td>401</td><td>bad or missing key</td><td>check <code>ANTHROPIC_API_KEY</code></td></tr>
 <tr><td>429</td><td>rate limit</td><td>the SDK retries. Slow down if it keeps happening.</td></tr>
 <tr><td>500, 529</td><td>server busy or error</td><td>the SDK retries. Try again later.</td></tr></table></div>
+<p>Remember it by the first digit. With a 4 the mistake is usually on your side, with a 5 on the other. The 429 is the exception: that one means that you are dialling too fast.</p>
+<h3>A second example: the campsite near Cuenca</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Lucía&rsquo;s father has a campsite near Cuenca, with 70 pitches among pine trees. The bookings arrive by e-mail, in five languages, and every evening he sits there with a dictionary. &ldquo;Arrival Friday, 2 adults, 1 tent, 1 big dog but he is very calm.&rdquo;</p>
+<p>Lucía is studying something with computers and has a week off. She writes a little program that reads each e-mail and fills four compartments: day of arrival, number of nights, number of people, animals yes or no. She takes Haiku, because it is a simple sorting task, and a JSON schema.</p>
+<p>She tests it with 30 old e-mails for which her father knows the right answer. 26 are correct. The four wrong ones all have the same mistake: &ldquo;next Friday&rdquo;. Claude had put in some Friday or other. Lucía thinks it over. Where should it have known from which day it was? The API knows nothing about today. So she writes a line at the front of each e-mail: &ldquo;This message was received on Tuesday, 14 April 2026.&rdquo; Now 30 are right.</p>
+<p>Then she sees that the compartment for nights always has a number in it, even where nobody had written one. Usually 2. It is a sensible guess, and it is a guess. She adds a compartment with the name <code>missing</code>, a list of everything that is not in the e-mail. If anything is in it, the program drafts a friendly question in the language of the guest. Her father reads it and presses send.</p>
+<p>He wants to know what it costs. She works it out on the back of a map. 40 e-mails a day, each with about 900 tokens in and 300 out. 900 times 0.10 is 90, 300 times 0.50 is 150, together 240, times 40 is 9,600, divided by a million. Not quite one cent a day. For a season of 150 days it is 1 dollar 44.</p>
+<p>&ldquo;And what if somebody finds this key of yours?&rdquo; he asks. He has been listening. Lucía looks at her program. The key is in the second line. She had only wanted to try something out quickly, on Monday, and on Tuesday she had sent the file to a friend. She deletes the key, makes a new one, and puts it where it belongs.</p>
+<p>In August a family arrives with the big dog. It really is very calm. It lies down across the entrance to the washrooms and does not move until Sunday.</p>
+<h3>A wrong belief: the API remembers our conversation</h3>
+<p>It feels like that, because in the app Claude does know what you said a minute ago. But there the app sends the conversation along each time. If your program sends only the last sentence, Claude knows only the last sentence. Everything it is to know has to be on the slip.</p>
+<h3>What you should take with you</h3>
+<p>A call is a slip with a model, a limit and messages. The answer is a list of blocks, with a reason for stopping and a bill. The system prompt is the part, the list of messages is the text so far, and you send both each time. Choose the smallest model that is good enough, and check this on real examples. Stream long answers, give your program compartments with a schema, leave the thick book on the desk, and look at <code>stop_reason</code> before you believe the text.</p>
+<p>Something for today: work out what your own idea would cost. Guess how many requests a day, how long they are and how long the answers are, and put the numbers into the formula. For most ideas you will be surprised at how little it is.</p>
 </section>
 
   <section class="card reveal" id="real-life"></section>
   <section id="practice" hidden></section>
   <section class="card reveal" id="quiz" data-say="practice"></section>
   <section class="card reveal" id="numbers"></section>
-  <p class="cl-checked">📖 Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in October 2026.</p>
+  <p class="cl-checked">📖 Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in December 2026.</p>
   <nav class="pager"><a class="prev" href="./claude-automation.html" data-topic="claude-automation"><small>← Previous chapter</small><b>⚙️ Daily automation</b></a><a class="next" href="./claude-agents.html" data-topic="claude-agents"><small>Next chapter →</small><b>🤖 Build agents</b></a></nav>
 </div>
 <script src="../../assets/fun.js"></script>
@@ -265,7 +342,7 @@ client = anthropic.<span class="t">Anthropic</span>(max_retries=<span class="n">
 <script src="../../assets/jsplay.js"></script>
 <script src="../../assets/claude.js"></script>
 <script>
-const PAGE = {"info": {"title": "The Claude API in one page", "panels": [{"s": [["e", "🔑"], ["t", "ANTHROPIC_API_KEY", {"b": 1, "size": 11}]], "h": "Key", "t": "From platform.claude.com.", "more": "Only in the environment."}, {"s": [["e", "📨"], ["t", "messages.create", {"b": 1}]], "h": "Call", "t": "model, max_tokens, messages.", "more": "Optional system prompt."}, {"s": [["e", "🧾"], ["t", "json_schema", {"b": 1}]], "h": "Shape", "t": "JSON your code can trust.", "more": "Stream long answers."}, {"s": [["e", "💰"], ["t", "usage", {"b": 1}]], "h": "Cost", "t": "Pay per token in and out.", "more": "Haiku for volume, Opus for hard."}], "remember": "The API remembers nothing. Your code sends the history every time."}, "real": [["🛍️", "An online store", "Sends each new review to Haiku with a JSON schema. Mixed and negative reviews with issues go straight to the support queue."], ["📚", "An edtech startup", "Built a maths tutor like Pinky above with a system prompt and saved chat history, then streamed answers to the app."], ["🏢", "An HR team", "Caches a 60 page policy in the system prompt so each employee question costs a fraction of the first one."]], "quiz": [{"lv": "e", "q": "Where should your API key live?", "o": ["In an environment variable", "In the code", "In the README", "In a web page"], "a": 0, "hint": "Keep it secret.", "why": "The SDK reads ANTHROPIC_API_KEY."}, {"lv": "e", "q": "Which three fields does every messages.create call need?", "o": ["model, max_tokens, messages", "key, prompt, model", "system, tools, model", "model, temperature, user"], "a": 0, "hint": "Model, limit, conversation.", "why": "system and tools are optional."}, {"lv": "e", "q": "Does the API remember earlier calls?", "o": ["No, send the history each time", "Yes, for one hour", "Yes, forever", "Only with Opus"], "a": 0, "hint": "Stateless.", "why": "Your code keeps the history."}, {"lv": "m", "q": "stop_reason is max_tokens. What happened?", "o": ["The answer was cut off", "It finished normally", "It wants a tool", "It refused"], "a": 0, "hint": "It hit the limit.", "why": "Raise max_tokens or ask for less."}, {"lv": "m", "q": "Which model is cheapest for sorting thousands of short messages?", "o": ["claude-haiku-5-5", "claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5"], "a": 0, "hint": "High volume.", "why": "Haiku is built for fast, simple, high volume work."}, {"lv": "m", "q": "Why stream a long answer?", "o": ["Show text sooner and avoid timeouts", "It is cheaper", "It is more accurate", "It skips the key"], "a": 0, "hint": "Speed for the user.", "why": "Streaming sends text as it is written."}, {"lv": "h", "q": "What guarantees the reply is valid JSON in your shape?", "o": ["output_config.format with a json_schema", "Asking nicely", "A higher max_tokens", "Streaming"], "a": 0, "hint": "Structured outputs.", "why": "The schema constrains the output."}, {"lv": "h", "q": "What does cache_control on a long system block do?", "o": ["Later calls read that prefix cheaply", "Hides it from Claude", "Saves it to disk", "Deletes it after use"], "a": 0, "hint": "Prompt caching.", "why": "Cache reads cost a small fraction of normal input."}, {"lv": "x", "q": "Which errors does the SDK retry on its own?", "o": ["429, 5xx and connection errors", "400 and 401", "Only 404", "None"], "a": 0, "hint": "Temporary ones.", "why": "Fix 400 and 401 yourself."}, {"lv": "x", "q": "Which effort value is best for a quick, simple extraction?", "o": ["low", "max", "xhigh", "high"], "a": 0, "hint": "Speed and cost.", "why": "Low effort answers faster and cheaper."}], "calc": [{"lv": "e", "q": "A call uses 2,000 input tokens on Sonnet 5.5 at $2 per million. Input cost in dollars?", "ans": "0.004", "hint": "Tokens times price, divided by a million.", "steps": ["<span class=\"eq\">2,000 × 2 ÷ 1,000,000 = 0.004<\/span>"], "alt": ["$0.004"]}, {"lv": "e", "q": "It also writes 500 tokens at $10 per million. Output cost in dollars?", "ans": "0.005", "hint": "Same formula.", "steps": ["<span class=\"eq\">500 × 10 ÷ 1,000,000 = 0.005<\/span>"], "alt": ["$0.005"]}, {"lv": "m", "q": "2,000 tickets a day, 1,500 tokens in and 200 out each, for 30 days. How many dollars a month on Haiku 5.5?", "ans": "15", "hint": "Use the cost formula, then times 30.", "steps": ["<span class=\"eq\">2,000 × (1,500 × 0.10 + 200 × 0.50) ÷ 10⁶ × 30 = 15<\/span>"], "alt": ["$15"]}, {"lv": "m", "q": "And Sonnet 5.5 for the same job, per month?", "ans": "300", "hint": "Same formula with $2 and $10.", "steps": ["<span class=\"eq\">2,000 × (1,500 × 2 + 200 × 10) ÷ 10⁶ × 30 = 300<\/span>"], "alt": ["$300"]}, {"lv": "h", "q": "In the tutor run, how many messages were in the last request?", "ans": "5", "hint": "Read the last line.", "steps": ["Three child turns and two Pinky turns."]}, {"lv": "x", "q": "A 50,000 token policy is read 400 times a day on Opus 5.5. Saving per day with cache reads at $0.20 instead of $4 per million?", "ans": "76", "hint": "Tokens per day × price difference.", "steps": ["<span class=\"eq\">50,000 × 400 × (4 − 0.20) ÷ 10⁶ = 76<\/span>"], "alt": ["$76"]}], "say": [{"id": "top", "h": "Welcome", "en": "This chapter calls Claude from your own code with the Messages API, step by step.", "hi": "यह अध्याय आपके code से Messages API के ज़रिए Claude को बुलाता है।", "kn": "ಈ ಅಧ್ಯಾಯ ನಿಮ್ಮ code ನಿಂದ Messages API ಮೂಲಕ Claude ಅನ್ನು ಕರೆಯುತ್ತದೆ.", "or": "ଏହି ଅଧ୍ୟାୟ ଆପଣଙ୍କ code ରୁ Messages API ଦ୍ୱାରା Claude କୁ ଡାକେ।", "ar": "يستدعي هذا الفصل Claude من شيفرتك عبر واجهة الرسائل خطوة بخطوة.", "de": "Dieses Kapitel ruft Claude Schritt für Schritt aus deinem Code über die Messages API auf."}, {"id": "setup", "h": "Setup", "en": "Create a key, keep it in an environment variable, and install the SDK.", "hi": "Key बनाएँ, environment variable में रखें, SDK install करें।", "kn": "Key ರಚಿಸಿ, environment variable ನಲ್ಲಿ ಇಡಿ, SDK install ಮಾಡಿ.", "or": "Key ତିଆରି କରି environment variable ରେ ରଖନ୍ତୁ, SDK install କରନ୍ତୁ।", "ar": "أنشئ مفتاحًا واحفظه في متغير بيئة وثبّت الحزمة.", "de": "Erstelle einen Schlüssel, lege ihn in eine Umgebungsvariable und installiere das SDK."}, {"id": "first", "h": "First call", "en": "Send a model, max tokens and messages. Read the text blocks, the stop reason and the token usage.", "hi": "Model, max_tokens और messages भेजें। Text, stop_reason और usage पढ़ें।", "kn": "Model, max_tokens, messages ಕಳುಹಿಸಿ. Text, stop_reason, usage ಓದಿ.", "or": "Model, max_tokens ଓ messages ପଠାନ୍ତୁ। Text, stop_reason ଓ usage ପଢନ୍ତୁ।", "ar": "أرسل النموذج والحد الأقصى والرسائل، ثم اقرأ النص وسبب التوقف والاستهلاك.", "de": "Sende Modell, max_tokens und Nachrichten. Lies Text, Stoppgrund und Verbrauch."}, {"id": "system", "h": "System prompt", "en": "The system prompt sets the role. The API remembers nothing, so send the whole history each time.", "hi": "System prompt भूमिका तय करता है। पूरा history हर बार भेजें।", "kn": "System prompt ಪಾತ್ರ ನಿರ್ಧರಿಸುತ್ತದೆ. ಪೂರ್ಣ history ಪ್ರತಿಬಾರಿ ಕಳುಹಿಸಿ.", "or": "System prompt ଭୂମିକା ସ୍ଥିର କରେ। ପୂରା history ପ୍ରତିଥର ପଠାନ୍ତୁ।", "ar": "موجّه النظام يحدد الدور، والواجهة لا تتذكر، فأرسل السجل كاملًا كل مرة.", "de": "Der Systemprompt legt die Rolle fest. Sende jedes Mal den ganzen Verlauf."}, {"id": "models", "h": "Models", "en": "Haiku is cheapest, Sonnet suits most apps, Opus and Fable handle the hardest work. Cost is tokens times price.", "hi": "Haiku सबसे सस्ता, Sonnet ज़्यादातर apps के लिए, Opus कठिन काम के लिए।", "kn": "Haiku ಅಗ್ಗ, Sonnet ಹೆಚ್ಚಿನ apps ಗೆ, Opus ಕಠಿಣ ಕೆಲಸಕ್ಕೆ.", "or": "Haiku ଶସ୍ତା, Sonnet ଅଧିକାଂଶ apps ପାଇଁ, Opus କଠିନ କାମ ପାଇଁ।", "ar": "Haiku الأرخص وSonnet لمعظم التطبيقات وOpus للأصعب.", "de": "Haiku ist am günstigsten, Sonnet für die meisten Apps, Opus für das Schwerste."}, {"id": "stream", "h": "Streaming", "en": "Streaming shows words as they arrive and avoids timeouts on long answers.", "hi": "Streaming शब्दों को आते ही दिखाता है।", "kn": "Streaming ಪದಗಳನ್ನು ಬಂದಂತೆ ತೋರಿಸುತ್ತದೆ.", "or": "Streaming ଶବ୍ଦ ଆସୁଆସୁ ଦେଖାଏ।", "ar": "البث يعرض الكلمات فور وصولها.", "de": "Streaming zeigt Wörter sofort an."}, {"id": "json", "h": "JSON", "en": "A JSON schema in output config makes the reply valid JSON in exactly that shape.", "hi": "Output config में JSON schema देने से जवाब सही JSON होता है।", "kn": "Output config ನಲ್ಲಿ JSON schema ಕೊಟ್ಟರೆ ಸರಿಯಾದ JSON ಬರುತ್ತದೆ.", "or": "Output config ରେ JSON schema ଦେଲେ ଠିକ୍ JSON ଆସେ।", "ar": "مخطط JSON في الإعدادات يجعل الرد JSON صالحًا بالشكل المطلوب.", "de": "Ein JSON-Schema sorgt für gültiges JSON in genau dieser Form."}, {"id": "cache", "h": "Effort and caching", "en": "Effort sets how hard Claude thinks. Caching makes a repeated long prompt much cheaper.", "hi": "Effort सोचने की गहराई तय करता है। Caching दोहराए prompt को सस्ता करता है।", "kn": "Effort ಆಲೋಚನೆಯ ಆಳ, caching ಪುನರಾವರ್ತಿತ prompt ಅಗ್ಗ.", "or": "Effort ଚିନ୍ତାର ଗଭୀରତା, caching ପୁନରାବୃତ୍ତ prompt ଶସ୍ତା କରେ।", "ar": "الجهد يحدد عمق التفكير والتخزين المؤقت يخفض كلفة الموجّه المكرر.", "de": "Effort steuert die Denktiefe, Caching verbilligt wiederholte Prompts."}, {"id": "errors", "h": "Errors", "en": "The SDK retries rate limits and server errors. Check the stop reason for cut off answers and refusals.", "hi": "SDK 429 और 5xx पर फिर कोशिश करता है। Stop reason जाँचें।", "kn": "SDK 429, 5xx ಗೆ ಮರುಪ್ರಯತ್ನಿಸುತ್ತದೆ. Stop reason ನೋಡಿ.", "or": "SDK 429 ଓ 5xx ରେ ପୁଣି ଚେଷ୍ଟା କରେ। Stop reason ଦେଖନ୍ତୁ।", "ar": "تعيد الحزمة المحاولة عند 429 و5xx. افحص سبب التوقف.", "de": "Das SDK wiederholt bei 429 und 5xx. Prüfe den Stoppgrund."}, {"id": "practice", "h": "Practice", "en": "Test yourself on tokens, prices and message lists.", "hi": "Tokens, कीमत और message lists का अभ्यास।", "kn": "Tokens, ಬೆಲೆ, message lists ಅಭ್ಯಾಸ.", "or": "Tokens, ମୂଲ୍ୟ ଓ message lists ଅଭ୍ୟାସ।", "ar": "تدرّب على حساب الرموز والكلفة وبناء قوائم الرسائل.", "de": "Übe Tokens, Preise und Nachrichtenlisten."}], "ex": [], "dg": {}, "lanes": {}, "play": {}};
+const PAGE = {"info": {"title": "The Claude API in one page", "panels": [{"s": [["e", "🔑"], ["t", "ANTHROPIC_API_KEY", {"b": 1, "size": 11}]], "h": "Key", "t": "From platform.claude.com.", "more": "Only in the environment."}, {"s": [["e", "📨"], ["t", "messages.create", {"b": 1}]], "h": "Call", "t": "model, max_tokens, messages.", "more": "Optional system prompt."}, {"s": [["e", "🧾"], ["t", "json_schema", {"b": 1}]], "h": "Shape", "t": "JSON your code can trust.", "more": "Stream long answers."}, {"s": [["e", "💰"], ["t", "usage", {"b": 1}]], "h": "Cost", "t": "Pay per token in and out.", "more": "Haiku for volume, Opus for hard."}], "remember": "The API remembers nothing. Your code sends the history every time."}, "real": [["🛍️", "An online store", "Sends each new review to Haiku with a JSON schema. Mixed and negative reviews with issues go straight to the support queue."], ["📚", "An edtech startup", "Built a maths tutor like Pinky above with a system prompt and saved chat history, then streamed answers to the app."], ["🏢", "An HR team", "Caches a 60 page policy in the system prompt so each employee question costs a fraction of the first one."]], "quiz": [{"lv": "e", "q": "Where should your API key live?", "o": ["In an environment variable", "In the code", "In the README", "In a web page"], "a": 0, "hint": "Keep it secret.", "why": "The SDK reads ANTHROPIC_API_KEY."}, {"lv": "e", "q": "Which three fields does every messages.create call need?", "o": ["model, max_tokens, messages", "key, prompt, model", "system, tools, model", "model, temperature, user"], "a": 0, "hint": "Model, limit, conversation.", "why": "system and tools are optional."}, {"lv": "e", "q": "Does the API remember earlier calls?", "o": ["No, send the history each time", "Yes, for one hour", "Yes, forever", "Only with Opus"], "a": 0, "hint": "Stateless.", "why": "Your code keeps the history."}, {"lv": "m", "q": "stop_reason is max_tokens. What happened?", "o": ["The answer was cut off", "It finished normally", "It wants a tool", "It refused"], "a": 0, "hint": "It hit the limit.", "why": "Raise max_tokens or ask for less."}, {"lv": "m", "q": "Which model is cheapest for sorting thousands of short messages?", "o": ["claude-haiku-5-5", "claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6"], "a": 0, "hint": "High volume.", "why": "Haiku is built for fast, simple, high volume work."}, {"lv": "m", "q": "Why stream a long answer?", "o": ["Show text sooner and avoid timeouts", "It is cheaper", "It is more accurate", "It skips the key"], "a": 0, "hint": "Speed for the user.", "why": "Streaming sends text as it is written."}, {"lv": "h", "q": "What guarantees the reply is valid JSON in your shape?", "o": ["output_config.format with a json_schema", "Asking nicely", "A higher max_tokens", "Streaming"], "a": 0, "hint": "Structured outputs.", "why": "The schema constrains the output."}, {"lv": "h", "q": "What does cache_control on a long system block do?", "o": ["Later calls read that prefix cheaply", "Hides it from Claude", "Saves it to disk", "Deletes it after use"], "a": 0, "hint": "Prompt caching.", "why": "Cache reads cost a small fraction of normal input."}, {"lv": "x", "q": "Which errors does the SDK retry on its own?", "o": ["429, 5xx and connection errors", "400 and 401", "Only 404", "None"], "a": 0, "hint": "Temporary ones.", "why": "Fix 400 and 401 yourself."}, {"lv": "x", "q": "Which effort value is best for a quick, simple extraction?", "o": ["low", "max", "xhigh", "high"], "a": 0, "hint": "Speed and cost.", "why": "Low effort answers faster and cheaper."}], "calc": [{"lv": "e", "q": "A call uses 2,000 input tokens on Sonnet 5.6 at $2 per million. Input cost in dollars?", "ans": "0.004", "hint": "Tokens times price, divided by a million.", "steps": ["<span class=\"eq\">2,000 × 2 ÷ 1,000,000 = 0.004<\/span>"], "alt": ["$0.004"]}, {"lv": "e", "q": "It also writes 500 tokens at $10 per million. Output cost in dollars?", "ans": "0.005", "hint": "Same formula.", "steps": ["<span class=\"eq\">500 × 10 ÷ 1,000,000 = 0.005<\/span>"], "alt": ["$0.005"]}, {"lv": "m", "q": "2,000 tickets a day, 1,500 tokens in and 200 out each, for 30 days. How many dollars a month on Haiku 5.5?", "ans": "15", "hint": "Use the cost formula, then times 30.", "steps": ["<span class=\"eq\">2,000 × (1,500 × 0.10 + 200 × 0.50) ÷ 10⁶ × 30 = 15<\/span>"], "alt": ["$15"]}, {"lv": "m", "q": "And Sonnet 5.6 for the same job, per month?", "ans": "300", "hint": "Same formula with $2 and $10.", "steps": ["<span class=\"eq\">2,000 × (1,500 × 2 + 200 × 10) ÷ 10⁶ × 30 = 300<\/span>"], "alt": ["$300"]}, {"lv": "h", "q": "In the tutor run, how many messages were in the last request?", "ans": "5", "hint": "Read the last line.", "steps": ["Three child turns and two Pinky turns."]}, {"lv": "x", "q": "A 50,000 token policy is read 400 times a day on Opus 5.6. Saving per day with cache reads at $0.20 instead of $4 per million?", "ans": "76", "hint": "Tokens per day × price difference.", "steps": ["<span class=\"eq\">50,000 × 400 × (4 − 0.20) ÷ 10⁶ = 76<\/span>"], "alt": ["$76"]}], "say": [{"id": "top", "h": "Welcome", "en": "This chapter calls Claude from your own code with the Messages API, step by step.", "hi": "यह अध्याय आपके code से Messages API के ज़रिए Claude को बुलाता है।", "kn": "ಈ ಅಧ್ಯಾಯ ನಿಮ್ಮ code ನಿಂದ Messages API ಮೂಲಕ Claude ಅನ್ನು ಕರೆಯುತ್ತದೆ.", "or": "ଏହି ଅଧ୍ୟାୟ ଆପଣଙ୍କ code ରୁ Messages API ଦ୍ୱାରା Claude କୁ ଡାକେ।", "ar": "يستدعي هذا الفصل Claude من شيفرتك عبر واجهة الرسائل خطوة بخطوة.", "de": "Dieses Kapitel ruft Claude Schritt für Schritt aus deinem Code über die Messages API auf."}, {"id": "setup", "h": "Setup", "en": "Create a key, keep it in an environment variable, and install the SDK.", "hi": "Key बनाएँ, environment variable में रखें, SDK install करें।", "kn": "Key ರಚಿಸಿ, environment variable ನಲ್ಲಿ ಇಡಿ, SDK install ಮಾಡಿ.", "or": "Key ତିଆରି କରି environment variable ରେ ରଖନ୍ତୁ, SDK install କରନ୍ତୁ।", "ar": "أنشئ مفتاحًا واحفظه في متغير بيئة وثبّت الحزمة.", "de": "Erstelle einen Schlüssel, lege ihn in eine Umgebungsvariable und installiere das SDK."}, {"id": "first", "h": "First call", "en": "Send a model, max tokens and messages. Read the text blocks, the stop reason and the token usage.", "hi": "Model, max_tokens और messages भेजें। Text, stop_reason और usage पढ़ें।", "kn": "Model, max_tokens, messages ಕಳುಹಿಸಿ. Text, stop_reason, usage ಓದಿ.", "or": "Model, max_tokens ଓ messages ପଠାନ୍ତୁ। Text, stop_reason ଓ usage ପଢନ୍ତୁ।", "ar": "أرسل النموذج والحد الأقصى والرسائل، ثم اقرأ النص وسبب التوقف والاستهلاك.", "de": "Sende Modell, max_tokens und Nachrichten. Lies Text, Stoppgrund und Verbrauch."}, {"id": "system", "h": "System prompt", "en": "The system prompt sets the role. The API remembers nothing, so send the whole history each time.", "hi": "System prompt भूमिका तय करता है। पूरा history हर बार भेजें।", "kn": "System prompt ಪಾತ್ರ ನಿರ್ಧರಿಸುತ್ತದೆ. ಪೂರ್ಣ history ಪ್ರತಿಬಾರಿ ಕಳುಹಿಸಿ.", "or": "System prompt ଭୂମିକା ସ୍ଥିର କରେ। ପୂରା history ପ୍ରତିଥର ପଠାନ୍ତୁ।", "ar": "موجّه النظام يحدد الدور، والواجهة لا تتذكر، فأرسل السجل كاملًا كل مرة.", "de": "Der Systemprompt legt die Rolle fest. Sende jedes Mal den ganzen Verlauf."}, {"id": "models", "h": "Models", "en": "Haiku is cheapest, Sonnet suits most apps, Opus and Fable handle the hardest work. Cost is tokens times price.", "hi": "Haiku सबसे सस्ता, Sonnet ज़्यादातर apps के लिए, Opus कठिन काम के लिए।", "kn": "Haiku ಅಗ್ಗ, Sonnet ಹೆಚ್ಚಿನ apps ಗೆ, Opus ಕಠಿಣ ಕೆಲಸಕ್ಕೆ.", "or": "Haiku ଶସ୍ତା, Sonnet ଅଧିକାଂଶ apps ପାଇଁ, Opus କଠିନ କାମ ପାଇଁ।", "ar": "Haiku الأرخص وSonnet لمعظم التطبيقات وOpus للأصعب.", "de": "Haiku ist am günstigsten, Sonnet für die meisten Apps, Opus für das Schwerste."}, {"id": "stream", "h": "Streaming", "en": "Streaming shows words as they arrive and avoids timeouts on long answers.", "hi": "Streaming शब्दों को आते ही दिखाता है।", "kn": "Streaming ಪದಗಳನ್ನು ಬಂದಂತೆ ತೋರಿಸುತ್ತದೆ.", "or": "Streaming ଶବ୍ଦ ଆସୁଆସୁ ଦେଖାଏ।", "ar": "البث يعرض الكلمات فور وصولها.", "de": "Streaming zeigt Wörter sofort an."}, {"id": "json", "h": "JSON", "en": "A JSON schema in output config makes the reply valid JSON in exactly that shape.", "hi": "Output config में JSON schema देने से जवाब सही JSON होता है।", "kn": "Output config ನಲ್ಲಿ JSON schema ಕೊಟ್ಟರೆ ಸರಿಯಾದ JSON ಬರುತ್ತದೆ.", "or": "Output config ରେ JSON schema ଦେଲେ ଠିକ୍ JSON ଆସେ।", "ar": "مخطط JSON في الإعدادات يجعل الرد JSON صالحًا بالشكل المطلوب.", "de": "Ein JSON-Schema sorgt für gültiges JSON in genau dieser Form."}, {"id": "cache", "h": "Effort and caching", "en": "Effort sets how hard Claude thinks. Caching makes a repeated long prompt much cheaper.", "hi": "Effort सोचने की गहराई तय करता है। Caching दोहराए prompt को सस्ता करता है।", "kn": "Effort ಆಲೋಚನೆಯ ಆಳ, caching ಪುನರಾವರ್ತಿತ prompt ಅಗ್ಗ.", "or": "Effort ଚିନ୍ତାର ଗଭୀରତା, caching ପୁନରାବୃତ୍ତ prompt ଶସ୍ତା କରେ।", "ar": "الجهد يحدد عمق التفكير والتخزين المؤقت يخفض كلفة الموجّه المكرر.", "de": "Effort steuert die Denktiefe, Caching verbilligt wiederholte Prompts."}, {"id": "errors", "h": "Errors", "en": "The SDK retries rate limits and server errors. Check the stop reason for cut off answers and refusals.", "hi": "SDK 429 और 5xx पर फिर कोशिश करता है। Stop reason जाँचें।", "kn": "SDK 429, 5xx ಗೆ ಮರುಪ್ರಯತ್ನಿಸುತ್ತದೆ. Stop reason ನೋಡಿ.", "or": "SDK 429 ଓ 5xx ରେ ପୁଣି ଚେଷ୍ଟା କରେ। Stop reason ଦେଖନ୍ତୁ।", "ar": "تعيد الحزمة المحاولة عند 429 و5xx. افحص سبب التوقف.", "de": "Das SDK wiederholt bei 429 und 5xx. Prüfe den Stoppgrund."}, {"id": "practice", "h": "Practice", "en": "Test yourself on tokens, prices and message lists.", "hi": "Tokens, कीमत और message lists का अभ्यास।", "kn": "Tokens, ಬೆಲೆ, message lists ಅಭ್ಯಾಸ.", "or": "Tokens, ମୂଲ୍ୟ ଓ message lists ଅଭ୍ୟାସ।", "ar": "تدرّب على حساب الرموز والكلفة وبناء قوائم الرسائل.", "de": "Übe Tokens, Preise und Nachrichtenlisten."}], "ex": [], "dg": {}, "lanes": {}, "play": {}};
 JSPLAY.page({ title: "The Claude API Step by Step", subject: "master-claude" });
 CLAUDE_PAGE.wire();
 </script>

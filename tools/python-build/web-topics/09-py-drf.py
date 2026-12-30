@@ -461,11 +461,15 @@ def play(cls, ops, args):
 '''
 
 K.lesson('idea', 'What Django REST framework adds', f'''
+<h3>Two windows at the same counter</h3>
+<p>A railway station has one ticket office. In front there is a window for travellers. They see a friendly face, a map on the wall and leaflets. At the side there is a second window, without decoration. There travel agencies hand in lists and get lists back. Behind both windows sit the same people with the same timetable.</p>
+<p>A Django site is the window for travellers. It returns pages with colours and pictures. A mobile app cannot do anything with that. It wants the bare data, as JSON. So you need a second window to the same data, and Django REST framework, DRF for short, builds it for you.</p>
 {src('Django REST framework 3.18 documentation: tutorial, serializers, views, generic views, viewsets and routers, authentication, permissions, throttling, filtering, pagination, status codes and testing.')}
 {wwh('<b>Django REST framework</b> (DRF) is a library on top of Django for building <b>JSON APIs</b>. It adds serializers that turn models into JSON and check incoming JSON, views and ViewSets made for APIs, routers that write the URLs, and ready parts for logins, permissions, rate limits, filters and pages.',
      'A mobile app or a JavaScript front end does not want HTML pages, it wants JSON. With plain Django you would parse JSON by hand, check every field, turn objects into dicts, pick status codes and write the same list, create, read, update and delete views for every model.',
      'A <b>serializer</b> does for JSON what a form does for HTML: it checks the input and gives clean data, and it turns objects into dicts. A <b>ModelViewSet</b> plus a <b>router</b> gives all the usual endpoints of a model in a few lines, and settings switch on token logins, permissions, throttles and pagination for every view.')}
 {viz('pydrf')}
+<p>Follow the POST of a note with a token first. The request passes one station after another: who is it, may they do this, are they coming too often, is the data in order. Only then is something saved. Then take the same without a token and see at which station it comes to an end.</p>
 {versus('Building a JSON API in Python', ['', 'Plain Django views', 'Django REST framework', 'FastAPI'], [
     ['Input checks', 'By hand or with forms', 'Serializers', 'Pydantic models from type hints'],
     ['CRUD endpoints', 'Write each view', 'ModelViewSet and a router', 'Write each function'],
@@ -473,10 +477,18 @@ K.lesson('idea', 'What Django REST framework adds', f'''
     ['Docs', 'None', 'Browsable API, OpenAPI with an add on', 'OpenAPI and Swagger UI built in'],
     ['Good for', 'One or two JSON endpoints', 'APIs on top of a Django project and its models', 'New API only services, async work']],
     'Pick DRF when you already have Django models and the admin. Pick FastAPI (chapter 5.2) for a new, API only service.')}
+<h3>What you would otherwise write again and again</h3>
+<p>Try to imagine an interface for books in ordinary Django. Unpack the JSON. Is it JSON at all? Is there a title? Is the year a number? Create the object. Turn it back into a dictionary, and the price, which is a Decimal, into a text. Set the right stamp. And the same again for authors, and for orders. After the third one you would write a small framework of your own. DRF is that framework, except that thousands of people have already found the mistakes in it.</p>
 ''', kw=['Django REST framework', 'DRF', 'REST API', 'JSON', 'serializer', 'ViewSet', 'router', 'FastAPI'])
 
 K.lesson('serializers', 'Serializers and API views', f'''
+<h3>The customs form</h3>
+<p>At the border goods are translated into paper. A crate of apples becomes a line on a form: &ldquo;Apples, 20 kilograms, Poland.&rdquo; On the other side the form becomes apples again, but only after somebody has checked that everything is filled in correctly.</p>
+<p>A serializer is this customs form. In one direction it turns an object from the database into simple data that can become JSON. In the other it takes incoming data, checks it, and only then turns it into an object.</p>
 {run('serializers_views')}
+<p>Look at the first line of the output. A <code>Book</code> has become a dictionary. <code>price</code> is a text, <code>'9.99'</code>, and not a number. That is intentional, because with decimal numbers in JSON, cents are easily lost. And there is a field <code>age</code> that does not exist in the database at all. It is calculated on the way out.</p>
+<p>The second line is the other direction. Three things are wrong, and three messages come back, one for each field. Not a single byte has touched the database.</p>
+<p>Then come the calls. Notice how little there is in the functions <code>book_list</code> and <code>book_detail</code>. <code>is_valid(raise_exception=True)</code> says: if something is wrong, send back 400 with the reasons, and I do not want to hear anything more about it.</p>
 {table(['Serializer part', 'What it does'], [
     ['ModelSerializer with Meta.model and Meta.fields', 'Makes the fields from the model, with its rules'],
     ['serializer.data', 'Object to dict, ready to become JSON'],
@@ -493,10 +505,22 @@ K.lesson('serializers', 'Serializers and API views', f'''
     'is_valid(raise_exception=True) turned the validation error into a 400 answer by itself.',
     'The status codes follow REST: 200 read, 201 created, 204 deleted, 400 bad input, 404 missing, 405 wrong method.'])}
 {note('Response(data) is not JSON yet. The renderer turns it into JSON for programs and into the browsable HTML page for a person with a browser. That page lets you try the API by hand.', 'tip')}
+<h3>Decide which fields go outside</h3>
+<p>There is one line in every serializer that you should write with a clear head: <code>fields = [...]</code>. It is the list of what leaves the house. One can also write <code>"__all__"</code>, and it is convenient. Then somebody adds a field <code>internal_comment</code> to the model next year, and on the same day it stands in every answer to every app. Always list the fields. An additional line is easier to bear than an apology.</p>
+<h3>Checking across several fields</h3>
+<p>Some rules only concern one field: the year must not lie in the future. For this one writes a method <code>validate_year</code>. Other rules concern two at the same time: the end of a booking has to come after the beginning. For this there is <code>validate</code>, which gets all the values together.</p>
+<p>There is an order to it, and it is useful to know it. First each field is checked by itself. Only if all of them are in order does <code>validate</code> get its turn. So you can rely on both dates being real dates there. At the customs office it is the same. First they look at whether the form has been filled in completely, and only then whether the statements fit together.</p>
+<p>And give each message a place. <code>ValidationError({{"end": "must be after the start"}})</code> appears in the app next to the right field. A message without a place appears somewhere at the top, and the person has to guess.</p>
 ''', kw=['serializer', 'ModelSerializer', 'is_valid', 'validated_data', 'validate', 'SerializerMethodField', 'api_view', 'Response', 'request.data', 'status codes'])
 
 K.lesson('viewsets', 'ViewSets, routers, filters and pages', f'''
+<h3>The standard kitchen</h3>
+<p>A furniture shop sells a finished kitchen: sink, cooker, fridge, worktop. One could buy everything individually, and it would come to the same thing. For most flats the finished one is right, and one only changes the handles.</p>
+<p>For nearly every kind of data one wants the same six things: list, create, show one, replace, change, delete. A ViewSet is the finished kitchen for this.</p>
 {run('viewsets_routers')}
+<p>In the class <code>BookViewSet</code> there are two lines that are really necessary: which data, and which form. All six actions follow from this. A router invents the addresses to go with it. In the first line of the output you see their names.</p>
+<p>Then the wishes in the address:</p>
+<ul><li><code>?page=3</code> gives the last page, with one book on it. <code>next</code> is None, so there is no more.</li><li><code>?search=dune&amp;ordering=-year</code> searches in the title and author and sorts from new to old.</li><li><code>?after=1900</code> is a filter of your own. In <code>get_queryset</code> you decide yourself what it does.</li><li><code>/api/books/oldest/</code> is an additional action, set up with <code>@action</code>.</li></ul>
 {table(['HTTP request', 'ViewSet action', 'Answer'], [
     ['GET /api/books/', 'list', '200, a page of books'],
     ['POST /api/books/', 'create', '201, the new book'],
@@ -512,10 +536,22 @@ K.lesson('viewsets', 'ViewSets, routers, filters and pages', f'''
     ['Good for', 'Special endpoints', 'A few endpoints', 'Full CRUD of a model']],
     'Start with a ModelViewSet for each model. Override get_queryset, perform_create or one action when you need something special, and write an APIView only for endpoints that do not fit.')}
 {note('SearchFilter and OrderingFilter come with DRF. For filters such as ?year=1965&amp;author=2, the django-filter add on reads them from a filterset_fields list. Always order the queryset, otherwise pages can show a row twice.', 'exam')}
+<h3>When the finished kitchen does not fit</h3>
+<p>If you catch yourself overriding four of the six methods in a ViewSet, stop. Then your case is a special one, and a simple function with <code>@api_view</code> is easier to read. Finished things are there to save you work. If you have to fight against them, they are the wrong ones.</p>
+<p>And think about whether everything should really be possible. A <code>ModelViewSet</code> also permits deleting. If nobody is to delete invoices, take <code>ReadOnlyModelViewSet</code> or put together only those parts which you want. What does not exist cannot be misused.</p>
+<h3>What the difference between PUT and PATCH means in practice</h3>
+<p>In a ViewSet there are two actions for changing, <code>update</code> and <code>partial_update</code>. Many people use them as if they were the same, and then one day data disappears.</p>
+<p>PUT says: here is the complete new version. If you leave out a field that has a default value or may be empty, then it is set back. PATCH says: change only this. Imagine that you give a decorator a slip. &ldquo;The living room is to look like this&rdquo; with a description of everything. Or &ldquo;only paint the door&rdquo;. Whoever mixes the two up gets an empty wall.</p>
+<p>For an app in which people change one field at a time, PATCH is nearly always right. It also sends less, and two people who change different fields at the same time do not overwrite one another so easily.</p>
 ''', kw=['ViewSet', 'ModelViewSet', 'router', 'DefaultRouter', 'action', 'get_queryset', 'SearchFilter', 'OrderingFilter', 'pagination', 'PageNumberPagination', 'generic views'])
 
 K.lesson('auth', 'Authentication, permissions and throttling', f'''
+<h3>The three questions at the club door</h3>
+<p>At the entrance of a club there are three people. The first wants to see your membership card: who are you? The second looks at a list: may you go into this room? The third counts: you were here five times in the last minute, take a break.</p>
+<p>In DRF they are called authentication, permission and throttling, and they always stand there in this order.</p>
 {run('auth_permissions')}
+<p>Go through the lines.</p>
+<ul><li>Without a card one may read but not write: 401.</li><li>Ann exchanges her name and password for a token. From now on she sends it along with each request. It is her card.</li><li>She creates a note and cheekily writes <code>"owner": "bob"</code> along with it. Look at the answer: the owner is ann. The program does not read the owner from the request but from the card.</li><li>Bob may read the note. When he wants to delete it, he gets 403. We know who you are, and it is not yours.</li><li>The fourth anonymous visit within a minute gets 429, with the hint to come back in 60 seconds.</li></ul>
 {table(['Setting or class', 'Job'], [
     ['TokenAuthentication', 'Reads "Authorization: Token ..." and finds the user'],
     ['SessionAuthentication', 'Uses the Django login cookie, for a front end on the same site (needs CSRF)'],
@@ -530,10 +566,17 @@ K.lesson('auth', 'Authentication, permissions and throttling', f'''
     ['The client should', 'Log in and try again', 'Not try again']],
     'DRF picks the right one: no credentials give 401, credentials without the right permission give 403.')}
 {note('Never trust ids or owners from the request body. The example ignores "owner": "bob" in the body and sets the owner from the token in perform_create. Mark such fields read only in the serializer.', 'tip')}
+<h3>The most important three lines</h3>
+<p><code>IsOwnerOrReadOnly</code> is a permission that you have written yourself. It is asked for each individual object: is this a reading request, or does the thing belong to you? This check is missing in more real interfaces than any other. All the others look at whether somebody is logged in. Only this one looks at whether they are allowed to touch this note.</p>
+<p>Whether you prefer to say 403 or 404 depends on what you wish to give away. 403 confirms that the thing exists. With medical files even that is too much.</p>
 ''', kw=['authentication', 'TokenAuthentication', 'JWT', 'SessionAuthentication', 'permissions', 'IsAuthenticatedOrReadOnly', 'has_object_permission', 'throttling', '429', '401', '403', 'perform_create'])
 
 K.lesson('nested', 'Nested data and API tests', f'''
+<h3>The parcel with parcels in it</h3>
+<p>An author has books. When the app shows an author, it needs both. It could ask for the author first and then for each book individually. On a train with poor reception that would be eleven journeys for ten books. It is better to pack the books in with the author.</p>
 {run('nested_tests')}
+<p>Reading is simple. One serializer is put inside another, <code>books = BookInAuthorSerializer(many=True)</code>, and the books appear in the middle of the author.</p>
+<p>Writing is not, and DRF deliberately leaves it to you. If somebody sends an author with two books, several rows have to be written in two tables. What happens if the second book is wrong? You decide this in <code>create</code>. Here there is a transaction around everything: all of it or none of it.</p>
 {steps('What the example shows', [
     'A serializer can hold another serializer: each author shows its books inside it.',
     'DRF does not save nested data by itself. The create() method saves the author and the books inside transaction.atomic(), so a bad book saves nothing.',
@@ -545,9 +588,15 @@ K.lesson('nested', 'Nested data and API tests', f'''
     ['StringRelatedField or source="author.name"', '"author": "Jane Austen"', 'Showing a name, read only'],
     ['A nested serializer', '"author": &#123;"id": 2, "name": ...&#125;', 'Fewer requests for the client'],
     ['HyperlinkedRelatedField', '"author": "http://.../authors/2/"', 'APIs that link resources together']])}
+<h3>Three tests that are worth it</h3>
+<p>Look at the tests, because they are a good pattern. The first checks that it works. The second, that wrong data gets a clear message and that nothing has been stored. The third counts the questions to the database: two for five authors with their books. If somebody deletes the <code>prefetch_related</code> some day, it would be six, and the test turns red.</p>
+<p>How deep should one nest? One level is usually fine. With three levels the answers become huge, and nobody knows any more what they are asking for. Better send a number for the rest and let the app fetch it when somebody taps on it.</p>
 ''', kw=['nested serializer', 'relations', 'PrimaryKeyRelatedField', 'HyperlinkedRelatedField', 'APITestCase', 'APIClient', 'force_authenticate', 'transaction.atomic', 'prefetch_related'])
 
 K.lesson('design', 'Designing a good API', f'''
+<h3>The menu that one understands without a waiter</h3>
+<p>You sit down in a restaurant abroad. If the menu is well made, you find your way around: starters, main courses, desserts, the prices on the right. If it is badly made, every dish has its own logic, and you have to ask about each one.</p>
+<p>An interface is such a menu for other programmers. They do not know you. They have twenty minutes and a cup of coffee. Whether they like your work is decided by whether they can guess after the third address what the fourth is called.</p>
 {table(['Rule', 'Good', 'Avoid'], [
     ['Nouns in URLs, HTTP methods as verbs', 'POST /api/orders/', 'POST /api/createOrder'],
     ['Plural names, ids in the path', '/api/books/7/', '/api/book?id=7'],
@@ -558,9 +607,18 @@ K.lesson('design', 'Designing a good API', f'''
     ['Version when you break things', '/api/v2/ or an Accept header', 'Changing fields under existing clients'],
     ['Make retries safe', 'PUT and DELETE are idempotent, POST can take an Idempotency-Key', 'Charging a card twice on retry']])}
 {scene('a mobile app and a shop', '<p>A shop has a Django site with the admin for staff. The new mobile app needs the same products and orders. The team adds DRF: a ModelViewSet for products (read only for everyone), one for orders (only the owner, token login), pagination of 20, and a throttle of 60 requests a minute per user. The admin and the web pages keep working on the same models, and the tests check every endpoint with APIClient.</p>')}
+<h3>Your worst critic is you in a year&rsquo;s time</h3>
+<p>Write an example for each address, with a request and an answer, before you program it. Show it to somebody who is to use it. What strikes them now costs you five minutes. Afterwards it costs a version 2.</p>
+<p>DRF can produce a machine-readable description of all your addresses, in a format called OpenAPI. From this one can generate pages for trying things out and even finished clients. Descriptions that are written by hand are out of date after three months. Those that come from the code are not.</p>
+<h3>When something slow has to happen</h3>
+<p>Somebody asks for an export of all orders of the last three years. That takes four minutes. If the app waits for it, the connection breaks after thirty seconds, and everything begins again from the start.</p>
+<p>Do it as at the photo counter. You hand in the film and get a slip with a number. The server answers at once with <code>202 Accepted</code> and an address: <code>/api/exports/17/</code>. In the background somebody works. The app looks at the address every few seconds. &ldquo;In progress, 40 percent.&rdquo; Then &ldquo;finished&rdquo;, with a link to the file.</p>
+<p>This is a little more work than a simple answer. But it is honest. The person sees that something is happening, can close the app and come back in the evening. And the server is not blocked by four minutes of waiting.</p>
 ''', kw=['REST design', 'resources', 'status codes', 'pagination', 'versioning', 'idempotency', 'errors'])
 
 K.lesson('maths', 'The maths: pages, limits and payload size', f'''
+<h3>How large should a page be</h3>
+<p>50,000 books, 120 bytes each. In one single answer that is 6 megabytes. On a telephone in the underground that means waiting for half a minute and then perhaps nothing. At 20 per page it is 2,400 bytes, and it is there at once.</p>
 {fxs(fx('Number of pages', 'pages = &lceil; count / page size &rceil;', '5 books at 2 a page: &lceil;2.5&rceil; = 3 pages.', key=True),
      fx('Requests allowed', 'rate = requests / window', '3/minute: the 4th request in 60 s gets 429.', key=True),
      fx('Wait time in a sliding window', 'Retry-After = oldest + window &minus; now', 'Requests at 0, 10 and 20 s, a 4th at 30 s: 0 + 60 &minus; 30 = 30 s.', key=True),
@@ -573,9 +631,11 @@ K.lesson('maths', 'The maths: pages, limits and payload size', f'''
     'At 20 per page an answer is 2,400 bytes, and the first screen appears at once.',
     'A client that really needs everything makes &lceil;50,000 / 100&rceil; = 500 requests at a page size of 100, so allow a larger page_size (with max_page_size) for such clients.',
     eq('small pages for people, larger pages with a limit for programs')])}
+<p>But not too small either. With 2 per page the app would have to ask 25 times for 50 books. A good size is roughly what fits on two screens. In that case the second page is already there when somebody begins to scroll. And set an upper limit, otherwise somebody will ask for <code>page_size=1000000</code>, and then you are back at the beginning.</p>
 ''', kw=['pagination', 'rate limit', 'Retry-After', 'sliding window', 'payload size', 'page size'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first form to a public interface</h3>
 {ladder(
     '<p>Write a ModelSerializer and @api_view functions, and test them with APIClient.</p>',
     '<p>Use ModelViewSet with a router, add pagination, search and ordering, and validate input with validate methods.</p>',
@@ -583,6 +643,18 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Design versioned APIs, write OpenAPI docs (drf-spectacular), cache answers, and keep queries fast under load.</p>')}
 {grow('Endpoints that work.', 'Endpoints that are safe.', 'An API others can rely on.')}
 {deep('What happens inside a DRF view', '<p>APIView.dispatch wraps the Django request in a DRF Request, then runs initial(): perform_authentication, check_permissions and check_throttles, in this order. Then it calls the handler for the method (get, post, or the ViewSet action). An exception anywhere goes to handle_exception, which turns APIException, Http404 and PermissionDenied into JSON answers. Finally the Response is rendered by the renderer the client asked for.</p>')}
+<h3>A second example: the hiking huts of the High Tatras</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Slovakia an association looks after eleven huts in the High Tatras. There has been a Django site with an admin for years. Now there is to be an app in which one can book a bed. Zuzana builds the second window with DRF.</p>
+<p>On the first day she writes four serializers and four ViewSets. In the evening the whole association can be reached through an interface. She is proud and shows it to her friend Marek. He opens <code>/api/guests/</code> in the browser and reads aloud the telephone numbers of everybody who had stayed there last summer. She had taken <code>"__all__"</code> and thought of nobody except the app. She takes a day and goes through each field: who needs this?</p>
+<p>Then the hut wardens test it. Peter from one hut can cancel bookings for another. He is logged in, after all. She writes a permission of three lines, which asks: is this your hut?</p>
+<p>In May the app goes online. On the first day of the booking period the server is so slow that it is hardly usable. For each hut the app loads the beds, for each bed the bookings, 340 questions per screen. <code>prefetch_related</code>, and it is four.</p>
+<p>A week later the app of a stranger appears that asks for free beds every two seconds and sends its users a message. Zuzana is annoyed at first. Then she sets a limit of thirty requests per minute, writes a short page with instructions and sends the stranger a friendly email. It turns out that people like his app. In summer the association links to it.</p>
+<h3>A wrong belief: the app is ours, so it will send the right things</h3>
+<p>The app checks that the number of beds is at least one. So nobody needs to check it on the server. But the interface is open on the internet, and nobody is forced to use your app. A request can be written by hand in ten seconds. Every rule that matters has to stand on the server. The app may additionally have it, so that people notice their mistake faster. It is the same as with the forms in the browser, and it is also true for programs that you have written yourself, for colleagues and for friends.</p>
+<h3>What you should take with you</h3>
+<ul><li>DRF is the second window: the same data, as JSON for programs.</li><li>The serializer translates in both directions and checks on the way in.</li><li>Always list the fields. Never <code>"__all__"</code>.</li><li>A ViewSet and a router give six actions from two lines.</li><li>Three questions at the door: who, may they, how often.</li><li>Check each object: does it belong to this person?</li><li>Never read the owner from the request.</li><li>Nest one level, and count the questions.</li></ul>
+<p>Something for today: give your model from the last two chapters a serializer and a ViewSet. Open the address in the browser. DRF shows you a page on which you can try everything out. Then try to send something wrong.</p>
 ''', kw=['beginner', 'expert', 'dispatch', 'initial', 'handle_exception', 'OpenAPI', 'drf-spectacular', 'caching'])
 
 lc(1408, 'String Matching in an Array', 'string-matching-in-an-array', 'e', 'Check each word against the others with in', 'Like the SearchFilter of an API: a word is a match when it appears inside another word. Two loops and the in operator are enough for small lists.', r'''
@@ -788,6 +860,7 @@ class Fancy:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Problems that match the work of an API: searching words, validating counts, joining pages of results, answering "what was true at time t", range filters, splitting a path into known names, random choice for load balancing, remembering fetched id ranges, counting ids that keys may read, and applying one update lazily to every value.</p>'), kw=['LeetCode', 'binary search', 'design', 'intervals', 'dynamic programming', 'hash map'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'DRF adds serializers, API views, ViewSets, routers, authentication, permissions, throttles, filters and pagination on top of Django.',
     'A serializer turns objects into dicts and checks incoming data: field checks, validate_&lt;field&gt;, validate, then save().',

@@ -208,94 +208,138 @@ print("radix sort key moves        ", radix_moves, "in 8 passes of 16 buckets")
 ''', stdin='1024\n')
 
 K.lesson('why', 'Why sorting on a GPU is worth learning', f'''
-<p>Sorting looks like the most serial job there is: compare two things, swap, repeat. Yet GPUs sort billions of keys a second, and sorting is inside many programs you use:</p>
-<ul>
-<li><b>Databases and data science.</b> ORDER BY, GROUP BY and joins sort or merge columns. GPU dataframe libraries such as RAPIDS cuDF lean on GPU sorts.</li>
-<li><b>Graphics.</b> Transparent objects and 3D Gaussian splatting renderers sort millions of splats by depth every frame, using a GPU radix sort.</li>
-<li><b>Simulation.</b> Particles are sorted by grid cell so that neighbours sit next to each other in memory, which makes the later reads coalesced.</li>
-<li><b>Sparse data.</b> Building CSR from COO (chapter 6.1) sorts entries by row.</li>
-</ul>
-<p>The GPU tricks are not new comparisons, they are new ways to split the work. A <b>merge</b> of two sorted lists can be cut into equal pieces with a binary search called <b>co-rank</b>. A <b>radix sort</b> never compares at all: it groups keys by their bits using the scan of chapter 5.5. A <b>sorting network</b> such as bitonic sort does the same compares no matter what the data is, which suits a warp perfectly.</p>
+<h3>The slips of paper from the raffle</h3>
+<p>At a village fête 800 people have filled in a slip for the raffle, and in the evening somebody wants to have them in alphabetical order. One person on their own sits there until midnight. With eight people it should go eight times as fast. But how do you divide it up? Everybody takes a hundred slips and sorts them. That is easy. And then there are eight sorted piles on the table and not one, and somebody has to put them together, one after the other, alone. The one who is doing that looks at the clock, and seven people are standing behind them.</p>
+<p>Sorting is the task in which everybody feels that one thing depends on another. That is why it was considered for a long time to be something that graphics cards can&rsquo;t do. Today they sort thousands of millions of numbers per second.</p>
+<p>You need it more often than you notice.</p>
+<p>Databases. Whoever writes &ldquo;order by&rdquo;, &ldquo;group by&rdquo; or &ldquo;join&rdquo; mostly has something sorted.</p>
+<p>Graphics. Panes of glass, smoke and leaves have to be drawn from the back to the front. So they are sorted by distance, for every single picture.</p>
+<p>Simulation. If particles that are close to each other in space also lie close to each other in memory, all the later steps become faster. So one sorts them from time to time.</p>
+<p>Sparse data. The slips from the last chapter had to be sorted by person before the register could go in front.</p>
 {scene('marking exam papers in a big school', '<p>Two teachers each hold a pile of marked papers sorted by roll number, and the office wants one sorted pile. One clerk would merge them paper by paper. With three clerks, the head clerk first works out where the first third of the final pile ends in each teacher\'s stack ("up to roll 40 in pile A and roll 38 in pile B"), so each clerk can merge their own part at the same time. Working out those cut points is the co-rank search.</p>')}
+<p>In this scene there is already the solution to the raffle. The point isn&rsquo;t that the clerks work faster. It is that somebody first finds out where to cut.</p>
 {table(['Method', 'Idea', 'Work for n keys', 'Good on a GPU because'], [
     ['Merge sort', 'merge sorted runs, doubling their length', 'about n log₂ n comparisons', 'each merge splits evenly with co-rank'],
     ['Radix sort', 'stable split by digit, lowest digit first', 'passes × n moves, passes = bits ÷ digit bits', 'no comparisons, built on scan and histograms'],
     ['Bitonic sort', 'a fixed network of compare and swap', '(n ÷ 2) × L(L + 1) ÷ 2 with L = log₂ n', 'same work for any data, no branches that depend on keys']])}
+<p>Three ways, and they are really very different. The first compares and joins. The second never compares at all. It distributes into compartments, digit by digit, like a post office. The third carries out a fixed series of swaps that is the same no matter what is on the slips. We will go through all three.</p>
 ''', kw=['sorting', 'merge', 'radix sort', 'bitonic', 'co-rank', 'databases', 'Gaussian splatting'])
 
 K.lesson('corank', 'Parallel merge with co-rank', f'''
-<p>Merging A (length m) and B (length n) gives C (length m + n). The trouble is that each output depends on how many came from A and how many from B before it. The <b>co-rank</b> idea: for any output position k, there is exactly one i such that C[0..k) is made of A[0..i) and B[0..k − i). If we know i for a thread\'s first and last output, that thread can merge its own piece with an ordinary serial merge, and no two threads ever touch the same output.</p>
+<h3>Where to cut two packs of cards</h3>
+<p>You and I have two sorted packs of cards. We want to make one sorted pack out of them, and we want to work at the same time. I do the front half, you do the back one. For this we have to know where the front half ends in my pack and where in yours.</p>
+<p>It isn&rsquo;t in the middle of each one. Perhaps nearly all the small cards are in my pack. Then the front half consists of thirty of mine and four of yours.</p>
+<p>How do we find the place? We guess. &ldquo;Twenty of mine and fourteen of yours.&rdquo; Now two looks are enough. Is my last card, the twentieth, larger than your next one, the fifteenth? Then I have taken too many, since yours should have come before it. Is your last one larger than my next one? Then you have taken too many. If neither is the case, the cut is right. If not, we move it by half of the distance that is still possible and look again.</p>
 {fxs(
     fx('Co-rank condition', 'A[i − 1] ≤ B[j] and B[j − 1] &lt; A[i], with j = k − i', 'The last item taken from A is not bigger than the next of B, and the last of B is smaller than the next of A.', key=True),
     fx('Search range', 'max(0, k − n) ≤ i ≤ min(k, m)', 'Halve the range each step: about log₂ of its size.', key=True),
     fx('Share per thread', 'per = ⌈(m + n) ÷ threads⌉, thread t owns k from t·per to (t + 1)·per', '9 outputs on 3 threads: 3 each.'))}
+<p>This search is called co-rank. k is how many cards are supposed to be in front altogether, i of them come from A, and the rest, j, from B. Since you halve the range every time, it goes incredibly fast. With two packs of a million cards you need about twenty looks.</p>
 {viz('corank')}
-<p>The search starts with i as large as possible. If <code>A[i − 1] &gt; B[j]</code>, too many came from A, so i moves down by half of the remaining gap and j moves up. If <code>B[j − 1] ≥ A[i]</code>, too many came from B, so i moves up. When neither is true, i is the co-rank. Using ≥ in the second test and ≤ in the merge makes ties come from A first, so the merge is <b>stable</b>: equal keys keep their order.</p>
+<p>Set k to 3 and go through. It begins with as many as possible from A, three. Then it looks: the last one of these is 8, and the next in B is 7. Too many. One goes back. Now it is right: 1 and 7 from A, 7 from B. Then try the long lists from the example buttons and watch how the gap halves.</p>
+{code('corank')}
+<p>Three workers, nine cards, three for each. The program finds the cuts and shows who gets which piece. Worker 1 gets 8, 9, 10 from A and nothing at all from B. Nobody had to think about what the others were doing. Everybody makes one cut at the front of their part and one at the back, and those of two neighbours fit together exactly, because both have asked the same question.</p>
 {cu('merge_corank.cu', MERGE, {6: 'Take as many as possible from A to start.', 8: 'If B is short, at least k − n items must come from A.', 11: 'The last A item taken is bigger than the next B item: give one back.', 13: 'Move i down and j up by half the gap. The search halves each loop.', 14: 'The last B item taken is not smaller than the next A item: take more from A.', 25: 'The <= sends ties to A first, which keeps the merge stable.', 34: 'Each thread owns an equal share of the output.', 36: 'Two co-rank searches give this thread\'s slices of A and B.', 37: 'An ordinary serial merge, independent of every other thread.'},
    out='1 7 7 8 9 10 10 10 12')}
-{code('corank')}
+<p>In the kernel each worker does precisely this. In line 36 two cuts. In line 37 an ordinary merging as you would do it with two packs, only for their own small piece.</p>
+<p>One detail in line 25 is easily overlooked. If two cards are the same, the one from A comes first. That sounds pedantic. But imagine that you have already sorted your slips by first name and now sort them by surname. All the Millers should still be sorted by first name afterwards. A method that keeps equal things in their old order is called stable. In the next lesson but one everything depends on it.</p>
 ''', kw=['merge', 'co-rank', 'binary search', 'stable merge', 'merge path'])
 
 K.lesson('tiled', 'Tiled merge and merge sort', f'''
-<p>The basic merge kernel reads A and B straight from global memory, and the serial merge in each thread reads one item at a time from two places: poorly coalesced. The <b>tiled merge</b> of PMPP fixes this in two levels. First, each <b>block</b> uses co-rank to find its own slice of A and B. Then the block loads a tile of A and a tile of B into shared memory with coalesced reads, every thread runs co-rank inside the tiles to find its piece, merges it, and the block moves on to the next tiles. A careful version keeps the unused part of each tile in a <b>circular buffer</b> so no item is loaded twice.</p>
+<h3>The librarian who fetches armfuls</h3>
+<p>A librarian merges two sorted shelves into one. She could walk to shelf A, look at the first book, walk to shelf B, look at the first one there, take the smaller of the two, put it away and walk again. Nobody would do that. She takes twenty books from A and twenty from B, puts them on the trolley and sorts there. If she has used up the twenty from A, she fetches more from A.</p>
+<p>The simple kernel from the last lesson walks. Every worker reads here one number and there one number, in two places that lie far apart. Those are single eggs out of boxes of eight.</p>
 {steps('Tiled merge, one block', [
     'Block co-rank: find where this block\'s output range starts and ends in A and in B.',
     'Load tile_size items of A and tile_size items of B into shared memory, all threads helping (coalesced).',
     'Each thread co-ranks its few outputs inside the shared tiles and merges them into C.',
     'Count how many items of A and of B the block used, and load only that many new items next time.',
     eq('Global reads are coalesced, and the binary searches run in fast shared memory')])}
-<p><b>Merge sort</b> is merging done again and again. Start with runs of length 1 (or sort small runs of, say, 32 keys inside each warp first), then merge pairs of runs into runs of twice the length. Each pass is one parallel merge over the whole array, and log₂ n passes finish the job. The total work is about n log₂ n, the same as a good CPU sort, but every pass keeps every thread busy.</p>
+<p>Here there are two floors, and on each one the same question is asked. First the entire block asks: which piece of the result is mine, and where do I have to cut A and B for it. Then it fetches a tile of each onto the table. There every single worker asks again: which piece of this tile is mine. The searching on the table costs hardly anything.</p>
+<p>Step four is the clever one. At the end of a round the block has perhaps used 180 from A and only 76 from B. So of A it has to fetch a lot more and of B only a few. What is left over on the table stays there.</p>
+<h3>From merging to sorting</h3>
+<p>If you can merge, you can also sort. A single slip is sorted. Two single ones make a sorted pair. Two pairs make a four. So you double each time, until one pile is left. With a million slips that is twenty rounds.</p>
 {fxs(
     fx('Merge sort passes', 'passes = ⌈log₂(n ÷ r)⌉ for first runs of length r', '2²⁰ keys with first runs of 32: 15 passes.', key=True),
     fx('Global traffic', 'bytes ≈ 2 × n × key size × passes', 'Every pass reads and writes the whole array once.'))}
+<p>You shorten the beginning. Every warp sorts its first 32 slips on its own, and with that five rounds are saved. Fifteen remain. The second line tells you what each round costs: once everything out of the memory, once everything back in again. The number of rounds is therefore what you have to pay for.</p>
+<p>Work it out for 100 million numbers with four bytes each. One round moves 800 megabytes. On an A100 with 1,555 gigabytes per second that is half a millisecond. 22 rounds, 11 milliseconds. The calculating plays no part in it. It is a pure carrying job, and so once again you are under the slope of the roof.</p>
 {note('Merge sort compares keys, so it works for any type with an order: strings, structs, floats with a custom rule. Radix sort is usually faster for plain numbers, but needs keys it can split into digits.', 'tip')}
 ''', kw=['tiled merge', 'shared memory', 'circular buffer', 'merge sort', 'passes', 'runs'])
 
 K.lesson('radix', 'Radix sort: sorting with scans', f'''
-<p>Radix sort looks at the keys one <b>digit</b> at a time, starting from the lowest. Each pass is a <b>stable split</b>: all keys whose digit is 0 go first, then digit 1, and so on, keeping their order within each group. After the last digit, the keys are sorted. It never compares two keys.</p>
-<p>With one bit per pass the split is a scan you already know. Flag the keys whose bit is 0. The exclusive scan of the flags tells each such key its new position. A key with bit 1 goes after all the zeros: position = zeros + (its index − zeros before it).</p>
+<h3>Sorting letters without reading a name</h3>
+<p>In a sorting office somebody stands in front of ten compartments with a stack of letters. They look only at the last digit of the postcode and throw each letter into its compartment. Then they put the ten little piles one on top of another, in order, and start again with the last digit but one. Then with the one before that. After five rounds all of the letters lie in order.</p>
+<p>At no time have two letters been compared. And it only works for one reason: each new round doesn&rsquo;t disturb the order of the one before. If two letters both have a 7 in the last digit but one, they stay in the order that they got from the last digit. That is the stability from two lessons ago.</p>
 {viz('radix')}
+<p>A computer has only two digits, 0 and 1. So one round is: all those with a 0 to the front, all those with a 1 to the back, and nobody pushes in. Go through the first three steps. First a flag is raised by everybody with a 0. Then the flags are added up as you go along. Then everybody goes to their place. After four rounds, one for each digit, the row is sorted. Until just before the end it looks completely mixed up. This surprises everybody the first time.</p>
 {fxs(
     fx('Position, bit 0', 'pos = zeros before me', 'An exclusive scan of the 0 flags.', key=True),
     fx('Position, bit 1', 'pos = total zeros + (t − zeros before me)', 'The ones keep their order after the zeros.', key=True),
     fx('Passes', 'passes = key bits ÷ digit bits', '32 bit keys with 4 bit digits: 8 passes, each with 16 buckets.'))}
+<p>This is again the question from chapter 5.5: where may I write. Somebody with a 0 counts how many zeros are before them. Somebody with a 1 goes behind all of the zeros and counts how many ones are before them. No two people get the same place, and so all of them can go at the same time.</p>
 {cu('radix_block.cu', RADIX, {9: 'The flag: 1 if this key\'s current bit is 0.', 13: 'A Hillis and Steele scan with two buffers (chapter 5.5).', 19: 'Exclusive count: how many zero keys come before me.', 20: 'The last inclusive value is the number of zeros in the whole block.', 22: 'Zeros go to their scan position, ones go after all zeros, in the same order. That stability is what makes LSD radix sort correct.'})}
+<p>You recognise nearly everything in here. A flag in line 9, the scan with two halves from line 13, two small sums in line 22. Sorting has become adding up. This is one of the points at which one really feels how a small toolbox of patterns builds bigger things.</p>
 {code('radix')}
-<p><b>Real radix sorts</b> use more bits per pass. With 4 bit digits each pass sorts into 16 buckets: every block makes a histogram of its digits (chapter 5.5), a scan over all block histograms gives every bucket of every block its start, and each block scatters its keys. 32 bit keys then need 8 passes instead of 32. CUB's onesweep radix sort fuses the scan into one pass over the data with decoupled look back.</p>
+<p>Look at the output after bit 0: 2, 12, 8 at the front, because they are even, and behind them 5, 9, 1, 7, 3 in the order in which they came. After bit 3 everything is in its place.</p>
+<p>In practice you don&rsquo;t take one digit per round but four or eight at once. Then there are 16 or 256 compartments. A number with 32 digits is finished after eight or even four rounds. That is why this method is usually the fastest for plain numbers. Compare: with 100 million numbers eight rounds instead of 22.</p>
 ''', kw=['radix sort', 'LSD', 'stable split', 'digit', 'buckets', 'histogram', 'scan', 'onesweep'])
 
 K.lesson('bitonic', 'Bitonic sort: a network for a warp', f'''
-<p>A <b>sorting network</b> is a fixed list of compare and swap steps that sorts any input. Bitonic sort (Batcher, 1968) builds sorted runs of 2, then 4, then 8 keys, each time merging an up run and a down run (a <b>bitonic</b> sequence) into one sorted run. In every pass, thread t compares its key with the key of thread <code>t XOR j</code>, so the pairs never overlap and every thread does the same thing.</p>
+<h3>A dance with fixed steps</h3>
+<p>In a folk dance there are eight people in a row. The caller says: &ldquo;Everybody with the one next to you.&rdquo; Each pair looks at each other, and the taller one goes to the right. &ldquo;Now with the one after the next.&rdquo; Again they look and swap if necessary. &ldquo;Now again with the one next to you.&rdquo; After six such calls everybody is standing in order of height, no matter how they stood at the beginning.</p>
+<p>The caller doesn&rsquo;t look at the people. They only read out a list, and it is always the same. This is called a sorting network. The best known was invented by Ken Batcher in 1968 and is called bitonic sort.</p>
 {viz('bitonic')}
+<p>Each column is one call. The lines show who looks at whom, and the arrow shows in which direction the larger one goes. After the first call all pairs are in order, after the third all groups of four, after the sixth everybody. Now type in a row that has already been sorted. The same six calls are made. The network doesn&rsquo;t notice that it would have nothing to do.</p>
+<p>That sounds stupid. For a warp it is wonderful. Nobody has to decide anything, nobody searches, nobody finishes earlier. All 32 do the same thing at every moment.</p>
 {fxs(
     fx('Passes', 'passes = L(L + 1) ÷ 2, L = log₂ n', '8 keys: 6 passes. 1024 keys: 55 passes.', key=True),
     fx('Comparators', 'C = (n ÷ 2) × L(L + 1) ÷ 2', '8 keys: 24. More than merge sort for large n.'),
     fx('Partner and direction', 'partner = t XOR j, ascending if (t AND k) = 0', 'k is the size of the runs being merged.'))}
+<p>The second line tells you what you pay for this. With eight people there are 24 comparisons. With 1,024 it is over 28,000, while merging needs about 10,000. The larger the row, the worse the bargain.</p>
 {cu('bitonic.cu', BITONIC, {7: 'k = 2, 4, 8 ... the length of the sorted runs after this round.', 8: 'j = k ÷ 2 down to 1: the distance between partners.', 9: 'The XOR partner, exactly like __shfl_xor_sync in chapter 5.6.', 10: 'Only the lower thread of each pair does the swap, so no two threads write the same slot.', 11: 'Blocks alternate direction so that two neighbours form a bitonic sequence for the next round.', 14: 'Every pass ends with a barrier because the next pass reads what this one wrote.'})}
+<p>In line 9 you find an old friend. <code>t ^ j</code>, the partner in the xor pattern. It is the same crossing of arrows as with the shuffles in chapter 5.6. That is why within a warp you can do the entire thing without a table. In line 10 only the smaller one of the two does the swapping. If both did it, they would get in each other&rsquo;s way.</p>
 {code('cost')}
-<p>Bitonic sort does more work than merge sort (n log² n against n log n), but its pattern never depends on the data. That makes it ideal for small sorts that fit in a warp or a block: no divergence, no binary searches, and with 32 keys in a warp the XOR partners can be read with shuffles instead of shared memory. Libraries often sort small tiles with a network, then merge the tiles.</p>
+<p>Compare the three numbers for 1,024 keys. Merge 10,240, bitonic 28,160, radix 8,192. These are counts and not times. In practice the methods are therefore mixed. Small groups are sorted with the dance, because it fits into a warp so nicely, and after that the groups are merged or sorted by digits.</p>
 ''', kw=['bitonic sort', 'sorting network', 'Batcher', 'compare and swap', 'XOR partner', 'n log² n'])
 
 K.lesson('lib', 'Thrust and CUB: sorting in one call', f'''
-<p>For real programs, call a library. <b>Thrust</b> is a C++ library in the CUDA toolkit with a vector type and STL like algorithms. <code>thrust::sort</code> picks a radix sort for plain number keys and a merge sort for custom comparisons. <b>CUB</b> is the lower level library underneath, with block, warp and device wide building blocks. Its device functions use a two call pattern: the first call with a null pointer only writes how many scratch bytes it needs, the second call does the work.</p>
+<h3>Pressing the button</h3>
+<p>If you need sorted numbers tomorrow, don&rsquo;t write any of this. Take Thrust, which comes with CUDA.</p>
 {cu('sort_libs.cu', LIBS, {8: 'A vector that lives in GPU memory. Indexing it from the host copies one element back.', 9: 'One line: Thrust chooses the algorithm and launches the kernels.', 18: 'First call: tmp is null, so CUB only writes the scratch size into bytes.', 20: 'Second call: the actual sort, from in to out.'},
    out="""thrust: 1 2 5 7 9
 cub: 10 20 50 70 90""")}
+<p>In line 9 there is the whole thing in one line. Thrust looks at what you give it. If they are plain numbers, it sorts by digits. If you give it a rule of your own, &ldquo;by length, and with equal length by colour&rdquo;, it merges, because you can&rsquo;t take a rule apart into digits.</p>
+<p>The second part shows CUB, one floor further down. It asks for something unusual: you call the same function twice. The first time you don&rsquo;t give it any memory for intermediate results. It then doesn&rsquo;t sort but only writes down how much it would need. You provide that, and call it again. This is so that you can use the same memory for a hundred sorts instead of having it fetched and given back a hundred times.</p>
 {table(['You need', 'Call'], [
     ['sort a vector of numbers', '<code>thrust::sort(v.begin(), v.end())</code>'],
     ['sort keys and carry values along', '<code>thrust::sort_by_key</code> or <code>cub::DeviceRadixSort::SortPairs</code>'],
     ['sort many small segments at once', '<code>cub::DeviceSegmentedSort</code> or <code>cub::DeviceSegmentedRadixSort</code>'],
     ['sort inside a kernel, one block', '<code>cub::BlockRadixSort</code>'],
     ['sort in Python', 'CuPy <code>cupy.sort</code>, PyTorch <code>torch.sort</code> on a CUDA tensor']])}
+<p>The second row in the table is the one that you will need most often. Usually you don&rsquo;t sort numbers on their own but something that is attached to them, the price together with the article, the distance together with the leaf. The key is sorted, and the value comes along.</p>
 {deep('going deeper: merge path and sorting at the limit', '<p>Green, McColl and Bader called the co-rank search "merge path": draw A along one axis and B along the other, and the merge is a staircase path through the grid. Cutting the path with equal diagonals gives equal work. Merrill and Garland applied the same cut to SpMV (chapter 6.1). For radix sort, the onesweep design in CUB moves each key a small number of times per pass and runs close to memory bandwidth, so the time is roughly bytes moved divided by GB/s.</p>')}
 ''', kw=['Thrust', 'thrust::sort', 'CUB', 'DeviceRadixSort', 'SortKeys', 'SortPairs', 'temporary storage', 'merge path'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Cut, distribute, dance</h3>
 {ladder(
     '<p>Two sorted piles can be merged by many helpers if you first find where each helper\'s share starts. Sorting can also be done by sorting on the last digit, then the one before, and so on.</p>',
     '<p>Co-rank binary search, stable merge, merge sort in log₂ n passes, LSD radix sort with a flag scan per bit, bitonic networks with XOR partners, thrust::sort and cub::DeviceRadixSort.</p>',
     '<p>Tiled merge with circular buffers, 4 to 8 bit radix digits with per block histograms and a global scan, segmented sorts, key value pairs, and choosing radix for numbers and merge for custom comparisons.</p>',
     '<p>Merge path partitioning, onesweep radix sort with decoupled look back, sorting at memory bandwidth, and sorts across many GPUs that exchange buckets over NVLink.</p>')}
+<h3>A second example: the library of Coimbra</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a back street of Coimbra in Portugal there is a second-hand bookshop on three floors. Filipa has bought the stock of a colleague who is retiring, 40,000 books, and has 60,000 of her own. Both are sorted by author. Now one shelf is to be made out of the two. She has a week and four friends.</p>
+<p>On Monday morning they begin at A. One reads out loud from the one list, one from the other, one puts them on the shelf. Two stand there and make coffee. In the evening they are at &ldquo;Ca&rdquo;.</p>
+<p>On Tuesday Tiago comes along, who teaches at the technical school. He doesn&rsquo;t touch a single book. He walks along the empty shelf with a piece of chalk and draws a line at 25,000, at 50,000 and at 75,000. Then he sits down with the two lists. &ldquo;Up to 25,000,&rdquo; he murmurs, &ldquo;14,000 of yours and 11,000 of the others?&rdquo; He looks. Her 14,000th is Eça de Queirós, the next one of the others is a Dostoyevsky. &ldquo;Too many of yours.&rdquo; He moves it. After fourteen attempts he has it. He does the same for the other two lines. By eleven o&rsquo;clock everybody has a quarter with a beginning and an end in both lists, and four people are putting books on the shelf at the same time without getting in each other&rsquo;s way.</p>
+<p>On Thursday they are finished, and there is one argument. In the case of two copies of the same novel, one friend has always put Filipa&rsquo;s first, another always the other. &ldquo;It has to be the same everywhere,&rdquo; says Filipa, &ldquo;otherwise I won&rsquo;t find it.&rdquo; They agree on hers first.</p>
+<p>On Friday there are 3,000 postcards left in a crate, sorted by nothing at all. On each there is a year. Tiago takes ten shoeboxes. &ldquo;First by the last digit,&rdquo; he says. The others look at him as if he had gone mad. &ldquo;1931 and 1981 in the same box?&rdquo; After four rounds they lie in order. Nobody has ever compared two postcards.</p>
+<h3>A wrong belief: sorting means comparing</h3>
+<p>At school and in most books sorting consists of comparing and swapping. There is even a proof that with comparisons you can&rsquo;t get by with fewer than about n times log n of them. The proof is right. But it says nothing about somebody who doesn&rsquo;t compare. If you look into the key and see its digits, you can throw it into a compartment, and then the limit no longer applies to you. So if somebody proves to you that something can&rsquo;t be done any faster, read which tools they assumed.</p>
+<h3>What you should take with you</h3>
+<p>Merging can be divided up if you first find the cuts with a binary search. If you can merge, you can sort, in as many rounds as you can double. Sorting by digits never compares but distributes, one digit after another, from the back to the front, and each round is a scan. It only works because equal things keep their order. A sorting network is a dance with fixed steps, just right for a warp. And in your real program you call one function.</p>
+<p>Something for today: write ten two-digit numbers on slips of paper. Sort them into ten piles by the last digit, put them together, then into ten piles by the first digit. Then do it again, but shuffle each of the piles before putting them together. You will see what stability is good for.</p>
 ''', kw=['ladder', 'merge path', 'onesweep', 'segmented sort'])
 
 K.quiz('e', 'Merging [1, 4] and [2, 3] gives', ['[1, 2, 3, 4]', '[1, 4, 2, 3]', '[4, 3, 2, 1]', '[1, 2, 4, 3]'], 0, 'One sorted list.', '[1, 2, 3, 4].')

@@ -453,40 +453,92 @@ DG = {
 }
 
 PARTS = [
-    part('api', '🔌', 'API tests without a browser', f'''
-<p>Playwright can call an HTTP API directly, with no page at all. These tests are fast, and they check the rules of the server: status codes, data and error messages. Each language has a request client that remembers the base URL and the cookies.</p>
-{table(['', 'Playwright Test', 'Python', 'Java'], [
+    part('api', '🔌', 'API tests without a browser', '''
+<h3>Through the back door of the bakery</h3>
+<p>At the front of a bakery is the shop, with a counter, a window and a bell on the door. At the back there is a door to the bakehouse. The baker&rsquo;s friends knock there: &ldquo;Is there any rye bread today?&rdquo; &ldquo;Yes.&rdquo; It takes ten seconds. Nobody had to queue.</p>
+<p>A web shop has a back door as well. It is called API. The page itself uses it all the time to fetch the products and send off the orders. Your test can knock there too, quite without a browser, without buttons and pictures.</p>
+''' + str(table(['', 'Playwright Test', 'Python', 'Java'], [
     ['the client', 'the request fixture', 'playwright.request.new_context()', 'the APIRequestContext fixture, or playwright.request().newContext()'],
     ['send JSON', "request.post(url, { data })", 'api.post(url, data=...)', 'request.post(url, RequestOptions.create().setData(...))'],
     ['check status 200 to 299', 'await expect(response).toBeOK()', 'expect(response).to_be_ok()', 'assertThat(response).isOK()'],
     ['read JSON', 'await response.json()', 'response.json()', 'response.text() and a JSON library'],
-])}
+])) + '''
+<p>For this each language has a small helper that keeps two things in mind: the address, so that you only have to write the end of it, and the cookies, so that it is recognised the second time.</p>
 [[crud]]
+<p>One person called Kiran lives through a whole life here in less than a tenth of a second. He is created. He is read. He moves to Pune. He is deleted. And then somebody asks for him once more, and the answer is: there is no such person.</p>
+<p>Each step has a number as an answer, and these numbers are a language of their own. 201 means &ldquo;created&rdquo;. 200 means &ldquo;here you are&rdquo;. 204 means &ldquo;done, and there is nothing more to say about it&rdquo;. 404 means &ldquo;doesn&rsquo;t exist&rdquo;. And in the second test somebody sends an address that isn&rsquo;t an email. The answer is 422: &ldquo;I understood you, but it makes no sense.&rdquo; And there is a sentence with it that says what is wrong.</p>
+<p>This second test is the more valuable one. In the page there is probably a small check that stops you from typing in nonsense. But the back door is open to everybody, even to somebody who has never seen the page. So the bakehouse has to be able to say no for itself.</p>
+<p>Look also at the last question to Kiran. After deleting it isn&rsquo;t enough to believe the 204. The test asks once more, and only the 404 proves that he has really gone. It is the same as with the message and the table in chapter 5: one is what is claimed, the other is what is true. With the back door this second question costs almost nothing, so always ask it.</p>
+<p>And here is something that beginners often leave out: what else has changed? If you move Kiran to Pune, his name must still be Kiran afterwards. In some programs a small change wipes out everything that you didn&rsquo;t send along. The test here checks only the city. A stricter one would look at the whole person again.</p>
+<p>What can you check here that would be hard at the front? Rules. A discount of 10 per cent from 100 euros. At 99.99, at 100 and at 100.01. At the front you would have to fill a cart three times. Here there are three short questions, and in a second you know it.</p>
+<p>How do you divide the work between the front and the back? There is a simple picture that many teams follow. A lot of small tests at the bottom, which only check single functions in the program. In the middle a good number at the back door. At the top a few that click all the way through. The higher up, the slower and the more easily disturbed, but also the closer to what a person really experiences. If a rule can be checked at the back, then check it there. If it is about what somebody sees or presses, then it belongs at the front.</p>
+<p class="key">The API is the back door through which the page itself fetches everything. A test can use it directly, without a browser. It is quick and good for checking rules and refusals.</p>
 ''', easy=True, kw=['API testing', 'request', 'APIRequestContext', 'get', 'post', 'patch', 'delete', 'status', 'toBeOK']),
 
-    part('token', '🔑', 'Tokens and headers', f'''
-<p>Most APIs want proof of who is calling. The shop gives a token when you sign in, and accepts it in an <code>Authorization: Bearer</code> header. A request client can send that header with every call.</p>
+    part('token', '🔑', 'Tokens and headers', '''
+<h3>The wristband at the festival</h3>
+<p>At the entrance of a festival you show your ticket once and get a wristband. From then on you only hold up your arm. At the drinks stall nobody asks for your name, they only look: blue band, fine.</p>
+<p>At the back door it is the same. You say once who you are, with your email and password. Then you get a long line of letters and numbers. This is the token, the wristband. With every further question you hold it up.</p>
 [[token]]
-{tip('Keep real passwords and tokens out of test code. Read them from environment variables, such as process.env.SHOP_PASSWORD, os.environ["SHOP_PASSWORD"] or System.getenv("SHOP_PASSWORD"), and set them as secrets in CI. The framework chapter shows a .env file for local runs.', 'warn')}
+<p>The first question comes without a band: &ldquo;What is in the cart?&rdquo; The answer is 401, &ldquo;I don&rsquo;t know you&rdquo;. Then Asha signs in, and there is the band. Then a new helper is made that holds it up by itself with every question. It puts two mugs in the cart, and the answer says 2 pieces, 398 in total. That is 2 times 199, it is right.</p>
+<p>Why a new helper? The first already had a cookie from signing in. With it, it would have got in even without the band, and the test wouldn&rsquo;t have proved anything about the band. The new one has nothing except this one wristband. This is a small example of a large idea: if you want to know whether something works, take away everything else that it could have been.</p>
+<p>Where does this band go? In what is called a header. You can think of a header as what is written on the outside of an envelope. Inside is the actual message, &ldquo;two mugs, please&rdquo;. Outside it says who it is from, which language they prefer, and here also: &ldquo;Bearer&rdquo;, and then the long line. Bearer means carrier. Whoever carries it gets in. The door doesn&rsquo;t check whether it is really you. That is why a stolen band is as good as a real one, and why it usually only lasts for a few hours.</p>
+<p>You should also try out a few bands that must not work. One that is made up. One from yesterday that has expired. And above all Ravi&rsquo;s band at Asha&rsquo;s cart. This last one is the most frequent serious mistake in web shops: the door is locked, but every guest&rsquo;s key fits every room.</p>
+''' + str(tip('Keep real passwords and tokens out of test code. Read them from environment variables, such as process.env.SHOP_PASSWORD, os.environ["SHOP_PASSWORD"] or System.getenv("SHOP_PASSWORD"), and set them as secrets in CI. The framework chapter shows a .env file for local runs.', 'warn')) + '''
+<p>The warning is meant seriously. Test code is copied, shown around and sent by email. A password in it is like a key under the mat. Everybody looks there first.</p>
+<p class="key">After signing in you get a token and send it with each request. Check also that it doesn&rsquo;t work without one, with an expired one and with that of another person. Passwords never belong in the code.</p>
 ''', kw=['token', 'Bearer', 'Authorization', 'extraHTTPHeaders', '401', 'secrets']),
 
-    part('mix', '🧩', 'API for set up, page for checks', f'''
-<p>A UI test that clicks through sign in and three product pages to fill a cart is slow, and it fails when any of those pages has a problem. A common pattern is to set up through the API and use the page only for what the test is about.</p>
+    part('mix', '🧩', 'API for set up, page for checks', '''
+<h3>The cookery programme</h3>
+<p>On television somebody is cooking a stew. &ldquo;I&rsquo;ve already prepared something here,&rdquo; they say, and take a bowl with finely chopped onions out from under the table. Nobody wants to watch for ten minutes while onions are being chopped. The programme is about the stew.</p>
+<p>You want to check whether the lamp is shown correctly in the cart. For this somebody has to be signed in, and a lamp has to be in it. If you do all this by clicking, you chop onions for twenty seconds. And if something goes wrong while signing in, your test for the cart is red, even though the cart is fine.</p>
 [[mix]]
-{tip('page.request (and context.request) share cookies with the browser context. A sign in through page.request signs in the page too, for apps that use cookies. The shop also keeps a token in local storage, which is why the example adds it with addInitScript.', 'tip')}
+<p>Two short knocks at the back door: sign in, lamp in. Then the page is opened, and now comes what this test is really about. Is there a greeting? Does the row for the lamp say ₹1,299? Is there a 1 on the cart? It takes less than a second.</p>
+<p>Compare the two ways once with numbers. Suppose signing in by clicking takes 3 seconds, and putting something in the cart 2. With 100 tests that need both, that is 500 seconds, more than eight minutes, in which nothing at all is being checked. Through the back door the same preparation takes perhaps two tenths of a second each time, together 20 seconds. And more important than the time: each click that you leave out is a place at which the test can&rsquo;t fall over.</p>
+<p>One small thing in between looks strange: the wristband is put into the page&rsquo;s own storage beforehand. This shop looks there to see whether somebody is signed in. Other shops only use cookies, then you can leave this line out. Which one yours is, you can find out from a developer in one minute.</p>
+''' + str(tip('page.request (and context.request) share cookies with the browser context. A sign in through page.request signs in the page too, for apps that use cookies. The shop also keeps a token in local storage, which is why the example adds it with addInitScript.', 'tip')) + '''
+<p>Now somebody may ask: &ldquo;But don&rsquo;t we have to check signing in by clicking as well?&rdquo; Of course. Once. In a test that is about signing in. After that it has been proved, and the other 150 tests don&rsquo;t have to prove it again.</p>
+<p>But be careful in one respect. If you prepare through the back door, you may create something that could never come about at the front. A cart with minus three lamps, for instance, or an order without an address. Then the page behaves strangely, and you are searching for a mistake that no customer can ever have. So prepare things that a customer could also have brought about by themselves, only by a shorter way.</p>
+<p>In the same way you can look through the back door at the end. The test clicks on &ldquo;Order&rdquo; at the front, and then it asks at the back: &ldquo;Is there an order with exactly this lamp?&rdquo; So you know that the pretty page with &ldquo;Thank you&rdquo; wasn&rsquo;t only being polite.</p>
+<p class="key">Prepare through the API and check through the page only what the test is about. That makes tests short and quick, and they only turn red when their own subject is broken.</p>
 ''', kw=['arrange', 'page.request', 'addInitScript', 'set up through API', 'cookies']),
 
-    part('state', '💾', 'Sign in once for the whole suite', f'''
-<p>Signing in through the page in every test costs time, often seconds per test. Playwright can save the signed in state, the cookies and local storage of a context, to a file with <b>storageState</b>. New contexts created from that file start signed in.</p>
+    part('state', '💾', 'Sign in once for the whole suite', '''
+<h3>The pass at reception</h3>
+<p>On your first day at work you stand at reception. ID card, photo, signature. That takes ten minutes. Then you get a pass, and from the next day you walk past and hold it up. Nobody would think of having the photo taken every morning.</p>
+<p>The tests in the last part each signed in by themselves, even if through the back door. With three tests that doesn&rsquo;t matter. With three hundred it is time to go to reception once and make copies of the pass.</p>
 <div class="viz" data-viz="flow" data-k="state"></div>
+<p>Press Play. In front there is one step that signs in properly, by clicking. What it gets, the cookies and the browser&rsquo;s notes, is written into a file. Then each test begins with an empty cubicle, and before it starts, the contents of the file are hung on the hook. For the shop it looks as if this person had been signed in for some time.</p>
 [[state]]
-{table(['Need', 'Approach'], [
+<p>Look at the two tests. There isn&rsquo;t a word in them about signing in. The first opens the products and is greeted: &ldquo;Hello, Asha&rdquo;. The second goes into the cart and isn&rsquo;t sent away. And before that a single step ran that did it for everybody.</p>
+<p>In this one step there is an important line that is easily overlooked: it waits until &ldquo;Hello, Asha&rdquo; appears before it saves. If you save straight after the click, signing in may not be finished yet. Then you copy an empty pass, and all three hundred tests stand outside the door. The mistake then seems to be everywhere, and in reality it is in one line.</p>
+<p><div class="only-py"><p>In Python there is something small to watch out for: the folder for the file has to exist already. That is why it is created in the line before. The other languages do this by themselves.</p></div></p>
+''' + str(table(['Need', 'Approach'], [
     ['all tests can share one account', 'one setup step and one state file, as above'],
     ['tests change data of the account', 'one account per worker, named with the worker index'],
     ['two roles, such as customer and admin', 'two state files, asha.json and ravi.json, and a project or fixture for each'],
     ['the app keeps its session in sessionStorage', 'storageState does not save sessionStorage, so save it yourself and restore it with addInitScript'],
-])}
-{tip('The state file holds a live session that anyone could use. Add playwright/.auth to .gitignore, and let each run create it fresh.', 'warn')}
+])) + '''
+<p>How long does such a pass last? That depends on the shop. Some let you stay signed in for months, others throw you out after half an hour. If your tests run for forty minutes, the last ones may be standing outside the door although the first ones got in without any trouble. If that happens to you, make it anew at the beginning of each run and not only when the file is missing. A pass from last week is the most frequent reason for three hundred red tests on a Monday morning.</p>
+<p>And some shops keep the login in a place that isn&rsquo;t written into the file, in the so-called session storage, which is meant for one single tab. Then the pass looks right and doesn&rsquo;t work. The last row in the table says what to do.</p>
+<p>The second row in the table is about something that you already know. If all of them use the same pass, then all of them have the same cart. As long as they only look, this is fine. As soon as they put something in, they are standing at one fridge again. Then each worker needs an account of its own.</p>
+<p>And the third row: if there is a customer and an administrator, then there are two passes. A test can even use both at once, in two cubicles. The administrator hides a product, and the customer no longer sees it.</p>
+''' + str(tip('The state file holds a live session that anyone could use. Add playwright/.auth to .gitignore, and let each run create it fresh.', 'warn')) + '''
+<h3>A second example: the village library of Hay-on-Wye</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Hay-on-Wye, a small town in Wales with a great many bookshops, a group of volunteers runs a lending library. Megan wrote the page, and Rhodri, who used to be a postman, does the tests. You can reserve books, extend them, and pay if you were too late.</p>
+<p>The fines are complicated. The first three days cost nothing. Then 20 pence a day. Children pay half. Never more than 5 pounds. Rhodri has a test for it that signs in, borrows a book, puts the date forward and looks at the page. It takes 25 seconds, and it checks precisely one case.</p>
+<p>&ldquo;How many cases are there really?&rdquo; asks Megan. They count at the kitchen table: day 3, day 4, day 28 and day 29, because 25 days of 20 pence make 5 pounds. Each for adults and for children. That is eight. Megan shows him the back door. Eight questions, eight answers, a third of a second. With the children on day 29 it says 2.60. It should be 2.50. Or shouldn&rsquo;t it? &ldquo;Is the limit half for children too?&rdquo; Nobody has ever decided that. They write it on the list for the meeting.</p>
+<p>Then the rest. Rhodri has 44 tests at the front, and each signs in first. He makes one pass for a reader and one for the volunteers. The 44 tests now need less than half of the time.</p>
+<p>On the evening after that something odd happens. A test that is called &ldquo;Readers can&rsquo;t see the names of others&rdquo; has turned red. He had accidentally given it the pass of the volunteers. &ldquo;Then it is right that it&rsquo;s red,&rdquo; says Megan. He sits there for a while. &ldquo;And what would happen if I did it the other way round, with the back door? If a reader simply asks for the list?&rdquo; He tries it out. The list comes. All 312 members, with addresses.</p>
+<p>At the front there was no button for it. For three years everybody had thought that was enough.</p>
+<h3>A wrong belief: what isn&rsquo;t on the page can&rsquo;t be reached</h3>
+<p>If the button isn&rsquo;t there, nobody can press it. That is true for the page. But anybody can knock at the back door, for that you need neither a page nor a button, only the address, and this can be seen in every browser with one key. So whatever a person isn&rsquo;t allowed to do has to be refused at the back and not only hidden at the front. For each &ldquo;not visible for normal users&rdquo;, write a second test that asks at the back door.</p>
+<h3>What you should take with you</h3>
+<p>The back door is quick and direct and good for rules, with all the edges that nobody would ever click through. The token is a wristband, and you should also check the wrong ones. Prepare at the back, check at the front. Signing in happens once, and the file with it is a real pass: don&rsquo;t lose it, don&rsquo;t put it in the project. And hidden is not the same as forbidden.</p>
+<p>Something for today: think of a rule with a limit in it, such as &ldquo;free delivery from 50 euros&rdquo;. Write down the values that you would ask for at the back door. With three you have the most important ones.</p>
+<p class="key">Sign in once, save the state in a file, and let each test begin with it. Wait until signing in has finished before you save. The file is as valuable as a password and doesn&rsquo;t belong in the project.</p>
 ''', kw=['storageState', 'auth', 'setup project', 'signed in', 'roles', '.auth', 'sessionStorage']),
 ]
 

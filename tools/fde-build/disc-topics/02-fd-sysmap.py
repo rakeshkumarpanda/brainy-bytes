@@ -194,22 +194,36 @@ sources:
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('context', 'Draw the map before you build', f'''
-{talk('Before a road trip you look at a map: which roads exist, which are closed, where the bridges are. A customer\u2019s company is the same. Data lives in many systems, flows between them by many routes, and each route has an owner who can open or close it. A system map is one picture of all of that. You draw your future tool in the middle, the systems around it, and an arrow for every flow of data, labelled with how it travels and who owns it. Drawing it takes an afternoon. Not drawing it can cost the whole project.')}
+<h3>The plan of the kitchen drawers</h3>
+<p>You are looking after a friend&rsquo;s flat and want to cook. Where are the pots? Where does the gas get turned on? Which of the three switches is the light, and which one is the freezer that you must never turn off? If there is a sheet of paper on the table with a little sketch, you cook in peace. If not, you look into 14 drawers, and in the evening the peas have thawed.</p>
+<p>A customer&rsquo;s company is a flat with several hundred drawers, and some switches belong to things in the neighbouring house. Before you cook, draw the sketch.</p>
 {wwh('A system map is a simple diagram of the systems around your work, the data flowing between them, how each flow travels and who owns it. A data inventory is the table behind it.',
      'Most deployments stall on reaching the data, not on the model. You need to know early which flows are documented APIs and which are someone copying numbers by hand.',
      'Start with a system context diagram: your tool, the people who use it and the systems it talks to. Label each arrow with its kind and owner. Then fill an inventory row per data source and profile a sample of the real data.')}
+<h3>Your box in the middle</h3>
+<p>Take a large sheet of paper. In the middle a box for what you want to build. Around it a box for each system that has something to do with it, and for each group of people. Then arrows: from where to where does which data go.</p>
+<p>Now comes the part that takes work. On each arrow write how it travels, and who can say yes. This last one is a name. &ldquo;IT&rdquo; is not a name.</p>
 {viz('fdsysmap')}
+<h3>Five arrows and two warnings</h3>
+<p>In the animation six systems of an insurer lie around, and the flows come in one after another. From the inbox to the claims system it goes by hand. Somebody types. From the claims system to the policies by interface, on to the warehouse as a file, to payment by direct access to the database. And from the portal of the brokers into the claims system there is no way except a screen that a person looks at.</p>
+<p>In the end two of five are coloured: the one by hand, and the one with only a screen. They are not forbidden. They are the ones where you should ask this week.</p>
+<p>Under &ldquo;Flows, one per line&rdquo; you can write your own. From, to, the kind, the name. If you do not know a name, put a question mark. Then look at the clinic. There a fax machine still feeds the patient records, and it has been running for years without trouble, until the toner is empty.</p>
 {table(['Arrow kind', 'What it means', 'Main risk', 'Question to ask'], [
     ['API', 'A documented interface', 'Rate limits, versions, auth', 'Is there a test account and a change calendar?'],
     ['Database', 'You read tables directly', 'Load on a live system, schema changes', 'Can we read from a replica?'],
     ['File drop', 'A file arrives on a schedule', 'Late or broken files', 'Who fixes a bad file, and how fast?'],
     ['Manual', 'A person copies or types it', 'Errors and delays', 'How often, and how many mistakes?'],
     ['UI only', 'Data is only on a screen', 'No reliable way to read it', 'Can we get an export or an API?']])}
+<h3>Why by hand is so dangerous</h3>
+<p>An arrow by hand looks reliable. It has been working for years, after all. But it works because of one person. They know that the file on the first of the month is empty and that you then have to take the one from the second. When they are on holiday, your system stops, and nobody knows why.</p>
+<p>You will also find such arrows on no official plan. You only find them when you ask: &ldquo;How does this number get in here?&rdquo; and somebody says: &ldquo;Oh, I do that.&rdquo;</p>
 {note('C4 is a common way to draw software at four zoom levels. Level 1, the system context diagram, is the one to draw in discovery: one box for your tool, boxes for the people and the systems around it, and labelled arrows. Leave the inside of each system for later.', 'tip')}
 ''', kw=['system map', 'system context diagram', 'C4 level 1', 'data flow', 'access path'])
 
 K.lesson('record', 'Systems of record and access paths', f'''
-{talk('Some systems are the official truth, like the bank\u2019s ledger. If the ledger says you have 100 pounds, you have 100 pounds. These are systems of record. Other systems are where people work and talk, like a sales tool or a chat app. They show copies of the truth, which may be old. These are systems of engagement. When two systems disagree, the system of record wins. Your tool should read facts from the system of record, through the safest door the owner will open.')}
+<h3>The land register and the neighbour</h3>
+<p>Where is the border between two gardens? The neighbour says it is the hedge. The previous owner said it was the old post. In the land register there is a number with two decimal places. If it comes to an argument, the land register applies, and nobody asks about the hedge.</p>
+<p>In a company there is also a land register for each fact, and there are many hedges.</p>
 {versus('Two kinds of system', ['', 'System of record', 'System of engagement'], [
     ['Holds', 'The official value of a fact', 'Copies, notes, conversations'],
     ['Example', 'Ledger, policy system, patient record', 'CRM screens, email, chat, spreadsheets'],
@@ -217,17 +231,26 @@ K.lesson('record', 'Systems of record and access paths', f'''
     ['Change control', 'Strict, often a change board', 'Looser'],
     ['For your tool', 'Read facts from here', 'Useful for context and history']],
     'Find out which system owns each fact before you trust a number.')}
+<h3>Which one is right</h3>
+<p>The sales department says that the customer lives in Leeds. Accounting says York. The person has moved and told accounting because the bill was not arriving. Sales noticed nothing.</p>
+<p>The question is not which system is better. The question is, for each single fact: where is it changed when it changes in reality? For the address it is accounting here, for the telephone number perhaps sales. Write it into a list, fact by fact, and have it confirmed. This list is short, and it saves you more trouble than any test.</p>
 {table(['Access path, safest first', 'Good for', 'Watch out for'], [
     ['Documented API with a service account', 'Live reads and writes', 'Rate limits, token expiry'],
     ['Read replica or warehouse view', 'Bulk reads, analytics', 'It lags the primary by minutes or hours'],
     ['Scheduled file export', 'Nightly batches', 'Format changes nobody tells you about'],
     ['Change data capture', 'Near real time copies', 'Needs the database team\u2019s help'],
     ['Screen scraping a UI', 'Last resort only', 'Breaks on every UI change, may break the terms of use']])}
+<h3>The safest door</h3>
+<p>You often get offered several ways in, and the most convenient one is rarely the best. Somebody friendly will offer you the password for the live database. It works at once. And one Monday your evaluation runs while everybody is entering their claims, and the system stands still for 20 minutes. From this day on you will not get access to anything any more.</p>
+<p>Take the door that is meant for it: an interface with an account of its own, or a copy for reading. It takes longer until you have it, and you can sleep.</p>
 {table(['How does the source tell you something changed?', 'What you can build', 'Ask the owner'], [
     ['A change data capture log (the database\u2019s own change log)', 'Near real time sync of inserts, updates and deletes', 'Can we read the log or a CDC stream, and who runs it?'],
     ['An updated_at column on every row', 'Pull rows changed since the last run', 'Is it set on every update, and are deletes kept as soft deletes?'],
     ['A webhook or event', 'Push on change, often in seconds', 'Retries, order of events, and how to replay missed ones?'],
     ['Nothing', 'Full copies and a compare, nightly at best', 'Can a column or an export be added, and when?']])}
+<h3>How do you find out that something has changed</h3>
+<p>Of all the questions in this chapter this is the one asked least often, and afterwards it decides over half of the design. A letter box with a flag shows that something is in it. With one without a flag you have to go and look, every day. And if somebody takes a letter out, you only notice it if you remember what was in there yesterday.</p>
+<p>A system without a sign of changes forces you to copy everything each night and compare. This works with 50,000 rows. With 50 million it does not.</p>
 {note('Ask this question in discovery, because the answer decides the pipeline design much later. A source that emits nothing can only be copied whole and compared, which is slow and misses deletes.', 'tip')}
 {field('access paths', [
     ['The only path is a nightly CSV by email', 'Ask for a file share with a fixed name and a checksum, then automate it'],
@@ -237,30 +260,42 @@ K.lesson('record', 'Systems of record and access paths', f'''
 ''', kw=['system of record', 'system of engagement', 'read replica', 'change data capture', 'service account', 'updated_at', 'webhook'])
 
 K.lesson('inventory', 'The data inventory', f'''
-{talk('A map shows the roads. An inventory is the list of what is in each warehouse. For every data source you need, write one row: what system it lives in, who owns it, how you can reach it, what format it is in, how many rows, how fresh it is, how sensitive it is, and what units the numbers use. Empty cells are not a failure, they are your list of questions. A good inventory turns a vague feeling that data might be a problem into five specific emails to five named people.')}
+<h3>The list for the move</h3>
+<p>When people move house, some write a list: box 14, kitchen, fragile, belongs to Ana, goes to the first floor. Others write &ldquo;stuff&rdquo; on 40 boxes. Both have the same work on the first day. On the evening of the second day the first ones are eating off plates.</p>
 {cfg('data-inventory.yaml', INV_YAML, {1: 'One entry per data source the work needs.', 5: 'Record or engagement, so everyone knows which one wins.', 6: 'A named owner who can say yes to access.', 11: 'How sensitive it is, which decides the review it needs.', 22: 'An empty owner is the first question to ask.', 26: 'UI only means there is no safe way to read it yet.'})}
-{run('invcheck')}
+<h3>One row for each source</h3>
+<p>System, owner, way in, format, how many, how fresh, how sensitive, which units. Eight fields. You will not be able to fill many of them, and that is good, because the empty ones are your list of questions. &ldquo;Who may allow access to the broker quotes?&rdquo; is an email to one person. &ldquo;We still have to see about the data&rdquo; is an uneasy feeling.</p>
 {table(['Column', 'Why it matters'], [
     ['Owner', 'The only person who can approve access and explain odd values'],
     ['Access', 'Decides if you can start this week or in two months'],
     ['Volume and freshness', 'Decides batch or stream, and how big the system must be'],
     ['Sensitivity', 'Decides the security and privacy review, and where the data may go'],
     ['Units and meaning', 'Stops the same number being read two ways']])}
+{run('invcheck')}
+<p>The program goes through three sources. The claims are complete. For the policies the owner and the units are missing. The quotes of the brokers can only be reached by screen and are 168 hours old, so a week. Nothing here is a judgement of anybody. It is a list of what to ask today.</p>
 {table(['Data source or decision', 'Responsible', 'Accountable (one name)', 'Consulted', 'Informed'], [
     ['Claims feed', 'Claims IT developer', 'Head of claims IT', 'Data protection officer', 'FDE team'],
     ['Policy API access', 'Platform team', '<b>empty</b>', 'Security', 'Claims team'],
     ['Meaning of an open claim', 'Claims team lead', 'Head of claims', 'Finance', 'FDE team'],
     ['Go live date', 'FDE team', 'Sponsor', 'Claims IT, security', 'All users']])}
 {note('A RACI lists who is Responsible, who is Accountable, who is Consulted and who is Informed. Each row needs exactly one accountable name. An empty accountable cell means nobody can say yes, so raise it with the sponsor within the week and write down the date you raised it.', 'warn')}
+<h3>Which columns hold people</h3>
 {run('piiscan')}
+<p>Before anything is copied, you have to know where data about people is. The program looks at names of columns and at sample values. In &ldquo;contact&rdquo; there are things that look like email addresses. In &ldquo;notes&rdquo; there is a telephone number, although the name of the column sounds harmless.</p>
+<p>And then there is the last line of the output, which is the most important: &ldquo;holder was missed&rdquo;. In this column there are ordinary names, and a name has no pattern by which one could recognise it. For a computer &ldquo;Rose Baker&rdquo; is two English words. So this check helps, and afterwards a person has to look as well.</p>
 {note('Scan column names and a few sample values inside the customer\u2019s environment, then record the result as a sensitivity tag in the inventory. The scan decides what may be copied. Free text columns such as notes often hold phone numbers and names even when the column name looks harmless, and a pattern scan misses plain names, so a person still reviews the result.', 'tip')}
 {see('sql', 'sql-design', 'Designing a database', 'Keys, types and constraints: the vocabulary you need to read a customer\u2019s schema.')}
 ''', kw=['data inventory', 'owner', 'freshness', 'sensitivity', 'volume', 'data catalogue', 'RACI', 'PII discovery'])
 
 K.lesson('units', 'Units, meanings and data contracts', f'''
-{talk('The number 10 means nothing on its own. Ten what? Ten pounds or ten pence? Ten minutes or ten hours? When two teams use the same number with different units, things break, sometimes very expensively. A data contract is a short written promise between the team that sends data and the team that reads it. It says what each field is called, what type it is, what unit it uses, what blank means, and who to call when it changes. It is the most boring document in the project and one of the most useful.')}
+<h3>Two spoons of sugar</h3>
+<p>A recipe comes from another country. &ldquo;Two spoons of sugar.&rdquo; Tablespoons or teaspoons? Flat or heaped? The cook who wrote it down never thought about it. For her there was only one spoon.</p>
+<p>This is the way with numbers in systems. Whoever invented the field knew what was meant. They have been retired for eight years.</p>
 {story('A spacecraft lost to units', 'September 1999', '<p>NASA lost the Mars Climate Orbiter as it reached Mars. JPL reported that one team\u2019s software gave a key navigation number in English units while the other team expected metric units. The spacecraft\u2019s small thruster pushes were recorded in pound-force seconds and read as newton-seconds, so each push counted for less than it was, and the orbit came in far too low.</p>', 'https://www.jpl.nasa.gov/news/mars-climate-orbiter-team-finds-likely-cause-of-loss/')}
 {run('impulse')}
+<h3>Four lines and a spacecraft</h3>
+<p>The program shows the mistake as small as it was. The number 10 was written down, meant in one unit. It was read as 10 in the other. In reality it was 44.48. The factor is 4.45, and it is not 100 or a million. That would have been noticed. A factor between four and five looks like a slightly odd measurement, and people did notice that something was odd, for months, but nobody knew what.</p>
+<p>Each calculation was correct. The two teams had simply never written down on one sheet what the 10 is.</p>
 {tmpl('data contract', """Data contract: claims feed (made up example)
 Producer: Claims IT (owner: named person). Consumer: claims assistant (FDE team).
 Delivery: read replica view claims_v1, refreshed every 24 hours by 06:00 UTC.
@@ -274,6 +309,9 @@ status       text      one of open, paid, closed (lower)  never blank
 
 Changes: 30 days notice in the shared channel. New fields may be added, none removed without a v2.
 Quality: under 1 percent blank policy_no. Breaches reported within one working day.""")}
+<h3>A contract about boring things</h3>
+<p>For each field: what is it called, what is in it, in which unit, and what does it mean when it is empty. The last column is the most worth reading. &ldquo;Unknown, never 1970-01-01.&rdquo; &ldquo;Not yet assessed.&rdquo; An empty amount means here that nobody has looked yet. If you turn it into a 0, you claim that there was no damage.</p>
+<p>Below it says how changes are announced. 30 days, in a certain channel, and a field is never removed without a new version. This sentence is what you will be glad about on a Tuesday in November.</p>
 {tmpl('business glossary entry', """Term: active customer (made up example)
 Definition: a policy holder with at least one policy in force on the last day of the month.
 Not counted: lapsed policies in their 30 day grace period, test accounts, staff accounts.
@@ -282,38 +320,62 @@ Owner: head of customer analytics. Agreed with: finance, claims.
 Used in: monthly board pack, the claims assistant's answers, the acceptance tests.
 Known trap: the CRM counts anyone who logged in during the month, so its number is higher.""")}
 {note('Two teams often mean different things by the same word, such as active customer, open claim or revenue. Write the agreed definition before any dashboard, question answering tool or eval uses the term, because a model or a SQL query cannot guess which meaning is right.', 'tip')}
+<h3>The word that everybody knows</h3>
+<p>&ldquo;Active customer&rdquo; sounds clear. Ask three departments. For one it is anybody with a current contract, for the second anyone who has logged in this month, and for the third anyone who has paid. The numbers are 41,000, 58,000 and 39,500, and in each meeting people argue about which one is right. They are all right.</p>
+<p>A model that answers questions will take one of the three without saying so. So write the definition down before you build. It takes an hour and three people who do not like doing it.</p>
 {deep('Lineage', '<p>Lineage is the path a number took to reach you: which system created it, which jobs copied and changed it, and when. When a total looks wrong, lineage tells you where to look. You do not need a lineage tool on day one. Add a line to your inventory for each copy step you know about, and ask the owner of each step what it changes.</p>')}
 ''', kw=['units', 'semantics', 'data contract', 'lineage', 'Mars Climate Orbiter', 'schema', 'business glossary', 'metric definition'])
 
 K.lesson('profile', 'Test on real data before go live', f'''
-{talk('Made up data is tidy. Real data is not. Real tables have blank dates, the same status spelled three ways, amounts in pounds in one row and pence in the next, and a date of 1 January 1970 wherever a computer turned a blank into a zero. A profiler is a short program that reads a sample of the real data and reports these surprises before your system meets them in production. Run it on the first day you get access, and again on every new load.')}
+<h3>Washing the salad</h3>
+<p>At the market the salad looks wonderful. At home you put it into water, and three snails and some sand come out. Nobody would think of blaming the salad. That is what fresh salad is like. It would only be careless to put it on the table unwashed.</p>
+<p>Real data is fresh from the field. In the examples in books there are never any snails.</p>
 {story('The 1970 timestamps', 'Palantir Phoenix, 2013', '<p>Vinoo Ganesh tells Latent Space about a system Palantir deployed at a bank. Blank timestamps in the real data defaulted to the 1970 epoch, which created about 2.3 million keyspaces. The system ran out of memory, and a restart would have needed about 14 TB of RAM. Nobody had tested on real production data before go live.</p>', 'https://latent.space/p/forward-deployed-engineer-best-practices')}
+<h3>Empty is not zero</h3>
+<p>What happened at the bank happens on a small scale all the time. A field for a time is empty. A program turns it into zero, since something has to be in there. Zero seconds since the beginning of computer time is 1 January 1970, midnight. So suddenly thousands of transactions took place on that night.</p>
+<p>If you ever see a 1970 in a table, or a 9999, you have found an empty field in disguise. Nobody was working on that evening.</p>
 {run('dataprof')}
+<h3>Six rows, four discoveries</h3>
+<p>The profiler reads a tiny sample with six rows. One policy number is missing. One date is missing, and one is from 1970. The amounts are partly in pounds and partly in pence. And with the status there are four different values, though two of them are the same word written once with a capital and once without.</p>
+<p>You would have found this in six rows by looking. With six million you would not. And each of the four would have led to an answer that is wrong and looks right. A sum in which pounds and pence are mixed is a perfectly normal number.</p>
 {ts('profile_sample.ts', PROF_TS, {8: 'Split the header from the data rows.', 11: 'Look at one column at a time.', 14: 'Count blank cells in the column.', 16: 'A date of 1970-01-01 is usually a blank that became zero.', 18: 'A unit column with more than one value means mixed units.'})}
-{table(['Quality dimension', 'Question it answers', 'Example rule'], [
-    ['Completeness', 'Are the values there?', 'policy_no is not blank'],
-    ['Validity', 'Do values follow the rules?', 'amount is 0 or more, dates are real dates'],
-    ['Uniqueness', 'Is each thing recorded once?', 'claim_id appears once'],
-    ['Consistency', 'Do values agree across rows and systems?', 'status is one of open, paid, closed in lower case'],
-    ['Timeliness', 'Is the data fresh enough?', 'loaded within the last day']])}
-{run('dqscore')}
 {table(['Profiler check', 'What it catches', 'Example'], [
     ['Blank count per column', 'Missing keys and values', 'policy_no blank on 3 percent of rows'],
     ['Epoch zero and far future dates', 'Blanks turned into 1970 or 9999', '1970-01-01 in opened_at'],
     ['Distinct values and case', 'The same value spelled two ways', 'open and Open'],
     ['Min, max and outliers', 'Wrong units or typos', '95,000 that is really pence'],
     ['Row counts against yesterday', 'Missing or doubled loads', 'Half the usual rows arrived']])}
+{run('dqscore')}
+<h3>Five questions with a mark</h3>
+<p>The second program gives marks: is it there, is it valid, is it there only once, does it match, is it fresh. In this sample it is 80 percent everywhere, so one in five rows fails each time.</p>
+<p>Whether 80 is enough depends on what you want to do. For an estimate of how many claims come in per month it is plenty. For a system that pays out money it is a catastrophe. So first ask what a wrong row would cost, and only then for the limit.</p>
+{table(['Quality dimension', 'Question it answers', 'Example rule'], [
+    ['Completeness', 'Are the values there?', 'policy_no is not blank'],
+    ['Validity', 'Do values follow the rules?', 'amount is 0 or more, dates are real dates'],
+    ['Uniqueness', 'Is each thing recorded once?', 'claim_id appears once'],
+    ['Consistency', 'Do values agree across rows and systems?', 'status is one of open, paid, closed in lower case'],
+    ['Timeliness', 'Is the data fresh enough?', 'loaded within the last day']])}
+<h3>The day you get access</h3>
+<p>Run the profiler in the first hour, before you have even written one line of your own. And then with each new delivery. The most valuable check is also the simplest one: are there about as many rows as yesterday? If there are suddenly only half as many, nothing in the rows themselves is wrong. They are just not there.</p>
 ''', kw=['data profiling', 'real data', 'epoch zero', 'data quality', 'nulls', 'cardinality', 'completeness', 'validity', 'uniqueness', 'consistency', 'timeliness'])
 
 K.lesson('ready', 'Is the data ready?', f'''
-{talk('Now you put it together. For each data source, ask five questions. Can we reach it safely? Is it fresh enough? Is it clean enough? Are we allowed to use it? Do we know what the numbers mean? Give each a score of 0, 1 or 2. A high total means go. But a zero on any one question means wait, however good the rest is, because a single blocker can stop the whole project. Waiting here is cheaper than finding the blocker in week six.')}
+<h3>May the boat go out</h3>
+<p>On a beach there is a flag. Green, you may go in. Red, you may not. The lifeguard looks at waves, current, wind and thunderstorms. If the sun is shining, the water is warm and the waves are flat, but there is a thunderstorm, then the flag is red. The good marks do not make up for the bad one.</p>
 {viz('fdsysdata')}
+<h3>Five marks, and a zero counts for everything</h3>
+<p>The animation gives five questions 0, 1 or 2 points. The claims table: accessible by interface 2, 24 hours old 2, 3 percent of the keys bad 2, personal data and approved 1, units written down 2. 9 out of 10 and no zero, so go.</p>
+<p>Now choose the staff records. There is only a screen, and they have not been approved. Two zeros. It does not matter what the other three say. Or take the pump sensors: fresh as can be, one hour old, but nobody knows whether the number is bar or psi.</p>
+<p>Remove the tick from the units with the claims table and see how a 9 turns into a stop. Many people are annoyed by this. They would like to say &ldquo;We&rsquo;ll sort that out on the side&rdquo;. This is precisely the sentence the rule is there for.</p>
 {steps('Turning a wait into a go', [
     '<b>Access zero</b>: file the access request on day one, name the approver, build on a small approved sample meanwhile.',
     '<b>Freshness zero</b>: ask for a more frequent export, or agree the use case works with older data.',
     '<b>Quality zero</b>: share the profiler report with the owner and agree which fixes are theirs and which are yours.',
     '<b>Sensitivity zero</b>: start the privacy and security review, or use a masked or synthetic copy.',
     '<b>Units zero</b>: write the data contract with the owner, field by field.'])}
+<h3>Waiting does not mean doing nothing</h3>
+<p>For every zero there is something you can begin with today. Nobody has access: build with a small approved sample. Not fresh: ask whether the task also works with data from yesterday. Usually it does. Not approved: a copy with invented people.</p>
+<p>And write down the date on which you will look again. A &ldquo;wait&rdquo; without a date is a &ldquo;never&rdquo; in disguise.</p>
 {field('data readiness', [
     ['The sponsor says all the data is in the warehouse', 'Profile a sample before you agree any date'],
     ['A field is called amount with no unit', 'Ask the owner, then write the unit into the contract'],
@@ -322,13 +384,35 @@ K.lesson('ready', 'Is the data ready?', f'''
 ''', kw=['data readiness', 'go or wait', 'blocker', 'access request', 'synthetic data'])
 
 K.lesson('alive', 'Keeping the map alive', f'''
-{talk('A map drawn in week one and never touched is wrong by week six. New systems appear, owners change, a file format moves. Keep the map and the inventory in the project repository next to the code, as text files that anyone can edit. Review them at each milestone. When you hand the project over, the map is one of the most useful things you leave behind, because the next engineer will not have to rediscover it.')}
+<h3>The map in the glove compartment</h3>
+<p>In some cars there is a road map from 2009. On it the bypass is missing, and the one-way street runs in the other direction. It is worse than no map at all. Without a map you would ask.</p>
 {table(['When', 'Update the map with'], [
     ['Every new data source', 'A new inventory row and arrow, with owner'],
     ['Every access approval', 'The access path and the approval reference'],
     ['Every incident caused by data', 'The flow involved and the check you added'],
     ['Each milestone', 'A review with the customer\u2019s owners'],
     ['Handover', 'A final version linked from the runbook']])}
+<h3>Changing it in passing</h3>
+<p>A plan stays correct only if changing it is less work than being annoyed by it. So put it beside the code, as text. When you connect a new source, you add a line in the same step, and whoever checks your change sees it.</p>
+<p>Once a quarter show it to the owners of the systems. &ldquo;Is this still right?&rdquo; It takes 15 minutes, and somebody always says: &ldquo;Oh, that hasn&rsquo;t existed since May.&rdquo;</p>
+<h3>What the map saves</h3>
+<p>An example calculation. A team of three works on a connection for eight weeks, 40 hours each at 100 euros. That is 96,000 euros.</p>
+<p>In week six it comes out that the most important source can only be read on a screen. Three weeks of work are for nothing, 36,000 euros, and the approval of an interface takes another five weeks.</p>
+<p>Drawing the map would have been one afternoon with four people, 1,600 euros with preparation. The arrow with &ldquo;UI only&rdquo; would have been coloured on the second day, and the approval would have started in week one. It would have been there in week six.</p>
+<h3>A second example: the water of Arequipa</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Yésica Mamani Quispe worked for a company that finds leaks in water networks, and the waterworks of Arequipa in the south of Peru had hired it. In the city almost a third of the water disappeared between the reservoir and the tap. The system was to compare inflow and consumption per district and say where to dig.</p>
+<p>On the first morning she got a file with a million rows, and the engineer in charge said: &ldquo;It is all in there.&rdquo; She did not begin to calculate. She took a sheet of paper and asked where each column came from.</p>
+<p>It took three days until the drawing was finished. Inflow came from 38 sensors by radio. The consumption came from water meters that 60 people read on foot and typed in the evening. The list of districts was in a drawing from 2006. And between the two there was Don Anselmo, who had been assigning new houses to a district by hand since 1994, in a spreadsheet that was on his computer and nowhere else.</p>
+<p>She wrote one row for each source. With the inflow the field &ldquo;unit&rdquo; stayed empty. She asked. &ldquo;Litres per second&rdquo;, said the engineer. &ldquo;Cubic metres per hour&rdquo;, said the woman from the control room. They looked at each other. It turned out that the 11 sensors that had been replaced in 2019 deliver cubic metres per hour, and the other 27 litres per second. One litre per second is 3.6 cubic metres per hour. In eleven districts the inflow had looked 3.6 times as large as it was for years. Exactly there people had been digging.</p>
+<p>The profiler found the next thing. With 4 percent of the houses the consumption was zero, for months. Empty flats, one thought. But the zeros were all in rows from the same six people who did the reading. If nobody opened the door, they typed a 0, because the program did not accept an empty field.</p>
+<p>Yésica turned the two into a page with rules. The unit is written next to each number. &ldquo;Not read&rdquo; gets a mark of its own, and it is not 0. Don Anselmo&rsquo;s spreadsheet moved to the server, and he became the owner of the list, officially and with his name on it. He bought himself a new shirt for the meeting.</p>
+<p>She only calculated in the fourth week. Three districts lost a lot of water, and none of them was among the eleven. In the first one they dug two metres down and found a pipe that had been running into an old canal since the earthquake of 2001. Nobody had noticed, because it did not come up anywhere.</p>
+<p>The engineer asked her later how she had found it so quickly. She said that she had been looking for the leak for two days. The other three weeks she had spent finding out what the numbers were called.</p>
+<h3>A wrong belief: the data is all in the warehouse</h3>
+<p>&ldquo;We have a central data store, it is all in there.&rdquo; You will hear this sentence in nearly every first meeting, and it is meant honestly.</p>
+<p>It is true for the data somebody once put in there, in the state in which it was at the time, with the meaning that somebody gave it then. What is missing is what Don Anselmo knows. Missing too is what did not fit into the table and ended up in the notes. And there is hardly ever a sentence beside it about what a zero means.</p>
+<p>So be pleased about the warehouse, and check a sample all the same. If after that the sentence turns out to be true, you have lost an hour.</p>
 {ladder(
     '<p>Draw your tool in the middle and every system it talks to, with arrows.</p>',
     '<p>Label each arrow with its kind and owner, fill a data inventory and profile real samples.</p>',
@@ -341,6 +425,9 @@ K.lesson('alive', 'Keeping the map alive', f'''
 ''', kw=['living documentation', 'handover', 'architecture as code', 'review'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>First draw where the data comes from, how it travels and who can say yes. For each fact find out where it is really kept. One row for each source, and the empty fields are your questions. Next to each number its unit, and for each empty field what empty means. Look at real data on the first day. And one zero with one of the five questions means wait, with a date.</p>
+<p>Something for today: take a number that you see regularly, on a bill, in an app or at work. Find out where it comes from, how many steps it has travelled, and whose name you would write on each arrow.</p>
 {recap([
     '<b>System map</b>: your tool in the middle, systems around it, every flow labelled with its kind and owner.',
     '<b>Record vs engagement</b>: the system of record owns the fact and wins any disagreement.',

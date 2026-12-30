@@ -372,37 +372,66 @@ DG = {
 }
 
 PARTS = [
-    part('what', '🚦', 'What CI does for your tests', f'''
-<p><b>Continuous integration</b>, CI for short, means a server runs your tests every time someone pushes code or opens a pull request. Nobody has to remember to run them, and a change that breaks the shop is caught before it is merged. <b>Continuous delivery</b>, the CD, goes on to deploy the change when the checks are green.</p>
+    part('what', '🚦', 'What CI does for your tests', '''
+<h3>The caretaker who checks every night</h3>
+<p>In a large apartment building everybody is supposed to check the front door when they come home late. Does it close properly? Is the light in the cellar off? For the first week everybody does it. In the second week half of them do. In November the door stands open one night, and in the morning three bicycles are gone. Nobody was careless on purpose. Everybody thought that somebody else had looked.</p>
+<p>Then the building hires a caretaker. Every evening at ten they go round with a list. Door, light, heating, lift. They do it on holidays as well, they do it when it rains, and they write down what they found. From then on nobody has to remember anything.</p>
+<p>Your tests have the same problem. You have built a good set of them, and on the first day everybody runs them before they send their code. Then somebody is in a hurry. Then somebody changes &ldquo;only one word&rdquo;. A week later signing in is broken, and nobody knows since when. Continuous integration, CI for short, is the caretaker. It is a server that runs your tests every time somebody sends code to the shared project. Nobody has to think of it.</p>
 <div class="viz" data-viz="flow" data-k="pipe"></div>
-{table(['', 'On your laptop', 'On CI'], [
+<p>Press Play and follow one change from the left to the right. Somebody types <code>git push</code>. A machine is started that has never seen your project before. It installs everything that is needed, runs the tests and keeps what came out. At the end there is a green tick or a red cross next to the change, and everybody in the team can see it.</p>
+<p>The most surprising box is the second one. The machine is brand new every time, and after the run it is thrown away. This sounds like a waste, but it is the best thing about it. On your own laptop there are things that you installed two years ago and have forgotten. Your tests may be living on them without your knowing it. On an empty machine that comes to light at once.</p>
+''' + str(table(['', 'On your laptop', 'On CI'], [
     ['the machine', 'yours, with everything already installed', 'a fresh machine for every run'],
     ['the browser', 'installed once', 'installed in every run, or already in a Docker image'],
     ['the settings', 'a local .env file', 'variables and secrets in the CI settings'],
     ['a failure', 'you watch it happen', 'you read the report, the logs and the trace afterwards'],
     ['test.only', 'handy while debugging', 'must fail the run'],
-])}
-{tip('The Playwright documentation sums CI up in three steps: make sure the machine can run browsers, install the packages and browsers, then run the tests. Everything in this chapter is a version of those three steps.', 'tip')}
+])) + '''
+<p>Read the table once from top to bottom, and you have the plan for the whole chapter. Each row is something that you do by hand at home and that has to be written down for the server.</p>
+<p>The second half of the name is CD, continuous delivery. It means that a change which has passed all the checks can go on by itself in the direction of the customers. The tests are then no longer only a piece of information. They are the gate.</p>
+''' + str(tip('The Playwright documentation sums CI up in three steps: make sure the machine can run browsers, install the packages and browsers, then run the tests. Everything in this chapter is a version of those three steps.', 'tip')) + '''
+<p class="key">CI is a server that runs your tests on an empty machine every time somebody sends code. Nobody has to remember it, and nobody can say &ldquo;it works on my computer&rdquo; any more.</p>
 ''', easy=True, kw=['CI', 'CD', 'continuous integration', 'pipeline', 'pull request', 'runner']),
 
-    part('cimode', '🤖', 'Running the suite the way the pipeline does', f'''
-<p>Most CI services set the environment variable <code>CI=true</code>. GitHub Actions and GitLab do it on every job. Jenkins and Azure Pipelines do not, so their pipeline files set it. The config reads it and changes a few settings:</p>
-{table(['Setting on CI', 'Why'], [
+    part('cimode', '🤖', 'Running the suite the way the pipeline does', '''
+<h3>The dress rehearsal</h3>
+<p>A school theatre group rehearses in the classroom for weeks. They wear jeans, the king has a ruler as a sword, and if somebody forgets a line, everybody laughs. One evening before the first night they do it differently. Costumes, light, no stopping, no laughing. This is the dress rehearsal. The play is the same, but the rules are stricter, because tomorrow there will be people sitting there.</p>
+<p>Your tests should also have two sets of rules. At your desk you want things to go quickly, and you are watching anyway. On the server nobody is watching. There the run has to look after itself and leave enough behind for somebody to understand it the next morning.</p>
+<p>The switch between the two is a single word. GitHub Actions and GitLab set the environment variable <code>CI</code> to <code>true</code> on every machine they start. An environment variable is a note that hangs on the wall of the computer and that every program may read. Your settings file reads it and says: &ldquo;Aha, today it&rsquo;s serious.&rdquo; Jenkins and Azure Pipelines don&rsquo;t hang up this note. There you have to do it yourself, and further down you will see where.</p>
+''' + str(table(['Setting on CI', 'Why'], [
     ['forbidOnly: true', 'a forgotten test.only stops the run instead of skipping the rest'],
     ['retries: 2', 'a test that fails once and then passes is reported as flaky, not hidden'],
     ['a fixed number of workers', 'CI machines are smaller than laptops. The Playwright docs suggest 1 for the most stable runs, or sharding for speed'],
     ['JUnit XML and HTML reporters', 'the CI server reads the XML, and people read the HTML'],
     ['trace: on-first-retry', 'every retried test leaves a trace to open later'],
-])}
+])) + '''
+<p>Go through the rows one after the other, because each of them answers something that has gone wrong somewhere before.</p>
+<p>Retries: on the server a test may try again twice. The point isn&rsquo;t to hide the mistake. A test that fails first and then passes is marked as &ldquo;flaky&rdquo; in the report, which means unreliable. So you find out about it, but the whole team doesn&rsquo;t have to stop because of it.</p>
+<p>Workers: your laptop perhaps has ten processor cores, a rented machine often only two to four. If you start as many browsers there as at home, they take the air from each other, and tests fail that have nothing wrong with them. That is why the number is fixed here.</p>
+<p>Trace: the recording with all steps is only made when a test is repeated. If everything is green, it costs nothing. If something is red, it is there.</p>
 [[cimode]]
+<p>The good thing is that you can hold the dress rehearsal at your own desk. In the command you see <code>CI=true</code> at the front, and that is all it takes. The seven tests are the same as before, and they all pass. But now there is a second file lying next to the report, <code>junit.xml</code>. People don&rsquo;t read it. It is a list in a format that practically every CI server understands, and from it the server later draws its numbers.</p>
+<p><div class="only-py"><p>In Python the special settings are in the command itself. <code>-n 2</code> spreads the tests over two processes, and <code>--junitxml</code> writes the list for the server.</p></div></p>
+<p><div class="only-java"><p>In Java you don&rsquo;t have to do anything for the list. Surefire, the part of Maven that runs the tests, writes one XML file per test class into <code>target/surefire-reports</code> each time.</p></div></p>
+<p>There is one mistake that is only dangerous on the server. You are looking for a fault and want to run just this one test, so you write <code>test.only</code> in front of it. The fault is found, you are pleased, and you send your code. The word is still there.</p>
 [[forbid]]
-{tip('pytest and TestNG have no test.only, so there is nothing to forbid. In pytest the closest mistake is leaving <code>-k</code> or a single file in the CI command, so keep the command in the workflow file and review changes to it.', 'pro')}
+<p>Without protection the following would happen now: the server runs one test out of the whole collection, it passes, and there is a green tick. The other tests are silent, and nobody notices it for weeks. With <code>forbidOnly</code> the run stops before it begins and names the file and the line. This is a rude answer, and exactly the right one.</p>
+''' + str(tip('pytest and TestNG have no test.only, so there is nothing to forbid. In pytest the closest mistake is leaving <code>-k</code> or a single file in the CI command, so keep the command in the workflow file and review changes to it.', 'pro')) + '''
+<p class="key">Let the same tests run with stricter rules on the server: no forgotten test.only, two retries that are reported, few workers, a recording of repeated tests. With CI=true you can try this out at your desk.</p>
 ''', kw=['CI=true', 'forbidOnly', 'retries', 'workers', 'junit', 'junitxml', 'surefire', 'xdist']),
 
-    part('github', '🐙', 'GitHub Actions, line by line', f'''
-<p>A GitHub Actions workflow is a YAML file in <code>.github/workflows/</code>. Each framework project from the last chapter already has one. Pick your language at the top of the page.</p>
+    part('github', '🐙', 'GitHub Actions, line by line', '''
+<h3>A recipe for somebody who has never been in your kitchen</h3>
+<p>Imagine that you write a cake recipe for your sister. &ldquo;Make the dough as always, then into the oven.&rdquo; She understands that. Now write it for somebody who enters your kitchen for the first time and who takes every word literally. &ldquo;Go into the kitchen. Take the bowl out of the left cupboard. Turn the oven to 180 degrees.&rdquo; You leave nothing out, because this person doesn&rsquo;t guess.</p>
+<p>A workflow is such a recipe. It is a text file in the folder <code>.github/workflows</code>, and it lies in the project right next to your tests. GitHub looks into this folder by itself. If there is a recipe in it, it is cooked.</p>
 [[gha]]
-{table(['Line', 'What it does'], [
+<p>Read it in three sections.</p>
+<p>First comes the question of when. Under <code>on</code> there are two occasions: somebody sends something to the main branch, or somebody opens a pull request. A pull request is the polite question: &ldquo;I have changed something, may it go in?&rdquo; This is the more important of the two occasions, because at that moment the change isn&rsquo;t in yet.</p>
+<p>Then comes the question of where. <code>ubuntu-latest</code> is an empty Linux machine that GitHub lends you. <code>timeout-minutes: 30</code> is the egg timer. If something hangs, the machine isn&rsquo;t on until tomorrow morning.</p>
+<p>Then come the steps, and they are what you would do on a new laptop. Fetch the code. Install the language. Install the packages. Install the browser. Run the tests. Take the report with you. Two of them deserve a closer look.</p>
+<p>The browser is installed with <code>--with-deps</code>. A browser on Linux needs a few dozen small system libraries for fonts, pictures and sound. On your laptop they have been there for a long time. On the empty machine they are missing, and without this addition the browser doesn&rsquo;t even start. This is a very common reason why somebody&rsquo;s very first run on a server is red.</p>
+<p>And the last step has a condition, <code>!cancelled()</code>. Normally a workflow stops at the first step that fails. So if the tests are red, the report wouldn&rsquo;t be taken along at all. But that is precisely the day on which you need it. The condition says: do this in any case, unless somebody has cancelled the run by hand.</p>
+''' + str(table(['Line', 'What it does'], [
     ['on: push / pull_request', 'when the workflow runs'],
     ['runs-on: ubuntu-latest', 'a fresh Linux machine from GitHub'],
     ['timeout-minutes: 30', 'stops a job that hangs. Keep it above any global timeout in the test config'],
@@ -413,80 +442,137 @@ PARTS = [
     ['env: with secrets. and vars.', 'hands settings and passwords to the tests'],
     ['if: ${{ !cancelled() }}', 'uploads the results even when tests failed, which is when you need them most'],
     ['upload-artifact', 'keeps the report as a download on the run page'],
-])}
-{table(['Trigger', 'Use it for'], [
+])) + '''
+<p>Keep this table next to the file and go through it line by line. After that you will be able to read almost any workflow in the world, for the words are always the same.</p>
+''' + str(table(['Trigger', 'Use it for'], [
     ['push to main', 'checking what was merged'],
     ['pull_request', 'checking a change before it is merged'],
     ['schedule with cron', 'a nightly run of the full suite, for example in every browser'],
     ['workflow_dispatch', 'a Run workflow button for runs by hand'],
     ['deployment_status', 'testing a preview or staging deployment once it is ready'],
-])}
-{tip('In the repository settings, a branch rule can make this workflow a required check. Then a pull request cannot be merged while its tests are red.', 'pro')}
+])) + '''
+<p>The occasions can also be mixed. Many teams let the few quick tests run with every pull request and the complete collection in all browsers once a night. The first gives an answer in three minutes, the second one in forty, but nobody is waiting for that.</p>
+''' + str(tip('In the repository settings, a branch rule can make this workflow a required check. Then a pull request cannot be merged while its tests are red.', 'pro')) + '''
+<p>This tip turns information into a rule. As long as the red cross is only a cross, somebody in a hurry will overlook it on a Friday. If the check is &ldquo;required&rdquo;, the button for merging is grey.</p>
+<p class="key">A workflow is a recipe for a machine that knows nothing: when, where, and every step. Install the browser with its system libraries, and take the report along even when the tests are red.</p>
 ''', kw=['GitHub Actions', 'workflow', 'yaml', 'upload-artifact', 'install --with-deps', 'triggers', 'cron', 'required check']),
 
-    part('secrets', '🔐', 'Secrets and settings per environment', f'''
-<p>A pipeline needs the same settings as your laptop: the address of the app and the test passwords. They come from the CI settings, never from the code.</p>
-{table(['Kind', 'In GitHub', 'In the workflow', 'Seen in logs'], [
+    part('secrets', '🔐', 'Secrets and settings per environment', '''
+<h3>The key box at the holiday flat</h3>
+<p>If you rent out a holiday flat, the guests need two things from you: the address and the code for the key box. You can put the address on the website. The code you send to each guest separately, and you would never print it on the photo of the front door.</p>
+<p>With your tests it is just the same. The address of the test server may be seen by anybody in the team. The password may not. GitHub has two drawers for this, and they are on the same page of the settings.</p>
+''' + str(table(['Kind', 'In GitHub', 'In the workflow', 'Seen in logs'], [
     ['a setting such as BASE_URL', 'Settings, Secrets and variables, Actions, Variables', '${{ vars.BASE_URL }}', 'yes'],
     ['a password', 'the same page, Secrets', '${{ secrets.ASHA_PASSWORD }}', 'no, GitHub masks it as ***'],
-])}
-<p>The framework reads both from the environment, with a local default. Here is what happens when the secret is wrong:</p>
+])) + '''
+<p><code>vars</code> is the open drawer, <code>secrets</code> is the locked one. Once you have put something into the locked one, you can&rsquo;t read it any more yourself, only replace it. And if a test prints it by mistake, there are three asterisks in the log in its place.</p>
+<p>In the recipe both are handed to the tests under <code>env</code>. The tests themselves know nothing about GitHub. They only read the notes on the wall, exactly as they do at your desk from the file <code>.env</code>. For this reason the same code works in both places.</p>
+<p>Sooner or later a secret will be wrong. Somebody changes the password of the test person and forgets the drawer. It is worth having seen once what this looks like.</p>
 [[secret]]
-{tip('Secrets are not given to workflows that run for pull requests from forks, so a fork cannot read your passwords. Tests that need them are skipped or fail there, which is expected.', 'warn')}
+<p>Look closely at what is red and what isn&rsquo;t. Signing in with the right password fails. The greeting should be &ldquo;Hello, Asha&rdquo;, but nothing is there. The other test, the one with the wrong password, passes, because it brings its own password along. This pattern is like a fingerprint: everything that needs an account is red, everything else is green. If you see it, don&rsquo;t look in the code. Go to the drawer.</p>
+<p>It is easy to look in the wrong place here. The message talks about a greeting that is missing. A beginner looks for a mistake in the greeting for an hour. So get into the habit of asking the first question like this: what do the red tests have in common?</p>
+''' + str(tip('Secrets are not given to workflows that run for pull requests from forks, so a fork cannot read your passwords. Tests that need them are skipped or fail there, which is expected.', 'warn')) + '''
+<p>The tip explains something that seems unfair at first. If a stranger copies your public project and sends you a suggestion, the tests run without the passwords. If it were different, the stranger could write a &ldquo;test&rdquo; that sends your passwords home. So these runs are allowed to be incomplete.</p>
+<p class="key">Addresses go into the open drawer, passwords into the locked one, and nothing of either is in the code. If only the tests with an account are red, look at the secret first.</p>
 ''', kw=['secrets', 'variables', 'vars', 'environment', 'BASE_URL', 'masked', 'credentials']),
 
-    part('shards', '🧩', 'Shards with a matrix, and one merged report', f'''
-<p>A <b>matrix</b> starts the same job several times with different values. Give each copy a different shard and the suite runs on several machines at once. For Playwright Test, each shard saves a <b>blob report</b>, and a last job merges them into one HTML report.</p>
+    part('shards', '🧩', 'Shards with a matrix, and one merged report', '''
+<h3>Four people read one book</h3>
+<p>A publisher gets a manuscript with 400 pages on Thursday, and on Friday it has to be proofread. One person can&rsquo;t do that. Four can, if each of them takes a hundred pages. But afterwards somebody has to sit down and put the four lists of mistakes together into one. Otherwise the author gets four letters and has to sort them out.</p>
+<p>As long as your collection of tests takes three minutes, you don&rsquo;t need any of this. If it has grown to forty, nobody waits for the answer any more. More workers on the same machine only help up to a point, because the machine has only so many processor cores. So you take more machines. Each one gets a share, and such a share is called a shard.</p>
 [[matrix]]
-{table(['', 'Playwright Test', 'pytest', 'Maven with TestNG'], [
+<p>The word <code>matrix</code> in the recipe means: cook this recipe several times and put in a different number each time. The first machine is told &ldquo;you are part 1 of 2&rdquo;, the second &ldquo;you are part 2 of 2&rdquo;. They don&rsquo;t talk to each other and don&rsquo;t need to. They all divide the list of tests in the same way and then take only their own part.</p>
+<p>In the output you can see it: seven tests, four on the first machine and three on the second. Together they are seven, none is missing and none is run twice.</p>
+<p><div class="only-js only-ts"><p>Each machine writes a <code>blob</code> report. That is a box with raw results which nobody reads directly. The last job waits until all of them are finished, fetches the boxes and makes one report from them with <code>merge-reports</code>. This is the person who puts the four lists together.</p></div></p>
+<p><div class="only-py"><p>In Python the package <code>pytest-split</code> divides the list. When it has never seen how long your tests take, it shares them out evenly by number. If you let it save the times once with <code>--store-durations</code>, it shares them out by time, and then no machine is finished long before the other.</p></div></p>
+<p><div class="only-java"><p>Maven has no switch for this. So here each machine gets one folder of tests by name. You have to do the sharing out yourself, and from time to time look whether one machine has become much slower than the others.</p></div></p>
+''' + str(table(['', 'Playwright Test', 'pytest', 'Maven with TestNG'], [
     ['split the suite', '--shard=1/2', '--splits 2 --group 1 (pytest-split)', 'one package or suite per job'],
     ['balance', 'by test count, with fullyParallel', 'by stored durations with --store-durations', 'by hand'],
     ['one report', 'blob reports, then merge-reports', 'one JUnit file per job', 'one Surefire folder per job'],
-])}
-{tip('fail-fast: false keeps the other shards running when one fails, so you see every failure in one run. The merge job uses if: !cancelled() for the same reason.', 'tip')}
+])) + '''
+''' + str(tip('fail-fast: false keeps the other shards running when one fails, so you see every failure in one run. The merge job uses if: !cancelled() for the same reason.', 'tip')) + '''
+<p><code>fail-fast: false</code> is a small line with a big effect. Without it GitHub stops all the machines as soon as one is red. You repair that mistake, send it off again, and only then learn that there was a second one on the other machine. With this line you learn about both in one go.</p>
+<p>Don&rsquo;t split too finely. Every machine first has to fetch the code and install everything, and that takes perhaps a minute and a half. If the tests themselves only take two minutes after that, a further split saves almost nothing and costs you a machine.</p>
+<p class="key">Shards distribute the tests over several machines, and a last job puts the results together. Let every machine finish, even if one is red, so that you see all the mistakes at once.</p>
 ''', kw=['matrix', 'shard', 'blob', 'merge-reports', 'pytest-split', 'fail-fast', 'parallel jobs']),
 
-    part('docker', '🐳', 'The official Docker images', f'''
-<p>Microsoft publishes Docker images with the browsers and all their system libraries already installed. A job that runs inside one skips the browser install step, and every run uses exactly the same machine.</p>
-{table(['Language', 'Image'], [
+    part('docker', '🐳', 'The official Docker images', '''
+<h3>The packed suitcase</h3>
+<p>Some people travel for work every week. They don&rsquo;t pack a new suitcase each time. There is one standing ready in the cupboard, with a toothbrush, a charger and two shirts, always the same. They only put the papers for this week on top.</p>
+<p>A Docker image is such a suitcase for computers. It holds a small Linux system with everything that somebody has put in once. Microsoft packs one for Playwright: all three browsers are in it, together with all the small libraries that you would otherwise have to install every time.</p>
+''' + str(table(['Language', 'Image'], [
     ['JavaScript and TypeScript', 'mcr.microsoft.com/playwright:v1.63.0-noble'],
     ['Python', 'mcr.microsoft.com/playwright/python:v1.63.0-noble'],
     ['Java', 'mcr.microsoft.com/playwright/java:v1.63.0-noble'],
     ['.NET', 'mcr.microsoft.com/playwright/dotnet:v1.63.0-noble'],
-])}
+])) + '''
+<p>The image is started, and what then runs is called a container. You put your project in, the tests run, the container is thrown away. The next time you start from the same suitcase again.</p>
 [[docker]]
-{table(['Flag', 'Why the Playwright docs recommend it'], [
+<p>In the output you will notice that packages are still being installed, or that they are named in the command. This is right. The browsers are in the suitcase, but not your own packages. Those are the papers for this week.</p>
+<p>Now to the mistake that almost everybody makes once. On the suitcase there is a label, <code>v1.63.0</code>. It has to be the same number as in your project. Every version of Playwright looks for browsers with a quite particular build number. If you update Playwright in the project to a newer version and forget the label, it stands in front of the suitcase and says that it can&rsquo;t find its browser. The browser is there, but it is last month&rsquo;s one. So change both numbers in the same commit.</p>
+''' + str(table(['Flag', 'Why the Playwright docs recommend it'], [
     ['--ipc=host', 'without it Chromium can run out of memory and crash'],
     ['--init', 'avoids special treatment of the process with id 1, a common cause of leftover processes'],
     ['a fixed tag such as v1.63.0-noble', 'the image must match the Playwright version in the project. noble means Ubuntu 24.04'],
     ['--user pwuser with a seccomp profile', 'only when the tests visit sites you do not trust'],
-])}
-{tip('In GitHub Actions, the same image goes under <code>container: image:</code> in the job, with <code>options: --user 1001</code>, and the browser install step is left out.', 'pro')}
+])) + '''
+<p>You don&rsquo;t have to understand the flags in order to use them. <code>--ipc=host</code> gives the browser enough shared memory, because in a container it is very little to begin with. <code>--init</code> clears away programs that have been left behind.</p>
+<p>There is a second advantage, and for picture comparisons it is the main one. Letters look slightly different on every system. If you take your reference pictures on a Mac and compare them on Linux, every page is &ldquo;different&rdquo;. If both happen in the same image, a difference is a real difference.</p>
+''' + str(tip('In GitHub Actions, the same image goes under <code>container: image:</code> in the job, with <code>options: --user 1001</code>, and the browser install step is left out.', 'pro')) + '''
+<p class="key">The official image already holds the browsers and their libraries, but not your packages. The version in the label and the version in the project must be the same number.</p>
 ''', kw=['docker', 'image', 'container', 'ipc=host', 'init', 'noble', 'mcr.microsoft.com']),
 
-    part('others', '🏭', 'Jenkins, GitLab and Azure DevOps', f'''
-<p>Many companies use Jenkins, GitLab or Azure DevOps instead of GitHub Actions. The steps stay the same. Only the file and a few names change.</p>
+    part('others', '🏭', 'Jenkins, GitLab and Azure DevOps', '''
+<h3>The rental car with the light switch on the other side</h3>
+<p>You get into a rental car in another country. The light switch is on the left instead of on the right, and the handbrake is a button. After five minutes you are driving. You didn&rsquo;t have to learn to drive again, only to look for a few levers.</p>
+<p>In many companies there is no GitHub Actions but Jenkins, GitLab or Azure DevOps. The recipe stays the same: fetch the code, install, test, keep the report. Only the levers have different names.</p>
 [[jenkins]]
+<p>Jenkins runs on a machine that the company looks after itself. That is why it starts the job in the official image straight away. Then nothing apart from Docker needs to be installed on this machine. Look for the old acquaintances: <code>credentials()</code> is the locked drawer. The block <code>post</code> with <code>always</code> is the condition that takes the report along even if the tests are red. The line <code>junit</code> reads the XML list and draws a curve from it over the last builds.</p>
 [[gitlab]]
+<p>In GitLab the splitting is particularly short. <code>parallel: 2</code> starts two machines, and GitLab itself hangs up the notes that say which one is which.</p>
 [[azure]]
-{table(['CI service', 'File', 'Sets CI=true', 'Secrets'], [
+<p>In Azure you see the line <code>CI: 'true'</code>. Here is the note that Azure doesn&rsquo;t hang up by itself. If you forget it, there is no error message. The tests simply run with the gentle rules from your desk: no retries, no XML list, and a forgotten <code>test.only</code> slips through. Mistakes that don&rsquo;t make a noise are the unpleasant ones.</p>
+''' + str(table(['CI service', 'File', 'Sets CI=true', 'Secrets'], [
     ['GitHub Actions', '.github/workflows/*.yml', 'yes', 'secrets.NAME'],
     ['GitLab CI', '.gitlab-ci.yml', 'yes', 'CI/CD variables, marked masked'],
     ['Jenkins', 'Jenkinsfile', 'no, set it yourself', "credentials('id')"],
     ['Azure Pipelines', 'azure-pipelines.yml', 'no, set it yourself', 'secret pipeline variables, $(NAME)'],
-])}
+])) + '''
+<p>If you change your company one day, take this table with you. Four columns, and you know where the levers are.</p>
+<p class="key">Every CI service follows the same recipe with different names. Jenkins and Azure don&rsquo;t set CI by themselves, so do it in the file.</p>
 ''', kw=['Jenkins', 'Jenkinsfile', 'GitLab', 'Azure DevOps', 'Azure Pipelines', 'CircleCI', 'Bitbucket']),
 
-    part('red', '🧯', 'When the pipeline goes red', f'''
-<p>A failed run is only useful if someone can find out why quickly. Work through it in this order.</p>
-{table(['Step', 'Playwright Test', 'pytest', 'Java'], [
+    part('red', '🧯', 'When the pipeline goes red', '''
+<h3>The light on the dashboard</h3>
+<p>An orange light comes on in the car. There are three kinds of people. The first ones stick a plaster over it. The second ones turn the engine off and on again and are happy if it goes out. The third ones look in the manual to see which light it is.</p>
+<p>A red run is such a light. The plaster is called <code>skip</code>. Switching off and on again is called &ldquo;run the job again&rdquo;. Both make it go out. Neither has found anything.</p>
+''' + str(table(['Step', 'Playwright Test', 'pytest', 'Java'], [
     ['1. read the failure in the job log', 'the list reporter output', 'the short summary at the end', 'the Surefire summary'],
     ['2. download the artifact', 'playwright-report', 'test-results', 'target/surefire-reports and traces'],
     ['3. open the trace', 'npx playwright show-report, then the trace', 'playwright show-trace trace.zip', 'mvn exec:java with show-trace'],
     ['4. run only the failures again', 'npx playwright test --last-failed', 'pytest --lf', 'mvn test -Dtest=CheckoutTest'],
-])}
-{tip('Never fix a red pipeline by adding a skip or a longer sleep. Find out whether the app or the test is wrong. The trace from the debugging chapter shows the page at every step of the failed run.', 'warn')}
-{tip('A test marked flaky in the report passed on a retry. Treat it as a bug to fix this week, not as a pass.', 'pro')}
+])) + '''
+<p>Go in this order, because each step is a little more expensive than the one before.</p>
+<p>First read the message in the log. Often that is enough: an address that can&rsquo;t be reached, a package that is missing, an expected price that is no longer right. If not, fetch the packed results. There is the picture from the moment of the failure. Very often you see on it what nobody has thought of, for example a cookie notice across the button. If that isn&rsquo;t enough either, open the trace. In it you can walk through the test step by step as if you had been there. Only then run it again, and only the tests that were red.</p>
+<p>While doing so ask yourself which of three things is the case. Is the app broken? Then the test has done its job, and you report the bug. Is the test out of date? Then the shop has changed on purpose, and you change the test. Or was it the surroundings, a server that was asleep or a secret that has expired? Then neither of the two needs to be touched.</p>
+''' + str(tip('Never fix a red pipeline by adding a skip or a longer sleep. Find out whether the app or the test is wrong. The trace from the debugging chapter shows the page at every step of the failed run.', 'warn')) + '''
+''' + str(tip('A test marked flaky in the report passed on a retry. Treat it as a bug to fix this week, not as a pass.', 'pro')) + '''
+<p>An unreliable test is worse than none, and there is a simple reason for that. If the light comes on every third day for nothing, everybody in the team learns that it means nothing. On the day on which it means something, nobody looks.</p>
+<h3>A second example: the weaving house of Luang Prabang</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Mekong in Laos, near Luang Prabang, there is a workshop where silk is woven. Visitors can book a course: two hours, half a day, or three days with dyeing. Noy looks after the page for it. Her brother Khamla built it, and he has written eleven tests that he always runs before he changes anything. Always, he says.</p>
+<p>In October the first message comes from a guest. She has booked half a day and paid for three. Noy looks it up. Khamla had changed the prices on Tuesday evening, just the prices, and hadn&rsquo;t run the tests, because it was only the prices.</p>
+<p>He isn&rsquo;t proud of it. On Saturday he writes a workflow. The first run is red after nineteen seconds: the browser doesn&rsquo;t start. He has forgotten <code>--with-deps</code>. The second one is red as well. Nine tests are green, two are red, and both have to do with signing in. He looks for a mistake in the sign in page for a while. Then he puts the red tests next to each other and sees what they have in common. The password for the test guest is only on his own laptop. He puts it into the locked drawer. The third run is green.</p>
+<p>On Monday he shows Noy the tick. &ldquo;And if it&rsquo;s red?&rdquo; she asks. &ldquo;Then I can&rsquo;t put it on the page.&rdquo; &ldquo;Not even if you&rsquo;re in a hurry?&rdquo; He makes the check a required one while she is standing next to him.</p>
+<p>In December there is a red cross again, on a Friday, half an hour before a festival. A test with the calendar has failed. Khamla&rsquo;s hand is already on the button for running it again. Then he opens the report after all. In the picture you can see the calendar, and the month in it is empty. The new library starts the week on Sunday, and the last days of December have slipped out of sight. The guests who wanted to book for New Year would have seen an empty page.</p>
+<p>He has written a sentence on the wall above his desk. It doesn&rsquo;t say &ldquo;Run the tests&rdquo;. He doesn&rsquo;t need that any more. It says: &ldquo;First look, then press.&rdquo;</p>
+<h3>A wrong belief: red is bad and green is good</h3>
+<p>A team that has never had a red run in three months is not automatically a good team. Perhaps its tests check nothing. Perhaps somebody has left a <code>-k smoke</code> in the command, and eighty tests have been silent since summer. So look not only at the colour but also at the number. If there were 84 tests yesterday and there are 12 today, something is wrong, even though the tick is green. And a red cross in a pull request is no disgrace. The mistake was found before anybody else saw it. That is what the whole thing was built for.</p>
+<h3>What you should take with you</h3>
+<p>A server runs your tests with every change, on an empty machine and with stricter rules than at your desk. The recipe for it is a file in the project. Passwords come from the locked drawer. If it takes too long, you share it out over several machines, and if the browsers are supposed to be ready, you take the official image with the right number. The names differ from service to service, the steps don&rsquo;t. And if it turns red, you read first and press afterwards.</p>
+<p>Something for today: run the tests of a project once with <code>CI=true</code> at the front, in Python with <code>-n 2</code> and <code>--junitxml</code>. Then look at which files are new in the folder. Those are exactly the things that a server would take along.</p>
+<p class="key">Look at the colour and at the number of tests. If a run is red, find out whether the app, the test or the surroundings are to blame, before you press anything.</p>
 ''', kw=['failure', 'artifact', 'trace', 'last-failed', 'flaky', 'rerun']),
 ]
 

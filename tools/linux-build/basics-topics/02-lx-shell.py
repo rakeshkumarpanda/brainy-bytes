@@ -7,57 +7,81 @@ from lxkit import run, sample, lab, play, talk, cmdtable
 K = Kit()
 
 K.lesson('terminal', 'Terminal, console and shell are three different things', f'''
-<p>People mix these words up, so let us fix them first.</p>
+<h3>The counter, the glass and the clerk</h3>
+<p>Think of an old post office. There is a counter with a pane of glass and a small opening. You speak through the opening. Behind the glass sits a clerk who listens, understands, and gets things moving. If you say something that makes no sense, it is not the glass that shakes its head.</p>
+<p>With the black window on the computer there are the same two parts, and hardly any beginner is told so. The window itself is the terminal. It is the glass. It shows letters and passes on what you type, and it understands nothing at all. The program that listens behind it is the shell. It is the clerk. It reads your line, works out what you mean, starts the right program, and gives you the answer.</p>
 {table(['Word', 'What it really is', 'Examples'], [
     ['<b>Terminal</b> (terminal emulator)', 'The window that shows text and sends your key presses. It does not understand commands at all.', 'GNOME Terminal, Konsole, macOS Terminal, Windows Terminal, iTerm2'],
     ['<b>Shell</b>', 'The program inside the terminal that reads your command, understands it and starts other programs.', 'bash, zsh, sh (dash on Ubuntu), fish'],
     ['<b>Console</b>', 'The screen and keyboard plugged straight into the machine, or the text screens you reach with Ctrl Alt F3 on many Linux desktops.', 'A server room monitor, a virtual console tty3'],
     ['<b>Command line</b> (CLI)', 'The general idea of working by typing text commands, instead of clicking.', 'Everything in this subject']])}
-<p>The name terminal comes from history. In the 1970s a terminal was a real machine with a keyboard and a printer or screen, wired to a big shared computer. The <b>tty</b> you still see in Linux comes from teletypewriter, the printing machines used as the first Unix terminals.</p>
+<p>This distinction is useful as soon as something annoys you. The letters are too small, the colour is unpleasant, copying does not work: that is the glass, so look in the settings of the terminal. A command is not found, a history is missing, a shortcut behaves differently: that is the clerk, so look at the shell.</p>
+<p>The word terminal comes from a time when it was a piece of furniture. In the 1970s one big computer stood in a room with cooling, and from it cables ran to many tables. On each stood a machine with a keyboard and a roll of paper. It was the end of the line, hence the name. Such a machine was called a teletypewriter, abbreviated to tty. The machines have been in museums for a long time. The three letters have remained, and you will meet them again and again in Linux.</p>
+<p>The name bash is a small joke. The first shell of Unix was written by Ken Thompson himself. In 1979 Stephen Bourne wrote a much better one, and for ten years everybody called it the Bourne shell. When Brian Fox wrote a free one for the GNU project in 1989, he called it Bourne Again SHell. Read aloud it sounds like &ldquo;born again&rdquo;.</p>
+<p>You can change the clerk too. The most common shell on Linux is called bash. On a Mac it is zsh. They understand almost the same language, with small differences in dialect.</p>
 {note('bash (the Bourne Again SHell) is the default shell on most Linux distributions. macOS switched its default to zsh with macOS Catalina in 2019. The commands in this subject work in both, and scripts are written for bash.', 'tip')}
-{talk('In the 1970s, using Unix meant sitting at a teletype, a noisy machine like an electric typewriter joined to the computer by a cable. You typed a command, and the answer was printed on a roll of paper. Ken Thompson and Dennis Ritchie wrote early Unix on exactly such machines, which is why commands are so short. Typing ls instead of list saved time and paper. Later the paper became a glass screen, and today the screen is a window on your desktop, but Linux still calls these devices tty, short for teletypewriter. The shell is a separate program that runs inside that window. The first Unix shell was written by Ken Thompson, then Stephen Bourne wrote the Bourne shell in 1979, and in 1989 Brian Fox wrote bash for the GNU project. The name means Bourne Again Shell, a little joke about the older shell it replaced.')}
 ''', kw=['terminal', 'terminal emulator', 'shell', 'console', 'tty', 'bash', 'zsh', 'dash', 'CLI'])
 
 K.lesson('prompt', 'Reading the prompt', f'''
-<p>When the shell is ready for you, it prints a <b>prompt</b> and waits. A typical bash prompt on Ubuntu looks like this:</p>
+<h3>The name plate on the door</h3>
+<p>If you visit somebody in a big office building, you look at the name plate before you begin to speak. It tells you in which room you are and who is sitting there. Whoever skips this explains the problem with their heating to the tax department for ten minutes.</p>
+<p>The shell has such a name plate. It is called the prompt, and it is shown before each of your commands. Many beginners take it for decoration and look past it. But it answers the three most important questions before you have asked them.</p>
 {table(['Part', 'Example', 'Meaning'], [
     ['User name', '<code>learner</code>', 'Who you are logged in as'],
     ['@ and host name', '<code>@brainy</code>', 'The name of the computer, useful when you are logged in to several'],
     ['Colon and folder', '<code>:~/logs</code>', 'The folder you are in. ~ is short for your home folder'],
     ['Last sign', '<code>$</code> or <code>#</code>', '$ for an ordinary user, # for root, the all powerful administrator']])}
-<p>So <code>learner@brainy:~/logs$</code> means: user learner, on computer brainy, in the folder logs inside the home folder, as an ordinary user. The prompt text comes from a shell variable called <code>PS1</code>, so it can be changed. In PS1, <code>\\u</code> is the user, <code>\\h</code> the host, <code>\\w</code> the folder and <code>\\$</code> prints # for root and $ for everyone else.</p>
+<p>So <code>learner@brainy:~/logs$</code> is a complete sentence: you are the user learner, on the computer brainy, in the folder logs in your home folder, and you are an ordinary user. The wave <code>~</code> is an abbreviation for your home folder and saves an enormous amount of typing.</p>
+<p>The most important character is the smallest one, right at the end. A <code>$</code> stands for an ordinary user. A <code>#</code> stands for root, the administrator who is allowed to do everything. With <code>$</code> Linux will stop you if you want to delete something important. With <code>#</code> nobody stops you. Get into the habit of looking at this one character before you press Enter.</p>
 {run('Find the facts the prompt shows', '''whoami
 hostname
 pwd
 echo "$HOME"''', note='The host name here is the name of the machine that built this page.')}
+<p>The four commands ask for the same facts one by one. If you are ever in a shell whose prompt shows only a bare <code>$</code>, these four are your torch.</p>
+<p>By the way, the text of the prompt is only a setting. It stands in a variable called <code>PS1</code>. In it <code>\\u</code> stands for the user, <code>\\h</code> for the computer, <code>\\w</code> for the folder, and <code>\\$</code> becomes <code>#</code> for root and <code>$</code> for everybody else.</p>
 {note('Seeing # instead of $ means you are root. Every command you type can change or delete anything on the system. Slow down, and leave root as soon as you have finished.', 'warn')}
 {note('When you copy commands from a web page, do not copy the $ or # at the start. They are the prompt, not part of the command.', 'tip')}
-{talk('The prompt is the shell saying I am ready, your turn. Engineers who manage many servers rely on it every day. Imagine a person logged in to a test server and a live shop server in two windows at the same time. The only visible difference is the host name in the prompt, and a command meant for the test machine typed into the wrong window can take a real shop offline. Many companies colour the prompt red on production machines for exactly this reason. The last character matters too. A dollar sign means an ordinary user, and a hash sign means root, the administrator who can do anything. Get into the habit of glancing at the prompt before you press Enter, especially before commands that delete or change things. It takes half a second and has saved many careers.')}
+<h3>A second example: the right command on the wrong computer</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At a publishing house for maps in Innsbruck Verena looks after two computers. One is called karten-test, and people try things out on it. The other is called karten-live, and the shop runs on it. On a Thursday afternoon she has both open, two black windows side by side, and they look the same.</p>
+<p>She wants to empty a folder on the test computer. She types the command, has her finger on Enter, and looks at the beginning of the line by habit. There it says <code>verena@karten-live</code>. She takes her finger away, breathes out, and goes to the other window.</p>
+<p>That evening she changes one thing. On the live computer the prompt is now red, on the test computer green. This takes one line in a settings file. She has not become more careful since. She has only made sure that the name plate is bigger.</p>
+<p>Many companies do it like this. Nobody is so attentive that they read the same words correctly a hundred times a day. A colour is seen even when you are tired.</p>
 ''', kw=['prompt', 'PS1', 'root', '$ and #', 'hostname', 'whoami', 'home folder', 'tilde'])
 
 K.lesson('anatomy', 'The shape of every command', f'''
-<p>Almost every command line has the same shape:</p>
+<h3>A sentence with three parts</h3>
+<p>If you ask somebody in the kitchen for something, you say: &ldquo;Cut, very finely, the onions.&rdquo; There is a word for what is to be done, a word for how, and a word for what it is to be done to. In every language on earth you can form such sentences.</p>
+<p>A command line is built in the same way, and always in this order. First the command: what is to be done. Then the options: how. Then the arguments: with what.</p>
 {fxs(fx('Command line', '<code>command  -options  arguments</code>', 'The command is the program to run. Options (flags) change its behaviour and start with - or --. Arguments say what to work on, often file names. Words are separated by spaces.', key=True),
      fx('Short and long options', '<code>ls -l -a</code> = <code>ls -la</code> = <code>ls -l --all</code>', 'Short options are one letter after one dash and can be joined. Long options are whole words after two dashes and cannot be joined.'),
      fx('An option with a value', '<code>head -n 3 notes.txt</code> = <code>head -n3</code> = <code>head --lines=3</code>', 'Some options need a value right after them.'))}
+<p>Options begin with a dash, so that the clerk does not mistake them for the onions. There is a short form with one letter and a long one with a whole word. <code>ls -a</code> and <code>ls --all</code> mean the same. For quick typing you take the short form. In a script that somebody else will have to read next year, take the long one.</p>
+<p>Short options can be pushed together. <code>ls -l -a</code> becomes <code>ls -la</code>, just as you say &ldquo;finely and quickly&rdquo; in one breath. With long ones this does not work, and that is where the two dashes come from. They say: this is one word, and not several letters.</p>
 {play('lx-cmdparts')}
+<p>Type a command into the animation and see how it is taken apart. At first leave the suggestion as it is. Then type <code>echo "two words" one</code> and count the arguments. There are two and not three. The quotation marks hold the words together like a rubber band.</p>
 {run('One command, three spellings of the same options', '''ls -l -a logs
 ls -la logs
 ls --all -l logs''')}
-<p>Spaces matter. <code>ls -la</code> is one option word, but <code>ls - la</code> passes the strange arguments - and la. If a file name contains a space, put it in quotes: <code>cat "my notes.txt"</code>, otherwise the shell sees two files called my and notes.txt.</p>
+<p>Three spellings, three times the same answer. Do not worry about what the columns mean, a whole chapter is devoted to them later. Here only one thing matters: the clerk understands all three.</p>
+<p>The space is the most important character on the command line. It separates. Whoever forgets it writes <code>ls-l</code>, and the shell looks for a program with this name. Whoever puts one in too many has two things instead of one. This becomes unpleasant with file names that contain a space.</p>
 {run('Quotes keep a name with a space together', '''echo "shopping list" > "my notes.txt"
 cat "my notes.txt"
 cat my notes.txt''')}
-{talk('Every command you will ever type follows one simple pattern. First the name of the program, then options that change how it behaves, then the things it should work on. In 1971, the first Unix manual already described commands this way. Options with one dash and one letter come from those early days, when every keystroke was precious. Long options with two dashes, such as dash dash all, were added later by the GNU project because they are easier to read and remember. You can usually use either. One mistake trips up nearly every beginner: file names with spaces. The shell splits a line at spaces, so a file called my notes becomes two separate words. Put such a name in quotes, or better, avoid spaces in file names altogether and use a dash or an underscore instead.')}
+<p>Look at the last command and its answer. You wanted one file with the name <code>my notes.txt</code>. Without quotation marks the shell saw two: <code>my</code> and <code>notes.txt</code>. The first does not exist, and it says so. The second does exist, and it shows it. Half of the answer looked right, and this is exactly why this mistake is so easy to miss. With <code>cat</code> it does no harm. With the command for deleting it would have deleted the wrong file.</p>
 ''', kw=['command syntax', 'options', 'flags', 'arguments', 'short options', 'long options', 'quotes', 'spaces in names'])
 
 K.lesson('findcmd', 'Where commands come from: builtins, PATH and type', f'''
-<p>When you type a command, the shell looks for it in this order: an <b>alias</b> you defined, a shell <b>function</b>, a <b>builtin</b> (a command built into the shell itself, such as cd and echo), and finally a program file in one of the folders listed in the <code>PATH</code> variable, searched from left to right.</p>
+<h3>Where the clerk looks</h3>
+<p>You say to the clerk: &ldquo;Please get me the Kowalski form.&rdquo; He looks in four places, always in the same order. First on the little note that you yourself gave him, on which it says &ldquo;When I say Kowalski, I mean form 27&rdquo;. Then in his notebook with the procedures he has learned. Then he thinks about whether he can do it himself from memory. And only then does he get up and go along the row of cupboards, from left to right, until he finds it.</p>
+<p>The shell does it exactly like this. The note is called an alias. The procedure is a function. What it can do from memory is a builtin. And the row of cupboards is called PATH, a list of folders in which programs lie.</p>
 {run('Ask the shell what a name means', '''type cd
 type ls
 type -a echo
 echo "$PATH"
 which ls''', note='cd has to be a builtin: a separate program could only change its own folder, not the shell\'s. echo exists both as a builtin and as a program, and the builtin wins.')}
+<p>With <code>type</code> you ask where something comes from. <code>cd</code> can be done by the shell itself. <code>ls</code> is a program that lies in a cupboard, namely in <code>/usr/bin</code>. And <code>echo</code> even exists twice. The clerk takes the one from memory, because he thinks before he gets up.</p>
+<p>In the output of <code>echo "$PATH"</code> you see the row of cupboards, separated by colons. If a program lies in none of them, the answer is <code>command not found</code>. That does not necessarily mean that it does not exist on the computer. It only means that it is not in any of these cupboards.</p>
 {cmdtable([
     ('type NAME', 'Says whether NAME is an alias, function, builtin or a file, and where', 'type ls'),
     ('type -a NAME', 'Lists every match, in the order the shell would try them', 'type -a echo'),
@@ -65,12 +89,14 @@ which ls''', note='cd has to be a builtin: a separate program could only change 
     ('echo $PATH', 'Shows the folders searched for programs, separated by colons', 'echo $PATH'),
     ('command -v NAME', 'POSIX way to test if a command exists, useful in scripts', 'command -v git')])}
 {note('If you get "command not found", either the program is not installed, the name is misspelled, or its folder is not in PATH. To run a program in the current folder you must write ./name, because the current folder is not in PATH on purpose.', 'warn')}
+<p>Why does <code>cd</code> have to be a builtin at all? A program that is started is a separate being with its own idea of where it is. If it goes into another folder, only it has gone. When it finishes, you are still standing where you were. It is as if you sent somebody to the station and wondered afterwards why you were not at the station yourself. So the shell must take this step with its own feet.</p>
 {deep('Why the current folder is not in PATH', '<p>If . were in PATH, someone could leave a file called ls in a shared folder like /tmp. The next person to type ls there would run that file instead of the real ls, with their own rights. Leaving . out of PATH and typing ./script makes it explicit that you are running something from here.</p>')}
-{talk('Here is a question that surprises people. Where does the command ls actually live? It is not magic inside the terminal. It is an ordinary program file, usually stored in the folder slash usr slash bin, and the shell finds it by searching a list of folders kept in a variable called PATH. A few commands are different. cd, which changes your folder, must be built into the shell itself, because a separate program can only change its own folder, and the change would vanish the moment it finished. The type command tells you which kind each name is. Security people care about PATH too. In the 1980s, a classic trick on shared Unix machines was to leave a fake program in a public folder, hoping someone with more rights would run it by accident. That is why the current folder is deliberately left out of PATH today.')}
 ''', kw=['builtin', 'PATH', 'type', 'which', 'command -v', 'command not found', 'alias', 'function', './'])
 
 K.lesson('keys', 'History, Tab completion and shortcuts that save hours', f'''
-<p>Experienced users rarely type a whole command. They let the shell do the work.</p>
+<h3>The card player&rsquo;s hands</h3>
+<p>If you watch somebody who has worked with the shell for ten years, it looks as if they type at an incredible speed. In fact they type very little. They press a letter or two, then Tab, then the arrow key twice, then Enter. Most of what is on the screen was not written by them at all.</p>
+<p>If you learn only three of the following keys today, take the first three rows.</p>
 {table(['Keys', 'What they do'], [
     ['<b>Tab</b>', 'Completes a command or file name. Press it twice to list every choice when there is more than one.'],
     ['<b>Up</b> and <b>Down</b>', 'Walk back and forward through commands you typed before'],
@@ -83,6 +109,10 @@ K.lesson('keys', 'History, Tab completion and shortcuts that save hours', f'''
     ['<b>Ctrl W</b>', 'Delete the word before the cursor'],
     ['<b>!!</b>', 'The whole previous command, for example <code>sudo !!</code> to repeat it as root'],
     ['<b>!$</b>', 'The last word of the previous command, often a file name']])}
+<p>Tab is the most valuable. Type the first letters of a name and press it, and the shell completes the rest. If nothing happens, there are several possibilities, and a second press shows them. Tab saves not only time. It is also a check. If the shell completes the name, then the file exists. If it does not complete it, you have mistyped, or you are standing in the wrong folder, and you know this before you press Enter.</p>
+<p>The arrow up brings back the last command. If you have made a typing error, nobody types the line again. Arrow up, correct the letter, Enter.</p>
+<p>Ctrl R searches the past. Somebody helped you three weeks ago with a long command, and you only remember that the word <code>backup</code> was in it. Press Ctrl R, type <code>back</code>, and there it is.</p>
+<p>And then there is Ctrl C, the emergency brake. If something is running and not stopping, or the window is not answering, Ctrl C ends it. A common reason for a window that is not answering is quite harmless: you forgot the second quotation mark, and the shell is politely waiting for the rest.</p>
 {run('The history list', '''# history is on by itself in an interactive shell. This box runs as a script, so it switches it on first
 set -o history
 echo first
@@ -97,17 +127,28 @@ history | tail -n 3''', note='history numbers every command. !N runs number N ag
     ('Show the commands you typed so far.', 'history', [{'cmd': r'^\s*history'}, {'out': r'^\s+1\s'}]),
     ('Run the previous command again with <code>!!</code>.', '!!', [{'cmd': r'^\s*!!'}])])}
 {note('Tab completion is not only for speed. If Tab does not complete a file name, the file is not where you think it is, so you catch the mistake before pressing Enter.', 'tip')}
-{talk('Bash gets its comfortable editing keys from a library called GNU Readline, written by Brian Fox around 1989, the same person who wrote bash. Many of the shortcuts, like Control A to jump to the start of a line and Control E for the end, come from the Emacs text editor, which was popular with the GNU developers. Control C is even older. It sends an interrupt signal that tells the running program to stop, and it has worked that way on Unix since the 1970s. The history list is a real time saver. Engineers who fix servers at night often press Control R, type three letters, and find the long command they used last month. Learn Tab, the arrow keys, Control R and Control C today. Those four alone will make you twice as fast, and Tab will quietly stop you from typing the wrong file name.')}
+<p>These keys do not belong to bash alone. They come from a part called Readline, which many programs use for their input line, the database program for PostgreSQL for instance, or Python. So whatever your fingers learn here, they can also do elsewhere. Ctrl A and Ctrl E, for the beginning and the end of the line, come from an old text editor called Emacs. And Ctrl C has worked on Unix since the 1970s.</p>
+<h3>A small exercise for the fingers</h3>
+<p>Do the following three times in a row in the practice shell. Type <code>cat no</code> and press Tab. Press Enter. Press the arrow up. Press Ctrl A, so that the cursor jumps to the beginning. Delete the word <code>cat</code>, write <code>head</code>, and press Enter. The first time it feels awkward. The third time it takes three seconds. From then on you will find it hard to imagine doing without it.</p>
 ''', kw=['tab completion', 'history', 'Ctrl R', 'Ctrl C', 'Ctrl D', 'Ctrl L', 'readline', '!!', '!$', 'keyboard shortcuts'])
 
 K.lesson('levels', 'The shell from school to research', f'''
+<h3>Talking instead of pointing</h3>
+<p>In a foreign country where you do not know the language, you point at things. That gets you a coffee and a bread roll. It becomes difficult when you want to say: &ldquo;Every Tuesday, but only if it is not raining, please two of the ones from yesterday.&rdquo; For this you need words.</p>
+<p>Clicking with the mouse is pointing. It is quickly learned, and for many things it is right. The shell is the language. It takes longer until you can order a coffee. But after that you can say things for which there is no picture on any menu: all files older than thirty days, except those from the accounts department, and do it again every night.</p>
+<p>There is a second reason, and it has to do with distance. Most Linux computers are somewhere in a hall, without a screen, hundreds of kilometres away. To transmit a complete picture of a desktop over a weak connection is slow. To transmit a line of text is easy, even from a train. In addition, you can put words down in a file and run them again tomorrow. You cannot do that with a movement of the mouse. That is why even Microsoft gave Windows a real Linux shell in 2016, and in 2019 a new terminal as well. Too many people who write programs did not want to work without it.</p>
 {ladder(
     '<p>The terminal is a window where you talk to the computer by typing. The shell is the listener inside it. You type a short order, press Enter, and the shell finds the right program, runs it, and shows you the answer.</p>',
     '<p>A shell is a command interpreter and a programming language. It reads a line, splits it into words, performs expansions, looks up the command (alias, function, builtin, PATH), creates a process to run external programs and waits for it, then reports the exit status in $?. bash follows POSIX sh and adds arrays, [[ ]], history and Readline editing.</p>',
     '<p>Under the hood an external command runs through fork() and execve(): the shell clones itself, and the child replaces its program with the one found in PATH, inheriting open file descriptors 0, 1 and 2 connected to the terminal device (a pseudo terminal, /dev/pts/N, managed by the terminal emulator). The kernel tty layer handles line editing in canonical mode and turns Ctrl C into SIGINT for the foreground process group.</p>',
     '<p>Research and engineering topics include shell language semantics and formal specifications of POSIX sh (the Smoosh project, 2020), static analysis of scripts (ShellCheck), safe parallel shell pipelines (PaSh, 2021), new structured shells such as Nushell and PowerShell that pass objects instead of text, and terminal protocols beyond the 1970s VT100 escape codes.</p>')}
 {scene('a night shift fix', '<p>A website is slow at 2 am. The on call engineer logs in to a Linux server with SSH, presses Ctrl R to find the command that shows the busiest processes, sees one stuck program, stops it, and the site recovers. No mouse, no desktop, about one minute of typing. This is why the shell is still the main tool for servers.</p>')}
-{talk('Why do professionals still type commands when we have beautiful graphical apps? The answer is control and speed. A graphical app shows only the buttons its designers chose. The shell lets you combine any program with any other, repeat a task for ten thousand files, and save your steps as a script that runs again tomorrow. It also works over a slow network connection to a server on another continent, where a graphical desktop would crawl. In 2019 Microsoft built the new Windows Terminal and added a real Linux kernel to Windows through WSL 2, because so many developers wanted a proper Unix shell. At the research end, people now study the shell language formally, build tools that check scripts for bugs before they run, and design new shells that pass structured data instead of plain text.')}
+<h3>A wrong belief: one wrong letter and everything is broken</h3>
+<p>This fear keeps many people away from the shell. But look at what really happens when you mistype. You write <code>sl</code> instead of <code>ls</code>, and the answer is <code>command not found</code>. That is all. A wrong word is nearly always simply not understood.</p>
+<p>There is a small number of commands that can do harm, above all those that delete and overwrite. You will get to know them in this course one at a time, each with its own safety belt. And as an ordinary user, with the <code>$</code> at the end, you can only damage your own things in any case. The caretaker&rsquo;s keys are hanging somewhere else.</p>
+<h3>What you should take with you</h3>
+<ul><li>The terminal is the window, the shell is the program behind it that understands you.</li><li>The prompt tells you who you are, on which computer, and in which folder. Look at the last character: <code>$</code> or <code>#</code>.</li><li>Command, options, arguments, separated by spaces. Quotation marks hold a name with spaces together.</li><li>The shell looks among aliases, functions, builtins, and then in the folders of PATH from left to right.</li><li>Tab, arrow up, Ctrl R and Ctrl C save you most of the typing.</li></ul>
+<p>Something for today: open a real terminal, on your computer or in the practice shell, and use Tab for every single name for ten minutes, even if it is short. Afterwards ask with <code>type</code> where <code>cd</code>, <code>ls</code>, <code>echo</code> and <code>grep</code> come from. If you can explain why one of them had to be a builtin, you have understood the most difficult part of this chapter.</p>
 ''', kw=['shell language', 'fork exec', 'pseudo terminal', 'pts', 'SIGINT', 'ShellCheck', 'Nushell', 'PowerShell'])
 
 K.quiz('e', 'Which program actually understands the commands you type?', ['The terminal', 'The shell', 'The monitor', 'The keyboard driver'], 1, 'The terminal is only a window.', 'The shell (bash, zsh) reads and runs commands. The terminal just shows text.')

@@ -1,0 +1,346 @@
+{
+"as:claims": {
+"go": {
+"sha": "e47e87e59c849d94",
+"wants": [
+"\"ok asha\"",
+"\"method\"",
+"\"audience\"",
+"\"audience\"",
+"\"ok asha\"",
+"\"expired\"",
+"\"issuer\""
+],
+"run": true
+},
+"java": {
+"sha": "ca13a6e35733bfaf",
+"wants": [
+"ok asha",
+"method",
+"audience",
+"audience",
+"ok asha",
+"expired",
+"issuer"
+],
+"run": true
+},
+"javascript": {
+"sha": "c32283cc1fcbbfdb",
+"wants": [
+"\"ok asha\"",
+"\"method\"",
+"\"audience\"",
+"\"audience\"",
+"\"ok asha\"",
+"\"expired\"",
+"\"issuer\""
+],
+"run": true
+},
+"rust": {
+"sha": "f8e0cc3c1a6dff27",
+"wants": [
+"\"ok asha\"",
+"\"method\"",
+"\"audience\"",
+"\"audience\"",
+"\"ok asha\"",
+"\"expired\"",
+"\"issuer\""
+],
+"run": true
+},
+"typescript": {
+"sha": "c94dd88d94c29ee9",
+"wants": [
+"\"ok asha\"",
+"\"method\"",
+"\"audience\"",
+"\"audience\"",
+"\"ok asha\"",
+"\"expired\"",
+"\"issuer\""
+],
+"run": true
+}
+},
+"as:reuse": {
+"go": {
+"sha": "d0d80e6767fe16d1",
+"wants": [
+"[\"ok\",\"ok\"]",
+"[\"ok\",\"reuse\",\"dead\"]",
+"[\"ok\",\"reuse\",\"ok\",\"unknown\"]",
+"[\"unknown\"]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "c37cef7f4053bbc2",
+"wants": [
+"[ok, ok]",
+"[ok, reuse, dead]",
+"[ok, reuse, ok, unknown]",
+"[unknown]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "9bb4aba9b3e3fd0b",
+"wants": [
+"[\"ok\",\"ok\"]",
+"[\"ok\",\"reuse\",\"dead\"]",
+"[\"ok\",\"reuse\",\"ok\",\"unknown\"]",
+"[\"unknown\"]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "5088e38cb05af82b",
+"wants": [
+"[\"ok\", \"ok\"]",
+"[\"ok\", \"reuse\", \"dead\"]",
+"[\"ok\", \"reuse\", \"ok\", \"unknown\"]",
+"[\"unknown\"]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "7466f30da449dd90",
+"wants": [
+"[\"ok\",\"ok\"]",
+"[\"ok\",\"reuse\",\"dead\"]",
+"[\"ok\",\"reuse\",\"ok\",\"unknown\"]",
+"[\"unknown\"]",
+"[]"
+],
+"run": true
+}
+},
+"jwt": {
+"go": {
+"sha": "0e9879d77c9a16b2",
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "247a094e24881676",
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old"
+},
+"javascript": {
+"sha": "915bcbf2b2c893c1",
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "06df3b61e4962d69",
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old"
+},
+"typescript": {
+"sha": "0be11453a38cf804",
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old",
+"run": true,
+"step": true
+}
+},
+"login": {
+"go": {
+"sha": "1d6fc1e64c298291",
+"out": "right password:    200 Welcome.\nwrong password:    401 Name or password is wrong.\nunknown name:      401 Name or password is wrong.\nthe times differ by less than half: true\nseven guesses from one address: [401 401 401 401 401 429 429]\nAsha herself, from her own home: 200 Welcome.\none password, 22 names, one address: 20 refused, 2 stopped"
+},
+"java": {
+"sha": "a69bebb90dada173",
+"out": "right password:    200 Welcome.\nwrong password:    401 Name or password is wrong.\nunknown name:      401 Name or password is wrong.\nthe times differ by less than half: true\nseven guesses from one address: [401, 401, 401, 401, 401, 429, 429]\nAsha herself, from her own home: 200 Welcome.\none password, 22 names, one address: 20 refused, 2 stopped"
+},
+"javascript": {
+"sha": "8a96eac9e964abb5",
+"out": "right password:    200 Welcome.\nwrong password:    401 Name or password is wrong.\nunknown name:      401 Name or password is wrong.\nthe times differ by less than half: true\nseven guesses from one address: [401, 401, 401, 401, 401, 429, 429]\nAsha herself, from her own home: 200 Welcome.\none password, 22 names, one address: 20 refused, 2 stopped"
+},
+"rust": {
+"sha": "bacb3b954da9e327",
+"out": "right password:    200 Welcome.\nwrong password:    401 Name or password is wrong.\nunknown name:      401 Name or password is wrong.\nthe times differ by less than half: true\nseven guesses from one address: [401, 401, 401, 401, 401, 429, 429]\nAsha herself, from her own home: 200 Welcome.\none password, 22 names, one address: 20 refused, 2 stopped"
+},
+"typescript": {
+"sha": "06e52b674022d34b",
+"out": "right password:    200 Welcome.\nwrong password:    401 Name or password is wrong.\nunknown name:      401 Name or password is wrong.\nthe times differ by less than half: true\nseven guesses from one address: [401, 401, 401, 401, 401, 429, 429]\nAsha herself, from her own home: 200 Welcome.\none password, 22 names, one address: 20 refused, 2 stopped"
+}
+},
+"oauth": {
+"go": {
+"sha": "7633baeea1366d6d",
+"out": "the example of RFC 7636: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n1 back in the browser:   302 with a code of 32 characters\n2 code for tokens:       200 [access_token, expires_in, refresh_token, scope, token_type]\n3 the photos:            200 {\"files\":3,\"photos of\":\"asha\"}\n  the mails:             403 {\"error\":\"insufficient_scope\"}\n4 a fresh pair:          200 | new refresh token: true\n  the old one again:     400 {\"error\":\"invalid_grant\",\"why\":\"refresh token used twice\"}\n  the photos now:        401 {\"error\":\"invalid_token\"}\nstolen code, no verifier: 400 {\"error\":\"invalid_grant\",\"why\":\"wrong verifier\"}\na foreign address:        400 {\"error\":\"unknown address, no redirect\"}"
+},
+"java": {
+"sha": "9fe8d96406953b1c",
+"out": "the example of RFC 7636: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n1 back in the browser:   302 with a code of 32 characters\n2 code for tokens:       200 [access_token, expires_in, refresh_token, scope, token_type]\n3 the photos:            200 {\"photos of\":\"asha\",\"files\":3}\n  the mails:             403 {\"error\":\"insufficient_scope\"}\n4 a fresh pair:          200 | new refresh token: true\n  the old one again:     400 {\"error\":\"invalid_grant\",\"why\":\"refresh token used twice\"}\n  the photos now:        401 {\"error\":\"invalid_token\"}\nstolen code, no verifier: 400 {\"error\":\"invalid_grant\",\"why\":\"wrong verifier\"}\na foreign address:        400 {\"error\":\"unknown address, no redirect\"}"
+},
+"javascript": {
+"sha": "a3a5fba4988d6eb5",
+"out": "the example of RFC 7636: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n1 back in the browser:   302 with a code of 32 characters\n2 code for tokens:       200 [access_token, expires_in, refresh_token, scope, token_type]\n3 the photos:            200 {\"photos of\":\"asha\",\"files\":3}\n  the mails:             403 {\"error\":\"insufficient_scope\"}\n4 a fresh pair:          200 | new refresh token: true\n  the old one again:     400 {\"error\":\"invalid_grant\",\"why\":\"refresh token used twice\"}\n  the photos now:        401 {\"error\":\"invalid_token\"}\nstolen code, no verifier: 400 {\"error\":\"invalid_grant\",\"why\":\"wrong verifier\"}\na foreign address:        400 {\"error\":\"unknown address, no redirect\"}"
+},
+"rust": {
+"sha": "81082fb0c258294a",
+"out": "the example of RFC 7636: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n1 back in the browser:   302 with a code of 32 characters\n2 code for tokens:       200 [\"access_token\", \"expires_in\", \"refresh_token\", \"scope\", \"token_type\"]\n3 the photos:            200 {\"files\":3,\"photos of\":\"asha\"}\n  the mails:             403 {\"error\":\"insufficient_scope\"}\n4 a fresh pair:          200 | new refresh token: true\n  the old one again:     400 {\"error\":\"invalid_grant\",\"why\":\"refresh token used twice\"}\n  the photos now:        401 {\"error\":\"invalid_token\"}\nstolen code, no verifier: 400 {\"error\":\"invalid_grant\",\"why\":\"wrong verifier\"}\na foreign address:        400 {\"error\":\"unknown address, no redirect\"}"
+},
+"typescript": {
+"sha": "2825bee503a619c0",
+"out": "the example of RFC 7636: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n1 back in the browser:   302 with a code of 32 characters\n2 code for tokens:       200 [access_token, expires_in, refresh_token, scope, token_type]\n3 the photos:            200 {\"photos of\":\"asha\",\"files\":3}\n  the mails:             403 {\"error\":\"insufficient_scope\"}\n4 a fresh pair:          200 | new refresh token: true\n  the old one again:     400 {\"error\":\"invalid_grant\",\"why\":\"refresh token used twice\"}\n  the photos now:        401 {\"error\":\"invalid_token\"}\nstolen code, no verifier: 400 {\"error\":\"invalid_grant\",\"why\":\"wrong verifier\"}\na foreign address:        400 {\"error\":\"unknown address, no redirect\"}"
+}
+},
+"oidc": {
+"go": {
+"sha": "1e8778ad984f0a5e",
+"out": "first visit:            account 1 (new)\nnew mail address:       account 1\nsame mail, other person: account 2 (new)\nmade for another shop:  refused: made for photo-app\nanother login attempt:  refused: belongs to another login\nyesterday:              refused: too old\nafter a key change:     account 1 | keys fetched 2 times\nsigned by somebody else: refused: signature"
+},
+"java": {
+"sha": "f8704fad9f29e9e3",
+"out": "first visit:            account 1 (new)\nnew mail address:       account 1\nsame mail, other person: account 2 (new)\nmade for another shop:  refused: made for photo-app\nanother login attempt:  refused: belongs to another login\nyesterday:              refused: too old\nafter a key change:     account 1 | keys fetched 2 times\nsigned by somebody else: refused: signature"
+},
+"javascript": {
+"sha": "dcd955306b442673",
+"out": "first visit:            account 1 (new)\nnew mail address:       account 1\nsame mail, other person: account 2 (new)\nmade for another shop:  refused: made for photo-app\nanother login attempt:  refused: belongs to another login\nyesterday:              refused: too old\nafter a key change:     account 1 | keys fetched 2 times\nsigned by somebody else: refused: signature"
+},
+"rust": {
+"sha": "1486feea5194173b",
+"out": "first visit:            account 1 (new)\nnew mail address:       account 1\nsame mail, other person: account 2 (new)\nmade for another shop:  refused: made for photo-app\nanother login attempt:  refused: belongs to another login\nyesterday:              refused: too old\nafter a key change:     account 1 | keys fetched 2 times\nsigned by somebody else: refused: signature"
+},
+"typescript": {
+"sha": "4651876db561d552",
+"out": "first visit:            account 1 (new)\nnew mail address:       account 1\nsame mail, other person: account 2 (new)\nmade for another shop:  refused: made for photo-app\nanother login attempt:  refused: belongs to another login\nyesterday:              refused: too old\nafter a key change:     account 1 | keys fetched 2 times\nsigned by somebody else: refused: signature"
+}
+},
+"passkey": {
+"go": {
+"sha": "14e74ca491c7becf",
+"out": "her phone:                  welcome asha\nthe same answer once more:  refused: challenge unknown or used\nanother phone:              refused: signature\non a page that looks alike: no key for this page"
+},
+"java": {
+"sha": "5db4b4824070f8f8",
+"out": "her phone:                  welcome asha\nthe same answer once more:  refused: challenge unknown or used\nanother phone:              refused: signature\non a page that looks alike: no key for this page"
+},
+"javascript": {
+"sha": "9c044fd8c8ef60c4",
+"out": "her phone:                  welcome asha\nthe same answer once more:  refused: challenge unknown or used\nanother phone:              refused: signature\non a page that looks alike: no key for this page"
+},
+"rust": {
+"sha": "8d62d05f225b28cb",
+"out": "her phone:                  welcome asha\nthe same answer once more:  refused: challenge unknown or used\nanother phone:              refused: signature\non a page that looks alike: no key for this page"
+},
+"typescript": {
+"sha": "622d19fa6c8a6b29",
+"out": "her phone:                  welcome asha\nthe same answer once more:  refused: challenge unknown or used\nanother phone:              refused: signature\non a page that looks alike: no key for this page"
+}
+},
+"passwords": {
+"go": {
+"sha": "07bb4d9bf3253d91",
+"out": "the parts of a stored password: [argon2id, v=19, m=19456,t=2,p=1]\nthe same password twice gives the same text: false | both can be checked: true true\nasha -> false | stored as sha1\n   asha: moved to the new form\nasha -> true | stored as argon2id\nasha -> true | stored as argon2id\n   ben: moved to the new form\nben -> true | stored as argon2id\nArgon2id costs at least 10,000 times as much as SHA-1 here: true\nand one login still takes less than half a second: true"
+},
+"java": {
+"sha": "ed4c9e213b93ce83",
+"out": "the parts of a stored password: [argon2id, v=19, m=19456,t=2,p=1]\nthe same password twice gives the same text: false | both can be checked: true true\nasha -> false | stored as sha1\n   asha: moved to the new form\nasha -> true | stored as argon2id\nasha -> true | stored as argon2id\n   ben: moved to the new form\nben -> true | stored as argon2id\nArgon2id costs at least 10,000 times as much as SHA-1 here: true\nand one login still takes less than half a second: true"
+},
+"javascript": {
+"sha": "0b693c3eaf32c06a",
+"out": "the parts of a stored password: [ 'argon2id', 'v=19', 'm=19456,t=2,p=1' ]\nthe same password twice gives the same text: false | both can be checked: true true\nasha -> false | stored as sha1\n   asha: moved to the new form\nasha -> true | stored as argon2id\nasha -> true | stored as argon2id\n   ben: moved to the new form\nben -> true | stored as argon2id\nArgon2id costs at least 10,000 times as much as SHA-1 here: true\nand one login still takes less than half a second: true"
+},
+"rust": {
+"sha": "49b9a02c402c3530",
+"out": "the parts of a stored password: [\"argon2id\", \"v=19\", \"m=19456,t=2,p=1\"]\nthe same password twice gives the same text: false | both can be checked: true true\nasha -> false | stored as sha1\n   asha: moved to the new form\nasha -> true | stored as argon2id\nasha -> true | stored as argon2id\n   ben: moved to the new form\nben -> true | stored as argon2id\nArgon2id costs at least 10,000 times as much as SHA-1 here: true\nand one login still takes less than half a second: true"
+},
+"typescript": {
+"sha": "269aef62f4dbc7e8",
+"out": "the parts of a stored password: [ 'argon2id', 'v=19', 'm=19456,t=2,p=1' ]\nthe same password twice gives the same text: false | both can be checked: true true\nasha -> false | stored as sha1\n   asha: moved to the new form\nasha -> true | stored as argon2id\nasha -> true | stored as argon2id\n   ben: moved to the new form\nben -> true | stored as argon2id\nArgon2id costs at least 10,000 times as much as SHA-1 here: true\nand one login still takes less than half a second: true"
+}
+},
+"salt": {
+"go": {
+"sha": "d31ae8d6c3ef22dc",
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ben, carl]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "6c877f0e8f1c2218",
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ben, carl]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "df3551cd11ee1eef",
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "cf1a9eb0085d5b81",
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [\"ben\", \"carl\"]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e"
+},
+"typescript": {
+"sha": "637cad8541488283",
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
+}
+},
+"session": {
+"go": {
+"sha": "f54581bbd055228f",
+"out": "before the login:  401 {\"error\":\"please log in\"}\nlogin:             200 {\"hello\":\"asha\"} | the old number was kept: false\nthe cookie:        43 characters | Path=/; HttpOnly; Secure; SameSite=Lax\norders:            200 {\"orders of\":\"asha\"}\na foreign page:    403 {\"error\":\"foreign page\"}\nsessions of asha:  2 | the store knows the number itself: false\nlogout everywhere: 200 {\"bye\":\"asha\"}\nthe laptop now:    401 {\"error\":\"please log in\"}"
+},
+"java": {
+"sha": "565d1d58a0d70353",
+"out": "before the login:  401 {\"error\": \"please log in\"}\nlogin:             200 {\"hello\": \"asha\"} | the old number was kept: false\nthe cookie:        43 characters | Path=/; Secure; HttpOnly; SameSite=Lax\norders:            200 {\"orders of\": \"asha\"}\na foreign page:    403 {\"error\": \"foreign page\"}\nsessions of asha:  2 | the store knows the number itself: false\nlogout everywhere: 200 {\"bye\": \"asha\"}\nthe laptop now:    401 {\"error\": \"please log in\"}"
+},
+"javascript": {
+"sha": "858c915e26600711",
+"out": "before the login:  401 {\"error\":\"please log in\"}\nlogin:             200 {\"hello\":\"asha\"} | the old number was kept: false\nthe cookie:        43 characters | Path=/; Secure; HttpOnly; SameSite=Lax\norders:            200 {\"orders of\":\"asha\"}\na foreign page:    403 {\"error\":\"foreign page\"}\nsessions of asha:  2 | the store knows the number itself: false\nlogout everywhere: 200 {\"bye\":\"asha\"}\nthe laptop now:    401 {\"error\":\"please log in\"}"
+},
+"rust": {
+"sha": "fc56c57efc2245b1",
+"out": "before the login:  401 {\"error\":\"please log in\"}\nlogin:             200 {\"hello\":\"asha\"} | the old number was kept: false\nthe cookie:        43 characters | Path=/; Secure; HttpOnly; SameSite=Lax\norders:            200 {\"orders of\":\"asha\"}\na foreign page:    403 {\"error\":\"foreign page\"}\nsessions of asha:  2 | the store knows the number itself: false\nlogout everywhere: 200 {\"bye\":\"asha\"}\nthe laptop now:    401 {\"error\":\"please log in\"}"
+},
+"typescript": {
+"sha": "83dcf3ff60248334",
+"out": "before the login:  401 {\"error\":\"please log in\"}\nlogin:             200 {\"hello\":\"asha\"} | the old number was kept: false\nthe cookie:        43 characters | Path=/; Secure; HttpOnly; SameSite=Lax\norders:            200 {\"orders of\":\"asha\"}\na foreign page:    403 {\"error\":\"foreign page\"}\nsessions of asha:  2 | the store knows the number itself: false\nlogout everywhere: 200 {\"bye\":\"asha\"}\nthe laptop now:    401 {\"error\":\"please log in\"}"
+}
+},
+"totp": {
+"go": {
+"sha": "8a07512b6c9d2ed0",
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4263569957de8bbe",
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "adc7f3c3746d8a7e",
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "22c1c73ed52b97d9",
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false"
+},
+"typescript": {
+"sha": "2c0ec61c90503848",
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
+}
+}
+}

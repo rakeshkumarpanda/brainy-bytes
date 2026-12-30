@@ -1,0 +1,38 @@
+//== java
+@ask boolean check(String thing, String person) {
+@fact     for (var fact : factsAbout(thing)) {
+@hit         if (fact.who().equals(person)) return true;
+@group         if (fact.isGroupOrFolder())
+@rec             if (check(fact.who(), person)) return true;
+@fact     }
+@no     return false;
+@ask }
+//== typescript
+@ask function check(thing: string, person: string): boolean {
+@fact   for (const fact of factsAbout(thing)) {
+@hit     if (fact.who === person) return true;
+@group     if (isGroupOrFolder(fact.who))
+@rec       if (check(fact.who, person)) return true;
+@fact   }
+@no   return false;
+@ask }
+//== go
+@ask func check(thing, person string) bool {
+@fact 	for _, fact := range factsAbout(thing) {
+@hit 		if fact.Who == person { return true }
+@group 		if isGroupOrFolder(fact.Who) {
+@rec 			if check(fact.Who, person) { return true }
+@group 		}
+@fact 	}
+@no 	return false
+@ask }
+//== rust
+@ask fn check(thing: &str, person: &str) -> bool {
+@fact     for fact in facts_about(thing) {
+@hit         if fact.who == person { return true; }
+@group         if is_group_or_folder(&fact.who) {
+@rec             if check(&fact.who, person) { return true; }
+@group         }
+@fact     }
+@no     false
+@ask }

@@ -1,0 +1,46 @@
+//== java
+Page click(Browser browser, String link) {   // in the browser
+@mem     if (browser.memory.containsKey(link) && !expired(link)) {
+@mem         return go(browser.memory.get(link));
+@mem     }
+@ask     Answer answer = askServer(link);
+@keep     if (mayBeKept(answer.status(), answer.headers())) {
+@keep         browser.memory.put(link, answer.target());
+@keep     }
+@go     return go(answer.target());
+}
+//== typescript
+// in the browser
+async function click(browser: Browser, link: string) {
+@mem   if (browser.memory.has(link) && !expired(link)) {
+@mem     return go(browser.memory.get(link)!);
+@mem   }
+@ask   const { status, target, headers } = await askServer(link);
+@keep   if (mayBeKept(status, headers)) {
+@keep     browser.memory.set(link, target);
+@keep   }
+@go   return go(target);
+}
+//== go
+func (b *Browser) Click(link string) Page { // in the browser
+@mem 	if target, ok := b.memory[link]; ok && !b.expired(link) {
+@mem 		return b.visit(target)
+@mem 	}
+@ask 	status, target, headers := askServer(link)
+@keep 	if mayBeKept(status, headers) {
+@keep 		b.memory[link] = target
+@keep 	}
+@go 	return b.visit(target)
+}
+//== rust
+fn click(&mut self, link: &str) -> Page {    // in the browser
+@mem     if let Some(target) = self.memory.get(link)
+@mem         && !self.expired(link) {
+@mem         return visit(target);
+@mem     }
+@ask     let answer = ask_server(link);
+@keep     if may_be_kept(answer.status, &answer.headers) {
+@keep         self.memory.insert(link.into(), answer.target.clone());
+@keep     }
+@go     visit(&answer.target)
+}

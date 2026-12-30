@@ -70,39 +70,72 @@ print(f"each frame still takes {serial:.0f} ms from camera to screen (the latenc
 ''')
 
 K.lesson('what', 'Cameras that understand what they see', f'''
-{talk('Edge vision means the camera or a small box next to it understands the picture itself. A doorbell knows a parcel from a person, a car keeps its lane, a supermarket camera notices an empty shelf, a factory camera spots a scratched part, a drone follows a cyclist. Sending every frame to the cloud would need huge bandwidth, add delay and raise privacy worries, so the model runs on the device and only results, such as the count of people, leave it.')}
+<h3>A doorman who describes and does not film</h3>
+<p>At the entrance of a building there are two kinds of doormen. The first films everybody and sends the film to head office, where somebody watches it. The second looks for themselves and writes in the evening, &ldquo;Today 412 people came in, most of them between 8 and 9.&rdquo; The head office learns what it wants to know. And nobody&rsquo;s face has left the entrance.</p>
+<p>Edge vision is the second doorman. The camera, or a small box next to it, understands the picture itself. Only the result goes out.</p>
 {wwh('Edge vision runs detection, segmentation, pose or tracking models on cameras, phones, boards or small boxes near the camera.',
      'Real time answers, little bandwidth, privacy, and it keeps working when the network does not.',
      'Choose a small model family, export it to the runtime of your hardware, build the whole pipeline from camera to output, and measure frames per second and latency on the device.')}
+<h3>Why not simply send the video</h3>
+<p>Let us calculate for a supermarket with 20 cameras. A compressed video in good quality needs about 4 megabits per second. Twenty of them are 80, day and night. That is 864 gigabytes a day. Many shops do not even have a connection that manages this. If only &ldquo;shelf 7 is empty&rdquo; is sent, it is a few kilobytes a day.</p>
+<p>The second reason is time. A machine that punches out metal parts has to stop if a hand is in the way. It cannot wait for an answer from the internet. The third is people. Nobody likes the idea that a film of their shopping is lying on somebody else&rsquo;s computer. If the picture is deleted after 30 milliseconds and only a number remains, this is easier to explain, and in many countries easier to justify in law as well.</p>
 {budget([
     ['Raspberry Pi 5 with AI HAT+', 'Hailo-8L (13 TOPS) or Hailo-8 (26 TOPS)', '4 to 16 GB', 'About 10 W for the whole board', 'YOLO class detectors at video rates'],
     ['Raspberry Pi AI Camera', 'Sony IMX500 sensor with AI inside', 'Small, on the sensor', 'Very low', 'Tiny detectors and classifiers on the sensor itself'],
     ['NVIDIA Jetson Orin Nano Super', '67 TOPS GPU and accelerators', '8 GB shared', '7 to 25 W', 'Several camera streams, segmentation, tracking'],
     ['Phone', 'GPU and NPU', 'Shared with apps', 'Battery', 'Face, hand and object tasks with MediaPipe']])}
+<p>Compare the first two lines of the table. The first is a small computer with an additional chip for a normal camera. In the second the network sits inside the image sensor itself, directly behind the lens. The picture does not have to be carried anywhere at all. From outside only the information comes, &ldquo;there is a person at the left&rdquo;. The third is for harder cases, several cameras at the same time. It needs up to 25 watts, so it needs a socket and a fan.</p>
 ''', kw=['edge vision', 'smart camera', 'object detection', 'segmentation', 'pose', 'Jetson', 'Raspberry Pi AI HAT', 'Hailo', 'IMX500'])
 
 K.lesson('models', 'Small, fast vision models', f'''
-{talk('For detection, the YOLO family is the common choice on devices, with sizes from nano to extra large. Ultralytics released YOLO26 on 14 January 2026 with edge in mind: it predicts the final boxes directly, so the separate non maximum suppression step is no longer needed, and it drops a layer called DFL that made export to some chips hard. Ultralytics claims up to 43 percent faster CPU inference. Its tools export to ONNX, TensorRT, OpenVINO, LiteRT, Core ML and NCNN. For ready made phone features, MediaPipe Tasks gives object detection, face and hand landmarks and more with a few lines of code.')}
+<h3>What do you want to know</h3>
+<p>Before you look for a model, formulate the question. There are four kinds, and each is more laborious than the one before.</p>
+<p>&ldquo;What is in the picture?&rdquo; One word for the whole picture, that is classification. For checking a screw, right or broken, this is enough. &ldquo;What is where?&rdquo; A box around every thing, that is detection. &ldquo;Exactly which dots belong to it?&rdquo; That is segmentation, for example to cut out a person from the background. &ldquo;How are they standing?&rdquo; Points on shoulders, elbows, knees, that is pose estimation.</p>
+<p>Beginners almost always take detection, because the boxes look nice. If you only want to know whether a parking space is free, cut the space out of the picture and classify it: free or occupied. This is ten times cheaper and more exact.</p>
+<h3>The YOLO family</h3>
+<p>For detection most people take a model from the YOLO family. The name means &ldquo;you only look once&rdquo;. Older methods looked at the picture thousands of times, piece by piece. This one looks once and says all the boxes together. There are several sizes, from nano to extra large.</p>
+<p>In January 2026 YOLO26 appeared, which was made for small devices. It no longer needs a certain step for tidying up afterwards, which you will meet in the next lesson. This is good because many NPUs cannot do this step.</p>
 {tradeoff([
     ['Nano or small model', 'Real time on small boards', 'Misses small or rare objects more often'],
     ['Bigger input size (for example 960 instead of 640)', 'Sees small objects', 'About twice the work for 1.5 times the side'],
     ['NMS free model', 'Simpler, faster post processing, easier export', 'Newer, check support in your toolchain'],
     ['MediaPipe Tasks', 'Ready made, tested on phones', 'Fixed set of tasks and models']])}
+<p>Look at the second line, since it answers the most frequent question. &ldquo;My model does not see small things. Do I need a larger one?&rdquo; Usually not. You need a larger picture. Let us calculate: a parcel is 60 dots wide in a picture with 1,920. At 640 it is 20 dots, at 960 it is 30. The work grows with the area: (960 ÷ 640)² = 2.25. So for a bit more than twice the work the parcel becomes one and a half times as large for the model.</p>
+<p>There is a cheaper trick. If the parcels always lie in the lower right corner, cut out this corner and give it to the model at full size. The rest of the picture is only a wall.</p>
 {see('edge-ai', 'ea-mobilenet', 'Efficient backbones', 'Small models 1.1 explains the building blocks these detectors use.')}
+<h3>A choice with real numbers</h3>
+<p>A town wants to count how many bicycles use a new path. There is a small computer with a chip of 13 TOPS on the lamp post, and it needs its electricity from a solar panel.</p>
+<p>Three sizes are tried out with 300 pictures from the real camera. The nano version finds 88 per cent of the bicycles and manages 60 pictures per second. The small one 93 per cent at 35. The medium one 95 at 14. One does not need more than 10 pictures per second, since a bicycle takes three seconds to cross the picture. So all three are fast enough.</p>
+<p>Then somebody asks what the question really was. The town wants to know whether it is 200 or 2,000 bicycles a day. An error of 7 per cent does not matter for this. But it makes a difference whether the solar panel has to deliver 4 watts or 9. So they take the small one, and let it run at only 8 pictures per second. In between the chip sleeps. The right choice was not the best model but the one that is good enough and saves electricity.</p>
 ''', kw=['YOLO', 'YOLO26', 'NMS free', 'DFL', 'Ultralytics export', 'MediaPipe Tasks', 'input size', 'nano model'])
 
 K.lesson('pre', 'Before and after the model', f'''
-{talk('A camera gives a 1920 by 1080 picture, but the model wants a 640 by 640 square. Stretching would squash faces, so we letterbox: shrink the picture keeping its shape and add grey bars. After the model, every box must be mapped back to camera pixels with the same scale and padding. Most detectors also give many overlapping boxes for one object. Non maximum suppression, NMS, keeps the box with the highest score and removes the others that overlap it more than a threshold, measured by intersection over union, IoU. Newer NMS free models such as YOLO26 skip this step.')}
+<h3>Getting into the frame</h3>
+<p>You have a photo in landscape format and a square frame. You can stretch the photo until it fits, and then everybody has a thin face. Or you make it smaller until the width fits, and put grey strips above and below. The faces stay right.</p>
+<p>The model wants 640 by 640. The camera gives 1,920 by 1,080. The second way is called letterbox.</p>
 {run('letterbox')}
+<p>Follow the numbers. 640 ÷ 1,920 = 0.3333. The height becomes 1,080 × 0.3333 = 360. 280 are missing, so 140 at the top and 140 at the bottom.</p>
+<p>Now the model finds something: a box from (200, 220) to (300, 400). These are places in the square picture. On the screen you want to draw it in the large one. So go back: x is 200 ÷ 0.3333 = 600. With y you first have to take away the strip: (220 − 140) ÷ 0.3333 = 240. If you forget to subtract the 140, all the boxes hang too low. You will see this mistake in your own first project, and then you will think of this paragraph.</p>
+<h3>Six people shout &ldquo;cat&rdquo;</h3>
+<p>If you ask a class what is in the picture, not one child answers but ten, all at once. Everybody means the same cat. A detector does exactly this. For one cat it gives several boxes, slightly shifted.</p>
+<p>So one has to tidy up. For this you need a measure of whether two boxes mean the same thing.</p>
 {fx('Intersection over union', 'IoU = ' + frac('area of overlap', 'area of union'), '1 means the same box, 0 means no overlap.', key=True)}
+<p>IoU is the overlap divided by everything that both cover together. An example: two boxes of 10 by 10, one shifted by 2 to the right. The overlap is 8 × 10 = 80. Together they cover 100 + 100 − 80 = 120. 80 ÷ 120 = 0.67. So quite similar. Two boxes that do not touch have 0, and two identical ones have 1.</p>
 {viz('eanms')}
+<p>The rule is called non maximum suppression, NMS, and it is simple. Take the box with the highest score. Delete all the others that overlap it by more than 0.5. Take the next best of the rest, and do the same. In the animation there are six boxes. The first with 0.92 stays, and two disappear, with 0.66 and 0.76 overlap. Then the one with 0.8 stays, and one disappears. Then there is one more with 0.35. So there are three left.</p>
+<p>Move the control for the IoU to 0.9. Now almost nothing is similar enough any more, and the double boxes stay. Then very low, 0.1. Now two different cats that sit close together would become one. So there is no perfect value. In a crowd you take a higher one, and with single objects a lower one.</p>
 {run('nms')}
+<p>The program shows the same as numbers: with 0.5 two boxes remain, with 0.9 all five.</p>
 {gotcha('Forgetting to map boxes back through the letterbox. The boxes then sit in the wrong place, shifted by the padding, and everyone blames the model.')}
 ''', kw=['letterbox', 'resize', 'normalise', 'NMS', 'non maximum suppression', 'IoU', 'intersection over union', 'post processing', 'box mapping'])
 
 K.lesson('pipeline', 'Pipelines, streams and tracking', f'''
-{talk('To reach a high frame rate, do not run capture, model and drawing one after another. Run them as a pipeline: while the model works on frame 2, the camera already grabs frame 3 and the screen draws frame 1. The slowest stage then sets the frame rate, though each frame still takes the full time from camera to screen. On Jetson, NVIDIA’s DeepStream builds such pipelines for many cameras at once on top of GStreamer. Tracking adds memory across frames: a tracker such as SORT links each new box to an object seen before, so you can count people crossing a line, and you can even run the detector on every second frame and let the tracker fill the gaps.')}
+<h3>The car wash</h3>
+<p>In a car wash three cars are inside at the same time. While one is being dried, the second is being washed, and the third is being soaped. Every car needs ten minutes, and still a clean one comes out every three to four.</p>
+<p>If a camera works one step after another, it takes a picture, calculates, draws, and only then takes the next one. Meanwhile two of three helpers are always idle.</p>
 {run('pipeline')}
+<p>In the program the three steps together need 33 milliseconds, and the slowest of them 22. One after the other that makes 30 pictures per second. As a car wash it is 45, since every 22 milliseconds one is finished. The slowest station sets the pace. If you want to become faster, you have to improve precisely that one. Making one of the others faster brings nothing at all.</p>
+<p>But notice the last line. Each single picture still takes 33 milliseconds from the camera to the screen. The car wash does not make washing any faster. For counting people this does not matter. For a robot that has to dodge, it is the only thing that counts. So always ask: do I need many pictures, or do I need them soon?</p>
 {steps('An edge camera pipeline', [
     'Decode the video on the hardware decoder, not the CPU.',
     'Resize and letterbox on the GPU when possible.',
@@ -110,10 +143,18 @@ K.lesson('pipeline', 'Pipelines, streams and tracking', f'''
     'Decode boxes, apply NMS if the model needs it, map boxes back.',
     'Track objects across frames and apply the business rule, such as counting.',
     'Send only events or counts, not video, to the server.'])}
+<h3>A memory across pictures</h3>
+<p>A detector has no memory. In each picture it sees everything for the first time. If a person is in 300 pictures, it reports 300 times &ldquo;person&rdquo;. If you count these, you have 300 visitors.</p>
+<p>A tracker connects them. It notices where somebody was and in which direction they were walking. In the next picture it looks for the box that is closest to the expected place. This is how the person gets a number, say 17, and keeps it. If 17 crosses a line on the floor, you count one more.</p>
+<p>This also saves work. A person moves perhaps 5 dots from one picture to the next. The tracker can guess that. So let the detector run only for every second or third picture, and let the tracker fill the gaps. From one device that manages one camera you then get one for two or three.</p>
+<p>It becomes difficult if two people meet and cover each other. Then the tracker sometimes swaps the numbers. For counting this is usually no problem. If you absolutely have to know who is who, you need more, and you should ask first whether you are allowed to know it at all.</p>
+<h3>The night is different</h3>
+<p>One thing is forgotten in almost every project. The model was tested during the day. At night the camera makes the exposure time longer, and moving things become blurred. Rain leaves streaks on the lens, and a spider builds its web directly in front of it, because insects come to the light.</p>
+<p>So plan for a sign of life. Once an hour the box reports: average brightness, number of detections, temperature, time per picture. If a camera that otherwise counts 80 bicycles an hour suddenly counts zero at noon, then somebody should go and look. In most cases it is the spider.</p>
 ''', kw=['pipelining', 'throughput', 'latency', 'DeepStream', 'GStreamer', 'tracking', 'SORT', 'multiple streams', 'hardware decoder'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs a YOLO demo on a webcam. A student exports a model to their board’s runtime, letterboxes and maps boxes correctly, and measures frames per second. A professional builds multi camera pipelines with tracking, quantised models and remote updates, and checks accuracy on their own scenes. An expert designs detectors and compilers for new vision chips.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Run a webcam demo with a small detector.</p>',
     '<p>Export, letterbox, NMS, IoU, frames per second on a board.</p>',
@@ -121,9 +162,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>New detector designs and vision accelerators.</p>')}
 {grow('Run a demo.', 'Ship an edge camera product.', 'Design detectors and chips.')}
 {deep('why NMS is hard for NPUs', '<p>NMS is a loop whose length depends on the data: how many boxes, how many overlap. NPUs love fixed size, regular maths. So NMS usually falls back to the CPU, which splits the graph. Models that predict one box per object directly remove that split.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;In the test pictures it had 95 per cent, so it works with my camera too.&rdquo; The test pictures were sharp, bright and taken at eye level. Your camera hangs at a height of three metres, looks down from above, and at 5 o&rsquo;clock the sun shines into it. Collect 200 pictures from your real camera at different times of day and test with these. It is often much less, and a few hundred of these pictures for further training usually bring it back.</p>
 ''', kw=['beginner', 'expert', 'NMS on NPU'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>A camera gives 1,280 by 720, and the model wants 320 by 320. Calculate the scale, the new height and the strips. (0.25, 180, and 70 at the top and at the bottom.) The model reports a box from (80, 120) to (160, 200). Where is it in the original? (320, 200) to (640, 520). Then calculate the IoU of two boxes of 10 by 10, one shifted by 5: 50 ÷ 150 = 0.33. If everything is right, you can build a camera application without the boxes hanging in the wrong place.</p>
 {recap([
     '<b>Edge vision</b>: understanding frames on the camera or a nearby board. Real time, private, little bandwidth.',
     '<b>Hardware</b>: Raspberry Pi with Hailo AI HAT+, IMX500 AI Camera, Jetson Orin Nano Super (67 TOPS), phones.',

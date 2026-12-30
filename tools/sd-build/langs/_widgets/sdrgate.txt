@@ -1,0 +1,52 @@
+//== java
+@sub if (firstMemberOf(room)) {
+@sub2     bus.subscribe(room);
+@sub }
+
+@recv var message = line.receive();
+@pub bus.publish(room, message);
+
+@hear for (var message : bus.listen()) {
+@look     for (var line : myLines.get(message.room())) {
+@send         line.queue(message);
+@look     }
+@hear }
+//== typescript
+@sub if (firstMemberOf(room)) {
+@sub2   await bus.subscribe(room);
+@sub }
+
+@recv const message = await line.receive();
+@pub await bus.publish(room, message);
+
+@hear for await (const message of bus.listen()) {
+@look   for (const line of myLines.get(message.room) ?? []) {
+@send     line.queue(message);
+@look   }
+@hear }
+//== go
+@sub if firstMemberOf(room) {
+@sub2 	bus.Subscribe(room)
+@sub }
+
+@recv message := line.Receive()
+@pub bus.Publish(room, message)
+
+@hear for message := range bus.Listen() {
+@look 	for _, line := range myLines[message.Room] {
+@send 		line.Queue(message)
+@look 	}
+@hear }
+//== rust
+@sub if first_member_of(&room) {
+@sub2     bus.subscribe(&room).await?;
+@sub }
+
+@recv let message = line.receive().await?;
+@pub bus.publish(&room, &message).await?;
+
+@hear while let Some(message) = bus.next().await {
+@look     for line in &my_lines[&message.room] {
+@send         line.queue(message.clone());
+@look     }
+@hear }

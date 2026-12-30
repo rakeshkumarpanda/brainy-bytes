@@ -53,14 +53,23 @@ for name, evidence, tool in projects:
 ''')
 
 K.lesson('what', 'Careers in edge AI', f'''
-{talk('Every phone, car, camera, watch and laptop now ships with some AI inside, and someone has to make each model small, fast and safe enough to run there. That work needs people who understand both machine learning and the limits of real hardware: memory, battery, heat and time. It is a field where a data scientist who learns about chips, or an embedded engineer who learns about models, becomes very valuable. You do not need to know everything on day one. Most people come in from one side and grow into the other.')}
+<h3>The interpreter between two villages</h3>
+<p>There are two villages, and they do not understand each other. In one live the people who train models. They talk about accuracy, layers and data. In the other live the people who build devices. They talk about milliwatts, registers and temperature. When a product is to be made, they sit at one table, and each side thinks that the other is making it unnecessarily complicated.</p>
+<p>Then somebody comes in who speaks both languages. They say to one side, &ldquo;Your model needs 90 megabytes at the peak, and the chip has 64. If we take the third layer out, it fits.&rdquo; And to the other, &ldquo;If you give me 8 more megabytes, I can leave the accuracy as it is.&rdquo; After an hour everything is settled. Such a person is worth a great deal to every company, and there are not many of them.</p>
 {wwh('People who make AI run well on phones, cars, cameras, microcontrollers and PCs.',
      'Products need private, instant, offline and cheap AI, and the cloud cannot always give that.',
      'By combining ML skills with systems and hardware skills, and proving them with measured projects.')}
+<h3>Where these people are needed</h3>
+<p>Telephones, cars, watches, cameras, hearing aids, tractors, laptops. In all of them there is some AI by now, and for each of them somebody has to make it small, quick and economical. This work exists at the makers of telephones and chips. It exists just as much at a company with 30 people that makes scales for supermarkets and wants them to recognise apples.</p>
+<p>You do not have to master both languages perfectly on your first day. Almost everybody comes from one of the villages and learns the other language with time. If you train models, get yourself a small board for 30 dollars. If you programme devices, train a small network. The first steps into the other village are the ones that have the greatest effect.</p>
+<h3>A normal Tuesday</h3>
+<p>What does somebody in this profession do all day? At nine, a look at the numbers: last night version 4.2 went to 5 per cent of the devices, and everything is green. At half past nine a colleague comes along who has trained a new model. It is 3 points better and twice as slow. You run it through the profiler together. Two layers use 60 per cent of the time, since they do not run on the NPU. You suggest a different activation, and they train again overnight.</p>
+<p>In the afternoon you sit in front of an old telephone that crashes. After two hours you find it: the picture from this camera has a different order of colours, and somewhere somebody reads beyond the end of the memory. You write four lines, and a test so that it never happens again. At five you explain to the head of the product why 60 pictures per second are not possible on the cheap model, and suggest 20 with a smooth transition. Everyone is satisfied.</p>
+<p>A bit of detective work, a bit of craft, a lot of talking. If you like the sound of this day, you are in the right place.</p>
 ''', kw=['edge AI careers', 'on-device AI jobs', 'embedded ML career'])
 
 K.lesson('roles', 'The main roles', f'''
-{talk('An on-device ML engineer takes a trained model and makes it fit: picking a small architecture, quantising, converting and measuring on real devices. An embedded ML engineer works on tiny boards with kilobytes of memory, writing C or C++ around TinyML runtimes. An ML compiler or kernel engineer works one level lower, writing the code that makes an NPU or GPU run each operator fast. A mobile ML developer builds apps for Android and iOS that use LiteRT, Core ML or on-device language models. An edge MLOps engineer ships, watches and updates models across fleets of devices. Researchers invent new small models, compression methods and training methods such as federated learning.')}
+<h3>Six chairs around the table</h3>
 {table(['Role', 'Main chapters in this subject', 'Typical background'], [
     ['On-device ML engineer', 'Small models, Compression, ONNX and runtimes', 'ML engineer, data scientist'],
     ['Embedded ML engineer', 'TinyML, budgets, quantisation', 'Embedded or firmware engineer'],
@@ -68,40 +77,72 @@ K.lesson('roles', 'The main roles', f'''
     ['Mobile ML developer', 'Phones, local LLMs, vision', 'Android or iOS developer'],
     ['Edge MLOps engineer', 'Hybrid, MLOps on fleets, security', 'DevOps, MLOps or backend engineer'],
     ['Researcher', 'NAS, distillation, federated learning', 'Masters or PhD in ML']])}
+<p>Read the table not as a list but as a table with six chairs. Then ask yourself where you would like to sit.</p>
+<p>The first gets a finished model and makes it fit. Their day consists of converting, measuring, looking for the layer that causes trouble. The second works with tiny boards and writes C or C++. They are happy about a kilobyte that they have saved. The third works deep inside, on the programs that carry out a single layer on a chip as fast as possible. This is the most demanding chair, and the one with the fewest applicants. The fourth builds the app that people hold in their hands. The fifth sees to it that a million devices get the right version and that nobody notices. The sixth invents new methods, usually after many years at a university.</p>
+<h3>Where do you fit</h3>
 {run('match')}
+<p>The program compares four abilities with what each role needs, on a scale from 0 to 5. Only what is missing is counted. If you have more than necessary, it neither helps nor harms. In the example somebody has 4 for ML, 3 for systems, 2 for hardware and 4 for mobile. For the mobile developer only 1 is missing. For the compiler engineer 5.</p>
 {viz('eacareer')}
+<p>Set the controls to your own values in the animation. Be honest, since nobody sees it. As a rough guide: 1 means &ldquo;I have heard of it&rdquo;, 3 means &ldquo;I have finished something with it&rdquo;, 5 means &ldquo;others ask me&rdquo;. Then go through the steps and look at which gap is the smallest.</p>
+<p>A small gap does not automatically mean that it is the right thing for you. If you find boards boring, it is of no use that you would fit there. Take the smallest gap among those that you would enjoy.</p>
 ''', kw=['on-device ML engineer', 'embedded ML engineer', 'ML compiler engineer', 'NPU kernel engineer', 'mobile ML developer', 'edge MLOps', 'roles'])
 
 K.lesson('skills', 'Skills and how to learn them', f'''
-{talk('Three groups of skills matter. First, machine learning: training, evaluating and choosing models, which the Deep Learning subject teaches. Second, systems: Python and C or C++, how memory and caches work, profiling, and reading a model graph. Third, hardware sense: what CPUs, GPUs and NPUs are good at, and how power and heat change speed. Good free and paid courses exist. The HarvardX Professional Certificate in Tiny Machine Learning on edX has three courses: Fundamentals of TinyML, Applications of TinyML and Deploying TinyML, and Harvard also offers a follow on program on running TinyML at scale. Edge Impulse teaches Introduction to Embedded Machine Learning on Coursera. Song Han’s lab at MIT runs course 6.5940 on efficient deep learning, with past lectures online. The open textbook Machine Learning Systems by Vijay Janapa Reddi, at mlsysbook.ai, covers the whole picture. Check each course page for its current dates and fees.')}
+<h3>Three legs of a stool</h3>
+<p>A stool with two legs falls over. Here too there are three.</p>
+<p>The first is machine learning. You need not invent new networks. But you should be able to train one, judge honestly how good it is, and notice when it is only learning by heart. The second is systems: Python, and in addition some C or C++. How does memory work? Why is it slow to jump back and forth in it? How do you find out where the time goes? The third is a feeling for hardware: what is easy for an NPU, what is not, and what happens when it becomes warm. You can acquire this one only with devices in your hand.</p>
+<p>Which leg is shortest with you? Begin there. Many people like to go on learning what they can already do, because it feels good.</p>
 {table(['Resource', 'From', 'Best for'], [
     ['Professional Certificate in Tiny Machine Learning', 'HarvardX on edX', 'TinyML from basics to deploying on a board'],
     ['Introduction to Embedded Machine Learning', 'Edge Impulse on Coursera', 'A hands-on start with sensors and boards'],
     ['6.5940 efficient deep learning', 'MIT, Song Han’s lab', 'Quantisation, pruning, NAS, efficient LLMs'],
     ['Machine Learning Systems (open book)', 'mlsysbook.ai', 'The whole ML systems picture, free to read']])}
+<h3>How to learn from these without getting lost</h3>
+<p>Do not take all four. Take one, and finish it. If you come from programming devices, the first or second is a good way in. If you already know about models, take the third. The fourth is a book to which you can keep coming back. Prices and dates change, so look at the page of the provider before you plan.</p>
+<p>And a rule that is worth more than any course: for every hour of watching, two hours of doing. When you hear about quantising, quantise something the same evening. It will not work at first. You will spend an hour looking for a mistake, and it was the order of the colour channels. You will never forget this hour, and the lecture you will.</p>
 {see('deep-learning', 'dl-training', 'Training deep networks', 'The model building skills every edge AI role needs first.')}
 ''', kw=['skills', 'courses', 'HarvardX TinyML', 'edX', 'Coursera', 'Edge Impulse', 'MIT 6.5940', 'mlsysbook', 'learning path'])
 
 K.lesson('portfolio', 'Building a portfolio with numbers', f'''
-{talk('In edge AI, the proof is in the numbers. A hiring manager wants to see that you measured size, speed, memory, battery and accuracy on a real device, and that you made a sensible trade. Four small projects cover the field well: a quantised classifier running in the browser, a keyword spotter on a microcontroller, a local chat app with a small language model, and an object detector on a phone. For each, write a short report: the goal, the budget, what you tried, a table of before and after numbers, and the limits. Put the code on GitHub with steps that anyone can repeat.')}
+<h3>Show the table and not the certificate</h3>
+<p>Two people apply. The first writes, &ldquo;Completed five courses on edge AI.&rdquo; The second writes, &ldquo;Bird recogniser for a telephone from 2020. 24 megabytes became 5.8, 61 milliseconds became 14, the accuracy fell from 91.4 to 90.9. Here is the table, here is the code, and here is what did not work.&rdquo; Who gets invited is clear.</p>
+<p>In this field numbers are the proof. Not large ones but honest ones.</p>
 {run('portfolio')}
+<p>The program names four projects, and for each it says what should be in the report. Do not do all four. Two that are finished and written up properly are better than four that are half done.</p>
 {steps('A project in five steps', [
     'Pick a narrow task and set a budget for size, latency and accuracy.',
     'Build a baseline and measure it on the target device.',
     'Shrink it: smaller model, quantisation, pruning or distillation.',
     'Measure again with the same method: median, p99, memory, energy.',
     'Write the report with a before and after table and the limits.'])}
+<h3>What a good report looks like</h3>
+<p>One page is enough. At the top a sentence about what it is for. Then the budget: how large, how fast, on which device. Then a table with a row for each attempt. Then a paragraph with the title &ldquo;What did not work&rdquo;. This paragraph is the one that experienced people read first, since it shows whether you really did it. &ldquo;Pruning brought nothing, because the runtime does not skip zeros. I should have looked that up before.&rdquo; Somebody who writes this has learned something.</p>
+<p>And right at the end the instructions with which somebody else can repeat it. Ask a friend to try them. The first three things that they ask you belong in the text.</p>
 {gotcha('Showing only accuracy from a notebook. Edge roles are about the device. Always include numbers measured on the real hardware, with the method you used.')}
+<h3>An example of a first project</h3>
+<p>You have a telephone and a free weekend. Take the finished digits model from the chapter on the browser, and look for something of your own: recognising whether the cap is on a pen, or whether the window is open. Take 150 photos for each of the two cases. Train a small finished network further with them, this takes ten minutes on a rented computer. Convert it, make it int8, and put it on a simple web page.</p>
+<p>Then measure on two devices and write the page. On Sunday evening you have something with an address on the internet that anybody can try out. It is not impressive in the sense of large. It is complete, and that is much rarer.</p>
 ''', kw=['portfolio', 'projects', 'benchmark report', 'GitHub', 'measured results'])
 
 K.lesson('interview', 'Getting ready for interviews', f'''
-{talk('Edge AI interviews often mix four kinds of questions. Concept questions ask you to explain quantisation, pruning or why an operator falls back to the CPU. Number questions ask you to work out model size, memory or frame budget on a whiteboard. Design questions ask how you would ship, say, a wake word or a camera feature to millions of devices. Coding questions may ask for a small quantise function or a benchmark loop. Practise each kind with this subject’s calculators and the interview questions page, and talk through your trade offs out loud.')}
+<h3>Four kinds of questions</h3>
+<p>In interviews in this field there are four kinds of questions, and one can prepare for each.</p>
+<p>Explaining: &ldquo;What is quantising?&rdquo; They do not want a definition. They want to see whether you can explain it so that somebody else understands it. Practise with somebody who has nothing to do with it. Calculating: &ldquo;A model has 3 billion parameters, 4 bits. How much memory does it need?&rdquo; 1.5 gigabytes, and then you add the notebook without being asked. Designing: &ldquo;How would you build a wake word for ten million devices?&rdquo; Here you think out loud: first the why, then the budget, then the model, then the delivery. Programming: a small function that quantises, or a loop that measures properly.</p>
+<p>An example of designing. &ldquo;How do you bring a bird recogniser onto telephones?&rdquo; A weak answer begins with, &ldquo;I would take EfficientNet.&rdquo; A strong one begins with, &ldquo;May I ask something first? Does it have to work without a network? On which telephones? On each picture or when a button is pressed?&rdquo; Whoever asks questions first shows that they have done it before.</p>
+<h3>Twelve weeks</h3>
 {run('plan')}
+<p>The program divides the subject over twelve weeks. Ten for the six sections and two for a project and for practising. This is meant for somebody who has about eight hours a week. If you have less, make it 24 weeks and leave out nothing. What matters more is that there is something finished at the end of every week, however small.</p>
 {note('The interview questions page for this subject has questions from easy to expert, with answers you can check.')}
+<p>If you do not know something in the interview, say so and think aloud. &ldquo;I have never measured that. I would guess that it is the memory, because... I would check it like this.&rdquo; This is a very good answer. In this profession nobody knows everything, and everybody has to be able to find out.</p>
+<h3>What you should ask</h3>
+<p>At the end they ask, &ldquo;Have you got any questions for us?&rdquo; Here you can show that you know the work. Ask, &ldquo;On which weakest device does it have to run?&rdquo; Or, &ldquo;How do you notice that a new model is worse in the field?&rdquo; Or, &ldquo;Who decides if accuracy and battery life contradict each other?&rdquo; From the answers you learn a lot about the team. If nobody knows the weakest device, then you know what your first task will be.</p>
 ''', kw=['interview preparation', 'system design', 'whiteboard', 'study plan'])
 
 K.lesson('revise', 'Revision: the whole subject on one page', f'''
-{talk('Here is the subject in one breath. Edge AI runs models where the data is born, for speed, privacy, offline use and cost, inside tight budgets of memory, compute, power and heat. Start with small models such as MobileNets and small language models, made smarter with distillation and search. Shrink them with quantisation, calibrated carefully or trained for, and with pruning and low rank tricks. Save them in ONNX and run them with ONNX Runtime, in the browser, or with LiteRT, Core ML, ExecuTorch and other runtimes. Deploy to phones, local LLM apps, microcontrollers, cameras and AI PCs, and measure honestly. In production, split work between device and cloud, learn with federated learning, roll out with care, protect the model and learn from real products.')}
+<h3>The whole journey once more</h3>
+<p>You began with the question of why a model should run on a telephone at all: because of speed, because of privacy, because of a tunnel without reception, because of the costs. Then you saw how narrow it is there, with memory, electricity and heat.</p>
+<p>After that you learned to build small. Networks that look at neighbours and mix channels separately. Students that learn from a large teacher. Language models that fit into a pocket. Then you learned to shrink: coarser numbers, a rehearsal with coarser numbers, cutting away, splitting into two narrow tables.</p>
+<p>Then came the way out of the workshop: one common format, a player for it, the browser, and a map of all the other roads. You put models onto telephones, laptops, cameras and chips the size of a fingernail, and you learned to measure without deceiving yourself. And finally the days after: who does what, device or cloud, how one learns without collecting, how one delivers without fear, how one protects.</p>
 {recap([
     '<b>Foundations</b>: why edge, chips and NPUs, budgets, your first lab.',
     '<b>Small models</b>: efficient CNNs, small language models, distillation, NAS.',
@@ -110,11 +151,12 @@ K.lesson('revise', 'Revision: the whole subject on one page', f'''
     '<b>Deploying</b>: Android and iOS, local LLMs, TinyML, edge vision, AI PCs, benchmarking.',
     '<b>Production</b>: hybrid, federated learning, MLOps on fleets, security, cases, careers.'],
     'Use the cheatsheet and interview questions pages to revise.')}
+<p>If you want to remember only one sentence from 31 chapters, then this one: begin with the budget, measure on the real device, and stop when it is good enough.</p>
 {see('edge-ai', 'ea-intro', 'What edge AI is', 'Go back to the start and see how much more you can now explain.')}
 ''', kw=['revision', 'summary of subject', 'cheatsheet', 'interview preparation'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner explores the field and runs a first model on a phone or board. A student studies the core chapters and builds one measured project. A professional works in a role, ships models to real devices and leads projects. An expert designs runtimes, chips or methods that the rest of the field uses, and mentors others.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Run a small model on your own phone, laptop or board.</p>',
     '<p>Study the six parts, build one project with a before and after table.</p>',
@@ -122,9 +164,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Build runtimes, compilers or methods others use, and mentor.</p>')}
 {grow('Explore the field.', 'Build, measure and get hired.', 'Lead and shape it.')}
 {deep('keep learning', '<p>Runtimes, chips and small models change every few months. Follow the release notes of ONNX Runtime, LiteRT, ExecuTorch, llama.cpp and your chip vendor, read new small model papers, and re-run your benchmarks when you upgrade. Versions in this subject were checked in December 2026.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;For this I would first have to study electrical engineering.&rdquo; Many people in this field have not. What they have is a telephone, a small board, a lot of curiosity and a folder with measurements. The way in is open. It begins with a model that you make smaller, and with a stopwatch.</p>
 ''', kw=['beginner', 'expert', 'continuous learning', 'release notes'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Do one thing today and one this week. Today: set the career animation to your values and write down which gap you want to close first. This week: choose one of the four projects, and write its budget on a sheet of paper, with the device, the milliseconds, the megabytes and the accuracy. Hang the sheet where you can see it. Whoever has written down the budget has already begun.</p>
 {recap([
     '<b>Field</b>: ML meets systems and hardware. Many ways in.',
     '<b>Roles</b>: on-device ML, embedded ML, ML compiler or kernel, mobile ML, edge MLOps, research.',

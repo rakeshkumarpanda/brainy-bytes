@@ -23,4 +23,4 @@ dpdp = {
 print()
 for breach, amount in dpdp.items():
     print(f"up to Rs {amount:>13,}  for {breach}")
-print("\nThe biggest GDPR fine so far: EUR 1.2 billion against Meta (Irish DPC, May 2023), for data transfers to the US.")
+print("\nThe biggest GDPR fine up to March 2026: EUR 1.2 billion against Meta (Irish DPC, May 2023), for data transfers to the US.")

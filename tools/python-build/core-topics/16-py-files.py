@@ -210,29 +210,48 @@ print(back == rows, back[1]["name"])
 ''')
 
 K.lesson('idea', 'Files: data that lasts', f'''
+<h3>Writing in sand and writing on paper</h3>
+<p>On the beach a child works out with a stick how much pocket money it still has. The result is right. Then the tide comes in, and everything is gone. If it needs to know the number tomorrow, it has to write it on paper.</p>
+<p>Variables are writing in sand. When the program ends, the wave comes. A file is the paper. It lies on the disk when the computer has been switched off, and it can be read by another program, on another day, or by another person.</p>
 {src('Python 3.14 tutorial section 7.2, the io, os, pathlib, errno, csv and json documentation, and PCAP-31-03 section 4.')}
 {wwh('A <b>file</b> is named data stored on a disk. Python reaches it through a <b>file object</b> (a stream) that open() gives you. Text files hold characters, binary files hold raw bytes.',
      'Variables vanish when a program ends. Files keep data between runs: settings, saved games, reports, logs, photos. They are also how programs exchange data, as CSV, JSON or plain text.',
      'open(name, mode) connects to the file and returns a file object with a <b>cursor</b>. read and write work at the cursor and move it on. close() (or the end of a with block) saves everything and frees the file. In text mode Python decodes bytes to str with an encoding such as UTF-8.')}
-{scene('a notebook and a bookmark', '<p>Opening a notebook to read puts a bookmark at page 1. Each page you read moves the bookmark forward. Opening it to write a fresh story ("w") tears out every old page first. Opening it to add notes ("a") turns to the last page. Closing the notebook puts it back on the shelf. The bookmark is the file cursor.</p>')}
 {run('write')}
+<p><code>open</code> fetches the sheet of paper and lays it on the desk. The first thing in the brackets is the name, the second says what you intend to do: <code>"w"</code> for write. The third names the packaging of the letters, which you know from the chapter on strings. In return you get an object with which you work from now on. Many people call it f.</p>
+<p><code>write</code> writes precisely what you give it and nothing more. It does not begin a new line, that is what the <code>\\n</code> is for. <code>print(..., file=f)</code> on the other hand does so by itself, just as on the screen. At the end <code>close()</code> puts the sheet back in the cupboard.</p>
+<p>25 bytes is the size. We will count that by hand further down.</p>
+{scene('a notebook and a bookmark', '<p>Opening a notebook to read puts a bookmark at page 1. Each page you read moves the bookmark forward. Opening it to write a fresh story ("w") tears out every old page first. Opening it to add notes ("a") turns to the last page. Closing the notebook puts it back on the shelf. The bookmark is the file cursor.</p>')}
 {note('All the programs in this chapter first move into a new empty temporary folder with tempfile.mkdtemp(), so they never touch your own files. Drop that line when you work in your project folder.', 'tip')}
 ''', kw=['file', 'open', 'file object', 'stream', 'write', 'text file', 'binary file'])
 
 K.lesson('read', 'Reading a text file', f'''
+<h3>Three ways of reading a letter</h3>
+<p>You can read a letter in one go from beginning to end. You can read one line, stop, think, and then the next. Or you can cut it into strips, one for each line, and spread them out in front of you.</p>
 {run('read')}
+<p><code>read()</code> gives everything as one long text. The <code>\\n</code> in between are the line breaks. <code>readline()</code> gives a single line. <code>readlines()</code> gives the rest as a list, and here you notice something important: Asha is no longer in it. She had already been read.</p>
+<p>An open file has a cursor, like a finger that lies under the line you are reading. Every reading moves it on. If you call <code>read()</code> twice in a row, the second time you get an empty text, because the finger is already at the end. Many beginners believe then that the file is empty.</p>
+<p>The last way is the best for daily use: <code>for line in f</code>. In each round there is one line in your hand. The rest stays on the disk. In this way a file of 50 gigabytes can be read on a small laptop, because there are never more than a few characters in the memory at a time.</p>
 {table(['Method', 'Returns', 'At the end of the file'], [
     ['read()', 'The rest of the file as one str', '""'],
     ['read(n)', 'Up to n characters', '""'],
     ['readline()', 'One line, including its new line character', '""'],
     ['readlines()', 'A list of all remaining lines', '[]'],
     ['for line in f', 'One line per turn, without loading the whole file', 'The loop ends']])}
+<h3>The invisible passenger</h3>
+<p>Each line brings its line break along at the end. If you compare <code>line == "yes"</code>, then it is never true, because in reality there is <code>"yes\\n"</code>. <code>line.strip()</code> throws the passenger out. If a comparison that ought to be right is never right, print the line with <code>repr()</code>, and you will see it.</p>
 {note('Lines keep their new line character. Use line.strip() or line.rstrip("&#92;n") before you compare or split them. For big files loop with for line in f, which reads one line at a time instead of loading gigabytes into memory.', 'exam')}
 ''', kw=['read', 'readline', 'readlines', 'iterate file', 'new line', 'strip'])
 
 K.lesson('modes', 'Open modes', f'''
+<h3>Four instructions for the secretary</h3>
+<p>You give your secretary a folder and say one of four things. &ldquo;Read it to me.&rdquo; &ldquo;Throw away everything in it and write something new.&rdquo; &ldquo;Add something at the end.&rdquo; &ldquo;Start a new folder, but only if there isn&rsquo;t one with this name yet.&rdquo; These are <code>r</code>, <code>w</code>, <code>a</code> and <code>x</code>.</p>
+<p>The second one is the dangerous one. It does not ask. The moment you open the file with <code>w</code>, it is empty, even before you have written a single letter.</p>
 {viz('pyfile')}
+<p>You can type in the commands yourself, one per line. Watch the cursor and what is stored in the file. In the example at first something is written, then it is opened for reading, a line is read, and <code>tell()</code> says where the finger is. With <code>seek(0)</code> it goes back to the beginning. Then try opening with <code>r</code> and writing: it is refused.</p>
 {run('modes')}
+<p>First &ldquo;start&rdquo; is written, then &ldquo;more&rdquo; is appended, and both are there. Then comes the second <code>w</code>, and only &ldquo;fresh&rdquo; is left. <code>x</code> refuses, because the file exists. That is the right mode when nothing may be overwritten by accident, for invoices for example.</p>
+<p>The last one, <code>r+</code>, reads and writes without emptying. It writes over what is there: &ldquo;fresh&rdquo; becomes &ldquo;FResh&rdquo;. Nothing is pushed aside. A file is not a list in which one can squeeze something in. If you want to insert a line in the middle, you have to read everything, change it in memory and write it anew.</p>
 {table(['Mode', 'Read', 'Write', 'File must exist', 'Empties the file', 'Cursor starts'], [
     ['r (default)', 'Yes', 'No', 'Yes (else FileNotFoundError)', 'No', 'Start'],
     ['w', 'No', 'Yes', 'No, it is created', '<b>Yes</b>', 'Start'],
@@ -245,16 +264,26 @@ K.lesson('modes', 'Open modes', f'''
 ''', kw=['open modes', 'r', 'w', 'a', 'x', 'r+', 'w+', 'text mode', 'binary mode', 'truncate'])
 
 K.lesson('with', 'Always use with', f'''
+<h3>The library book that brings itself back</h3>
+<p>If you borrow a book and forget to return it, at first nothing happens. After the twentieth forgotten book your card is blocked. With files it is worse still. What you write is first collected in the memory and taken to the disk in one go. If the program crashes before the closing, the last lines may be missing.</p>
+<p><code>with</code> is a lending period with a built-in return.</p>
 {run('with')}
+<p>Inside the indented block the file is open. As soon as you leave it, it is closed, and that also applies if an exception flies out of the middle. In the second part two files are open at the same time, one for reading and one for writing, and both close by themselves.</p>
 {versus('Closing files', ['', 'f = open(...) then f.close()', 'with open(...) as f:'], [
     ['If an exception happens in between', 'close() is skipped, the file may stay open and data may not be saved', 'The file is closed anyway'],
     ['If you forget close()', 'Data may sit in a buffer and never reach the disk', 'Not possible'],
     ['Lines of code', 'More, plus try and finally to be safe', 'Fewer']],
     'open files with with every time. It is try and finally in one line.')}
+<p>From now on you may forget that there is a <code>close()</code>. You will find it in old programs and know what it is for.</p>
 ''', kw=['with statement', 'close', 'context manager', 'buffer', 'flush'])
 
 K.lesson('binary', 'Binary files, bytes and bytearray', f'''
+<h3>Sheet music and the groove in the record</h3>
+<p>Not every file contains letters. A photo, a song, a PDF: if you opened them in a text editor, you would see rubbish. That is not because the file is broken. It was simply not packed as text.</p>
+<p>For these files there is an additional <code>b</code> in the mode, for binary. Then Python unpacks nothing, translates nothing, and gives you the bare numbers from 0 to 255.</p>
 {run('binary')}
+<p>The first eight numbers of each PNG picture are always the same. 137, and then 80, 78, 71, and these three are the letters P, N and G. This is how programs recognise what kind of file it is, even if somebody has named it wrongly. You can rename a photo to <code>letter.txt</code>. Its first four bytes will give it away.</p>
+<p><code>seek(4)</code> places the finger directly on the fifth byte. In a text one reads from front to back. In a binary file one often jumps, because the beginning says where to find what.</p>
 {versus('Text mode or binary mode', ['', 'text ("r", "w")', 'binary ("rb", "wb")'], [
     ['read() returns', 'str', 'bytes'],
     ['write() takes', 'str', 'bytes or bytearray'],
@@ -265,12 +294,19 @@ K.lesson('binary', 'Binary files, bytes and bytearray', f'''
 ''', kw=['binary file', 'bytes', 'bytearray', 'readinto', 'rb', 'wb', 'seek', 'tell', 'magic number'])
 
 K.lesson('encoding', 'Encodings: always say utf-8', f'''
+<h3>The letter and the wrong dictionary</h3>
+<p>You remember: every character has a number, and UTF-8 is the way in which this number is packed. When reading, one has to unpack with the same rule that was used for packing. The file itself does not say which one it was. It is as if you received a letter without knowing in which language it was written.</p>
 {run('encoding')}
+<p>17 characters need 32 bytes. When reading with ASCII, the old table with 128 characters, Python stops with a UnicodeDecodeError, because there is a byte that does not exist in this table. With <code>errors="replace"</code> it puts a substitute character in the place of everything it does not know. This keeps the program going, but the text is lost. It is an emergency exit and not a solution.</p>
 {note('Without encoding=..., open() uses a default that depends on the computer. It is UTF-8 on Linux and macOS but can be an old code page on Windows, so a file written on one computer may not read on another. Since Python 3.15 the default becomes UTF-8 everywhere (PEP 686), but writing encoding="utf-8" is still the safe habit.', 'warn')}
+<p>Make it a habit to write <code>encoding="utf-8"</code> every time, for writing as well as for reading. It is a bit like a seat belt. Nine hundred and ninety-nine times it is superfluous.</p>
 ''', kw=['encoding', 'utf-8', 'UnicodeDecodeError', 'errors replace', 'PEP 686', 'locale'])
 
 K.lesson('errors', 'File errors and errno', f'''
+<h3>The cupboard is locked</h3>
+<p>Files lie outside your program, and outside is where the world is. Somebody has moved the file. Somebody has no permission. The USB stick was pulled out. The disk is full. All these mishaps have names of their own, and all of them belong to one family called OSError.</p>
 {run('errors')}
+<p>The caught object knows more than just its name. It has the number that the operating system uses, 2 for &ldquo;does not exist&rdquo;, the explanation in words and the name of the file. The last thing in particular helps the person in front of the screen: &ldquo;File not found&rdquo; is annoying. &ldquo;File not found: prices_2026.csv&rdquo; can be repaired.</p>
 {table(['Exception (all are OSError)', 'errno name', 'When'], [
     ['FileNotFoundError', 'ENOENT', 'The file or folder does not exist'],
     ['FileExistsError', 'EEXIST', 'Mode "x" or mkdir on something that exists'],
@@ -278,10 +314,15 @@ K.lesson('errors', 'File errors and errno', f'''
     ['IsADirectoryError', 'EISDIR', 'open() on a folder'],
     ['NotADirectoryError', 'ENOTDIR', 'A path part is a file, not a folder'],
     ['OSError with ENOSPC', 'ENOSPC', 'The disk is full']])}
+<p>For most cases it is enough to catch the precise child, <code>FileNotFoundError</code> or <code>PermissionError</code>. The number is needed for the rare cases that have no class of their own, such as a full disk.</p>
 ''', kw=['FileNotFoundError', 'PermissionError', 'OSError', 'errno', 'ENOENT', 'strerror'])
 
 K.lesson('paths', 'Paths with pathlib', f'''
+<h3>An address with floors</h3>
+<p>&ldquo;Reports, there the folder 2026, in it jan.csv&rdquo; is an address. In former times one glued it together as text, and there was trouble at once, because Windows puts a different sign between the folders from the one Linux uses. The module <code>pathlib</code> turns the address into an object of its own.</p>
 {run('paths')}
+<p>With the slash the parts are joined: <code>base / "reports" / "2026"</code>. It reads like an address, and Python uses the right sign for each system. <code>mkdir</code> makes the folders, with <code>parents=True</code> also those on the way there.</p>
+<p>Then you can ask the address: what is the name, what without the ending, what ending does it have, in which folder does it lie? With texts one would have to count dots for this. <code>glob("*.csv")</code> finds everything that ends in .csv, and the star stands for anything at all.</p>
 {versus('Two ways to work with paths', ['', 'os.path (strings)', 'pathlib.Path (objects)'], [
     ['Join', 'os.path.join("a", "b.txt")', 'Path("a") / "b.txt"'],
     ['Parts', 'os.path.basename, splitext', 'p.name, p.stem, p.suffix, p.parent'],
@@ -289,15 +330,23 @@ K.lesson('paths', 'Paths with pathlib', f'''
     ['Find files', 'glob.glob("*.csv")', 'p.glob("*.csv"), p.rglob("*.csv")'],
     ['Style', 'Older, everywhere in old code', 'Modern, clearer']],
     'use pathlib in new code. Both work on Windows, macOS and Linux, which use different separators.')}
+<p>For new programs take <code>pathlib</code>. <code>os.path</code> you will come across in older ones, and it does the same.</p>
 ''', kw=['pathlib', 'Path', 'os.path', 'glob', 'mkdir', 'suffix', 'stem', 'cross platform paths'])
 
 K.lesson('osmod', 'Folders with os and shutil', f'''
+<h3>Tidying up the cellar</h3>
+<p>Sometimes it is not about what is in the files but about the files themselves: moving, renaming, clearing out, looking for something in all the corners.</p>
 {run('osmod')}
+<p><code>os.walk</code> is a caretaker who goes through the entire house with a torch, from room to room, and tells you in each one: here I am, these doors lead on, and these things lie here. The three lines of the output are his three stops. In the chapter on recursion you saw how one can program such a walk as recursion. Here it is ready made.</p>
+<p><code>shutil.rmtree</code> clears a folder with everything in it. There is no bin from which one could fetch it back. Before such a line runs for the first time, have it only print the paths. Read them. Then replace the <code>print</code>. Many people have deleted something they would have liked to keep because a variable was empty and the path therefore was one floor too high.</p>
 {note('os.remove, os.rename and shutil.rmtree do not use a recycle bin: deleted files are gone. Print the paths and check them before you delete anything in a loop.', 'warn')}
 ''', kw=['os module', 'listdir', 'walk', 'makedirs', 'remove', 'rename', 'shutil', 'rmtree'])
 
 K.lesson('streams', 'stdin, stdout and stderr', f'''
+<h3>The screen is also a file</h3>
+<p>It is surprising, but keyboard and screen behave like files too. The keyboard is a file from which one can read, the screen one to which one can write. They are already open when your program starts.</p>
 {run('streams')}
+<p><code>print</code> does nothing but write to <code>sys.stdout</code>. The second line goes to <code>sys.stderr</code>, the pipe for complaints. The type at the bottom, TextIOWrapper, is exactly the same as the one you get from <code>open</code>. That is why <code>print(..., file=f)</code> works at all.</p>
 {table(['Stream', 'Python name', 'Used by'], [
     ['Standard input', 'sys.stdin', 'input() reads from it'],
     ['Standard output', 'sys.stdout', 'print() writes to it'],
@@ -306,11 +355,17 @@ K.lesson('streams', 'stdin, stdout and stderr', f'''
 ''', kw=['stdin', 'stdout', 'stderr', 'sys', 'redirect', 'streams'])
 
 K.lesson('csvjson', 'CSV and JSON files', f'''
+<h3>The table with a comma in the name</h3>
+<p>A CSV file is a table as text: one line for each row, commas between the fields. That sounds as if one could cut it with <code>split(",")</code>. It works until the first customer is called &ldquo;Ravi, Jr&rdquo;.</p>
 {run('csvjson')}
+<p>Look at the third line of the file. The name stands in quotation marks, so that the comma in it is recognised as part of the name. <code>split</code> knows nothing of that and would make four fields out of three. The module <code>csv</code> knows the rules, also the crazy ones, such as a line break in the middle of a field.</p>
+<p>JSON is the better choice when your data are not a table but folders in folders. Watch out for a small difference: from CSV everything comes back as text, which is why there is an <code>int()</code> around the mark. JSON remembers whether something was a number or a text.</p>
 {note('Never split CSV lines with line.split(","). A value like "Ravi, Jr" contains a comma and is stored in quotes. The csv module handles quotes, commas and new lines inside values correctly. Advanced 6.2 covers csv, json, xml and sqlite3 in depth.', 'warn')}
 ''', kw=['csv', 'DictReader', 'DictWriter', 'json.dump', 'json.load', 'newline'])
 
 K.lesson('maths', 'Sizes, bytes and cursors', f'''
+<h3>Counting the shopping list</h3>
+<p>milk is four letters and one line break, so 5. eggs 5, rice 5, tea 4, bread 6. Together 25. The program had said exactly that.</p>
 {fxs(fx('File size in bytes of an ASCII text', 'sum of len(line) for all lines, new lines included', '"milk&#92;n" is 5 bytes. On Windows a text file stores each new line as 2 bytes (&#92;r&#92;n).', key=True),
      fx('UTF-8 size', '1 byte for code points 0 to 127, 2 up to 2,047, 3 up to 65,535, 4 above', '"नमस्ते ₹100 café&#92;n" has 16 characters but 31 bytes.', key=True),
      fx('Units', '1 KB = 1,000 bytes, 1 KiB = 1,024 bytes', 'Disks are sold in KB, MB, GB (powers of 10). Operating systems often show KiB, MiB, GiB (powers of 2).'),
@@ -320,9 +375,11 @@ K.lesson('maths', 'Sizes, bytes and cursors', f'''
     'Lines: "milk&#92;n", "eggs&#92;n", "rice&#92;n", "tea&#92;n", "bread&#92;n".',
     'Lengths: 5, 5, 5, 4, 6.',
     eq('5 + 5 + 5 + 4 + 6 = 25 bytes, which is what os.path.getsize printed')])}
+<p>With this kind of calculation you can estimate beforehand whether an idea is feasible. A sensor writes a line with 40 characters every second. A day has 86,400 seconds, so that is about 3.5 megabytes a day and 1.3 gigabytes a year. You can read a day into memory without a thought. A year should be read line by line.</p>
 ''', kw=['file size', 'bytes', 'UTF-8 size', 'KB vs KiB', 'memory', 'cursor'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the sheet of paper to the buffer</h3>
 {ladder(
     '<p>open a file with "w" to write and "r" to read, and use with so it closes itself.</p>',
     '<p>Know every mode, read with read, readline, readlines and a for loop, write with write and writelines, say encoding="utf-8", and catch FileNotFoundError.</p>',
@@ -331,6 +388,20 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Write and read a text file with with and a for loop.',
       'Choose the right mode, handle file errors, use encodings, binary files, pathlib and csv.',
       'Explain the io layers and buffering, write files atomically, and process files bigger than memory.')}
+<h3>A second example: the logbook of the lighthouse keepers</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Vis in Croatia volunteers look after an old lighthouse. Dinko writes a small program for the logbook: each day one line with date, wind and remarks.</p>
+<p>The first version opens the file with <code>"w"</code>. On the first evening there is one line in it. On the second evening there is also only one line in it. On the third too. Dinko thinks that the saving does not work, but it works perfectly: each evening the whole logbook was thrown away and begun anew. He changes a single letter, to <code>"a"</code>, and from then on it grows.</p>
+<p>Then he wants to know how often the wind came from the south-east. He reads the lines and compares <code>parts[1] == "SE"</code>. The answer is 0. He looks closely with <code>repr</code> and sees <code>"SE "</code> with a space. After <code>strip()</code> it is 41.</p>
+<p>A volunteer writes in her remark: &ldquo;Fog, then sun&rdquo;. In the evaluation a column is suddenly shifted, because the comma was taken for a separator. Dinko switches to the module <code>csv</code>, for writing and for reading, and has no more trouble with that.</p>
+<p>In winter Dinko&rsquo;s laptop breaks down, and he sends the file to a friend with an old Windows computer. &ldquo;Široko more&rdquo; becomes a row of strange signs there. Dinko had never written an encoding into it, and the two computers had assumed different things. Since then it says <code>encoding="utf-8"</code> in both programs.</p>
+<p>The best idea came to him at the end. Before each writing the program copies the logbook to a file with the date in its name. That is one line with <code>shutil.copy</code>. In February he opened the logbook by accident in a drawing program and saved it. The next morning it had been repaired in half a minute.</p>
+<h3>A wrong belief: once it is written, it is there</h3>
+<p><code>f.write(...)</code> does not write to the disk. It puts the text into a tray on the desk, and when the tray is full or the file is closed, somebody takes it to the cellar. Therefore after a crash the last lines are sometimes missing, although the program had &ldquo;written&rdquo; them.</p>
+<p>In most cases <code>with</code> is enough, because closing also empties the tray. If a file must never be half finished, for example the only list of all your customers, there is a safe procedure. Write the new version into a second file, close it, and then rename it to the old name with <code>os.replace</code>. Renaming happens in one go. Whoever opens the file sees either the old one or the new one, but never half of one. It is like a shop window that is redecorated behind a curtain.</p>
+<h3>What you should take with you</h3>
+<ul><li>A variable is written in sand, a file on paper.</li><li>Always <code>with open(name, mode, encoding="utf-8") as f:</code>.</li><li><code>w</code> empties at once. <code>a</code> appends. <code>x</code> protects what already exists.</li><li>Reading moves a finger forwards. At the end there is nothing more, until you <code>seek(0)</code>.</li><li>Each line brings a line break with it. <code>strip()</code> helps.</li><li>Do not cut CSV files with <code>split</code>. There is a module for it.</li><li>Before deleting, print the paths first.</li></ul>
+<p>Something for today: look up how large a text file or a photo on your computer is. How many letters is that, if each one takes a byte? A single photo from your phone is often longer than ten novels.</p>
 ''', kw=['beginner', 'expert', 'io layers', 'buffering', 'fsync', 'atomic write', 'os.replace'])
 
 lc(1816, 'Truncate Sentence', 'truncate-sentence', 'e', 'split and join', 'Split on spaces, keep the first k words, join them again.', r'''
@@ -453,6 +524,7 @@ def full_justify(words, max_width):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Files are mostly text, folders and paths. These problems practise exactly that: cleaning and counting words, parsing tokens, grouping files by content and working with folder paths.</p>'), kw=['LeetCode', 'text processing', 'file paths', 'duplicate files', 'text justification', 'most common word'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'open(name, mode, encoding="utf-8") returns a file object with a cursor. Always use <b>with</b> so it closes.',
     'Modes: r read (must exist), w write (empties), a append, x create new only, + adds the other direction, b for binary.',

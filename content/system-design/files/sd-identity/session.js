@@ -1,0 +1,95 @@
+// 6.3 Login and identity: passwords, sessions, JWT, OAuth and OpenID Connect
+// Program "session" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Install the packages with npm install redis.
+// Run it with node session.js (Node.js 22 or newer).
+
+// Sessions with a cookie: a random number in the browser, everything else on the server.
+import { createHash, randomBytes } from "node:crypto";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { createClient } from "redis";
+
+const PORT = Number(process.env.SD_HTTP_PORT ?? 8601);
+const r = createClient({ url: process.env.SD_REDIS_URL ?? "redis://127.0.0.1:6379/0" });
+await r.connect();
+const IDLE = 1800;                                              // half an hour without a request ends the session
+
+function key(sid) {                             // the store holds only a fingerprint of the number
+  return "sess:" + createHash("sha256").update(sid).digest("hex");
+}
+
+async function openSession(user) {
+  const sid = randomBytes(32).toString("base64url");            // 256 random bits
+  await r.hSet(key(sid), { user });
+  await r.expire(key(sid), IDLE);
+  await r.sAdd(`sessions:${user}`, key(sid));
+  return sid;
+}
+
+async function act(request, answer) {
+  const cookies = (request.headers.cookie ?? "").split("; ");
+  const sid = cookies.find((cookie) => cookie.startsWith("__Host-sid="))?.slice("__Host-sid=".length);
+  const user = sid ? await r.hGet(key(sid), "user") : null;
+  if (sid && user) {
+    await r.expire(key(sid), IDLE);                             // still in use, so the half hour starts again
+  }
+  if (request.method === "POST" && request.headers.origin !== "https://shop.example") {
+    return say(answer, 403, { error: "foreign page" });
+  }
+  if (request.url === "/login") {                               // the password was checked before, see the login program
+    const fresh = await openSession("asha");                    // always a new number, never the one the browser came with
+    return say(answer, 200, { hello: "asha" }, `__Host-sid=${fresh}; Path=/; Secure; HttpOnly; SameSite=Lax`);
+  }
+  if (!user) return say(answer, 401, { error: "please log in" });
+  if (request.url === "/logout-everywhere") {
+    await r.del([...await r.sMembers(`sessions:${user}`), `sessions:${user}`]);
+    return say(answer, 200, { bye: user }, "__Host-sid=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0");
+  }
+  say(answer, 200, { "orders of": user });
+}
+
+function say(answer, status, body, cookie) {
+  if (cookie) answer.setHeader("Set-Cookie", cookie);
+  answer.writeHead(status, { "Cache-Control": "no-store" }).end(JSON.stringify(body));
+}
+
+class Browser {
+  sid;
+  flags = "";
+
+  constructor(sid = "") {
+    this.sid = sid;
+  }
+
+  async go(method, path, origin = "https://shop.example") {
+    const headers = { cookie: `__Host-sid=${this.sid}`, origin, connection: "close" };
+    const answer = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers });
+    const cookie = answer.headers.get("set-cookie");
+    if (cookie) {
+      const end = cookie.indexOf(";");
+      this.sid = cookie.slice(cookie.indexOf("=") + 1, end);
+      this.flags = cookie.slice(end + 1);
+    }
+    return `${answer.status} ${await answer.text()}`;
+  }
+}
+
+const server = createServer(act);
+await once(server.listen(PORT, "127.0.0.1"), "listening");
+
+const planted = "a-number-somebody-else-chose";
+const laptop = new Browser(planted), phone = new Browser();
+console.log("before the login: ", await laptop.go("GET", "/orders"));
+console.log("login:            ", await laptop.go("POST", "/login"), "| the old number was kept:", laptop.sid === planted);
+console.log("the cookie:       ", laptop.sid.length, "characters |" + laptop.flags);
+console.log("orders:           ", await laptop.go("GET", "/orders"));
+console.log("a foreign page:   ", await laptop.go("POST", "/pay", "https://evil.example"));
+await phone.go("POST", "/login");
+const stored = await r.sMembers("sessions:asha");
+console.log("sessions of asha: ", stored.length, "| the store knows the number itself:", stored.some((s) => s.includes(laptop.sid)));
+console.log("logout everywhere:", await phone.go("POST", "/logout-everywhere"));
+console.log("the laptop now:   ", await laptop.go("GET", "/orders"));
+server.close();
+await r.close();

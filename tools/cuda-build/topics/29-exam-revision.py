@@ -21,22 +21,29 @@ print("Amdahl 80 percent at 50x:", round(1 / (0.2 + 0.8 / 50), 2))
 ''')
 
 K.lesson('plan', 'How to revise in one week', f'''
-<p>This chapter collects the whole subject on a few screens. Use it the week before the exam, after you have worked through the chapters.</p>
+<h3>Packing the rucksack the evening before</h3>
+<p>Anybody who goes into the mountains doesn&rsquo;t pack at five in the morning with their shoes already on. They put everything on the bed the evening before and look: do I have it, do I need it, where is it? What isn&rsquo;t there can still be got.</p>
+<p>This chapter is the bed. Everything that you need from the subject lies here once more, side by side and without the long explanations. If you know something, put it in the rucksack. If you hesitate over something, go back to the chapter in which it is explained. You will only find out what is missing if you look at it honestly.</p>
 {table(['Day', 'What to do', 'Chapters'], [
     ['1', 'Speed and limits: speedup, Amdahl, peak, roofline. Redo the formula cards below from memory.', '1.1 to 1.3, 4.2'],
-    ['2', 'Threads: indexing forwards and backwards, warps, occupancy. Do the launch problem below by hand.', '2.1 to 2.4'],
+    ['2', 'Threads: indexing forwards and backwards, warps, occupancy. Do the launch problem below by hand.', '2.2 to 2.5'],
     ['3', 'Memory: hierarchy, coalescing, banks, tiling. Draw one warp and count sectors.', '3.1 to 3.3, 5.2'],
     ['4', 'Patterns: reduction, stencils, convolution, scan, histogram.', '5.1 to 5.5'],
-    ['5', 'Concurrency: divergence, streams, races, locks, barriers, atomics.', '6.1 to 7.2'],
-    ['6', 'Modern GPUs: number formats, tensor cores, fast matmul, tools.', '4.1, 8.1 to 9.2'],
-    ['7', 'Quiz 1 again under time, then three challenge problems.', '10.1, 10.2'],
+    ['5', 'Concurrency: divergence, streams, races, locks, barriers, atomics.', '7.1, 7.2, 8.1 to 8.3'],
+    ['6', 'Modern GPUs: number formats, tensor cores, fast matmul, tools.', '4.1, 9.1 to 9.3, 11.1'],
+    ['7', 'Quiz 1 again under time, then three challenge problems.', '12.1, 12.2'],
 ])}
+<p>There are seven days. On each one you do something with a pencil, and not only reading. That is no harassment. When you read a formula that you have seen before, your head says: yes, I know. If you have to write it on a blank sheet, you sometimes find out that you don&rsquo;t know it at all. It is far better to find out on Tuesday than in the exam.</p>
+<p>If you only have three days, take days 2, 3 and 7. Counting workers, counting bytes and practising with a clock running bring the most.</p>
 {note('Most lost marks come from counting the wrong thing: threads instead of warps, loads per thread instead of per block, bytes one way instead of both. Write the unit next to every number.', 'exam')}
-<p>The code below recomputes the mixed problems at the end of this chapter.</p>
+<p>Put the unit after every number. 2,048 what? Loads per worker. 524,288 what? Loads per block. It takes a second, and it prevents the most common mistake of all, that you give the right number to the wrong question.</p>
 {code('mixed')}
+<p>The program recalculates the five mixed problems from the end of this chapter. Don&rsquo;t look at it before you have tried them. The results are in it.</p>
 ''', kw=['revision plan', 'exam', 'one week'])
 
 K.lesson('limits', 'Formula sheet 1: speed and limits', f'''
+<h3>How fast can it be at all</h3>
+<p>If somebody tells you that they cycled from one town to the next in ten minutes, you ask how far it is. Forty kilometres. So you know that it isn&rsquo;t true without having been there. With the formulas on this sheet you can do the same with programs. They don&rsquo;t tell you how fast something is. They tell you what is impossible.</p>
 {fxs(
     fx('Speedup and efficiency', 'S = T<sub>old</sub> ÷ T<sub>new</sub>, &nbsp; E = S ÷ N', 'Count copy in, kernel and copy out in T<sub>new</sub>.', key=True),
     fx('Amdahl (fixed problem)', 'S(N) = 1 ÷ ((1 − P) + P ÷ N), &nbsp; ceiling 1 ÷ (1 − P)', 'P is the parallel fraction of the old time.', key=True),
@@ -47,11 +54,19 @@ K.lesson('limits', 'Formula sheet 1: speed and limits', f'''
     fx('Roofline', 'attainable = min(peak, AI × bandwidth), &nbsp; ridge = peak ÷ bandwidth', 'Left of the ridge: memory bound. Right: compute bound.', key=True),
     fx('Time bound', 't ≥ max(FLOPs ÷ peak, bytes ÷ bandwidth)', 'The larger term tells you what to fix.'),
 )}
+<p>Go through them in groups. The first three are about comparing: how many times faster, and why the part that isn&rsquo;t sped up has the last word in the end. Amdahl keeps the job the same, Gustafson makes it larger. If you mix the two up, think of the oven: finished sooner, or more bread.</p>
+<p>The fourth is the peak of the card. Everything is in it that has to do with calculating, and nothing about memory. Don&rsquo;t forget the 2 for multiplying and adding in one.</p>
+<p>Little&rsquo;s law sounds more important than it is. If a request is on its way for a long time, you need many on their way at the same time, so that something arrives in every cycle. It explains why a card wants thousands of workers.</p>
+<p>And the last three belong together. How many calculations do I offer per byte? How many does the card need? The smaller of the two roofs counts. If you only learn one group off by heart, take this one. It turns up in almost every larger question.</p>
+<p>Let&rsquo;s take the fifth line once with numbers. A request to memory takes about 400 cycles, and in each cycle one is to be sent off. Then 400 have to be on their way at the same time. Spread over warps with 32 workers each, that is 12.5, so 13. With fewer warps there are moments in which nobody can go on. With twice as many it doesn&rsquo;t get any faster. This is all that the law says, and it answers the question of how much occupancy is enough.</p>
 {viz('amdahl')}
 {viz('roofline')}
+<p>For each animation work out one example on paper beforehand and only then press Play. With Amdahl take 90 percent and 16 workers. 1 divided by the sum of 0.1 and 0.05625 is 6.4. With the roofline take an intensity of 4 on the A100: 4 times 1,555 is 6,220, and that is below the roof of 19,500. So the memory decides.</p>
 ''', kw=['formula sheet', 'speedup', 'Amdahl', 'Gustafson', 'peak', 'roofline', 'ridge'])
 
 K.lesson('threads', 'Formula sheet 2: threads and memory', f'''
+<h3>Who is where, and what do they take</h3>
+<p>Now we go from the large to the small. One worker, their neighbours, their block, and the crates they fetch from memory.</p>
 {fxs(
     fx('Global index and blocks', 'i = blockIdx.x × blockDim.x + threadIdx.x, &nbsp; blocks = ⌈N ÷ B⌉', 'Guard with i &lt; N. Idle threads = blocks × B − N.', key=True),
     fx('Going backwards', 'block = ⌊g ÷ (B<sub>x</sub>B<sub>y</sub>)⌋, x = r mod B<sub>x</sub>, y = ⌊r ÷ B<sub>x</sub>⌋', 'r is the leftover g − block × B<sub>x</sub>B<sub>y</sub>.'),
@@ -62,12 +77,20 @@ K.lesson('threads', 'Formula sheet 2: threads and memory', f'''
     fx('Matmul loads', 'naive 2N³, &nbsp; tiled 2N³ ÷ T', 'Per thread 2N against 2N ÷ T. Tile AI in FP32 is T ÷ 4.', key=True),
     fx('Halo tiles', 'loads per output = (B + 2R)<sup>d</sup> ÷ B<sup>d</sup>', 'd is the number of dimensions, R the radius.'),
 )}
+<p>The first three formulas are about addresses. Forwards: the block times its size plus my place in it. Backwards: divide, and what is left over is my place. If you have to go backwards in the exam, always check by going forwards again at the end. That takes ten seconds and is as good as a second opinion.</p>
+<p>Then occupancy. Four limits, and the smallest one wins. Room, tables, chairs, cutlery.</p>
+<p>The two after that are about neighbours. In the big memory you want neighbours to fetch things that lie next to each other, so that they fit in one crate. In shared memory you want the opposite, that nobody stands in front of the same locker. Two different kinds of memory, two different rules. Many people mix them up because both are about the distance between addresses. For the first you count crates. For the second you calculate what the distance and 32 have in common.</p>
+<p>The last two are the savings from tiles. With matrix multiplication the side length of the tile is exactly the number of times you save. With blurring there remains an edge that you have to fetch in addition, and the larger the tile, the less it matters.</p>
+<p>An example for going backwards. Worker number 343, blocks of 8 by 8. 343 divided by 64 is 5, and 23 are left over. 23 divided by 8 is 2, and 7 are left over. So block 5, column 7, row 2. Now forwards: 5 times 64 is 320, plus 2 times 8 is 336, plus 7 is 343. It fits. Do this three times with your own numbers, and it will never worry you again.</p>
 {viz('launch1d')}
 {viz('occupancy')}
 {viz('banks')}
+<p>Practise with numbers that aren&rsquo;t smooth. 20 elements in blocks of 8, not 1,024 in blocks of 256. When it doesn&rsquo;t divide exactly, you see whether you have understood the rounding up and the workers with nothing to do.</p>
 ''', kw=['formula sheet', 'indexing', 'warps', 'occupancy', 'coalescing', 'banks', 'tiling'])
 
 K.lesson('patterns', 'Formula sheet 3: patterns, concurrency and number formats', f'''
+<h3>The recipes and the traffic rules</h3>
+<p>A good cook doesn&rsquo;t know a thousand recipes. They know ten basic ones, and the rest are variations. It is similar with kernels. Adding up, running totals, neighbours, sorting into boxes. If you recognise which basic recipe it is, you know half of the answer.</p>
 {fxs(
     fx('Reduction tree', 'log₂ B levels, B − 1 additions, 1 + log₂ B barriers', 'One atomic per block joins the blocks.', key=True),
     fx('Scans', 'Hillis and Steele n log₂ n − (n − 1) adds in log₂ n steps, Blelloch 2(n − 1) adds in 2 log₂ n steps', 'Blelloch does less work, Hillis and Steele has fewer steps.', key=True),
@@ -78,33 +101,46 @@ K.lesson('patterns', 'Formula sheet 3: patterns, concurrency and number formats'
     fx('Symmetric INT8', 's = max|x| ÷ 127, &nbsp; q = round(x ÷ s)', 'Error at most s ÷ 2 unless a value is clipped.'),
     fx('Interleavings', '(n s)! ÷ (s!)<sup>n</sup>', 'n threads with s steps each. Two threads of 3 steps: 20 orders.'),
 )}
+<p>A tournament adds up: in each round half of them drop out. So 512 numbers need nine rounds. Running totals come in two versions, one with fewer rounds and one with less work.</p>
+<p>After that there are the traffic rules. What happens at a fork in the road, how several stations overlap, and how many waves of blocks roll over the card. With the waves always look at the last one. If there are 161 blocks and 160 fit in, the second wave is a single block, and it takes just as long as the first.</p>
+<p>Then the number formats. You don&rsquo;t need to know by heart what a number looks like as bits. You need to know three numbers for each format, and the first is always 1. FP32 has 8 and 23, BF16 has 8 and 7, FP16 has 5 and 10. The one in the middle decides how large the numbers may become. The last one decides how exact they are.</p>
+<p>And finally a formula with exclamation marks that looks threatening. It only counts in how many orders two people can carry out their steps. With two people and three steps it is 20. If a program is correct in 19 of these and wrong in one, it is wrong.</p>
+<p>The formula for the overlapping stations is worth learning by saying it aloud. The first load goes through everything. After that a finished one comes out each time the slowest station is done. With 2, 5 and 2 milliseconds and ten chunks that is 9 plus 9 times 5, so 54. One after another it would have been 90. If somebody asks what you should improve, the answer is in the formula as well: the station with the 5, and no other.</p>
 {viz('reduce')}
 {viz('streams')}
 {viz('formats')}
+<p>With the middle one it is worth calculating beforehand. Four chunks and three equal stations: 3 plus 3 times 1 is 6 instead of 12. The formula says 3 times 4 divided by 6, so twice as fast. Both have to agree.</p>
 ''', kw=['formula sheet', 'reduction', 'scan', 'divergence', 'pipeline', 'waves', 'floating point', 'quantisation'])
 
 K.lesson('corrections', 'Every slide correction in one table', f'''
-<p>While writing this subject every worked example in the notes was recomputed. These are the places where the slides or the class notes say something that does not hold. Each chapter explains the fix in full.</p>
+<h3>When the map is wrong</h3>
+<p>On an old hiking map there is a bridge that no longer exists. That doesn&rsquo;t make it a bad map. You take a pen and correct it, and the next person is glad about it. There are such places in every set of slides, because people make them, often late in the evening.</p>
+<p>While this subject was being written, every example in the notes was recalculated. In 14 places something else came out. They are all in this table.</p>
 {table(['Where', 'The slide or class said', 'What is right', 'Chapter'], [
-    ['Lecture 3, slide 16', 'Global thread 343 has threadIdx (2, 3, 0)', 'It is (3, 3, 0). (2, 3, 0) is thread 342.', '2.2'],
-    ['Lecture 3, mapping', 'Grids sit inside cores', 'A thread runs on a core lane, a block on one SM, a grid across the GPU.', '2.3'],
-    ['Lecture 4, slide 11', 'Asynchrony is risky because kernels overwrite each other', 'Work in one stream runs in order. The risk is the CPU reading before the GPU is done.', '6.2'],
+    ['Lecture 3, slide 16', 'Global thread 343 has threadIdx (2, 3, 0)', 'It is (3, 3, 0). (2, 3, 0) is thread 342.', '2.3'],
+    ['Lecture 3, mapping', 'Grids sit inside cores', 'A thread runs on a core lane, a block on one SM, a grid across the GPU.', '2.4'],
+    ['Lecture 4, slide 11', 'Asynchrony is risky because kernels overwrite each other', 'Work in one stream runs in order. The risk is the CPU reading before the GPU is done.', '7.2'],
     ['Lecture 5 notes', '1.00101 in binary = 1.5625', '1.00101 in binary = 1.15625 = 37 ÷ 32.', '4.1'],
     ['Lecture 6, slide 14', 'Heat weights 0.25 centre and 0.1 for 6 neighbours', 'They add to 0.85, so heat leaks away. The centre must be 0.4.', '5.3'],
-    ['Lecture 7, slide 6', 'Threads 0 to 21 write out of bounds', 'All 32 threads write out of bounds (indices 10 to 41).', '9.1'],
+    ['Lecture 7, slide 6', 'Threads 0 to 21 write out of bounds', 'All 32 threads write out of bounds (indices 10 to 41).', '11.1'],
     ['Lecture 7, slide 8', 'The plain matmul reads Width² values', 'Each of the Width² threads reads 2 × Width, so 2 × Width³ in total.', '5.2'],
     ['Lecture 8', 'Sharpening pixel 30 gives 35', '5 × 30 − (25 + 35 + 20 + 40) = 30.', '5.4'],
-    ['Lecture 9, slide 11', 'Bars show exact format speeds', 'The bars are illustrative. TF32 is a compute mode, not a storage format.', '8.1'],
-    ['Lecture 9, slide 16', 'The C tile lives in shared memory', 'In real kernels the C tile stays in registers. Only the epilogue uses shared memory.', '8.2'],
-    ['Lecture 9 blog numbers', 'Ridge about 410', 'With the numbers used in class the ridge is about 378.', '8.3'],
-    ['Lecture 10, slide 8', 'Attempt 2 deadlocks', 'Attempt 2 breaks mutual exclusion. Attempt 3 is the one that deadlocks.', '7.1'],
-    ['Lecture 10, class', 'Peterson does not solve the problem', 'Peterson is correct when memory is in order, so on a GPU it needs fences.', '7.1'],
-    ['Lecture 11 code', 'critical_kernel is safe as written', 'It can hang before Volta and needs __threadfence. The priority counter skips levels.', '7.2'],
+    ['Lecture 9, slide 11', 'Bars show exact format speeds', 'The bars are illustrative. TF32 is a compute mode, not a storage format.', '9.1'],
+    ['Lecture 9, slide 16', 'The C tile lives in shared memory', 'In real kernels the C tile stays in registers. Only the epilogue uses shared memory.', '9.2'],
+    ['Lecture 9 blog numbers', 'Ridge about 410', 'With the numbers used in class the ridge is about 378.', '9.3'],
+    ['Lecture 10, slide 8', 'Attempt 2 deadlocks', 'Attempt 2 breaks mutual exclusion. Attempt 3 is the one that deadlocks.', '8.1'],
+    ['Lecture 10, class', 'Peterson does not solve the problem', 'Peterson is correct when memory is in order, so on a GPU it needs fences.', '8.1, 8.3'],
+    ['Lecture 11 code', 'critical_kernel is safe as written', 'It can hang before Volta and needs __threadfence. The priority counter skips levels.', '8.2'],
 ])}
+<p>Don&rsquo;t read it as a list of mistakes by somebody else. Read it as a list of places where it is easy to go wrong. Whoever makes a slip with worker 343 has made exactly the slip that you can make in the exam. That is why each row is a small exercise. Cover the third column and work out for yourself what is right.</p>
+<p>Three of them are more important than the others. That 0.25 and six times 0.1 don&rsquo;t add up to 1, because you can check this in every problem with weights: add them up. That the plain multiplication reads twice the width cubed, because half of the questions about tiles start from there. And that the lock of Peterson is correct in itself and only fails because of the order of the memory. It shows that an algorithm and the machine on which it runs are two different things.</p>
 {note('If an exam question copies one of these slides, answer with the right value and add one line saying why. Markers reward the reasoning.', 'exam')}
+<p>What do you do if such a value turns up in the exam? You write down the right one and one sentence about why. Not &ldquo;the slide is wrong&rdquo;. Rather &ldquo;the weights add up to 0.85, so heat would be lost, and therefore the centre must be 0.4&rdquo;. Whoever marks it sees that you have thought about it.</p>
 ''', kw=['slide corrections', 'errata', 'lecture notes'])
 
 K.lesson('traps', 'The traps that cost marks', f'''
+<h3>The step that everybody trips over</h3>
+<p>In some old houses there is a step that is a little higher than the others. Everybody who lives there lifts their foot without thinking about it. Every visitor stumbles. The step hasn&rsquo;t become any lower. They simply know it.</p>
 {table(['Trap', 'Do this instead'], [
     ['Counting threads when the question asks for warps', 'Divide by 32 and round up per block, then multiply by blocks.'],
     ['Loads per thread when the question says per block', 'Multiply by threads per block. Quiz 1 question 2: 256 × 2048 = 524,288.'],
@@ -117,45 +153,74 @@ K.lesson('traps', 'The traps that cost marks', f'''
     ['Thinking divergence happens across warps', 'Different warps may take different paths for free. Only lanes inside one warp diverge.'],
     ['Amdahl with N where the question gives a speedup of a part', 'Use 1 ÷ ((1 − p) + p ÷ s) with s the speedup of that part.'],
 ])}
+<p>There are ten such steps in this subject. Go through them slowly and stop at each. If you say &ldquo;that would never happen to me&rdquo;, think of an example with numbers. If you can do it straight away, go on.</p>
+<p>Let&rsquo;s take the seventh, because it is so inconspicuous. The memory of a card is often counted in units of 1,024. The speed is counted in units of 1,000. If you mix the two, you are seven percent out. That sounds like little. But if the possible answers lie close together, it is just enough for the wrong one.</p>
+<p>And the sixth, because it isn&rsquo;t a mistake in calculating but in thinking. A high occupancy looks like a good mark. But it only says how many are waiting in the room, not whether anything is being done. If enough warps are there to bridge the waiting time, more bring nothing. They can even do harm when they push each other&rsquo;s numbers out of the cache.</p>
 {viz('diverge')}
+<p>With this animation you can practise the ninth. Choose the example in which the branch depends on the number of the warp. Both ways are gone, and still nobody loses anything, because each warp is of one mind. Then choose even and odd. It is only here that the time is added up.</p>
 ''', kw=['common mistakes', 'exam traps', 'units'])
 
 K.lesson('mixed', 'Mixed problems with fresh numbers', f'''
-<p>Each problem joins two or more chapters. The numbers are new, so you cannot remember the answer, you have to work it out.</p>
+<h3>Five new problems with a clock running</h3>
+<p>Now shoes on. Give yourself eight minutes for each. The numbers are new, so remembering doesn&rsquo;t help. Write down first what is wanted and in which unit.</p>
+<p>The first one is about blurring a picture on a T4. Two numbers have to be put side by side, what the card needs and what the kernel offers.</p>
 {steps('Problem A. A T4 has 40 SMs with 64 FP32 cores each at 1.59 GHz and 320 GB/s. A 3 × 3 blur does 9 multiplies and 8 adds per pixel. Is it memory or compute bound, without and with perfect reuse of input pixels?', [
     'Peak = 40 × 64 × 2 × 1.59 = 8140.8 GFLOP/s. Ridge = 8140.8 ÷ 320 = 25.44 FLOP/byte.',
     'Without reuse each pixel reads 9 floats and writes 1: 40 bytes for 17 FLOPs, AI = 0.425. Attainable 0.425 × 320 = 136 GFLOP/s.',
     'With perfect reuse each pixel reads 1 float and writes 1: 8 bytes, AI = 2.125, attainable 680 GFLOP/s.',
     eq('Memory bound either way. Tiling gives up to 5 times, but the ceiling is still 680 of 8141 GFLOP/s')])}
+<p>25 calculations per byte would be needed. Not quite half a one is offered, and with the best possible reuse just over two. So it is five times better and still twelve times too few. This is a result that you have to be able to stand: a good improvement that doesn&rsquo;t change which side of the ridge you are on.</p>
+<p>The second one goes from the number of elements to the waves. Four small divisions, and three of them are rounded up.</p>
 {steps('Problem B. Launch one thread per element for N = 1,000,000 with 256 threads per block on that T4 (1024 threads and 16 blocks per SM). Give the blocks, idle threads, total warps and waves.', [
     'Blocks = ⌈1,000,000 ÷ 256⌉ = 3907. Threads launched = 1,000,192, so 192 are idle.',
     'Warps = 3907 × 8 = 31,256.',
     'Blocks per SM: threads allow 1024 ÷ 256 = 4, the block cap allows 16, so 4. One wave holds 40 × 4 = 160 blocks.',
     eq('Waves = ⌈3907 ÷ 160⌉ = 25, the last one 42 percent full')])}
+<p>Be careful with the last wave. 24 full waves are 3,840 blocks, so 67 of 160 are left. That is the 42 percent.</p>
+<p>The third is a reduction, and what is nice about it is the check at the end. All the additions inside the blocks and all the atomic ones together have to give just as many as there are numbers.</p>
 {steps('Problem C. Sum 2<sup>20</sup> floats with 512 threads per block, a tree in shared memory and one atomic per block. Count blocks, levels, barriers per block and all additions.', [
     'Blocks = 2<sup>20</sup> ÷ 512 = 2048. Levels = log₂ 512 = 9. Barriers = 1 after loading + 9 = 10.',
     'Additions inside blocks = 2048 × 511 = 1,046,528. Atomics = 2048.',
     'Together 1,048,576 = 2<sup>20</sup>, one addition per input value counting the add onto the zero total.',
     eq('Same work as a serial sum, in 9 levels instead of 1,048,575 steps')])}
+<p>The fourth is short and tricky. You add up ones, and at some point the sum stops growing. Before you look, think of a purse that only takes two-euro coins once it is full enough. If somebody gives you one euro, you can&rsquo;t put it in.</p>
 {steps('Problem D. You sum 4096 ones in FP16. What do you get, and why does a tensor core avoid it?', [
     'FP16 has 10 mantissa bits, so the gap between numbers at 2048 is 2<sup>11 − 10</sup> = 2.',
     '2048 + 1 = 2049 lies halfway, and round to nearest even gives 2048. Every later add is lost.',
     'Tensor cores take FP16 inputs but add in FP32, where the gap at 2048 is far below 1.',
     eq('FP16 sum = 2048, FP32 accumulator = 4096')])}
+<p>And the last one is Amdahl in disguise. You aren&rsquo;t given a number of processors but how much faster a part becomes.</p>
 {steps('Problem E. Copies take 20 percent of a job and the kernel takes 80 percent. You make the kernel 50 times faster. What is the overall speedup, and what should you do next?', [
     'Speedup of a part: 1 ÷ ((1 − p) + p ÷ s) with p = 0.8 and s = 50.',
     '1 ÷ (0.2 + 0.016) = 1 ÷ 0.216 = 4.63.',
     'The copies are now 0.2 ÷ 0.216 = 93 percent of the time.',
     eq('4.63 times. Next: keep data on the GPU or overlap the copies with streams')])}
+<p>50 times faster, and the whole is only 4.63 times as fast. The second half of the answer is worth just as many marks as the first. What do I do next? The copying is now 93 percent of the time. So nobody should go on working on the kernel.</p>
 {viz('peak')}
 ''', kw=['mixed problems', 'T4', 'roofline', 'waves', 'reduction', 'FP16', 'Amdahl'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Many small jobs, and the data close by</h3>
 {ladder(
     '<p>A GPU is fast when many small jobs run at once and the data is close by. Almost every formula here counts one of those two things.</p>',
     '<p>For any kernel, write down threads, warps, bytes, FLOPs and the limiting resource. Then pick the formula.</p>',
     '<p>Combine models: roofline for the ceiling, occupancy and Little\'s law for latency hiding, waves for the tail, Amdahl for the copies.</p>',
     '<p>Research on GPU kernels checks these models against Nsight measurements and then attacks the gap, as in the fast matmul ladder of chapter 9.3.</p>')}
+<h3>A second example: Resi&rsquo;s chimney sweep exam</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Resi is learning to be a chimney sweep in a small town in Styria. In three weeks she has her exam. She sits in the kitchen every evening and reads the folder. It is thick, and she has marked the important things in yellow. By now it is nearly all yellow.</p>
+<p>&ldquo;Well?&rdquo; asks Poldi, her master. &ldquo;I know it all,&rdquo; she says. &ldquo;I&rsquo;ve read it four times.&rdquo; He takes the folder from her, turns over the electricity bill that is lying there, and puts it down in front of her with a pencil. &ldquo;Draw me a draught limiter. And write next to it what happens when it sticks.&rdquo;</p>
+<p>Resi begins. The flue pipe, the flap. Then she stops. On which side is the weight? She has seen the picture four times. She could have sworn that she knew it.</p>
+<p>&ldquo;There you are,&rdquo; says Poldi. He isn&rsquo;t angry about it. &ldquo;When you&rsquo;re reading, the folder knows it. You only find out what you know when it&rsquo;s closed.&rdquo;</p>
+<p>From then on they do it differently. Each evening Resi gets a sheet. Three things to draw, three to calculate, each with the unit next to it. Whatever doesn&rsquo;t work she writes on a small card and puts it in the tin on the windowsill. The next evening the tin comes first. If she can do a card three times in a row, it goes in the stove.</p>
+<p>In the first week the tin gets full. She finds this dreadful. In the second week it gets no fuller. In the third week there are still six cards in it, and these she now knows very well, because they are the six at which she always stumbles. The weight on the flap is one of them.</p>
+<p>On the last evening she wants to go through the entire folder again. &ldquo;No,&rdquo; says Poldi. &ldquo;The six cards. And then to bed.&rdquo;</p>
+<p>In the exam she is asked about the draught limiter. She has to smile. She draws the weight first.</p>
+<h3>A wrong belief: whoever has understood it doesn&rsquo;t need to practise</h3>
+<p>This subject in particular tempts you to think so. The ideas are clear. Many small jobs, data close by, waiting is expensive. You nod, and it&rsquo;s true. But the exam doesn&rsquo;t ask whether tiles are a good idea. It asks how many loads there are per block for a tile of 16. Between the idea and the number are five small steps, and each of them wants to have been done by hand once. Whoever understands and practises has the advantage that they notice their mistakes, because the number doesn&rsquo;t fit the idea.</p>
+<h3>What you should take with you</h3>
+<p>For every kernel you write down the same five things: workers, warps, bytes, calculations and what is in short supply. Then you choose the formula. The unit goes behind every number. Forwards, backwards, and check. Look for the memory when it is slow and for the order when it is sometimes wrong. And learn with the folder closed.</p>
+<p>Something for today: take a blank sheet and write down all the formulas that you still know, without looking. Then compare in a different colour. The ones in the second colour are your tin on the windowsill. You don&rsquo;t need to learn more than these before the exam.</p>
 ''', kw=['ladder', 'summary'])
 
 K.quiz('e', 'Ridge point of a GPU with 8 TFLOP/s and 320 GB/s', ['2.5', '25', '40', '250'], 1, '8000 ÷ 320.', '25 FLOP per byte.')

@@ -1,0 +1,45 @@
+// 6.2 Realtime: long polling, SSE, WebSockets and presence
+// Assignment: Who has a green dot?. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Compile it with rustc --edition 2024 practice-online.rs and start the program it makes, or put it into src/main.rs of a Cargo project.
+
+#![allow(dead_code, unused)]
+type Sign = (u32, &'static str, &'static str); // second, person, device
+
+fn online(signs: &[Sign], now: u32, patience: u32) -> Vec<(&'static str, usize)> {
+    // your code here
+    vec![("?", 0)]
+}
+
+fn report(call: &str, got: &str, want: &str) {
+    if got == want {
+        println!("PASS {call}");
+    } else {
+        println!("FAIL {call} should give {want}, it gave {got}");
+    }
+}
+
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+    match std::panic::catch_unwind(|| format!("{:?}", online(&[(0, "asha", "phone"), (5, "asha", "laptop"), (5, "ben", "phone")], 10, 25))) {
+        Ok(text) => report(r#"online(&[(0, "asha", "phone"), (5, "asha", "laptop"), (5, "ben", "phone")], 10, 25)"#, &text, r#"[("asha", 2), ("ben", 1)]"#),
+        Err(_) => report(r#"online(&[(0, "asha", "phone"), (5, "asha", "laptop"), (5, "ben", "phone")], 10, 25)"#, "a panic", r#"[("asha", 2), ("ben", 1)]"#),
+    }
+    match std::panic::catch_unwind(|| format!("{:?}", online(&[(0, "asha", "phone"), (20, "asha", "laptop"), (5, "ben", "phone")], 30, 25))) {
+        Ok(text) => report(r#"online(&[(0, "asha", "phone"), (20, "asha", "laptop"), (5, "ben", "phone")], 30, 25)"#, &text, r#"[("asha", 1)]"#),
+        Err(_) => report(r#"online(&[(0, "asha", "phone"), (20, "asha", "laptop"), (5, "ben", "phone")], 30, 25)"#, "a panic", r#"[("asha", 1)]"#),
+    }
+    match std::panic::catch_unwind(|| format!("{:?}", online(&[(20, "ben", "phone"), (0, "ben", "phone")], 30, 25))) {
+        Ok(text) => report(r#"online(&[(20, "ben", "phone"), (0, "ben", "phone")], 30, 25)"#, &text, r#"[("ben", 1)]"#),
+        Err(_) => report(r#"online(&[(20, "ben", "phone"), (0, "ben", "phone")], 30, 25)"#, "a panic", r#"[("ben", 1)]"#),
+    }
+    match std::panic::catch_unwind(|| format!("{:?}", online(&[(50, "ben", "phone")], 30, 25))) {
+        Ok(text) => report(r#"online(&[(50, "ben", "phone")], 30, 25)"#, &text, r#"[]"#),
+        Err(_) => report(r#"online(&[(50, "ben", "phone")], 30, 25)"#, "a panic", r#"[]"#),
+    }
+    match std::panic::catch_unwind(|| format!("{:?}", online(&[], 30, 25))) {
+        Ok(text) => report(r#"online(&[], 30, 25)"#, &text, r#"[]"#),
+        Err(_) => report(r#"online(&[], 30, 25)"#, "a panic", r#"[]"#),
+    }
+}

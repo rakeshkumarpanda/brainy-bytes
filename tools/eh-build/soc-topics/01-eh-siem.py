@@ -125,16 +125,26 @@ SigninLogs
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why a SOC needs a SIEM, and why alerts alone are not enough', f'''
-{talk('A security operations centre, or SOC, is the team that watches for attacks and responds to them. Its main tool is a SIEM, short for security information and event management. A SIEM collects logs from computers, servers, firewalls, cloud services and security tools, puts them in one place with one format, runs detection rules across all of them, and raises alerts for people to check. Two well known stories show that tools are not enough on their own. In late 2013 Target’s malware detection system raised alerts about the intruders who later stole about 40 million card numbers, but the alerts were not acted on in time. And in 2017 Equifax missed months of data theft partly because a certificate on a traffic inspection device had expired 19 months earlier, so that device could not see inside the traffic. When the certificate was renewed, the suspicious traffic was spotted almost at once. A SIEM is only as good as the logs it receives, the rules it runs and the people who act on its alerts.')}
+<h3>Five neighbours who each know one thing</h3>
+<p>In a street of terraced houses there was a burglary. The next day the neighbours are standing together. &ldquo;Yesterday a white van was here, I had never seen it before,&rdquo; says one. &ldquo;Somebody rang at my door and asked for a Mr Hansen,&rdquo; says the second. &ldquo;My dog barked at two.&rdquo; &ldquo;The street lamp at the corner was suddenly broken.&rdquo; &ldquo;I saw somebody with a torch, I thought it was you.&rdquo;</p>
+<p>Each of them had noticed something, and each had thought, &ldquo;It will be nothing.&rdquo; If they had told each other the evening before, then somebody would have called the police.</p>
+<p>In a company the neighbours are the computers. The firewall has seen something, the mail server too, the laptop in accounts as well. Each writes it in its own diary and thinks nothing more of it. A SIEM is the place where all the diaries come together. And a SOC is the group of people who read them.</p>
 {risk('Without central logging, attacks go unseen, investigations have no evidence, and intruders can delete local logs. With a badly tuned SIEM, real alerts drown in noise, which is called alert fatigue.')}
 {wwh('A SIEM collects, normalises, correlates and stores security logs, and raises alerts for analysts.',
      'Attacks leave traces across many systems, and only a central view can connect them and keep the evidence safe.',
      'Collect the most valuable logs first, normalise them to one schema, write and tune correlation rules, measure alert quality, keep enough retention, and make sure every alert has an owner.')}
+<h3>Two companies that had the diaries</h3>
+<p>At Target there were alerts in 2013. They had been seen and set aside. At Equifax it was different in 2017. There a device that was to look into the encrypted traffic had stopped looking, since a certificate had expired. For 19 months. Nobody had noticed, because it did not report anything, and everybody took this as good news. When somebody renewed the certificate, the device saw the theft on the same day.</p>
+<p>So one can fail in two ways. One hears the bell and does not get up. Or the bell is broken, and one is pleased about the silence.</p>
 {viz('ehsiem')}
+<h3>Eight addresses and one regulator</h3>
+<p>In the animation there is a simple rule. If an address fails to log in N times and then succeeds, raise an alert. With N = 5 there are eight cases. Two real attacks are caught. A front desk computer that twelve people use also sets it off, that is a false alarm. And one gets through, since somebody only needed four attempts.</p>
+<p>Now move the regulator. At 3 all the real ones are caught, and in return two harmless ones are too. At 8 there is almost silence, and two real ones have got through. There is no position at which everything is right. This is not a mistake in the rule. This is the question of this profession, and it has to be answered by somebody for each rule. How many false alarms is one missed attack worth to us?</p>
 ''', kw=['SOC', 'security operations centre', 'SIEM', 'log management', 'alerts', 'alert fatigue', 'Target 2013', 'FireEye', 'Equifax 2017', 'expired certificate', 'visibility'])
 
 K.lesson('sources', 'Which logs to collect first', f'''
-{talk('Collecting everything is expensive and slow, so start with the sources that answer the most questions. Identity logs come first, because almost every attack uses an account: Active Directory domain controllers, Entra ID sign ins and multi factor events. Then endpoint data from EDR or Sysmon, which shows what ran. Then network edges: firewall, VPN, web proxy and DNS logs. Then email security logs, cloud audit logs such as AWS CloudTrail and Azure activity logs, and finally the logs of your most important business applications. Make sure every source uses accurate time from NTP and record times in UTC, because a timeline built from clocks that disagree is very hard to read.')}
+<h3>Whom does one ask first</h3>
+<p>After the burglary the police do not question the whole town. They first ask those who live opposite.</p>
 {table(['Priority', 'Source', 'Answers questions like'], [
     ['1', 'Identity: AD, Entra ID, MFA', 'Who signed in, from where, and did MFA pass'],
     ['2', 'Endpoint: EDR, Sysmon', 'What ran, what it started, what it touched'],
@@ -142,49 +152,90 @@ K.lesson('sources', 'Which logs to collect first', f'''
     ['4', 'Email security', 'Who received a harmful message, and who clicked'],
     ['5', 'Cloud audit: CloudTrail, Azure activity, Google Cloud audit logs', 'Who changed what in the cloud'],
     ['6', 'Key business applications', 'Who read or changed important data']])}
+<h3>Why identity comes first</h3>
+<p>If you could only have one single diary, then take the one in which the logins stand. Hardly any attack gets by without somebody at some time appearing as somebody. From this one diary you can see who was where at what time.</p>
+<p>Then the computers, since there you see what they did. Then the edge, with whom they spoke. With these three one can already tell most of the stories in this course. The rest makes them more precise.</p>
+<p>Resist the temptation to collect everything because it is technically possible. It costs money per gigabyte, it makes the search slow, and one feels safe without being so. For each source ask, &ldquo;Which question does it answer that none of the others can answer?&rdquo;</p>
+<h3>The clocks</h3>
+<p>One neighbour says, &ldquo;At two.&rdquo; The other says, &ldquo;At one.&rdquo; Did they see the same thing? One of the two had not set the clock back in October.</p>
+<p>For a story one needs the order. If a server is four minutes slow, then in your notes the thief first has the loot and only then opens the door. So all of the devices fetch their time from the same place, and everything is recorded in UTC, one and the same time for the whole world. This is a dull task for one morning, and on the worst day of the year you will be grateful to yourself for it.</p>
 ''', kw=['log sources', 'identity logs', 'EDR logs', 'firewall logs', 'DNS logs', 'proxy logs', 'email logs', 'CloudTrail', 'Azure activity log', 'NTP', 'UTC', 'time sync'])
 
 K.lesson('normalise', 'Parsing and normalising: one schema for every log', f'''
-{talk('Every product writes logs in its own way: one says src_ip, another IpAddress, another just puts the address in the middle of a sentence. A SIEM parses each log and maps its fields to one common schema, so one search covers all of them. Elastic uses the Elastic Common Schema, or ECS, with names like source.ip, user.name and host.name. Microsoft Sentinel uses its own normalised tables, and Splunk uses the Common Information Model. Whatever the schema, the idea is the same, and getting it right early saves endless trouble later.')}
+<h3>The same thing in three languages</h3>
+<p>One neighbour says, &ldquo;A white van.&rdquo; The second, &ldquo;Un camion blanc.&rdquo; The third, &ldquo;Some delivery truck, light coloured.&rdquo; Whoever searches for &ldquo;white van&rdquo; finds one.</p>
 {run('normalise')}
+<h3>One word for all</h3>
+<p>Three devices reported something. In the first it had been <code>src=</code>, in the second <code>IpAddress</code>, in the third the address stood in the middle of a sentence. Now in all three lines it says <code>source.ip</code>. And lo and behold, it is the same address three times, <code>203.0.113.7</code>. It tried it at a web server, then at a Windows computer, and then at the firewall with the number for remote control.</p>
+<p>Individually three little things. Together somebody who is going from door to door.</p>
+<p>This translating is the least glamorous work in the entire field and one of the most important. After each update by a manufacturer something is called differently, and the translation goes wrong quietly. The line arrives, but the field is empty. Then the rule searches for something that no longer exists, and says nothing. So measure how many lines arrive with empty fields.</p>
 ''', kw=['parsing', 'normalisation', 'Elastic Common Schema', 'ECS', 'source.ip', 'user.name', 'Common Information Model', 'CIM', 'ASIM', 'field mapping'])
 
 K.lesson('rules', 'Correlation rules: connecting events', f'''
-{talk('Single events are rarely enough. A correlation rule connects events over time: many failed sign ins followed by a success, a new admin account followed by a log being cleared, or one user signing in from two places too far apart. Rules need a time window, a grouping field such as the source address or user, and a threshold. Wazuh writes rules in XML, Microsoft Sentinel uses KQL queries, Splunk uses SPL, and Elastic offers several query languages. Chapter 1.2 shows how to write rules once in Sigma and convert them for any of these.')}
+<h3>The sentence with &ldquo;and then&rdquo;</h3>
+<p>A single event is a word. A rule is a sentence, and the most important words in it are &ldquo;and then&rdquo;. &ldquo;Somebody fails five times, and then they succeed.&rdquo; &ldquo;Somebody is given administrator rights, and then the log is deleted.&rdquo;</p>
 {run('correlate')}
+<h3>Two that succeeded</h3>
+<p>In minute 6 the address <code>198.51.100.20</code> logs in, before that there was one failure. Normal. In minute 8 <code>203.0.113.7</code> manages it, after five failures in ten minutes. ALERT.</p>
+<p>The rule needs three details. In what period of time, here ten minutes. Counted by what, here by address. And from how many onwards. If somebody forgets the second, then the failures of the whole company are added together, and on Monday morning at nine the bell rings.</p>
 {show('A Wazuh correlation rule', WAZUH, {3: 'Level 10 of 15, firing when the next condition is met 5 times in 600 seconds.', 4: 'Builds on Wazuh’s own rule 5716, an SSH authentication failure.', 5: 'All five must come from the same source address.', 8: 'Tags the alert with the ATT&CK technique for brute force.'}, 'html')}
 {show('The same idea in Microsoft Sentinel', KQL, {3: 'Keep only failed sign ins. ResultType 0 means success.', 4: 'Count failures and distinct users per address in 10 minute windows.', 5: 'Only keep the busy ones.'}, 'text')}
+<h3>Two dialects</h3>
+<p>The first is a rule for Wazuh, the second for Microsoft Sentinel. They look very different, and they say the same thing. In line 3 of the first there is the threshold and the period, in line 5 &ldquo;from the same address&rdquo;. In the second line 4 counts and line 5 keeps the busy ones. If you understand the idea, then you can read any dialect. The next chapter is about how one only has to write it once.</p>
 {run('travel')}
+<h3>Faster than an aeroplane</h3>
+<p>Asha in Bengaluru, and one and a half hours later in London. 8,035 kilometres. That is 5,357 kilometres per hour. Not even a fighter jet can do that.</p>
+<p>And nevertheless the last line of the program advises you to stay calm. Perhaps the company sends its traffic through a computer in London. Then half of the staff fly to London every morning without getting up. So one writes down one&rsquo;s own detours, and after that the rule is useful.</p>
 ''', kw=['correlation', 'correlation rules', 'time window', 'threshold', 'grouping', 'Wazuh rules', 'local_rules.xml', 'rule level', 'KQL', 'Microsoft Sentinel', 'SPL', 'Splunk', 'impossible travel', 'haversine'])
 
 K.lesson('tuning', 'Alert quality: base rates, tuning and fatigue', f'''
-{talk('Real attacks are rare compared with normal activity. This is called the base rate, and it means even a very accurate rule can produce mostly false alarms. In the worked example below, a rule that catches 99% of attacks and is wrong only 1% of the time still produces about 100 false alarms for every real one. That is how alert fatigue happens, and how a real alert can be missed among noise, as at Target. The cure is context and tuning: combine signals, such as a failure followed by a success from a new country without MFA, add allow lists for known harmless sources, and review every rule regularly. Track how many alerts each rule raises and how many turn out to be real.')}
+<h3>The smoke detector above the toaster</h3>
+<p>Somebody has hung up a smoke detector above the toaster. It goes off every morning. In the first week one gets a fright. In the third one waves a towel without getting off the chair. After six weeks one takes out the battery. One night there is a fire.</p>
 {run('base_rate')}
+<h3>99 percent right and yet almost always wrong</h3>
+<p>This is the most important calculation in the entire chapter, and almost everybody is surprised by it. The rule is excellent. It recognises 99 out of 100 real attacks, and it errs with only one in a hundred harmless events.</p>
+<p>But there are a million events, and only 100 of them are attacks. One percent of the remaining 999,900 are 9,999 false alarms. Against them stand 99 real ones. If the bell rings, then in 99 out of 100 cases it is nothing.</p>
 {eq('precision = true alerts / (true alerts + false alerts)')}
+<p>It is not the rule that is bad. It is the rarity of the evil that makes it so. Think of a test for an extremely rare illness. Even with a very good test most people with a positive result are healthy.</p>
+<h3>What helps</h3>
+<p>Not working faster. Nobody can look carefully at 10,000 alerts. What helps is asking for a second sign. Failed and then succeeded, good. And in addition from a country in which this person has never been. And the second factor was missing as well. Each additional condition throws out the harmless ones, since these seldom have all three at the same time.</p>
 {table(['Measure', 'Meaning', 'Good direction'], [
     ['Precision', 'Share of alerts that are real', 'Higher'],
     ['Alerts per analyst per day', 'Workload', 'Manageable, often under a few dozen'],
     ['MTTD, mean time to detect', 'From start of attack to first alert', 'Lower'],
     ['MTTR, mean time to respond', 'From alert to containment', 'Lower'],
     ['Rules never fired in a year', 'Possibly broken or useless rules', 'Review them']])}
+<p>The first line in the table should be on a sheet of paper on the wall for each rule. How often did it ring, how often was it real. A rule that rang 600 times in a month and was right twice does more harm than one that does not exist. It teaches people not to listen.</p>
 ''', kw=['base rate', 'false positives', 'precision', 'alert fatigue', 'tuning', 'allow list', 'MTTD', 'MTTR', 'SOC metrics', 'Bayes'])
 
 K.lesson('store', 'Storage, retention and protecting the logs', f'''
-{talk('Logs are evidence, and intruders know it. Send them off each computer quickly, so deleting local logs does not erase the record, and limit who can change or delete them in the SIEM. Plan storage in tiers: recent data in fast, searchable storage, and older data in cheaper storage that is slower to search. Many intrusions are found weeks or months after they began, so keep the most valuable logs, such as identity, EDR and cloud audit logs, for at least a year where law and budget allow. Check your local laws and regulations too, because some set minimum retention periods for certain logs.')}
+<h3>How far back can you turn the pages</h3>
+<p>A customer calls. &ldquo;There is an entry on my bill from March that I do not understand.&rdquo; It is November. If you only keep the last 30 days, then you cannot say anything except, &ldquo;I am sorry.&rdquo;</p>
+<p>With burglars it is similar. Often weeks or months go by before anybody notices. The most interesting day is the first one, and that is the one which has long since been deleted.</p>
 {run('retention')}
+<h3>96 gigabytes a day</h3>
+<p>This makes 35,040 for a year. Keeping all of it in the fast storage would be expensive. So one makes two shelves. In front, within reach, the last 30 days, 2,880 gigabytes. At the back in the cellar the rest, cheap and slow. In an emergency one waits half an hour for it, and that is all right.</p>
+<p>And not everything has to stay for a year. Who logged in when, for a year. Each single web page that somebody opened, perhaps for 30 days. Here one does not only ask what is useful but also what is permitted. These diaries contain what people do all day long. In many countries there are rules about how long one may keep this and who may look at it.</p>
+<h3>Diaries that nobody can tear pages out of</h3>
+<p>The lines have to leave the computer immediately. In the same second. Whoever gets in first of all likes to delete what tells of them. If a copy is already standing somewhere else, then the empty page is the best clue there is. And the person who administers the servers should not be the same one who can delete in the collection.</p>
 ''', kw=['retention', 'hot storage', 'cold storage', 'log integrity', 'tamper resistant logs', 'evidence', 'compliance', 'storage tiers'])
 
 K.lesson('tools', 'Choosing a SIEM', f'''
+<h3>Four kitchens</h3>
 {versus('Popular SIEM choices', ['', 'Wazuh', 'Elastic Security', 'Microsoft Sentinel', 'Splunk'], [
     ['Licence', 'Free, open source', 'Free basic tier, paid features', 'Cloud service, pay per GB', 'Commercial'],
     ['Query language', 'Rules in XML, search in the dashboard', 'KQL, EQL, ES|QL', 'KQL', 'SPL'],
     ['Agents', 'Wazuh agent', 'Elastic Agent with Fleet', 'Azure Monitor agent and connectors', 'Universal Forwarder'],
     ['Good for', 'Labs, small teams, learning', 'Teams already using Elastic', 'Microsoft heavy companies', 'Large enterprises']],
     'For learning, Wazuh or Elastic in a home lab costs nothing but time.')}
+<p>People ask for the best one. It is like with kitchens. In all four one can cook well, and in all four one can let something burn. If your company lives in Microsoft&rsquo;s cloud, then the third is obvious. If you want to learn and have no money, then one of the first two. In your application nobody will ask whether you know a certain product. They ask whether you can explain why a rule rings too often.</p>
+<p>What makes the difference in everyday life is not in the table. How long does a search take when something is burning? And who looks after it? A SIEM is not a device that one puts up. It is a garden. Whoever has no gardener should rather buy the service from somebody who has some.</p>
 {note('Whatever you choose, the hard part is not the product. It is choosing sources, writing good rules, tuning them, and making sure someone acts on every alert.', 'tip')}
 ''', kw=['Wazuh', 'Elastic Security', 'Kibana', 'Microsoft Sentinel', 'Splunk', 'SIEM comparison', 'EQL', 'ES|QL', 'Universal Forwarder', 'Fleet'])
 
 K.lesson('setup', 'Setting it up: Wazuh in a home lab', f'''
+<h3>Your own control room</h3>
+<p>A single virtual machine is enough. It takes an hour, mostly spent waiting.</p>
 {setup('A single machine Wazuh lab', [
     ['Machine', 'An Ubuntu Server LTS virtual machine with at least 4 CPU cores, 8 GB of memory and 50 GB of disk, on your lab network only.'],
     ['Install', 'Follow the Wazuh quickstart guide on wazuh.com. It downloads one install script and runs it with the <code>-a</code> option to install the server, indexer and dashboard together. Save the admin password it prints.'],
@@ -194,31 +245,55 @@ K.lesson('setup', 'Setting it up: Wazuh in a home lab', f'''
     ['Add your rule', 'Edit <code>/var/ossec/etc/rules/local_rules.xml</code> with the rule from this chapter, then <code>sudo systemctl restart wazuh-manager</code>.'],
     ['Alternative', 'Elastic offers a free trial and a local install. Its Fleet page enrols Elastic Agents in a similar way.']])}
 {lab('With Wazuh running, fail to sign in to your own lab machine six times in a row, then sign in correctly. Find the individual failures, then your correlation alert. Change the frequency to 3 and see how the number of alerts changes.')}
+<h3>The most beautiful minute</h3>
+<p>You deliberately enter a wrong password six times on your own machine. Then the right one. You switch over to the other screen. There they stand, six lines, and then a seventh that says, &ldquo;This belongs together.&rdquo; You have just been the burglar and the neighbour at the same time.</p>
+<p>Then change the 5 to a 3 and work normally for a day. At some time the bell will ring because you had a cup of coffee in one hand. In this moment you understand the whole lesson about tuning.</p>
 ''', kw=['setup', 'Wazuh quickstart', 'wazuh-install', 'Wazuh dashboard', 'Wazuh agent', 'deploy new agent', 'local_rules.xml', 'wazuh-manager', 'Elastic Fleet', 'home lab'])
 
 K.lesson('teams', 'Red, Blue and Purple on the SIEM', f'''
+<h3>Comparing diaries</h3>
 {teams('With written permission, records the exact time and method of every agreed test action, so the SOC can check what its logs and rules saw.',
        'Runs the SIEM: onboards sources, keeps parsers working, writes and tunes rules, watches alert quality, and makes sure every alert reaches an owner.',
        'Replays agreed test actions and compares them with the SIEM timeline, then fixes missing sources, broken parsers and silent rules one by one.')}
+<p>For one afternoon Red keeps its own diary, to the minute. &ldquo;14:03, five wrong passwords on server 2. 14:11, new account created.&rdquo; At four o&rsquo;clock both are laid side by side.</p>
+<p>Typically of eight actions six are in the SIEM. Two rang the bell. One of the missing ones is missing because the server had not been sending anything for three weeks. Nobody had noticed. And one is there but at 15:11 instead of 14:11, because this server lives in winter time.</p>
 {detect('SIEM health signals', [
     ['A source stops sending logs', 'SIEM source health dashboard', 'Fix the forwarder or agent, check for tampering'],
     ['Parsing errors rise', 'Ingest pipeline errors', 'Update the parser after product changes'],
     ['A rule fires hundreds of times a day', 'Rule statistics', 'Tune or split it'],
     ['A rule never fires', 'Rule statistics', 'Test it with a purple team action'],
     ['Clocks disagree between sources', 'Timestamp comparison', 'Fix NTP on the source']])}
+<p>The first line in this table should be your very first rule, before all the clever ones. &ldquo;A source that normally speaks has been silent for an hour.&rdquo; At Equifax this one sentence would have been worth 19 months.</p>
 ''', kw=['red team', 'blue team', 'purple team', 'source health', 'parser errors', 'rule statistics'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows what a SIEM is and why logs matter. A student runs Wazuh or Elastic at home and writes a first rule. A professional runs the SIEM for a company, tunes rules and measures alert quality. An expert designs logging strategy across many teams and clouds, balancing cost, coverage and speed.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>What logs are, what a SIEM does, why time and central storage matter.</p>',
     '<p>Wazuh or Elastic lab, agents, normalised fields, a correlation rule.</p>',
     '<p>Source priorities, parsers, KQL or SPL, base rate thinking, MTTD and MTTR, retention planning.</p>',
     '<p>Logging strategy, detection as code, cost control at large scale, purple team driven coverage.</p>')}
 {grow('Explain what a SIEM does.', 'Run a SIEM lab with your own rule.', 'Run and tune a company SIEM.')}
+<h3>How many alerts can one person manage</h3>
+<p>An alert that one looks at seriously takes about 15 minutes. In an eight hour shift, with breaks and handover, there are perhaps 25. With three people 75.</p>
+<p>If 400 come in, then what happens? Nobody says, &ldquo;We are looking at 75 and ignoring 325.&rdquo; Instead each one gets three minutes. In three minutes one can click on &ldquo;harmless&rdquo;. This is what they do, 400 times. And the real one was there, looked just like the others, and got three minutes.</p>
+{f"400 alerts at 15 minutes each are {400*15/60:.0f} hours of work for {3*7} available hours"}
+<p>So one begins at the other end. We have 75 places a day. Which 75 are worth it? All the rules that do not find room in them are either improved or switched off, openly and in writing. That is uncomfortable, and it is more honest than the other thing.</p>
+<h3>A second example: the radio room in Kasane</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Kasane, in the north of Botswana, where the Chobe river flows past, there is a small room with a radio, a map and a kettle. Here the reports of six camps come together. The person in charge is called Kagiso Molefe. For eleven years he was himself out in the bush with the elephants.</p>
+<p>When he was still outside, each camp had its own notebook. In one it said, &ldquo;Tyre tracks at the dry river bed, two days old.&rdquo; In the next, &ldquo;Dogs were restless at 23:00.&rdquo; A third had written, &ldquo;Boat without a light.&rdquo; A week later two dead animals were found, without tusks. Then somebody laid the notebooks beside each other. &ldquo;It was all there,&rdquo; says Kagiso. &ldquo;In six different handwritings.&rdquo;</p>
+<p>Now everybody reports by radio at six in the morning and six in the evening. In the first weeks it was a muddle. One said &ldquo;at the big tree&rdquo;. There are many big trees. One said &ldquo;yesterday evening&rdquo; and meant Tuesday. So they agreed. First the time, then the field on the map, then what. &ldquo;Twenty-two ten. D7. Car, no light.&rdquo; It sounds like a poem that nobody likes, says Kagiso, but one can lay a ruler on it.</p>
+<p>In the beginning he sent out a car at every report. After ten days the drivers were exhausted. It had been tourists who had lost their way, a hippopotamus, once a wedding. Then he drew three circles on the map. If there is one report in a circle, he makes a cross. If there are two on the same night, he calls the camp. With three the car goes out. &ldquo;A car without a light is a car without a light. A car without a light, dogs, and a boat, all of it in D7, that is somebody.&rdquo;</p>
+<p>One week in the dry season camp four reported nothing. Not even &ldquo;nothing to report&rdquo;. &ldquo;How nice, a quiet week,&rdquo; said the new man at the radio. Kagiso stood up and took the car himself. The battery of the radio set had been flat for five days. On the way back he said, &ldquo;If somebody says nothing happened, then nothing happened. If nobody says anything, then I do not know.&rdquo;</p>
+<p>The old notebooks lie in a crate under the table, all the way back to 2014. Once a year when the rains come, he takes them out. Last year he saw that in four years out of five there had been something in the last week of June. That is when there is a new moon and the river is low. This year at the end of June there was a car at D7 before anybody had reported anything. It was only standing there, with its lights on.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We have a SIEM, so we are monitored.&rdquo; You have a room with a radio. Whether somebody is sitting there, whether all six camps are reporting, whether the crosses are put on the map, and whether a car goes out with the third one, all of this is not in the box that you bought. At Target everything was there, up to the moment at which somebody should have gone out.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Ask the people in your house or on your corridor what they noticed last week. Nothing in particular, simply, &ldquo;Was there anything?&rdquo; You will be surprised at how much comes together, and at how two of the things belong to each other.</p>
+<p>Then think about how a rule for your home would have to sound. &ldquo;Doorbell at night, and then the motion light comes on, and then the dog.&rdquo; How often would it have rung in the last year? How often would you have got up? If you can answer this, then you have tuned your first rule.</p>
 {recap([
     '<b>Why</b>: Target 2013 alerts not acted on, Equifax 2017 blind for 19 months from an expired certificate. Tools need sources, rules and people.',
     '<b>Sources first</b>: identity, endpoint, network edge, email, cloud audit, key apps. NTP and UTC everywhere.',

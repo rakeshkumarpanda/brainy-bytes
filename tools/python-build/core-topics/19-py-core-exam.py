@@ -259,8 +259,11 @@ print("fix 6:", list("abc"))
 ''')
 
 K.lesson('map', 'The exams and how to use this chapter', f'''
+<h3>The driving lesson before the test</h3>
+<p>Two weeks before the driving test the instructor no longer explains what a clutch is. He sits beside the learner and says nothing. The learner drives, and wherever she hesitates, he makes a small mark on his pad. Afterwards they talk only about the marks.</p>
+<p>This chapter is such a drive. There is nothing new in it. There are four practice papers, six faulty programs and a list of all the places where people regularly get caught out. It is up to you to hesitate honestly.</p>
+<p>The questions are built like those in the two exams of the Python Institute, the PCEP for beginners and the PCAP one level higher. You do not have to register for either of them. The papers are also good for finding out what you have really understood, because there is a large difference between nodding while reading and predicting what a line prints.</p>
 {src('pythoninstitute.org pages for PCEP-30-02, PCAP-31-03 and their syllabi, plus the pages for the newer PCEP-30-03 and PCAP-31-04, read on 7 November 2026.')}
-<p>This chapter teaches nothing new. It revises the whole core part in the shape of the two Python Institute exams, with four practice papers, a bug hunt, the traps examiners love, a mock quiz and timed problems. Every question was written for this course, and every answer below was printed by a real run of Python 3.14.</p>
 {table(['', 'PCEP-30-02 (entry)', 'PCAP-31-03 (associate)'], [
     ['Questions', '30', '40'],
     ['Time', '40 minutes, plus 5 for the agreement and tutorial', '65 minutes, plus 10 for the agreement and tutorial'],
@@ -269,16 +272,24 @@ K.lesson('map', 'The exams and how to use this chapter', f'''
     ['Blocks and weights', 'Fundamentals 18 %, control flow 29 %, data collections 25 %, functions and exceptions 28 %', 'Modules and packages 12 %, exceptions 14 %, strings 18 %, object oriented programming 34 %, miscellaneous (comprehensions, lambdas, closures, files) 22 %'],
     ['Chapters here', '1.1 to 4.3 and 5.1', '3.1, 4.1 to 6.2']])}
 {note('The Python Institute has announced newer versions, PCEP-30-03 (35 questions, 50 minutes, 70 %) and PCAP-31-04 (42 questions, 65 minutes, 72 %), released on 31 October 2026. The skills tested are the same core Python, but check which version your voucher is for before you book.', 'warn')}
+<h3>How to get the most out of it</h3>
 {table(['Paper', 'Covers', 'Lesson'], [
     ['A', 'Operators, numbers, loops, booleans, print', '2'],
     ['B', 'Lists, tuples, slices, dicts, sets, strings', '3'],
     ['C', 'Arguments, defaults, scope, closures, exceptions', '4'],
     ['D', 'Classes, inheritance, strings, modules, generators', '5']])}
+<p>Take a sheet of paper. Write down, for each line, what you believe will be printed, and do it before you open the answers. If you only think it, your memory will afterwards claim that it had known it all along. Everybody&rsquo;s memory does that. Ink does not.</p>
+<p>Then compare. With each wrong answer there is the number of the chapter in brackets. Go there, read only the one section, and do the question again the next day.</p>
 {note('Cover the answers, write down what you think each line prints, then open the answers. A wrong guess tells you exactly which chapter to reread.', 'tip')}
+<h3>What to do with a question you do not understand</h3>
+<p>Do not leave it out, and do not guess either. Make the question smaller. If you do not know what <code>sorted(d, key=d.get)[-1]</code> gives, ask first: what is <code>d</code>? What does a loop over <code>d</code> give, keys or values? What does <code>d.get</code> do with a key? What does <code>[-1]</code> pick out? Four small questions, and each of them you can answer. A long line in Python is almost always a row of short ones.</p>
+<p>This is also what somebody in an interview wants to see. If you stay silent for a minute and then say a number, they learn little about you. If you say aloud &ldquo;first this gives the keys, then they are sorted by their values, then the last one&rdquo;, they see how you think. Even if the result is wrong, that is worth more.</p>
 ''', kw=['PCEP', 'PCAP', 'exam', 'certification', 'Python Institute', 'pass mark', 'syllabus', 'revision'])
 
 K.lesson('paper_a', 'Paper A: fundamentals and control flow', f'''
+<h3>Paper A, ten small traps with numbers</h3>
 {show('Paper A: what does each line print', PAPER_A)}
+<p>Take ten minutes. Then open the answers.</p>
 {answers('Open the answers for paper A', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', '-4 512', '** binds tighter than the minus sign, so -2 ** 2 is -(2 ** 2). ** groups from the right: 2 ** 9 (1.3)'],
     ['2', '-4 2 -2', '// rounds down (towards minus infinity). The result of % takes the sign of the divisor (1.3)'],
@@ -290,9 +301,18 @@ K.lesson('paper_a', 'Paper A: fundamentals and control flow', f'''
     ['8', 'True False True False', 'Any non empty string is true, even "False". [0] is a non empty list (1.2)'],
     ['9', 'ababab 55 10', '* repeats a string, + joins strings, + adds numbers (1.2)'],
     ['10', 'a-b!', 'sep goes between the values, end replaces the new line (1.4)']]) + run('paper_a'))}
+<h3>The three that go wrong most often</h3>
+<p>Question 1. <code>-2 ** 2</code> gives -4. When reading, one sees &ldquo;minus two, squared&rdquo;. Python sees &ldquo;the square of two, and a minus in front of it&rdquo;, because the power sticks more tightly to its number than the minus sign. In mathematics it is the same, by the way: in a school book −2² without brackets is also −4. The second half, <code>2 ** 3 ** 2</code>, is calculated from the right: first 3 squared, 9, and then 2 to the power of 9, 512. All other operations go from the left.</p>
+<p>Question 2. <code>7 // -2</code> is -4 and not -3. Think of the lift that always stops at the next floor below. Minus 3.5 lies between minus 3 and minus 4, and below is minus 4. The remainder follows from this: with <code>%</code> the result always has the sign of the number on the right.</p>
+<p>Question 6. The loop breaks off when <code>i</code> is 1. &ldquo;no break&rdquo; therefore does not appear. And now comes the real question: does <code>i</code> still exist after the loop? Yes. In Python the loop variable lives on after the loop and keeps the last value. So: 1.</p>
+<p>Question 8 is worth a second look too. <code>bool("False")</code> is True. The word means no, but Python does not read it. It only looks whether the text is empty.</p>
+<h3>Do not learn the answer, learn the reason</h3>
+<p>After paper A many know that <code>-7 // 2</code> gives <code>-4</code>. In the exam there will then be <code>-9 // 4</code>, and the memorised answer is of no help. The reason would have been of help: whole division always goes down, towards the smaller number, and for negative numbers down is further away from zero.</p>
+<p>So with each question ask yourself how it would have to be changed for a different answer to come out. Make a second question from each one. Whoever can invent a good exam question has understood the subject. Whoever can only answer them has perhaps only seen them before.</p>
 ''', kw=['predict output', 'operator precedence', 'floor division', 'modulo sign', 'round half even', 'while else', 'for else', 'truthiness'])
 
 K.lesson('paper_b', 'Paper B: data collections', f'''
+<h3>Paper B, lists and their relatives</h3>
 {show('Paper B: what does each line print', PAPER_B)}
 {answers('Open the answers for paper B', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', '[1, 2, 3, 4]', 'b is the same list as a, and += changes a list in place (3.2)'],
@@ -305,9 +325,17 @@ K.lesson('paper_b', 'Paper B: data collections', f'''
     ['8', '{1, 2, 3, 4} {2}', '| is union, &amp; is intersection, and a set keeps one copy of each value (3.3)'],
     ['9', '[1, 2, 3] None', 'sort changes the list and returns None. sorted would return a new list (3.2)'],
     ['10', "1 {True: 'c'}", 'True == 1 == 1.0 with equal hashes, so they are one key. The first key stays, the last value wins (3.4)']]) + run('paper_b'))}
+<h3>Two questions that belong together</h3>
+<p>Questions 1 and 2 look almost the same, and the results are opposite. A second name is given, then something is added with <code>+=</code>.</p>
+<p>For the list there is one shelf with two name plates. <code>b += [4]</code> puts something on the shelf, and whoever looks through the other plate sees it as well. So <code>a</code> has four elements.</p>
+<p>For the tuple nothing can be put on the shelf, because it is taped up. <code>u += (4,)</code> therefore builds a new one and sticks the plate <code>u</code> on it. <code>t</code> continues to hang on the old one. The same two characters, <code>+=</code>, do two different things here, and the only cause is that one can be changed and the other cannot.</p>
+<p>Question 3 is the third face of the same thing. <code>[[0] * 3] * 3</code> looks like nine zeros in three rows. In reality it is one single row whose name is written down three times. Whoever changes one cell changes it in all the rows. The answer is <code>[[1, 0, 0], [1, 0, 0], [1, 0, 0]]</code>.</p>
+<p>Question 9: <code>y = x.sort()</code> gives None. sort rearranges the bookshelf and comes back with empty hands. If you want to have a new list, take <code>sorted(x)</code>.</p>
+<p>Question 10 almost nobody gets right at the first attempt. True, 1 and 1.0 are equal for Python and land on the same hook. So there is only one entry. The key remains the first one, True. The value is the last one, &ldquo;c&rdquo;. Dictionaries renew the value and leave the key as it is.</p>
 ''', kw=['aliasing', 'list multiplication trap', 'slicing', 'tuple comma', 'sort returns None', 'dict keys True 1'])
 
 K.lesson('paper_c', 'Paper C: functions and exceptions', f'''
+<h3>Paper C, functions and exceptions</h3>
 {show('Paper C: what does each line print', PAPER_C)}
 {answers('Open the answers for paper C', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', "(1, 3, (4, 5), 6, {'d': 7})", 'Positional values fill a and b, the rest go to *args. c is keyword only. Unknown keywords go to **kw (4.1)'],
@@ -320,9 +348,16 @@ K.lesson('paper_c', 'Paper C: functions and exceptions', f'''
     ['8', "KeyError 'k'", 'KeyError is a child of LookupError. str of a KeyError shows the key with quotes (5.1)'],
     ['9', '[2, 6, 10]', 'filter keeps 1, 3 and 5 (n % 2 is 1, which is true), map doubles them (4.3)'],
     ['10', '2', 'nonlocal lets inner change n in outer. The closure keeps n between calls (4.2)']]) + run('paper_c'))}
+<h3>Following with your finger</h3>
+<p>Question 1 can be solved like the seating of guests. The two named seats come first: a gets 1, b gets 3. The remaining guests without a name, 4 and 5, sit down on the folding seats <code>args</code>. c must be called by name and gets 6. d has no seat of its own and lands in the bag <code>kw</code>. Always go in this order, and no such question can frighten you.</p>
+<p>Question 3 is about something that sounds unfair. In <code>g</code> there is <code>print(x)</code>, and there is an x outside. Nevertheless an error comes. The reason is one line further down: <code>x = 5</code>. Because an assignment appears anywhere in the function, x belongs to the function from the first line on. And at the moment of the print it has not yet got a value.</p>
+<p>Question 4 gives <code>[2, 2, 2]</code>. The three little functions have not remembered the value, only the name. When they are finally called, they all look at the same board, and by now it says 2.</p>
+<p>Question 5 is about the order. &ldquo;try&rdquo; is on its way out of the door when <code>finally</code> stops it for a moment and says its sentence first. That is why &ldquo;Q5 finally runs&rdquo; stands at the top, and &ldquo;Q5 try&rdquo; beneath it.</p>
+<p>Question 8 has a trap in the detail. It prints <code>'k'</code> with quotation marks. With a KeyError Python shows the key as it would stand in the code, so that one can also recognise an empty text or a space.</p>
 ''', kw=['args kwargs', 'keyword only', 'mutable default', 'UnboundLocalError', 'late binding lambda', 'finally', 'nonlocal', 'closure'])
 
 K.lesson('paper_d', 'Paper D: objects, strings and modules', f'''
+<h3>Paper D, objects, texts and modules</h3>
 {show('Paper D: what does each line print', PAPER_D)}
 {answers('Open the answers for paper D', table(['Q', 'Output', 'Why (chapter)'], [
     ['1', '1 2 True', 'Assigning through an instance adds an instance attribute and leaves the class alone (6.1)'],
@@ -338,10 +373,19 @@ K.lesson('paper_d', 'Paper D: objects, strings and modules', f'''
     ['11', '[0, 3, 6, 9] {0: 0, 1: 1, 2: 4}', 'A list comprehension with if, and a dict comprehension (4.3)'],
     ['12', '12 abab', 'make returns a closure that remembers k. * works on strings too (4.2)'],
     ['13', 'AttributeError', 'Child.__init__ never calls super().__init__(), so name is never set (6.2)']]) + run('paper_d'))}
+<h3>What the examiners want to know here</h3>
+<p>Question 1 asks about the note on the door. <code>a.x = 2</code> writes on the object. The class keeps its 1. If you still answer &ldquo;2 2&rdquo;, read the section about the stairwell again.</p>
+<p>Question 4 contains the comparison <code>"10" &lt; "9"</code>, and it is True. These are texts and not numbers. Texts are compared like words in a telephone book, character by character, and &ldquo;1&rdquo; comes before &ldquo;9&rdquo;. This is not a riddle for exams only. Whoever sorts file names knows the order: photo1, photo10, photo2.</p>
+<p>Question 5 shows the difference between the two ways of splitting. <code>split(",")</code> cuts at every comma and also keeps the empty field between two commas. <code>split()</code> without anything cuts at gaps of any size and throws empty things away.</p>
+<p>Question 10 asks whether you remember that a generator runs only once. <code>next</code> takes the first value, 0. <code>sum</code> gets the rest: 1 plus 4 plus 9, 14.</p>
+<p>Question 13 is the forgotten <code>super()</code>. The child has written its own <code>__init__</code>, with nothing in it. So nobody ever set a name.</p>
 ''', kw=['class attribute', 'name mangling', 'super', 'string comparison', 'split', 'math floor ceil trunc', '__name__', 'generator', 'closure'])
 
 K.lesson('bugs', 'Find the bug', f'''
+<h3>Six programs with a stone in their shoe</h3>
+<p>A program with a grammar error is easy: Python says where. The unpleasant ones run through and deliver something wrong. In each of these six there is a small stone. Read the first part of each one, put your finger on the line, and only then read on.</p>
 {run('bugs')}
+<p>Perhaps you have noticed what they have in common. In none of the six did Python do anything wrong. It did what was written there. The person had something different in mind.</p>
 {steps('Six bugs examiners and interviewers love', [
     '<b>Bug 1.</b> Removing items from a list while a for loop walks it skips the item after each removal, so 4 survives. Build a new list instead (3.2).',
     '<b>Bug 2.</b> Strings never change. upper() returns a new string, which was thrown away. Assign the result (3.1).',
@@ -349,9 +393,16 @@ K.lesson('bugs', 'Find the bug', f'''
     '<b>Bug 4.</b> except Exception catches ValueError first, so the narrow handler can never run. Put specific handlers before general ones (5.1).',
     '<b>Bug 5.</b> input() returns text, and "7" * 2 is "77". Convert with int() first (1.4).',
     '<b>Bug 6.</b> list = [...] hides the built in list, so list("abc") calls a list object and fails. Never use built in names as variables (4.2).'])}
+<p>The first one deserves an extra word. In <code>[2, 4, 5, 6]</code> all even numbers are to go, and the 4 survives. When the 2 has been taken out, everybody moves up one place. The 4 now stands where the 2 was. But the loop goes on to the second place, and there stands the 5. Nobody ever looked at the 4. If you test such a program with <code>[1, 2, 3]</code>, by the way, everything seems to be right, because no two even numbers stand next to each other. Good test data contain exactly the awkward case.</p>
+<h3>How to look for a bug that you cannot see</h3>
+<p>In the listing with the six programs you knew that something was wrong. In real life nobody tells you. There you have only a strange number at the end.</p>
+<p>Go about it as with a leaking pipe. You do not look at the entire house. You look at a point in the middle: is it still dry here? Then you know in which half the leak is. With a program this means: print the value in the middle. If it is still right there, the mistake comes later. If it is already wrong, it comes earlier. With ten steps you need at most four attempts and not ten.</p>
+<p>And when you have found it, do not only repair it. Write down in one sentence how it came about, and add a test that would have found it. The same mistake likes to come back, usually in summer when nobody remembers it.</p>
 ''', kw=['find the bug', 'modify list while iterating', 'string immutable', 'missing return', 'except order', 'input is str', 'shadowing built ins'])
 
 K.lesson('traps', 'The traps in one table', f'''
+<h3>The whole list on one page</h3>
+<p>A mountain guide does not carry a map of the entire Alps. She has a small sheet with the places where people slip. Here is yours.</p>
 {table(['Trap', 'Looks like', 'Really', 'Chapter'], [
     ['Power and minus', '-2 ** 2 is 4', '-4', '1.3'],
     ['Floor division', '-7 // 2 is -3', '-4', '1.3'],
@@ -371,23 +422,42 @@ K.lesson('traps', 'The traps in one table', f'''
     ['finally', 'return skips finally', 'finally always runs', '5.1'],
     ['Class attribute', 'obj.x = 1 changes the class', 'It adds an instance attribute', '6.1'],
     ['Forgotten super()', 'Parent attributes exist anyway', 'AttributeError', '6.2']])}
+<p>Cover the third column with your hand and go through it from top to bottom. Whatever you hesitate over, mark. On the next day look only at the marked ones. After a week there will be two or three left, and it is worth writing a tiny program of your own for each of these.</p>
 ''', kw=['exam traps', 'common mistakes', 'gotchas', 'tricky questions'])
 
 K.lesson('plan', 'Exam technique and a study plan', f'''
+<h3>How to divide up the time</h3>
+<p>In an exam many people fail not because of their knowledge but because of question number 7. They sit over it for six minutes, and at the end the time is missing for five easy ones.</p>
 {fxs(fx('Time per question', 'minutes &times; 60 / questions', 'PCEP: 40 &times; 60 / 30 = 80 seconds. PCAP: 65 &times; 60 / 40 = 97.5 seconds.', key=True),
      fx('Questions to pass (if every item counts the same)', 'correct needed = ceil(pass mark &times; questions)', 'PCEP: 0.7 &times; 30 = 21. PCAP: 0.7 &times; 40 = 28.', key=True),
      fx('Points by block', 'block share of the exam = block weight', 'Object oriented programming is 34 % of PCAP, more than any other block, so it deserves the most practice.'))}
+<p>80 seconds per question is more than it sounds like. Most are answered in thirty. The time saved belongs to the hard ones. If after two minutes you have no idea, choose the best answer, mark it and go on. An unanswered question is certainly wrong. A guessed one is not.</p>
 {steps('A four week plan', [
     'Week 1: chapters 1.1 to 2.2. Do paper A without looking, then reread the chapter behind every wrong answer.',
     'Week 2: chapters 3.1 to 3.4 and paper B. Practise slicing and dict methods until you can predict them instantly.',
     'Week 3: chapters 4.1 to 5.3 and paper C. Write small programs for args, scope, closures and exceptions.',
     'Week 4: chapters 6.1 and 6.2 and paper D, then the mock quiz in the Quiz tab with a timer. Aim for 85 % to leave a safety margin.'])}
 {note('In the exam: read the whole snippet before the options, trace it line by line on scratch paper, watch for indentation and for a missing comma or bracket that turns the answer into "the code raises an error". Mark hard questions and come back, every question is worth the same.', 'exam')}
+<h3>Reading like Python</h3>
+<p>The most useful skill for these exams, and for the profession as well, is reading slowly. Draw a small table on the scrap paper, one column for each variable. For each line write the new value beneath the old one. It looks childish, and it is what experienced people do when they cannot find an error.</p>
+<p>And look at the edges. Is there a colon missing? Is the indentation right? Is there a comma behind a single value, which makes a tuple out of it? Examiners love questions in which the answer is &ldquo;the program does not even start&rdquo;.</p>
 {ladder(
     '<p>PCEP level: predict the output of short programs with operators, loops, lists, dicts, strings, functions and simple try and except.</p>',
     '<p>PCAP level: add modules and packages, the exception tree, string methods, classes, inheritance, comprehensions, lambdas, closures and files.</p>',
     '<p>PCPP level (Advanced part): decorators, the data model, generators, testing, concurrency, design patterns and the standard library in depth.</p>',
     '<p>Expert: explain why each trap happens from the language reference (evaluation order, the data model, the C3 MRO, name binding rules) and spot them in code review before they reach production.</p>')}
+<h3>A second example: two colleagues in Bitola</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Biljana and Goce work in the office of a bus company in Bitola in North Macedonia. Both want to take the beginner&rsquo;s exam in spring. They have the same book and the same time, one hour each evening.</p>
+<p>Goce reads. He reads each chapter twice, with a yellow pen, and at the end almost everything is yellow. He nods a great deal. Three days before the date he does the first practice paper and gets 14 out of 30 right. He is shocked, because he had recognised everything.</p>
+<p>Biljana began with a practice paper on the second evening, long before she was ready, and had 9 right. She stuck a sheet of paper on the fridge with the chapters behind the 21 mistakes. Each evening she took one, read the section and wrote five lines of her own with it. On Sundays she did a paper again. 9, 15, 19, 22, 26.</p>
+<p>They compare notes. Goce has understood something that has nothing to do with Python: recognising is not the same as knowing. Whoever hears a song recognises it. Whoever is to sing it needs something else. He moves his date by three weeks and does what Biljana does. His first paper after that has 20 right, and he keeps the sheet with the ten mistakes, because it tells him what to do tomorrow.</p>
+<h3>A wrong belief: fast answers show talent</h3>
+<p>Under pressure of time some people read the first half of a question and already write. This is exactly what the questions are built for. The traps are always in the second half: a comma, a <code>return</code> that is missing, a list that two names share.</p>
+<p>Slow reading is faster. Thirty seconds of careful reading per question are five minutes for a paper of ten. A wrong answer because of a comma that was overlooked costs you a whole point, and you would have known it. Allow yourself to read every program twice, once for what it is supposed to do and once for what is really there.</p>
+<h3>What you should take with you</h3>
+<ul><li>First write it down, then open the answers. Otherwise you deceive yourself.</li><li>Each wrong answer is a signpost to one single section.</li><li>The same <code>+=</code> changes a list and rebuilds a tuple.</li><li>Texts are compared like words, numbers like quantities.</li><li>Draw a table with the variables and follow line by line.</li><li>In the exam: do not get stuck, always answer, come back later.</li></ul>
+<p>Something for today: do paper A with a pen and paper and a clock beside it. Write the number of right answers with the date on a sheet and hang it up. In a week you do it again.</p>
 ''', kw=['exam technique', 'time per question', 'pass mark', 'study plan', 'PCPP'])
 
 lc(11, 'Container With Most Water', 'container-with-most-water', 'm', 'Two pointers', 'Start at both ends. The area is width times the shorter wall. Move the shorter wall inwards, because only that can make the area bigger.', r'''
@@ -540,6 +610,7 @@ def find_disappeared_numbers(nums):
 K.lesson('leetcode', 'LeetCode review set', leet('<p>Ten problems that mix everything in the core part: loops, two pointers, sets, dicts, strings and comprehensions. Try to solve each in under 25 minutes, as you would in a coding interview.</p>'), kw=['LeetCode', 'review', 'two pointers', 'intervals', 'sudoku', 'roman numerals'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'PCEP-30-02: 30 questions, 40 minutes, 70 %. PCAP-31-03: 40 questions, 65 minutes, 70 %. Newer versions started on 31 October 2026.',
     'Operators: ** before unary minus and right to left, // rounds down, % takes the sign of the divisor, round goes to even on ties.',

@@ -1,0 +1,69 @@
+//== java
+void change(String field, String value) {
+@own     card.put(field, value);          // on the screen at once
+@own     waiting.put(field, value);       // the last one counts
+}
+
+void backOnline() {
+@pull     for (Change c : server.changesAfter(have)) {
+@skip         if (!waiting.containsKey(c.field())) {
+@pull             card.put(c.field(), c.value());
+        }
+@pull         have = c.number();
+@pull     }
+@push     waiting.forEach((field, value) ->
+@push         have = server.append(field, value));
+}
+//== typescript
+function change(field: string, value: string): void {
+@own   card.set(field, value);            // on the screen at once
+@own   waiting.set(field, value);         // the last one counts
+}
+
+async function backOnline(): Promise<void> {
+@pull   for (const c of await server.changesAfter(have)) {
+@skip     if (!waiting.has(c.field)) {
+@pull       card.set(c.field, c.value);
+    }
+@pull     have = c.number;
+@pull   }
+@push   for (const [field, value] of waiting) {
+@push     have = await server.append(field, value);
+@push   }
+}
+//== go
+func (d *Device) change(field, value string) {
+@own 	d.card[field] = value // on the screen at once
+@own 	d.waiting[field] = value // the last one counts
+}
+
+func (d *Device) backOnline() {
+@pull 	for _, c := range server.ChangesAfter(d.have) {
+@skip 		if _, mine := d.waiting[c.Field]; !mine {
+@pull 			d.card[c.Field] = c.Value
+		}
+@pull 		d.have = c.Number
+@pull 	}
+@push 	for field, value := range d.waiting {
+@push 		d.have = server.Append(field, value)
+@push 	}
+}
+//== rust
+fn change(&mut self, field: &str, value: &str) {
+@own     // on the screen at once
+@own     self.card.insert(field.into(), value.into());
+@own     // the last one counts
+@own     self.waiting.insert(field.into(), value.into());
+}
+
+fn back_online(&mut self) {
+@pull     for c in server.changes_after(self.have) {
+@pull         self.have = c.number;
+@skip         if !self.waiting.contains_key(&c.field) {
+@pull             self.card.insert(c.field, c.value);
+        }
+@pull     }
+@push     for (field, value) in &self.waiting {
+@push         self.have = server.append(field, value);
+@push     }
+}

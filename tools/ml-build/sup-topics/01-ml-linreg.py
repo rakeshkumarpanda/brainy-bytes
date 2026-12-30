@@ -159,32 +159,58 @@ print("R2:", round(result.rsquared, 3), " adjusted R2:", round(result.rsquared_a
 ''')
 
 K.lesson('idea', 'Linear regression: predict a number with a straight line', f'''
-{src('James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning chapter 3, Hastie, Tibshirani and Friedman, The Elements of Statistical Learning chapter 3.2, the Stanford CS229 notes, and the scikit-learn 1.8 and statsmodels 0.14 references.')}
+<h3>The marks on the door frame</h3>
+<p>In many homes there are pencil marks on the frame of a door. Mila, three years, 95 centimetres. Mila, four, 103. Mila, five, 109. Mila, six, 116. If you ask the father how tall she will be on her seventh birthday, he puts his thumb on the last mark, measures the usual gap with his eyes and points a little higher. &ldquo;About here.&rdquo;</p>
+<p>He has just done linear regression. He looked at the old marks, felt an invisible line through them, and extended it by one year.</p>
+<p>He also did something else without noticing. From the third to the fourth birthday the gap was 8 centimetres, and in the year after that only 6. He did not take the last gap and not the first one. He took a line that runs through all of them as well as possible. That is the whole question of this chapter. When the points do not lie exactly on a line, which line is the best one?</p>
 {viz('mlols')}
+<p>Give the animation its six points: hours of studying and marks in the test. First it draws a flat line, just the average. That would be a person who knows nothing and always says &ldquo;62&rdquo;. Then comes the least squares line. The gaps between points and line are drawn in, and every gap is squared. The best line is the one with the smallest sum of squares.</p>
+<p>The number that is shown at the end, R², says how much better the slanted line is than the flat one. If the flat line has a total error of 100 and the slanted one still has 5, then 95 per cent of the error has disappeared, and R² is 0.95. We will come back to it.</p>
+<p>Then paste in the points in which one is far out, <code>1 2</code>, <code>2 4</code>, <code>3 6</code>, <code>4 8</code>, <code>5 10</code>, <code>6 30</code>. Five of them lie perfectly on a line, and still the line does not go through them. It lets itself be pulled by the sixth. We will need this observation later on.</p>
 {wwh('<b>Linear regression</b> predicts a number (house price, exam score, sales) as a weighted sum of the features plus a constant: ŷ = b<sub>0</sub> + b<sub>1</sub>x<sub>1</sub> + ... + b<sub>d</sub>x<sub>d</sub>. With one feature it is a straight line. <b>Least squares</b> chooses the weights that make the sum of squared errors as small as possible.',
      'It is the first model to try for any number prediction. It trains in a blink, it is easy to explain ("each extra square metre adds 0.82 lakh"), and it is the base of logistic regression, neural networks and much of statistics. A fancier model must beat it to be worth the trouble.',
      'For one feature, the best slope is the covariance of x and y divided by the variance of x, and the line passes through the mean point. For many features, the normal equation solves for all weights at once, or gradient descent walks to them step by step. The animation above shows the one feature case, and the program below does it by hand.')}
 {run('line_by_hand')}
+<p>You can check the calculation with a pencil. Mean of the hours 3.5, mean of the marks 62.33. For every point: how far is it from the mean to the right, and how far up? Multiply the two and add them all up. That makes 74. Divide by 17.5, that makes 4.229. So one more hour of studying brings about four marks. And whoever does not study at all is at 47.5.</p>
+<p>After seven hours: 77.13. Exactly like the father with his thumb.</p>
+<p>And be careful with this thumb. For the seventh birthday the line is good. For the thirtieth it would predict a girl with a height of more than 2.80 metres. A line knows nothing about where it stops being true. You have to know this yourself.</p>
 {fxs(fx('Simple linear regression', 'b<sub>1</sub> = &Sigma;(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) / &Sigma;(x<sub>i</sub> &minus; x&#772;)<sup>2</sup>, b<sub>0</sub> = y&#772; &minus; b<sub>1</sub>x&#772;', 'The slope is cov(x, y) / var(x).', key=True),
      fx('Least squares loss', 'L(b) = &Sigma; (y<sub>i</sub> &minus; ŷ<sub>i</sub>)<sup>2</sup>', 'Squaring makes every error positive and punishes big errors more.', key=True))}
 {scene('a taxi fare', '<p>A taxi charges a fixed 50 rupees plus 15 rupees per kilometre. Fare = 50 + 15 &times; km is a linear model: 50 is the intercept and 15 the slope. Linear regression does the reverse. It looks at many past trips and their fares, and works out the 50 and the 15.</p>')}
+{src('James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning chapter 3, Hastie, Tibshirani and Friedman, The Elements of Statistical Learning chapter 3.2, the Stanford CS229 notes, and the scikit-learn 1.8 and statsmodels 0.14 references.')}
 ''', kw=['linear regression', 'least squares', 'slope', 'intercept', 'residual', 'simple linear regression', 'covariance'])
 
 K.lesson('many', 'Many features and the normal equation', f'''
+<h3>What makes a flat expensive</h3>
+<p>A flat is not expensive because of one single thing. It is a sum. So and so much per square metre, a bit for each room, a deduction for its age. A dealer who has been in the business for twenty years has these amounts in his head. He could write them on a napkin.</p>
+<p>With several columns the line turns into exactly such a napkin. Every feature gets its own price. And learning means working out the napkin from the finished sales.</p>
 {wwh('With several features, the model is ŷ = Xw, where X has one row per example (plus a column of 1s for the intercept) and w holds the weights. The <b>normal equation</b> w = (X<sup>T</sup>X)<sup>&minus;1</sup>X<sup>T</sup>y gives the exact least squares weights in one step.',
      'Real targets depend on many things at once. Each weight then says how much ŷ changes when that one feature goes up by 1 while the others stay fixed, which is very useful for explaining a model.',
      'Set the gradient of the squared error to zero: X<sup>T</sup>(Xw &minus; y) = 0. Rearranging gives the normal equation. In code, solve the linear system with np.linalg.solve (or lstsq) instead of computing the inverse, which is slower and less accurate. scikit-learn’s LinearRegression does this for you.')}
 {run('normal_equation')}
+<p>Six flats. The formula says: a basic amount of 2.878, then 0.82 per square metre, 3.703 per room, minus 0.84 for every year of age. The library comes to the same three numbers, since it does the same thing. A flat with 90 square metres, 2 rooms and 10 years comes to 75.71. Work it out: 2.88 plus 73.8 plus 7.4 minus 8.4. Correct, except for the rounding.</p>
+<p>Now imagine doing this without a computer. You would have to try out four numbers at the same time, and each one changes what the best value of the others is. If the price per square metre goes up a little, the price per room has to come down, because larger flats have more rooms. The formula solves all four of these tugs of war at once. This is exactly the system of equations from the chapter on linear algebra, the one with the coffee and the cake, only with more kinds of cake.</p>
+<p>The column of ones at the front looks odd, by the way. It is there for the basic amount. Every flat has &ldquo;one time basic amount&rdquo;, just as every restaurant bill has one cover charge. With this small trick the basic amount becomes a weight like all the others, and one does not need an extra rule for it.</p>
 {fx('Normal equation', 'w = (X<sup>T</sup>X)<sup>&minus;1</sup>X<sup>T</sup>y', 'Exact answer. Costs about O(nd<sup>2</sup> + d<sup>3</sup>), so fine up to a few thousand features.', key=True)}
+<p>This formula is a small miracle. You do not have to search, walk or try anything out. One calculation, and the best answer of all is there. With very few methods in machine learning this is possible.</p>
 {note('Read a weight as "holding the other features fixed". Above, the rooms weight is 3.7 lakh per extra room for a flat of the same size and age. If two features are strongly correlated (size and rooms), their separate weights become unstable and hard to read. This is called multicollinearity, and ridge regression (next chapter) fixes it.', 'tip')}
+<p>The note contains the sentence that is most often misunderstood: &ldquo;holding the other features fixed&rdquo;. The 3.7 per room does not mean that a flat with one more room costs 3.7 more. Normally it is larger as well. It means: two flats of the same size and the same age, one divided into two rooms and one into three. Then the difference is 3.7. If somebody ever tells you about &ldquo;the influence of X&rdquo;, ask what was held fixed.</p>
 ''', kw=['multiple linear regression', 'normal equation', 'design matrix', 'np.linalg.solve', 'LinearRegression', 'coefficients', 'multicollinearity'])
 
 K.lesson('fit', 'Fit, predict and measure on real data', f'''
+<h3>How far off were you</h3>
+<p>An apprentice estimates the weight of parcels at a post office. After a week the boss asks: &ldquo;How good are you?&rdquo; There are several honest answers.</p>
+<p>&ldquo;On average I&rsquo;m off by 400 grams.&rdquo; That is the MAE, and everybody understands it.</p>
+<p>&ldquo;Most of the time I&rsquo;m good, but on Thursday I was 6 kilograms off.&rdquo; If such misses are bad, one needs a measure in which they hurt more. It squares them. That is the RMSE.</p>
+<p>&ldquo;Compared with somebody who always says &rsquo;three kilos&rsquo;, I remove two thirds of the squared error.&rdquo; That is R². 0 means: no better than always saying the average. 1 means: perfect. And it can become negative. Then you are worse than somebody who is not even looking.</p>
 {wwh('The scikit-learn workflow is always the same: split the data, <b>fit</b> on the training part, <b>predict</b> on the test part, and measure the error with <b>MAE</b>, <b>RMSE</b> and <b>R&sup2;</b>.',
      'The training error always looks better than reality, because the model has seen those rows. Only the test error tells you how the model will do on new data.',
      'MAE is the average size of the errors, in the same unit as y. RMSE squares the errors before averaging, so big misses count more. R&sup2; says what share of the variation in y the model explains: 1 is perfect, 0 is no better than always predicting the mean, and it can even be negative on test data.')}
 {run('diabetes_regression')}
+<p>442 patients, ten measurements, and the question of how far the disease will have advanced after a year. The result is an R² of 0.359. A third explained, two thirds not. Is that bad? It is a human body, one year and ten numbers. Many people in medicine would be happy with it.</p>
+<p>Also compare MAE and RMSE, 45 and 56. The second is always the same or larger. If the gap is large, there are a few very bad misses. Then it is worth looking at exactly those patients.</p>
 {run('regression_metrics')}
+<p>Here the same measures once more by hand, on four numbers. Do it with the pencil. The errors are 0.5, minus 0.5, 1 and minus 0.5. Four little squares, 1.75 altogether, divided by four is 0.4375. And the last line shows the zero point: always saying the average gives exactly 0.0.</p>
 {table(['Metric', 'Formula', 'Unit', 'Notes'], [
     ['MAE', '(1/n) &Sigma; |y &minus; ŷ|', 'Same as y', 'Easy to explain. Treats all errors the same'],
     ['MSE', '(1/n) &Sigma; (y &minus; ŷ)<sup>2</sup>', 'y squared', 'The training loss. Hard to read'],
@@ -195,11 +221,16 @@ K.lesson('fit', 'Fit, predict and measure on real data', f'''
 ''', kw=['fit', 'predict', 'MAE', 'MSE', 'RMSE', 'R2', 'MAPE', 'train test split', 'load_diabetes'])
 
 K.lesson('gd', 'Gradient descent for linear regression', f'''
+<h3>Feeling your way or calculating</h3>
+<p>If you want to know how long a pipe is, you can put a ruler against it. If the pipe is ten kilometres long and buried in the ground, you will not do that. You take a different way to the answer.</p>
+<p>It is the same here. The formula is the ruler. For six flats, even for six hundred thousand, it is unbeatable. But with a hundred thousand columns it has to turn over a table with ten billion entries. Then one prefers to feel one&rsquo;s way down the mountain, as in the chapter on calculus.</p>
 {viz('mlgdline')}
+<p>The animation shows the line as it learns. In the beginning it lies flat on the ground. With each step it stands up a little more and slides into place. With the learning rate at 0.01 it is still far away after 12 steps. With 0.12 it swings wildly up and down and the error grows. Between these two there is a narrow range in which it works, and in practice the search for it is half the work.</p>
 {wwh('Instead of the normal equation, you can find the weights with <b>gradient descent</b>: start somewhere, compute the slope of the mean squared error for each weight, and step downhill. <b>SGDRegressor</b> does this with mini-batches of one row.',
      'The normal equation becomes slow with very many features (it needs a d &times; d system) and needs all the data in memory. Gradient descent works on huge or streaming data, and it is exactly how neural networks are trained, so it is worth seeing on the simplest model first.',
      'For the MSE loss the gradients are &part;L/&part;w = (2/n) &Sigma;(ŷ &minus; y)x and &part;L/&part;b = (2/n) &Sigma;(ŷ &minus; y). Scale the features first so one learning rate suits every weight. The MSE of a linear model is a convex bowl, so gradient descent reaches the same answer as the normal equation.')}
 {run('sgd_vs_exact')}
+<p>The two ways, side by side. 11.699 and 11.697, minus 5.254 and minus 5.253. For all practical purposes the same. The second one had to go through the data 83 times for it. So why should anybody do this? Because it does not need everything at once. It can read row by row, even from a file that is larger than the memory. And because this way also works for models for which there is no formula any more. A neural network with a billion weights is trained in exactly this way.</p>
 {versus('Two ways to fit linear regression', ['', 'Normal equation (LinearRegression)', 'Gradient descent (SGDRegressor)'], [
     ['Answer', 'Exact, in one step', 'Close, after many steps'],
     ['Needs scaling', 'No', 'Yes'],
@@ -211,10 +242,16 @@ K.lesson('gd', 'Gradient descent for linear regression', f'''
 ''', kw=['gradient descent', 'SGDRegressor', 'MSE gradient', 'convex', 'normal equation vs gradient descent', 'partial_fit'])
 
 K.lesson('assume', 'Assumptions and residual checks', f'''
+<h3>What the leftovers tell you</h3>
+<p>If you want to know how good a cook is, do not look at the plates that are served. Look at what comes back. If there is always broccoli left over, that tells you something. If something different is left every time, just a bite here and there, then everything is fine.</p>
+<p>With a model the leftovers are called residuals: what really happened minus what was predicted. In a good model they look like nothing at all. A little too high, a little too low, without any pattern. As soon as you see a pattern in them, the model has overlooked something.</p>
 {wwh('Linear regression assumes: the relation is roughly a straight line (<b>linearity</b>), the errors are independent, the spread of the errors is the same everywhere (<b>homoscedasticity</b>), and, for p values and intervals, the errors are roughly normal.',
      'If the assumptions break, predictions can still be fine, but the weights, p values and confidence intervals can mislead you. Residuals (y &minus; ŷ) show which assumption is broken.',
      'After fitting, look at the residuals. Their mean should be 0. Their spread should not grow with x or with ŷ. A curve in the residuals means the relation is not linear, so add polynomial terms or a log. Growing spread (heteroscedasticity) suggests a log of y or robust standard errors.')}
 {run('residual_check')}
+<p>Two sets of data. The mean leftover is 0.0 with both, and this does not tell you anything, because it is always so. The interesting thing is the spread. In the first case it is 0.83 for small x and 0.94 for large ones, so practically the same. In the second it grows from 2.95 to 7.16. The model is quite reliable with small values and very shaky with large ones.</p>
+<p>You know this from everyday life. A plumber estimates a small repair to within 20 euros. With a new bathroom he may be off by 2,000. If a model has this property, you must not say &ldquo;plus minus 500&rdquo; for everything.</p>
+<p>There is a second assumption that is broken far more often than people think: the rows should have nothing to do with each other. If you measure the temperature every minute, you have 1,440 rows per day. But the value at 12:01 is practically the one from 12:00. You do not have 1,440 pieces of information there, you have perhaps twenty. The model will believe you if you say 1,440, and it will be far too sure of itself. So with anything that was measured one after another in time, look at the leftovers in their order as well. If ten positive ones are followed by ten negative ones, something is still hidden in there.</p>
 {table(['What you see in the residuals', 'Meaning', 'Fix'], [
     ['A curve (U shape)', 'The relation is not linear', 'Add x<sup>2</sup>, a log, or use a tree model'],
     ['A funnel (spread grows)', 'Heteroscedasticity', 'Log transform y, weighted least squares, robust errors'],
@@ -223,24 +260,36 @@ K.lesson('assume', 'Assumptions and residual checks', f'''
 ''', kw=['assumptions', 'linearity', 'homoscedasticity', 'heteroscedasticity', 'residual analysis', 'independence', 'normal errors'])
 
 K.lesson('robust', 'Outliers and robust regression', f'''
+<h3>One loud voice in the choir</h3>
+<p>In a choir fifty people sing cleanly and one shouts. From the back of the hall you only hear the shouting.</p>
+<p>The squared error has this weakness. A gap of 1 counts as 1. A gap of 40 counts as 1,600. The line does everything it can to please this one point, and it accepts that it fits the other nine a little worse.</p>
 {wwh('Because errors are squared, one far point can pull the least squares line badly. <b>Huber regression</b> uses squared error for small errors and absolute error for big ones, so outliers count much less.',
      'Real data has typing mistakes and rare events. A model fitted mostly to one bad row predicts badly for everyone else.',
      'Huber loss is (1/2)e<sup>2</sup> when |e| &le; &delta; and &delta;(|e| &minus; &delta;/2) when |e| &gt; &delta;. Small errors behave like least squares, big ones grow only linearly. In the program one wrong value moves the least squares slope from 2 to 4.13, while Huber stays at 2.')}
 {run('outlier_huber')}
+<p>Ten points lie perfectly on the line with slope 2. Then somebody mistypes the last one, 60 instead of 21. The slope now becomes 4.13, more than double, and the starting point goes from 1 to minus 6.8. One wrong number in ten, and the whole result can be thrown away.</p>
+<p>Huber does it differently. For small gaps it squares as usual. From a certain gap onwards it only counts it simply. The shouter may shout, but not louder than a certain volume. The result: 2.0 and 1.0. The truth.</p>
 {fxs(fx('Huber loss', 'L<sub>&delta;</sub>(e) = e<sup>2</sup>/2 if |e| &le; &delta;, otherwise &delta;|e| &minus; &delta;<sup>2</sup>/2', 'Quadratic near 0, linear far away.', key=True),
      fx('Absolute error loss', 'L(e) = |e|', 'The best constant under it is the median, not the mean.'))}
+<p>This is not a licence to ignore outliers. If you use Huber, still look at what lies outside. Perhaps the most important thing is there.</p>
 ''', kw=['outliers', 'robust regression', 'Huber loss', 'HuberRegressor', 'absolute error', 'median'])
 
 K.lesson('stats', 'Reading weights like a statistician', f'''
+<h3>Luck or skill</h3>
+<p>A new employee has had a good week. Does he have talent, or was it luck? After one week nobody can say. After a year one can.</p>
+<p>With weights it is just the same. The model says: advertising has the weight 2.575. But the weight has been learned from only a hundred days. If one had caught a hundred different days, another number would have come out. How different?</p>
 {wwh('statsmodels fits the same least squares line but also reports, for each weight, a <b>standard error</b>, a <b>p value</b> and a <b>confidence interval</b>, plus <b>adjusted R&sup2;</b>.',
      'In science, business and medicine you often need to know whether a feature really matters, not just a prediction. A p value tests "is this weight really zero?", and the interval gives the range of believable values.',
      'Fit sm.OLS on X with a constant column. A small p value (below 0.05) means the weight is unlikely to be zero. In the program the ads weight is clearly real (interval 2.36 to 2.79, true value 2.5), while the random feature has p = 0.09, so we cannot say it matters.')}
 {run('statsmodels_ols')}
+<p>In this example the truth is known. Advertising works with 2.5. The second column is pure noise, it has nothing to do with sales. The model does not know that and gives it minus 0.182. It nearly always finds something.</p>
+<p>But now look at the interval. For advertising it goes from 2.361 to 2.79. This is far away from zero, so there is something there. The noise has a p value of 0.0907. That is not little enough to believe it. And yet imagine that somebody had been in a hurry. &ldquo;Minus 0.18, our second campaign is doing harm!&rdquo; Whole departments have been closed because of such numbers.</p>
 {fx('Adjusted R&sup2;', 'R&sup2;<sub>adj</sub> = 1 &minus; (1 &minus; R&sup2;)(n &minus; 1)/(n &minus; d &minus; 1)', 'Plain R&sup2; never falls when you add a feature. The adjusted version does if the feature does not help enough.', key=True)}
 {note('A feature can be statistically significant and still useless for prediction, or very useful for prediction while its p value is unclear because it is correlated with another feature. Prediction (machine learning) and inference (statistics) answer different questions.', 'exam')}
 ''', kw=['statsmodels', 'p value', 'standard error', 'confidence interval', 'adjusted R2', 'inference vs prediction'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Model', 'ŷ = Xw (X has a first column of 1s)', 'A weighted sum of the features.', key=True),
      fx('Loss', 'L(w) = ||y &minus; Xw||<sup>2</sup>', 'Sum of squared errors.', key=True),
      fx('Gradient', '&nabla;L = &minus;2X<sup>T</sup>(y &minus; Xw)', 'Set to 0 for the minimum.', key=True),
@@ -254,14 +303,27 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('b<sub>0</sub> = 62.333 &minus; 4.229 &times; 3.5 = 47.533'),
     'Prediction for 7 hours: 47.533 + 4.229 &times; 7 = 77.13, as the program prints.'])}
 {deep('Least squares as a projection, and maximum likelihood', '<p>Xw can only reach the column space of X. Least squares picks the point in that space closest to y, the orthogonal projection ŷ = X(X<sup>T</sup>X)<sup>&minus;1</sup>X<sup>T</sup>y = Hy, so the residual vector is perpendicular to every column of X (that is the normal equation). If the errors are independent and normal with constant variance, least squares is also the maximum likelihood estimate (Foundations 2.3), and by the Gauss Markov theorem it has the smallest variance among all unbiased linear estimators even without normality.</p>')}
+<p>The box describes a beautiful picture. Imagine a lamp directly above a table and a point floating above it. The shadow on the table is the place closest to the point. The columns of your table are the table top. Your model cannot get away from it. The best prediction is the shadow of the truth, and what is left over stands at a right angle to it.</p>
+<h3>A second example: the tram depot of Linz</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a depot in the region of Linz, Aurelia is responsible for the electricity bill of a small tram line. In January it was far higher than in October, and the management wants to know why. &ldquo;It&rsquo;s the drivers,&rdquo; says one. &ldquo;They accelerate like racing drivers.&rdquo;</p>
+<p>Aurelia has 90 days. For each one the kilometres driven, the number of passengers, the outside temperature and the consumption. She first draws only one picture, kilometres against consumption. A beautiful line. R² 0.41.</p>
+<p>Then she adds the temperature and is astonished. With the temperature included the R² jumps to 0.87. For every degree colder the line needs 60 kilowatt hours more per day. It is not the driving. It is the heating.</p>
+<p>She looks at the leftovers. They look fine, except on eleven days. On these the consumption is much too high. All eleven are Sundays. She rings the depot. On Sundays only every second tram runs, but all of them stand heated in the yard, because somebody once set up the timer that way. She builds a new column, &ldquo;trams standing heated&rdquo;, and the pattern has disappeared.</p>
+<p>And then she makes a mistake, which her colleague Ruben fortunately notices. She writes: &ldquo;At minus 25 degrees we would need 3,900 kilowatt hours.&rdquo; In her data the coldest day had minus 9. Below this she knows nothing. Perhaps the heating cannot get any warmer than full power at all, and the line bends. Ruben crosses the sentence out and writes: &ldquo;Valid between minus 9 and plus 24 degrees.&rdquo;</p>
+<p>The timer was changed. That costs nothing. Nobody has said anything about the drivers since.</p>
+<h3>A wrong belief: linear regression is for beginners</h3>
+<p>Because it comes first in every book, many people believe that one leaves it behind as soon as one knows something better. In reality it is one of the most used models of all, in banks, in medicine, in economics. It is fast, it can be explained in one sentence, and with little data it often beats the great models. And it has one use that hardly anybody mentions. If your complicated model with a million weights is only a hair better than a straight line, then the straight line has told you something important about your data.</p>
 ''', kw=['matrix form', 'gradient', 'normal equation derivation', 'projection', 'hat matrix', 'Gauss Markov', 'maximum likelihood'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the thumb to the shadow</h3>
 {ladder(
     '<p>Linear regression draws the straight line that best fits the points, then uses it to predict new numbers. "Best" means the smallest total of squared errors.</p>',
     '<p>Fit LinearRegression on several features, read the weights, evaluate on a test set with MAE, RMSE and R&sup2;, and know the normal equation and the gradient descent version.</p>',
     '<p>Check assumptions with residuals, handle outliers with Huber, read p values and intervals with statsmodels, use adjusted R&sup2;, and spot multicollinearity.</p>',
     '<p>Understand least squares as a projection with the hat matrix, the Gauss Markov theorem, the bias and variance of the estimator (variance &sigma;<sup>2</sup>(X<sup>T</sup>X)<sup>&minus;1</sup>), leverage and Cook’s distance, and generalised linear models that extend the idea to counts and probabilities.</p>')}
+<p>At the beginning you draw a line through points. After that you understand that each weight is only valid as long as the others stand still. Then you learn to look at the leftovers instead of at the score. And one day the picture with the shadow on the table is quite clear to you, and from then on half of statistics is one and the same idea.</p>
 {grow('Fit a line to points and use it to predict.',
       'Train and evaluate a multi feature regression and explain its weights.',
       'Diagnose residuals, choose robust losses, and reason about the estimator with linear algebra.')}
@@ -376,6 +438,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>These problems use the ideas 
          kw=['LeetCode', 'slope', 'straight line', 'median', 'weighted median', 'gradient descent', 'convex'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A prediction is a sum with a price for each feature. The best line has the smallest sum of squares. One far point can bend everything, so look for it. What is left over must not have a pattern. And outside the range that you have seen the line is only a guess.</p>
 {recap([
     '<b>Linear regression</b> predicts ŷ = b<sub>0</sub> + b<sub>1</sub>x<sub>1</sub> + ... and picks the weights with the smallest sum of squared errors.',
     'One feature: b<sub>1</sub> = cov(x, y) / var(x), and the line passes through (x&#772;, y&#772;).',
@@ -385,6 +449,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'One outlier can pull the line. Huber regression is robust.',
     'statsmodels gives p values and confidence intervals for each weight. Adjusted R&sup2; punishes useless features.'],
     'Supervised 1.2 bends the line with polynomial features and controls overfitting with ridge, lasso and elastic net.')}
+<p>Something for today: write down for five trips of the last week how far they were and how long they took. Put the points on a sheet of paper and lay a ruler through them by eye. Where does your line begin at distance 0? It will not be 0 minutes. What you see there is looking for the keys, tying your shoes and waiting for the lift, and you have just found your intercept.</p>
 {files('Three tasks: fit a simple regression by hand, compute R&sup2;, and run gradient descent for a line.')}
 ''', kw=['summary', 'recap'])
 

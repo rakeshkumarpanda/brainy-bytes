@@ -1,0 +1,300 @@
+{
+"as:examine": {
+"go": {
+"sha": "114c609175064e2d",
+"wants": [
+"\"{lost: [], invented: [], double: []}\"",
+"\"{lost: [3], invented: [], double: []}\"",
+"\"{lost: [], invented: [1, 9], double: [2]}\"",
+"\"{lost: [], invented: [], double: []}\""
+],
+"run": true
+},
+"java": {
+"sha": "68900a1046569188",
+"wants": [
+"{lost: [], invented: [], double: []}",
+"{lost: [3], invented: [], double: []}",
+"{lost: [], invented: [1, 9], double: [2]}",
+"{lost: [], invented: [], double: []}"
+],
+"run": true
+},
+"javascript": {
+"sha": "aa10abed14170d7c",
+"wants": [
+"{\"lost\":[],\"invented\":[],\"double\":[]}",
+"{\"lost\":[3],\"invented\":[],\"double\":[]}",
+"{\"lost\":[],\"invented\":[1,9],\"double\":[2]}",
+"{\"lost\":[],\"invented\":[],\"double\":[]}"
+],
+"run": true
+},
+"rust": {
+"sha": "09a8b9b3e28ff093",
+"wants": [
+"{lost: [], invented: [], double: []}",
+"{lost: [3], invented: [], double: []}",
+"{lost: [], invented: [1, 9], double: [2]}",
+"{lost: [], invented: [], double: []}"
+],
+"run": true
+},
+"typescript": {
+"sha": "f01f7c2fc6025caa",
+"wants": [
+"{\"lost\":[],\"invented\":[],\"double\":[]}",
+"{\"lost\":[3],\"invented\":[],\"double\":[]}",
+"{\"lost\":[],\"invented\":[1,9],\"double\":[2]}",
+"{\"lost\":[],\"invented\":[],\"double\":[]}"
+],
+"run": true
+}
+},
+"as:shrink": {
+"go": {
+"sha": "cd282e5c9fbf282c",
+"wants": [
+"[4,4]",
+"[40]",
+"[5,6]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "ddc6cd9e7aa85ec5",
+"wants": [
+"[4, 4]",
+"[40]",
+"[5, 6]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "e3ec10bf29ec897b",
+"wants": [
+"[4,4]",
+"[40]",
+"[5,6]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "a646a0ff4da7340c",
+"wants": [
+"[4, 4]",
+"[40]",
+"[5, 6]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "9954dd7621f52b01",
+"wants": [
+"[4,4]",
+"[40]",
+"[5,6]",
+"[]"
+],
+"run": true
+}
+},
+"contract": {
+"go": {
+"sha": "e0f31d9b41d7dde5",
+"out": "test of the shop: Atlas: 12.50\ncontract: [{Path:/price/7 Needs:map[cents:int title:string]}]\ntoday                                all fine\nnew field weight, currency dropped   all fine\ncents became text                    [cents should be int, is string]\ncents renamed to amount              [cents should be int, is missing]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "20ab6f096a9887f0",
+"out": "test of the shop: Atlas: 12.50\ncontract: [Promise[path=/price/7, needs={cents=Integer, title=String}]]\ntoday                                all fine\nnew field weight, currency dropped   all fine\ncents became text                    [cents should be Integer, is String]\ncents renamed to amount              [cents should be Integer, is missing]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5c6f8a889904540f",
+"out": "test of the shop: Atlas: 12.50\ncontract: [ { path: '/price/7', needs: { cents: 'number', title: 'string' } } ]\ntoday                                all fine\nnew field weight, currency dropped   all fine\ncents became text                    [ 'cents should be number, is string' ]\ncents renamed to amount              [ 'cents should be number, is missing' ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "383ba11f7ab469ab",
+"out": "test of the shop: Atlas: 12.50\ncontract: [Promise { path: \"/price/7\", needs: {\"cents\": \"Int\", \"title\": \"Text\"} }]\ntoday                                all fine\nnew field weight, currency dropped   all fine\ncents became text                    [\"cents should be Int, is Text\"]\ncents renamed to amount              [\"cents should be Int, is missing\"]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e86ecb846e307a9c",
+"out": "test of the shop: Atlas: 12.50\ncontract: [ { path: '/price/7', needs: { cents: 'number', title: 'string' } } ]\ntoday                                all fine\nnew field weight, currency dropped   all fine\ncents became text                    [ 'cents should be number, is string' ]\ncents renamed to amount              [ 'cents should be number, is missing' ]",
+"run": true,
+"step": true
+}
+},
+"fake": {
+"go": {
+"sha": "6b0930ef3bc12082",
+"out": "FakeStore\n   [\"welcome\" \"welcome\" \"welcome\"]\n   3\nSqlStore\n   [\"welcome\" \"welcome\" \"failed: constraint failed: UNIQUE constraint failed: users.email (2067)\"]\n   2"
+},
+"java": {
+"sha": "ee930843fddeb0d8",
+"out": "FakeStore\n   [welcome, welcome, welcome]\n   3\nSqlStore\n   [welcome, welcome, crashed: [SQLITE_CONSTRAINT_UNIQUE] A UNIQUE constraint failed (UNIQUE constraint failed: users.email)]\n   2"
+},
+"javascript": {
+"sha": "e9aa6a1a7e834fea",
+"out": "FakeStore\n   [\"welcome\",\"welcome\",\"welcome\"]\n   3\nSqlStore\n   [\"welcome\",\"welcome\",\"crashed: UNIQUE constraint failed: users.email\"]\n   2"
+},
+"rust": {
+"sha": "8477c7d41ba92441",
+"out": "FakeStore\n   [\"welcome\", \"welcome\", \"welcome\"]\n   3\nSqlStore\n   [\"welcome\", \"welcome\", \"failed: UNIQUE constraint failed: users.email\"]\n   2"
+},
+"typescript": {
+"sha": "b149a57e76fbf4c3",
+"out": "FakeStore\n   [\"welcome\",\"welcome\",\"welcome\"]\n   3\nSqlStore\n   [\"welcome\",\"welcome\",\"crashed: UNIQUE constraint failed: users.email\"]\n   2"
+}
+},
+"faults": {
+"go": {
+"sha": "4c629fb1a4fd6dab",
+"out": "mood     careless page       careful page\ncalm     only 3 left         only 3 left\nslow     sold out            available, ask us\nerror    sold out            available, ask us\ncut      sold out            available, ask us\ncalm     only 3 left         only 3 left"
+},
+"java": {
+"sha": "d123fac4bb3af224",
+"out": "mood     careless page       careful page\ncalm     only 3 left         only 3 left\nslow     sold out            available, ask us\nerror    sold out            available, ask us\ncut      sold out            available, ask us\ncalm     only 3 left         only 3 left"
+},
+"javascript": {
+"sha": "d2552c6830c1b221",
+"out": "mood     careless page       careful page\ncalm     only 3 left         only 3 left\nslow     sold out            available, ask us\nerror    sold out            available, ask us\ncut      sold out            available, ask us\ncalm     only 3 left         only 3 left"
+},
+"rust": {
+"sha": "7b64b9f35587bd3b",
+"out": "mood     careless page       careful page\ncalm     only 3 left         only 3 left\nslow     sold out            available, ask us\nerror    sold out            available, ask us\ncut      sold out            available, ask us\ncalm     only 3 left         only 3 left"
+},
+"typescript": {
+"sha": "12da2e564a53351b",
+"out": "mood     careless page       careful page\ncalm     only 3 left         only 3 left\nslow     sold out            available, ask us\nerror    sold out            available, ask us\ncut      sold out            available, ask us\ncalm     only 3 left         only 3 left"
+}
+},
+"flaky": {
+"go": {
+"sha": "e0d730a0ae73d194",
+"out": "tests    0.15% flaky   1% flaky   1% with a second try\n    10         1.5%       9.6%         0.1%\n   100        13.9%      63.4%         1.0%\n 1,000        77.7%     100.0%         9.5%\n10,000       100.0%     100.0%        63.2%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "1534b17b60565623",
+"out": "tests    0.15% flaky   1% flaky   1% with a second try\n    10         1.5%       9.6%         0.1%\n   100        13.9%      63.4%         1.0%\n 1,000        77.7%     100.0%         9.5%\n10,000       100.0%     100.0%        63.2%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "a7a3369feca54dfa",
+"out": "tests    0.15% flaky   1% flaky   1% with a second try\n    10         1.5%       9.6%         0.1%\n   100        13.9%      63.4%         1.0%\n 1,000        77.7%     100.0%         9.5%\n10,000       100.0%     100.0%        63.2%",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "41d14261573935f9",
+"out": "tests    0.15% flaky   1% flaky   1% with a second try\n    10         1.5%       9.6%         0.1%\n   100        13.9%      63.4%         1.0%\n 1,000        77.7%     100.0%         9.5%\n10,000       100.0%     100.0%        63.2%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7a5791cd986cb4b0",
+"out": "tests    0.15% flaky   1% flaky   1% with a second try\n    10         1.5%       9.6%         0.1%\n   100        13.9%      63.4%         1.0%\n 1,000        77.7%     100.0%         9.5%\n10,000       100.0%     100.0%        63.2%",
+"run": true,
+"step": true
+}
+},
+"jepsen_small": {
+"go": {
+"sha": "d3259fddd5c7e260",
+"out": "early {confirmed:94 unknown:6 lost:[21 39 66 68 69] invented:[]}\nlate {confirmed:94 unknown:6 lost:[] invented:[]}"
+},
+"java": {
+"sha": "6c28b3ab6be5984a",
+"out": "early Verdict[confirmed=98, unknown=2, lost=[36, 37, 74, 75], invented=[]]\nlate Verdict[confirmed=98, unknown=2, lost=[], invented=[]]"
+},
+"javascript": {
+"sha": "684e2183da19202b",
+"out": "early {\"confirmed\":92,\"unknown\":8,\"lost\":[37,39,40,41,58,59,76,77,89,90,91,92,95,96,97],\"invented\":[]}\nlate {\"confirmed\":92,\"unknown\":8,\"lost\":[],\"invented\":[]}"
+},
+"rust": {
+"sha": "15a67e4460488659",
+"out": "early Verdict { confirmed: 91, unknown: 9, lost: [28, 35, 62, 63, 64, 66, 67, 68, 69, 76, 77, 89, 90], invented: [] }\nlate Verdict { confirmed: 91, unknown: 9, lost: [], invented: [] }"
+},
+"typescript": {
+"sha": "f7d421ce43c0e3f3",
+"out": "early {\"confirmed\":92,\"unknown\":8,\"lost\":[37,39,40,41,58,59,76,77,89,90,91,92,95,96,97],\"invented\":[]}\nlate {\"confirmed\":92,\"unknown\":8,\"lost\":[],\"invented\":[]}"
+}
+},
+"property": {
+"go": {
+"sha": "7845fceab9298f0a",
+"out": "two examples by hand: [25 25 25 25] [30 30 30]\nsplit:\n  try 1: fails for (74444, 17)\n  simplest case after 19 steps: (1, 2) gives [0 0]\nsplit_fair:\n  100 bills, no failure",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "487bd79e552c111b",
+"out": "two examples by hand: [25, 25, 25, 25] [30, 30, 30]\nsplit:\n  try 1: fails for (33290, 9)\n  simplest case after 17 steps: (1, 2) gives [0, 0]\nsplit_fair:\n  100 bills, no failure",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "126f0dcf7b84ded4",
+"out": "two examples by hand: [ 25, 25, 25, 25 ] [ 30, 30, 30 ]\nsplit:\n  try 1: fails for (15629, 13)\n  simplest case after 16 steps: (1, 2) gives [0, 0]\nsplit_fair:\n  100 bills, no failure",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "3f5ad635bd782753",
+"out": "two examples by hand: [25, 25, 25, 25] [30, 30, 30]\nsplit:\n  try 1: fails for (66617, 14)\n  simplest case after 19 steps: (1, 2) gives [0, 0]\nsplit_fair:\n  100 bills, no failure",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "fc766c02d78749bd",
+"out": "two examples by hand: [ 25, 25, 25, 25 ] [ 30, 30, 30 ]\nsplit:\n  try 1: fails for (15629, 13)\n  simplest case after 16 steps: (1, 2) gives [0, 0]\nsplit_fair:\n  100 bills, no failure",
+"run": true,
+"step": true
+}
+},
+"simulate": {
+"go": {
+"sha": "c0113c50c0359fa7",
+"out": "the bank remembers the last payment: 9 of 300 worlds are wrong, first seed 53\nseed 53 again: 60 and again: 60\n  1.19 s  bank   take 1\n  2.81 s  bank   take 2\n  3.23 s  bank   take 3\n  4.31 s  bank   take 2\nthe bank remembers all payments: 0 wrong",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4a02c2b784b7492c",
+"out": "the bank remembers the last payment: 9 of 300 worlds are wrong, first seed 8\nseed 8 again: 60 and again: 60\n  1.54 s  bank   take 1\n  2.65 s  bank   take 2\n  3.39 s  bank   take 3\n  4.30 s  bank   take 2\nthe bank remembers all payments: 0 wrong",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "abeb8144888f6362",
+"out": "the bank remembers the last payment: 13 of 300 worlds are wrong, first seed 6\nseed 6 again: 60 and again: 60\n  1.01 s  bank   take 1\n  2.07 s  bank   take 2\n  3.87 s  bank   take 3\n  4.03 s  bank   take 2\nthe bank remembers all payments: 0 wrong",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "c7a85d852da067da",
+"out": "the bank remembers the last payment: 10 of 300 worlds are wrong, first seed 36\nseed 36 again: 60 and again: 60\n  1.33 s  bank   Take 1\n  2.03 s  bank   Take 2\n  3.55 s  bank   Take 3\n  4.68 s  bank   Take 2\nthe bank remembers all payments: 0 wrong",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "5a47a3ae77764218",
+"out": "the bank remembers the last payment: 13 of 300 worlds are wrong, first seed 6\nseed 6 again: 60 and again: 60\n  1.01 s  bank   take 1\n  2.07 s  bank   take 2\n  3.87 s  bank   take 3\n  4.03 s  bank   take 2\nthe bank remembers all payments: 0 wrong",
+"run": true,
+"step": true
+}
+}
+}

@@ -561,19 +561,30 @@ DG = {
 }
 
 PARTS = [
-    part('what', '🎯', 'What a locator is', f'''
-<p>A locator is a way to find an element on the page, written as a short description such as <i>the button called Sign in</i>. It does not hold the element. Every time you use it, Playwright searches the page again, at that moment. This is why a locator never goes stale when the page changes, which was a common problem in older tools.</p>
+    part('what', '🎯', 'What a locator is', '''
+<h3>The description and not the photo</h3>
+<p>&ldquo;Could you fetch me the blue jacket from the hall?&rdquo; This is a description. It works today, and it will work tomorrow, even if somebody has hung the jacket on another hook in the meantime. If instead you showed somebody a photo of the hall and pointed: &ldquo;That one there, third hook&rdquo;, then it would be right at the moment and wrong as soon as anybody had come home.</p>
+<p>In a test you have to say for everything which thing you mean. Which button, which field, which line. Such a description is called a locator. And here is the first important sentence about it: a locator isn&rsquo;t the jacket. It is the sentence. It only becomes a jacket when somebody goes into the hall, and that somebody goes anew every time.</p>
 [[lazy]]
-<p>Playwright gives you locators that describe what a person sees: a role and a name, a label, a placeholder, some text. Try them in the locator lab. Type your own in any of the four languages.</p>
-{viz('pwloc')}
+<p>The program shows it. In the first line the sentence is written down: &ldquo;all the entries in the list&rdquo;. Nothing has been searched for yet. Then it counts: 5. Then &ldquo;o&rdquo; is typed into the search box, and the same sentence gives 3. Then &ldquo;bottle&rdquo;, and it gives 1. The sentence was never changed. The hall has changed.</p>
+<p>In older tools you got the jacket in your hand. If the page redrew the list in the meantime, you were holding a jacket that no longer existed, and an error message came that everybody who has ever tested knows: &ldquo;stale element&rdquo;. You won&rsquo;t meet it here.</p>
+''' + str(viz('pwloc')) + '''
+<p>This is the place for playing. Click on one of the examples or type in your own description. If it lights up green, it was exactly one, and you can click on it. If it lights up orange, there were several. If nothing lights up, nobody was in. Take two minutes for it and try to break something.</p>
 <div class="viz" data-viz="flow" data-k="prio"></div>
-{tip('A real life example: you tell a friend <i>press the green Pay button</i>, not <i>press the third button in the second box</i>. The first instruction still works when the page is redesigned. Good locators work the same way.', 'life')}
+<p>In this picture you see in which order you should think. Begin on the left. Only if that doesn&rsquo;t work, go one further to the right. All the way to the right are the last resorts.</p>
+''' + str(tip('A real life example: you tell a friend <i>press the green Pay button</i>, not <i>press the third button in the second box</i>. The first instruction still works when the page is redesigned. Good locators work the same way.', 'life')) + '''
+<p class="key">A locator is a description that is looked up anew each time it is used. It doesn&rsquo;t hold an element, so it can&rsquo;t go out of date when the page changes.</p>
 ''', easy=True, kw=['locator', 'lazy', 'stale element', 'describe', 'priority']),
 
-    part('role', '🧑‍🦯', 'getByRole: the first choice', f'''
-<p>Every element has a role that tells assistive technology what it is: <code>button</code>, <code>link</code>, <code>heading</code>, <code>textbox</code>, <code>checkbox</code>, <code>row</code> and many more. Most of them come from the HTML tag itself, so developers get them for free. The name is what a person reads: the button text, the label of a box, or an <code>aria-label</code>.</p>
+    part('role', '🧑‍🦯', 'getByRole: the first choice', '''
+<h3>By profession and name</h3>
+<p>In a hospital corridor somebody calls: &ldquo;Nurse Olena, please!&rdquo; Two words, and exactly one person turns round. The profession alone wouldn&rsquo;t be enough, there are twelve nurses. The name alone might not be enough either, there may be a patient called Olena. Together it is clear.</p>
+<p>On a page every element has a profession as well. It is called role. This one is a button, that one is a link, that one is a heading, that one is a box to be ticked. And most of them have a name: what is written on the button, or the text next to the field.</p>
+<p>Where do the roles come from? Not from the testers. They were invented for blind people. A program reads the page to them, and it says: &ldquo;Button, Sign in. Heading, Products. Checkbox, Remember me, not ticked.&rdquo; If you describe your elements in this way, you see the page as they do. This has a lovely side effect that we will come to in a moment.</p>
 [[role]]
-{table(['HTML', 'Role', 'Example locator'], [
+<p>Go through the output. The headings are in the order in which they are on the page. &ldquo;add to cart&rdquo; in small letters finds four buttons although it says &ldquo;Add to cart&rdquo; on them. With names Playwright isn&rsquo;t strict: capital or small letters don&rsquo;t matter, and a part of it is enough. With <code>exact</code> it is strict, and then it finds none.</p>
+<p>And one button is grey, &ldquo;Out of stock&rdquo;. You can ask for that too: give me all the buttons that can&rsquo;t be pressed.</p>
+''' + str(table(['HTML', 'Role', 'Example locator'], [
     ['&lt;button&gt;, &lt;input type=submit&gt;', 'button', "getByRole('button', { name: 'Sign in' })"],
     ['&lt;a href&gt;', 'link', "getByRole('link', { name: 'Orders' })"],
     ['&lt;h1&gt; to &lt;h6&gt;', 'heading', "getByRole('heading', { level: 1 })"],
@@ -582,41 +593,62 @@ PARTS = [
     ['&lt;select&gt;', 'combobox', "getByRole('combobox', { name: 'Sort by' })"],
     ['&lt;input type=checkbox&gt; and radio', 'checkbox, radio', "getByRole('checkbox', { checked: true })"],
     ['&lt;li&gt;, &lt;tr&gt;, &lt;td&gt;', 'listitem, row, cell', "getByRole('row').filter(...)"],
-])}
-<p>Options narrow it further: {by(java='<code>setName</code>, <code>setExact</code>, <code>setLevel</code>, <code>setChecked</code>, <code>setDisabled</code>, <code>setExpanded</code>, <code>setPressed</code>, <code>setSelected</code> and <code>setIncludeHidden</code> on <code>GetByRoleOptions</code>', py='<code>name</code>, <code>exact</code>, <code>level</code>, <code>checked</code>, <code>disabled</code>, <code>expanded</code>, <code>pressed</code>, <code>selected</code> and <code>include_hidden</code>', js='<code>name</code>, <code>exact</code>, <code>level</code>, <code>checked</code>, <code>disabled</code>, <code>expanded</code>, <code>pressed</code>, <code>selected</code> and <code>includeHidden</code>')}. The name can also be a regular expression.</p>
-{tip('If getByRole cannot find a button that you can see, the page is probably missing a role or a name, and a screen reader user cannot use it either. That is a real accessibility bug worth reporting.', 'pro')}
+])) + '''
+<p>The table is for looking things up. On the left there is what the programmer has written, in the middle the profession. Two of them surprise people. A drop down list is called a &ldquo;combobox&rdquo;. And a search field isn&rsquo;t a &ldquo;textbox&rdquo; but a &ldquo;searchbox&rdquo;. If you look for a textbox called Search and find nothing, this is why.</p>
+<p>There is more that you can add to a description: whether something is ticked, whether it is open, whether it is selected, which level a heading has. The names of these options are nearly the same in all the languages. <span class="only-java">In Java they start with <code>set</code>, for example <code>setName</code> and <code>setExact</code>.</span><span class="only-py">In Python they are written in small letters, for example <code>name</code> and <code>include_hidden</code>.</span><span class="only-js only-ts">In JavaScript and TypeScript they are written together, for example <code>name</code> and <code>includeHidden</code>.</span></p>
+''' + str(tip('If getByRole cannot find a button that you can see, the page is probably missing a role or a name, and a screen reader user cannot use it either. That is a real accessibility bug worth reporting.', 'pro')) + '''
+<p>This is the side effect. A picture of a shopping cart that you can click on, but that has no role and no name, can&rsquo;t be found by your test. And a blind customer can&rsquo;t buy anything there either. Your test has just found a mistake that all the people with good eyes had overlooked for years. Report it. It is usually fixed in a minute.</p>
+<p class="key">Describe an element by its role and its name, such as button &ldquo;Sign in&rdquo;. This is how screen readers see the page, so what your test can&rsquo;t find in this way, some people can&rsquo;t use either.</p>
 ''', easy=True, kw=['getByRole', 'role', 'name', 'exact', 'aria', 'accessibility', 'AriaRole']),
 
-    part('getby', '🏷️', 'Labels, placeholders, text, alt text, titles and test ids', f'''
-<p>The other built in locators cover the cases where a role is not enough.</p>
-{table(['Locator', 'Finds', 'Good for'], [
+    part('getby', '🏷️', 'Labels, placeholders, text, alt text, titles and test ids', '''
+<h3>Finding somebody at a party</h3>
+<p>You are supposed to give somebody a parcel at a party, and you have never met them. &ldquo;It&rsquo;s Joost.&rdquo; That is good. If you don&rsquo;t know the name: &ldquo;The one with the red scarf.&rdquo; Or: &ldquo;The one standing next to the piano.&rdquo; Or he is wearing a badge with a number that was given to him just for this.</p>
+<p>For elements without a good role there are descriptions like this as well.</p>
+''' + str(table(['Locator', 'Finds', 'Good for'], [
     ['getByLabel', 'a form box by its &lt;label&gt; or aria-label', 'every form'],
     ['getByPlaceholder', 'a box by its hint text', 'boxes with no label'],
     ['getByText', 'the smallest element that contains the text', 'messages, paragraphs, labels'],
     ['getByAltText', 'an image by its alt text', 'logos, product pictures'],
     ['getByTitle', 'an element by its title attribute', 'icons, iframes'],
     ['getByTestId', 'an element by data-testid', 'text that changes or is translated'],
-])}
+])) + '''
+<p>The first row is the most important for forms. Each field should have a label, and it is exactly what a person reads before typing. The second is for fields without a label that only have grey text inside. By the way, that is not a good way to build a form, because the text disappears as soon as you type. But there are many like that.</p>
+<p>And the last one is the badge. Developers pin a small sign on an element that nobody sees and that is only there for tests. It never changes, even if the text is translated into Dutch. This sounds perfect, so why isn&rsquo;t it in first place? Because it doesn&rsquo;t tell you anything about what the customer sees. A button with the right badge and a completely wrong text would be found, and your test would be green.</p>
 [[getby]]
-<p>Text matching works like names: ignoring case, part of the text is enough, and runs of spaces count as one. Use exact for a full, case sensitive match, or a regular expression.</p>
-{tip('Many companies use another attribute for test ids, such as data-qa or data-test. Tell Playwright once: ' + by(java='<code>playwright.selectors().setTestIdAttribute("data-qa")</code>', py='<code>playwright.selectors.set_test_id_attribute("data-qa")</code>, or in pytest a fixture that calls it', js="<code>use: { testIdAttribute: 'data-qa' }</code> in playwright.config") + '. After that, getByTestId reads the new attribute.', 'pro')}
+<p>Look at the line with &ldquo;Remember me&rdquo;. The test clicks on the text and not on the little box. And the box is ticked. With real people it is the same, everybody clicks on the text because it is larger. If it doesn&rsquo;t work on your page, the text and the box haven&rsquo;t been connected with each other.</p>
+<p>When you search for a text, the same easygoing rule applies as with names. Part of it is enough, capital letters don&rsquo;t matter, and several blanks count as one. If you search for &ldquo;Pay&rdquo;, you will also find &ldquo;Payment methods&rdquo;. For this there is <code>exact</code>.</p>
+''' + str(tip('Many companies use another attribute for test ids, such as data-qa or data-test. Tell Playwright once: ' + by(java='<code>playwright.selectors().setTestIdAttribute("data-qa")</code>', py='<code>playwright.selectors.set_test_id_attribute("data-qa")</code>, or in pytest a fixture that calls it', js="<code>use: { testIdAttribute: 'data-qa' }</code> in playwright.config") + '. After that, getByTestId reads the new attribute.', 'pro')) + '''
+<p>Every company has its own word for the badge. Ask on the first day. It is set once, and after that everybody uses it.</p>
+<p class="key">Use the label for form fields, the text for messages, and a test id only when the text changes or is translated. A test id says nothing about what the customer sees.</p>
 ''', easy=True, kw=['getByLabel', 'getByPlaceholder', 'getByText', 'getByAltText', 'getByTitle', 'getByTestId', 'testIdAttribute', 'data-testid']),
 
-    part('css', '🧩', 'CSS and XPath', f'''
-<p><code>locator()</code> takes a CSS selector or an XPath. They are useful for old pages without good labels, but they describe how the page is built, not what the user sees.</p>
+    part('css', '🧩', 'CSS and XPath', '''
+<h3>Counting doors in the corridor</h3>
+<p>&ldquo;My office is the fourth door on the left.&rdquo; This is right until somebody puts in a new wall. Then a stranger is sitting there. &ldquo;My office is where it says Payroll on the door&rdquo; would still have been right.</p>
+<p>There are two old languages for describing elements by their place in the building: CSS and XPath. They come from a time when there was nothing else. Playwright understands both.</p>
 [[css]]
-{table(['You want', 'Better choice', 'Fragile choice'], [
+<p>You can see that it works. All the prices, the lamp for ₹1,299, the value in the drop down list. But look at what these descriptions are made of: <code>li.card</code>, <code>.price</code>, <code>h3</code>. These are the walls and the doors. No customer knows that a price is called <code>.price</code>. And if a developer renames it to <code>.amount</code> tomorrow, not a single customer notices, but your test is red. A test that turns red although nothing is broken costs you trust.</p>
+''' + str(table(['You want', 'Better choice', 'Fragile choice'], [
     ['the Sign in button', "getByRole('button', { name: 'Sign in' })", "locator('#login > button.btn-primary')"],
     ['the email box', "getByLabel('Email')", "locator('//form/div[1]/input')"],
     ['the price of the mug', "getByRole('listitem').filter({ hasText: 'Coffee mug' }).getByText(/₹/)", "locator('li:nth-child(1) span:nth-child(3)')"],
-])}
-{tip('Long XPaths copied from the browser tools, such as /html/body/div[2]/div/form/input, break as soon as one box is added to the page. Recorded tests from older tools are full of them, and they are the first thing to replace when a team moves to Playwright.', 'warn')}
+])) + '''
+<p>Read this table aloud, row by row. On the left you can hear a person speaking. On the right you hear somebody counting tiles. In the third row on the right it says: &ldquo;the third span in the first li&rdquo;. Would you know in half a year what that was?</p>
+''' + str(tip('Long XPaths copied from the browser tools, such as /html/body/div[2]/div/form/input, break as soon as one box is added to the page. Recorded tests from older tools are full of them, and they are the first thing to replace when a team moves to Playwright.', 'warn')) + '''
+<p>When may you use them nevertheless? If a page is old and has no labels at all. If you want to know a colour or a number that has no name. Then keep it short, two parts at most, and write next to it in a comment what it is. &ldquo;Better than nothing&rdquo; is a good reason. &ldquo;The browser suggested it to me&rdquo; isn&rsquo;t.</p>
+<p class="key">CSS and XPath describe how the page is built and not what a person sees. They break when it is rebuilt, so use them only when nothing better is possible, and keep them short.</p>
 ''', kw=['css', 'xpath', 'locator', 'has-text', 'selector']),
 
-    part('filter', '🔎', 'Filtering and chaining', f'''
-<p>Real pages repeat things: five product cards, each with an Add to cart button. Find the right card first, then the button inside it. That is how you would describe it to a person: <i>the Add to cart button of the Coffee mug card</i>.</p>
+    part('filter', '🔎', 'Filtering and chaining', '''
+<h3>The red one in the third house</h3>
+<p>In a street of terraced houses every house has a blue letter box. &ldquo;Put it in the blue letter box&rdquo; doesn&rsquo;t help the postman. &ldquo;The letter box of the house where the bicycle is standing outside&rdquo; does. First the house, then the letter box in it.</p>
+<p>In a shop there are five cards, and on four of them there is the same button. So first find the card, then the button in it. This is the pattern that you will need most often in your entire life as a tester.</p>
 [[filter]]
-{table(['Method', 'Keeps'], [
+<p>Go through it one by one and compare with the output. &ldquo;The card with Coffee mug in it&rdquo;: ₹199. &ldquo;All the cards with Kitchen&rdquo;: two. &ldquo;The cards that contain a button Out of stock&rdquo;: the notebook. &ldquo;The cards that contain no grey button&rdquo;: four. Each time you say what is inside, and get the box around it. And in this box you can look further.</p>
+<p>Then come first, last, and number. Careful with <code>nth(2)</code>: it is the third and not the second, because it is counted from 0. Like the ground floor in Europe, where the first floor is really the second level.</p>
+<p>And at the end two link words. <code>or</code> is for when it may be one or the other. That happens more often than you think: sometimes a cookie notice comes and sometimes it doesn&rsquo;t. <code>and</code> is for when both have to be true.</p>
+''' + str(table(['Method', 'Keeps'], [
     [by(java='filter(new FilterOptions().setHasText("x"))', py='filter(has_text="x")', js="filter({ hasText: 'x' })"), 'elements that contain the text somewhere inside'],
     [by(java='setHasNotText("x")', py='has_not_text="x"', js="hasNotText: 'x'"), 'elements that do not contain the text'],
     [by(java='setHas(locator)', py='has=locator', js='has: locator'), 'elements that contain an element the locator finds'],
@@ -624,21 +656,50 @@ PARTS = [
     [by(java='setVisible(true)', py='visible=True', js='visible: true'), 'only visible elements'],
     [by(java='first(), last(), nth(i)', py='first, last, nth(i)', js='first(), last(), nth(i)'), 'one element by position, nth counts from 0'],
     [by(java='a.and(b), a.or(b)', py='a.and_(b), a.or_(b)', js='a.and(b), a.or(b)'), 'elements both match, or either matches'],
-])}
-{tip('first(), last() and nth() depend on the order of the page. When the order changes, they quietly pick another element. Prefer a filter by text when you can.', 'warn')}
+])) + '''
+<p>You don&rsquo;t have to know this table by heart. But look at the third and the fourth row: &ldquo;contains something&rdquo; and &ldquo;does not contain something&rdquo;. Many people only know the first two rows, about text, and then twist themselves into knots.</p>
+''' + str(tip('first(), last() and nth() depend on the order of the page. When the order changes, they quietly pick another element. Prefer a filter by text when you can.', 'warn')) + '''
+<p>Why is this warning so important? Imagine your test takes the first card, and that is the coffee mug. Next week the shop sells an apple juice, and it is sorted by name. Now the first one is the apple juice. Your test puts it into the cart, everything works, everything is green. Only it has been testing something else since then, and nobody knows.</p>
+<p class="key">First find the card or the row by what is in it, then the button inside. Position numbers such as first and nth silently take something else when the order changes.</p>
 ''', kw=['filter', 'hasText', 'has', 'hasNot', 'nth', 'first', 'last', 'and', 'or', 'chaining']),
 
-    part('strict', '🚦', 'Strict mode', f'''
-<p>When a locator finds more than one element, an action such as click or fill does not pick one for you. It fails with a <b>strict mode violation</b>. This protects you from a test that clicks the wrong button and still passes.</p>
+    part('strict', '🚦', 'Strict mode', '''
+<h3>The courier who rings back</h3>
+<p>A courier has a parcel for &ldquo;Mr Novák, Lipová 12&rdquo;. There are three bells there with the name Novák. A bad courier presses any of them, and somebody takes it. The delivery is ticked off. A good one calls: &ldquo;There are three of you. Which one?&rdquo; This is annoying for a moment. But the parcel arrives.</p>
+<p>Playwright is the good courier. If you say &ldquo;click on Add to cart&rdquo; and there are four, then it doesn&rsquo;t click. It stops and says so.</p>
 [[strict]]
-<p>The message is also a helper. It shows each element it found and a locator for each that finds only that one. Pick the one you meant, or better, add a name or a filter.</p>
+<p>Read the message, it is one of the friendliest that you will find in a program. &ldquo;Resolved to 4 elements.&rdquo; Then they are listed, one by one, and behind each it says &ldquo;aka&rdquo; and a description with which you would get only this one. You can copy it. But better still, think for a moment about how you would say it to a person: &ldquo;The button in the card of the coffee mug.&rdquo;</p>
+<p>Counting is allowed. The test first says &ldquo;there should be four&rdquo;, and that is fine, since a question like this is meant for several. Only for doing something must it be clear with whom.</p>
+<p>In the beginning many people find this annoying and write <code>first()</code> everywhere so that it stops. Then the courier presses any bell again. Every time you want to do that, ask: do I really mean the first one, or was I only too lazy to say which?</p>
+<p class="key">If a description fits several elements, a click fails instead of guessing. The message lists all of them with a more exact description for each. Make it clearer, and don&rsquo;t write first().</p>
 ''', kw=['strict mode', 'strict mode violation', 'count', 'multiple elements']),
 
-    part('lists', '📋', 'Lists and tables', f'''
-<p>Tables are where locators earn their keep. Find the row by something unique in it, such as a name or an order number, then act inside that row.</p>
+    part('lists', '📋', 'Lists and tables', '''
+<h3>Reading the departure board</h3>
+<p>At the airport there is a large board with sixty lines. You don&rsquo;t read it from top to bottom, and you don&rsquo;t say &ldquo;mine is the fourteenth&rdquo;. You look for your flight number, and then you go across with your eyes: gate B7, boarding. First the row, then the cell.</p>
 [[walkloc]]
+<p>Go through these six steps. The third is the heart of it. It says: among all the rows, the one with John in it, and in this one the button Delete. On the page there are five buttons with the same name, and still it is perfectly clear. In step 2 the table was sorted beforehand, so John&rsquo;s row was somewhere else. That made no difference.</p>
 [[table]]
-{tip('A bank or an admin portal often has tables with paging and sorting. A test that finds a row by position breaks the day someone adds an order. A test that finds the row by its order number keeps working.', 'life')}
+<p>The program reads the whole table and prints it row by row. Three little things in it are worth knowing.</p>
+<p>A table has a header row, and it is a row as well. That is why it says: only rows with a cell in them. The headings are of a different kind, they fall out.</p>
+<p>Before the loop it is checked that there are five. Why? Because <code>all()</code> doesn&rsquo;t wait. It takes what is there at this moment. If the table is still being filled, you may get two rows or none at all. And a loop over nothing does nothing and is green. This is one of the most deceptive mistakes there are. So first check how many there should be, then go through.</p>
+<p>And at the end it isn&rsquo;t only checked that the message came but also that Meera has gone from the table. The message is what the page claims. The table is what is true.</p>
+''' + str(tip('A bank or an admin portal often has tables with paging and sorting. A test that finds a row by position breaks the day someone adds an order. A test that finds the row by its order number keeps working.', 'life')) + '''
+<h3>A second example: the lost property list of Tobermory</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Tobermory on the Isle of Mull, Ishbel and her colleague Ruari look after the lost property from the buses. On an internal page there is a table: what, where, when, and at the end of each row a button &ldquo;Collected&rdquo;. In summer there are 80 entries, and every day a few come in.</p>
+<p>A student wrote three tests for it two years ago and then moved to Edinburgh. They are green every morning. Nobody has looked at them since.</p>
+<p>One day a woman comes to fetch her umbrella. Ishbel presses &ldquo;Collected&rdquo;. The umbrella is still in the list. She presses again. Then she notices that two rows further up a pair of glasses has disappeared. Twice. The button had been deleting the wrong row since Tuesday, because after sorting it was still counting by the old order.</p>
+<p>&ldquo;But we&rsquo;ve got tests for that,&rdquo; says Ruari. They open them. The one for the button goes like this: take the first button, press it, check that there is one row fewer. There was one row fewer. Always. Only it was the wrong one.</p>
+<p>They write it again. This time in words first. Ishbel dictates as if she were speaking to a trainee: &ldquo;Look for the row where it says green umbrella. In this row press Collected. Then there must be no green umbrella any more. And the glasses must still be there.&rdquo; Ruari types it in. It is nearly word for word the same. It is red. The programmer needs ten minutes for the repair, then it is green.</p>
+<p>Then the test gets stuck on a Friday, because there are two green umbrellas in the list. &ldquo;Strict mode violation,&rdquo; it says. Ruari wants to take the first one. &ldquo;And if it was the other one?&rdquo; asks Ishbel. She takes the number, every lost item gets one. It had been in the first column all the time.</p>
+<p>In the evening the woman calls. The umbrella isn&rsquo;t hers after all. Hers has a wooden handle.</p>
+<h3>A wrong belief: the more exact the path, the safer</h3>
+<p>It looks so thorough: <code>/html/body/div[2]/main/div/ul/li[3]/div/button</code>. Every single step is written down, surely nothing can go wrong. It is the other way round. Each step is a place where it can break. If the path has nine parts, any one of nine small changes is enough to lose your way. &ldquo;The button Collected in the row with number 4711&rdquo; has two parts, and both only change if the customer notices something too. A good description leaves out everything that doesn&rsquo;t matter.</p>
+<h3>What you should take with you</h3>
+<p>A locator is a sentence that is looked up anew each time. Say the profession and the name first, then the label or the text, and badges and paths only when nothing else is possible. With things that are repeated, find the box first and then the thing in it. If there are several, Playwright stops, and it is right to do so. In tables look for the row by something that belongs only to it, and count before you go through.</p>
+<p>Something for today: take any page with a list and describe three things on it aloud, so that somebody on the phone would find them. Then translate each into a locator and try it out in the lab at the top of this chapter.</p>
+<p class="key">In a table find the row by something unique, then the button in it. Check the number of rows before you go through them, because the loop itself doesn&rsquo;t wait.</p>
 ''', kw=['table', 'row', 'cell', 'all', 'allTextContents', 'loop', 'list']),
 ]
 

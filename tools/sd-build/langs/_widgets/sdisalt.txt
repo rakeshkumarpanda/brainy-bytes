@@ -1,0 +1,46 @@
+//== java
+// without a salt
+@fast stored = fastHash(password);
+
+// with a salt, one for each user
+@salt var salt = new byte[16];
+@salt new SecureRandom().nextBytes(salt);
+@salt2 stored = concat(salt, fastHash(concat(salt, password)));
+
+// with a salt and slow, this is the right way
+@slow stored = argon2.encode(password); // brings its own salt
+@ver boolean ok = argon2.matches(typed, stored);
+//== typescript
+// without a salt
+@fast stored = fastHash(password);
+
+// with a salt, one for each user
+@salt const salt = randomBytes(16);
+@salt2 stored = concat(salt, fastHash(concat(salt, password)));
+
+// with a salt and slow, this is the right way
+@slow stored = await argon2.hash(password); // brings its own salt
+@ver const ok = await argon2.verify(stored, typed);
+//== go
+// without a salt
+@fast stored = fastHash(password)
+
+// with a salt, one for each user
+@salt salt := make([]byte, 16)
+@salt rand.Read(salt)             // crypto/rand
+@salt2 stored = concat(salt, fastHash(concat(salt, password)))
+
+// with a salt and slow, this is the right way
+@slow stored = argon2idHash(password) // brings its own salt
+@ver ok := argon2idVerify(stored, typed)
+//== rust
+// without a salt
+@fast stored = fast_hash(password);
+
+// with a salt, one for each user
+@salt let salt: [u8; 16] = rand::random();
+@salt2 stored = [&salt[..], &fast_hash(&[&salt, password].concat())].concat();
+
+// with a salt and slow, this is the right way
+@slow stored = argon2id_hash(password)?; // brings its own salt
+@ver let ok = argon2id_verify(&stored, typed);

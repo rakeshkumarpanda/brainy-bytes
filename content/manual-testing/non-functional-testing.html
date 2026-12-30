@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🎯 Testing types</span><span>›</span><span>Non-functional testing</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">⚡</span><div><h1>Non-functional Testing</h1><p class="lead">An application can do everything the requirement asks and still fail its users: it breaks on their browser, confuses them, or slows to a crawl when a thousand people log in at once. Non-functional testing measures how well the product works, once it already works.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 8 min read</span><span class="chip">📚 9 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 20 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 24 min read</span><span class="chip">📚 9 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 20 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#what-nft"><span>⚡</span>What non-functional testing covers</a><a href="#compat"><span>🖥️</span>Compatibility testing</a><a href="#vm"><span>🧰</span>Virtual machines and the compatibility process</a><a href="#usability"><span>🙂</span>Usability testing</a><a href="#performance"><span>🚀</span>Performance testing</a><a href="#bottleneck"><span>🧪</span>Bottlenecks and tuning</a><a href="#types"><span>📈</span>Load, stress, scalability, volume and soak</a><!-- mt2 toc -->
 <a href="#iso25010"><span>🏅</span>The quality model: ISO/IEC 25010:2023</a><a href="#reliability"><span>🛟</span>Reliability, recovery and installation testing</a>
@@ -1143,88 +1143,133 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="what-nft" data-say="what-nft"><div class="sec-num">Part 1</div><h2><span class="sec-em">⚡</span><span>What non-functional testing covers</span></h2>
-<p>Functional testing asks whether each feature does what the requirement says. <b>Non-functional testing</b> asks how well the product does it: on which platforms, how easily, and how fast under real load.</p>
+<h3>The chair that you can sit on</h3>
+<p>A furniture shop sells a chair. It has four legs, a seat and a back. You sit down, and it holds. So it does what a chair should do. But after ten minutes your back hurts. It scrapes over the floor with a noise that wakes the baby. It is too heavy for your grandmother to move. And when your uncle sits down on it, who is a large man, it creaks in a way that makes everybody fall silent.</p>
+<p>Nobody would say that this chair doesn&rsquo;t work. And nobody buys it.</p>
+<p>Functional testing asks: &ldquo;Can you sit on it?&rdquo; Non functional testing asks: &ldquo;How well can you sit on it, for how long, who can, and where?&rdquo;</p>
 <div class="viz" data-viz="flow" data-k="nfflow"></div>
+<p>Look at where it stands in the picture. First it is tested whether everything is right, and only then how well. This order has a simple reason, and it is in the box:</p>
 <div class="rule">Non-functional testing starts once the product is <b>functionally stable</b>. Measuring the speed of a feature that still gives wrong answers wastes everyone's time.</div>
+<p>If the chair still has three legs, you needn&rsquo;t measure how comfortable it is. But this doesn&rsquo;t mean that nobody may think about it beforehand. Somebody has to say before the building begins: &ldquo;Uncle Rudi must be able to sit on it too.&rdquo; If this comes out only at the end, the carpenter has to begin again from the start. So ask for the numbers early, and measure later.</p>
+<p>Exactly this is the difficulty with these requirements. &ldquo;The page should be fast&rdquo; is easily said. Nobody can test it. &ldquo;Under 5 seconds with 1,000 people at the same time&rdquo; can be tested. In this chapter you will learn which questions turn the first sentence into the second.</p>
+<p class="key">Non functional testing measures how well something works that already works: on which devices, how easily, how quickly and for how long. It needs numbers that somebody has laid down beforehand.</p>
 </section>
 
 <section class="card reveal jsec" id="compat" data-say="compat"><div class="sec-num">Part 2</div><h2><span class="sec-em">🖥️</span><span>Compatibility testing</span></h2>
-<p><b>Compatibility testing</b> checks the application on different software and hardware platforms, because real users do not all have the same machine.</p>
+<h3>The song in the kitchen and in the car</h3>
+<p>A band has recorded a song. In the studio, on the expensive loudspeakers, it sounds wonderful. Then the singer listens to it in the kitchen on a small radio, and the bass is gone. In the car it booms. On her daughter&rsquo;s phone you can only hear the drums. It is always the same song. Only what it is played on is different.</p>
+<p>People will open your page on their radio, and they won&rsquo;t come to your studio. Compatibility testing means: listen to the song in the kitchen and in the car.</p>
 <div class="grid2"><div class="box"><h4>Software</h4><p>Operating systems (Windows, macOS, Linux, Android, iOS) and browsers (Chrome, Edge, Firefox, Safari, Opera), each in several versions.</p></div>
 <div class="box"><h4>Hardware</h4><p>Different sizes and makes of RAM, hard disk, processor and graphics card, and on phones, screen sizes.</p></div></div>
-<p>Testing every combination is impossible, so teams pick the <b>most widely used</b> platforms. Most compatibility bugs are visual. Pick a platform in the widget to see the typical problems.</p>
 <div class="viz" data-viz="compatlab"></div>
-<p>Functional testing runs on the base platform. Compatibility testing then adds the next most used platforms one at a time:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Platform</th><th>Share of users</th><th>Users covered so far</th></tr>
+<p>Click through the platforms and guess each time before you read the sentence below. With Safari on the Mac the labels aren&rsquo;t in line. With the old Edge the button is lying on top of the box for the password, so nobody can sign in. On the phone it has slipped out of sight. With Linux a font is missing. And on the iPhone the link for a forgotten password leads to a page that doesn&rsquo;t work there. In the code not a single line is different.</p>
+<p>Most of these mistakes are visible. That makes the work easier. You don&rsquo;t have to repeat all the test cases on every device. Go once through the most important journey with your eyes open, and take pictures.</p>
+<p>Of course you can&rsquo;t try everything. So you ask who is listening:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Platform</th><th>Share of users</th><th>Users covered so far</th></tr>
 <tr><td>Windows + Chrome (base)</td><td>41%</td><td>41%</td></tr>
 <tr><td>Android + Chrome</td><td>16%</td><td>57%</td></tr>
 <tr><td>Windows + Edge</td><td>14%</td><td>71%</td></tr>
 <tr><td>iOS + Safari</td><td>11%</td><td>82%</td></tr>
 <tr><td>macOS + Safari</td><td>5%</td><td>87%</td></tr>
-<tr><td>macOS + Chrome</td><td>4%</td><td>91%</td></tr></table></div></div><p>Six of the ten platforms already cover 91% of users.</p>
+<tr><td>macOS + Chrome</td><td>4%</td><td>91%</td></tr></table></div></div>
+<p>Follow the last column. With one platform you reach 41 of 100 people. With two it is 57, with four it is already 82, and with six 91. For the remaining nine you would need four more platforms, and each brings only two or three. Somewhere you draw a line and say so openly. Where these numbers come from is important: from your own customers, not from the newspaper. For an app for farmers it looks different from one for students.</p>
+<p class="key">The same page can look and behave differently on every device. Choose the platforms by how many of your own customers use them, and go through the most important journey on each.</p>
 </section>
 
 <section class="card reveal jsec" id="vm" data-say="vm"><div class="sec-num">Part 3</div><h2><span class="sec-em">🧰</span><span>Virtual machines and the compatibility process</span></h2>
-<p>The notes compare three ways to get many platforms. Giving each tester one OS means nobody can check another. Installing several OS on each machine means restarting all day. The practical answer is <b>virtual machines</b>: one powerful server hosts many operating systems, and testers connect to them over remote desktop.</p>
+<h3>Seven kitchens in one house</h3>
+<p>A woman writes cookery books. She wants to know whether her cake succeeds in every oven: gas, electric, the old one with the wobbly temperature, the tiny one in a student flat. She can&rsquo;t put seven ovens into her kitchen. She can&rsquo;t drive to seven friends every day either. But there is a cookery school in the town with seven kitchens, and she can book any of them for an hour.</p>
+<p>This cookery school is called a virtual machine. On one single strong computer several others live that consist only of software. One believes that it is a Mac, one is a Windows, one is an Android. You sit in your place and look into one of them through a window.</p>
 <div class="viz" data-viz="flow" data-k="vmlab"></div>
+<p>Go through it step by step. First everybody works in their own ordinary kitchen, the base platform, until the recipe is right. Only then does it go to the others. If you tried it out in seven kitchens while the recipe is still being changed every day, you would find each mistake seven times.</p>
 <ol><li>The customer gives functional and non-functional requirements, including the platforms to support.</li>
 <li>The team picks a <b>base platform</b> (the most used one) and does functional testing on it.</li>
 <li>Once stable, the end to end flows are run on every other platform through virtual machines.</li>
 <li>Compatibility issues go to developers, are fixed and retested.</li></ol>
+<p>Today many teams rent these kitchens by the hour on the internet, with real phones that are lying in a rack somewhere. The principle is the same.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Forward compatibility</th><th>Backward compatibility</th></tr>
 <tr><td>Works on newer versions: Windows 10 to Windows 11, Chrome 120 to Chrome 130</td><td>Works on older versions: Windows 11 to Windows 10, Android 14 to Android 11</td></tr></table></div></div>
+<p>These two words are easy if you think of the oven. Does the recipe also work in the oven that will be bought next year? That is forward. Does it still work in Grandma&rsquo;s? That is backward. Most people test backward and forget about forward. But browsers renew themselves every few weeks, without asking anybody.</p>
 <div class="tip">Not every application needs it. An internal tool where all 1,000 employees use the same company laptop and browser can skip compatibility testing. A public site like a social network cannot.</div>
+<p>This hint protects you from working for nothing. If all the employees of a firm have the same laptop, you need one kitchen. Ask before you book seven.</p>
+<p class="key">Virtual machines put many platforms on one computer, so that nobody has to keep restarting. First everything is made right on the base platform, then the others follow.</p>
 </section>
 
 <section class="card reveal jsec" id="usability" data-say="usability"><div class="sec-num">Part 4</div><h2><span class="sec-em">🙂</span><span>Usability testing</span></h2>
-<p><b>Usability</b> is user friendliness: important features are easy to reach, the language is easy to understand, the look and feel is consistent, navigation takes few steps, and the effort to learn is small.</p>
-<p>Usability is judged against a <b>checklist</b> so that it does not depend on one person's taste:</p>
+<h3>The door that everybody pushes</h3>
+<p>There is a glass door in an office. It has a large handle, and on it is written &ldquo;Pull&rdquo;. All day long people push against it. They read the sign, they aren&rsquo;t stupid, and they still push, because the handle on the other side looks exactly the same. One day somebody changes the handle for a flat plate. From now on nobody makes a mistake, and nobody needs a sign.</p>
+<p>If ten people make the same mistake, it isn&rsquo;t the ten people. It is the door.</p>
+<p>This is the heart of usability testing. It is about how easily somebody gets what they want without having to think.</p>
 <ul><li>Every page has Home, Logout and Help links</li>
 <li>A breadcrumb shows where you are: <code>Home &gt;&gt; Sales &gt;&gt; Market</code></li>
 <li>Images have alternative text and buttons have a description on hover</li>
 <li>Error messages say what to do, not just what went wrong</li>
 <li>Fonts, colours and button positions are the same on every page</li></ul>
-<p>The process: identify the users' needs, derive the checklist, get it approved by the customer, run it on every page, and report the result.</p>
-<p>The result of running the five checks above on four pages:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Page</th><th>Checks passed</th><th>Failed check to report</th></tr>
+<p>Five points that you can tick. It is important that it is a list and not a feeling. &ldquo;I don&rsquo;t like it&rdquo; starts a quarrel. &ldquo;On the page Market the line is missing that shows where I am&rdquo; doesn&rsquo;t. The list is put together beforehand and the customer agrees to it.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Page</th><th>Checks passed</th><th>Failed check to report</th></tr>
 <tr><td>Login</td><td>3 of 3 (two checks do not apply)</td><td class="yes">None</td></tr>
 <tr><td>Home</td><td>3 of 4</td><td>Alt text on images</td></tr>
 <tr><td>Sales</td><td>4 of 5</td><td>Consistent fonts</td></tr>
 <tr><td>Market</td><td>4 of 5</td><td>Breadcrumb</td></tr></table></div></div>
+<p>Take a look at the first row. On the page for signing in, two of the five points don&rsquo;t fit, because there is nothing to sign out of yet. So they aren&rsquo;t counted as wrong, but as not applicable. Be this exact, otherwise the good page looks worse than it is.</p>
+<p>But the best test needs no list at all. Take somebody who has never seen the page, give them a task, &ldquo;Transfer 20 to your sister&rdquo;, and be quiet. Don&rsquo;t help. This is terribly difficult. You will want to call out &ldquo;Up there on the right!&rdquo;. Every time that you have to bite your tongue, you have found something. Write it down.</p>
+<p>It is said that a handful of people is enough to find most of the large stumbling blocks. So it is better to watch five this week than a hundred next year.</p>
+<p class="key">Usability shows how easily somebody reaches their goal. A checklist makes it measurable, and watching silently while somebody uses it for the first time shows the most.</p>
 </section>
 
 <section class="card reveal jsec" id="performance" data-say="performance"><div class="sec-num">Part 5</div><h2><span class="sec-em">🚀</span><span>Performance testing</span></h2>
-<p><b>Performance testing</b> checks how the application behaves when load is applied. Three factors matter:</p>
+<h3>The only toilet at the campsite</h3>
+<p>At a campsite there is one shower. In the morning at six it is wonderful. At eight there are 14 people standing in front of it. The shower hasn&rsquo;t become slower. It still needs five minutes per person. But the last one waits for over an hour. If the owner had only tried it out at six, he would have said: &ldquo;Everything is fine.&rdquo;</p>
+<p>Performance testing means looking at eight o&rsquo;clock.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Factor</th><th>Meaning</th><th>Example target</th></tr>
 <tr><td>Response time</td><td>Time the server takes to respond to a request</td><td>Under 5 seconds</td></tr>
 <tr><td>Load</td><td>Number of users at the same time</td><td>1,000 users</td></tr>
 <tr><td>Stability</td><td>Users working continuously over a period</td><td>24 hours</td></tr></table></div></div>
-<p>A thousand testers clicking at once is costly and inaccurate, so tools such as <b>LoadRunner</b>, <b>JMeter</b>, Gatling or k6 simulate <b>virtual users</b>.</p>
+<p>Three questions. How quickly does it answer? How many at the same time? And for how long does it hold out? None of them is enough alone. &ldquo;Three seconds&rdquo; says nothing if you don&rsquo;t know with how many. &ldquo;A thousand people&rdquo; says nothing if you don&rsquo;t know for how long.</p>
+<p>You can&rsquo;t fetch a thousand people to press at the same time. So a program pretends to be a thousand. It is recorded once what a person does, and then it is played back a thousand times over.</p>
 <div class="viz" data-viz="flow" data-k="perfflow"></div>
-<p>The 1,000 virtual users are spread over the scenarios real users follow:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Scenario</th><th>Share</th><th>Virtual users</th></tr>
+<p>Notice the third step. Not all thousand do the same. In real life some people write, others read, a few chat. If everybody only opened the first page, you would have tested a shower that nobody uses.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Scenario</th><th>Share</th><th>Virtual users</th></tr>
 <tr><td>S1: login, compose, logout</td><td>40%</td><td>400</td></tr>
 <tr><td>S2: login, inbox, download, logout</td><td>35%</td><td>350</td></tr>
-<tr><td>S3: login, chat, logout</td><td>25%</td><td>250</td></tr></table></div></div><p>Adding 50 users a minute reaches the full load after 20 minutes, and the load is then held for 24 hours. If each user repeats a scenario every 2 minutes, that is <span class="eq">1000 × 30 × 24 = 720,000</span> requests.</p>
-<p>Twenty response times from one run, summarised the way a tool reports them:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Measure</th><th>Value</th></tr>
+<tr><td>S3: login, chat, logout</td><td>25%</td><td>250</td></tr></table></div></div>
+<p><code>40% + 35% + 25% = 100%</code></p>
+<p><code>400 + 350 + 250 = 1,000</code></p>
+<p>They don&rsquo;t all come in one second either. 50 new ones every minute, after 1,000 / 50 = 20 minutes everybody is there. And then it is held for a whole day. If each of them does something every two minutes, that is 30 times an hour, so 1,000 × 30 × 24 = 720,000 requests. Only a machine has this kind of patience.</p>
+<p>And now the most important table in this part:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Measure</th><th>Value</th></tr>
 <tr><td>Fastest</td><td>3.8 s</td></tr>
 <tr><td>Slowest</td><td>7.0 s</td></tr>
 <tr><td>Average</td><td>4.70 s</td></tr>
 <tr><td>50th percentile</td><td>4.6 s</td></tr>
 <tr><td>90th percentile</td><td>5.2 s</td></tr>
-<tr><td>95th percentile</td><td>5.2 s</td></tr></table></div></div><p>The average meets the 5 second target, yet 4 of the 20 requests (20%) were slower.</p>
+<tr><td>95th percentile</td><td>5.2 s</td></tr></table></div></div>
+<p>The goal was 5 seconds. The average is 4.70. Passed! But look more closely: 4 of 20 people waited longer than 5 seconds, that is one in five. The slowest waited for 7. How can this be? Because the average mixes the quick ones with the slow ones. If one person has their head in the oven and their feet in the ice, then on average the temperature is pleasant.</p>
 <div class="tip">The average hides slow requests. Teams also report the <b>90th percentile</b>: the time within which 90% of requests finished.</div>
+<p>The 90th percentile is more honest. You line up all the times from the shortest to the longest and look at the one at which 90 of 100 are behind you. Here it is 5.2 seconds. This is above the goal. So the honest answer is: not passed yet.</p>
+<p class="key">Performance is measured with response time, number of users and duration, distributed as in real life. Don&rsquo;t be content with the average, look at the 90th percentile as well.</p>
 </section>
 
 <section class="card reveal jsec" id="bottleneck" data-say="bottleneck"><div class="sec-num">Part 6</div><h2><span class="sec-em">🧪</span><span>Bottlenecks and tuning</span></h2>
-<p>If the average response time is 6.3 seconds against a target of 5, there is a <b>bottleneck</b>. Performance bugs are not reproduced like functional bugs. They are analysed and tuned:</p>
+<h3>Where is the queue forming?</h3>
+<p>At a school canteen it takes forever. The headmistress wants to employ a second cook. Then she goes in at twelve and simply looks. The food is ready, steaming, on the counter. The cook is leaning against the wall. The queue is at the till, where one single person is looking for change. A second cook would have been leaning against the wall as well.</p>
+<p>A bottleneck is the narrowest place. Everything else may be as fast as it likes, the whole thing is only as fast as this one place.</p>
 <div class="viz" data-viz="flow" data-k="tuning"></div>
+<p>Follow the circle. Measured, 6.3 seconds instead of 5. Then several people sit together, because nobody alone can see everything: one knows the code, one the database, one the network. They look for where the queue is forming, change one single thing and measure again.</p>
+<p>One single one. This is important. If you change three at the same time and it becomes faster, you don&rsquo;t know which it was. And perhaps one of them even made it slower.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Where a bottleneck can be</th><th>Typical tuning</th></tr>
 <tr><td>Code</td><td>A slow loop or too many database calls</td></tr>
 <tr><td>Database</td><td>A missing index, a heavy query</td></tr>
 <tr><td>Server software</td><td>Thread pool or connection pool limits on the web or application server</td></tr>
 <tr><td>Hardware</td><td>Too little RAM or CPU</td></tr>
 <tr><td>Network</td><td>Low bandwidth, too many round trips</td></tr></table></div></div>
+<p>These are the places where people look. A frequent one is in the second row, the missing index. Imagine a telephone directory that isn&rsquo;t sorted. To find Mr Weber you have to read every line. An index is the sorting. The same question, and instead of a minute it takes a blink. As a tester you can&rsquo;t put the index in, but you can say: &ldquo;It is only slow when I search for a name, everything else is quick.&rdquo; With this you have already led them to the till.</p>
+<p class="key">The slowest place determines the speed of the whole. Look for it by measuring, change one thing at a time and measure again.</p>
 </section>
 
 <section class="card reveal jsec" id="types" data-say="types"><div class="sec-num">Part 7</div><h2><span class="sec-em">📈</span><span>Load, stress, scalability, volume and soak</span></h2>
+<h3>The bridge and the elephants</h3>
+<p>A village has built a wooden bridge. The mayor wants to know what it can take. First ten people walk over it, as many as on market day. It holds. This is load testing: what is to be expected. Then twenty, then thirty, until it groans. This is stress testing: more than expected, to find out where the end is. Then ten people stand on it from morning till evening. This is stability. Then they let the children go over it every day for months, to see whether a screw is working itself loose. This is soak testing. And one day a circus comes along with elephants, few, but very heavy. This would be volume testing: not many visitors but huge amounts of data.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Type</th><th>What is applied</th></tr>
 <tr><td>Load testing</td><td>Load up to the desired level (1,000 users with a 5 second goal)</td></tr>
 <tr><td>Stress testing</td><td>Load beyond the desired level, to see how and where it breaks</td></tr>
@@ -1232,33 +1277,61 @@ h2 .vx-say{flex:none}
 <tr><td>Stability testing</td><td>The desired load held for a long time</td></tr>
 <tr><td>Volume testing</td><td>A huge volume of data, such as millions of rows</td></tr>
 <tr><td>Soak (endurance) testing</td><td>Load for a very long time on a minimal set up, to find leaks that appear only after hours</td></tr></table></div></div>
-<p>Drag the load in the widget to follow the scalability numbers from the notes.</p>
 <div class="viz" data-viz="loadsim"></div>
+<p>Push the slider up slowly. At 1,000 it is 4.5 seconds. At 1,100 it is 6, over the goal. It goes on, and at 1,500 the server falls over. Now comes what many people forget. Press &ldquo;Downward (after the crash)&rdquo; and set the slider back to 1,000. One would think that it would be 4.5 again. It is 7.0.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Direction</th><th>Users and response time</th><th>What it tells you</th></tr>
 <tr><td>Upward</td><td>1,000: 4.5 s, 1,100: 6.0 s, 1,200: 6.5 s, 1,300: 8.0 s, 1,400: 8.5 s, 1,500: crash</td><td>Meets 5 s up to 1,000 users and crashes at 1,500</td></tr>
-<tr><td>Downward</td><td>1,000: 7.0 s, 900: 6.8 s, 800: 5.6 s, 700: 4.9 s</td><td class="no">After the crash it meets 5 s only up to 700 users</td></tr></table></div></div><p>At 1,000 users the system is now 2.5 seconds slower than before the stress. It did not recover, so the team looks for a memory leak.</p>
+<tr><td>Downward</td><td>1,000: 7.0 s, 900: 6.8 s, 800: 5.6 s, 700: 4.9 s</td><td class="no">After the crash it meets 5 s only up to 700 users</td></tr></table></div></div>
+<p>Compare the two rows. Before the crash it managed 1,000 people. Afterwards it only manages 700. Imagine that you had let the elephants down from the bridge and it stayed bent. Something wasn&rsquo;t tidied up, memory that wasn&rsquo;t given back, connections that nobody closed.</p>
+<p>For this reason a stress test has two questions and not just one. Where does it break? And does it recover by itself when the crowd has gone? In real life the second is often the more important, for crowds come and go. A shop that is slow for an hour on the day of a sale is annoying. A shop that then stays slow for the rest of the week loses its customers.</p>
 <div class="exam">Little's law links the numbers: <span class="eq">users = throughput × (response time + think time)</span>. With 1,000 users, a 5 second response and 15 seconds of think time, the server must handle <span class="eq"><span class="fr"><i>1000</i><i>20</i></span> = 50</span> requests per second.</div>
+<p>You can understand the formula in this box with the campsite. If each person needs 5 minutes in the shower and then does something else for 15 minutes, a round takes 20 minutes. With 20 people that means that one person comes to the showers every minute. In the example it is seconds and 1,000 people: 1,000 / (5 + 15) = 50 per second.</p>
+<p class="key">Load testing checks what is expected, stress testing goes beyond it, soak and stability testing take a long time, and volume testing uses a lot of data. After the crash, always check whether the system recovers.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="iso25010" data-say="iso25010"><div class="sec-num">Part 8</div><h2><span class="sec-em">🏅</span><span>The quality model: ISO/IEC 25010:2023</span></h2>
-<p>"Non functional" is a big bag. The international standard <b>ISO/IEC 25010</b> sorts product quality into named characteristics, and its 2023 edition updated the list. Teams use it as a checklist so that no kind of quality is forgotten in the test plan.</p>
+<h3>The list before buying a flat</h3>
+<p>Somebody is viewing a flat. They like the view so much that they forget everything else. Three months later they notice: no mobile reception, the neighbour plays the tuba, and the window can&rsquo;t be opened for cleaning. The next time they take a list with them. Light, noise, water, heating, neighbours, rubbish. A list doesn&rsquo;t fall in love.</p>
+<p>For software there is a list of this kind that experts from all over the world have agreed on. It is called ISO/IEC 25010 and has had nine points since 2023.</p>
 <div class="viz" data-viz="flow" data-k="iso"></div>
 <div class="tw"><table class="jt"><tr><th>Characteristic</th><th>Question it asks</th><th>Example test</th></tr>
 <tr><td>Functional suitability</td><td>Does it do the right things, correctly and completely?</td><td>All functional testing</td></tr><tr><td>Performance efficiency</td><td>Is it fast enough with the expected load and resources?</td><td>Load, stress and soak tests</td></tr><tr><td>Compatibility</td><td>Does it work with other systems and on other platforms?</td><td>Browser and device testing, integrations</td></tr><tr><td>Interaction capability (was usability)</td><td>Can people learn and use it, including people with disabilities?</td><td>Usability sessions, accessibility testing</td></tr><tr><td>Reliability</td><td>Does it keep working, and recover from faults?</td><td>Soak, failover and recovery tests</td></tr><tr><td>Security</td><td>Is data protected from people who should not access it?</td><td>Access control, injection, session tests</td></tr><tr><td>Maintainability</td><td>Can it be changed easily and safely?</td><td>Code reviews, static analysis</td></tr><tr><td>Flexibility (was portability)</td><td>Can it be moved, installed and scaled to new environments?</td><td>Installation, upgrade and scalability tests</td></tr><tr><td>Safety (new in 2023)</td><td>Does it avoid putting people or property in danger?</td><td>Hazard analysis, fail safe tests in medical or car software</td></tr></table></div>
+<p>Go through it with the flat. Does it have what I need? Is it warm quickly? Does my furniture fit in? Can my mother with her walking stick manage it? Does the power stay on? Does the door lock? Can something be repaired without tearing down the wall? Could I also use it as an office? And is it safe, or is there a balcony without a railing?</p>
+<p>The last one is new in the 2023 edition: safety. It isn&rsquo;t the same as security, although some languages have only one word for both. Security protects the program from bad people. Safety protects people from the program. With a pump that gives out medicine, you need both.</p>
+<p>You don&rsquo;t have to test all nine every time. But go through the list at the beginning of every project and say something about each point, even if it is only: &ldquo;Not important for us, because.&rdquo; The tuba player is always in the point that nobody mentioned.</p>
 <div class="tip">Security, accessibility and localization are covered in depth in the chapter "Security, Accessibility, Localization and Mobile Testing".</div>
+<p class="key">The standard ISO/IEC 25010 names nine characteristics of quality. Used as a checklist it makes sure that nobody forgets a kind of quality just because another is so beautiful.</p>
 </section>
 
 <section class="card reveal jsec" id="reliability" data-say="reliability"><div class="sec-num">Part 9</div><h2><span class="sec-em">🛟</span><span>Reliability, recovery and installation testing</span></h2>
-<p>Users forgive a slow day. They do not forgive lost money or lost data. These tests check that the product keeps working, and comes back safely when something breaks.</p>
+<h3>The power cut at the baker&rsquo;s</h3>
+<p>In the middle of the night the power goes off in a bakery. At four it comes back on. And now it becomes clear who is prepared. Does the oven start again by itself? Does the machine know that there was already salt in the dough, or does it add some a second time? Is there a second oven? Is there a sheet of paper with the orders, in case the computer doesn&rsquo;t wake up?</p>
+<p>Nobody orders a power cut. But it comes, and then it isn&rsquo;t about whether something breaks. It is about how one comes out of it again.</p>
 <div class="tw"><table class="jt"><tr><th>Test</th><th>What it checks</th><th>Example</th></tr>
 <tr><td>Reliability</td><td>The system works without failure for a long time under normal use</td><td>Run normal traffic for 72 hours and count failures</td></tr><tr><td>Recovery</td><td>After a crash, power cut or network loss, the system comes back with correct data</td><td>Pull the network cable during a transfer, then check both balances</td></tr><tr><td>Failover</td><td>When one server dies, another takes over without users noticing</td><td>Switch off the main database node during a load test</td></tr><tr><td>Backup and restore</td><td>Backups can really be restored, within the promised time</td><td>Restore last night's backup to a test server and compare records</td></tr><tr><td>Installation</td><td>Fresh install, upgrade, repair and uninstall all work</td><td>Upgrade from version 3.2 to 4.0 and check that settings and data survive</td></tr><tr><td>Disaster recovery</td><td>The service can move to another data centre or region</td><td>A planned drill moving all traffic to the backup region</td></tr></table></div>
-<p>Availability is often promised as "nines". Each extra nine cuts the allowed downtime by ten:</p>
+<p>These tests are special because you break something yourself, on purpose and with an announcement. In the second row you pull out the cable in the middle of a transfer. Afterwards there are only two good answers: the money is still with A, or it has arrived at B. If it is with neither, you have found the worst mistake of the year.</p>
+<p>The fourth row deserves a sentence of its own. Many firms make a copy every night. Few have ever tried to get anything back out of it. A copy that nobody has ever restored isn&rsquo;t a safety net, it is a hope. Try it once, on a different computer, with a watch in your hand.</p>
+<p>How reliable is reliable? It is counted in nines:</p>
 <div class="tw"><table class="jt"><tr><th>Availability</th><th>Allowed downtime per year</th><th>Per month (30 days)</th></tr>
 <tr><td>99%</td><td>about 3.65 days</td><td>about 7.2 hours</td></tr><tr><td>99.9%</td><td>about 8.76 hours</td><td>about 43 minutes</td></tr><tr><td>99.99%</td><td>about 53 minutes</td><td>about 4.3 minutes</td></tr><tr><td>99.999%</td><td>about 5.3 minutes</td><td>about 26 seconds</td></tr></table></div>
-<p>Two more numbers describe reliability. <b>MTBF</b>, the mean time between failures, should be long. <b>MTTR</b>, the mean time to repair or recover, should be short. Availability is close to:</p>
+<p>Work out one row. A year has 365 × 24 = 8,760 hours. If one percent of it may be missing, that is 87.6 hours, so about 3.65 days. With another nine it is a tenth: 8.76 hours. And once more a tenth: 53 minutes. Each nine sounds like a tiny step and costs a great deal. When somebody says &ldquo;We need five nines&rdquo;, ask whether they really mean 5 minutes a year. For a bakery in a village, two are enough.</p>
 <span class="eq">availability = <span class="fr"><i>MTBF</i><i>MTBF + MTTR</i></span></span>
+<p>MTBF is how long it goes well on average until something happens. MTTR is how long it then takes until it goes again. If something breaks every 99 hours and the repair takes one hour, then the availability is 99 / (99 + 1) = 99%. You can see from this that there are two ways of getting better: let it break less often, or repair it more quickly. The second is usually cheaper.</p>
+<h3>A second example: the oven day in Matera</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Matera in the south of Italy five families share an old stone oven. Each marks its loaves with a wooden stamp, as people used to do there. Because visitors like to see this, Donatella has made a page on which you can book a place at the baking day. Her father Eustachio understands nothing about computers, but everything about the oven. Her friend Vito tests.</p>
+<p>Everything works. You can book, pay, cancel. On the Friday before the opening Vito sits down in the square with four people from the café, one after the other, gives them the phone and says: &ldquo;Book two places for Sunday.&rdquo; Then he keeps silent. Three manage it. A man from Bari looks for the button for four minutes. It is there, only light grey on white, and the sun is shining. On Donatella&rsquo;s screen in the cool room it had looked elegant.</p>
+<p>In the evening he looks at who has visited the page up to now. Two thirds have a phone, most of them an older one. He borrows his aunt&rsquo;s. The calendar covers up the price. Nobody had known the price before paying. Nobody had complained either. They had simply gone away.</p>
+<p>On Sunday there is to be a report on the regional television. Donatella says: &ldquo;Then perhaps a hundred people will come at once.&rdquo; Vito has a program pretend to be a hundred. The page takes 3 seconds. With 200 it is 9. With 300 it is gone. He takes the crowd away again and waits. After ten minutes there is still nothing. Somebody has to restart it. &ldquo;Who does that if we&rsquo;re standing at the oven?&rdquo; asks Eustachio. Nobody had thought of this. Vito&rsquo;s cousin gets the task, and a sheet of paper with four lines.</p>
+<p>The report runs at half past seven. 260 people come. It is slow, but it holds. The cousin sits there with the sheet in front of him, bored and proud. On the baking day Eustachio stamps a loaf and gives it to him. &ldquo;It isn&rsquo;t enough that the oven gets hot,&rdquo; he says. &ldquo;It has to stay hot when everybody comes.&rdquo;</p>
+<h3>A wrong belief: first the functions, and the rest if there is still time</h3>
+<p>There is never still time. And the rest isn&rsquo;t a decoration. If the button can&rsquo;t be seen in the sun, then the function doesn&rsquo;t exist for this person, no matter how many tests it has passed. Whether something is fast, readable and reliable is decided in the first sketches, just as with the chair. You can measure it later, but you can&rsquo;t stick it on later. So ask your three questions on the first day: on which devices, for how many people, and what happens when it breaks?</p>
+<h3>What you should take with you</h3>
+<p>First make sure that it works, then ask how well. Listen to the song in the kitchen and in the car, and choose the radios of your own customers. Watch somebody and keep silent. Look at eight o&rsquo;clock and not at six. Don&rsquo;t trust the average, ask about the slowest tenth. Look for the queue before you hire a cook. Press on the bridge until it groans, and then look at whether it straightens up again. Go through the list with the nine points. And once in a while pull the plug out, on purpose and with an announcement.</p>
+<p>Something for today: open a page that you use every day on the oldest phone that you can find in the family, outside in the light. Write down three things that you notice.</p>
+<p class="key">Reliability shows itself when something breaks: does the data stay right, does somebody else take over, and how quickly does it run again? Practise the restoring before you need it.</p>
 </section>
 
 <!-- /mt2 parts -->

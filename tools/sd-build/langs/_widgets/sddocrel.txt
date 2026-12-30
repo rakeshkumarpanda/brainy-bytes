@@ -1,0 +1,36 @@
+//== java
+// rows in tables
+@rp var person  = new Person(0, "Asha");  // id, name
+@rj var job     = new Job(0, 0);          // personId, companyId
+@rc var company = new Company(0, "Lotus"); // id, name
+
+// one document
+@doc var doc = new PersonDoc("Asha",
+@dj     List.of(new JobDoc("Lotus"), new JobDoc("Orbit")));
+//== typescript
+// rows in tables
+@rp const person  = { id: 0, name: "Asha" };
+@rj const job     = { personId: 0, companyId: 0 };
+@rc const company = { id: 0, name: "Lotus" };
+
+// one document
+@doc const doc = { name: "Asha",
+@dj   jobs: [{ company: "Lotus" }, { company: "Orbit" }] };
+//== go
+// rows in tables
+@rp person  := Person{ID: 0, Name: "Asha"}
+@rj job     := Job{PersonID: 0, CompanyID: 0}
+@rc company := Company{ID: 0, Name: "Lotus"}
+
+// one document
+@doc doc := PersonDoc{Name: "Asha",
+@dj 	Jobs: []JobDoc{{Company: "Lotus"}, {Company: "Orbit"}}}
+//== rust
+// rows in tables
+@rp let person  = Person { id: 0, name: "Asha" };
+@rj let job     = Job { person_id: 0, company_id: 0 };
+@rc let company = Company { id: 0, name: "Lotus" };
+
+// one document
+@doc let doc = json!({ "name": "Asha",
+@dj     "jobs": [{ "company": "Lotus" }, { "company": "Orbit" }] });

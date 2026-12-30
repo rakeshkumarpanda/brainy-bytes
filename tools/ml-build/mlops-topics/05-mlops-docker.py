@@ -198,8 +198,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -214,7 +214,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the image
         run: docker build --build-arg MODEL_VERSION=${{ github.sha }} -t iris-api:ci .
       - name: Smoke test the container
@@ -413,8 +413,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -429,7 +429,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the image
         run: docker build --build-arg MODEL_VERSION=${{ github.sha }} -t iris-api:ci .
       - name: Smoke test the container
@@ -484,7 +484,10 @@ CHECK_LINUX = term(['cd iris-api', 'python3 -m venv .venv && source .venv/bin/ac
 CHECK_CHROME = term(['cd iris-api', 'uv venv --python 3.14 && source .venv/bin/activate', 'uv pip install -r requirements-dev.txt', 'python train.py', 'python -m pytest -q'], 'Terminal (ChromeOS Linux)')
 
 K.lesson('docker', 'Containers, images and the Dockerfile', f'''
-{src('Docker documentation: Dockerfile reference, Build cache, and Best practices for writing Dockerfiles.')}
+<h3>The puppet theatre that fits into one crate</h3>
+<p>Vendula travels with her puppet theatre from village to village. In earlier years she took only the puppets along. On the spot she looked for a table, a cloth, a lamp and some nails. In one village the table was too low, in the next there was no socket near it, and once the whole performance was cancelled because nobody could find a cloth that was wide enough. Now she has a crate. When it is opened, it is the stage. The lamp is screwed in, the cloth is hanging, the puppets have their hooks, and even the extension lead is there. Wherever she puts it down, it takes ten minutes, and it looks the same as at home.</p>
+<p>Your model has the puppet problem. On your laptop it runs. On the server there is a different Python, or a small library of the operating system is missing that you never noticed, since on your computer it had always been there. A virtual environment helps with the Python packages, but it does not reach any deeper. It brings the puppets and the lamp, but not the table.</p>
+<p>Docker builds the crate. Inside are a small Linux, Python, the packages, your code and the model. Closed up like this it is called an image. When it is opened and running, it is called a container. From one image you can start ten containers, all of them alike.</p>
 {wwh('A <b>Docker image</b> is a sealed package with an operating system layer, Python, the pinned packages, your code and the trained model. A <b>container</b> is a running copy of an image. A <b>Dockerfile</b> is the recipe that builds the image, one instruction per line, and a <b>registry</b> such as Docker Hub or GitHub Container Registry stores images so servers can pull them.',
      'A virtual environment pins Python packages, but not the operating system, the system libraries or the Python build. An image pins all of it, so the model runs the same on your laptop, in CI and on the server, and on macOS, Windows, Linux and ChromeOS alike.',
      'Start from a small official base image, copy and install the requirements first, then copy the code. Train or copy the model, switch to a user that is not root, open the port, add a health check and say which command starts the server.')}
@@ -494,28 +497,51 @@ K.lesson('docker', 'Containers, images and the Dockerfile', f'''
     ['Tag', 'A name and version for an image', '<code>iris-api:1.0.0</code>'],
     ['Registry', 'A store for images that servers pull from', '<code>docker push ghcr.io/owner/iris-api:1.0.0</code>'],
     ['Port mapping', 'Connects a port on your computer to a port in the container', '<code>-p 8000:8000</code> means computer 8000 to container 8000']])}
+<p>The word in the last row, port mapping, causes the most confusion. A container has its own doors, and from outside nobody can see them. With <code>-p 8000:8000</code> you say: door 8000 of my computer leads to door 8000 inside the crate. The first number is outside, the second inside. If door 8000 is already taken on your computer, write <code>-p 9000:8000</code> and call the address with 9000.</p>
+<h3>The building instructions, line by line</h3>
+<p>The crate is not packed by hand. It is built from a list of instructions, and this list is a small text file named <code>Dockerfile</code>. That has a great advantage. The crate can be built again at any time, by anyone, and one can read what is in it.</p>
 {show('Dockerfile', PROJECT['Dockerfile'], {2: 'The official slim Python image: Debian with Python 3.14 and little else. Alpine is smaller but uses musl instead of glibc, so scientific packages may need compiling.', 5: 'Do not write .pyc files, and send print output straight to the logs.', 6: 'Every later path is inside /app.', 9: 'Only requirements.txt first. This layer changes rarely.', 10: 'The slow step. Because it comes before the code, Docker reuses it from the cache after a code change.', 13: 'A value you can pass at build time with --build-arg, here the model version.', 15: 'The code comes after the packages.', 16: 'Train inside the image, so the model and the library versions always match. Bigger models are trained elsewhere and copied in.', 19: 'Create a normal user.', 20: 'Run the server as that user, not as root, so a bug in the app cannot take over the container.', 22: 'Documents the port the app listens on.', 23: 'Docker calls /health every 30 seconds and marks the container healthy or unhealthy. The slim image has no curl, so Python does the call.', 24: 'The command that starts when the container starts: Uvicorn with 2 workers on all network interfaces inside the container.'}, lang='dockerfile')}
+<p>Read the instructions as you would read the instructions for a piece of furniture. <code>FROM</code> says which finished base we begin with. It is a small Linux on which Python is already installed. <code>COPY</code> puts something in. <code>RUN</code> carries out a command while the crate is being built. <code>CMD</code> says what is to happen when the crate is opened later. The difference between RUN and CMD is easily mixed up. RUN happens once in the workshop. CMD happens on every evening of a performance.</p>
+<p>Two lines deserve special attention. <code>USER appuser</code> makes the program run as an ordinary user and not as the administrator. If somebody finds a hole in the program, they have only the rights of this user. And <code>HEALTHCHECK</code> is a knock on the door every thirty seconds. If nobody answers, Docker marks the container as unhealthy.</p>
+<h3>Why the order decides about your lunch break</h3>
 {viz('mllayers')}
+<p>Every instruction lays one layer on top of the last. When building again, Docker asks for each layer whether anything has changed. If not, it takes the finished one from its store. But as soon as one layer has to be new, all those above it are new too. It is like painting a wall. If you want to change the primer, the coats on top of it have to come off as well.</p>
+<p>In the animation choose the good order and &ldquo;app.py&rdquo;. The packages come from the store, only the last few layers are made again, and it is over in a few seconds. Now change to the bad order. The first thing in it is that everything is copied, your code too. So a single changed letter is enough, and the installation of all the packages runs again, about 18 seconds, although not one package has changed.</p>
 {run('layer_cache')}
+<p>The program does this calculation with four cases. Look at the last line of each case. After a change in the code it is about 1.7 seconds in the good order and about 20 seconds in the bad one. After a change in requirements.txt it is about the same in both, and that is right, because then the packages really have to be fetched anew. The rule is short. What rarely changes goes to the bottom. What changes every day goes to the top.</p>
 {note('Real timings of this project: with the good order, a one line change in app.py rebuilt in 2.2 seconds in total, because pip install came from the cache. With <code>COPY . .</code> before pip install, the same change took 32 seconds, because the 18 second install ran again.', 'exam')}
+{src('Docker documentation: Dockerfile reference, Build cache, and Best practices for writing Dockerfiles.')}
 ''', kw=['Docker', 'image', 'container', 'Dockerfile', 'layer', 'build cache', 'registry', 'tag', 'port mapping', 'non root user', 'HEALTHCHECK'])
 
 K.lesson('build', 'Build and run the model container on your computer', f'''
-{src('Docker documentation: Docker Desktop for Mac and for Windows (WSL 2 backend), Docker Engine for Ubuntu, Debian and Fedora, Post installation steps for Linux, and the Compose file reference.')}
+<h3>Building the first crate</h3>
+<p>This is the moment at which reading is no longer enough. The program below makes a complete small project for you, with all nine files. You need not type anything out.</p>
+{run('make_project')}
+<p>The output is a packing list. Each line is a file, with the number of its lines behind it. You already know most of them from the earlier chapters. <code>train.py</code> trains and writes the label. <code>app.py</code> is the hatch. <code>requirements.txt</code> is the list with the versions. New are the Dockerfile, the compose file and a file in a folder that begins with a dot, which we will come to later. There is also <code>.dockerignore</code>, the list of what is not to go into the crate, for example your <code>.venv</code>, which would only make it heavy.</p>
 {wwh('One download, <code>make_project.py</code>, creates the whole project of this chapter: the training script, the FastAPI app, the tests, the requirements, the Dockerfile, the Compose file and the GitHub Actions workflow.',
      'Running the real thing once on your own computer makes every later idea concrete: images, containers, ports, health checks and logs.',
      'Run make_project.py, build the image, start a container in the background, call it, read its logs, and stop it. Then do the same with one Compose command.')}
-{run('make_project')}
 {ossteps('Build the image and run the container', BUILD_MAC, BUILD_WIN, BUILD_LINUX, BUILD_CHROME)}
-<p>This is the real output of those commands for this project:</p>
+<h3>What the computer says while doing it</h3>
 {REAL_RUN}
+<p>Let us go through this conversation in peace. Seven steps are built. Step four installs the packages, and it takes 17.9 seconds. Step six trains the model inside the crate and reports the accuracy, 0.9111. So the model and the libraries always come from the same moment, and there can be no quarrel over versions between them.</p>
+<p>Then the program asks how large the image is. 555 megabytes on the disk, 129 megabytes for sending. This frightens beginners, since the model itself has only one or two kilobytes. Nearly everything is the stage, not the puppets. It is the price for not needing anything on the spot.</p>
+<p>After that two questions go through the hatch. The pulse answers with ok and names the version of the model. The flower comes back as virginica at 0.653. And right at the end, <code>whoami</code> asks who is in charge inside the container. The answer is <code>appuser</code> and not <code>root</code>. This is how you check with your own eyes that the instruction in the Dockerfile has worked.</p>
 {note('The probability here is 0.653, not the 0.703 of MLOps 2.2, because train.py holds back 30 percent of the flowers for testing and trains on the rest. The image takes 555 MB on disk but only 129 MB is downloaded, because layers are stored compressed.', 'tip')}
+<h3>When it does not start</h3>
+<p>The most frequent disappointment is a container that is gone a second after starting. <code>docker ps</code> then shows an empty list. The container has not vanished, it has ended. <code>docker ps -a</code> shows the ended ones as well, and <code>docker logs api</code> shows its last words. Nearly always there is a clear sentence of Python there, for example that a file was not found. Read this sentence before you change anything.</p>
+<p>The second is an address that does not answer although everything is running. Often the server inside is listening only to itself, on 127.0.0.1. Inside the crate this address means the crate. That is why in the Dockerfile it says <code>--host 0.0.0.0</code>, which means &ldquo;take calls from everywhere&rdquo;.</p>
+<h3>One file in place of a long command</h3>
 {show('compose.yaml', PROJECT['compose.yaml'], {2: 'One service called api. A bigger project adds a database or a monitoring service next to it.', 4: 'Build from the Dockerfile in this folder.', 6: 'Passed to the ARG line of the Dockerfile.', 9: 'Computer port 8000 to container port 8000.', 10: 'Start again after a crash or a reboot, unless you stopped it yourself.'}, lang='yaml')}
+<p>With compose you write down once what otherwise stands behind <code>docker run</code>. This pays off as soon as a second crate is added, for example a database. Then one command starts both, and they can talk to each other by name.</p>
 {term(['docker compose up -d --build      # build if needed, then start in the background', 'docker compose ps', 'docker compose logs -f api         # follow the logs, Control and C to stop following', 'docker compose down                # stop and remove'], 'Terminal or PowerShell (every system)')}
+{src('Docker documentation: Docker Desktop for Mac and for Windows (WSL 2 backend), Docker Engine for Ubuntu, Debian and Fedora, Post installation steps for Linux, and the Compose file reference.')}
 ''', kw=['make_project', 'docker build', 'docker run', 'docker logs', 'docker compose', 'Docker Desktop', 'WSL 2', 'Apple silicon', 'arm64', 'amd64', 'docker group'])
 
 K.lesson('tests', 'Testing a model, not only the code', f'''
-{src('Breck, Cai, Nielsen, Salib and Sculley, The ML Test Score: A Rubric for ML Production Readiness (2017), and Ribeiro, Wu, Guestrin and Singh, Beyond Accuracy: Behavioral Testing of NLP Models with CheckList (2020).')}
+<h3>The driving licence for a model</h3>
+<p>Whoever wants to drive a bus must pass more than one test. The eyes are examined, the rules are asked about, and there is a drive through the city. Nobody would say: &ldquo;She sees very well, so she may drive.&rdquo; Each test asks something different, and one that is missing in one place cannot be made good in another.</p>
+<p>With ordinary programs there is one question above all, whether the code does what it should. For a model that is not enough. The code can be free of mistakes, the training can run through without a message, and out comes a model that has learned nonsense, because somewhere in the data two columns were swapped. No ordinary test notices this.</p>
 {wwh('Normal tests check that code does what it should. A model also needs <b>behaviour tests</b>: a <b>quality gate</b> (accuracy must stay above a line), <b>known examples</b> that any good model gets right, <b>invariance</b> (tiny changes that should not change the answer) and <b>directional</b> checks (a change that should push the answer one way).',
      'A training run can finish without any error and still produce a useless model, for example after a data bug shuffles the labels. Without behaviour tests, CI stays green and the bad model ships.',
      'Write the tests with pytest next to the app. Keep them fast, so they run on every push. Choose the gate from the current model&rsquo;s score and its uncertainty, not from a wish.')}
@@ -526,32 +552,51 @@ K.lesson('tests', 'Testing a model, not only the code', f'''
     ['Invariance', 'Does tiny noise leave the answer alone?', 'test_small_noise_keeps_the_class'],
     ['Directional', 'Does a change push the answer the right way?', 'test_longer_petals_mean_virginica'],
     ['Latency', 'Is it fast enough?', 'test_latency_budget (under 50 ms)']])}
+<p>Read the middle column aloud. They are questions such as you would also ask of a new employee. Is she good enough. Does she recognise the clear cases. Does she remain calm if something unimportant changes. Does she react in the right direction if something important changes.</p>
+<h3>A good one and a broken one</h3>
 {run('model_tests')}
+<p>The program trains two models. The first in the ordinary way. For the second the labels were shuffled beforehand, as if somebody had stuck the name tags on the wrong plants. Both trainings run through. Neither of them reports a problem. Only the four tests show the difference.</p>
+<p>The good model passes all four. Its accuracy is 0.9111, and that is only just above the gate of 0.90. The broken one has 0.2. It fails three times. But look at the third line of the second block. It passes the test with the tiny noise. How can that be. It gives the same answer to nearly the same flower, only it is the wrong answer. It is stubborn, and being stubborn looks like being stable. That is why one needs all four.</p>
 {note('The broken model scored 0.2 and failed three of the four checks, so CI blocks it. Look closely: it still passed the invariance test, because a model that ignores its input is perfectly stable. One kind of test is never enough.', 'warn')}
 {show('tests/test_app.py', PROJECT['tests/test_app.py'], {4: 'TestClient calls the app in the same process, no server needed.', 6: 'Importing app also loads the model, exactly as the server does.', 9: 'A flower that every good model calls setosa.', 28: 'The quality gate. A model below 0.90 fails CI and cannot be merged.', 31: 'Invariance: a change of a few hundredths of a centimetre must not change the class.', 37: 'Directional: longer, wider petals should make virginica more likely.', 43: 'A rough latency budget. Real load tests use tools such as Locust on the running container.'})}
+<p>These are the same questions again, now as tests that a machine can run by itself. Two more have come in. One sends a negative length and wants to see the 422. The other takes the time. If a flower takes longer than 50 milliseconds on average, the test turns red. In this way you notice a model that has become too slow before your users do.</p>
+<h3>How high the gate should hang</h3>
 {fxs(fx('Chance a suite of flaky tests is green', 'P(green) = (1 &minus; p)<sup>n</sup>', 'n independent tests that each fail at random with probability p. Ten tests at 2 percent: 0.98<sup>10</sup> = 0.817.', key=True),
      fx('Uncertainty of a test accuracy', 'SE = &radic;(p(1 &minus; p) / n)', 'With p = 0.9111 on n = 45 test rows, SE = 0.042, so a gate at 0.90 is less than one standard error away.', key=True))}
+<p>Setting the gate is harder than it looks. With 45 test flowers and an accuracy of 0.91, the uncertainty is about 0.04. This means that an equally good model could reach 0.87 another time, just because other flowers were in the test. With a gate at 0.90 it would be turned away, although nothing is wrong with it. There are two ways out. Take more test data, for then the uncertainty shrinks. Or hang the gate a little lower and compare with the current model at the same time.</p>
+<p>The other formula speaks of tests that sometimes turn red for no reason. If there are ten of them and each one lies in two cases out of a hundred, then only 82 of a hundred runs are green, although everything is in order. After two weeks nobody takes red seriously any more. A test that cries wolf must be repaired or taken out. It is worse than none.</p>
+{src('Breck, Cai, Nielsen, Salib and Sculley, The ML Test Score: A Rubric for ML Production Readiness (2017), and Ribeiro, Wu, Guestrin and Singh, Beyond Accuracy: Behavioral Testing of NLP Models with CheckList (2020).')}
 ''', kw=['model testing', 'quality gate', 'invariance test', 'directional test', 'pytest', 'TestClient', 'ML Test Score', 'CheckList', 'flaky test'])
 
 K.lesson('ci', 'CI/CD with GitHub Actions', f'''
-{src('GitHub Actions documentation: Workflow syntax, Building and testing Python, and Publishing Docker images. Humble and Farley, Continuous Delivery (2010).')}
+<h3>The conveyor belt at the airport</h3>
+<p>At an airport no employee decides in the morning whether the suitcases are going to be X-rayed today. The belt runs through the machine, and there is no way around it. Nobody has to think of it, nobody can forget it, and it does not matter whether it is Monday or whether everybody is in a hurry.</p>
+<p>Up to now the tests have been a good intention. You run them if you think of it. On the evening before a holiday you do not think of it. So the tests are put on the belt. Each time somebody pushes a change to GitHub, a fresh computer starts somewhere, installs everything, trains, tests and reports green or red. This is called continuous integration, CI for short. If everything is green, the crate is packed and put into the store, and that is the second half, CD.</p>
 {viz('mlcipipe')}
+<p>Let the animation run with &ldquo;Everything is fine&rdquo; first and look at the eight stations. Then choose &ldquo;The new model is less accurate&rdquo;. The belt stops at the fourth station. No crate has been packed, nothing has been delivered, and the old model goes on working as if nothing had happened. That is what is so pleasant about it. A red light does not mean that something is broken. It means that something broken has not got through.</p>
+<p>The third case is the most instructive. All the tests are green, yet the container does not start. In the crate a file is missing which was there on the computer that did the testing. Only the smoke test notices this. Its name comes from electronics: switch it on and see whether it smokes. It opens the finished crate once and asks a single question.</p>
 {wwh('<b>Continuous integration</b> (CI) runs the same checks on a clean machine for every push and pull request. <b>Continuous delivery</b> (CD) turns every green change on main into a released artefact, here a container image in a registry, ready to deploy. <b>GitHub Actions</b> runs both from a YAML file in <code>.github/workflows</code>.',
      'Checks that only run on your laptop get skipped on a busy day, and a laptop has packages a clean server does not. CI catches a broken model or a missing file before anyone merges it, and CD makes every release the same few steps.',
      'Commit the workflow file. Make the pull request wait for the green check (branch protection). Tag each image with the commit id, keep passwords in repository secrets, and roll back by running the previous tag.')}
 {show('.github/workflows/ci.yml', PROJECT['.github/workflows/ci.yml'], {3: 'When to run: every push to main and every pull request.', 9: 'The first job installs, trains and tests.', 10: 'A fresh Ubuntu machine for every run.', 16: 'Cache downloaded packages between runs to save time.', 17: 'The same pinned versions as on your computer.', 19: 'Any failing test turns the run red.', 22: 'The image job only starts when the test job passed.', 26: 'Allows this job to push to GitHub Container Registry with the built in token.', 30: 'The commit id becomes the model version inside the image.', 34: 'Wait up to 20 seconds for the container to answer /health.', 35: 'curl -f fails on any 4xx or 5xx status, so a broken /predict also turns the run red.', 38: 'Only main publishes an image. Pull requests stop after the smoke test.', 40: 'GITHUB_TOKEN is created for every run. Never write a password in the file itself.', 41: 'Image names in ghcr.io must be lower case, so use a lower case repository name.'}, lang='yaml')}
-<p>Run exactly what CI runs on your own computer before you push. This is the real result for this project: <code>7 passed in 1.57s</code>.</p>
+<p>The file looks strange, and yet it is only a list with indented lines. At the top it says when the belt is to run. Then come two sections, <code>test</code> and <code>image</code>. The line <code>needs: test</code> in the second one is the barrier. No packing as long as the tests are not green. At the bottom there is a condition, and it says that only the main branch may put something into the store. Whoever is just trying something out tests and packs, but delivers nothing.</p>
+<p>Look at how the version comes about, <code>github.sha</code>. This is the number of the commit. Every crate in the store carries the number of the code from which it was built. If a customer asks which state is running, there is an exact answer.</p>
 {ossteps('Run the CI checks on your computer', CHECK_MAC, CHECK_WIN, CHECK_LINUX, CHECK_CHROME)}
+<p>This small habit saves a great deal of waiting. Run the same commands on your own computer before you push. You know after two seconds what the belt would only tell you after three minutes.</p>
 {steps('Turn it on for your repository', [
     'Create a repository on GitHub and push the iris-api folder, including <code>.github/workflows/ci.yml</code>.',
     'Open the <b>Actions</b> tab. The workflow named model-ci starts on its own for the push.',
     'In Settings, Branches, add a rule for main that requires the test and image checks to pass before merging.',
     'Open a pull request that lowers the gate or breaks the model, and watch the check turn red.',
     'After a merge to main, find the new image under Packages on the repository page.'])}
+<p>The fourth point on the list is meant seriously. Break your model on purpose and watch the light turn red. An alarm that has never been tested is only a hope.</p>
 {deep('Continuous training, canary releases and rollbacks', '<p>CI/CD for ML often adds a third loop, <b>continuous training</b>: a schedule or a drift alarm retrains the model on fresh data, and the new model goes through the same gate. Releases are safer as a <b>canary</b>: send 5 percent of traffic to the new image, compare its errors with the old one, and only then move everyone over. Because every image is tagged with its commit id, a rollback is one command that runs the previous tag.</p>')}
+{src('GitHub Actions documentation: Workflow syntax, Building and testing Python, and Publishing Docker images. Humble and Farley, Continuous Delivery (2010).')}
 ''', kw=['CI/CD', 'continuous integration', 'continuous delivery', 'GitHub Actions', 'workflow', 'smoke test', 'branch protection', 'GHCR', 'secrets', 'canary', 'rollback'])
 
 K.lesson('versus', 'Virtual environment, container or virtual machine', f'''
+<h3>How thick the wall is</h3>
+<p>You now know three ways of separating a program from its surroundings. They differ in how much they enclose. The virtual environment is a shelf of its own in a shared room. The container is a room of its own in a shared house, with the same foundations, that is, with the same core of the operating system. The virtual machine is a house of its own.</p>
 {versus('Ways to package a model service', ['', 'Virtual environment', 'Docker container', 'Virtual machine'], [
     ['Pins', 'Python packages only', 'Packages, Python, system libraries and OS files', 'A whole operating system and kernel'],
     ['Start time', 'Instant', 'About a second', 'Tens of seconds'],
@@ -560,9 +605,24 @@ K.lesson('versus', 'Virtual environment, container or virtual machine', f'''
     ['Isolation', 'None', 'Process level, shares the host kernel', 'Strong, own kernel'],
     ['Best for', 'Writing and testing code', 'Shipping services, CI, Kubernetes', 'Strict isolation or a different OS']],
     'Develop in a virtual environment, ship in a container, and leave virtual machines to the platform that runs your containers.')}
+<p>The three do not exclude each other. In the cloud your container probably runs inside a virtual machine, without your seeing it. And while you are developing, you go on working in your <code>.venv</code>, for it is the fastest.</p>
+<h3>A second example: the tide forecast of Husum</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Fenja lives in Husum on the North Sea and offers guided walks across the mudflats. Whoever sets out too late has the water at their back. She knows the tables, but the wind changes a lot. Her friend Piet has built her a model that estimates from wind, air pressure and the table by how much the water will come earlier or later. It is only a help. The decision is always hers.</p>
+<p>In the first spring the model runs on a small computer in her office. Piet has copied the files over by hand. In April he improves something and copies again, but he forgets one file. The model starts with the new code and the old label. It gives numbers. They are too high by twenty minutes, on the safe side by luck. Fenja notices it since she looks out of the window.</p>
+<p>In the evening Piet sits down and writes a Dockerfile. From now on there are no single files any more, there is only a crate with a number on it. Either all of it is new, or all of it is old. In May he puts the tests on the belt. As a gate he takes the twenty best known days from the past year, for which Fenja has written down herself when the water came. If the model is wrong by more than ten minutes on one of them, the light turns red.</p>
+<p>In June he tries out a larger model. In his table it is better, by two minutes on average. The belt stops. On three of the twenty days, all of them with strong wind from the northwest, it is wrong by a quarter of an hour. On calm days it had become better, and there were many of these. On exactly the days that matter it had become worse. The average had not told him.</p>
+<p>In July there is a problem of a quite different kind. The new version is green, runs, and becomes slower with every hour. By noon it no longer answers. Fenja does not telephone. She types the one line that Piet has stuck to the edge of the screen for her. It starts the crate with the previous number. Two minutes later the old forecast is back. Piet finds the mistake at the weekend, in peace, with a cup of tea.</p>
+<p>That was the true gain. It is not that nothing goes wrong any more. It is that a mistake no longer has to be repaired in a hurry.</p>
+<h3>A wrong belief: green means that the model is good</h3>
+<p>Green means that the questions you have asked were answered well. It says nothing about the questions that you have not asked. On the day the light is green for the first time, you have only the tests that occurred to you.</p>
+<p>That is why the list should grow. Each time something goes wrong in use, write a test which would have found it. After a year there is a collection that nobody could have thought up at a desk. It is the memory of your mistakes, and you never have to make any of them a second time.</p>
 ''', kw=['venv vs Docker', 'container vs virtual machine'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>How far you go</h3>
+<p>At first one crate that opens on your computer and answers. When you have managed that, you have done the hardest part.</p>
+<p>After that come the right order of the layers, the compose file, the four kinds of tests and the belt that runs with every push. Somebody with experience sends a new version to a small part of the users first and watches how it does. And somebody who looks after many teams gives them a prepared belt, so that not everybody has to invent it again.</p>
 {ladder(
     '<p>Pack the model and everything it needs into one box that runs the same on any computer, and let a robot test every change before it goes out.</p>',
     '<p>Write a Dockerfile with good layer order, run it with Compose, test the model with a quality gate and behaviour tests, and run them in GitHub Actions.</p>',
@@ -574,6 +634,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'Kubernetes', 'continuous training', 'image signing'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A container is a crate in which everything is already screwed in place. It is built from a readable list, and what rarely changes is at the bottom. For a model there have to be more tests than for ordinary code, since a model can be wrong without anything breaking down.</p>
+<p>Put the tests on a belt that nobody can walk around. Give each crate the number of its code. Then going back is one line, and one line is easy even on a bad day.</p>
 {recap([
     'An <b>image</b> packs the OS layer, Python, the pinned packages, the code and the model. A <b>container</b> is a running copy. The same image runs the same on every system.',
     'Order the Dockerfile for the <b>layer cache</b>: requirements and pip install first, code later. A code change then rebuilt in 2.2 s instead of 32 s.',
@@ -581,6 +644,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Test the model, not only the code: a <b>quality gate</b>, known examples, <b>invariance</b> and <b>directional</b> checks. The broken model still passed invariance, so use several kinds.',
     '<b>GitHub Actions</b> runs install, train, test, build, smoke test and push on every change, and the first failure blocks the release.'],
     'Coming next: tracking experiments and keeping a registry of model versions.')}
+<p>Something for today: make the project with the program from this chapter, and if you have Docker, build the crate twice in a row. Before the second time, change one letter in a comment of <code>app.py</code>. Look for the word CACHED in the output and count how many layers were taken from the store.</p>
 {files('Three tasks: bump a model version, check a quality gate, and work out which Docker layers rebuild.')}
 ''', kw=['summary', 'recap'])
 

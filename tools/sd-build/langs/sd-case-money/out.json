@@ -1,0 +1,232 @@
+{
+"as:buy": {
+"go": {
+"sha": "271561f3aadce010",
+"wants": [
+"[[2,3,101],[3,2,101]]",
+"[[2,3,101],[3,5,102],[1,2,103]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "695080c49a8c0c73",
+"wants": [
+"[(2, 3, 101), (3, 2, 101)]",
+"[(2, 3, 101), (3, 5, 102), (1, 2, 103)]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "28c9cf8537fe083d",
+"wants": [
+"[[2,3,101],[3,2,101]]",
+"[[2,3,101],[3,5,102],[1,2,103]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "be16fefa3fef1a16",
+"wants": [
+"[(2, 3, 101), (3, 2, 101)]",
+"[(2, 3, 101), (3, 5, 102), (1, 2, 103)]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "6ac77166cc7c78f3",
+"wants": [
+"[[2,3,101],[3,2,101]]",
+"[[2,3,101],[3,5,102],[1,2,103]]",
+"[]"
+],
+"run": true
+}
+},
+"as:post": {
+"go": {
+"sha": "834dd931bcb68004",
+"wants": [
+"\"({bank: -500, asha: 500}, [])\"",
+"\"({asha: 0, shop: 98, fees: 2}, [2])\"",
+"\"({asha: 40, shop: 60}, [1])\""
+],
+"run": true
+},
+"java": {
+"sha": "1a63c18142048ee8",
+"wants": [
+"({bank: -500, asha: 500}, [])",
+"({asha: 0, shop: 98, fees: 2}, [2])",
+"({asha: 40, shop: 60}, [1])"
+],
+"run": true
+},
+"javascript": {
+"sha": "27e202228c518f13",
+"wants": [
+"[{\"bank\":-500,\"asha\":500},[]]",
+"[{\"asha\":0,\"shop\":98,\"fees\":2},[2]]",
+"[{\"asha\":40,\"shop\":60},[1]]"
+],
+"run": true
+},
+"rust": {
+"sha": "6b2e6ceb79f4e2aa",
+"wants": [
+"\"({bank: -500, asha: 500}, [])\"",
+"\"({asha: 0, shop: 98, fees: 2}, [2])\"",
+"\"({asha: 40, shop: 60}, [1])\""
+],
+"run": true
+},
+"typescript": {
+"sha": "69f396049788d007",
+"wants": [
+"[{\"bank\":-500,\"asha\":500},[]]",
+"[{\"asha\":0,\"shop\":98,\"fees\":2},[2]]",
+"[{\"asha\":40,\"shop\":60},[1]]"
+],
+"run": true
+}
+},
+"book": {
+"go": {
+"sha": "afbd998601fe62d9",
+"out": "sell Asha 101 50\nsell Bela 100 30\nsell Chen 100 40\nbuy Dev 99 20\nbuy Esha 101 90\n   trade: 30 shares at 100 between Esha and Bela\n   trade: 40 shares at 100 between Esha and Chen\n   trade: 20 shares at 101 between Esha and Asha\nsell Fay 98 30\n   trade: 20 shares at 99 between Fay and Dev\nleft to buy:  []\nleft to sell: [(Fay, 98, 10), (Asha, 101, 30)]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4bfcf834006a47c8",
+"out": "sell Asha 101 50\nsell Bela 100 30\nsell Chen 100 40\nbuy Dev 99 20\nbuy Esha 101 90\n   trade: 30 shares at 100 between Esha and Bela\n   trade: 40 shares at 100 between Esha and Chen\n   trade: 20 shares at 101 between Esha and Asha\nsell Fay 98 30\n   trade: 20 shares at 99 between Fay and Dev\nleft to buy:  []\nleft to sell: [(Fay, 98, 10), (Asha, 101, 30)]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "9eab40f2fe8afb64",
+"out": "sell Asha 101 50\nsell Bela 100 30\nsell Chen 100 40\nbuy Dev 99 20\nbuy Esha 101 90\n   trade: 30 shares at 100 between Esha and Bela\n   trade: 40 shares at 100 between Esha and Chen\n   trade: 20 shares at 101 between Esha and Asha\nsell Fay 98 30\n   trade: 20 shares at 99 between Fay and Dev\nleft to buy:  []\nleft to sell: [(Fay, 98, 10), (Asha, 101, 30)]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d50b63ff94b5c4e8",
+"out": "sell Asha 101 50\nsell Bela 100 30\nsell Chen 100 40\nbuy Dev 99 20\nbuy Esha 101 90\n   trade: 30 shares at 100 between Esha and Bela\n   trade: 40 shares at 100 between Esha and Chen\n   trade: 20 shares at 101 between Esha and Asha\nsell Fay 98 30\n   trade: 20 shares at 99 between Fay and Dev\nleft to buy:  []\nleft to sell: [(Fay, 98, 10), (Asha, 101, 30)]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "dcf8847256d23351",
+"out": "sell Asha 101 50\nsell Bela 100 30\nsell Chen 100 40\nbuy Dev 99 20\nbuy Esha 101 90\n   trade: 30 shares at 100 between Esha and Bela\n   trade: 40 shares at 100 between Esha and Chen\n   trade: 20 shares at 101 between Esha and Asha\nsell Fay 98 30\n   trade: 20 shares at 99 between Fay and Dev\nleft to buy:  []\nleft to sell: [(Fay, 98, 10), (Asha, 101, 30)]",
+"run": true,
+"step": true
+}
+},
+"ledger": {
+"go": {
+"sha": "b75b29b4c4cdfecf",
+"out": "asha 550.00, bank -1000.00, bela 0.00, chen 0.00, fees 9.00, shop 441.00\ntransfer 3 refused: check constraint \"account_check\"\ntransfer 4 refused: transfer 4 does not add up to zero\nasha 1000.00, bank -1000.00, bela 0.00, chen 0.00, fees 0.00, shop 0.00\nafter 800 attempts by 8 goroutines: sum of all accounts 0\nany wallet below zero? false   balances that do not match their entries: 0"
+},
+"java": {
+"sha": "0ab087e90b6b1eb7",
+"out": "asha 550.00, bank -1000.00, bela 0.00, chen 0.00, fees 9.00, shop 441.00\ntransfer 3 refused: check constraint \"account_check\"\ntransfer 4 refused: transfer 4 does not add up to zero\nasha 1000.00, bank -1000.00, bela 0.00, chen 0.00, fees 0.00, shop 0.00\nafter 800 attempts by 8 threads: sum of all accounts 0\nany wallet below zero? false   balances that do not match their entries: 0"
+},
+"javascript": {
+"sha": "fd4ccfe4e92b297c",
+"out": "asha 550.00, bank -1000.00, bela 0.00, chen 0.00, fees 9.00, shop 441.00\ntransfer 3 refused: check constraint \"account_check\"\ntransfer 4 refused: transfer 4 does not add up to zero\nasha 1000.00, bank -1000.00, bela 0.00, chen 0.00, fees 0.00, shop 0.00\nafter 800 attempts on 8 connections: sum of all accounts 0\nany wallet below zero? false   balances that do not match their entries: 0"
+},
+"rust": {
+"sha": "8392889bdfdae10f",
+"out": "asha 550.00, bank -1000.00, bela 0.00, chen 0.00, fees 9.00, shop 441.00\ntransfer 3 refused: check constraint \"account_check\"\ntransfer 4 refused: transfer 4 does not add up to zero\nasha 1000.00, bank -1000.00, bela 0.00, chen 0.00, fees 0.00, shop 0.00\nafter 800 attempts by 8 threads: sum of all accounts 0\nany wallet below zero? false   balances that do not match their entries: 0"
+},
+"typescript": {
+"sha": "3dcc9ba2cb41e6c1",
+"out": "asha 550.00, bank -1000.00, bela 0.00, chen 0.00, fees 9.00, shop 441.00\ntransfer 3 refused: check constraint \"account_check\"\ntransfer 4 refused: transfer 4 does not add up to zero\nasha 1000.00, bank -1000.00, bela 0.00, chen 0.00, fees 0.00, shop 0.00\nafter 800 attempts on 8 connections: sum of all accounts 0\nany wallet below zero? false   balances that do not match their entries: 0"
+}
+},
+"pay": {
+"go": {
+"sha": "235ae23abd7b4100",
+"out": "without a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-2\n  the bank took 900\nwith a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-1\n  press 3: 200 ref-1 (the stored answer)\n  the bank took 450   entries in our ledger: 2\n  same key, other amount: 422 this key belongs to another request"
+},
+"java": {
+"sha": "b8a0cdfef2ea3e80",
+"out": "without a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-2\n  the bank took 900.0\nwith a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-1\n  press 3: 200 ref-1 (the stored answer)\n  the bank took 450.0   entries in our ledger: 2\n  same key, other amount: 422 this key belongs to another request"
+},
+"javascript": {
+"sha": "3dce112173e98993",
+"out": "without a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-2\n  the bank took 900\nwith a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-1\n  press 3: 200 ref-1 (the stored answer)\n  the bank took 450   entries in our ledger: 2\n  same key, other amount: 422 this key belongs to another request"
+},
+"rust": {
+"sha": "76928b915808b0c1",
+"out": "without a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-2\n  the bank took 900\nwith a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-1\n  press 3: 200 ref-1 (the stored answer)\n  the bank took 450   entries in our ledger: 2\n  same key, other amount: 422 this key belongs to another request"
+},
+"typescript": {
+"sha": "966b702d79e88831",
+"out": "without a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-2\n  the bank took 900\nwith a key\n  press 1: no answer, the server died after the bank had said yes\n  press 2: 200 ref-1\n  press 3: 200 ref-1 (the stored answer)\n  the bank took 450   entries in our ledger: 2\n  same key, other amount: 422 this key belongs to another request"
+}
+},
+"recon": {
+"go": {
+"sha": "ebacd342b445c76b",
+"out": "p3: ours 8000, bank []: we have it, the bank does not\np4: ours 30000, bank [3000]: different amount\np5: ours 2500, bank [2500, 2500]: charged more than once\np9: ours none, bank [7000]: the bank has it, we do not\nour total 97500  bank total 72000",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "49f4308eb717ac96",
+"out": "p3: ours 8000, bank []: we have it, the bank does not\np4: ours 30000, bank [3000]: different amount\np5: ours 2500, bank [2500, 2500]: charged more than once\np9: ours null, bank [7000]: the bank has it, we do not\nour total 97500  bank total 72000",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "487cf12c06b39502",
+"out": "p3: ours 8000, bank []: we have it, the bank does not\np4: ours 30000, bank [3000]: different amount\np5: ours 2500, bank [2500, 2500]: charged more than once\np9: ours none, bank [7000]: the bank has it, we do not\nour total 97500  bank total 72000",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "6d2ece86914e07d3",
+"out": "p3: ours 8000, bank []: we have it, the bank does not\np4: ours 30000, bank [3000]: different amount\np5: ours 2500, bank [2500, 2500]: charged more than once\np9: ours none, bank [7000]: the bank has it, we do not\nour total 97500  bank total 72000",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "977165abf173241d",
+"out": "p3: ours 8000, bank []: we have it, the bank does not\np4: ours 30000, bank [3000]: different amount\np5: ours 2500, bank [2500, 2500]: charged more than once\np9: ours none, bank [7000]: the bank has it, we do not\nour total 97500  bank total 72000",
+"run": true,
+"step": true
+}
+},
+"replay": {
+"go": {
+"sha": "a8b860764c3f488d",
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "cfb106f31e41caff",
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true"
+},
+"javascript": {
+"sha": "c8a654b9a828b982",
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "eb8fb8887bfe49a5",
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true"
+},
+"typescript": {
+"sha": "eac4b6096ef38ffa",
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true",
+"run": true,
+"step": true
+}
+}
+}

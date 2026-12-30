@@ -1,0 +1,45 @@
+// 8.16 Mock interviews and the final exam
+// Program "bug" in JavaScript, from the Brainy Bytes System Design subject.
+// Run it with node bug.js (Node.js 22 or newer).
+
+// The debug round. The report of single days does not fit the report of the month. The program is given, the fault is not.
+const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
+
+function dayReport(sales, day) {
+  const start = day * 1440, end = (day + 1) * 1440;
+  return sum(sales.filter(([minute]) => start <= minute && minute <= end).map(([, cents]) => cents));
+}
+
+const monthReport = (sales) => sum(sales.map(([, cents]) => cents));
+const allDays = (sales) => sum(Array.from({ length: 30 }, (_, d) => dayReport(sales, d)));
+
+function wrong(sales) {              // the complaint, written as a question with yes or no
+  return allDays(sales) !== monthReport(sales);
+}
+
+function mulberry32(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+const random = mulberry32(9);
+const below = (end) => Math.floor(random() * end);
+// each sale is the minute since the start of the month, and the cents
+const sales = Array.from({ length: 4000 }, () => [below(30 * 1440), 100 + below(8900)]);
+console.log("month:", monthReport(sales), " sum of days:", allDays(sales));
+
+let small = sales, looks = 0;                         // cut in half while one half still shows the fault
+while (small.length > 1) {
+  const half = Math.floor(small.length / 2);
+  small = wrong(small.slice(0, half)) ? small.slice(0, half) : small.slice(half);
+  looks++;
+}
+const [[minute, cents]] = small;
+const day = Math.floor(minute / 1440);
+console.log("after", looks, `cuts one sale is left: (${minute}, ${cents})  minute ${minute} = ${day} x 1440 + ${minute % 1440}`);
+console.log(`day ${day - 1} counts ${dayReport(small, day - 1)}  day ${day} counts ${dayReport(small, day)}`);
+console.log("sales at midnight in all:", sales.filter(([m]) => m % 1440 === 0).length);

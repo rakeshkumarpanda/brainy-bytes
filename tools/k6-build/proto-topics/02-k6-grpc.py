@@ -17,13 +17,25 @@ FILES = {'cafe.proto': PROTO}
 K = Kit()
 
 K.lesson('what', 'gRPC: a strict, fast menu card', f'''
-{talk('Imagine every waiter and cook in a big kitchen agreed on one printed order slip. Every slip has the same boxes in the same places, so nobody has to read handwriting. That is gRPC. A .proto file is the slip. It lists the services, the methods and the exact fields of each message. Messages travel as small binary bundles over HTTP/2, which makes gRPC popular between microservices inside companies such as payment systems and ride hailing apps, where thousands of internal calls happen for every tap on a phone.')}
+<h3>The order slip in the large kitchen</h3>
+<p>In a small restaurant the waiter calls through the hatch, &ldquo;Two biryanis, one without onions, and the gentleman at table five wants a little more rice.&rdquo; The cook understands. It is friendly, it is flexible, and now and then something goes wrong. &ldquo;Without onions, was that table five or six?&rdquo;</p>
+<p>In a large kitchen that cooks 3,000 meals for an airline, this would not work. There are printed slips. In the box at the top left is the number of the dish. Next to it the quantity. Next to that one letter for the diet. Nobody writes a sentence. Nobody asks questions. A cook can read ten slips in the time in which the waiter says one sentence. The price for this is that everybody has to have the same slip. If somebody invents a new box, all the others have to know about it.</p>
+<h3>The two languages of computers</h3>
+<p>Up to now our requests were like the waiter who calls. JSON is text that you can read: {{&ldquo;name&rdquo;: &ldquo;Chicken Biryani&rdquo;, &ldquo;price&rdquo;: 220}}. With every single dish the words &ldquo;name&rdquo; and &ldquo;price&rdquo; are sent along. For a browser this is right. It is easy to understand, and when looking for mistakes you can simply look at it.</p>
+<p>But inside large companies programs talk to programs. If you press &ldquo;Order&rdquo; in a food app, 30 small services may talk to each other in the background. Is the restaurant open? Is there a rider nearby? Is there a voucher? How much is the tax? Nobody reads these messages. They should only be quick. For this there is gRPC, the printed slip.</p>
 {conf('cafe.proto: the contract for the Bytes Cafe Kitchen', PROTO, 'protobuf')}
+<h3>Reading the slip</h3>
+<p>This file is the contract. It has the ending .proto, and both sides have it. The word service names the kitchen, and underneath are the things that you can order from it: GetItem, &ldquo;tell me about a dish&rdquo;, and PlaceOrder, &ldquo;place an order&rdquo;. Each has a slip for the question and one for the answer.</p>
+<p>In the slip there is a number behind every field: id = 1. This is not a value. It is the number of the box. On the line only &ldquo;box 1: 3&rdquo; is sent, not &ldquo;id: 3&rdquo;. The word id does not travel. This is why the messages are so small. And therefore one must never change these numbers later on. If box 1 suddenly meant the quantity, the old services would cook dish number 2 instead of cooking twice.</p>
 {viz('k6grpc')}
+<h3>The four steps</h3>
+<p>In the animation you see the course of a call. First the contract is read. This happens in the preparation, once per user. Then a line is opened, and a special one: on it many questions can be on the way at the same time without getting in each other&rsquo;s way. Then the question is packed. The object {{ id: 3 }} turns into a few bytes. And then the answer comes back and is unpacked.</p>
+<p>Take the second suggestion and ask for dish 9. It does not exist. Watch what comes back: no crash and no exception, but a code. In the lesson after next this will become important.</p>
 ''', kw=['gRPC', 'protocol buffers', '.proto file', 'HTTP/2', 'microservices'])
 
 K.lesson('first', 'Your first gRPC test', f'''
-{talk('A k6 gRPC script has four parts. Load the .proto file in init code, so it is read once per VU. Connect to the server in the iteration. Invoke a method with a plain JavaScript object, which k6 turns into protobuf bytes. Check the status and the message. Note the method name has the form package.Service/Method.')}
+<h3>Four parts of a call</h3>
+<p>Compare a gRPC call with calling an authority. First you get the right form. Then you call and somebody picks up. Then you say what you want, in the order in which it is on the form. In the end you hang up.</p>
 {k6('grpc-first', 'Ask the Kitchen for item 3', """
 import grpc from 'k6/net/grpc';
 import { check } from 'k6';
@@ -42,16 +54,32 @@ export default function () {
   client.close();                                         ## hang up at the end of the iteration
 }
 """, files=FILES, expect='status is OK', lab=False)}
+<h3>Following the four parts</h3>
+<p>client.load([&rsquo;.&rsquo;], &rsquo;cafe.proto&rsquo;) is getting the form. It is at the very top, outside the function. You know why: it has to be done once per user and not in each round. The first bracket says in which folder to look, a dot means &ldquo;here&rdquo;. If k6 says that it cannot find the file, then your terminal is not the problem. The path is meant from the script.</p>
+<p>client.connect dials. plaintext: true means &ldquo;not encrypted&rdquo;. For practising on your own computer this is all right. In a real company you leave this out. If you forget it here, k6 tries to agree on a secret language with a server that does not know any, and you get an error message with the word &ldquo;handshake&rdquo;.</p>
+<p>client.invoke is the actual question. The name looks unusual: cafe.Kitchen/GetItem. It is put together from three parts that are all in the contract: the package cafe, the service Kitchen, the method GetItem. A dot between the first two, a slash before the third. Upper and lower case have to be right.</p>
+<p>And client.close hangs up.</p>
+<p>In the output there is the answer: number 3, Chicken Biryani, 220, not vegetarian. It took 7.79 milliseconds. You get an ordinary JavaScript object back. You do not notice anything of the bytes in between.</p>
+<h3>The small r && in the check</h3>
+<p>In the check it says <code>r &amp;&amp; r.status === grpc.StatusOK</code>. Why this r && in front? It means, &ldquo;If there is an answer at all.&rdquo; If the connection fails completely, there is no object that you could ask for its status, and the check itself would break. With this small addition it calmly says no. This is a good habit whenever you ask something about an answer that might not exist.</p>
+<p>And notice that the status is not compared with 200. gRPC has its own numbers, and OK is 0 there. Whoever checks for 200 here out of habit gets nothing but crosses.</p>
+<h3>Where are the names http_req and so on</h3>
+<p>If you look at the report, http_req_duration is missing. Instead there is a block GRPC with grpc_req_duration. So a rule for http_req_duration would have no effect here. It would not judge anything, since there are no requests of this kind. If you extend an old script with gRPC, check your rules, otherwise you will have a green tick that nobody has worked for.</p>
 ''', kw=['k6/net/grpc', 'client.load', 'client.connect', 'client.invoke', 'grpc.StatusOK'])
 
 K.lesson('errors', 'gRPC errors are status codes, not exceptions', f'''
-{talk('In HTTP a missing page is a 404. gRPC has its own list of status codes. NotFound is 5, Unavailable is 14, DeadlineExceeded is 4. A failed call does not throw an error in k6. The response comes back with res.status set to the code and res.error holding the message. So every gRPC test must check the status, otherwise a stream of errors looks like a fast success.')}
+<h3>&ldquo;Unfortunately no&rdquo; is also an answer</h3>
+<p>You call a shop and ask, &ldquo;Do you have item 99?&rdquo; The man says, &ldquo;No, we do not have that.&rdquo; This is a polite, clear answer. The telephone was not broken. Nobody hung up. The call was a success and the wish was not fulfilled.</p>
+<p>In k6 a gRPC call is like this. If something goes wrong, no error message flies through the air. The answer comes back in an orderly fashion, and in it is a code that says why it did not work. If you do not look at the code, you do not notice anything.</p>
 {table(['Constant', 'Code', 'Typical cause'], [
     ['grpc.StatusOK', '0', 'success'],
     ['grpc.StatusInvalidArgument', '3', 'a bad field in the request'],
     ['grpc.StatusDeadlineExceeded', '4', 'the call took longer than its timeout'],
     ['grpc.StatusNotFound', '5', 'the item does not exist'],
     ['grpc.StatusUnavailable', '14', 'the server is down or overloaded, often worth a retry with backoff']])}
+<h3>The five that you really meet</h3>
+<p>0 means that all is well. 3, InvalidArgument, says, &ldquo;You filled in the slip incorrectly.&rdquo; The mistake is in your script. 5, NotFound, says, &ldquo;There is no such thing.&rdquo; Often this is right and proper. 4, DeadlineExceeded, says, &ldquo;It took too long, and I stopped waiting.&rdquo; And 14, Unavailable, &ldquo;Nobody is picking up at all&rdquo; or &ldquo;We are too full.&rdquo;</p>
+<p>Under load 4 and 14 are the interesting ones. 4 means that the service was there and could not keep up. 14 means that it could not even accept the call. If you see 3 or 5 in a load test, then it has nothing to do with load. Then your test data is wrong.</p>
 {k6('grpc-err', 'Ask for item 99 and place a bad order', """
 import grpc from 'k6/net/grpc';
 import { check } from 'k6';
@@ -72,10 +100,18 @@ export default function () {
   client.close();
 }
 """, files=FILES, expect='item_id must be 1 to 6', lab=False)}
+<h3>One tick and one cross</h3>
+<p>The script does two things wrong on purpose. First it asks for dish 99. The check expects NotFound, and that is what comes. A tick. This is like the bouncer who sends away the guest without a ticket: a no, and it is right.</p>
+<p>Then it orders dish 0, twice. This does not exist, the numbers begin with 1. The answer says InvalidArgument, with the text &ldquo;item_id must be 1 to 6&rdquo;. The check expected OK. A cross.</p>
+<p>Look at the response time in the report: 2.45 milliseconds on average. The successful question from the lesson before had taken 7.79. So the mistakes are three times as quick. If you had not checked the status, you would now be happy about how quick your service is. You know this pattern from HTTP by now. With gRPC it is even more treacherous, since there is no http_req_failed that counts along by itself. Here nobody warns you. The only alarm that exists is the one that you build yourself, a check on the status and a threshold on checks.</p>
+<h3>The detail in res.error</h3>
+<p>In the output you also see res.error.message, the sentence that the server gave as a reason. Print it, but only for the first few errors. If you print it with each of 100,000 calls, your terminal is busy with writing, and your computer no longer has time to make load.</p>
 ''', kw=['gRPC status codes', 'StatusNotFound', 'StatusInvalidArgument', 'StatusUnavailable', 'res.error'])
 
 K.lesson('load', 'Putting gRPC under load', f'''
-{talk('Connecting is costly, so a real client keeps one connection open and sends many calls over it. In k6 you can connect only in the first iteration of each VU and reuse the connection. The timing metric is grpc_req_duration, and you can put thresholds on it the same way as on http_req_duration.')}
+<h3>Do not hang up after every sentence</h3>
+<p>Two offices talk to each other all day. Nobody would dial for each question, wait until somebody picks up, ask, hang up, and dial again for the next one. The dialling would take longer than talking. You leave the line open.</p>
+<p>In the first two scripts we hung up at the end of each round. For one single question that was fine. For a load test it would be wrong, since real services do not do so. They open a line in the morning and use it for hours.</p>
 {k6('grpc-load', 'Reuse one connection per VU, with thresholds', """
 import grpc from 'k6/net/grpc';
 import exec from 'k6/execution';
@@ -101,11 +137,21 @@ export default function () {
   check(res, { 'order placed': (r) => r.status === grpc.StatusOK });
 }
 """, files=FILES, cut='summary', expect='grpc_req_duration', lab=False)}
+<h3>Connecting only in the first round</h3>
+<p>In the function it says <code>if (exec.vu.iterationInScenario === 0)</code>. In words, &ldquo;Only if this is my first round.&rdquo; Then the user dials. In all the later ones the line is still there, since client is at the very top and keeps its value. You know this trick from the token in the chapter on logging in.</p>
+<p>There is no close. This is on purpose. At the end k6 clears it away.</p>
+<p>475 orders came in in three seconds, 157.6 per second. Let us check: each took 31.5 milliseconds, so one user manages 1,000 ÷ 31.5 = 31.7 per second. Five manage 159. It fits.</p>
+<p>And why exactly these 31.5? In the cafe placing an order keeps a cook busy for about 30 milliseconds, just as with the ordinary orders by HTTP. So nearly all of the time is cooking. gRPC itself only takes one or two milliseconds. This is an important thought before somebody changes an entire system over to gRPC &ldquo;because it is faster&rdquo;. The envelope became lighter. What is in the kitchen remains as it is. If your database takes 300 milliseconds, it does not matter in the least whether the question comes in 1 or in 3.</p>
 {deep('server reflection and protosets', '<p>If you do not have the .proto file, a server with gRPC reflection switched on can describe itself. Connect with reflect: true and skip client.load. Large companies often ship a compiled protoset file instead, loaded with client.loadProtoset(). Both lead to the same invoke calls. Keep the .proto in version control next to the test so the test fails loudly when the contract changes.</p>')}
+<h3>The line that carries everything</h3>
+<p>There is a peculiarity that has surprised many people. If the line stays open for hours, then all questions of this user go to the same server. Suppose that you have three servers, and a distributor in front of them that assigns every new line to one of them. With HTTP there are many short lines, and they are spread out nicely. With gRPC there are few long ones. If five users open a line each, it may be that two servers get two each and one gets one. If you now add a fourth server because it is too slow, nothing changes. All the lines have already been assigned. The new one is standing there and has nothing to do.</p>
+<p>In a load test you see this from the fact that one server is at 95 per cent and another at 20. If you did not know about it, you would look for the mistake in the program. It is in the way in which the lines are handed out.</p>
 ''', kw=['grpc_req_duration', 'connect once per VU', 'gRPC thresholds', 'reflection', 'loadProtoset'])
 
 K.lesson('stream', 'Streams and health checks', f'''
-{talk('Some gRPC methods are streams. The client, the server or both send many messages over one call, for example a stream of live driver locations. k6 supports streams with grpc.Stream, which has on to listen, write to send and end to finish. The practice Kitchen only has single calls, so here is the shape from the docs to run against your own streaming service.')}
+<h3>The sports reporter</h3>
+<p>Until now it was always the same: one question, one answer. But think of a sports reporter on the radio. You switch it on once, and he talks for 90 minutes. Or the other way round: you are dictating a long letter to somebody. You talk and talk, and only at the end do they say, &ldquo;I have written it down, it is three pages.&rdquo; Or two people who talk at the same time and listen while doing so.</p>
+<p>gRPC knows all four forms. One question and one answer. One question and many answers. Many questions and one answer. And many in both directions. The last three are called streams.</p>
 {conf('stream.js: a client stream to a service you own (run on your own computer)', """import grpc from 'k6/net/grpc';
 
 const client = new grpc.Client();
@@ -122,23 +168,41 @@ export default () => {
   stream.write({ latitude: 407838351, longitude: -746143763 });
   stream.end();
 };""", 'javascript')}
+<h3>Reading the dictation</h3>
+<p>The example is of the second-last kind. A walker sends his position again and again, and at the end he gets a summary: so many points, so many kilometres.</p>
+<p>You recognise the way of writing from the WebSockets. stream.on(&rsquo;data&rsquo;, ...) means, &ldquo;When something comes, do this.&rdquo; stream.on(&rsquo;end&rsquo;, ...) means, &ldquo;When the other side has finished, hang up.&rdquo; Then two positions are sent with write, and end says, &ldquo;I have finished dictating.&rdquo; If you forget end, the other side waits politely for the next sentence, and you wait for the summary. Both wait for ever.</p>
+<p>The large numbers are degrees of latitude and longitude, multiplied by ten million, so that no decimal point is needed. 406109563 is 40.6109563 degrees. This is a common trick in contracts of this kind.</p>
+<p>You cannot run this script against the cafe, since our kitchen only knows single questions. If your own company has a service with streams, take this as a pattern and replace the names.</p>
 {steps('Other gRPC tools in k6', [
     'client.healthCheck() calls the standard gRPC health checking service.',
     'client.asyncInvoke() returns a promise, for async functions.',
     'Request params take metadata (headers), tags and a timeout.',
     'Stream metrics: grpc_streams, grpc_streams_msgs_sent and grpc_streams_msgs_received.',
     'For TLS, leave plaintext off and pass tls with cert, key and cacerts if mutual TLS is needed.'])}
+<h3>What should you measure with a stream</h3>
+<p>grpc_req_duration does not say much here. How long does a sports report take? As long as the match. Think back to the telephone call. Better questions are: how long does it take until the first word comes? How large are the gaps between two messages? How many streams can the server keep open at the same time? For the first two you build a Trend of your own and stop the time inside stream.on(&rsquo;data&rsquo;).</p>
 ''', kw=['gRPC streaming', 'grpc.Stream', 'healthCheck', 'asyncInvoke', 'gRPC metadata', 'mutual TLS'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder(
     '<p>Load a .proto, connect, invoke one method and check StatusOK.</p>',
     '<p>Check error codes, reuse one connection per VU and set thresholds on grpc_req_duration.</p>',
     '<p>Use reflection or protosets, metadata, TLS and streams.</p>',
     '<p>Model service to service traffic for a whole microservice chain and find which hop adds the most time.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;gRPC is only for large companies with thousands of services, I will never need it.&rdquo; Perhaps. But it is found in more places than one thinks. Many ready-made building blocks, for example for collecting measurements or for machine learning, speak gRPC inside. If somebody in your team says, &ldquo;Our service has no website, you cannot test it with k6,&rdquo; then this chapter is the answer.</p>
+<p>And the opposite one: &ldquo;gRPC is faster, so we do not have to test it.&rdquo; You have seen that nearly all the time was spent on cooking. A quicker envelope does not help with a slow kitchen. If anything, it helps the guests to bring the kitchen to its knees more quickly.</p>
+<h3>A second example: the electricity meter</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Let us go through the idea once more with something else. An electricity company has 200,000 smart meters. Every 15 minutes each one sends a reading: number, time, value. With JSON such a message is about 80 characters: {{&ldquo;meter&rdquo;: 118204, &ldquo;time&rdquo;: &ldquo;2026-12-03T10:15:00Z&rdquo;, &ldquo;kwh&rdquo;: 3.21}}. As a printed slip it is about 20, since the words are left out.</p>
+<p>200,000 messages in 15 minutes are 222 per second. With 80 characters that is 18 kilobytes per second. With 20 it is 4. Does it matter? For the server hardly, both are tiny. For the meter it does, since it sends by mobile radio and pays for every kilobyte. In a year, 200,000 meters save about 420 gigabytes. So here gRPC is a good choice, and not because of speed.</p>
+<p>How would you test this? A constant arrival rate with 222 per second, and in each round PlaceReading with a random number. Then the difficult case: after a power cut all the meters are switched on again at the same moment, and 200,000 readings come within one minute. That is 3,333 per second. This is a spike, and it does not come from people but from machines. No analytics tool in the world would have predicted it. You only find it if you ask, &ldquo;What happens if all of them do it at once?&rdquo;</p>
 ''', kw=['beginner to expert', 'gRPC skills'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Design a slip for something in your everyday life that is always ordered in the same way. The canteen, a parcel service, the library. Which boxes does it need, and which number does each get? What does the slip for the answer look like? And which kinds of &ldquo;no&rdquo; are there: wrongly filled in, does not exist, takes too long, closed at the moment? You have just designed a gRPC service with its error codes.</p>
+<p>Then ask for dish 6 and dish 7 in the animation, one after the other. Say beforehand which code will come. And think about whether 7 is a mistake of the server, a mistake of the test, or no mistake at all.</p>
 {recap([
     '<b>Load</b> the .proto in init code with client.load([dirs], file), or use reflect: true.',
     '<b>Connect</b> with client.connect(host:port, { plaintext }) once per VU, then <b>invoke</b>(&#39;pkg.Service/Method&#39;, object).',

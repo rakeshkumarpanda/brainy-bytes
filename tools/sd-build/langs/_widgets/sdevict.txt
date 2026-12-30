@@ -1,0 +1,60 @@
+//== java
+Content read(String page) {
+@hit     if (cache.containsKey(page)) {
+@upd         lastUsed.put(page, now); uses.merge(page, 1, Integer::sum);
+@hret         return cache.get(page);
+@hit     }
+@full     if (cache.size() == SIZE) {
+@fifo         victim = min(cache.keySet(), comparing(loaded::get));   // FIFO
+@lru         victim = min(cache.keySet(), comparing(lastUsed::get)); // LRU
+@lfu         victim = min(cache.keySet(), comparing(uses::get));     // LFU
+@del         cache.remove(victim);
+@full     }
+@add     cache.put(page, load(page));
+@ret     return cache.get(page);
+}
+//== typescript
+function read(page: string): Content {
+@hit   if (cache.has(page)) {
+@upd     lastUsed.set(page, now); uses.set(page, uses.get(page)! + 1);
+@hret     return cache.get(page)!;
+@hit   }
+@full   if (cache.size === SIZE) {
+@fifo     victim = minBy(cache.keys(), p => loaded.get(p)!);   // FIFO
+@lru     victim = minBy(cache.keys(), p => lastUsed.get(p)!); // LRU
+@lfu     victim = minBy(cache.keys(), p => uses.get(p)!);     // LFU
+@del     cache.delete(victim);
+@full   }
+@add   cache.set(page, load(page));
+@ret   return cache.get(page)!;
+}
+//== go
+func read(page string) Content {
+@hit 	if content, ok := cache[page]; ok {
+@upd 		lastUsed[page] = now; uses[page]++
+@hret 		return content
+@hit 	}
+@full 	if len(cache) == size {
+@fifo 		victim = keyWithSmallest(loaded)   // FIFO
+@lru 		victim = keyWithSmallest(lastUsed) // LRU
+@lfu 		victim = keyWithSmallest(uses)     // LFU
+@del 		delete(cache, victim)
+@full 	}
+@add 	cache[page] = load(page)
+@ret 	return cache[page]
+}
+//== rust
+fn read(&mut self, page: &str) -> Content {
+@hit     if let Some(content) = self.cache.get(page) {
+@upd         self.last_used[page] = now; self.uses[page] += 1;
+@hret         return content.clone();
+@hit     }
+@full     if self.cache.len() == SIZE {
+@fifo         victim = self.cache.keys().min_by_key(|p| loaded[*p]);    // FIFO
+@lru         victim = self.cache.keys().min_by_key(|p| last_used[*p]); // LRU
+@lfu         victim = self.cache.keys().min_by_key(|p| uses[*p]);      // LFU
+@del         self.cache.remove(&victim);
+@full     }
+@add     self.cache.insert(page, load(page));
+@ret     self.cache[page].clone()
+}

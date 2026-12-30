@@ -1,0 +1,280 @@
+=== terms
+## The missing full stop in the letter to the authorities
+
+A clerk is writing a letter. She is tired and types a 7 instead of a 1. This is the slip. Now there is a wrong number in the letter. Nobody notices anything as long as it is lying in the drawer. On Monday it is opened, and a man is asked to pay 700 euros instead of 100. Only now does something happen.
+
+Three things that we like to throw together in everyday life: the slip in the head, the wrong thing on the paper, and the moment at which it hurts somebody. In testing each has its own word.
+
+[[table]]
+
+A person makes an error. Because of it there is a defect in the code. If this place is run through, there can be a failure. It says "can" on purpose. A defect may lie in the drawer for years, because nobody has ever pressed this one button on the 29th of February.
+
+You don't have to correct anybody who says "bug". Everybody does. But in the interview and in the report it is good to know the difference.
+
+What can be wrong at all? Three kinds:
+
+[[table2]]
+
+The first is easy to find, you see it. The second is harder, because you have to notice something that isn't there. For this you need the requirement in your hand and must go through it line by line. The third surprises many people.
+
+[[tip]]
+
+Imagine that the painter has painted an extra door on your wall, quite kindly, because there was some colour left. You didn't order it, nobody knows where it leads. So report this too.
+
+KEY: An error by a person leaves a defect in the code, and it can become a failure when it runs. Wrong, missing and additional things are all defects.
+
+=== life-cycle
+## The ring at the lost property office
+
+A woman hands in a ring at the lost property office. It gets a tag with a number. From now on it is always clear where it is. "Received." "With the goldsmith, who is checking the engraving." "Owner notified." "Collected." If somebody rings up and asks about number 212, there is an answer. Without a tag it would be a ring in a box.
+
+Every bug gets such a tag. On it is a word that says where it stands at the moment, the status. And not everybody may write every word on it.
+
+[[viz]]
+
+Play it and note who is acting at each arrow. The tester reports, the developer repairs, the tester looks again. Between "Fixed" and "Closed" there is always a new version. The developer has repaired it on their own desk, but you can only check it when it arrives with you.
+
+[[table]]
+
+Look at the middle column. The developer has only one single word, "Fixed". They can't write "Closed". This isn't mistrust. If somebody has just repaired something, they see what they wanted to do. Somebody else sees what has come out of it.
+
+[[table2]]
+
+Follow the second bug with your finger. New, assigned, repaired, and then "Reopen". It was still there. So once more to the developer, once more repaired, once more checked, and only then closed. This happens often and is no reason to be annoyed. Write in one sentence what you see: "In B008 the box is cleared, but the amount stays in."
+
+[[rule]]
+
+This rule keeps the tags clean. You check the ring and find that there is also an earring in the box. The earring needs a tag of its own. If you write both on one tag, then one is finished and the other isn't, and nobody knows what they should write on it.
+
+KEY: The status says where a bug stands and who has to do something next. Developers mark it as fixed, but only the tester closes it, after having looked at it in the new version.
+
+=== assign
+## Which door do you knock on?
+
+In an old tenement the water isn't running on the third floor. You can knock on the door of the plumber who lives on the ground floor. That is the quickest if you know that he is responsible for it. If you don't know who is, you go to the caretaker, and he knows. And in some buildings everything goes through the management, by letter. This takes the longest, but nothing gets lost.
+
+[[viz]]
+
+You will find the same three ways in the picture. Which one is used in your team isn't your decision, but ask about it on the first day. A bug that has been sent to the wrong door can lie there for a week, because the person thinks: "That's not mine, somebody will surely come and fetch it."
+
+[[table]]
+
+The third row sounds like bureaucracy, and sometimes it is. But for somebody who is new it is a kindness. An experienced person reads your report before a developer sees it. "The number of the version is still missing here." Said in private it is a hint. Said by a developer in front of everybody it would be embarrassing. Use this time and ask a lot.
+
+And if you have found out who wrote which module, make a little list of it. It saves you a detour every time.
+
+KEY: A bug goes to the person who can repair it. If you know them, send it directly, otherwise to the development lead, and in some teams everything goes through the test lead first.
+
+=== statuses
+## "But that's how it is meant to be"
+
+A guest complains at the reception: "There's no hot water in the pool!" The receptionist says: "That's a cold water pool. It says so on the sign." The guest looks at the sign and goes a little red. The next day another guest complains: "There's no hot water in the shower!" The receptionist, who is still thinking about yesterday, says: "It's meant to be like that." This time she is wrong.
+
+Two similar complaints, two times the answer "That is right as it is", and it was only true once.
+
+[[grid2]]
+
+This is what "Invalid" is about. The developer doesn't accept the bug. Before you get annoyed, take the requirement and read the sentence once more. If you were wrong, close it and say thank you, that is over in a minute. If you are right, open it again and write down the number of the requirement: "See 4.2, a sent mail appears in Sent items." Not "Of course it's a bug!". The sign decides, not the voice.
+
+Then there is the second case: two guests complain about the same shower. The second complaint isn't wrong, but it is superfluous. The status for it is "Duplicate", and the plumber doesn't have to come twice.
+
+[[table]]
+
+Go through the three rows. It isn't enough to look for the same words. "Send does nothing" and "Mail won't go off" can be the same thing. And look at the middle row: the old bug was already closed. Then it is a new one, for it has come back, and you mention the old number, because the developer can look there at what was done at that time.
+
+[[tip]]
+
+Two minutes of searching before you report save three people ten minutes each. It is the kindest thing that you can do as a tester, and nobody will ever notice that you did it.
+
+KEY: With "invalid" the requirement decides who has misunderstood something. Before reporting, search whether somebody else already has, and then add to that report instead of writing a new one.
+
+=== not-repro
+## The rattle that is gone at the garage
+
+You have been hearing a rattle in the car for days. You drive to the garage. The mechanic gets in, drives round the block, and there is nothing. "Everything's fine," he says. You feel a little stupid. On the way home it is rattling again. It takes you a week to notice: it only rattles when the child seat is in the back.
+
+This is the situation in which the developer says: "I can't reproduce it." They don't mean that you are lying. They mean that at their place it isn't rattling.
+
+[[viz]]
+
+Go through the six buttons one after the other. Two computers stand opposite each other, the tester's and the developer's. Each time there is a single line that isn't the same. With "Data" it is the login: you had signed in as an ordinary user, the developer as an administrator who is allowed to do more. Press "Add the detail to the bug report", and the bug appears at their end too.
+
+[[table]]
+
+The right column is a checklist for you. Steps, server, browser, data, build. If these five are in the report, the sentence "I can't reproduce it" will hardly ever come.
+
+The last row is the most unpleasant. Sometimes it rattles and sometimes it doesn't. There is only one remedy, to be quick: take a picture or a recording straight away, before you try it out a second time. And write down how often. "3 out of 10 attempts" is a precise statement about an imprecise thing. The developer can work with that.
+
+KEY: "Not reproducible" nearly always means that something is different between two computers. State steps, server, browser, data and version, and with occasional bugs a recording and how often.
+
+=== other-statuses
+## Three kinds of "no"
+
+A child asks: "Can we have a dog?" There are different ways of saying no. "No, the landlord doesn't allow it." This is final. "Not this year, when we've moved." This is a postponement. And "That isn't a question of repairing something, that is a wish. Write it on the list for your birthday."
+
+In a team there are the same three.
+
+[[table]]
+
+Read the table row by row and watch the two columns in the middle. With the last three everybody agrees that you have seen correctly. Nobody is saying that you are wrong. It has only been decided not to do anything, not now or not at all. For beginners this feels like a rejection. It isn't. You have done your part completely when everybody knows that it is there.
+
+[[viz]]
+
+This is the big map with all the ways. Try to find for each status how it goes on from there. You will notice that nearly everything ends in "Closed", and that from there or shortly before it there is a way back, if somebody disagrees.
+
+[[fun]]
+
+One warning about "Deferred". It is a sensible status in the last week and a suspicious one in the first. If somebody postpones bugs right at the beginning although there is still a lot of time, ask kindly what the reason is. A heap that is pushed ahead of you doesn't become smaller.
+
+And RFE, a request for enhancement, is your chance. As a tester you see the product more often than anybody else. If you notice that something could be easier, write it down as a suggestion. But call it that. Whoever reports wishes as bugs is soon no longer believed when it is burning.
+
+KEY: Can't fix, deferred and suggestion are decisions and not a judgement on your report. The bug has been seen and is known, and somebody has decided how to deal with it.
+
+=== severity
+## The hole in the roof of the garden shed
+
+There is a hole in the roof of the garden shed, as big as a fist. That is bad. But it is June, there is nothing in the shed, and the holiday begins tomorrow. The doorbell of the house is making a funny noise. That isn't bad at all. But in two hours forty guests are coming to the wedding anniversary. What will be repaired first? The bell.
+
+How bad something is and how soon it has to be done are two different questions. The first is called severity, the second priority.
+
+[[grid2]]
+
+You answer the first. You have seen what happens and you know the four levels. The second is answered by the people who know when the guests are coming. You may make a suggestion for it, but be prepared for somebody to change it.
+
+[[viz]]
+
+Tap on the typing mistake in the slogan. It is right at the bottom with the harmless ones, and yet far to the left with the urgent ones, because every visitor sees it on the first page. Then tap on the labels that aren't in line. They are just as harmless and may wait. Same severity, different priority. The board makes visible what the mixing of the two words hides.
+
+[[table]]
+
+The developer works through this list from the top. First the column "Priority" decides, and only if two are the same does severity. Compare rows 4 and 5: the typing mistake is before the missing confirmation, although it is less bad.
+
+[[exam]]
+
+Many testers make everything "critical" because they want it to be repaired. It works twice. Then somebody notices, and from now on nobody looks at the word. Be honest with the small ones, then you will be believed with the big ones.
+
+KEY: Severity says how bad the damage is, and the tester sets it. Priority says how soon it has to be repaired, and the needs of the business decide that.
+
+=== report
+## The emergency call
+
+"Come quickly, something terrible has happened!" Then the caller hangs up. The woman at the emergency service has learned nothing: not where, not what, not how many. That is why she asks questions, calmly and always in the same order. Where exactly? What happened? How many are hurt? And don't hang up.
+
+A bug report is an emergency call without anybody who could ask back. The developer reads it perhaps the next morning, when you are still asleep. Everything has to be in it.
+
+[[bugform]]
+
+Go through this form as if you were the developer. Could you do it? Sign in as user A. Write a mail to user B. The confirmation appears. In B's inbox it is there. Now open "Sent items" of A. It isn't there. After five steps you see what the tester saw. And underneath stand two sentences side by side: this is what I saw, this is what I expected. Without the second one the developer might ask: "And what is wrong with that?"
+
+Notice step 4 as well. The tester has looked at whether the mail had arrived at B. So the sending works, and the mistake can only be in the storing. With one additional look the search has become half as large.
+
+[[table]]
+
+The title is the first thing that is read and often the only one. "Mail broken" is an emergency call without an address. "Sent mail is missing from Sent items although it arrives" says everything. Try to put what, where and when into one line.
+
+[[warn]]
+
+It has to do with respect, but also with usefulness. "You have broken the inbox again" makes the other person defend themselves. "In B004 the mail is missing, in B003 it was there" makes them look at what has changed.
+
+KEY: A good report contains exact steps, what you saw, what you expected, the version, the platform, the data and a picture. It describes facts and accuses nobody.
+
+=== tools
+## The box of slips and the card index
+
+In a small library the slips for the borrowed books were kept in a shoe box. This went well with fifty books. With five thousand nobody found anything. "Who has the book about bees?" Somebody dug around for twenty minutes. Then came a card index, sorted, with a card for every book, and on every card all the dates.
+
+Bugs in an Excel table are the shoe box.
+
+[[grid2]]
+
+[[viz]]
+
+Follow the picture as if you were reporting your first bug. You sign in, click on new, fill in. Much of it is done by the tool: it gives the number, it knows who you are and what day it is, it writes a mail to the right person. And above all it forgets nothing. Two years later somebody can read what was said about it at that time.
+
+Then there are the drawers that you will pull out every morning:
+
+[[table]]
+
+The first is your work for today: everything that has been repaired and is waiting for you to look at it again. Begin with this before you search for new ones. A developer who has repaired something and hears nothing for a week doesn't know whether it is good.
+
+[[table2]]
+
+Of these four words the first is the most useful one. Defect clustering means that bugs like company. If you find three in one corner of the program, a fourth is sitting there. It is like mushrooms: where one is growing, you bend down and look around before you walk on.
+
+KEY: A tracking tool gives every bug a number, keeps its whole history and finds it again. Begin the day with the ones that have been repaired and are waiting for your second look.
+
+=== triage
+## The nurse at the entrance of the accident and emergency department
+
+Eleven people are sitting in the waiting room. One has a splinter, one a broken wrist, and one is holding his chest and has become very pale. The nurse at the entrance doesn't go by who came first. She looks at each for half a minute and decides. The pale man goes in straight away. The wrist gets something for the pain and waits. The splinter waits longer.
+
+This is called triage, from the French word for sorting. When twenty new bugs arrive in one day, somebody has to be the nurse.
+
+[[viz]]
+
+A few people sit together for a quarter of an hour, and for each bug a small sentence is said. Watch where the ways lead: do it now, in this release, later, ask again, or no.
+
+[[table]]
+
+Nobody at this table could decide alone. You know how bad it is. The developer knows how much work it is, and whether something else could break in the process. The product owner knows whether it hurts anybody. If one of them is missing, the decision is only half as good.
+
+[[table2]]
+
+In the third row there is an unexpected reason: "risky to fix late". Shortly before the release every repair is also a danger. The surgeon doesn't take out a harmless mole the evening before a marathon.
+
+[[tip]]
+
+Prepare one sentence for each of your bugs. No history, no guess about the cause. Who can't do what? "Nobody can pay with a phone of this kind." After this sentence everybody at the table knows what has to be done. If you need three minutes to explain it, then you haven't yet understood it yourself.
+
+KEY: In triage the important people decide together and quickly what is repaired now, later or not at all. Prepare one sentence for each bug that says what it means for the user.
+
+=== rca
+## Why is there always water on the bathroom floor?
+
+There is water on the bathroom floor. You wipe it up. The next day it is there again. You wipe it up. You can do that for ten years. Or you ask. Why is there water? It is dripping from the pipe. Why? The seal is worn out. Why? It is the wrong kind for hot water. Why? The packets look the same in the cellar. Now you have something. You label the packets, and it is never wet again, in the neighbour's bathroom either.
+
+Repairing a bug is wiping up. Finding the root cause is labelling the packets.
+
+[[viz]]
+
+In the example a transfer of exactly 5,000 was blocked although it should have been allowed. The first "why" leads to the code: there is a sign too much in it, "greater than or equal to" instead of "greater than". You could stop there. The bug would be repaired and next month there would be the same one somewhere else. So go on asking until you come to something that the team can change for good, here a line in a checklist.
+
+It doesn't have to be exactly five times. Sometimes three are enough. You notice that you have arrived when the answer is no longer about this one bug but about the way you work.
+
+The second picture is for when there isn't one single chain:
+
+[[viz2]]
+
+Kaoru Ishikawa, a Japanese engineer, drew it. The head of the fish is the problem. The bones are places in which one can look: people, process, requirements, tools, data, environment. It is good for a group, because everybody can write something on their own bone. And it prevents everybody from staring at the first idea.
+
+[[table]]
+
+Look at the last two columns. In the middle is the wiping up, on the right the labelling. You need both. If you only do the right one, it is still wet today.
+
+[[rule]]
+
+## A second example: the ticket machine of Cuenca
+
+In Cuenca, high up in Ecuador, a small cooperative runs a cable lift to a viewpoint. There has been a machine for the tickets since the spring. Rosaura looks after the entrance, Efraín wrote the program, and his cousin Mishel is learning to be a tester.
+
+On the first day Rosaura says: "The machine is broken." Mishel asks: "What exactly did you do?" Rosaura shows it. Two adults, one child, pay with coins, and out come three tickets, all for adults. Mishel tries it. Two adults, one child, with a note. Everything is right. She tries it with coins. Three adults. She writes it down: five steps, the version of the program, what came out and what should have come out. She puts a photo of the three tickets with it.
+
+Efraín reads it on the bus. "Can't happen," he writes back. In the evening he tries it out at home and it works. "Did you pay with coins?" asks Mishel. He hadn't. He has no coin slot at home. With coins the machine prints as soon as the last coin has fallen, before it has remembered the child. He repairs it. On Thursday Mishel tries again, with coins. Right. With a note. Right. Two children. Right. She closes it.
+
+On Saturday there are four more reports. A label that is crooked. The button for Quechua shows Spanish. The receipt is missing the year. And once, only once, the machine gave out no change at all. They sit on the steps and sort. The change comes first, although it has only happened once. The language comes second. "The year can wait," says Efraín. Rosaura shakes her head. The travel agencies need the receipt for their accounts and will stop coming. So the year goes up to second place, too. The crooked label goes to the bottom.
+
+And because the change can't be reproduced, Rosaura hangs her phone next to the machine and lets it film. On Tuesday it happens. In the film you can see that somebody presses "Cancel" at exactly the moment at which the last coin falls.
+
+"The coins again," says Mishel. "Why is it always the coins?" Efraín thinks about it. Because he has never tested with them. Why? Because he has no slot at home. The next day he screws an old one onto a board. It is lying on his kitchen table to this day.
+
+## A wrong belief: a good tester is one who finds many bugs
+
+You can count bugs, so people like to do it. But then somebody reports ten crooked labels in the time in which somebody else finds one missing banknote. Count instead how many of your reports could be repaired without a question, and how many of the important ones you found before the customer did. A bug that nobody understands has been found by nobody. And the best one is the one that never comes back, because somebody asked once more "Why?".
+
+## What you should take with you
+
+Every bug gets a tag that says where it is and who has to do something. Search first whether it already exists. Write it down so that somebody can follow it at six in the morning on a bus without asking you: steps, what you saw, what you expected, where, with which version. Be honest about how bad it is, and let others help to decide how soon. Look again when it has been repaired, before you close it. Take a "no" calmly, and if you are right, point at the sign. And from time to time don't wipe up, but look for the packets in the cellar.
+
+Something for today: take something that annoys you regularly at home. Describe it in one report with steps, observation and expectation. Then ask "Why?" until you come to something that you can change.
+
+KEY: Repairing removes one bug, the root cause removes its brothers and sisters. Ask why until you come to something in the way of working, and never look for somebody to blame.

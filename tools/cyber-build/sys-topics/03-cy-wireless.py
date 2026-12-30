@@ -150,55 +150,107 @@ for bssid, ssid, sec, dbm in survey:
 ''', long=True)
 
 K.lesson('idea', 'Why wireless needs its own security', f'''
-{talk('A wired network has a physical boundary: to listen, you must plug in. Radio has no such boundary. Wi-Fi signals pass through walls and into car parks, and anyone with a laptop can record them or transmit their own. So wireless security must do three jobs that cables gave for free: keep outsiders off the network, keep traffic secret from listeners, and let devices know they are talking to the real access point. The history of Wi-Fi security is a lesson in how hard this is. The first scheme, WEP, shipped with the original 802.11 standard in 1997 and was badly broken by 2001. In 2007 the retailer TJX revealed that attackers who first got in through a store’s weak WEP network had stolen about 45 million card numbers. WPA arrived in 2003 as a stopgap, WPA2 in 2004 with AES, and WPA3 in 2018 to fix the offline password guessing that WPA2-Personal allows. Along the way researchers found protocol level attacks such as KRACK in 2017, and Bluetooth has had its own share, such as KNOB in 2019. This chapter walks through each generation, shows the maths that broke WEP, and explains what to configure today.')}
-{src('IEEE 802.11-1997, Borisov, Goldberg and Wagner, Intercepting Mobile Communications (MobiCom 2001), Fluhrer, Mantin and Shamir (SAC 2001), Tews, Weinmann and Pyshkin (2007), IEEE 802.11i-2004, Viehböck, Brute forcing Wi-Fi Protected Setup (2011), Vanhoef and Piessens, KRACK (CCS 2017), Vanhoef and Ronen, Dragonblood (IEEE S&amp;P 2020), RFC 8110, Antonioli, Tippenhauer and Rasmussen, KNOB (USENIX Security 2019), Vanhoef, FragAttacks (2021).')}
-{safe('Only capture or attack wireless networks you own, in a lab or with written permission. Recording other people’s Wi-Fi traffic or cracking their passwords is illegal in most countries. The programs here use made up handshakes and packets.')}
+<h3>Talking across the courtyard</h3>
+<p>Two neighbours have a telephone cable between their flats, from the days when they were children. Whoever wants to listen in has to find the cable and cut it open. One day the cable breaks, and from then on they talk from balcony to balcony. It is more convenient. And eleven other balconies can hear them.</p>
+<p>This is the difference between a cable and radio. A cable has a place. Radio waves go through the wall, across the street and into the parked car. You cannot stop them at your own front door. Whoever wants to listen does not have to break in anywhere, and you will not notice.</p>
 {wwh('<b>Wireless security</b> protects radio networks: access control (who may join), confidentiality and integrity of frames, and authentication of the network itself.',
      'Radio reaches anyone nearby, so listening and fake access points need no physical access. Weak Wi-Fi has been the first step of large breaches.',
      'Modern Wi-Fi uses WPA3: SAE for home networks, 802.1X with EAP-TLS for enterprises, AES-CCMP or GCMP encryption, and protected management frames.')}
+<p>A cable therefore gave you three things for free that you never thought about. Only somebody in the house can join in. Nobody else hears it. And you know that at the other end of the cable there is your own box and not somebody else&rsquo;s. With radio each of these three has to be built with mathematics.</p>
 {table(['Generation', 'Year', 'Encryption and integrity', 'Status'], [
     ['WEP', '1997', 'RC4 with 24 bit IV, CRC-32', 'Broken in minutes, never use'],
     ['WPA (TKIP)', '2003', 'RC4 with per packet keys, Michael MIC', 'Deprecated'],
     ['WPA2 (802.11i)', '2004', 'AES-CCMP', 'Still common, PSK allows offline guessing'],
     ['WPA3', '2018', 'AES-CCMP or GCMP, SAE, protected management frames', 'Current, required for Wi-Fi 6 certification'],
     ['Wi-Fi Enhanced Open (OWE)', '2018', 'Unauthenticated Diffie-Hellman for open networks', 'Encrypts café Wi-Fi without a password']])}
+<h3>Four attempts</h3>
+<p>The table is a story of learning. The first attempt was broken after four years, so thoroughly that it is still used today as a teaching example. The second was a plaster. The third was good and still has one weak spot that depends on the password you choose. The fourth has closed this one too.</p>
+<p>It is worth looking at the first in spite of everything. Its mistakes were not stupid. Good engineers made them, and each of these mistakes is still being made in other places.</p>
+{safe('Only capture or attack wireless networks you own, in a lab or with written permission. Recording other people’s Wi-Fi traffic or cracking their passwords is illegal in most countries. The programs here use made up handshakes and packets.')}
+{src('IEEE 802.11-1997, Borisov, Goldberg and Wagner, Intercepting Mobile Communications (MobiCom 2001), Fluhrer, Mantin and Shamir (SAC 2001), Tews, Weinmann and Pyshkin (2007), IEEE 802.11i-2004, Viehböck, Brute forcing Wi-Fi Protected Setup (2011), Vanhoef and Piessens, KRACK (CCS 2017), Vanhoef and Ronen, Dragonblood (IEEE S&amp;P 2020), RFC 8110, Antonioli, Tippenhauer and Rasmussen, KNOB (USENIX Security 2019), Vanhoef, FragAttacks (2021).')}
 ''', kw=['wireless security', 'Wi-Fi', 'WEP', 'WPA', 'WPA2', 'WPA3', 'TJX breach', 'OWE', 'Enhanced Open', '802.11'])
 
 K.lesson('wep', 'How WEP broke', f'''
-{talk('WEP encrypted each frame with RC4, using a key made of a 24 bit initialisation vector, sent in the clear, followed by the shared secret key. It added a CRC-32 checksum as an integrity check. Almost every design choice failed. First, 24 bits gives only about 16.8 million IVs, and by the birthday paradox a randomly chosen IV is likely to repeat after about 4800 packets, which a busy access point sends in seconds. When an IV repeats, the RC4 keystream repeats, and XORing two ciphertexts cancels the keystream, leaving the XOR of two plaintexts. Network traffic has a lot of predictable content, so this leaks real data. Second, CRC-32 is linear: flipping bits in the message changes the checksum in a predictable way, so an attacker can change a packet and fix the checksum without knowing the key. Nikita Borisov, Ian Goldberg and David Wagner showed these problems in 2001. Third, and worst, Fluhrer, Mantin and Shamir showed in 2001 that RC4 leaks information about its key when the first key bytes are known, as WEP’s IV is, so collecting enough packets reveals the secret key itself. In 2007 the PTW attack needed only about 40000 packets for a 50% chance, under a minute of captured traffic.')}
+<h3>The two brothers and the thick book</h3>
+<p>Two brothers write secret messages to each other. Each has the same thick book. For each letter one of them opens the book at some page and mixes his text with the text on this page, letter by letter. On the outside of the envelope he writes the page number, so that the other one knows where to open it.</p>
+<p>This is a good method, with one condition: no page may ever be used twice. The first system for Wi-Fi was built just like this. The page number is called the initialisation vector, IV for short, and it has 24 bits. So the book has 16,777,216 pages.</p>
+<p>That sounds like a lot. The question is how long it takes until a page comes up twice, if you open the book at random.</p>
 {viz('cywep')}
-{run('wep_flaws')}
+<h3>Earlier than anyone thinks</h3>
+<p>Watch the numbers. After 1000 letters the chance of a double page is 3 percent. After 4823 it is 50. After 10,000 it is 95. Not after millions, but after a few thousand. A busy network sends that many in a few seconds.</p>
+<p>You know the reason from the chapter on fingerprints: it is not about whether somebody hits one particular page. It is about whether any two hit the same one, and the number of pairs grows much faster than the number of letters.</p>
+<p>Now choose 48 bits. The number of pages has not doubled, it has grown by a factor of 16 million. And the newer systems do not open the book at random any more. They count: page 1, page 2, page 3. As long as nobody starts from the beginning, nothing comes up twice at all.</p>
 {fxs(fx('Birthday bound', 'P(repeat) &asymp; 1 &minus; e<sup>&minus;n&sup2;/(2N)</sup>, 50% at n &asymp; &radic;(2N ln 2) &asymp; 1.177&radic;N', 'N = 2<sup>24</sup>: n &asymp; 1.177 &times; 4096 = 4823 packets.', key=True),
      fx('Keystream reuse', 'c<sub>1</sub> &oplus; c<sub>2</sub> = (p<sub>1</sub> &oplus; k) &oplus; (p<sub>2</sub> &oplus; k) = p<sub>1</sub> &oplus; p<sub>2</sub>', 'Knowing or guessing p<sub>1</sub> gives p<sub>2</sub>. The program recovers a PIN this way.', key=True),
      fx('CRC linearity', 'CRC(a &oplus; b) = CRC(a) &oplus; CRC(b) &oplus; CRC(0)', 'So a bit flip &Delta; in the message is fixed by XORing CRC(&Delta;) &oplus; CRC(0) into the checksum. A checksum is not a MAC.', key=True))}
+<h3>Two slides on top of each other</h3>
+<p>What is so bad about a double page? Imagine two drawings, both printed over with the same confusing pattern on transparent film. On its own neither shows anything. Lay them on top of each other in the right way, and the pattern cancels itself out. What remains is both drawings in one picture. If you know one of them, you see the other.</p>
+<p>This is what the second formula says. The two mixtures are combined, the page from the book disappears completely, and what is left is text combined with text. And half of what computers send to each other is known in advance: greetings, headers, the same words again and again.</p>
+{run('wep_flaws')}
+<h3>Read the output from top to bottom</h3>
+<p>Line 1 is the calculation, line 2 is an attempt: this time a page came up twice after 2651 letters. In line 3 there is a user name and a PIN in plain text. The program did not know the key and did not look for it. It only knew what was in one other letter.</p>
+<h3>The sum on the till receipt</h3>
+<p>Line 4 is a different mistake. &ldquo;Forged message passes the CRC check: True.&rdquo; To see whether something was changed on the way, a check number was sent along. Think of a till receipt with a total at the bottom. If a coffee stain has made a number unreadable, the total helps. But if somebody changes a price on purpose, he changes the total as well. Everybody can add up.</p>
+<p>A check number against accidents does not help against a person. For that you need a number that only somebody with the key can calculate. This confusion has not died out. If somebody tells you &ldquo;we have a checksum&rdquo;, ask: against dust, or against people?</p>
 {note('Lessons from WEP that apply everywhere: never reuse a nonce with a stream cipher, use a keyed MAC (or an AEAD cipher) for integrity, never put known bytes in front of a key for RC4, and have designs reviewed in public before they ship.', 'exam')}
 ''', kw=['WEP', 'RC4', 'initialisation vector', 'IV reuse', 'birthday paradox', 'keystream reuse', 'CRC-32', 'linearity', 'FMS attack', 'PTW attack', 'Borisov Goldberg Wagner'])
 
 K.lesson('wpa2', 'WPA2: the four way handshake and offline guessing', f'''
-{talk('WPA2, standardised as 802.11i in 2004, replaced RC4 with AES in CCM mode, called CCMP, with a 48 bit packet number that counts up and a proper message integrity code. Its key management has two modes. In Personal mode, also called PSK, every device knows the same pass phrase. Both sides turn it into a 256 bit pairwise master key with PBKDF2, using the network name as salt and 4096 rounds of HMAC-SHA1. Then the four way handshake runs. The access point sends a random ANonce, the device replies with its own SNonce, and both mix the master key, both MAC addresses and both nonces into a pairwise transient key. Part of that key signs each handshake message with a MIC. The weakness is that everything in the handshake except the pass phrase is sent in the clear. An attacker who records messages 1 and 2 can test pass phrases at home: for each guess compute the master key, the transient key and the MIC, and compare. Since 2018, Jens Steube’s PMKID attack even works from the first message alone. So WPA2-Personal is only as strong as its pass phrase. In 2017 Mathy Vanhoef found KRACK, which tricks a device into reinstalling a key already in use, resetting its packet counter so nonces repeat. Patches fixed it in clients and access points.')}
+<h3>The puzzle with the solution at the back</h3>
+<p>In a puzzle magazine you can check at home whether your solution is right. You turn to the last page. Nobody sees how many attempts you need. If the magazine had no last page and you had to write to the editors with each attempt, you would soon give up.</p>
+<p>In the third attempt, WPA2, almost everything is right. Good encryption, a counter that never repeats, a genuine seal. The weak spot is the last page of the magazine.</p>
 {viz('cyhandshake')}
-{run('wpa2_psk')}
+<h3>Four messages</h3>
+<p>The phone and the router both know the password. Neither wants to say it out loud, after all everybody can hear. So the router says a random number. The phone also says one, and mixes everything together: password, both random numbers, both device addresses. A key comes out of this. With a part of it the phone seals its message. The router mixes the same things, gets the same key and sees that the seal fits. So the other one knows the password. In messages 3 and 4 they confirm it to each other.</p>
+<p>It is an elegant proof. The password was never said out loud.</p>
 {wwh('<b>WPA2-Personal</b>: PMK = PBKDF2-HMAC-SHA1(pass phrase, SSID, 4096, 256 bits). The four way handshake derives a fresh PTK per session from the PMK, both MACs and two nonces, then installs keys for CCMP.',
      'It gives strong AES encryption and per session keys, and it is still everywhere, so knowing its limits matters.',
      'PTK = PRF(PMK, "Pairwise key expansion", min(MACs) &#8214; max(MACs) &#8214; min(nonces) &#8214; max(nonces)). The first 16 bytes (KCK) make the MIC on handshake messages.')}
+<p>But the seal was. Somebody on the street has recorded the two random numbers, the two addresses and the seal. At home he takes a word from a list, mixes it with the same things and compares the seal. Does not fit, next word. The seal is the page at the back with the solution. Nobody sees how many attempts he needs.</p>
+{run('wpa2_psk')}
+<h3>What the program finds</h3>
+<p>The first two lines show that the program does the sums correctly: it is an official test example, and the number is right. Then it finds the pass phrase of an invented network: <code>sunflower77</code>. It is not short, eleven characters, and it even has a number at the end. But it consists of a word and two digits, and lists of guesses consist of exactly such things.</p>
+<h3>How long does it take</h3>
+<p>The designers built in a brake. For every attempt the sum has to be done 8192 times. A computer that manages a billion of these small sums a second therefore still tries 122,000 words per second.</p>
 {fxs(fx('Pass phrase to PMK', 'PMK = PBKDF2(HMAC-SHA1, pass phrase, SSID, 4096, 32 bytes)', '802.11i test vector: "password" on SSID "IEEE" gives f42c6fc5...a12e, which the program reproduces.', key=True),
      fx('Cost of a guess', 'about 2 &times; 4096 = 8192 HMAC-SHA1 per PMK (two output blocks)', 'At 10<sup>9</sup> HMAC per second: about 122000 guesses per second. 8 lowercase letters (26<sup>8</sup>) fall in about 20 days, a 20 character random pass phrase never.', key=True),
      fx('Strength of a random pass phrase', 'bits = L &times; log<sub>2</sub>(alphabet)', '20 characters from 62 letters and digits: 20 &times; 5.95 &asymp; 119 bits.'))}
+<p>Do the sum with that. Eight lowercase letters are 26 to the power of 8, about 209 billion possibilities. Divided by 122,000 that is 1.7 million seconds, 20 days. Twenty random characters, letters and digits, have 119 bits. For that all the computers in the world would not be enough. The method is the same both times. Only the password decides.</p>
+<p>And one more consolation: the network name is mixed in too. So nobody can calculate a list for all the networks in the world in advance, except for the names that thousands of routers have. If your network is still called the way it was when it came out of the box, change that.</p>
 {table(['Attack', 'Year', 'Needs', 'Fix'], [
     ['Offline dictionary on the handshake', '2004 onwards', 'A recorded handshake, a weak pass phrase', 'Long random pass phrase, WPA3-SAE'],
     ['PMKID', '2018', 'Message 1 from the access point only', 'Same as above, disable PMKID caching for PSK'],
     ['WPS PIN brute force', '2011', 'WPS PIN mode on', 'Turn WPS PIN off'],
     ['KRACK (key reinstallation)', '2017', 'Man in the middle position on the channel', 'Patched clients and access points'],
     ['FragAttacks', '2021', 'Nearby attacker, design and implementation flaws in fragmentation', 'Firmware updates']])}
+<h3>The mistake in the third message</h3>
+<p>In 2017 somebody noticed that a device can be persuaded to accept the third message twice. It then installed the same key once more and started counting again from page 1. There it was again, the page used twice, the mistake from 1997. The mathematics had even been proved correct. The proof had only not asked what happens if somebody does the same step twice. Updates have closed the gap. That is one reason why a phone that no longer gets any updates should not be used for ever.</p>
 ''', kw=['WPA2', '802.11i', 'CCMP', 'PSK', 'PBKDF2', 'PMK', 'PTK', 'four way handshake', 'ANonce', 'SNonce', 'MIC', 'offline dictionary attack', 'PMKID', 'KRACK', 'FragAttacks'])
 
 K.lesson('wps', 'WPS, WPA3 and enterprise Wi-Fi', f'''
-{talk('Wi-Fi Protected Setup was meant to make joining easy with an 8 digit PIN. In 2011 Stefan Viehböck showed the design was fatally flawed: the last digit is only a checksum, and the access point tells you separately whether the first four digits and the next three are right. So instead of a hundred million guesses an attacker needs at most eleven thousand, a few hours. Turning WPS PIN mode off is the fix. WPA3, announced in 2018, replaces the pre shared key handshake in Personal mode with SAE, Simultaneous Authentication of Equals, a password authenticated key exchange based on Dan Harkins’ Dragonfly. Each run uses fresh random secrets, so a recording is useless for offline guessing, every guess requires a live attempt, and the resulting key has forward secrecy. WPA3 also requires protected management frames, which stop forged disconnect messages. Vanhoef and Ronen found side channel flaws in early SAE implementations, called Dragonblood, which led to constant time fixes. For organisations, WPA2 and WPA3 Enterprise use 802.1X: each user or device logs in to a RADIUS server through EAP, ideally EAP-TLS with certificates. The critical setting is that devices must check the server certificate. Without that check, an evil twin access point can run a fake RADIUS server and collect password hashes.')}
-{viz('cyeviltwin')}
+<h3>Warm, warmer, hot</h3>
+<p>At children&rsquo;s birthday parties something is hidden, and the others call &ldquo;cold&rdquo;, &ldquo;warm&rdquo;, &ldquo;hot&rdquo;. Without these calls you would search the whole house. With them you have it in two minutes.</p>
+<p>Because long passwords are a nuisance, somebody invented a button and a number for routers: eight digits, and the device is connected. Eight digits are 100 million possibilities. At one and a half seconds per attempt that is almost five years. That sounds safe.</p>
 {run('wps_pin')}
+<h3>From 100 million to 11,000</h3>
+<p>First, the last digit is a check digit that anybody can calculate. That leaves 10 million. And then the router calls &ldquo;warm&rdquo;: after the first four digits it already says whether they are right. So you do not have to find seven digits at once. First four, that is 10,000 possibilities, then three, that is 1000. Together 11,000 at most. The lock has turned from five years into 4.6 hours.</p>
+<p>This is a pattern you will meet everywhere. A secret that can be checked in pieces is only as strong as the sum of the pieces and not as their product. Never tell anybody that they are half right.</p>
+<p>What to do is simple: go to the settings of the router, find WPS and switch it off. The device may still have the button, it just no longer does anything.</p>
+<h3>The driver with the sign</h3>
+<p>At the airport there is a man with a sign that has your name on it. You go with him. Why? Because your name is on the sign. Anyone can write a sign.</p>
+<p>Your phone knows its networks by their name. If it sees the name, it wants to join, and it takes the strongest signal. Whoever puts up a box with the same name closer to you is the man with the sign.</p>
+{viz('cyeviltwin')}
+<h3>Go through all five settings</h3>
+<p>With the open network it works at once. With the password on the wall of the café too, because the man has read the wall as well. With &ldquo;802.1X, certificate check OFF&rdquo; the phone even hands over something from which the password can be calculated at home later.</p>
+<p>Now switch the check on. The man would have to show a passport of the company, and he has none. The phone turns round before it has said anything. It is the same passport as in the chapter on certificates, and the same mistake if somebody switches the check off &ldquo;because it did not work otherwise&rdquo;.</p>
 {run('rogue_ap')}
+<h3>A walk with the list</h3>
+<p>The company has a list of its own boxes. The program walks through the building and compares. Look at line 2: the right name, an unknown box, and with −38 the strongest signal of all. The number is negative because it is measured against a large reference value, and closer to zero is louder. A false box has to be loud, otherwise nobody would choose it. This also gives it away.</p>
+<p>Line 4 is probably only a printer. Line 5 is one of your own, but set up wrongly. That is the most frequent finding on such a walk: it is not the attacker. It is your own forgotten box.</p>
 {fxs(fx('WPS PIN search', '10<sup>4</sup> + 10<sup>3</sup> = 11000 guesses instead of 10<sup>8</sup>', 'The 8th digit is a checksum (10<sup>7</sup>), and the halves are confirmed separately. At 1.5 s per try: about 4.6 hours.', key=True),
      fx('SAE (simplified)', 'PE = hash to curve(password, MACs), each side sends commit s = r + m and E = &minus;m&middot;PE, then K = r&middot;(s<sub>peer</sub>&middot;PE + E<sub>peer</sub>)', 'Fresh r and m every run: the transcript reveals nothing that can test a password guess offline.'))}
+<h3>The fourth attempt</h3>
+<p>What is different in WPA3? The puzzle no longer has a page at the back. Each time both throw in fresh random secrets that never go out over the air. What can be recorded is worthless for trying out at home. Whoever wants to guess has to go to the router for every single attempt, and it can say after a few: now wait. Your eleven character password with the word in it is still not beautiful. But it is no longer lost in a night.</p>
 {table(['Setting', 'Home or small office', 'Enterprise'], [
     ['Mode', 'WPA3-Personal (SAE), or WPA2/WPA3 transition', 'WPA3-Enterprise with 802.1X'],
     ['Authentication', 'Long random pass phrase', 'EAP-TLS certificates, or PEAP with server certificate checks enforced'],
@@ -208,7 +260,9 @@ K.lesson('wps', 'WPS, WPA3 and enterprise Wi-Fi', f'''
 ''', kw=['WPS', 'WPS PIN', 'Viehbock', 'Reaver', 'WPA3', 'SAE', 'Dragonfly', 'forward secrecy', 'Dragonblood', 'protected management frames', '802.11w', '802.1X', 'EAP-TLS', 'PEAP', 'RADIUS', 'evil twin', 'rogue access point', 'Bluetooth', 'BlueBorne', 'KNOB'])
 
 K.lesson('versus', 'Wi-Fi security options compared', f'''
-{talk('When an exam or a manager asks which Wi-Fi security to use, the answer depends on who connects. A home needs WPA3-Personal with a strong pass phrase. A company needs Enterprise mode, so each person has their own credentials, leavers can be removed one by one, and a stolen laptop does not reveal a shared key. Public places need encryption without a password, which is what OWE gives. WEP and TKIP should not appear on any network today, and WPA2-Personal is acceptable only with a long random pass phrase.')}
+<h3>Which one where</h3>
+<p>You do not need to know everything about all five. You need to know who comes in through the door.</p>
+<p>At home there is a handful of people whom you trust. One shared password is fine. In a company people come and go. If they all had the same password, you would have to change it for everyone each time somebody leaves, and nobody does that. So each gets their own key. In a café strangers come. There nobody needs a password, but still nobody should be able to listen.</p>
 {versus('Wireless security choices', ['', 'WEP', 'WPA2-Personal', 'WPA3-Personal', 'WPA2/3-Enterprise', 'OWE'], [
     ['Encryption', 'RC4, broken', 'AES-CCMP', 'AES-CCMP or GCMP', 'AES-CCMP or GCMP', 'AES-CCMP'],
     ['Authentication', 'Shared key', 'Shared pass phrase', 'Shared password with SAE', 'Per user via 802.1X', 'None'],
@@ -216,10 +270,12 @@ K.lesson('versus', 'Wi-Fi security options compared', f'''
     ['Forward secrecy', 'No', 'No', 'Yes', 'With EAP-TLS and fresh keys', 'Yes'],
     ['Use for', 'Nothing', 'Legacy devices, long pass phrase', 'Homes, small offices', 'Organisations', 'Cafés, airports']],
     'Use WPA3: SAE at home, 802.1X with EAP-TLS and enforced server certificate checks at work, and OWE for open networks.')}
+<p>Look at the row &ldquo;Forward secrecy&rdquo;. It answers a question that is easily forgotten: if somebody records everything today and learns the password next year, can he then read today&rsquo;s conversations? With the older kind, yes. With the newer one, no.</p>
 ''', kw=['comparison', 'WEP', 'WPA2', 'WPA3', 'Enterprise', 'OWE'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner learns to choose WPA3 or WPA2 with a long pass phrase, to turn off WPS, and to be careful on public Wi-Fi. A college student can explain why WEP broke using the birthday paradox, keystream reuse and CRC linearity, describe the four way handshake and why it allows offline guessing, and compute the cost of guessing pass phrases. A masters student studies 802.1X and EAP methods, protected management frames, the security proofs of the four way handshake and why KRACK slipped past them, and SAE as a password authenticated key exchange. Researchers fuzz Wi-Fi and Bluetooth stacks, find design flaws like FragAttacks, analyse side channels in SAE implementations, and model protocols formally with tools such as Tamarin.')}
+<h3>Learning to listen to birds</h3>
+<p>Somebody who begins hears &ldquo;a bird&rdquo;. Then he hears that there are two different ones. After a year he knows from a single note which one it is, how far away it is and that something has disturbed it. The wood has not changed. With radio it is the same. The air is full of it, and you learn to hear what is in it.</p>
 {ladder(
     '<p>Use WPA3 or WPA2 with a long pass phrase, turn off WPS, update your router, and treat public Wi-Fi as untrusted.</p>',
     '<p>WEP’s IV birthday problem, keystream reuse and CRC linearity, the PBKDF2 and four way handshake maths, offline guessing costs, WPS halves and evil twins.</p>',
@@ -228,9 +284,23 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Choose the right Wi-Fi settings and explain why.',
       'Compute guessing costs and explain each historic attack.',
       'Analyse handshakes and implementations for subtle flaws.')}
+<p>A good way to begin is an app that shows the networks in the surroundings, with their name, protection and strength. Walk through your own flat with it. You will see how the numbers get worse behind each wall, and how many of the neighbours&rsquo; networks you know by now.</p>
 ''', kw=['beginner', 'expert', 'Tamarin', 'fuzzing', 'BIAS'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the guest house in Kilkee</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Orla and Fintan run a guest house on the west coast of Ireland, nine rooms and a view of the bay. The Wi-Fi password is on a card in every room: <code>seaview22</code>. It has been there for seven years. The till, the booking computer and the camera above the bicycle shed all hang on the same network.</p>
+<p>Their niece Aoife visits and does the sum on the back of a menu. If somebody parks outside for ten minutes and records one phone logging in, he can try out at home. Good lists have perhaps 100 million words with numbers at the end. At 122,000 attempts a second that is 820 seconds. Less than a quarter of an hour. And he would not even need to, as the card is hanging in the room and appears in the holiday photos on the internet.</p>
+<p>Fintan wants a password with special characters. Aoife shakes her head: &ldquo;Then nobody will be able to type it in, and you will have to explain it nine times a day.&rdquo; She rolls dice and takes five words from a list of 7776 words. They have nothing to do with each other: <code>kettle orbit walnut seventy harp</code>. There are 7776 to the power of 5 possibilities, about 28 billion billion. At the same speed this takes about seven million years.</p>
+<p>But the more important step is another one. They set up two networks. On the guest network there are the guests and nothing else, and it changes its password every spring together with the breakfast menu. On the other there are the till, the computer and the camera, with the five words, and this one is not written on any card. They switch the button with the eight digits off.</p>
+<p>In the settings Aoife still finds an entry &ldquo;WPA2/WPA3 transition&rdquo;. She leaves it like that. One guest has been coming with the same old tablet for eleven years, and he is part of the house.</p>
+<h3>A wrong belief: &ldquo;I have hidden the network name, so nobody can find it&rdquo;</h3>
+<p>Many routers have a tick box for this, and it feels like locking up. It is like a house without a number plate. The postman has more trouble, the burglar still sees a house.</p>
+<p>Your phone has to find the hidden network too. So it keeps asking, everywhere you go: &ldquo;Is the network called such and such here?&rdquo; It calls out the name that was supposed to be hidden, in the bus and in the café. The same goes for the list of permitted device addresses. These addresses are sent openly with every packet, and anyone can give themselves a different one. Both cost you trouble and stop nobody. Five diced words stop everybody.</p>
+<h3>What you should take with you</h3>
+<ul><li>Radio has no walls. Whoever wants to listen does not need to break in.</li><li>A page of the book may never be used twice. With 24 bits this happens after about 4800 letters.</li><li>A checksum helps against dust, not against people.</li><li>If a guess can be checked at home, only the length and the randomness of the password count. 8 letters: 20 days. 20 random characters: never.</li><li>A secret that is confirmed in halves is hardly one any more: 10,000 + 1000 instead of 100 million.</li><li>A name is not a proof. Have the passport shown to you.</li></ul>
+<p>Something for today: open the settings of your router and look for three things. Is there WPA3 or WPA2 at the top? Is WPS switched off? Is there a guest network to which the television and the light bulbs could move? Then delete the network names on your phone of all those cafés and hotels where you will not be going again. Each of them is a name that a stranger could write on a sign.</p>
 {recap([
     '<b>Radio has no walls</b>: wireless security must control access, protect frames and authenticate the network.',
     '<b>WEP</b>: 24 bit IV repeats after about 4823 packets (birthday), keystream reuse leaks p<sub>1</sub> &oplus; p<sub>2</sub>, CRC-32 is linear, FMS and PTW recover the key.',

@@ -1,0 +1,51 @@
+//== java
+boolean search(Set<Op> todo, int value) {
+@done     if (todo.isEmpty()) return true;
+@first     int firstEnd = todo.stream().mapToInt(Op::end).min().getAsInt();
+@try     for (Op op : todo) {
+@late         if (op.start() > firstEnd) continue;
+@read         if (op.reads() && op.value() != value) continue;
+@take         int next = op.reads() ? value : op.value();
+@take         if (search(without(todo, op), next)) return true;
+    }
+@none     return false;
+}
+//== typescript
+function search(todo: Op[], value: number): boolean {
+@done   if (todo.length === 0) return true;
+@first   const firstEnd = Math.min(...todo.map(op => op.end));
+@try   for (const op of todo) {
+@late     if (op.start > firstEnd) continue;
+@read     if (op.reads && op.value !== value) continue;
+@take     const next = op.reads ? value : op.value;
+@take     if (search(todo.filter(o => o !== op), next)) return true;
+  }
+@none   return false;
+}
+//== go
+func search(todo []Op, value int) bool {
+@done 	if len(todo) == 0 { return true }
+	firstEnd := math.MaxInt
+@first 	for _, op := range todo { firstEnd = min(firstEnd, op.End) }
+@try 	for i, op := range todo {
+@late 		if op.Start > firstEnd { continue }
+@read 		if op.Reads && op.Value != value { continue }
+		next := value
+@take 		if !op.Reads { next = op.Value }
+@take 		if search(without(todo, i), next) { return true }
+	}
+@none 	return false
+}
+//== rust
+fn search(todo: &[Op], value: i32) -> bool {
+@done     if todo.is_empty() { return true; }
+@first     let ends = todo.iter().map(|op| op.end);
+@first     let first_end = ends.min().unwrap_or(0);
+@try     for (i, op) in todo.iter().enumerate() {
+@late         if op.start > first_end { continue; }
+@read         if op.reads && op.value != value { continue; }
+@take         let next = if op.reads { value } else { op.value };
+@take         if search(&without(todo, i), next) { return true; }
+    }
+@none     false
+}

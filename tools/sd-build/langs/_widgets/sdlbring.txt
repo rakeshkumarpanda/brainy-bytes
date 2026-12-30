@@ -1,0 +1,46 @@
+//== java
+String serverFor(String user, int n, String rule) {
+@hash     int number = Math.floorMod(hash(user), 360);
+@mod     if (rule.equals("modulo"))
+@mod2         return name(number % n);
+@ring     for (var spot : sorted(ringPoints(n)))
+@ring2         if (spot.point() >= number)
+@ring3             return spot.server();
+@wrap     return firstServerOnTheRing();
+}
+//== typescript
+function serverFor(user: string, n: number, rule: string) {
+@hash   const number = hash(user) % 360;
+@mod   if (rule === "modulo")
+@mod2     return number % n;
+@ring   for (const { point, server } of sorted(ringPoints(n)))
+@ring2     if (point >= number)
+@ring3       return server;
+@wrap   return firstServerOnTheRing();
+}
+//== go
+func serverFor(user string, n int, rule string) int {
+@hash 	number := hash(user) % 360
+@mod 	if rule == "modulo" {
+@mod2 		return number % n
+@mod 	}
+@ring 	for _, spot := range sorted(ringPoints(n)) {
+@ring2 		if spot.Point >= number {
+@ring3 			return spot.Server
+@ring2 		}
+@ring 	}
+@wrap 	return firstServerOnTheRing()
+}
+//== rust
+fn server_for(user: &str, n: u32, rule: &str) -> u32 {
+@hash     let number = hash(user) % 360;
+@mod     if rule == "modulo" {
+@mod2         return number % n;
+@mod     }
+@ring     for (point, server) in sorted(ring_points(n)) {
+@ring2         if point >= number {
+@ring3             return server;
+@ring2         }
+@ring     }
+@wrap     first_server_on_the_ring()
+}

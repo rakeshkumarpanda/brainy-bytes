@@ -28,20 +28,33 @@
 
 <section class="card reveal jsec easy-part" id="what" data-say="what"><div class="sec-num">Part 1</div><h2><span class="sec-em">🔌</span><span>What MCP is</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
-<p><b>MCP</b> (Model Context Protocol) is an open standard that lets Claude use tools and data from other programs: your issue tracker, a database, a calendar, or a script you wrote yourself. One program, the <b>MCP server</b>, offers the tools. Claude Code, Claude Desktop and claude.ai are <b>MCP clients</b> that connect to it.</p>
+<h3>The wooden pallet</h3>
+<p>For a long time a lorry was loaded by hand. Sacks, crates, barrels, bales, each of them carried in and stowed one at a time. A goods train could take days.</p>
+<p>Then came the pallet. Some boards and blocks, always the same size. On top there may be bananas, bricks or washing machines, and the forklift does not care. It knows only one thing: the two gaps at the bottom, where the forks go in. Since then any warehouse can work with any factory, without the two ever having spoken to each other.</p>
+<p><b>MCP</b> is this pallet for Claude. The letters stand for Model Context Protocol, and a protocol is an agreement on how two sides talk to each other.</p>
+<p class="key">MCP is an open standard that lets Claude use other programs, and a program that offers something this way is called an MCP server.</p>
+<p>Without such an agreement somebody would have to build a separate connection to Claude for each program: one for the calendar, one for the ticket system, one for the till in the shop. And for the next assistant everything all over again. With MCP the calendar is put on a pallet once, and everybody who has a forklift can pick it up.</p>
+<p>Do not let the word server frighten you. It does not have to be a big machine in a cold cellar. It can be a little program with forty lines that runs on your laptop. It is called a server because it waits and serves.</p>
 <div class="viz" data-viz="flow" data-k="mcp"></div>
+<p>Follow the arrows. You ask in normal language. Claude sees that there is a tool that fits, and calls it. The server does the real work, in the file or in the other program, and answers with a sentence. Claude never touches the file itself. It asks somebody who is allowed to.</p>
 <div class="tw"><table class="jt"><tr><th>A server can offer</th><th>What it is</th><th>How you use it</th></tr>
 <tr><td><b>Tools</b></td><td>actions Claude can run, like "add expense"</td><td>Claude calls them when they fit your request</td></tr>
 <tr><td><b>Resources</b></td><td>read only data, like a file or a record</td><td>type <code>@server:uri</code> in your prompt</td></tr>
 <tr><td><b>Prompts</b></td><td>ready made prompt templates</td><td>type <code>/mcp__server__prompt</code></td></tr></table></div>
+<p>Think of the counter in a pharmacy. There are things that the people behind it <b>do</b> for you, such as taking your blood pressure. Those are the tools. There are leaflets that you can take with you and read. Those are the resources. And there are forms that are already printed, so that you need only put in your name. Those are the prompts. In daily life you will nearly always deal with the first kind.</p>
 </section>
 <section class="card reveal jsec easy-part" id="connect" data-say="connect"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧷</span><span>Connect a server, step by step</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
+<h3>A new number in your phone</h3>
+<p>You get to know a good electrician. You save her number, with a name that you will find again. Then you let it ring once, so that you know the number is right. If you only find out on the evening when the light has gone out that a digit is missing, it is too late.</p>
+<p>You connect a server in the same three moves: a name, an address, a test call.</p>
+<p class="key"><code>claude mcp add</code> saves a name and an address, <code>claude mcp list</code> makes the test call, and after that you simply ask for what you need.</p>
 <ol class="steps"><li>Find a server: the Anthropic Directory, or the vendor's own docs.</li>
 <li>Run <code>claude mcp add</code> in your terminal, outside a session.</li>
 <li>Check it with <code>claude mcp list</code>, or <code>/mcp</code> inside a session.</li>
 <li>If it needs a login, open <code>/mcp</code> and pick it to sign in.</li>
 <li>Ask for something the server can do.</li></ol>
+<p>The best thing to practise with is a server that needs no login and cannot break anything. There is one with the official instructions for Claude Code:</p>
 <div class="codewrap" data-k="first"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Your first MCP server in three steps · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># 1. Add the free Claude Code docs server (no login needed)</span>
 <span class="k">claude</span> mcp add --transport http <span class="k">claude</span>-code-docs https://code.<span class="k">claude</span>.com/docs/mcp
 
@@ -51,6 +64,8 @@
 <span class="c"># 3. Use it</span>
 <span class="k">claude</span>
 &gt; Use the <span class="k">claude</span>-code-docs server to find how hooks block a command</pre><div class="note-out"><span>What happens</span><p>claude mcp list shows the server with a connected tick. In the session Claude calls the server's search tool and answers from the official pages.</p></div></div>
+<p><code>claude-code-docs</code> is the name, which you may choose yourself. The address follows. <code>--transport http</code> says how the two talk to each other. <code>http</code> means: the server is somewhere on the internet, and we talk to it as we do to a website.</p>
+<p>The other kind is called <code>stdio</code>. There the server is a program on your own computer, and Claude Code starts it itself. The two whisper to each other directly, without the internet.</p>
 <div class="codewrap" data-k="add"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Adding and managing servers · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># A hosted (remote) server: use http</span>
 <span class="k">claude</span> mcp add --transport http notion https://mcp.notion.com/mcp
 
@@ -66,25 +81,41 @@
 <span class="k">claude</span> mcp list            <span class="c"># all servers</span>
 <span class="k">claude</span> mcp get notion      <span class="c"># one server</span>
 <span class="k">claude</span> mcp remove notion   <span class="c"># remove it</span>
+<span class="k">claude</span> mcp login notion    <span class="c"># sign in from the terminal</span>
 /mcp                       <span class="c"># inside a session: status, sign in, tools</span></pre><div class="note-out"><span>What happens</span><p>http is for hosted services and is the recommended remote transport. stdio starts a program on your computer. SSE still works but is deprecated.</p></div></div>
+<p>Look at the third block. In the middle there are two dashes on their own. In front of them stands what is meant for Claude Code, and behind them the command with which the server is started.</p>
 <div class="cl-name">For a local server, the <code>--</code> matters. Everything after it is the command that starts the server, so flags like <code>--port</code> go to the server and not to Claude.</div>
+<p>It is like a note to a taxi driver: &ldquo;Please take this parcel to number 12, and there say the following.&rdquo; Without the dividing line the driver would not know which part is for him and which he should recite at the door.</p>
+<p>Some servers want to know who you are. Then you type <code>/mcp</code> in the session, choose the server and sign in once in the browser, just as with any other website.</p>
 </section>
 <section class="card reveal jsec easy-part" id="setup-shots" data-say="setup-shots"><div class="sec-num">Part 3</div><h2><span class="sec-em">📸</span><span>Set up MCP in Claude Code, with screenshots</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span><span class="cl-file">📄 ~/.claude.json</span><span class="cl-file">📄 .mcp.json</span></div>
-<p>Here is the expenses server from this chapter added to Claude Code for real, then a shared server added for the whole team. The terminal pictures are real output, with the home folder shown as <code>~</code>.</p>
+<h3>Trying the spare key</h3>
+<p>If you leave a spare key with your neighbour, you put it into the lock once before you hand it over. It has been cut, it looks right, and nevertheless one in twenty sticks. It is much nicer to notice that on a Sunday morning than at night in the rain.</p>
+<p>So we now go through the whole thing once with real pictures, and in each one there is a point where you see whether the key turns.</p>
+<p class="key">A server is only connected when <code>claude mcp list</code> shows the tick, and a server from a shared project also needs your approval once.</p>
 <div class="cl-shots"><div class="cl-shots-head"><b>📸 Connect MCP servers to Claude Code</b><span class="cl-dots"><button type="button" class="cl-dot" aria-label="Go to step 1" aria-current="step">1</button><button type="button" class="cl-dot" aria-label="Go to step 2">2</button><button type="button" class="cl-dot" aria-label="Go to step 3">3</button><button type="button" class="cl-dot" aria-label="Go to step 4">4</button></span></div><ol class="cl-shot-list"><li class="cl-step"><div class="cl-step-text"><b>Step 1. Check Claude Code is installed</b><p>Run <code>claude --version</code>. The <code>claude mcp</code> commands below work without starting a session.</p><span class="cl-kind real">✅ Real terminal output</span></div><a href="./shots/term-version.png" target="_blank" rel="noopener"><img src="./shots/term-version.png" width="1290" height="204" loading="lazy" alt="Step 1: Check Claude Code is installed"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 2. Add your own server, then check it</b><p>Use <code>--transport stdio</code> for a program on your computer. Everything after <code>--</code> is the command that starts it. Use full paths. <code>claude mcp list</code> starts each server and shows <b>✔ Connected</b> when the handshake works. <code>claude mcp get</code> shows the scope and command.</p><span class="cl-kind real">✅ Real terminal output</span></div><a href="./shots/term-mcp-add.png" target="_blank" rel="noopener"><img src="./shots/term-mcp-add.png" width="1290" height="738" loading="lazy" alt="Step 2: Add your own server, then check it"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 3. Add a server for the whole team</b><p><code>--scope project</code> writes the server into <code>.mcp.json</code> at the project root, so it can be committed. For safety, Claude Code shows it as <b>Pending approval</b> until each person approves it once.</p><span class="cl-kind real">✅ Real terminal output</span></div><a href="./shots/term-mcp-project.png" target="_blank" rel="noopener"><img src="./shots/term-mcp-project.png" width="1290" height="738" loading="lazy" alt="Step 3: Add a server for the whole team"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 4. Approve and use it inside a session</b><p>Run <code>claude</code>, approve the project server when asked, then type <code>/mcp</code> to see every server, its tools and its status. Now ask "add Rs 450 for printer ink and tell me the total".</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-cc-mcp.png" target="_blank" rel="noopener"><img src="./shots/ui-cc-mcp.png" width="1290" height="504" loading="lazy" alt="Step 4: Approve and use it inside a session"></a></li></ol><div class="cl-shots-nav"><button type="button" class="cl-prev">← Back</button><span class="cl-count"></span><button type="button" class="cl-next">Next →</button></div></div>
+<p>In the second picture you add the expenses server that you will build further down. Notice that there are <b>full paths</b>. &ldquo;In the drawer on the left&rdquo; is fine for you. For somebody who is standing in a different room, it is no use. Claude Code may start the server from another folder, so write down the way from the front door.</p>
+<p>In the third picture there is something that surprises many people. The server is there, and still it says <b>Pending approval</b>. That is not an error. Somebody from your team has put a server into the shared project, and Claude Code asks you once if you want that. After all, a server is a program that runs on your computer. You would also want to be asked before somebody plugs in a device at your house.</p>
 <div class="tip">If <code>claude mcp list</code> shows <b>✘ Failed</b>, run the start command yourself in the terminal. The error you see there is the real reason, most often a wrong path or a missing package.</div>
+<p>This tip saves you hours. If a lamp does not light up, you do not call the electricity company first. You screw the bulb into another lamp. Start the server on its own, without Claude. If it already complains there, you know where to look.</p>
 </section>
 <section class="card reveal jsec" id="scopes" data-say="scopes"><div class="sec-num">Part 4</div><h2><span class="sec-em">📍</span><span>Scopes and the .mcp.json file</span></h2>
 <div class="cl-tags"><span class="cl-file">📄 .mcp.json</span><span class="cl-file">📄 ~/.claude.json</span></div>
+<h3>Three places for an umbrella</h3>
+<p>One umbrella is in your rucksack. It goes with you everywhere, and nobody else uses it. One is in the stand at the entrance to the office, for everybody who works there. And one lies in the drawer of your own desk, for this office only, and only for you.</p>
+<p>A server can also be in three places. In English this place is called the <b>scope</b>.</p>
+<p class="key">Local is for you in this project, project is for the whole team through the file <code>.mcp.json</code>, and user is for you in all your projects.</p>
 <div class="tw"><table class="jt"><tr><th>Scope</th><th>Loads in</th><th>Shared with team</th><th>Stored in</th></tr>
 <tr><td>local (default)</td><td>this project only</td><td>no</td><td><code>~/.claude.json</code>, under this project</td></tr>
 <tr><td>project</td><td>this project only</td><td>yes, through git</td><td><code>.mcp.json</code> at the project root</td></tr>
 <tr><td>user</td><td>all your projects</td><td>no</td><td><code>~/.claude.json</code></td></tr></table></div>
+<p>If you say nothing, the server goes into your drawer, that is local. That is a sensible beginning. You try something out, and nobody is bothered by it. If it turns out to be good, you put it into the stand with <code>--scope project</code>.</p>
 <div class="codewrap" data-k="scope-cmds"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Choosing a scope · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">claude</span> mcp add --transport http stripe https://mcp.stripe.com                    <span class="c"># local (default)</span>
 <span class="k">claude</span> mcp add --transport http shared --scope project https://example.com/mcp  <span class="c"># writes .mcp.json</span>
 <span class="k">claude</span> mcp add --transport http hubspot --scope user https://mcp.hubspot.com/anthropic
 <span class="k">claude</span> mcp reset-project-choices   <span class="c"># forget your approvals of .mcp.json servers</span></pre></div>
+<p>The stand is a file. It is called <code>.mcp.json</code>, lies right at the top of the project and is saved in git together with everything else.</p>
 <div class="codewrap" data-k="mcpjson"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">.mcp.json (at the project root, committed for the team) · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main">{
   <span class="s">"mcpServers"</span>: {
     <span class="s">"claude-code-docs"</span>: {
@@ -103,19 +134,25 @@
     }
   }
 }</pre></div>
+<p>There are three servers in it. The first is on the internet and needs only an address. The second is a program in the project itself, so there is a command there instead of an address. The third is on the internet and wants a key.</p>
+<p>Look closely at this key. It does not say <code>sk-12345</code>, but <code>${API_KEY}</code>. This is a gap. In a recipe that the whole house uses it says &ldquo;your own front door key&rdquo;, and not a drawing of a key. When Claude Code reads the file, it looks into your surroundings to see what your <code>API_KEY</code> is called, and puts it in. Your colleague&rsquo;s is different. And in git there is no secret at all.</p>
 <div class="cl-put"><b>What goes in .mcp.json:</b> one entry per server under <code>mcpServers</code>. Each has a <code>type</code> (<code>http</code> or <code>stdio</code>), then <code>url</code> and <code>headers</code> for http, or <code>command</code>, <code>args</code> and <code>env</code> for stdio. Never write a real key here. Use <code>${API_KEY}</code> so each person's key comes from their own environment, and <code>${VAR:-default}</code> for a fallback.</div>
 <div class="cl-name">The file is <code>.mcp.json</code> at the project root. Claude Code does not read <code>~/.claude/mcp.json</code> or <code>.claude/.mcp.json</code>. An http entry without <code>"type"</code> is an error, because an entry with no type is read as stdio.</div>
-<p>When the same name is in several scopes, local wins, then project, then user. Claude Code asks once before it uses servers from a project's <code>.mcp.json</code>.</p>
+<p>It can happen that the same name is in two places. Then the nearer one wins: first yours in this project, then that of the team, then your general one. You also take the umbrella from your own drawer before you walk to the entrance.</p>
 </section>
 <section class="card reveal jsec easy-part" id="build" data-say="build"><div class="sec-num">Part 5</div><h2><span class="sec-em">🐍</span><span>Build your own server in Python</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span><span class="cl-file">📄 server.py</span></div>
-<p>Here is a server that saves expenses. Claude will be able to say "Saved team lunch for ₹850" because it called your code.</p>
+<h3>The coffee money tin</h3>
+<p>In many offices there is a tin next to the coffee machine and beside it an exercise book. Somebody takes out money for milk, and writes down: milk, 1.20. At the end of the month somebody adds it up. Nobody needs a manual for it. There are two things that you can do: write something down and add it up.</p>
+<p>We are now going to build exactly this for Claude.</p>
+<p class="key">An MCP server in Python is an ordinary function with <code>@mcp.tool()</code> above it, and Claude decides from its name, its description and its inputs when to call it.</p>
 <ol class="steps"><li>Make a folder, a virtual environment, and install the <code>mcp</code> package.</li><li>Write <code>server.py</code>: create an <code>MCPServer</code>, mark each tool with <code>@mcp.tool()</code>, then call <code>mcp.run()</code>. The type hints become the input schema and the docstring becomes the description.</li><li>Test it with a small client before you add it to Claude.</li><li>Add it with <code>claude mcp add</code> and ask Claude to use it.</li></ol>
 <div class="codewrap" data-k="py-steps"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Set up a Python server project · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">mkdir</span> expenses-mcp &amp;&amp; <span class="k">cd</span> expenses-mcp
 <span class="k">python3</span> -m venv .venv &amp;&amp; source .venv/bin/activate
 <span class="k">pip</span> install <span class="s">"mcp&gt;=2"</span>
 <span class="c"># write server.py (below), test it with try_it.py (below), then:</span>
 <span class="k">claude</span> mcp add --transport stdio expenses -- <span class="s">"$PWD/.venv/bin/python"</span> <span class="s">"$PWD/server.py"</span></pre></div>
+<p>The first three lines lay out a folder with its own small world for Python, so that nothing gets mixed up with other projects. Then the package <code>mcp</code> comes in.</p>
 <div class="codewrap" data-k="py-server"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">server.py · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># server.py: a small MCP server that saves expenses to a file.</span>
 <span class="k">import</span> json
 <span class="k">from</span> pathlib <span class="k">import</span> <span class="t">Path</span>
@@ -162,6 +199,11 @@ mcp = <span class="t">MCPServer</span>(<span class="s">"expenses"</span>)
 
 <span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
     mcp.run()   <span class="c"># stdio by default. Never print() here, stdout carries the messages.</span></pre></div>
+<p>Take your time with this program. It is worth it, because all the others look the same.</p>
+<p><code>load</code> opens the exercise book. If there is not one yet, it begins with an empty list.</p>
+<p><code>add_expense</code> is the first tool. Above it is <code>@mcp.tool()</code>, and this one line is the pallet: it says that from now on the function can be picked up from outside. In the brackets it says what the function needs. <code>item</code> is text, <code>amount</code> is a number, and <code>gt=0</code> means greater than zero. Under the name there is a sentence in quotation marks. For Claude that is <b>the most important line of all</b>, because Claude does not read your code. It sees only the name, this sentence and the inputs.</p>
+<p><code>total_spent</code> adds up. <code>all_expenses</code> is the leaflet on the counter: reading only.</p>
+<p>And now we try it out, still without Claude. A little second program plays its part.</p>
 <div class="codewrap tests" data-k="py-try"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Start the server and call its tools · ▶ A real MCP client talks to the real server</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 try_it.py</div><pre class="src" data-file="try_it.py"><span class="c"># try_it.py: plays the part of Claude Code. It starts the server, lists its tools and calls them.</span>
 <span class="k">import</span> asyncio
 <span class="k">import</span> sys
@@ -203,12 +245,18 @@ add_expense({&#x27;item&#x27;: &#x27;refund&#x27;, &#x27;amount&#x27;: -50}) -&g
 resource expenses://all:
 auto rickshaw: ₹120
 team lunch: ₹850</pre></div></div>
+<p>Go through the output with your finger. Auto rickshaw 120, saved, one expense. Team lunch 850, saved, two. The total: 120 and 850 is 970. That is right.</p>
+<p>Then something is tried that ought not to work: a refund of minus 50. The server says <code>ERROR</code>, and in the exercise book there are still only two lines. We have written no check for that anywhere. The little <code>gt=0</code> was enough. So a wrong number does not even get as far as the tin.</p>
 <div class="cl-put"><b>What makes a good tool:</b> a short verb name like <code>add_expense</code>, a docstring that says when to use it, a description on every input, and a reply that tells Claude what happened. Never <code>print()</code> in a stdio server, because stdout carries the messages. Log to stderr instead.</div>
+<p>The last sentence in there trips up almost everybody once. With a stdio server the normal output is the telephone line to Claude. If you <code>print</code> something into it to look for a mistake, it is as if you were coughing into the phone in the middle of a number. The other side cannot understand anything any more.</p>
 <div class="cl-name">Version 2 of the Python <code>mcp</code> package imports <code>MCPServer</code> from <code>mcp.server</code>. Older tutorials use <code>FastMCP</code>, which version 2 no longer has.</div>
 </section>
 <section class="card reveal jsec" id="wire" data-say="wire"><div class="sec-num">Part 6</div><h2><span class="sec-em">📨</span><span>What travels between Claude and a server</span></h2>
 
-<p>Under the hood, MCP is a conversation of small JSON messages (JSON-RPC). For a stdio server they go one per line on stdin and stdout. First a handshake, then Claude asks for the tool list, then it calls a tool. You never write these yourself, the SDK does it, but seeing them once makes the idea clear.</p>
+<h3>Chess by post</h3>
+<p>There are people who play chess against each other by letter. On each card there is the number of the move and the move itself, in a short form that both know. &ldquo;14. Nf3.&rdquo; No greeting, no weather. As the cards are numbered, both know which reply belongs to which question, even if one gets delayed.</p>
+<p>This is what the conversation between Claude Code and a server looks like.</p>
+<p class="key">Claude and a server send each other small numbered JSON messages: first a greeting, then the list of tools, then the calls.</p>
 <div class="codewrap" data-k="wire"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The JSON messages on the wire · 📨 Captured from the server above, trimmed where it says ...</span><button type="button" class="copy">Copy</button></div><pre class="src main">CLAUDE CODE -&gt; {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "demo", "version": "1"}}}
 SERVER      &lt;- {"capabilities": {"prompts": {...}, "resources": {...}, "tools": {"listChanged": false}}, "protocolVersion": "2025-11-25", "serverInfo": {"name": "expenses"}}
 
@@ -223,14 +271,23 @@ SERVER      &lt;- {"tools": [{"name": "add_expense", "description": "Save one ex
 
 CLAUDE CODE -&gt; {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "add_expense", "arguments": {"item": "chai", "amount": 20}}}
 SERVER      &lt;- {"content": [{"type": "text", "text": "Saved chai for ₹20. Expenses saved: 1."}], "isError": false}</pre></div>
-<p>Each tool's name, description and schema are what Claude reads to decide when to call it. That is why clear descriptions matter so much.</p>
+<p>Three cards, let us read them.</p>
+<p><b>Card 1, <code>initialize</code>.</b> &ldquo;Hello, I speak version 2025-11-25.&rdquo; The server answers: &ldquo;So do I. I am called expenses, and I offer tools, resources and prompts.&rdquo; Then a short message without a number: &ldquo;Understood, let&rsquo;s go.&rdquo; It has no number because nobody has to reply to it.</p>
+<p><b>Card 2, <code>tools/list</code>.</b> &ldquo;What can you do?&rdquo; The server sends its menu. Look at it closely, because here you will find your own words again. The sentence under the function is there as <code>description</code>. And <code>gt=0</code> has become <code>exclusiveMinimum: 0</code>. So Claude already knows in advance that a negative number is not possible.</p>
+<p><b>Card 3, <code>tools/call</code>.</b> &ldquo;Please do add_expense, with chai and 20.&rdquo; The reply: &ldquo;Saved chai for ₹20.&rdquo;</p>
+<p>You will never have to write these cards yourself. But now you know why a good description is worth so much. If it said only &ldquo;saves data&rdquo;, Claude would be standing in front of a drawer without a label.</p>
 </section>
 <section class="card reveal jsec easy-part" id="use" data-say="use"><div class="sec-num">Part 7</div><h2><span class="sec-em">🎛️</span><span>Using MCP inside Claude Code</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span><span class="cl-file">📄 .claude/settings.json</span></div>
+<h3>Which Anna</h3>
+<p>In a class there are three girls called Anna. So the teacher does not call out &ldquo;Anna!&rdquo;, but &ldquo;Anna Berger!&rdquo;. Nobody has to turn round for nothing.</p>
+<p>Several servers can also have a tool with the same name. <code>search</code> is one that nearly everybody has. That is why each tool gets its surname too.</p>
+<p class="key">The full name of a tool is <code>mcp__server__tool</code>, and with this name you allow it, forbid it or have it ask first.</p>
 <div class="codewrap" data-k="use"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Using tools, resources and prompts · 💬 Prompt to try</span><button type="button" class="copy">Copy</button></div><pre class="src main">Add a ₹450 expense for printer ink, then tell me the total
 Compare @github:issue://123 with @docs:file://api/authentication
 /mcp__github__pr_review 456</pre><div class="note-out"><span>What happens</span><p>Claude calls mcp__expenses__add_expense and mcp__expenses__total_spent. The @ mentions pull in two resources. The slash command runs a prompt the github server offers.</p></div></div>
-<p>Every MCP tool gets a full name <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>. Use that name in permission rules, in a skill's <code>allowed-tools</code>, in an agent's <code>tools</code> and in hook matchers.</p>
+<p>In the first line nobody has mentioned a tool. You say what you want, and Claude finds the two that fit by itself. In the second line two resources are fetched with the <code>@</code>. In the third a ready-made form is used.</p>
+<p>The full name becomes important as soon as it is about permission:</p>
 <div class="codewrap" data-k="perm"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">.claude/settings.json: rules for MCP tools · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main">{
   <span class="s">"permissions"</span>: {
     <span class="s">"allow"</span>: [<span class="s">"mcp__expenses__*"</span>, <span class="s">"mcp__claude-code-docs__*"</span>],
@@ -238,13 +295,19 @@ Compare @github:issue://123 with @docs:file://api/authentication
     <span class="s">"deny"</span>:  [<span class="s">"mcp__company-api__delete_customer"</span>]
   }
 }</pre></div>
+<p>Read it from top to bottom. The expenses and the instructions may always be used, because little can happen there. For a pull request Claude has to ask first, since others will see it. And nobody deletes a customer, not even by mistake. The star stands for &ldquo;everything from this server&rdquo;.</p>
+<p>This is a good order of thought for every new server. What only reads may usually go through. What others can see is asked about. What cannot be undone stays locked.</p>
 <ul><li>Claude warns when one tool result is over 10,000 tokens. The default limit is 25,000, set by <code>MAX_MCP_OUTPUT_TOKENS</code>.</li>
 <li><b>Tool search</b> loads only tool names at start and fetches full definitions when needed, so many servers cost little context.</li>
 <li>Only add servers you trust. A server can read what you send it and its replies go into Claude's context.</li></ul>
+<p>The second point used to be a real problem. Each tool brings its description with it, and forty tools at 300 tokens are 12,000 tokens, before you have even said good morning. Today only the names are on the desk, about 600 tokens for the same forty, and the description is fetched when it is needed. Nevertheless, remove servers that you no longer use. You do not keep the numbers of all the electricians in town either.</p>
 </section>
 <section class="card reveal jsec" id="desktop" data-say="desktop"><div class="sec-num">Part 8</div><h2><span class="sec-em">🖥️</span><span>The same servers in Claude Desktop</span></h2>
 <div class="cl-tags"><span class="cl-file">📄 claude_desktop_config.json</span></div>
-<p>The Claude Desktop chat app reads its own file, <code>claude_desktop_config.json</code>. Open it from Settings, then Developer, then Edit Config. On macOS it is in <code>~/Library/Application Support/Claude/</code> and on Windows in <code>%APPDATA%\Claude\</code>. Use full paths, then restart the app.</p>
+<h3>The same lamp in the other room</h3>
+<p>You have a good reading lamp in the living room. If you want to read in the bedroom, you do not buy a new kind of lamp. You carry it over and plug it in there. The lamp stays the same. Only the socket is another one.</p>
+<p>The expenses server runs in Claude Desktop just as well as in Claude Code. You only have to plug it in there once more.</p>
+<p class="key">Claude Desktop reads its servers from its own file, <code>claude_desktop_config.json</code>, and needs full paths and a restart.</p>
 <div class="codewrap" data-k="desktop"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">claude_desktop_config.json (Claude Desktop app) · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main">{
   <span class="s">"mcpServers"</span>: {
     <span class="s">"expenses"</span>: {
@@ -253,27 +316,52 @@ Compare @github:issue://123 with @docs:file://api/authentication
     }
   }
 }</pre></div>
+<p>It is almost the same as in <code>.mcp.json</code>. At the top <code>mcpServers</code>, underneath a name, then the command and what comes after it. After saving you close the app completely and open it again, because it looks into the file only at the start.</p>
+<p>A small warning about commas. In JSON there is one between two entries, and after the last one there is none. One comma too many, and the app sees none of your servers. If they have all disappeared at once, look there first.</p>
 <div class="codewrap" data-k="desktop-cmds"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Moving between Claude Desktop and Claude Code · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">claude</span> mcp add-from-<span class="k">claude</span>-desktop   <span class="c"># copy Desktop servers into Claude Code (macOS, WSL)</span>
 <span class="k">claude</span> mcp serve                     <span class="c"># run Claude Code itself as an MCP server for other apps</span></pre></div>
 <div class="scenario"><b>🧾 Real scenario: a shop owner</b>Asha runs a small bakery. Her nephew builds the expenses server above on her laptop and adds it to Claude Desktop. Now she types "add ₹1,200 for flour and tell me this week's total", and Claude saves it to her file and answers with the sum.</div>
+<p>What is nice about this story is how it is divided up. The nephew needs to be able to program, once. Asha does not need to know anything about it, ever. She types a sentence.</p>
 </section>
 <section class="card reveal jsec easy-part" id="connectors" data-say="connectors"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧩</span><span>MCP in claude.ai: connectors, with screenshots</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span><span class="cl-file">📄 claude.ai Customize, Connectors</span><span class="cl-file">📄 claude_desktop_config.json</span></div>
-<p>In claude.ai an MCP server is called a <b>connector</b>. Popular services are in the Connectors Directory. Your own server can be added as a <b>custom connector</b>. The difference from Claude Code: claude.ai connects to your server <b>from Anthropic's cloud</b>, so the server must be a remote (http) server that the internet can reach. A stdio server on your laptop cannot be added this way. Use Claude Desktop or Claude Code for that.</p>
-<div class="cl-shots"><div class="cl-shots-head"><b>📸 Add and use a connector in claude.ai and Claude Desktop</b><span class="cl-dots"><button type="button" class="cl-dot" aria-label="Go to step 1" aria-current="step">1</button><button type="button" class="cl-dot" aria-label="Go to step 2">2</button><button type="button" class="cl-dot" aria-label="Go to step 3">3</button></span></div><ol class="cl-shot-list"><li class="cl-step"><div class="cl-step-text"><b>Step 1. Add a custom connector</b><p>Open <b>Customize</b>, then <b>Connectors</b>, click <b>Add</b>, hover <b>Custom</b> and pick <b>Web</b>. Give it a name, paste the remote MCP server URL, and click <b>Continue</b>. Then choose how people sign in and click <b>Add</b>.</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-connector-add.png" target="_blank" rel="noopener"><img src="./shots/ui-connector-add.png" width="1290" height="744" loading="lazy" alt="Step 1: Add a custom connector"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 2. Turn it on in a chat</b><p>Click <b>+</b> in the message box, hover <b>Connectors</b> and switch on the ones this chat needs. <b>Tool access</b> is <b>Auto</b> by default. With ten or more connectors, <b>On demand</b> keeps the context small.</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-chat-plus.png" target="_blank" rel="noopener"><img src="./shots/ui-chat-plus.png" width="1290" height="804" loading="lazy" alt="Step 2: Turn it on in a chat"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 3. Local servers in Claude Desktop</b><p>For a server that runs on your own computer, open Claude Desktop, then <b>Settings</b>, <b>Developer</b>, <b>Edit Config</b>. Add the server to <code>claude_desktop_config.json</code> as shown above and restart the app.</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-desktop-config.png" target="_blank" rel="noopener"><img src="./shots/ui-desktop-config.png" width="1290" height="594" loading="lazy" alt="Step 3: Local servers in Claude Desktop"></a></li></ol><div class="cl-shots-nav"><button type="button" class="cl-prev">← Back</button><span class="cl-count"></span><button type="button" class="cl-next">Next →</button></div></div>
+<h3>The cupboard that no courier can reach</h3>
+<p>You can get a jar from the kitchen cupboard in two steps. A courier who is driving through the town with his van cannot. He gets as far as your letter box, because that is on the street. What is inside in the cupboard does not exist for him.</p>
+<p>Claude Code and Claude Desktop are sitting in your kitchen. claude.ai in the browser is the courier. It runs on computers in a data centre and can only reach what has an address on the internet.</p>
+<p class="key">In claude.ai a server is called a connector, and it must be reachable over the internet, because the connection comes from the cloud and not from your computer.</p>
+<p>So the expenses server from this chapter, the way it is, cannot be added there. It would have to move to a server on the internet first, with a proper lock on the door.</p>
+<p>For the big services all that has already been done. Calendars, documents, ticket systems: you look for them in the directory, click and sign in.</p>
+<div class="cl-shots"><div class="cl-shots-head"><b>📸 Add and use a connector in claude.ai and Claude Desktop</b><span class="cl-dots"><button type="button" class="cl-dot" aria-label="Go to step 1" aria-current="step">1</button><button type="button" class="cl-dot" aria-label="Go to step 2">2</button><button type="button" class="cl-dot" aria-label="Go to step 3">3</button></span></div><ol class="cl-shot-list"><li class="cl-step"><div class="cl-step-text"><b>Step 1. Add a custom connector</b><p>Open <b>Customize</b>, then <b>Connectors</b>, click <b>Add</b> and choose <b>Add custom connector</b>. In some layouts the way is <b>Add</b>, <b>Custom</b>, <b>Web</b>. Give it a name, paste the remote MCP server URL, choose how people sign in if you are asked, and click <b>Add</b>. On a Team or Enterprise plan an owner does this once under <b>Organization settings</b>, <b>Connectors</b>.</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-connector-add.png" target="_blank" rel="noopener"><img src="./shots/ui-connector-add.png" width="1290" height="744" loading="lazy" alt="Step 1: Add a custom connector"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 2. Turn it on in a chat</b><p>Click <b>+</b> in the message box, hover <b>Connectors</b> and switch on the ones this chat needs. <b>Tool access</b> is <b>Auto</b> by default. With ten or more connectors, <b>On demand</b> keeps the context small.</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-chat-plus.png" target="_blank" rel="noopener"><img src="./shots/ui-chat-plus.png" width="1290" height="804" loading="lazy" alt="Step 2: Turn it on in a chat"></a></li><li class="cl-step" hidden><div class="cl-step-text"><b>Step 3. Local servers in Claude Desktop</b><p>For a server that runs on your own computer, open Claude Desktop, then <b>Settings</b>, <b>Developer</b>, <b>Edit Config</b>. Add the server to <code>claude_desktop_config.json</code> as shown above and restart the app.</p><span class="cl-kind mock">🎨 Illustrated mockup, the real screen may look a little different</span></div><a href="./shots/ui-desktop-config.png" target="_blank" rel="noopener"><img src="./shots/ui-desktop-config.png" width="1290" height="594" loading="lazy" alt="Step 3: Local servers in Claude Desktop"></a></li></ol><div class="cl-shots-nav"><button type="button" class="cl-prev">← Back</button><span class="cl-count"></span><button type="button" class="cl-next">Next →</button></div></div>
+<p>Notice the second picture. Connected does not mean switched on. In each chat you can decide which connectors take part. For a birthday poem Claude does not need your work calendar.</p>
 <div class="tw"><table class="jt"><tr><th>Fact</th><th>What it means for you</th></tr>
 <tr><td>Claude gets your permissions</td><td>if you cannot open a file in the source app, Claude cannot either</td></tr>
 <tr><td>Free plan: one custom connector</td><td>paid plans can add more</td></tr>
 <tr><td>Team and Enterprise</td><td>an owner enables a connector first, then each person signs in with their own account</td></tr>
 <tr><td>Owners set tool permissions</td><td>each tool can be <b>Always allow</b>, <b>Needs approval</b> or <b>Blocked</b> for the whole organisation</td></tr></table></div>
+<p>The first line is reassuring and at the same time a responsibility. A connector can do no more than you can. But it can do <b>everything</b> that you can. If you are allowed to delete the whole folder, then so is it. That is why the last line in the table is so useful: allow reading, have it ask before writing, block deleting.</p>
 <div class="warn">Custom connectors are not checked by Anthropic. Only add servers from people and companies you trust, because a connector can read and sometimes change data with your permissions.</div>
+<h3>A second example: the puppet workshop in Udaipur</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a side street in Udaipur Kavita and her uncle Mahendra make wooden puppets. The orders come by phone, by message and at the shop door, and they end up in a thick blue book. Every evening Mahendra asks: &ldquo;What has to be ready by Friday?&rdquo; And every evening Kavita leafs through it for ten minutes.</p>
+<p>She has learnt some Python. On a Sunday she types the blue book into a file and builds a server with two tools. <code>add_order</code> writes down an order: which puppet, how many, for whom, by when. <code>orders_due</code> says what has to be ready by a certain day.</p>
+<p>She adds it to Claude Desktop and types: &ldquo;What has to be ready by Friday?&rdquo; Claude answers with all the orders of the year.</p>
+<p>She checks it with the small second program and finds that her server is right. If you give it a date, it gives back the correct four. So it lies in the call. Above <code>orders_due</code> she had written the sentence: &ldquo;Get orders.&rdquo; Claude had not known that there was a date to put in. She changes it to: &ldquo;List the orders that must be ready on or before a given day. Use this for questions about deadlines.&rdquo; And for the input she writes: &ldquo;Date as year, month, day, for example 2026-12-18.&rdquo; After that it works at the first attempt.</p>
+<p>Mahendra tries it out. He says: &ldquo;Cancel the horse for the hotel.&rdquo; Claude replies that it has no tool for this. &ldquo;Then build one,&rdquo; he says. Kavita thinks for a moment and builds something else: <code>mark_cancelled</code>, which only puts a line through the order. &ldquo;As in the book,&rdquo; she says. &ldquo;You never tore out a page either.&rdquo; And she sets it so that Claude always asks before it does it.</p>
+<p>A week later a customer sends her a link: a free server that is supposed to connect her shop to all the delivery services at once. It wants her full access to the mail. Kavita looks for who is behind it, and finds no name and no address. She leaves it. &ldquo;He could have read every letter from every customer,&rdquo; she explains to her uncle.</p>
+<p>He is already on something else. &ldquo;What has to be ready by Friday?&rdquo; he asks the laptop. It says: two camels and a queen. He puts on his glasses, looks into the blue book, and nods.</p>
+<p>The book is still kept up, by the way. He insists on it.</p>
+<h3>A wrong belief: an MCP server makes Claude cleverer</h3>
+<p>It gives it no more understanding, only hands and eyes in one particular place. Claude can calculate with your orders because it can now see them, and not because it has learnt about puppets. That also means that with a wrong number in the file there will be a wrong number in the answer, very politely put.</p>
+<h3>What you should take with you</h3>
+<p>MCP is an agreement, like the pallet. A server offers something, and Claude picks it up. You connect it with a name and an address and check that the tick is there. Shared servers go into <code>.mcp.json</code>, and keys never do. Your own server is a Python function with a good sentence above it, and this sentence decides whether it is used correctly. Let reading through, have it ask before writing, lock deleting.</p>
+<p>Something for today: add the server with the Claude Code instructions, the three lines from the second part, and ask it something you have wanted to know since the chapter on hooks.</p>
 </section>
 
   <section class="card reveal" id="real-life"></section>
   <section id="practice" hidden></section>
   <section class="card reveal" id="quiz" data-say="practice"></section>
   <section class="card reveal" id="numbers"></section>
-  <p class="cl-checked">📖 Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in October 2026.</p>
+  <p class="cl-checked">📖 Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in December 2026.</p>
   <nav class="pager"><a class="prev" href="./claude-subagents.html" data-topic="claude-subagents"><small>← Previous chapter</small><b>🤖 Subagents and styles</b></a><a class="next" href="./claude-automation.html" data-topic="claude-automation"><small>Next chapter →</small><b>⚙️ Daily automation</b></a></nav>
 </div>
 <script src="../../assets/fun.js"></script>

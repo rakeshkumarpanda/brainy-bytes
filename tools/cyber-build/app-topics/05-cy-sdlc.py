@@ -235,12 +235,14 @@ for guided in (False, True):
 ''', long=True)
 
 K.lesson('idea', 'Building security in: the secure development life cycle', f'''
-{talk('For a long time security was something tested at the end, if at all. On 15 January 2002, after worms such as Code Red and Nimda had hit Windows servers, Bill Gates sent every Microsoft employee a memo titled Trustworthy Computing, saying that security must come before new features. Microsoft stopped much of its Windows development for security training and code review, and in 2004 made the Security Development Lifecycle, SDL, mandatory for its products. The idea spread: build security into every phase, from requirements and design through coding, testing, release and response, instead of bolting it on afterwards. This is often called shifting left, because security work moves earlier on the project timeline, where flaws are cheaper to fix. Today the main frameworks are the NIST Secure Software Development Framework, SP 800-218 from 2022, which US government suppliers must attest to, OWASP SAMM for measuring a programme’s maturity, OWASP ASVS as a checklist of verifiable requirements, and SLSA for the integrity of the build and supply chain. DevSecOps means doing all of this inside fast automated pipelines, so that every commit is scanned and tested without slowing developers down. This chapter covers the core practices: threat modelling at design time, attack trees to decide where to spend, static analysis and secret scanning on code, fuzzing during testing, and protecting the build pipeline itself, which attackers targeted in the SolarWinds compromise of 2020.')}
-{src('Bill Gates, Trustworthy Computing memo (15 January 2002), Microsoft Security Development Lifecycle and STRIDE per element guidance, Kohnfelder and Garg, The Threats to Our Products (Microsoft, 1999), Bruce Schneier, Attack Trees (Dr. Dobb’s Journal, December 1999), Adam Shostack, Threat Modeling: Designing for Security (2014), Threat Modeling Manifesto (2020), NIST SP 800-218 Secure Software Development Framework (2022), OWASP SAMM and ASVS, SLSA specification, Sigstore, Bandit documentation, Michal Zalewski, American Fuzzy Lop (2013), LLVM libFuzzer, Google OSS-Fuzz, CISA and Mandiant reports on SolarWinds (2020 and 2021), US FTC complaint on the Uber 2016 breach.')}
-{safe('The scanners here read code and text you give them, and the fuzzer attacks a toy parser in the same program. Only scan and fuzz software you own or are allowed to test.')}
+<h3>The chalk line on the floor</h3>
+<p>Two families are building a house. The first one draws the walls on the floor with chalk before anything is built, puts a chair where the bed is to go, and notices: the socket would be behind the wardrobe. Somebody rubs out the line and draws it again. It takes one minute.</p>
+<p>The second family notices it when the wallpaper is up. Now the wall has to be opened, an electrician comes, then a plasterer, then somebody for the wallpaper. It is the same socket and the same mistake. Only the point in time was different.</p>
+<p>For decades software was built like the second house. First everything was finished, and then somebody came and tested whether it was secure. What they found was in the walls.</p>
 {wwh('A <b>secure development life cycle</b> builds security activities into every stage of making software: requirements, design, coding, testing, release and maintenance.',
      'Design flaws are expensive or impossible to patch later, and many bugs can be caught automatically before release. Customers and regulators now expect proof of secure development.',
      'Model threats when designing, review and scan code as it is written, fuzz and test before release, protect the build and its dependencies, and feed every incident back into the process.')}
+<p>In January 2002 the head of the largest software company in the world wrote a letter to all the employees. In it he said that from now on security would come before new functions. The work on the main product was stopped for weeks, and everybody went on a course. Out of this came a plan according to which there is something to do in every phase.</p>
 {table(['Phase', 'Security activity', 'Tools and outputs'], [
     ['Requirements', 'Security and privacy requirements, abuse cases', 'ASVS level chosen, misuse stories'],
     ['Design', 'Threat modelling, attack trees, secure design review', 'Data flow diagrams, STRIDE lists, mitigations'],
@@ -248,12 +250,24 @@ K.lesson('idea', 'Building security in: the secure development life cycle', f'''
     ['Build', 'Dependency scanning, signed and reproducible builds', 'SBOM, SCA tools, Sigstore, SLSA levels'],
     ['Test', 'Fuzzing, dynamic scanning, penetration tests', 'AFL++, libFuzzer, OWASP ZAP, reports'],
     ['Release and run', 'Hardening, monitoring, incident response, bug bounty', 'Runbooks, alerts, disclosure policy']])}
+<h3>Six rows, six times chalk</h3>
+<p>Read the table as the story of a house. What do we want? Where do the walls go? How do we lay the bricks? Where do the bricks come from? Does it hold? And who comes when the pipe bursts? In every row there is something you can do before the wallpaper goes up.</p>
+{safe('The scanners here read code and text you give them, and the fuzzer attacks a toy parser in the same program. Only scan and fuzz software you own or are allowed to test.')}
+{src('Bill Gates, Trustworthy Computing memo (15 January 2002), Microsoft Security Development Lifecycle and STRIDE per element guidance, Kohnfelder and Garg, The Threats to Our Products (Microsoft, 1999), Bruce Schneier, Attack Trees (Dr. Dobb’s Journal, December 1999), Adam Shostack, Threat Modeling: Designing for Security (2014), Threat Modeling Manifesto (2020), NIST SP 800-218 Secure Software Development Framework (2022), OWASP SAMM and ASVS, SLSA specification, Sigstore, Bandit documentation, Michal Zalewski, American Fuzzy Lop (2013), LLVM libFuzzer, Google OSS-Fuzz, CISA and Mandiant reports on SolarWinds (2020 and 2021), US FTC complaint on the Uber 2016 breach.')}
 ''', kw=['secure development life cycle', 'SDL', 'SSDLC', 'Trustworthy Computing', 'shift left', 'DevSecOps', 'NIST SSDF', 'SP 800-218', 'OWASP SAMM', 'OWASP ASVS', 'SLSA', 'abuse cases'])
 
 K.lesson('threats', 'Threat modelling with STRIDE', f'''
-{talk('Threat modelling means thinking like an attacker about a design before it is built. Adam Shostack, who led threat modelling at Microsoft, sums it up in four questions: what are we working on, what can go wrong, what are we going to do about it, and did we do a good job. The usual first step is a data flow diagram that shows external entities such as users and other systems, the processes that handle data, the data stores, the flows between them, and the trust boundaries where data crosses from a less trusted zone to a more trusted one, such as from the internet into your network. Most attacks happen at those boundaries. The second step is to ask what can go wrong, and STRIDE, created by Loren Kohnfelder and Praerit Garg at Microsoft in 1999, gives a checklist of six threat types, each the opposite of a security property. Spoofing breaks authentication, Tampering breaks integrity, Repudiation breaks non repudiation, Information disclosure breaks confidentiality, Denial of service breaks availability, and Elevation of privilege breaks authorisation. Microsoft’s STRIDE per element table says which letters apply to which kind of element: processes can suffer all six, data flows can be tampered with, read or blocked, and so on. Each threat found becomes a work item with an owner: mitigate it, transfer it, avoid it by changing the design, or accept it with a recorded reason. Other methods exist, such as PASTA, which is risk centred, LINDDUN for privacy threats, and simple attack trees, but STRIDE remains the most taught. An older scoring scheme, DREAD, was dropped by Microsoft because scores varied too much between people.')}
+<h3>The school fair on paper</h3>
+<p>A school is planning a summer fair. A few days before, five people stand around a table with a plan of the grounds: the gate, the barbecue, the cash desk, the cake stall, the bouncy castle. They go from place to place and ask at each one: &ldquo;What could go wrong here?&rdquo; At the gate somebody could come in who does not belong here. At the cash desk something could be missing in the evening, and nobody knows how much was in it. At the bouncy castle there could be too many at once.</p>
+<p>Nobody is pessimistic. In an hour they have found eighteen things, and for most of them a table in a different place or a second pair of eyes is enough.</p>
+<p>This is threat modelling, and there is hardly more to it. You need a drawing, and you need questions.</p>
 {viz('cystride')}
+<h3>Six questions for every place</h3>
+<p>So that you do not only think of what you already know, there is a list of six questions. In English their first letters make a word that you can remember: STRIDE. Can somebody pretend to be somebody else? Can somebody change something? Can somebody deny it afterwards? Can somebody read something that is none of their business? Can somebody bring it to a standstill? Can somebody be allowed to do more than they should?</p>
+<p>Go through the seven steps in the animation. Not every question fits every place. An arrow, along which data travels, cannot deny anything. A person who comes from outside can only lie about who he is and deny things afterwards. The program in the middle gets all six.</p>
 {run('stride')}
+<h3>Eighteen for five</h3>
+<p>A tiny shop with a customer, a program, a store and two arrows. It makes 18 questions. This sounds like a lot, and it is an hour&rsquo;s work. Look where the dashed line is in the drawing: this is the fence, the place where something comes from outside to inside. Begin there if you only have half an hour.</p>
 {table(['Threat', 'Property broken', 'Example', 'Typical mitigation'], [
     ['Spoofing', 'Authentication', 'Logging in with a stolen password', 'MFA, strong session handling'],
     ['Tampering', 'Integrity', 'Changing a price in a request', 'Server side validation, signatures, TLS'],
@@ -261,38 +275,81 @@ K.lesson('threats', 'Threat modelling with STRIDE', f'''
     ['Information disclosure', 'Confidentiality', 'Reading another user’s files', 'Access control, encryption'],
     ['Denial of service', 'Availability', 'Flooding the login API', 'Rate limits, quotas, autoscaling'],
     ['Elevation of privilege', 'Authorisation', 'A normal user reaching admin functions', 'Least privilege, checks on every request']])}
+<h3>What to do with eighteen answers</h3>
+<p>Not everything has to be solved. For each point somebody writes down one of four answers. We build something against it. We leave the thing out. Somebody else takes it over. Or: we know about it and live with it, signed with a name. The last answer is a perfectly honest one. The bad one is the fifth: nobody ever asked.</p>
 {note('Threat models are living documents. Update the diagram when the design changes, and review it when an incident shows a threat you missed.')}
 ''', kw=['threat modelling', 'STRIDE', 'data flow diagram', 'trust boundary', 'STRIDE per element', 'Shostack four questions', 'Kohnfelder', 'Garg', 'PASTA', 'LINDDUN', 'DREAD', 'mitigate transfer avoid accept'])
 
 K.lesson('trees', 'Attack trees: quantifying where to defend', f'''
-{talk('Bruce Schneier popularised attack trees in Dr. Dobb’s Journal in December 1999. The attacker’s goal sits at the root, such as read the customer database. Below it are the ways to achieve it, and below those the steps each way needs. A node is either an OR node, where any one child is enough, or an AND node, where all children are needed. Once leaves carry numbers, such as the attacker’s cost, the skill needed or the chance of success, the tree can be evaluated from the bottom up. For cost, an OR node takes the cheapest child and an AND node adds its children. For probability, assuming independence, an AND node multiplies its children’s chances, and an OR node gives one minus the product of the chances of failing. The root then shows the attacker’s cheapest route, and trying a defence means setting a leaf to impossible and evaluating again. This makes the main lesson of security economics visible: a rational attacker takes the weakest path, so strengthening anything other than the weakest path changes little. Fixing an injection bug while a backup bucket sits open to the internet leaves the cheapest attack exactly where it was. Attack trees connect naturally to the MITRE ATT&amp;CK framework, whose techniques make good leaves, and to the risk calculations in the foundations section.')}
+<h3>The biscuit tin on top of the cupboard</h3>
+<p>The biscuit tin is on top of the kitchen cupboard. How does a five year old get at it? She can fetch a chair and climb on to it and open the tin. She can wait until her big brother is there and promise him something. Or she asks Grandma.</p>
+<p>Draw this as a tree. At the top there is the aim: biscuits. Below it three branches, and one of them is enough. The first branch has three parts, and all three are needed. The parents bought a tin with a child proof lid last week. The girl does not mind. She goes to Grandma.</p>
+<p>This is an attack tree. At some forks it says &ldquo;or&rdquo;, at others &ldquo;and&rdquo;. And if you write at the bottom what each thing costs, you can calculate up to the top.</p>
 {viz('cytree')}
+<h3>The cheapest way wins</h3>
+<p>At an &ldquo;and&rdquo; you add up, as everything is needed. At an &ldquo;or&rdquo; you take the smallest, because nobody chooses the more expensive way. In the animation the way through the password costs 3000, the one through the search page 500, and the forgotten backup 100. So at the top it says 100.</p>
+<p>Now fund a defence. Choose &ldquo;fix the SQL injection&rdquo;. You have worked for a week, and at the top it still says 100. The new lid on the biscuit tin. Then choose the backup store: 500. Then both: 3000.</p>
 {run('attack_tree')}
 {fxs(fx('OR node', 'cost = min(children), P = 1 &minus; &Pi;(1 &minus; p<sub>i</sub>)', 'Any one child works. Probabilities combine as at least one success, if independent.', key=True),
      fx('AND node', 'cost = &Sigma; children, P = &Pi; p<sub>i</sub>', 'Every child is needed. Phish (0.3) and beat MFA (0.2): 0.06.', key=True),
      fx('Value of a defence', '&Delta; = root cost after &minus; root cost before', 'Locking the bucket: 500 &minus; 100 = 400. Fixing only the injection: 100 &minus; 100 = 0.'))}
+<h3>The probability at the root</h3>
+<p>Work out one node by hand. Falling for a false email 0.3, getting past the second step 0.2, both together 0.3 × 0.2 = 0.06. For the root you turn it round: that none of the three works is 0.94 × 0.9 × 0.975 = 0.8249. So at least one works with 17.5 percent.</p>
+<p>The numbers at the bottom are estimates, and you may argue about them. That is not a mistake, it is the purpose. Two people who argue about whether something costs 500 or 5000 are talking about the right thing for the first time.</p>
 ''', kw=['attack tree', 'Schneier', 'OR node', 'AND node', 'cheapest attack path', 'security economics', 'weakest link', 'MITRE ATT&CK'])
 
 K.lesson('sast', 'Static analysis and secret scanning', f'''
-{talk('Static application security testing, SAST, reads source code without running it and looks for dangerous patterns. Simple tools work like the program below: they parse the code into a syntax tree and flag calls such as eval, pickle.loads or subprocess with shell set to true. Bandit does this for Python, and Semgrep lets teams write such rules in a few lines for many languages. Deeper tools such as GitHub CodeQL track data flow, following untrusted input from where it enters, called a source, to dangerous functions, called sinks, so they can tell a SQL query built from user input from one built from constants. No static analyser can be perfect. Rice’s theorem, from 1953, says that no program can decide any interesting property of all programs, so every tool either misses some bugs or raises some false alarms, and good tools let teams tune that balance. Secret scanning is a special, very valuable case. Developers often commit passwords, API keys and private keys by accident. In 2016 attackers found AWS credentials in a private GitHub repository used by Uber engineers, used them to download data on 57 million riders and drivers from cloud storage, and Uber then paid the attackers to stay quiet, which led to criminal charges against its security chief. Scanners such as gitleaks and GitHub’s secret scanning match known key formats, such as AWS keys beginning with AKIA, and also flag strings with high entropy that look random. When a real secret leaks, deleting the commit is not enough, because copies exist in clones and caches. The secret must be revoked and replaced.')}
+<h3>The spelling checker and the reader</h3>
+<p>A spelling checker finds &ldquo;teh&rdquo; within a second, in a book with 600 pages. It does not find it if on page 40 the uncle dies and on page 90 he drinks coffee. For this you need a person who reads. Nobody would do without the spelling checker for that reason.</p>
+<p>Programs that read code are spelling checkers. They do not run it. They take it apart as you did with sentences at school, into subject, verb and object, and look for patterns that are almost always a mistake.</p>
 {run('sast_scan')}
-{run('secret_scan')}
+<h3>Five findings and a silence</h3>
+<p>Line 3: a password in the middle of the code. Line 6: a question to the database put together out of pieces, you know that one. Line 9: a text for the shell. Line 12: an unknown parcel is opened. Line 15: a text is carried out as a program.</p>
+<p>The most important sentence comes after it: line 18 is not reported, since there the content is passed separately. A tool that complained there too would be wrong. After three wrong complaints people stop reading.</p>
 {fxs(fx('Character entropy', 'H = &minus;&Sigma; p<sub>c</sub> log<sub>2</sub> p<sub>c</sub> bits per character', 'English words score around 2.5 to 3.5, random base64 keys around 5 to 6. Scanners flag long strings above a threshold such as 4.', key=True),
      fx('Alert quality', 'precision = true findings / all findings', 'A tool with 10 real issues in 40 alerts has precision 0.25, and developers start ignoring it. Tune rules to keep precision high.', key=True))}
 {deep('Sources, sinks and taint', '<p>Taint analysis marks values from untrusted sources, such as request parameters, files and environment variables, as tainted. Taint flows through assignments and function calls. Passing a value through a sanitiser, such as an escaping function or a strict parser, removes the taint. A finding is reported when tainted data reaches a sink, such as a SQL execute call, a shell command, eval or an HTML template marked safe. This is how CodeQL and commercial tools find injection paths that cross many files.</p>')}
+<h3>The key in the photo</h3>
+<p>Somebody has moved into their first own flat and posts a photo: a beaming face, a hand, the new key. Out of a good photo you can make a copy of a key.</p>
+<p>Something like this happens in code every day. Somebody quickly writes in the password to try something out, and saves it. Then it is in the history, for ever, even if they delete it in the next version. There are programs that do nothing all day but look for keys in public code. It takes them minutes.</p>
+{run('secret_scan')}
+<h3>Two ways of noticing a key</h3>
+<p>The first way knows what keys of certain providers look like, just as you recognise the key to a bicycle lock. The second measures how random a long piece of text is. Words have about 3 bits per character, a diced key 5. In the middle line it was only the randomness that attracted attention.</p>
+<p>Then comes the most important sentence of the lesson. If you find one: not delete it, change the lock. The photo has been seen.</p>
 ''', kw=['SAST', 'static analysis', 'syntax tree', 'Bandit', 'Semgrep', 'CodeQL', 'taint analysis', 'sources and sinks', 'Rice theorem', 'false positives', 'secret scanning', 'gitleaks', 'entropy', 'Uber breach 2016', 'key rotation'])
 
 K.lesson('fuzzing', 'Fuzzing: millions of strange inputs', f'''
-{talk('Fuzzing means feeding a program huge numbers of malformed or random inputs and watching for crashes, hangs or sanitiser reports. Barton Miller at the University of Wisconsin coined the term in 1988, after a stormy night when line noise on his dial up connection crashed Unix tools, and his class found that random input crashed about a quarter to a third of standard Unix utilities. Pure random fuzzing is weak against programs that check their input step by step, because random bytes almost never pass several checks in a row. The breakthrough was coverage guidance. Michal Zalewski’s American Fuzzy Lop, AFL, released in 2013, instruments the program so that each run reports which branches it took, keeps any input that reaches new branches, and mutates those inputs further. The fuzzer climbs through the program check by check, as in the animation, where a crash that random inputs would need tens of millions of tries to hit appears after about twenty thousand. AFL found hundreds of bugs in widely used software, and libFuzzer and AFL++ continue the line. Google’s OSS-Fuzz, launched in 2016, runs these fuzzers continuously for over a thousand open source projects and has found tens of thousands of bugs, many of them security issues. Fuzzing works best together with sanitisers, which turn silent memory corruption into crashes, and with grammar based or structure aware fuzzers for formats such as PDF, fonts, protocols and JavaScript.')}
+<h3>The toddler test</h3>
+<p>A company tests a new remote control. Engineers press the buttons in the right order, everything works. Then they give it to an eighteen month old child. It presses four buttons at once, holds one of them down for two minutes, turns it round and hits it on the table. After a quarter of an hour the thing hangs.</p>
+<p>The child had no plan. That is precisely why it found something that nobody had thought of. In 1988 a professor noticed during a thunderstorm that the noise on his telephone line made programs crash. He let his students feed programs with random characters. About a quarter of them fell over.</p>
 {viz('cyfuzz')}
+<h3>The lock with the click</h3>
+<p>Pure chance soon reaches its limits. The program in the animation first checks whether an M is at the front, then an S, then a G. By chance you hit this once in 16.7 million attempts. Choose &ldquo;blind random&rdquo;, and after 200,000 there is nothing.</p>
+<p>Now think of an old number lock on which you can feel a small click when a digit is right. You do not have to try out all the combinations any more. You find the first digit, leave it, look for the second. This is what &ldquo;coverage guided&rdquo; does. It looks whether an input got further into the program than any before it. If so, it is kept, and work continues from there.</p>
 {run('fuzz')}
+<p>After 362 inputs there was an M, after 13,113 the S, after 21,873 the G and with it the crash. And the crash is an old acquaintance: a number that claims more than there is. The copy shop with the 50 pages.</p>
 {fxs(fx('Chance of passing k byte checks at random', 'p = 256<sup>&minus;k</sup>', 'Three exact bytes: 1 in 16777216. Coverage guidance turns this into three steps of about 1 in 256 each.', key=True),
      fx('Expected tries, blind', 'E = 1 / p', 'For k = 3: about 16.8 million inputs, before even counting the length check.'))}
 {note('Fuzzing finds bugs, it does not prove their absence. Keep the crashing inputs as regression tests, so the bug never comes back.')}
+<h3>Where it is worth it</h3>
+<p>Everywhere where something from outside is taken apart: pictures, documents, messages, tables. If you have written such a thing, give it to the toddler for one night. In the morning there is either nothing, which is nice, or an input at which it crashes, and that one is a present. Put it with your tests, so that it never comes back.</p>
 ''', kw=['fuzzing', 'Barton Miller', 'coverage guided fuzzing', 'AFL', 'AFL++', 'libFuzzer', 'OSS-Fuzz', 'corpus', 'mutation', 'instrumentation', 'grammar based fuzzing', 'regression tests'])
 
 K.lesson('supply', 'The build pipeline and software supply chain', f'''
-{talk('Modern software is mostly other people’s code: a typical application pulls in hundreds of open source packages, and it is built and shipped by automated pipelines. Attackers have learned that compromising the pipeline or a popular dependency reaches thousands of victims at once. In the SolarWinds attack, discovered in December 2020, intruders, attributed by the US government to Russia’s foreign intelligence service, planted code in the build system of the Orion network management product, so the company itself signed and shipped a backdoored update to about 18000 customers, including US government agencies. In the same years attackers published malicious packages with names close to popular ones, called typosquatting, took over abandoned packages, and in the xz utils case spent two years earning a maintainer’s trust. Defences focus on knowing and controlling what goes into a build. A software bill of materials lists every component. Dependencies are pinned to exact versions and verified with hashes. Software composition analysis tools match components against vulnerability databases. Builds run in isolated, short lived environments from version controlled definitions, and their outputs are signed, for example with Sigstore, so users can check where an artefact came from. The SLSA framework, started by Google in 2021, defines levels of build integrity, up to builds whose provenance can be verified end to end. Pipelines themselves need protection: secrets kept in a vault, branch protection and required reviews, and least privilege tokens for every automated step.')}
+<h3>The jar from the shelf</h3>
+<p>You cook a meal for forty guests. The vegetables you wash yourself, the sauce comes out of a jar. You did not cook the sauce, you do not know who did, and you put it into every plate. If something is wrong with the jar, washing the vegetables helps nobody.</p>
+<p>A modern program consists for the most part of jars. A few hundred parts from other people, which in turn contain other parts. On the evening of a release hardly anybody could say what all of them are.</p>
+<h3>The day the seal was genuine</h3>
+<p>In 2020 somebody got into the place where a well known manufacturer puts its program together. They added a piece there before the seal was put on. So the seal was genuine, the sender was genuine, and about 18,000 customers installed it, because they were careful and always installed updates straight away.</p>
+<p>This was a shock for everybody who had learned &ldquo;check the seal&rdquo;. The seal says: this jar comes from us. It does not say that nobody was in our kitchen.</p>
+{table(['Supply chain attack', 'Example', 'Defence'], [
+    ['Build system compromise', 'SolarWinds Orion (2020)', 'Isolated, reproducible builds, SLSA provenance'],
+    ['Malicious maintainer', 'xz utils (2024)', 'Review of releases, funding and support for maintainers'],
+    ['Typosquatting package', 'Fake packages on PyPI and npm', 'Pin and verify dependencies, allow lists, registry scanning'],
+    ['Compromised CI secret', 'Codecov bash uploader (2021)', 'Short lived tokens, secrets in vaults, script integrity checks'],
+    ['Vulnerable dependency', 'Log4Shell (2021)', 'SBOM, SCA alerts, fast patching']])}
+<h3>The kitchen gets a window</h3>
+<p>Since then it has been about the kitchen itself. The parts that go in are written down, with their exact version and a fingerprint. The jar is filled in a room that is cleaned out before every use. A record goes along with it: put together at this time, from these sources, on this machine. And if two different kitchens produce exactly the same jar from the same recipe, then nobody has added anything.</p>
 {steps('A DevSecOps pipeline for every commit', [
     'Pre commit: secret scanning and formatting hooks on the developer’s machine.',
     'Pull request: peer review, SAST (Semgrep, CodeQL), dependency scan, licence check.',
@@ -300,26 +357,25 @@ K.lesson('supply', 'The build pipeline and software supply chain', f'''
     'Test: unit and integration tests, fuzzing for parsers, dynamic scan of a test deployment.',
     'Deploy: verify signatures and provenance, infrastructure as code checks, least privilege credentials.',
     'Run: monitoring, alerts, and a path for vulnerability reports back into the backlog.'])}
-{table(['Supply chain attack', 'Example', 'Defence'], [
-    ['Build system compromise', 'SolarWinds Orion (2020)', 'Isolated, reproducible builds, SLSA provenance'],
-    ['Malicious maintainer', 'xz utils (2024)', 'Review of releases, funding and support for maintainers'],
-    ['Typosquatting package', 'Fake packages on PyPI and npm', 'Pin and verify dependencies, allow lists, registry scanning'],
-    ['Compromised CI secret', 'Codecov bash uploader (2021)', 'Short lived tokens, secrets in vaults, script integrity checks'],
-    ['Vulnerable dependency', 'Log4Shell (2021)', 'SBOM, SCA alerts, fast patching']])}
+<h3>Look at the first step</h3>
+<p>It takes place on the machine of the person who is writing, before anybody else has seen it. This is where the key in the photo is caught. All the later steps cost more. Here is the chalk line again.</p>
 ''', kw=['software supply chain', 'SolarWinds', 'build system', 'typosquatting', 'dependency confusion', 'SBOM', 'SCA', 'pinning', 'hash verification', 'Sigstore', 'SLSA', 'provenance', 'DevSecOps pipeline', 'Codecov'])
 
 K.lesson('versus', 'Security testing methods compared', f'''
-{talk('Testing methods are complementary, because each sees the software from a different angle. Static analysis sees all the code but not how it behaves at runtime. Dynamic scanning sees the running app from outside but not the code. Fuzzing goes deep into parsers. Software composition analysis covers the code you did not write. Penetration testers find the logic flaws that tools miss. A mature programme uses all of them at the stage where each is cheapest.')}
+<h3>A check-up at the doctor&rsquo;s</h3>
+<p>With a check-up nobody asks whether the blood test is better than the conversation. The blood test finds things that nobody feels. The conversation finds things that are in no blood. If you run on the treadmill, something comes to light that is not to be seen when you are sitting down.</p>
 {versus('Ways to find security bugs', ['', 'SAST', 'DAST', 'Fuzzing', 'SCA', 'Manual review and pentest'], [
     ['Looks at', 'Source code', 'Running app from outside', 'Running code with generated inputs', 'Dependencies and versions', 'Design, code and behaviour'],
     ['Finds well', 'Injection patterns, secrets, unsafe calls', 'Misconfiguration, missing headers, XSS', 'Memory bugs, parser crashes', 'Known CVEs in libraries', 'Logic and access control flaws'],
     ['Weakness', 'False positives, no runtime context', 'Shallow coverage', 'Needs harnesses, slow for complex states', 'Only known issues', 'Expensive, not continuous'],
     ['When', 'Every commit', 'Every deployment to test', 'Continuously', 'Every build', 'Before major releases']],
     'Automate SAST, SCA and secret scanning on every change, fuzz the parsers continuously, scan test deployments, and spend human time on design review and logic testing.')}
+<p>In the row &ldquo;Weakness&rdquo; there is the reason why you need more than one. Let machines do what machines can do, for every change, without tiring. And keep the expensive hours of the people for what no machine sees: whether this person ought to be allowed to do this at all.</p>
 ''', kw=['comparison', 'SAST', 'DAST', 'IAST', 'SCA', 'fuzzing', 'penetration test', 'code review'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner understands that security is part of building software, not an afterthought. A college student can draw a data flow diagram, apply STRIDE, evaluate an attack tree, and write simple scanners and fuzzers. A professional runs threat modelling sessions, maintains a DevSecOps pipeline and tunes tools so developers trust them. Researchers work on precise static analysis, smarter fuzzers that use symbolic execution or machine learning, and verifiable build provenance.')}
+<h3>The master builder</h3>
+<p>The apprentice makes the wall straight. The journeyman knows why it has to be exactly here. The master stands on the empty site, looks at the slope and says: &ldquo;When it rains hard, the water will come in there.&rdquo; Nothing has been built yet.</p>
 {ladder(
     '<p>Know that good software teams plan for attacks, review each other’s code, and keep their tools and libraries up to date.</p>',
     '<p>The SDL phases, data flow diagrams and STRIDE, attack tree maths, SAST with syntax trees, secret scanning with entropy, coverage guided fuzzing, SBOMs and signed builds.</p>',
@@ -328,9 +384,24 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Explain why security belongs in every step of building software.',
       'Model threats and build simple scanners and fuzzers.',
       'Run a secure development programme with tuned automation.')}
+<p>You can practise the third one tomorrow, with a sheet of paper. Take something that you know well, the sports club, the shop on the corner, and draw five boxes and the arrows between them. Then the six questions.</p>
 ''', kw=['beginner', 'expert', 'symbolic execution', 'KLEE', 'angr', 'reproducible builds'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the olive press near Kalamata</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the south of Greece a village has an oil press. In November everybody brings their olives, and for three weeks people quarrel about the order. Eleni, a baker&rsquo;s daughter who can program, is to build an app: reserve a time, enter the weight, see your oil in the tank.</p>
+<p>She wants to start straight away. Stavros, who has looked after the press for thirty years, pours two coffees and says: &ldquo;First tell me how somebody could cheat.&rdquo; It is not meant technically at all. He just knows his people.</p>
+<p>She draws five boxes. The grower, the app, the list, the scales, the tank. At each one Stavros has a story. Somebody comes in his cousin&rsquo;s name, as the cousin has the better slot. Somebody enters 400 kilos instead of 340. Somebody says afterwards that he never agreed to the price. Somebody wants to know how much his neighbour has harvested. Somebody reserves all the Saturdays. She counts along quietly: five of the six letters, and he has never heard the word STRIDE.</p>
+<p>For the weight they draw a tree. Changing the number in the app: easy. Manipulating the scales: hard, everyone is standing around. Persuading the boy who types in the numbers: a bottle of wine. &ldquo;This one,&rdquo; says Stavros, and taps on the last branch. So the scales send the number themselves, and nobody types anything any more. Without the tree Eleni would have built a complicated encryption for the app.</p>
+<p>Before the season she lets a program throw nonsense at the page for a night. In the morning it has found something: a weight of minus 50 kilos. It had been subtracted from the tank.</p>
+<p>In the first week there is one argument. A grower says he had reserved Tuesday. Eleni looks it up: Wednesday, entered by him at 21:14. He grumbles. Stavros grins and says that this is worth the whole app.</p>
+<h3>A wrong belief: &ldquo;First we get it finished, and then we make it secure&rdquo;</h3>
+<p>It sounds like good order. But &ldquo;finished&rdquo; means that the walls are up. What you would have to change now is no longer a line in chalk. That the weight is typed in by hand was a decision on the first day. If Eleni had asked about it in December, she would have had to rebuild the scales, the app and the list.</p>
+<p>And there is something else. After &ldquo;finished&rdquo; comes the next wish, and the next one. The day on which there is time for security is not in any calendar. One hour with a sheet of paper on the first day is.</p>
+<h3>What you should take with you</h3>
+<ul><li>The same mistake costs one minute in chalk and a week in the wall.</li><li>A drawing, five boxes, six questions. Begin at the fence.</li><li>At &ldquo;or&rdquo; the cheapest counts, at &ldquo;and&rdquo; the sum. Whoever does not strengthen the cheapest way has changed nothing.</li><li>The spelling checker finds the typing mistakes, not the dead uncle. Use both.</li><li>A key that was in a photo gets a new lock, not a deleted photo.</li><li>Nonsense that gets a bit further each time finds what no plan finds.</li><li>The seal says who filled the jar, not who was in the kitchen.</li></ul>
+<p>Something for today: take a sheet of paper and draw how you get into your most important account if you have forgotten the password. Every way, with &ldquo;or&rdquo; and &ldquo;and&rdquo;. Then write at each one what it would cost a stranger. The cheapest way is the one you should deal with this evening.</p>
 {recap([
     '<b>SDL</b>: Trustworthy Computing memo 2002, Microsoft SDL 2004. Security in every phase. NIST SSDF (SP 800-218), OWASP SAMM and ASVS, SLSA. DevSecOps automates it.',
     '<b>Threat modelling</b>: data flow diagrams, trust boundaries, STRIDE (Kohnfelder and Garg 1999) per element. Mitigate, transfer, avoid or accept. Shostack’s four questions.',

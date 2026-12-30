@@ -1,0 +1,34 @@
+//== java
+if (ok) {
+@ok     tokens = Math.min(MOST, tokens + RATIO);
+} else {
+@bad     tokens = Math.max(0, tokens - 1);
+@retry     if (tokens > MOST / 2)
+@retry         tryAgain();
+}
+//== typescript
+if (ok) {
+@ok   tokens = Math.min(MOST, tokens + RATIO);
+} else {
+@bad   tokens = Math.max(0, tokens - 1);
+@retry   if (tokens > MOST / 2)
+@retry     tryAgain();
+}
+//== go
+if ok {
+@ok 	tokens = min(most, tokens+ratio)
+} else {
+@bad 	tokens = max(0, tokens-1)
+@retry 	if tokens > most/2 {
+@retry 		tryAgain()
+@retry 	}
+}
+//== rust
+if ok {
+@ok     tokens = MOST.min(tokens + RATIO);
+} else {
+@bad     tokens = (tokens - 1.0).max(0.0);
+@retry     if tokens > MOST / 2.0 {
+@retry         try_again();
+@retry     }
+}

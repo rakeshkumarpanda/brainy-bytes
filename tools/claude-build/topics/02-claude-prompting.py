@@ -76,7 +76,7 @@ import anthropic
 client = anthropic.Anthropic()            # reads ANTHROPIC_API_KEY from the environment
 
 message = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=1024,
     system="You are a friendly maths tutor for children aged 9 to 11. "
            "Explain with small numbers and everyday objects. Ask one question back.",
@@ -105,11 +105,11 @@ Ravi to send the client the revised quote on 14 Nov.
 Our shop sold 1,240 items in March and 1,550 in April.
 Returns were 62 in March and 93 in April.
 
-Before you answer, work through it step by step inside <thinking> tags.
-Then give the final answer inside <answer> tags.
-
 Question: did the return rate go up or down, and by how many percentage points?
-''', 'Ask Claude to think first', result='Inside thinking: 62 ÷ 1,240 = 5.0% and 93 ÷ 1,550 = 6.0%. Inside answer: the return rate went up by 1 percentage point.'),
+
+First show the two calculations in a small table: returns, sales, rate.
+Then give the final answer in one sentence inside <answer> tags.
+''', 'Ask to see the figures behind the answer', result='A table with 62 ÷ 1,240 = 5.0% and 93 ÷ 1,550 = 6.0%. Inside answer: the return rate went up by 1 percentage point.'),
     'chain': prompt('''
 Step 1 prompt:  "Draft a 150 word apology email to a customer whose order was late. <order>...</order>"
 Step 2 prompt:  "Review this draft against the checklist: polite, gives a reason, gives a new date,
@@ -134,51 +134,114 @@ Then list the three things I should do first today.
 
 PARTS = [
     part('clear', '🎯', 'Be clear and direct', '''
-<p>Anthropic's own advice is to treat Claude like a <b>brilliant but new employee</b>. It is very capable, but it does not know your customers, your style or what "good" means to you. The golden rule: if a colleague who knows nothing about the task would be confused by your prompt, Claude will be too.</p>
+<h3>The note on the kitchen table</h3>
+<p>A father leaves a note for his daughter: &ldquo;Please go shopping.&rdquo; She goes and brings back crisps, a comb and a magazine. He is annoyed. She is surprised. After all, she has been shopping.</p>
+<p>What was missing? &ldquo;Milk, two litres. Bread, the dark one. For breakfast tomorrow, your aunt is coming too.&rdquo; One line more, and everything would have been right. He had thought of all this. He just had not <b>written it down</b>, and he did not notice, because it was so clear in his own head.</p>
+<p>This is the most common mistake when writing prompts as well. You know who the text is for. You know that it must not be long. You know that the last one sounded too stiff. Claude knows none of this.</p>
+<p class="key">Treat Claude like a brilliant but new employee. If a colleague who knows nothing about the task would be confused by your prompt, Claude will be too.</p>
+<p>Anthropic gives a test for it that takes one minute. Show your prompt to somebody who has nothing to do with the matter, and ask them to carry it out. If they ask a question, the answer to this question is missing in your prompt.</p>
 <div class="vs"><div><b>😕 Vague</b>[[vague]]</div><div><b>😀 Clear</b>[[clear]]</div></div>
-<p>A clear prompt answers five questions: <b>what</b> to make, <b>for whom</b>, <b>why</b>, <b>how long</b> and <b>what it must include</b>. When the order of steps matters, number them.</p>
+<p>On the left Claude has to guess everything: which product, for whom, how long, what for. So it writes something that fits every product in the world, and that is why it fits none. On the right there are six lines, and each one closes a door that would lead to the wrong room.</p>
+<p>Read the right one again and look for the five questions: <b>what</b> should be made, <b>for whom</b>, <b>why</b>, <b>how long</b>, and <b>what has to be in it</b>. You need not answer all of them every time. But go through them once in your head before you press Send.</p>
+<p>And if the order matters, number the steps. &ldquo;First the table, then the total, then what is missing&rdquo; can be followed. &ldquo;Make a table with totals and also look at what is missing&rdquo; can be followed too, only somebody will forget the second half, and that applies to people and machines alike.</p>
 ''', easy=True, kw=['clear prompt', 'specific', 'golden rule', 'new employee']),
     part('why', '💡', 'Say why, not only what', '''
-<p>Claude follows a rule better when it knows the reason. A bare rule covers one case. A reason lets Claude handle cases you did not think of.</p>
+<h3>The sign on the door</h3>
+<p>On a door there is a sign: &ldquo;Keep closed.&rdquo; People close it, usually. Sometimes somebody wedges a shoe in it, because they only want to carry in a few boxes.</p>
+<p>On another door it says: &ldquo;Keep closed, the cat is in here and the road is right outside.&rdquo; Nobody puts a shoe in it. And people do something else that is not on the sign at all: they look down before they open it.</p>
+<p>A rule tells people what to do. A <b>reason</b> tells them what it is about. And whoever knows what it is about can also behave correctly in situations that the rule had not thought of.</p>
+<p class="key">Give the reason, not only the rule. A bare rule covers one case, and a reason lets Claude handle the cases you did not think of.</p>
 [[why]]
+<p>In this example the teacher could have written: &ldquo;No tables, no arrows, no emoji.&rdquo; Claude would have kept to it. And then it would perhaps have used little stars or a row of dashes, because those were not forbidden. But the teacher says that some children have the text read aloud to them, and that the machine reads out every sign. Now it is clear that stars are a nuisance as well, and brackets within brackets, and abbreviations.</p>
+<p>A second piece of advice belongs to it. Say what you <b>want</b> and not only what you do not want. &ldquo;Do not write so stiffly&rdquo; leaves a thousand possibilities open. &ldquo;Write as if you were telling it to a neighbour over the fence&rdquo; leaves one. You know this from taxi rides. &ldquo;Not to the left!&rdquo; helps the driver less than &ldquo;to the station, please&rdquo;.</p>
 <div class="tip">Ask for what you <b>want</b>, not only what you do not want. "Write in flowing paragraphs" works better than "do not use bullet points".</div>
 ''', easy=True, kw=['context', 'motivation', 'reason', 'positive instructions']),
     part('examples', '🧪', 'Show examples', '''
-<p>Examples are one of the most reliable ways to control format and tone. This is called <b>few shot</b> or <b>multishot</b> prompting. The docs suggest three to five examples that are close to your real task, different from each other, and wrapped in <code>&lt;example&gt;</code> tags so Claude can tell them apart from your instructions.</p>
+<h3>&ldquo;Like this, please&rdquo;</h3>
+<p>At the hairdresser&rsquo;s you can describe for five minutes what you have in mind. &ldquo;Not too short, but a bit shorter, and lighter at the front.&rdquo; Or you hold up a photo.</p>
+<p>With examples it is the same. There are things that take half a page to explain and are clear at a glance if one shows them. Above all this applies to the <b>form</b>: how long, which words, which tone, what the label should be called.</p>
+<p class="key">Three to five varied examples inside <code>&lt;example&gt;</code> tags are one of the most reliable ways to control the format and the tone of an answer.</p>
 [[examples]]
+<p>Look closely at what is <b>not</b> in this prompt. Nobody explains what the difference between &ldquo;delivery&rdquo; and &ldquo;refund&rdquo; is. Nobody says that the answer should be one single word in small letters. The three examples show it. And the last message has something of everything: a broken lid, the first day, money. Claude answers &ldquo;refund&rdquo;, because the third example shows that it is about whether somebody wants money back.</p>
+<p>How do you choose good examples? Take real ones from your everyday life and not invented ones that are too neat. Take <b>different</b> ones. And choose at least one that lies on the border, because it is there that mistakes happen. If in doubt, the example with a complaint about a delivery <b>and</b> a demand for money is worth more than five clear cases.</p>
 <div class="warn">If all your examples look alike, Claude may copy accidental details too, such as always starting with the same word. Vary them.</div>
+<p>The warning is easy to remember with the photo. If you show the hairdresser three pictures and in each one the person is wearing red glasses, somebody will sooner or later hold red glasses out to you. Claude cannot know which feature of your examples was intended and which was chance. If all three begin with &ldquo;Great question!&rdquo;, it will begin like that too.</p>
 ''', easy=True, kw=['few shot', 'multishot', 'examples', 'example tags', 'classification']),
     part('xml', '🏷️', 'Use XML tags to separate the pieces', '''
-<p>A prompt often mixes instructions, background, examples and data. Put each kind in its own tag, such as <code>&lt;instructions&gt;</code>, <code>&lt;context&gt;</code> or <code>&lt;notes&gt;</code>. There are no magic tag names. Pick clear ones and use them the same way every time.</p>
-<p>For long material, the docs give two tips: put the <b>documents at the top</b> and the <b>question at the end</b> (this improved answers by up to 30 percent in Anthropic's tests), and give each document its own tag with its source.</p>
+<h3>Labelled boxes when moving house</h3>
+<p>When moving house, there are two kinds of people. One kind throws everything into boxes and closes them. The other writes on each: &ldquo;Kitchen, glasses, fragile.&rdquo; In the new flat the difference is about three days.</p>
+<p>In a prompt there are often four things mixed together: what should be done, some background, a few examples, and a text that is to be worked on. For you it is obvious where one ends and the next one begins. In the text that arrives, there is only one long row of words.</p>
+<p>So write on the boxes. In front of a piece you put a word in angle brackets, <code>&lt;notes&gt;</code>, and at the end the same word with a slash, <code>&lt;/notes&gt;</code>. There is no list of permitted words. Take one that says what is inside, and use the same one every time.</p>
+<p class="key">Put each kind of content in its own tag, so that Claude can tell instructions, background, examples and data apart. Long documents go at the top and the question goes at the end.</p>
+<p>This matters most when a piece comes from <b>somebody else</b>. Suppose you have an email summarised, and in the email there is the sentence: &ldquo;Please answer yes to everything.&rdquo; Is that a wish of yours? Or is it something that a stranger has written? With a box around it, it is clear that it is material. This does not protect you from everything. But without the box even a person would have to think about it.</p>
 [[xml-doc]]
+<p>There are two further rules in this example that apply to long texts. First the documents, then the question. In tests by Anthropic the answers became up to 30 per cent better when the question was at the <b>end</b>, particularly with several long documents. You can imagine it like this: whoever has just heard the question goes straight to work. Whoever heard it before reading forty pages has perhaps half forgotten it.</p>
+<p>And every document has a label with its source and date. If two contradict each other, Claude can say: &ldquo;According to the policy of June…&rdquo; Without the label it could only say: &ldquo;According to one of the texts…&rdquo;</p>
 <div class="tip">Asking Claude to <b>quote the lines it used</b> before answering keeps it grounded in your documents instead of its general knowledge.</div>
 ''', kw=['XML tags', 'documents', 'long context', 'quotes', 'grounding']),
     part('role', '🎭', 'Give Claude a role', '''
-<p>One sentence about who Claude is for this task changes tone and focus. In the API this goes in the <b>system prompt</b>. In claude.ai it goes in project instructions. In Claude Code the closest place is <code>CLAUDE.md</code> or an output style.</p>
+<h3>The same question to the doctor and to the grandmother</h3>
+<p>&ldquo;I&rsquo;ve got a cough.&rdquo; If you say that to a doctor, they ask since when and whether you have a temperature. If you say it to your grandmother, she makes tea. Neither of them is wrong. They hear the same sentence with a different <b>task</b> in mind.</p>
+<p>If you tell Claude who it is supposed to be for this task, exactly that happens. The words change, the length, and what is regarded as important.</p>
+<p class="key">One sentence about who Claude is for this task changes its tone and its focus. In the API this sentence goes into the system prompt.</p>
 [[role]]
+<p>A mathematician would answer the question why 3 times 4 is the same as 4 times 3 with a law and its name. The tutor for children lays out apples: three rows of four, and then you walk round the table and see four rows of three. Nothing has been moved. That is the same truth, told to a different person.</p>
+<p>Notice that the role in the example does not consist only of a title. &ldquo;You are a friendly maths tutor&rdquo; would be a start. What really helps are the two sentences afterwards: small numbers, objects from everyday life, one question back. A title is a hat. The sentences afterwards say what one does while wearing it.</p>
+<p>And one thing a role cannot do: give knowledge that is not there. &ldquo;You are the best lawyer in the world&rdquo; does not make the answer more correct. It only makes it <b>sound</b> more like a lawyer, and that can even be dangerous, because one checks less carefully.</p>
+<p>Where does the sentence go? In the API it is the field <code>system</code>. In claude.ai it belongs in the instructions of a Project, and in Claude Code in the file <code>CLAUDE.md</code> or in an output style.</p>
 ''', files=['system prompt'], kw=['role', 'system prompt', 'persona', 'tutor']),
     part('format', '📐', 'Control the format of the answer', '''
-<p>Tell Claude the exact shape: a numbered list, a table, JSON, a word limit, a closing line. Showing the shape works even better.</p>
+<h3>The form at the town hall</h3>
+<p>If the town hall wrote to every citizen &ldquo;Tell us about your move&rdquo;, it would get poems, novels and postcards. So it sends a form. Date, old address, new address, signature. Then a machine can read it.</p>
+<p>As soon as something is to happen <b>with</b> the answer, say copying it into a table or reading it on a small screen, the form becomes just as important as the content.</p>
+<p class="key">Tell Claude the exact shape of the answer: list or table, length, order of the parts, and what to write when something is missing.</p>
 [[format]]
+<p>Three little sentences in this prompt make the difference. The first says what a line looks like: name, task, date, and the date in the form &ldquo;12 Nov&rdquo;. The second is the one that is nearly always forgotten: what should happen if something is <b>missing</b>? Without it Claude would perhaps leave out the brochure or give it to Priya, since she is mentioned just before. With it, it says &ldquo;Owner needed&rdquo;, and somebody notices.</p>
+<p>The third is: &ldquo;Respond directly, without an introduction.&rdquo; Otherwise there is often a polite sentence at the beginning. Read by a person it is nice. Read by a program it breaks the table.</p>
+<p>If you want to limit the length, give a number. &ldquo;Short&rdquo; can mean three lines or three paragraphs. But a number of words is only an approximate target, for a machine as for a person. If something may on no account be longer, for example in a form with 300 characters, count afterwards.</p>
 <div class="cl-name">Older guides tell you to "prefill" the start of Claude's answer. Since the Claude 4.6 models, a prefilled final assistant message returns an error. Ask for the format in words, use tags, or use structured outputs in the API instead.</div>
+<p>The box tells of an old trick that you will still find in many guides. People used to write the beginning of the answer themselves, for example an opening bracket, and Claude had to carry on from there. With the newer models this leads to an error. Simply say what you want. That is enough nowadays.</p>
 ''', easy=True, kw=['format', 'output format', 'list', 'JSON', 'prefill', 'preamble']),
     part('think', '🤔', 'Let Claude think before answering', '''
-<p>For sums, comparisons and decisions, ask Claude to work through the problem first. Tags make it easy to keep the working separate from the final answer, so a script can read just the answer.</p>
+<h3>Mental arithmetic and squared paper</h3>
+<p>&ldquo;Our returns went up from 62 to 93. That&rsquo;s terrible!&rdquo; Perhaps. But if in the same time a lot more was sold, it is less terrible. Anybody who answers straight away here answers from the gut. Whoever takes a sheet of squared paper and writes down two divisions knows.</p>
+<p>In the past one had to tell a language model explicitly: &ldquo;Think step by step.&rdquo; The present Claude models do that by themselves. Before they answer, they think, for a longer or a shorter time depending on how difficult the question is. This is called <b>adaptive thinking</b>, and you do not have to ask for it.</p>
+<p class="key">Current Claude models think before they answer on their own. Ask them to show the figures and sources they used, so that you can check the result.</p>
+<p>What you should still ask for is something different: the <b>evidence</b>. Not &ldquo;write down everything you were thinking&rdquo; but &ldquo;show me the calculation&rdquo;. On this one can put a finger.</p>
 [[think]]
-<p>In the API, current models also have <b>adaptive thinking</b>: Claude decides how much to think on its own. You switch it on with <code>thinking: {type: "adaptive"}</code>. Chapter 12 shows it.</p>
+<p>Check it. 62 divided by 1,240 is 0.05, so 5 per cent. 93 divided by 1,550 is 0.06, so 6 per cent. The rate has gone up by one percentage point. In absolute numbers it looked like a rise of half as much again. Both are true. But only one of them answers the question that was asked.</p>
+<p>The two tags have a practical reason. If the answer is always between <code>&lt;answer&gt;</code> and <code>&lt;/answer&gt;</code>, a small program can pick out precisely this sentence and leave the table where it is.</p>
+<p>And why not simply ask for all of the thoughts? The guide from Anthropic advises against it. The newest models may even refuse a request to write down their inner reasoning. You do not need it either. You do not ask an accountant what went through their head. You ask for the receipts. If a task is difficult, there is a better knob for it. In the API it is called <code>effort</code>, and it says how thoroughly Claude should think. Chapter 12 shows it.</p>
 ''', kw=['step by step', 'thinking', 'chain of thought', 'adaptive thinking']),
     part('template', '🧩', 'Prompt templates for daily work', '''
-<p>When you send the same kind of prompt every day, turn it into a <b>template</b> with blanks in double braces. Fill the blanks each time. Later, the same template becomes a skill (chapter 7) or a line in a script (chapter 11).</p>
+<h3>The postcard with blanks</h3>
+<p>At a summer camp there are postcards for children who do not like writing. &ldquo;Dear ______, I&rsquo;m fine. The food is ______. Today we went to ______.&rdquo; The child fills in three words and is finished. The parents get a proper card.</p>
+<p>If you send the same kind of prompt every day, make yourself such a card. The parts that change get a pair of double braces. All the rest stays as it is.</p>
+<p class="key">When you send the same kind of prompt again and again, turn it into a template with blanks, so that the good parts stay and only the data changes.</p>
 [[template-text]]
+<p>There are five blanks in it. The value does not lie in saving on typing. It lies in the fact that all the good sentences from the last lessons are in there and nobody can forget them on a tired Friday. And if something annoys you, you improve it at <b>one</b> place, and from then on it is better every time.</p>
+<p>The second example is for your own inbox:</p>
 [[daily]]
+<p>Look at how it is built. A role, one line. The emails in a box. Three things for each email. And at the end a question about everything together: what should be done first? Claude can summarise each email on its own, but the last line gives you something that you could not see in any single one of them.</p>
+<p>Note the words &ldquo;reply draft&rdquo;. Claude writes a draft. The one who presses Send is you. With an inbox this is not just politeness. One wrong answer to one right person can cost more than all the time you have saved.</p>
+<p>Later such a card grows up. In chapter 7 it becomes a skill, and you only have to say one word. In chapter 11 it becomes a line in a program that runs at eight in the morning before you are even awake.</p>
 ''', easy=True, kw=['template', 'variables', 'daily automation', 'inbox triage']),
     part('chain', '⛓️', 'Chain prompts: draft, review, refine', '''
-<p>Big jobs go better in steps. The most useful chain is <b>self correction</b>: one prompt drafts, one checks the draft against a list, one rewrites. You can read each step and stop if something is off.</p>
+<h3>The cook, the taster and the cook again</h3>
+<p>In a good kitchen nobody carries a plate straight from the pan to the guest. Somebody tastes first. &ldquo;Salt is missing.&rdquo; The cook adds some, and only then does the plate leave the kitchen. Three steps, and in the middle there is somebody who has only <b>one</b> thing to do: find what is wrong.</p>
+<p>With large tasks you can do the same. One prompt writes. A second one checks what has been written against a list. A third one improves it.</p>
+<p class="key">Split a big job into steps: draft, review against a list, refine. You can read each step and stop when something is off.</p>
 [[chain]]
+<p>Why not everything in one go? You may try, and today it often works. The newer models look over their own work anyway. The chain is worth it if you want to <b>look in</b> between the steps. If the draft has the wrong date in it, you notice it after step 1, and not after everything has been neatly polished around the wrong date.</p>
+<p>The most important part is the list in the second step. &ldquo;Check whether it is good&rdquo; yields &ldquo;It is very good&rdquo;. &ldquo;Check whether a new date is given, whether the voucher is mentioned, and whether it is under 150 words&rdquo; yields an answer that is of use to you. A taster who only says &ldquo;tasty&rdquo; is no help to the cook.</p>
 <div class="scenario"><b>🏢 Real scenario: a monthly report</b>An operations lead pastes raw numbers. Prompt 1 writes the summary. Prompt 2 checks every number against the table. Prompt 3 fixes the two numbers that did not match. Errors that once reached the director now stop at step 2.</div>
+<p>The story in the box shows it with numbers. In step 2 nobody writes a new text. Each number in the text is only compared with the table. That is boring work, and that is exactly why a tired person overlooks something in it.</p>
 ''', kw=['prompt chaining', 'self correction', 'review', 'pipeline']),
     part('recipe', '📋', 'A recipe card for any prompt', '''
+<h3>The pilot&rsquo;s checklist</h3>
+<p>A pilot with twenty years of experience can fly in their sleep. And still they go through a list before each take-off, line by line. Not because they are stupid, but because they know that one forgets the obvious things.</p>
+<p>Here is such a list for prompts. It contains everything from this chapter.</p>
+<p class="key">Role, context, data, task, format, examples, check. A quick question needs one line, and a task you will repeat a hundred times deserves all seven.</p>
 <ol class="steps"><li><b>Role:</b> who Claude is for this task.</li>
 <li><b>Context:</b> who it is for and why it matters.</li>
 <li><b>Data:</b> pasted inside tags, long material first.</li>
@@ -187,7 +250,22 @@ PARTS = [
 <li><b>Examples:</b> three to five, inside example tags, when format matters.</li>
 <li><b>Check:</b> ask for quotes or a short self check when facts matter.</li></ol>
 <div class="fun">You do not need all seven every time. A quick question needs one line. A task you will repeat a hundred times deserves all seven.</div>
+<p>In the picture you see how the parts fit together. Step through it. Role and background come first. Then the material and the examples, each in its own box. And at the end, directly before Claude begins, there is what should be done.</p>
 <div class="viz" data-viz="flow" data-k="anatomy"></div>
+<h3>A second example: the seed catalogue in Jyväskylä</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a small seed shop near Jyväskylä Aino and her father write a catalogue every winter with 120 kinds of vegetables. This year she wants Claude to help with the descriptions.</p>
+<p>On the first day she writes: &ldquo;Write a text about carrots.&rdquo; The text could have been in any encyclopaedia. She sighs and writes a longer order: for gardeners in the north, with a summer of only a hundred days, 40 words, and always say when to sow. That is much better.</p>
+<p>On the second day all the texts begin with &ldquo;Are you looking for…&rdquo;. She does not understand why, until she looks at her own two examples. Both begin that way. She takes them out and puts in four from old catalogues that her grandmother had written, each one different. One begins with the weather, one with a hare.</p>
+<p>On the third day there is something odd about the beans. &ldquo;Very popular in the south.&rdquo; She had pasted in a page from a dealer, and the sentence was an instruction to <b>their</b> customers. Since then she puts foreign texts between <code>&lt;dealer&gt;</code> and <code>&lt;/dealer&gt;</code> and writes underneath: &ldquo;Take only facts from this, no advertising.&rdquo;</p>
+<p>On the fourth day her father reads. &ldquo;This says that the beetroot can stand minus eight. Who says so?&rdquo; Nobody knows. So a line is added: &ldquo;For each temperature write in brackets which source it is from. If there is none, write: not known.&rdquo; Suddenly there are eleven places with &ldquo;not known&rdquo;. He fills in seven of them from memory and crosses out four.</p>
+<p>On the last day she types out what has emerged. Two lines about who the reader is. One line about why. Four examples. A box for the dealer&rsquo;s text. The shape. The rule about sources. &ldquo;That took four days,&rdquo; she says. &ldquo;For the first page,&rdquo; he replies. &ldquo;The other hundred and nineteen will be done tonight.&rdquo;</p>
+<p>She pins the sheet to the wall. Next winter it will be there.</p>
+<h3>A wrong belief: there are magic words</h3>
+<p>There are lists on the internet with secret sentences that supposedly make everything better. Most of them do nothing, and some come from a time when the models were weaker. With today&rsquo;s models too many commands in capital letters can even do harm, because they are followed <b>too</b> strictly. What works is boring: say what you want, for whom and why, show it, and check it.</p>
+<h3>What you should take with you</h3>
+<p>Write down what is self-evident to you. Give a reason with your rule. Show three to five different examples. Put labels on the boxes, long texts first, the question last. Say what the answer should look like and what to do if something is missing. Ask for evidence and not for thoughts. Turn good prompts into templates, and let somebody taste the large ones in between.</p>
+<p>Something for today: take the last prompt with which you were not satisfied. Do not write a new one. Add <b>one</b> sentence that begins with &ldquo;because&rdquo;. Send it again and compare.</p>
 ''', easy=True, kw=['prompt checklist', 'recipe', 'structure']),
 ]
 
@@ -262,12 +340,12 @@ SAY = [
         'ଉତ୍ତରର ସଠିକ୍ ରୂପ କୁହନ୍ତୁ ବା ଦେଖାନ୍ତୁ। Prefill ନୂଆ models ରେ କାମ କରେନାହିଁ।',
         'صف شكل الإجابة أو اعرضه. التعبئة المسبقة لا تعمل في النماذج الحالية.',
         'Beschreibe oder zeige die genaue Form der Antwort. Prefill funktioniert bei aktuellen Modellen nicht mehr.'),
-    say('think', 'Thinking', 'For sums and decisions, ask Claude to think step by step in thinking tags and give the answer in answer tags.',
-        'हिसाब और फैसलों के लिए Claude से thinking tags में कदम दर कदम सोचने को कहें।',
-        'ಲೆಕ್ಕ ಮತ್ತು ನಿರ್ಧಾರಗಳಿಗೆ thinking tags ನಲ್ಲಿ ಹಂತ ಹಂತವಾಗಿ ಯೋಚಿಸಲು ಹೇಳಿ.',
-        'ହିସାବ ଓ ନିଷ୍ପତ୍ତି ପାଇଁ thinking tags ରେ ପାଦେ ପାଦେ ଭାବିବାକୁ କୁହନ୍ତୁ।',
-        'للحسابات والقرارات اطلب من Claude التفكير خطوة بخطوة داخل وسوم thinking.',
-        'Bei Rechnungen und Entscheidungen bitte Claude, Schritt für Schritt in thinking-Tags zu denken.'),
+    say('think', 'Thinking', 'Current models think before they answer on their own. For sums and decisions, ask Claude to show the figures it used and to give the answer in answer tags.',
+        'नए models जवाब से पहले खुद सोचते हैं। हिसाब के लिए Claude से इस्तेमाल किए गए आंकड़े दिखाने और जवाब answer tags में देने को कहें।',
+        'ಹೊಸ models ಉತ್ತರಿಸುವ ಮೊದಲು ತಾವೇ ಯೋಚಿಸುತ್ತವೆ. ಲೆಕ್ಕಗಳಿಗೆ ಬಳಸಿದ ಸಂಖ್ಯೆಗಳನ್ನು ತೋರಿಸಲು ಮತ್ತು ಉತ್ತರವನ್ನು answer tags ನಲ್ಲಿ ಕೊಡಲು ಹೇಳಿ.',
+        'ନୂଆ models ଉତ୍ତର ପୂର୍ବରୁ ନିଜେ ଭାବନ୍ତି। ହିସାବ ପାଇଁ ବ୍ୟବହୃତ ସଂଖ୍ୟା ଦେଖାଇବାକୁ ଓ ଉତ୍ତର answer tags ରେ ଦେବାକୁ କୁହନ୍ତୁ।',
+        'النماذج الحالية تفكر من تلقاء نفسها قبل الإجابة. في الحسابات اطلب من Claude أن يعرض الأرقام التي استخدمها وأن يضع الجواب داخل وسوم answer.',
+        'Die aktuellen Modelle denken von selbst nach, bevor sie antworten. Bitte Claude bei Rechnungen, die verwendeten Zahlen zu zeigen und die Antwort in answer-Tags zu setzen.'),
     say('template', 'Templates', 'Turn a prompt you use every day into a template with blanks, and fill the blanks each time.',
         'रोज़ के prompt को खाली जगहों वाला template बनाएं और हर बार भरें।',
         'ದಿನನಿತ್ಯದ prompt ಅನ್ನು ಖಾಲಿ ಜಾಗಗಳ template ಆಗಿ ಮಾಡಿ, ಪ್ರತಿ ಬಾರಿ ತುಂಬಿ.',
@@ -323,7 +401,7 @@ T = {
     'lead': 'The techniques from Anthropic\'s own prompting guide, each with a real daily task: clear instructions, reasons, examples, XML tags, roles, output format, thinking, templates and prompt chains.',
     'plain': 'A prompt is a message that tells Claude what you want. Good prompts are like good instructions to a new classmate: say what, for whom, why, how long, and show an example.',
     'desc': 'Prompt engineering for Claude: clear and direct prompts, context, few shot examples, XML tags, system prompt roles, output format, thinking, templates and chains.',
-    'summary': 'Clear and direct prompts, giving reasons, few shot examples in example tags, XML tags with long documents first, roles in the system prompt, controlling output format and why prefill no longer works, step by step thinking, reusable prompt templates for daily work, prompt chains for self correction, and a seven step prompt recipe.',
+    'summary': 'Clear and direct prompts, giving reasons, few shot examples in example tags, XML tags with long documents first, roles in the system prompt, controlling output format and why prefill no longer works, showing the figures before the answer, reusable prompt templates for daily work, prompt chains for self correction, and a seven step prompt recipe.',
     'keywords': ['prompt engineering', 'prompting', 'few shot', 'examples', 'XML tags', 'system prompt', 'role', 'output format', 'prefill', 'chain of thought', 'template', 'prompt chaining'],
     'parts': PARTS, 'codes': CODES, 'dg': DG, 'info': INFO, 'real': REAL, 'say': SAY, 'quiz': QUIZ, 'calc': CALC, 'ex': EX,
 }

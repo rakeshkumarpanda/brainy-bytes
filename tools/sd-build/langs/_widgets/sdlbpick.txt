@@ -1,0 +1,51 @@
+//== java
+Server pick(String rule, List<Server> servers, int turn) {
+@rr     if (rule.equals("round robin"))
+@rr2         return servers.get(turn % servers.size());
+@rnd     if (rule.equals("random"))
+@rnd2         return servers.get(random.nextInt(servers.size()));
+@least     if (rule.equals("least connections"))
+@least2         return min(servers, comparing(Server::open));
+@two     var two = sample(servers, 2);
+@two2     return min(two, comparing(Server::open));
+}
+//== typescript
+function pick(rule: string, servers: Server[], turn: number) {
+@rr   if (rule === "round robin")
+@rr2     return servers[turn % servers.length];
+@rnd   if (rule === "random")
+@rnd2     return servers[randomInt(servers.length)];
+@least   if (rule === "least connections")
+@least2     return servers.reduce((a, b) => b.open < a.open ? b : a);
+@two   const [a, b] = sample(servers, 2);
+@two2   return a.open <= b.open ? a : b;
+}
+//== go
+func pick(rule string, servers []*Server, turn int) *Server {
+@rr 	if rule == "round robin" {
+@rr2 		return servers[turn%len(servers)]
+@rr 	}
+@rnd 	if rule == "random" {
+@rnd2 		return servers[rand.IntN(len(servers))]
+@rnd 	}
+@least 	if rule == "least connections" {
+@least2 		return slices.MinFunc(servers, byOpen)
+@least 	}
+@two 	a, b := sampleTwo(servers)
+@two2 	if a.Open <= b.Open { return a }
+@two2 	return b
+}
+//== rust
+fn pick(rule: &str, servers: &[Server], turn: usize) -> &Server {
+@rr     if rule == "round robin" {
+@rr2         return &servers[turn % servers.len()];
+@rr     }
+@rnd     if rule == "random" {
+@rnd2         return servers.choose(&mut rng()).unwrap();
+@rnd     }
+@least     if rule == "least connections" {
+@least2         return servers.iter().min_by_key(|s| s.open).unwrap();
+@least     }
+@two     let (a, b) = sample_two(servers);
+@two2     if a.open <= b.open { a } else { b }
+}

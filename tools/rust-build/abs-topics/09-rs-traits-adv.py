@@ -205,9 +205,18 @@ fn main() {
 ''')
 
 K.lesson('dyncompat', 'Which traits can be dyn', f'''
-{talk('A trait object such as Box of dyn Shape is a fat pointer: one pointer to the data and one to a vtable, a small table with one entry per method. The compiler must be able to build that table once for every type. So a method that returns Self cannot go in it, because the caller does not know how big Self is, and a generic method cannot either, because it would need one entry for every possible type. The Rust Reference now calls a trait that passes these rules dyn compatible. The old name was object safe. The escape hatch is where Self colon Sized on one method: that method stays usable on concrete types and is simply left out of the vtable.')}
+<h3>The telephone list at the reception</h3>
+<p>At the reception of a large house there is a list for each department, and all the lists look the same. Line 1: repairs. Line 2: complaints. Line 3: post. Somebody calls and wants to be put through to repairs. The person at reception does not need to know which department it is. They take the list of that department, look at line 1 and dial.</p>
+<p>This only works because every list has the same number of lines and because each line contains one number. If somebody writes &ldquo;depends on what it is about&rdquo; in a line, the list is useless.</p>
+<p>Behind <code>dyn</code> there is exactly such a list. It is called a vtable, and there is one for each type. This chapter begins with the question of which abilities fit into a line and which do not.</p>
 {viz('rsdyncheck')}
+<h3>Ticking the boxes</h3>
+<p>In the animation you choose what the trait has. A method with <code>&amp;self</code> that gives back a number gets its line. A method that gives back <code>Self</code> does not get one: behind <code>dyn</code> nobody knows any more how large the thing is, so nobody knows how much space has to be cleared for the answer. A method with an open type does not get one either, as it would need a separate line for every type in the world.</p>
+<p>Now tick &ldquo;where Self: Sized&rdquo; as well. With this you say: this method does not belong on the list. It exists only for those who know the exact type. After that the rest works again.</p>
 {run('dynok')}
+<h3>What the output shows</h3>
+<p>Two shapes lie in one list, and each one is asked for its area through the telephone list: 3.14 and 4.00. The enlarged circle has a radius of 3, and 3.14159 times 9 is 28.27. For that the exact type was needed, and so it does not go through the list.</p>
+<p>The last line is the proof of what is behind it. A normal reference is 8 bytes, one address. One with <code>dyn</code> is 16: the address of the thing and the address of the telephone list.</p>
 {run('dynbad')}
 {compiler('error E0038: the trait Cloner is not dyn compatible. The note points at duplicate, which returns Self. Add <code>where Self: Sized</code> to that method, or split it into a second trait, and dyn Cloner works again.')}
 {table(['Rule for a dyn compatible trait', 'Why'], [
@@ -216,11 +225,26 @@ K.lesson('dyncompat', 'Which traits can be dyn', f'''
     ['Methods take <code>self</code> through a pointer: <code>&amp;self</code>, <code>&amp;mut self</code>, <code>Box&lt;Self&gt;</code>', 'A call needs to find the data'],
     ['No associated constants, and the trait is not <code>Sized</code>', 'Constants are per type, not per value'],
 ])}
+<h3>What it means in practice</h3>
+<p>If you write a library with a trait, decide at the beginning whether people should be able to put it into mixed lists. If so, keep the main methods simple and put the convenient ones with open types into a second trait, or give them the addition <code>where Self: Sized</code>. The standard library does it this way with <code>Iterator</code>. Only <code>next</code> has to be on the list. <code>map</code>, <code>filter</code> and all the others carry the addition, and so <code>Box&lt;dyn Iterator&lt;Item = u32&gt;&gt;</code> works.</p>
+<p>It is not a disaster if you forget. The compiler says so in the moment in which somebody writes <code>dyn</code>. It is only annoying if by then you have already published it and cannot change it any more.</p>
+<h3>What a call through the list costs</h3>
+<p>Let us calculate once so that nobody is afraid of it. Without <code>dyn</code> the processor knows where it is going and can often put the function directly into the place. With <code>dyn</code> it looks up two addresses first and then jumps. This is about one to two billionths of a second.</p>
+<p>If a list with 10,000 shapes is drawn 60 times per second, these are 600,000 calls per second, thus about one thousandth of a second per second. Nobody notices that. If on the other hand you call it for each of the 8 million pixels of a picture, 60 times per second, then it would be 480 million calls and nearly a whole second. There the decision belongs outside of the loop, once per picture and not once per pixel.</p>
 ''', kw=['dyn compatible', 'object safety', 'E0038', 'where Self: Sized', 'vtable', 'fat pointer', 'trait object'])
 
 K.lesson('blanket', 'Blanket impls and extension traits', f'''
-{talk('A blanket impl gives a trait to every type that meets a bound in one line. The standard library does this for ToString: every type that is Display gets to_string for free. You can do the same with an extension trait: a trait of your own, implemented for types you do not own, so they gain new methods. It is like adding a new button to every phone that has a camera, without opening a single phone. Below, every printable value learns to draw a box around itself, and u32 learns to write rupees the Indian way, with lakhs and crores.')}
+<h3>One rule for everyone who meets the condition</h3>
+<p>At the swimming pool it says: &ldquo;Everyone who can swim 25 metres may use the deep pool.&rdquo; There is no list of names. Whoever can do it is in, even people who were not born when the sign was put up.</p>
+<p>A blanket impl is such a sign. <code>impl&lt;T: Display&gt; Boxed for T</code> means: everything that can be displayed can now also be put in a frame. Numbers, texts, your own types, and those that somebody will write next year.</p>
 {run('blanket')}
+<h3>Frames and rupees</h3>
+<p>The text, the whole number and the decimal number are each given a frame, although nobody has written anything for them individually. The width comes from the number of characters: &ldquo;Thank you&rdquo; has 9, plus one space on each side makes 11 dashes.</p>
+<p>The second half does something different. There a function is added to the type <code>u32</code> that it does not have. <code>125000u32.rupees()</code> gives ₹1,25,000, in groups as they are usual in India: the last three digits together, and after that always two. You have not invented <code>u32</code>, and yet it now has a new ability in your program. This is called an extension trait.</p>
+<p>You know one of these signs already from everyday life. Whoever can do <code>Display</code> gets <code>to_string()</code> for free. This is exactly such a line in the standard library.</p>
+<h3>The rule about whose house it is</h3>
+<p>There is a limit. You may hang a trait on a type if one of the two belongs to you. Your trait on somebody else&rsquo;s type, yes. Somebody else&rsquo;s trait on your type, yes. Somebody else&rsquo;s trait on somebody else&rsquo;s type, no.</p>
+<p>The reason is easy to understand if you think of two neighbours. If two packages could both determine how a list of numbers is displayed, then which one applies in a program that uses both. This is why the rule exists. If you need it nevertheless, wrap the type up in one of your own, <code>struct Prices(Vec&lt;u32&gt;)</code>. This belongs to you, and there you may do anything.</p>
 {deep('sealed traits', '<p>Libraries sometimes want people to use a trait but not implement it, so they can add methods later without breaking anyone. The sealed trait pattern adds a supertrait from a private module: <code>pub trait Shape: private::Sealed</code>. Outside crates cannot name <code>private::Sealed</code>, so they cannot write an impl. The standard library and crates such as tokio use this pattern.</p>')}
 {show('A sealed trait', """mod private {
     pub trait Sealed {}
@@ -235,18 +259,46 @@ impl private::Sealed for Inr {}
 impl Currency for Inr {
     fn symbol(&self) -> &'static str { "₹" }
 }""", {5: 'Only types that also implement the private Sealed trait can implement Currency.', 10: 'Inside this crate we can, outside crates cannot.'})}
+<h3>When this goes too far</h3>
+<p>A sign for everyone is powerful, and it cannot be taken back. If you have written <code>impl&lt;T: Display&gt; Boxed for T</code>, you can no longer write a special version for one single type, because it is already included. The compiler then reports E0119, two rules for the same case. So think about whether it should really apply to everyone or only to the five types that you have in mind.</p>
+<h3>Where you meet these signs</h3>
+<p>If you add certain packages, functions suddenly appear on familiar things. With <code>itertools</code> every iterator can do forty more things, such as <code>join</code> or <code>sorted</code>. With <code>rayon</code> every list has <code>par_iter</code> and calculates on all cores. Behind this there is in each case an extension trait with a sign for everyone.</p>
+<p>This is also the reason why there is always a line <code>use itertools::Itertools;</code> or <code>use rayon::prelude::*;</code> at the top. The licence has to be in the room, as in chapter 2.3. If you copy an example and only this line is missing, the function is not found, and the package seems to be broken.</p>
 ''', kw=['blanket impl', 'extension trait', 'ToString', 'Display', '?Sized', 'sealed trait', 'Indian number format'])
 
 K.lesson('gat', 'Generic associated types', f'''
-{talk('Normal iterators hand out items that do not borrow from the iterator itself. Sometimes you want to lend: hand out a window into your own buffer, then reuse the same buffer for the next one, the way a library lends the same book to one reader after another. The item type then needs a lifetime that comes from each call to next. Generic associated types, stable since Rust 1.65 in November 2022, let an associated type take its own generic parameters, so Item can be written as Item with a lifetime.')}
+<h3>The magnifying glass on the newspaper</h3>
+<p>You have a magnifying glass that you push along a newspaper. At each moment you see a piece. What you see belongs to the newspaper, and it is only there as long as the glass stays where it is. You cannot have two pieces at the same time in one glass.</p>
+<p>An ordinary iterator hands out things that you can keep. It gives you the first one, the second one, and you can put both next to each other. For the magnifying glass that is not right. There the next one may only come when you have let go of the last one.</p>
 {run('gat')}
+<h3>Following the window</h3>
+<p>The memory has five numbers, and the window is three wide. The first is 1, 2, 3, and the first number in it is multiplied by ten: 10, 2, 3, together 15. The window moves on by one: 2, 3, 4 becomes 20, 3, 4, together 27. Then 30, 4, 5, together 39. In the end all three changes are in the memory.</p>
+<p>If you could hold two windows at the same time, then the 2 would be in both, and both would be allowed to change it. This is exactly what the rule from chapter 1.2 forbids. So the type of what comes out has to say: valid until the next call. For this the type in the trait gets a lifetime of its own, <code>type Item&lt;'a&gt;</code>. This is called a generic associated type, or GAT for short.</p>
 {mem('Each window is a mutable borrow of <code>w</code>. The borrow ends at the end of the loop body, so the next call to next can borrow <code>w</code> again. A normal Iterator cannot do this, because its Item has no link to the borrow of the iterator.')}
+<h3>Whether you need this</h3>
+<p>Rarely when writing. It came in version 1.65, after years of discussion, and it is aimed at people who build libraries: reading files line by line into the same memory, database rows, images in strips.</p>
+<p>It is about saving memory. If you read a file with 10 million lines and each line gets its own text, those are 10 million rentals. If all of them are read one after the other into the same text, there is one. At 50 billionths of a second each, this is half a second. You will meet the name in documentation, and then you should know what it is about: something is only lent until the next one comes.</p>
+<p>For your own work there is a simple way without it. <code>slice.chunks_mut(3)</code> gives you pieces that do not overlap, and those you may all have at the same time.</p>
+<h3>Why an ordinary iterator does not have this</h3>
+<p>One might ask why the normal <code>Iterator</code> was not built that way from the beginning. The answer is that both have their price. Because an ordinary iterator hands out things that you may keep, <code>collect</code> works: all of them lie next to each other in a list. With the magnifying glass there can be no <code>collect</code>, since it would have to hold a hundred views at the same time.</p>
+<p>So it is not a better version but another agreement. The first says: here, take it. The second says: look, but give it back before you want to see the next one.</p>
 ''', kw=['GAT', 'generic associated types', 'lending iterator', 'Rust 1.65', 'type Item<\'a>', 'where Self: \'a'])
 
 K.lesson('modern', 'async fn in traits, upcasting and Any', f'''
-{talk('Three newer features remove old workarounds. Since Rust 1.75, a trait method can be async fn or return impl Trait, so each type can pick its own iterator or future, without boxing. Since Rust 1.86, a trait object can be upcast to a supertrait object: a dyn Pet can be passed where a dyn Animal is expected. And the Any trait lets you ask a trait object at run time what concrete type it really holds, like checking the label on a parcel before opening it.')}
+<h3>The menu with &ldquo;dish of the day&rdquo;</h3>
+<p>On the menu it says &ldquo;dish of the day&rdquo;. You know that it is a meal and that you can eat it. What precisely it is, the kitchen decides, and every restaurant decides it differently.</p>
+<p><code>fn ids(&amp;self) -&gt; impl Iterator&lt;Item = u32&gt;</code> in a trait is this line on the menu. Each type that fulfils the trait may give back its own kind of iterator, and the caller only knows that it is one.</p>
 {run('asynctrait')}
+<h3>The menu with two prices</h3>
+<p>The menu has three numbers. For the first two there is a price, 20 and 35, and for the third there is none.</p>
+<p><code>price</code> is an <code>async</code> function. This means that the answer may come later, for example since a database is asked. Until version 1.75 it was not allowed to stand in a trait, and one had to use an additional package. Now it works directly. The small function <code>block_on</code> at the bottom is only there to have a complete example without a large package. You will learn what it does in the chapter on async. Here it is enough to know: it asks until the answer is there.</p>
+<p>One gap has remained. Such a trait does not fit behind <code>dyn</code>, for the answer is of a different size each time. If you need that, there is still the additional package, which puts every answer into a box.</p>
 {run('upcast')}
+<h3>From pet to animal</h3>
+<p>A dog is a pet, and every pet is an animal. If somebody needs an animal, then you may give them your pet. That sounds natural, but with <code>dyn</code> it was not possible for a long time, because the two telephone lists are different ones. Since version 1.86 the compiler does the change by itself. <code>speak(&amp;*p)</code> takes a pet and passes on an animal.</p>
+<p>The second part goes in the opposite direction, from the general to the exact. <code>Any</code> is a box about which one knows nothing. With <code>downcast_ref::&lt;i32&gt;()</code> you ask: is it perhaps a whole number. With 5 yes. With &ldquo;chai&rdquo; no, but it is a text. The third one, 2.5, is neither, and so it says &ldquo;something else&rdquo;.</p>
+<h3>Any is an emergency exit</h3>
+<p>If you find that you ask three times in a row whether it might be this or that, then you are building an enum by hand, and without the compiler helping you. Take a real enum. <code>Any</code> is right where you truly cannot know what others will put in: a system for plugins, or the text of a crash. You remember that <code>panic!</code> can carry anything, and this is why there it is a <code>Box&lt;dyn Any&gt;</code>.</p>
 {versus('Which tool for which job', ['Need', 'Use', 'Since'], [
     ['A method that returns some iterator', '<code>fn ids(&amp;self) -&gt; impl Iterator</code>', 'Rust 1.75'],
     ['An async method in a trait', '<code>async fn</code> in the trait', 'Rust 1.75'],
@@ -254,18 +306,34 @@ K.lesson('modern', 'async fn in traits, upcasting and Any', f'''
     ['Find the concrete type behind dyn', '<code>Any::downcast_ref</code>', 'Rust 1.0'],
     ['An async trait used as dyn', 'The async-trait crate or boxing the future by hand', 'Still needed'],
 ], 'async fn in traits is not dyn compatible yet, so plugins that need dyn still box their futures.')}
+<h3>Choosing the simplest one</h3>
+<p>You now know quite a few tools for the same purpose, and the temptation is great to use them all. The order in which you should try them is this. First an ordinary function. Then an enum, if there are several kinds. Then a trait with a condition, if others are to join in. Then <code>dyn</code>, if they are to lie in one list. Only then the things from this chapter.</p>
+<p>You can tell a good design by the fact that somebody who has been learning Rust for three months can use it. The complicated part may be on the inside. On the outside there should be a function whose name says what it does.</p>
 ''', kw=['async fn in traits', 'RPITIT', 'impl Trait in traits', 'Rust 1.75', 'trait upcasting', 'Rust 1.86', 'Any', 'downcast_ref', 'async-trait'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>A second example: the choir sheets in Gjirokastër</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Besnik looks after the sheet music for five choirs in a town in the south of Albania. Every choir has its music in a different form. One has photos of old sheets, one has files from a notation program, one has only texts with chords above them.</p>
+<p>Besnik wants to have one program for all of them. So there is a trait <code>Song</code> with <code>title()</code>, <code>pages()</code> and <code>print()</code>. All three fit on the telephone list, and the songs of all five choirs lie in one <code>Vec&lt;Box&lt;dyn Song&gt;&gt;</code>. 340 pieces, sorted by title.</p>
+<p>Then one choir wishes for a function to move a song up or down by a few notes. This is only possible with the files from the notation program. Besnik first writes <code>fn transposed(&amp;self, steps: i32) -&gt; Self</code> into the trait. At once the whole list stops working: the trait can no longer be used with <code>dyn</code>. The message says why, since it gives back <code>Self</code>.</p>
+<p>There are two ways. With <code>where Self: Sized</code> it would work, but then nobody could call it from the list, and the choir wants precisely that. The other is to make it give back a box: <code>fn transposed(&amp;self, steps: i32) -&gt; Option&lt;Box&lt;dyn Song&gt;&gt;</code>. The size of a box is known. And the <code>Option</code> says honestly that a photo cannot be moved up.</p>
+<p>Later there is a sign for everyone. Every song that can tell its title and its number of pages should also get a cover sheet. So <code>impl&lt;T: Song + ?Sized&gt; Cover for T</code>, written once, and all three kinds have it. When a sixth choir joins with recordings instead of sheets, it gets the cover without anyone doing anything.</p>
+<p>Besnik once also tries to find out with <code>Any</code> which kind of song it is. After two evenings there are four places with the question &ldquo;is it a photo&rdquo;. It goes out again. In its place there is a function in the trait, <code>can_be_edited()</code>, and every kind answers for itself.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>A trait object is a data pointer plus a vtable pointer. Not every trait can be dyn.</p>',
     '<p>Fix dyn errors with <code>where Self: Sized</code>. Add methods to many types with a blanket impl or an extension trait.</p>',
     '<p>Lending iterators with GATs, async fn and impl Trait in traits, trait upcasting and Any.</p>',
     '<p>Design library traits: seal them, keep them dyn compatible where plugins need it, and use the API guidelines on naming and coherence.</p>')}
+<h3>A wrong belief: advanced code uses advanced features</h3>
+<p>If you look into good libraries, you will find surprisingly simple things in them. Ninety out of a hundred traits have two or three methods, no type of their own with a lifetime, no tricks. The things in this chapter are there because in a few places they make something possible that would not work otherwise.</p>
+<p>If you see your own code and have the feeling that you are proud of a line, read it again tomorrow. If you then have to think for longer than ten seconds, there is usually a simpler one.</p>
 {files('Three tasks: a shout() extension trait, adding up values hidden behind dyn Any, and a blanket describe() for every Debug type.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: look for two signs in your surroundings that apply to everyone who meets a condition, such as &ldquo;children under six travel free&rdquo;. Then look for a list with names. Think about what happens in each case when somebody new comes along. The first works by itself, and with the second somebody has to write something down. This is the difference between a blanket impl and many single ones.</p>
 {recap([
     '<b>dyn compatible</b> traits: no Self returns or generic methods in the vtable. <code>where Self: Sized</code> leaves a method out.',
     '<b>Blanket impls</b> give a trait to every type with a bound. <b>Extension traits</b> add methods to types you do not own.',

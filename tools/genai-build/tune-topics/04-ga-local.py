@@ -73,7 +73,9 @@ print(out[0]["generated_text"][-1]["content"])'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('open', 'Open weight models', f'''
-{talk('Some companies keep their best models behind an API: you send text and get text back, but you never see the model. Others publish the weights, the trained numbers, so anyone can download the model and run it on their own computer. These are called open weight models. Meta’s Llama, Mistral, Alibaba’s Qwen, Google’s Gemma, DeepSeek, Microsoft’s Phi and OpenAI’s gpt-oss, released in August 2025, are well known examples. Open weight is not always open source. The Open Source Initiative’s definition from October 2024 also asks for enough information about the training data and code to rebuild the model, which most releases do not give. Licences differ too: Qwen3, gpt-oss and Mistral 7B use Apache 2.0, DeepSeek-R1 and Phi-4 use MIT, while Llama and Gemma have their own terms with some limits. Always read the licence before using a model in a product.')}
+<h3>The recipe, the cake and the bakery</h3>
+<p>There are three ways of getting a chocolate cake. You go to the bakery and buy a slice. You never find out what is in it, and if the bakery closes, there is no cake. Or somebody gives you a whole cake. You can cut it, freeze it, put cherries on it, eat it at three in the morning. But how it was made you do not know. Or you get the recipe with all the ingredients and can bake it yourself.</p>
+<p>Models through an interface are the bakery. Open weight models are the whole cake. The numbers of the finished model are on the internet, you download them, and from then on they belong to you. Really open source would be the recipe, with a list of all the texts that it has read. This happens rarely.</p>
 {wwh('An open weight model is one whose trained weights you can download and run yourself.',
      'For privacy, offline use, control over versions, fine tuning, and lower cost at high volume.',
      'Download weights from Hugging Face or a tool like Ollama, often in a quantized form, and run them on a GPU, a Mac or even a CPU.')}
@@ -81,42 +83,90 @@ K.lesson('open', 'Open weight models', f'''
     ['Llama 3 and 4', 'Meta', 'Llama community licence with limits'],
     ['Qwen3', 'Alibaba', 'Apache 2.0'],
     ['Mistral 7B and others', 'Mistral AI', 'Apache 2.0 for many, others differ'],
-    ['Gemma 3', 'Google', 'Gemma terms of use'],
+    ['Gemma 4 (April 2026)', 'Google', 'Apache 2.0. Gemma 3 and older: Gemma terms of use'],
     ['DeepSeek-V3 and R1', 'DeepSeek', 'MIT for R1'],
     ['Phi-4', 'Microsoft', 'MIT'],
     ['gpt-oss-20b and 120b', 'OpenAI', 'Apache 2.0']])}
+<h3>Reading the label on the cake</h3>
+<p>Look at the third column of the table, not only at the names. Apache 2.0 and MIT mean: do what you like with it, in your shop too. Others have conditions of their own. With Llama there is, among other things, a limit for very large companies. Google changed over with Gemma 4 in April 2026. Before that it had rules of its own, since then it is Apache 2.0.</p>
+<p>This sounds like something for lawyers. But if you build a product on a model and after a year somebody reads the licence, it can be an expensive day. It takes ten minutes. The licence is on the model&rsquo;s page, and what counts is the one for precisely this version.</p>
 {versus('API model', 'Open weight model on your machine', [
     ['Quality', 'Usually the strongest models', 'Good and improving, often a step behind'],
     ['Privacy', 'Data goes to the provider', 'Data never leaves your machine'],
     ['Cost', 'Pay per token', 'Pay for hardware and power'],
     ['Work', 'Almost none', 'Setup, updates, scaling and security are yours']])}
+<h3>When your own cake is worth it</h3>
+<p>If the texts must not leave the house. Patients&rsquo; files, contracts, a diary. This is the best reason of all.</p>
+<p>If there is no internet. On a ship, in a mine, in a village where the line fails every day.</p>
+<p>If it is a great deal and always the same. A machine that runs day and night costs the same whether it does one thing or a million.</p>
+<p>And if you want to be sure that it is still there tomorrow in the same form. An online model gets replaced at some point. The file on your disk does not.</p>
+<p>The reasons against it are just as honest. The very best models are not among them. You have to look after everything yourself. And for a hundred questions a day an interface costs a few cents, while the graphics card costs 1,500 dollars and hums.</p>
+<h3>What it costs, worked out honestly</h3>
+<p>Take a small law office with 400 letters a day. Each has 3,000 tokens going in and 500 out. That is 1.2 million in and 0.2 million out per day. With a small online model at 0.10 and 0.50 dollars per million this is 22 cents a day, so about five dollars a month.</p>
+<p>The graphics card costs 1,500 dollars, and the electricity perhaps 15 a month. In terms of money the own machine never catches up here. The office buys it all the same, because in the letters there are divorces, debts and names. This is a good reason. It is only not a cheap one.</p>
+<p>So say honestly to yourself which reason it is. Whoever says &ldquo;to save money&rdquo; should have calculated it. Whoever says &ldquo;because of the data&rdquo; does not need to calculate at all.</p>
 ''', kw=['open weight', 'open source AI definition', 'Llama', 'Qwen', 'Mistral', 'Gemma', 'DeepSeek', 'Phi', 'gpt-oss', 'licence', 'Apache 2.0', 'MIT'])
 
 K.lesson('quant', 'Quantization: making models smaller', f'''
-{talk('A model with 8 billion weights stored at 16 bits needs about 16 gigabytes, more than most laptops have for a GPU. Quantization stores each weight with fewer bits, such as 8 or 4, by rounding to a small set of levels with a shared scale. A 4 bit model is about a quarter of the size, and usually loses only a little quality. Several formats exist. GGUF is the file format of llama.cpp and Ollama, with types such as Q4_K_M and Q8_0. GPTQ and AWQ are popular 4 bit methods for GPUs, and bitsandbytes does on the fly quantization in Transformers. Use the animation to see whether a model fits your GPU.')}
+<h3>Packing for a cabin bag</h3>
+<p>You are flying with hand luggage only. 16 kilos lie on the bed, 8 are allowed. You could leave half of it at home. Or you take the thin jumper instead of the thick one, the small tube instead of the large one, the paperback instead of the hardback. Everything is still there. Only in a lighter version.</p>
+<p>This is what quantization does with a model. No number is thrown away. Each is written down more briefly.</p>
 {viz('gaquant')}
+<h3>Will it fit</h3>
+<p>Eight billion numbers. With 16 bits each takes 2 bytes, so 16 gigabytes. With 8 bits 8. With 4 bits 4.</p>
+<p>The animation shows how the six example numbers jump onto the nearest line. 0.12 moves a bit, −0.07 too. Then it adds up: 4.0 gigabytes for the numbers, plus a fifth for everything else that is needed while running. 4.8. Your graphics card has 8. It fits, and 3.2 are still free for long texts.</p>
+<p>Set it to 16 bits: 19.2, does not fit. A model with 70 billion with 4 bits: 42. For this you need something large even in the light version.</p>
 {run('quant')}
-{run('mem')}
+<h3>Looking at the rounding</h3>
+<p>Six weights. With 8 bits there are 255 lines. The largest number is 0.91, so the lines are 0.0072 apart. 0.12 is stored as 17, and 17 × 0.0072 is 0.122. The largest error of all six is 0.002. One does not notice it.</p>
+<p>With 4 bits there are only 15 lines, and they are 0.13 apart. 0.12 becomes 1, so 0.13. 0.33 becomes 3, so 0.39. The largest error is 0.060. That is a lot for one single number. For the whole model it is astonishingly little, since the errors go in all directions and largely cancel each other out.</p>
+<p>But look at −0.07. It becomes −0.13, nearly double. This happens to the small numbers if a single large one stretches the whole ruler. This is why the good methods take a ruler of its own for each little group of 32 or 64 numbers. Then one outlier spoils only its neighbours.</p>
 {eq('memory &asymp; parameters &times; bits / 8 &times; 1.2')}
+{run('mem')}
+<h3>The table for your purse</h3>
+<p>3B with 4 bits: 1.9 gigabytes, runs on a telephone. 8B: 4.9, on an ordinary laptop with a graphics card. 27B: 16.2, on a large gaming card. 70B: 42, on two of these or a well-equipped Mac.</p>
+<p>Learn the rule of thumb by heart. With 4 bits: half the number of billions in gigabytes, and a fifth on top. 14B: 7, plus 1.4, is 8.4.</p>
+<h3>The names on the files</h3>
+<p>Q4_K_M, Q8_0, Q5_K_S. The number after the Q is the bits. The rest says how cleverly it was rounded. Take Q4_K_M if you do not want to think about it. If there is room, Q5 or Q8. Below 4 rather take a smaller model with 4 bits than a larger one with 2. A complete small dictionary is better than a large one in which every second letter is missing.</p>
 {note('Quantization makes the model smaller and faster but a little less accurate. Very low bits, such as 2 or 3, can hurt quality a lot, especially for small models. Test on your own task.', 'tip')}
+<h3>Why the model does not get confused by it</h3>
+<p>It is surprising that one may round so roughly. Think of a large choir. If a single singer is a little out of tune, nobody hears it. If 4,000 of them are each a tiny bit off, some too high and some too low, then together one still hears the right note, only a bit softer at the edges.</p>
+<p>In a layer thousands of products are added up for each result. One was rounded up, the next one down. In the sum most of this cancels out. The errors only become a problem if they all go in the same direction, or if one single voice is so loud that everything else depends on it. The good methods look for these loud voices beforehand and treat them with care.</p>
 ''', kw=['quantization', 'GGUF', 'Q4_K_M', 'GPTQ', 'AWQ', 'bitsandbytes', '4 bit', '8 bit', 'memory estimate'])
 
 K.lesson('run', 'Run a model on your own computer', f'''
-{talk('The easiest way to start is Ollama. Install it, type one command, and it downloads a quantized model and starts chatting. It also runs a small web server on your computer at port 11434, so your own programs can call the model, and a Python library makes that one function call. LM Studio does the same with a friendly window, and llama.cpp is the fast engine underneath many of these tools. On a Mac with Apple silicon, the GPU shares the main memory, so a 16 gigabyte Mac can run models that a 16 gigabyte laptop GPU could not. On a plain CPU, small models still work, only slower. Speed depends mostly on memory bandwidth, because every new token reads all the weights once.')}
+<h3>A model in the kitchen</h3>
+<p>Switch off the internet. Really, pull the plug out. Then ask your computer, &ldquo;How do I get a red wine stain out of a tablecloth?&rdquo; and it answers. The first time this is a strange feeling. Nobody is at the other end. It is only the fan that gets louder.</p>
+<p>It takes ten minutes to get there.</p>
 {setup('Ollama on Windows, macOS or Linux', [
     ['Install', 'Download from ollama.com, or on Linux run the install script shown on the site.'],
     ['First chat', '<code>ollama run llama3.2</code> downloads a 3B model of about 2 GB and opens a chat. Type /bye to leave.'],
     ['More models', '<code>ollama pull qwen3:8b</code>, then <code>ollama list</code> to see what you have.'],
     ['From Python', '<code>pip install ollama</code>, then run the program below while Ollama is running.'],
     ['LM Studio', 'Prefer windows and buttons: install LM Studio, search a model, download a GGUF file and chat.']])}
+<h3>What happens in the background</h3>
+<p>Ollama does three things. It fetches the model, in the compressed version, two gigabytes. It starts it, on the graphics card if there is one, otherwise on the processor. And it opens a small door on your computer, number 11434, through which other programs can ask.</p>
+<p>This door is the clever part. Your own programs talk to it just as they would to a large provider. If you change over later, you only change one line. By the way, the door is open only to your own computer. Leave it like this. Whoever opens it to the internet gives a stranger a free model, and their electricity bill to themselves.</p>
 {api('local_chat.py', OLLAMA, {1: 'The Ollama Python library talks to the local server.', 3: 'chat sends messages, like a cloud API.', 4: 'Any model you have pulled.', 7: 'The answer text.'})}
 {api('chat.sh', CURL, {1: 'The same call over plain HTTP to port 11434.', 4: 'Ask for one complete answer instead of a stream.'}, lang='bash')}
 {api('hf_chat.py', HF, {3: 'Downloads the model from the Hugging Face Hub the first time.', 5: 'Messages in, generated chat out.', 6: 'The last message is the model’s reply.'})}
+<h3>Three ways to the same answer</h3>
+<p>The first program uses the package, five lines. The second shows that it is nothing but an ordinary web request. You can make it from any language. With stream set to false the answer comes in one piece.</p>
+<p>The third does without Ollama and uses the library Transformers directly. It is more laborious and needs more memory, but you can look inside and change things. For trying out take the first. For learning, the third.</p>
 {run('speed')}
+<h3>Why it is as fast as it is</h3>
+<p>For each new word the whole model has to be read once from the memory. All of it. With 4.1 gigabytes and a memory that manages 60 per second, that makes about 15 times a second. More is not possible, however good the processor is. An Apple M3 Pro with 150: 37. A large graphics card with 1,008: 246.</p>
+<p>It is like a clerk who has to leaf through the complete file from the first page to the last before each word. It is of little use if they can think faster. They have to be able to leaf faster.</p>
+<p>15 words a second is roughly twice as fast as you read. For one person that is wonderful. If ten people want something at the same time, it is too little. And if you only remember one thing about buying a computer for this: not the processor, not the number of cores. The speed of the memory, and how much of it there is.</p>
+<h3>The first evening and what usually happens</h3>
+<p>The first answer takes twenty seconds, and you think that something is broken. It is not. The model is being loaded from the disk into the memory. From the second one on it is quick. If you leave it alone for a while, it is cleared away again.</p>
+<p>If everything is very slow, one word every two seconds, then it did not fit on the graphics card, and a part has landed in the ordinary memory. Take the next smaller one. A small model that fits is nearly always nicer than a large one that crawls.</p>
+<p>And if it forgets what you said ten minutes ago, then the window is set too small. Many programs begin with a few thousand tokens in order to save memory. One can raise this, and it costs memory, since each token leaves something behind. You will calculate this precisely in the chapter on serving.</p>
 ''', kw=['Ollama', 'ollama run', 'LM Studio', 'llama.cpp', 'local LLM', 'port 11434', 'Hugging Face pipeline', 'Apple silicon', 'memory bandwidth', 'tokens per second'])
 
 K.lesson('choose', 'Choosing an open model', f'''
-{talk('Pick the smallest model that does your task well. Start with what fits your hardware, then test two or three candidates on your own examples, not only on public leaderboards, which can be gamed. Look at the languages the model was trained on: for Hindi, Tamil or Bengali, check models and teams that focus on Indian languages, such as AI4Bharat and Sarvam AI. Check the context length, whether it supports tool calling, and the licence. Mixture of experts models such as Mixtral or gpt-oss-120b have many weights but use only some for each token, so they run faster than their size suggests but still need memory for all weights.')}
+<h3>Trying on shoes, not reading about them</h3>
+<p>There are lists on the internet of which model is the best. They change every week. They are like lists of the best shoes. There is nobody on them who has your feet.</p>
 {steps('A quick model pick', [
     'Set your hardware limit: GPU or Mac memory.',
     'Shortlist 2 or 3 models that fit at 4 or 8 bit.',
@@ -124,11 +174,22 @@ K.lesson('choose', 'Choosing an open model', f'''
     'Run 30 of your real tasks on each and score them.',
     'Measure speed in tokens per second on your machine.',
     'Pick the smallest model that passes.'])}
+<h3>Going through it once</h3>
+<p>A small library in a town wants something that suggests books. The computer has a card with 12 gigabytes. So with 4 bits at most about 14B.</p>
+<p>It should speak Marathi. This throws out more candidates than anything else. Many models can say &ldquo;hello&rdquo; in 30 languages and tell a joke in three. For Indian languages there are teams that work on precisely this, such as AI4Bharat or Sarvam. Ask each candidate for ten sentences, and have them read by somebody who speaks it at home.</p>
+<p>Three are left. The librarian writes down 30 real requests. &ldquo;Something like Agatha Christie, but not so much blood.&rdquo; She gives each answer 0, 1 or 2 points. One gets 51, one 48, one 33. The one with 48 is half as large and answers twice as quickly. She takes this one.</p>
+<h3>Models with many experts inside</h3>
+<p>There is a kind of which you should know what it means: mixture of experts. The model has, let us say, 16 departments, and for each word only two of them work. So it is fast, since only a part has to be leafed through. But all 16 have to be in the building. It is as fast as a small one and needs as much room as a large one. On a Mac with a lot of memory this is ideal. On a small graphics card it does not fit in at all.</p>
+<h3>Distrust round numbers</h3>
+<p>Sometimes a new model is right at the top of a list and turns out to be mediocre when one uses it. It may be that the questions on the list were in its reading matter. Nobody has to have cheated. The internet is full of these questions. This is why your 30 are worth more. Do not put them on the internet.</p>
 {lab('Local model bake off', 'Install Ollama and pull three small models, for example llama3.2, qwen3:4b and gemma3:4b. Write ten questions from your own studies, including two in an Indian language you know. Ask each model, score the answers from 0 to 2, and time each answer. Write which model you would keep and why.')}
+<h3>Writing down why</h3>
+<p>When you have decided, write four lines. Which model, with its exact name and the version. Where the file came from, and on which day. Which licence it had on that day. And how many points it got with your 30 questions.</p>
+<p>This looks like office work. In half a year somebody will ask why it is precisely this one, whether one may use it in the shop, and whether the new one is better. Then you take out the sheet, let the new one answer the same 30 questions, and have an answer by lunchtime. Without the sheet you begin from the beginning.</p>
 ''', kw=['choosing a model', 'leaderboards', 'Indian languages', 'AI4Bharat', 'Sarvam AI', 'mixture of experts', 'context length'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs a model with Ollama and chats offline. A student calls a local model from Python and estimates memory. A professional picks models by licence, language and tests, chooses quantization, and serves them for a team. An expert runs open models at scale with vLLM, fine tunes and quantizes them, and decides when open beats API.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Open weight models run on your own computer. Ollama makes it one command.</p>',
     '<p>Memory = parameters &times; bits / 8, plus extra. Call local models from Python or HTTP.</p>',
@@ -136,9 +197,23 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Serving with vLLM, fine tuned and quantized fleets, total cost against APIs.</p>')}
 {grow('Run a local model.', 'Choose and size models.', 'Run open models for an organisation.')}
 {see('genai', 'ga-serve', 'Serving at scale', 'Production 2.2 covers vLLM, batching and GPU serving for many users.')}
+<h3>A second example: the lighthouse of Mr Halvorsen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On a small island off the coast of Norway Mr Halvorsen looks after a lighthouse and a weather station. There is internet if the weather is good. In a storm there is none. In a storm he would need it most.</p>
+<p>His daughter had shown him an assistant that is somewhere in a data centre. He liked it. &ldquo;What does this error light on the pump mean?&rdquo; It knew. Then came the storm in January. The pump stopped, the light was on, and on the screen it said, &ldquo;No connection.&rdquo; He repaired it by candlelight with a manual from 1988.</p>
+<p>&ldquo;You need one that lives with you,&rdquo; says his daughter. She comes in spring with a laptop. The good model is far too large, 140 gigabytes. The laptop has 8. She shows him a table. &ldquo;We take a smaller one, and then we press it together.&rdquo; &ldquo;Does it get stupid from that?&rdquo; &ldquo;A bit less exact. Like a photocopy.&rdquo; They try three of them. The first answers in Danish. The second is quick and talks nonsense about pumps. The third takes its time and is right 26 times out of 30. Mr Halvorsen wrote the 30 questions himself, in winter, from his logbook.</p>
+<p>There is one sentence in the small print of the second one that he does not like: &ldquo;not for commercial use&rdquo;. He sells fish on the side. &ldquo;Then it would not have been that one anyway.&rdquo;</p>
+<p>The laptop makes two words per second. It drives him mad. His daughter explains it to him: it has to read the whole book for each word. He nods. &ldquo;And if I read quicker?&rdquo; &ldquo;Then you need a quicker memory.&rdquo; She finds him a used Mac with 16 gigabytes. Now it is as fast as he can read.</p>
+<p>In November a cutter calls on the radio, the pump on board is failing, no internet out there either. Mr Halvorsen types and reads aloud. &ldquo;It says that you should first check the fuse behind the grey flap.&rdquo; A crackle. &ldquo;There is no grey flap here.&rdquo; He looks at the screen for a while, switches it off, and explains it to them from memory.</p>
+<p>In the evening he writes it into the logbook as number 31.</p>
+<p>His neighbour on the mainland asks him why he does not simply use the big one, it is so much cleverer. &ldquo;When it is there,&rdquo; says Mr Halvorsen, &ldquo;I do use it.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If it runs locally, it is automatically safe and private.&rdquo; Your texts do stay at home, that is true. But a program that you have downloaded from somewhere is still a program from a stranger. Fetch models from the maker&rsquo;s page and not from &ldquo;BestModel-FREE-uncensored&rdquo;. Take file formats that contain only numbers, such as safetensors or GGUF. And if you give your local model tools, then an instruction hidden in a letter is just as dangerous as with a large one. Often more so, since small models are easier to talk round.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Find out how much memory your computer has, and whether it has a graphics card, and how much memory that has. Work out with the rule of thumb what the largest model is that fits in with 4 bits. Then look up the speed of your memory and calculate how many words per second you may expect at most.</p>
+<p>If you want, install it and check whether you were right. Nearly everybody gets a little less than calculated. Think about where the rest has gone.</p>
 {recap([
     '<b>Open weight</b>: download and run the weights. Not always open source. Licences differ: Apache 2.0, MIT, or custom.',
     '<b>Quantization</b>: fewer bits per weight. Memory &asymp; parameters &times; bits / 8 &times; 1.2. GGUF, GPTQ, AWQ, bitsandbytes.',

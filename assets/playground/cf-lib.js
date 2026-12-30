@@ -244,6 +244,148 @@
     $ty() { return T('StringBuilder'); }, $is(n) { return n === 'StringBuilder' || n === 'CharSequence' || n === 'StringBuffer'; },
     $str() { return this.s; }, $short() { return JSON.stringify(this.s); }
   });
+  /* ===== StringJoiner (Java) ===== */
+  const SJP = proto(Base, {
+    $ty() { return T('StringJoiner'); }, $is(n) { return n === 'StringJoiner'; },
+    $str() { return !this.parts.length && this.empty !== null ? this.empty : this.pre + this.parts.join(this.sep) + this.suf; }, $short() { return JSON.stringify(this.$str()); }
+  });
+  /* ===== java.util.zip.CRC32 ===== */
+  const CRCP = proto(Base, { $ty() { return T('CRC32'); }, $is(n) { return n === 'CRC32' || n === 'Checksum'; }, $str() { return 'CRC32'; }, $short() { return 'CRC32'; } });
+  function crcMethod(I, o, id, args) {
+    const one = b => { let c = (o.crc ^ b) & 255; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; o.crc = ((o.crc >>> 8) ^ c) >>> 0; };
+    switch (id) {
+      case 'update': if (args[0] instanceof Arr) { const a = args[0].a, from = args.length > 1 ? toNum(args[1]) : 0, n = args.length > 2 ? toNum(args[2]) : a.length; for (let i = from; i < from + n; i++) one(a[i] & 255); } else one(toNum(args[0]) & 255); return R(undefined, TY.void);
+      case 'getValue': return R(BigInt((o.crc ^ 0xFFFFFFFF) >>> 0), TY.long);
+      case 'reset': o.crc = 0xFFFFFFFF; return R(undefined, TY.void);
+    }
+    return NONE;
+  }
+  /* ===== bytes in Java: MessageDigest, Mac, HexFormat, ByteBuffer, Base64, ByteArrayOutputStream, and BigInteger ===== */
+  const NL = () => { const b = (typeof self !== 'undefined' ? self : globalThis).BBNODE; if (!b) throw new CF.CompileError('This part of Java is not loaded here'); return b; };
+  const u8 = (a, from, to) => Uint8Array.from(a.a.slice(from === undefined ? 0 : from, to === undefined ? a.a.length : to), b => Number(b) & 255);
+  const byteArr = u => R(new Arr(Array.from(u, b => b > 127 ? b - 256 : b), T('byte')), T('byte', { dim: 1 }));
+  const JXP = proto(Base, { $ty() { return T(this.jx); }, $is(n) { return n === this.jx; },
+    $str() { return this.jx === 'BigInteger' ? String(this.v) : this.jx === 'ByteArrayOutputStream' ? NL().Buffer.from(this.b).toString() : this.jx; }, $short() { return this.$str(); },
+    $eq(o) { return !!o && o.jx === this.jx && (this.jx === 'BigInteger' ? o.v === this.v : o === this); }, $hash() { return Number(BigInt.asIntN(32, this.v || 0n)); }, $cmp(o) { return this.v < o.v ? -1 : this.v > o.v ? 1 : 0; } });
+  const jx = (name, f) => R(mk(JXP, Object.assign({ jx: name }, f)), T(name));
+  const big = v => jx('BigInteger', { v });
+  const JX_NEW = {
+    SecretKeySpec: (I, a) => jx('SecretKeySpec', { key: u8(a[0]), alg: a[1] }),
+    ByteArrayOutputStream: () => jx('ByteArrayOutputStream', { b: [] }),
+    BigInteger: (I, a) => {
+      if (typeof a[0] === 'string') { const r = a[1] ? toNum(a[1]) : 10; let v = 0n; for (const c of a[0].replace(/^[-+]/, '')) { const d = parseInt(c, r); if (Number.isNaN(d)) throw I.ex('NumberFormatException', `For input string: "${a[0]}"`); v = v * BigInt(r) + BigInt(d); } return big(a[0][0] === '-' ? -v : v); }
+      const b = a[0] instanceof Arr ? a[0] : a[1]; let v = 0n; for (const x of u8(b)) v = (v << 8n) | BigInt(x);
+      return big(a[0] instanceof Arr && b.a[0] < 0 ? v - (1n << BigInt(8 * b.a.length)) : a[0] === -1 ? -v : v);
+    }
+  };
+  function jxStatic(I, ns, id, a) {
+    switch (ns + '.' + id) {
+      case 'MessageDigest.getInstance': case 'Mac.getInstance': if (!/^(Hmac)?(MD5|SHA-?1|SHA-?256)$/i.test(a[0])) throw I.ex('NoSuchAlgorithmException', a[0] + ' is not available in the playground'); return jx(ns, { alg: a[0], b: [] });
+      case 'MessageDigest.isEqual': return R(a[0].a.length === a[1].a.length && a[0].a.every((x, i) => x === a[1].a[i]), TY.bool);
+      case 'HexFormat.of': return jx('HexFormat', {});
+      case 'ByteBuffer.wrap': return jx('ByteBuffer', { arr: a[0], pos: 0 });
+      case 'ByteBuffer.allocate': return jx('ByteBuffer', { arr: new Arr(new Array(toNum(a[0])).fill(0), T('byte')), pos: 0 });
+      case 'Base64.getEncoder': case 'Base64.getDecoder': return jx(id.slice(3), { kind: 'base64', pad: true });
+      case 'Base64.getUrlEncoder': case 'Base64.getUrlDecoder': return jx(id.replace('getUrl', ''), { kind: 'base64url', pad: true });
+      case 'BigInteger.valueOf': return big(toBig(a[0]));
+    }
+    return NONE;
+  }
+  function jxMethod(I, o, id, a) {
+    const N = NL();
+    if (id === 'toString' && !a.length) return R(o.$str(), TY.string);
+    if (id === 'equals') return R(o.$eq(a[0]), TY.bool);
+    switch (o.jx) {
+      case 'MessageDigest': case 'Mac': {
+        const out = m => o.jx === 'Mac' ? N.hmac(o.alg, o.key, m) : N.hash(o.alg, m);
+        if (id === 'init') { o.key = a[0].key; return R(undefined, TY.void); }
+        if (id === 'reset') { o.b = []; return R(undefined, TY.void); }
+        if (id === 'update') { if (a[0] instanceof Arr) o.b.push(...u8(a[0], a[1] === undefined ? 0 : toNum(a[1]), a[2] === undefined ? undefined : toNum(a[1]) + toNum(a[2]))); else o.b.push(toNum(a[0]) & 255); return R(undefined, TY.void); }
+        if (id === 'digest' || id === 'doFinal') { if (a[0]) o.b.push(...u8(a[0])); const r = out(Uint8Array.from(o.b)); o.b = []; return byteArr(r); }
+        break;
+      }
+      case 'HexFormat':
+        if (id === 'formatHex') return R(N.Buffer.from(u8(a[0], a[1] && toNum(a[1]), a[2] && toNum(a[2]))).toString('hex'), TY.string);
+        if (id === 'parseHex') return byteArr(N.Buffer.from(a[0], 'hex'));
+        if (id === 'toHexDigits') return R(BigInt.asUintN(8, toBig(a[0])).toString(16).padStart(2, '0'), TY.string);
+        break;
+      case 'Encoder':
+        if (id === 'withoutPadding') return jx('Encoder', { kind: o.kind, pad: false });
+        if (id === 'encodeToString') { const s = N.Buffer.from(u8(a[0])).toString(o.kind); return R(o.pad ? s.padEnd(Math.ceil(s.length / 4) * 4, '=') : s.replace(/=+$/, ''), TY.string); }
+        break;
+      case 'Decoder':
+        if (id === 'decode') { const s = typeof a[0] === 'string' ? a[0] : String.fromCharCode(...u8(a[0])); if (!(o.kind === 'base64url' ? /^[\w-]*=*$/ : /^[A-Za-z0-9+/]*=*$/).test(s)) throw I.ex('IllegalArgumentException', 'Illegal base64 character'); return byteArr(N.Buffer.from(s, o.kind)); }
+        break;
+      case 'ByteArrayOutputStream':
+        if (id === 'write' || id === 'writeBytes') { if (a[0] instanceof Arr) o.b.push(...u8(a[0], a[1] === undefined ? 0 : toNum(a[1]), a[2] === undefined ? undefined : toNum(a[1]) + toNum(a[2]))); else o.b.push(toNum(a[0]) & 255); return R(undefined, TY.void); }
+        if (id === 'toByteArray') return byteArr(o.b);
+        if (id === 'size') return R(o.b.length, TY.int);
+        if (id === 'reset') { o.b = []; return R(undefined, TY.void); }
+        break;
+      case 'ByteBuffer': {
+        const size = { Int: 4, Long: 8, Short: 2, Double: 8, '': 1 };
+        const m = id.match(/^(get|put)(Int|Long|Short|Double|)$/);
+        if (id === 'array') return R(o.arr, T('byte', { dim: 1 }));
+        if (id === 'position' && !a.length) return R(o.pos, TY.int);
+        if (id === 'position' || id === 'flip' || id === 'rewind') { if (id === 'flip') o.lim = o.pos; o.pos = a.length ? toNum(a[0]) : 0; return R(o, T('ByteBuffer')); }
+        if (id === 'remaining' || id === 'limit' || id === 'capacity') { const l = o.lim ?? o.arr.a.length; return R(id === 'remaining' ? l - o.pos : id === 'limit' ? l : o.arr.a.length, TY.int); }
+        if (id === 'hasRemaining') return R(o.pos < (o.lim ?? o.arr.a.length), TY.bool);
+        if (!m) break;
+        const n = size[m[2]], v = new DataView(new ArrayBuffer(8)), name = { Int: 'Int32', Long: 'BigInt64', Short: 'Int16', Double: 'Float64', '': 'Int8' }[m[2]];
+        if (m[1] === 'put') {
+          if (a[a.length - 1] instanceof Arr) { for (const b of a[0].a) o.arr.a[o.pos++] = b; return R(o, T('ByteBuffer')); }
+          const at = a.length > 1 ? toNum(a[0]) : o.pos, x = a[a.length - 1];
+          if (at + n > o.arr.a.length) throw I.ex('java.nio.BufferOverflowException', null);
+          v['set' + name](0, m[2] === 'Long' ? toBig(x) : toNum(x)); for (let i = 0; i < n; i++) o.arr.a[at + i] = v.getInt8(i);
+          if (a.length < 2) o.pos += n;
+          return R(o, T('ByteBuffer'));
+        }
+        if (a[0] instanceof Arr) { for (let i = 0; i < a[0].a.length; i++) a[0].a[i] = o.arr.a[o.pos++]; return R(o, T('ByteBuffer')); }
+        const at = a.length ? toNum(a[0]) : o.pos;
+        if (at + n > (o.lim ?? o.arr.a.length)) throw I.ex('java.nio.BufferUnderflowException', null);
+        for (let i = 0; i < n; i++) v.setInt8(i, Number(o.arr.a[at + i]));
+        if (!a.length) o.pos += n;
+        return R(v['get' + name](0), { Int: TY.int, Long: TY.long, Short: TY.short, Double: TY.double, '': TY.byte }[m[2]]);
+      }
+      case 'BigInteger': {
+        const x = o.v, y = a[0] && a[0].v !== undefined ? a[0].v : a[0] === undefined ? 0n : typeof a[0] === 'object' ? 0n : toBig(a[0]);
+        const zero = () => { if (y === 0n) throw I.ex('ArithmeticException', 'BigInteger divide by zero'); };
+        switch (id) {
+          case 'add': return big(x + y); case 'subtract': return big(x - y); case 'multiply': return big(x * y);
+          case 'divide': zero(); return big(x / y); case 'remainder': zero(); return big(x % y);
+          case 'mod': if (y <= 0n) throw I.ex('ArithmeticException', 'BigInteger: modulus not positive'); return big(((x % y) + y) % y);
+          case 'pow': return big(x ** y); case 'negate': return big(-x); case 'abs': return big(x < 0n ? -x : x);
+          case 'shiftLeft': return big(x << y); case 'shiftRight': return big(x >> y); case 'and': return big(x & y); case 'or': return big(x | y); case 'xor': return big(x ^ y);
+          case 'gcd': { let p = x < 0n ? -x : x, q = y < 0n ? -y : y; while (q) [p, q] = [q, p % q]; return big(p); }
+          case 'modPow': { const m = a[1].v; let r = 1n, b = ((x % m) + m) % m, e = y; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return big(r % m); }
+          case 'max': return big(x > y ? x : y); case 'min': return big(x < y ? x : y);
+          case 'compareTo': return R(x < y ? -1 : x > y ? 1 : 0, TY.int); case 'signum': return R(x < 0n ? -1 : x > 0n ? 1 : 0, TY.int);
+          case 'intValue': return R(Number(BigInt.asIntN(32, x)), TY.int); case 'longValue': return R(BigInt.asIntN(64, x), TY.long); case 'doubleValue': return R(Number(x), TY.double);
+          case 'intValueExact': if (BigInt.asIntN(32, x) !== x) throw I.ex('ArithmeticException', 'BigInteger out of int range'); return R(Number(x), TY.int);
+          case 'longValueExact': if (BigInt.asIntN(64, x) !== x) throw I.ex('ArithmeticException', 'BigInteger out of long range'); return R(x, TY.long);
+          case 'bitLength': return R(x === 0n ? 0 : (x < 0n ? -x - 1n : x).toString(2).length, TY.int);
+          case 'testBit': return R(((x >> y) & 1n) === 1n, TY.bool);
+          case 'toString': return R(x.toString(toNum(a[0])), TY.string);
+          case 'hashCode': return R(o.$hash(), TY.int);
+        }
+      }
+    }
+    return NONE;
+  }
+  function syncView(I, v) {
+    const left = v.a !== undefined ? v.a : v.items(I); let j = 0;
+    v.viewEnts = v.viewEnts.filter(([k, x]) => { if (j < left.length && left[j] === x) { j++; return true; } v.ofMap.del(I, k); return false; });
+  }
+  const JX_NS = ['MessageDigest', 'Mac', 'HexFormat', 'ByteBuffer', 'Base64', 'BigInteger'];
+  function joinerMethod(I, o, id, args, tys) {
+    switch (id) {
+      case 'add': o.parts.push(I.str(args[0], tys[0])); return R(o, T('StringJoiner'));
+      case 'toString': return R(o.$str(), TY.string);
+      case 'length': return R(o.$str().length, TY.int);
+      case 'setEmptyValue': o.empty = I.str(args[0], tys[0]); return R(o, T('StringJoiner'));
+    }
+    return NONE;
+  }
   /* ===== pairs, entries and tuples ===== */
   const PairP = proto(Base, {
     $ty() { return T('pair', { args: [this.t1 || TY.dyn, this.t2 || TY.dyn] }); }, $is(n) { return ['pair', 'Entry', 'KeyValuePair', 'Map.Entry'].includes(n); },
@@ -315,7 +457,7 @@
 
   /* ===== making library values ===== */
   const LIBTYPES = new Set(['ArrayList', 'List', 'LinkedList', 'Vector', 'HashMap', 'Map', 'TreeMap', 'LinkedHashMap', 'HashSet', 'Set', 'TreeSet', 'LinkedHashSet', 'Stack', 'Queue', 'Deque', 'ArrayDeque',
-    'PriorityQueue', 'StringBuilder', 'StringBuffer', 'Random', 'Scanner', 'BufferedReader', 'InputStreamReader', 'Dictionary', 'SortedDictionary', 'SortedSet', 'SortedList', 'KeyValuePair', 'Tuple', 'Entry',
+    'PriorityQueue', 'StringBuilder', 'StringBuffer', 'StringJoiner', 'CRC32', 'SecretKeySpec', 'ByteArrayOutputStream', 'BigInteger', 'Random', 'Scanner', 'BufferedReader', 'InputStreamReader', 'Dictionary', 'SortedDictionary', 'SortedSet', 'SortedList', 'KeyValuePair', 'Tuple', 'Entry',
     'vector', 'map', 'unordered_map', 'set', 'unordered_set', 'multiset', 'stack', 'queue', 'deque', 'priority_queue', 'pair', 'list', 'array', 'stringstream', 'ostringstream', 'istringstream',
     'function', 'Func', 'Action', 'Predicate', 'Comparison', 'greater', 'less', 'Object', 'object', 'Thread', 'Exception', 'AbstractMap.SimpleEntry', 'SimpleEntry', 'numeric_limits', 'IList', 'IDictionary', 'Collection', 'tuple', 'Optional']);
   const LIB = CF.LIB = {
@@ -358,6 +500,7 @@
         case 'HashMap': case 'TreeMap': case 'LinkedHashMap': case 'Map': case 'Dictionary': case 'SortedDictionary': case 'SortedList': case 'IDictionary': case 'map': case 'unordered_map': case 'multimap':
           v = newMap(I, n === 'Map' ? 'HashMap' : n === 'IDictionary' ? 'Dictionary' : n, a0, a1, typeof args[0] === 'number' ? args[0] : 0);
           if (n === 'TreeMap' && args[0] instanceof Fn) v.cmp = args[0];
+          if (n === 'LinkedHashMap' && args[2] === true) v.acc = true; /* access order: a key that is used moves to the back */
           if (args[0] && args[0].$lib && args[0].m) { for (const e of args[0].ents(I)) v.put(I, e.k, e.v); }
           break;
         case 'HashSet': case 'TreeSet': case 'LinkedHashSet': case 'Set': case 'SortedSet': case 'set': case 'unordered_set': case 'multiset':
@@ -375,6 +518,9 @@
           if (args[0] && args[0].$lib && args[0].a) args[0].a.forEach(x => v.push(I, x));
           break;
         }
+        case 'SecretKeySpec': case 'ByteArrayOutputStream': case 'BigInteger': v = JX_NEW[n](I, args)[0]; break;
+        case 'CRC32': v = mk(CRCP, { crc: 0xFFFFFFFF }); break;
+        case 'StringJoiner': v = mk(SJP, { sep: I.str(args[0]), pre: args.length > 1 ? I.str(args[1]) : '', suf: args.length > 2 ? I.str(args[2]) : '', parts: [], empty: null }); break;
         case 'StringBuilder': case 'StringBuffer': v = mk(SBP, { s: args.length && typeof args[0] !== 'number' ? I.str(args[0], tys[0]) : '' }); break;
         case 'Random': v = mk(RandomP, { seed: args.length ? javaSeed(toBig(args[0])) : javaSeed(BigInt(Date.now()) ^ 0x5DEECE66Dn * 7n), csSeed: args.length ? toNum(args[0]) : null }); if (lang === 'cs') v.rng = mulberry(args.length ? toNum(args[0]) : (Date.now() & 0x7fffffff)); break;
         case 'Scanner': case 'BufferedReader': case 'InputStreamReader': v = mk(ScannerP, {}); break;
@@ -387,6 +533,7 @@
         case 'Object': case 'object': { const ci = I.synthClass('Object', null); ci.builtin = true; const o = new Obj(ci); return o; }
         case 'Optional': v = opt(args[0], tys[0]); break;
         case 'string':
+          if (lang === 'java' && args[0] instanceof Arr && args[0].et && args[0].et.n === 'byte') return new TextDecoder().decode(typeof args[1] === 'number' ? u8(args[0], args[1], args[1] + toNum(args[2])) : u8(args[0]));
           if (lang === 'cs' && args.length === 2) return chr(toNum(args[0])).repeat(Math.max(0, toNum(args[1])));
           if (lang === 'cs' && args.length === 1 && args[0] instanceof Arr) return args[0].a.map(c => chr(c)).join('');
           return args.length ? (args.length === 2 && typeof args[1] === 'number' && typeof args[0] !== 'string' ? chr(args[1]).repeat(toNum(args[0])) : I.cstr(args[0])) : '';
@@ -491,7 +638,7 @@
 
   /* ===== names: namespaces, constants and C++ stream objects ===== */
   const NSNAMES = {
-    java: ['System', 'Math', 'Integer', 'Long', 'Double', 'Float', 'Character', 'Boolean', 'String', 'Arrays', 'Collections', 'List', 'Set', 'Map', 'Objects', 'IntStream', 'Stream', 'Collectors', 'Comparator', 'Thread', 'Optional', 'LongStream', 'DoubleStream', 'Short', 'Byte', 'Function', 'StrictMath', 'Entry'],
+    java: ['System', 'Math', 'Integer', 'Long', 'Double', 'Float', 'Character', 'Boolean', 'String', 'Arrays', 'Collections', 'List', 'Set', 'Map', 'Objects', 'IntStream', 'Stream', 'Collectors', 'Comparator', 'Thread', 'Optional', 'LongStream', 'DoubleStream', 'Short', 'Byte', 'Function', 'StrictMath', 'Entry', 'StandardCharsets', 'MessageDigest', 'Mac', 'HexFormat', 'ByteBuffer', 'Base64', 'BigInteger'],
     cs: ['Console', 'Math', 'int', 'long', 'double', 'float', 'char', 'string', 'String', 'bool', 'Convert', 'Array', 'Enumerable', 'Environment', 'Int32', 'Int64', 'Double', 'Char', 'Boolean', 'Thread', 'Tuple', 'decimal', 'Enum', 'MathF', 'StringComparer', 'Comparer', 'byte', 'short', 'uint', 'ulong', 'DateTime', 'TimeSpan', 'BitConverter', 'Single'],
     c: [], cpp: ['std', 'string']
   };
@@ -715,6 +862,7 @@
       case 'random': return R(Math.random(), TY.double);
       case 'toRadians': return R(x * Math.PI / 180, TY.double);
       case 'toDegrees': return R(x * 180 / Math.PI, TY.double);
+      case 'ceilDiv': { if (y === 0) throw I.divZero(); return R(Math.ceil(x / y), k0 === 'l' ? TY.long : TY.int); }
       case 'floorDiv': { if (y === 0) throw I.divZero(); return R(Math.floor(x / y), k0 === 'l' ? TY.long : TY.int); }
       case 'floorMod': { if (y === 0) throw I.divZero(); return R(((x % y) + y) % y, TY.int); }
       case 'Clamp': return R(Math.min(Math.max(x, y), toNum(args[2])), tys[0]);
@@ -728,6 +876,7 @@
   LIB.callStatic = function (I, ns, id, args, tys, refs, n, quiet) {
     const lang = I.lang;
     const fail = () => NONE;
+    if (lang === 'java' && JX_NS.includes(ns)) return jxStatic(I, ns, id, args);
     if (ns === 'std') { const r = LIB.callGlobal(I, id, args, tys, refs, n, null); return r; }
     if (ns === 'System.out' || ns === 'System.err') {
       const err = ns === 'System.err';
@@ -755,7 +904,14 @@
           break;
         case 'Integer': case 'Long': case 'Short': case 'Byte': {
           const kind = ns === 'Long' ? 'long' : 'int', ty = ns === 'Long' ? TY.long : TY.int;
+          const uns = x => kind === 'long' ? BigInt.asUintN(64, typeof x === 'bigint' ? x : BigInt(toNum(x))) : BigInt(toNum(x) >>> 0);
+          const back = x => kind === 'long' ? BigInt.asIntN(64, x) : Number(BigInt.asIntN(32, x));
           switch (id) {
+            case 'remainderUnsigned': case 'divideUnsigned': { const d = uns(args[1]); if (d === 0n) throw I.divZero(); return R(back(id === 'divideUnsigned' ? uns(args[0]) / d : uns(args[0]) % d), ty); }
+            case 'compareUnsigned': { const a = uns(args[0]), b = uns(args[1]); return R(a < b ? -1 : a > b ? 1 : 0, TY.int); }
+            case 'toUnsignedLong': return R(uns(args[0]), TY.long);
+            case 'toUnsignedString': return R(uns(args[0]).toString(args[1] ? toNum(args[1]) : 10), TY.string);
+            case 'parseUnsignedLong': case 'parseUnsignedInt': { const r = args[1] ? toNum(args[1]) : 10; let v = 0n; for (const c of args[0]) { const d = parseInt(c, r); if (Number.isNaN(d)) throw I.ex('NumberFormatException', `For input string: "${args[0]}"`); v = v * BigInt(r) + BigInt(d); } return R(back(v), ty); }
             case 'parseInt': case 'parseLong': case 'parseShort': case 'parseByte': return R(parseIntJ(I, args[0], args[1] ? toNum(args[1]) : 10, kind), ty);
             case 'valueOf': return R(typeof args[0] === 'string' ? parseIntJ(I, args[0], args[1] ? toNum(args[1]) : 10, kind) : I.conv(args[0], ty), Object.assign({}, ty, { box: true }));
             case 'toString': return R(args.length > 1 ? (typeof args[0] === 'bigint' ? args[0] : toNum(args[0])).toString(toNum(args[1])) : I.str(args[0], ty), TY.string);
@@ -1002,6 +1158,7 @@
       case 'reverse': c.a.reverse(); return R(undefined, TY.void);
       case 'max': case 'min': { const items = collItems(I, c); if (!items.length) throw I.ex('NoSuchElementException', null); const cmp = cmpFrom(I, args[1]); const r = items.reduce((m, v) => (id === 'max' ? cmp(v, m) > 0 : cmp(v, m) < 0) ? v : m); return R(r, c.et); }
       case 'swap': { const i = toNum(args[1]), j = toNum(args[2]); const t = c.a[i]; c.a[i] = c.a[j]; c.a[j] = t; return R(undefined, TY.void); }
+      case 'disjoint': { const other = collItems(I, args[1]); return R(!collItems(I, c).some(x => other.some(y => x === y || I.equals(x, y))), TY.bool); }
       case 'frequency': return R(collItems(I, c).filter(x => I.equals(x, args[1]) || x === args[1]).length, TY.int);
       case 'unmodifiableList': case 'unmodifiableSet': case 'unmodifiableMap': case 'synchronizedList': return R(c, tys[0]);
       case 'emptyList': return R(newList(I, 'ImmutableList', null), T('List'));
@@ -1272,11 +1429,14 @@
     if (o instanceof NS) {
       const ns = o.name;
       if (ns === 'std' || ns === 'string') { const r = LIB.name(I, id, n); if (r) return ro(r[0], r[1]); if (ns === 'std' && (GLOBAL_CPP.has(id) || GLOBAL_C.has(id))) return ro(new Fn({ fname: id, native: (args, tys, refs) => LIB.callGlobal(I, id, args, tys, refs || [], n, null)[0] })); if (id === 'npos') return ro(18446744073709551615n, TY.ulong); }
+      if (ns === 'Map' && id === 'Entry' && lang === 'java') return ro(new NS('Entry'));
       if (ns === 'System' && (id === 'out' || id === 'err')) return ro(new NS('System.' + id));
       if (ns === 'System' && id === 'in') return ro({ $lib: true, $str: () => 'System.in', $ty: () => T('InputStream') });
+      if (ns === 'BigInteger' && /^(ZERO|ONE|TWO|TEN)$/.test(id)) return ro(big({ ZERO: 0n, ONE: 1n, TWO: 2n, TEN: 10n }[id])[0]);
       const C = {
         Math: { PI: [Math.PI, TY.double], E: [Math.E, TY.double], Tau: [2 * Math.PI, TY.double] },
         MathF: { PI: [Math.fround(Math.PI), TY.float] },
+        StandardCharsets: { UTF_8: ['UTF-8', TY.string], US_ASCII: ['US-ASCII', TY.string] },
         Integer: { MAX_VALUE: [2147483647, TY.int], MIN_VALUE: [-2147483648, TY.int], SIZE: [32, TY.int] },
         Long: { MAX_VALUE: [9223372036854775807n, TY.long], MIN_VALUE: [-9223372036854775808n, TY.long] },
         Short: { MAX_VALUE: [32767, TY.short], MIN_VALUE: [-32768, TY.short] }, Byte: { MAX_VALUE: [127, TY.byte], MIN_VALUE: [-128, TY.byte] },
@@ -1402,7 +1562,7 @@
     const wrap = f => R(new Fn({ native: f }), TY.dyn);
     switch (id) {
       case 'reversed': return wrap(a => -toNum(I.callFn(fn, a, [])));
-      case 'thenComparing': case 'thenComparingInt': case 'thenComparingDouble': { const other = args[0]; const isKey = other instanceof Fn && (other.params ? other.params.length === 1 : other.native && false); return wrap(a => { const c = toNum(I.callFn(fn, a, [])); if (c) return c; if (isKey || (other.params && other.params.length === 1)) return natCmp(I, I.callFn(other, [a[0]], []), I.callFn(other, [a[1]], [])); return toNum(I.callFn(other, a, [])); }); }
+      case 'thenComparing': case 'thenComparingInt': case 'thenComparingDouble': { const other = args[0]; const isKey = other instanceof Fn && (other.params ? other.params.length === 1 : other.arity === 1); return wrap(a => { const c = toNum(I.callFn(fn, a, [])); if (c) return c; if (isKey || (other.params && other.params.length === 1)) return natCmp(I, I.callFn(other, [a[0]], []), I.callFn(other, [a[1]], [])); return toNum(I.callFn(other, a, [])); }); }
       case 'negate': return wrap(a => !I.truthy(I.callFn(fn, a, [])));
       case 'and': return wrap(a => I.truthy(I.callFn(fn, a, [])) && I.truthy(I.callFn(args[0], a, [])));
       case 'or': return wrap(a => I.truthy(I.callFn(fn, a, [])) || I.truthy(I.callFn(args[0], a, [])));
@@ -1434,9 +1594,18 @@
     }
     if (o && o.$lib) {
       if (o.$is && o.$is('pair')) return pairMethod(I, o, id, args, tys, n);
+      if (o.jx) return jxMethod(I, o, id, args);
+      if (o.crc !== undefined && o.$is('CRC32')) return crcMethod(I, o, id, args);
+      if (o.parts && o.$is('StringJoiner')) return joinerMethod(I, o, id, args, tys);
       if (o.s !== undefined && o.$is('StringBuilder')) return sbMethod(I, o, id, args, tys, n);
       if (o.q) return pqMethod(I, o, id, args, tys, n);
       if (o.a !== undefined && !o.m && o.$is && o.$is('Stream') && (o.prim !== undefined || lang === 'java')) return streamOps(I, o, id, args, tys, n);
+      /* taking something out of map.keySet(), map.values() or map.entrySet() takes it out of the map */
+      if (lang === 'java' && o.ofMap && /^(remove|removeIf|removeAll|retainAll|clear)$/.test(id)) {
+        const r = o.a !== undefined ? listMethod(I, o, id, args, tys, refs, n, recvRef) : setMethod(I, o, id, args, tys, refs, n, recvRef);
+        syncView(I, o);
+        return r;
+      }
       if (o.a !== undefined && !o.m && o.kind) return listMethod(I, o, id, args, tys, refs, n, recvRef);
       if (o.m && o.put) return mapMethod(I, o, id, args, tys, refs, n, recvRef);
       if (o.m && o.add) return setMethod(I, o, id, args, tys, refs, n, recvRef);
@@ -1445,7 +1614,7 @@
       if (o.$is && o.$is('Random')) return randMethod(I, o, id, args, tys, n);
       if (o.$is && o.$is('Scanner')) return scanMethod(I, o, id, args, tys, n);
       if (o.$is && o.$is('stringstream')) return ssMethod(I, o, id, args, tys, refs, n);
-      if (o.$iter) { if (id === 'hasNext') return R(o.i < o.arr().length, TY.bool); if (id === 'next') { if (o.i >= o.arr().length) throw I.ex('NoSuchElementException', null); return R(o.arr()[o.i++], o.c.et); } if (id === 'remove') { o.arr().splice(--o.i, 1); return R(undefined, TY.void); } }
+      if (o.$iter) { if (id === 'hasNext') return R(o.i < o.arr().length, TY.bool); if (id === 'next') { if (o.i >= o.arr().length) throw I.ex('NoSuchElementException', null); return R(o.arr()[o.i++], o.c.et); } if (id === 'remove') { o.arr().splice(--o.i, 1); if (o.c && o.c.ofMap) syncView(I, o.c); return R(undefined, TY.void); } }
       if (o.ci && o.getSimpleName) { if (id === 'getSimpleName' || id === 'getName' || id === 'Name') return R(o.ci.name, TY.string); }
       if (o.items && o.$is('tuple')) { if (id === 'ToString') return R(o.$str(I), TY.string); if (id === 'Equals') return R(o.$eq(args[0], I), TY.bool); }
       if (o.grp && lang === 'cs') return linq(I, o, id, args, tys, n);
@@ -1504,6 +1673,7 @@
           return R(new Arr(parts, TY.string), T('string', { dim: 1 }));
         }
         case 'toCharArray': return R(new Arr(Array.from(s, c => c.charCodeAt(0)), TY.char), T('char', { dim: 1 }));
+        case 'getBytes': return R(new Arr(Array.from(new TextEncoder().encode(s), b => b > 127 ? b - 256 : b), T('byte')), T('byte', { dim: 1 }));
         case 'chars': return R(seq(Array.from(s, c => c.charCodeAt(0)), TY.int, 'Int'), T('IntStream'));
         case 'hashCode': return R(CF.strHash(s), TY.int);
         case 'intern': return R(s, TY.string);
@@ -1601,6 +1771,7 @@
       case 'equals': case 'Equals': return R(v == args[0] && (lang !== 'java' || kindOf(ty, v) === kindOf(tys[0], args[0])), TY.bool);
       case 'compareTo': case 'CompareTo': return R(v < args[0] ? -1 : v > args[0] ? 1 : 0, TY.int);
       case 'hashCode': case 'GetHashCode': return R(I.hashOf(v), TY.int);
+      case 'getClass': if (lang === 'java') { const k = kindOf(ty, v), nm = typeof v === 'boolean' ? 'Boolean' : ty && ty.n === 'char' ? 'Character' : { i: 'Integer', l: 'Long', d: 'Double', f: 'Float' }[k] || 'Integer'; return R({ $lib: true, $str: () => 'class java.lang.' + nm, $ty: () => T('Class'), ci: { name: nm }, getSimpleName: true }, TY.dyn); } break;
       case 'intValue': return R(i32(v), TY.int);
       case 'longValue': return R(toBig(v), TY.long);
       case 'doubleValue': return R(toNum(v), TY.double);
@@ -1697,8 +1868,8 @@
       case 'Remove': { const a = toNum(args[0]), len = toNum(args[1]); if (a < 0 || a + len > o.s.length) throw I.ex('ArgumentOutOfRangeException', 'Index was out of range.'); o.s = o.s.slice(0, a) + o.s.slice(a + len); return self; }
       case 'replace': { const a = toNum(args[0]), b = Math.min(toNum(args[1]), o.s.length); o.s = o.s.slice(0, a) + S(args[2]) + o.s.slice(b); return self; }
       case 'Replace': o.s = o.s.split(typeof args[0] === 'string' ? args[0] : chr(args[0])).join(typeof args[1] === 'string' ? args[1] : chr(args[1])); return self;
-      case 'indexOf': return R(o.s.indexOf(S(args[0])), TY.int);
-      case 'lastIndexOf': return R(o.s.lastIndexOf(S(args[0])), TY.int);
+      case 'indexOf': return R(o.s.indexOf(S(args[0]), args[1] !== undefined ? toNum(args[1]) : 0), TY.int);
+      case 'lastIndexOf': return R(args[1] !== undefined ? o.s.lastIndexOf(S(args[0]), toNum(args[1])) : o.s.lastIndexOf(S(args[0])), TY.int);
       case 'setLength': { const k = toNum(args[0]); o.s = o.s.length >= k ? o.s.slice(0, k) : o.s + '\0'.repeat(k - o.s.length); return R(undefined, TY.void); }
       case 'isEmpty': return R(o.s.length === 0, TY.bool);
       case 'Clear': o.s = ''; return self;
@@ -1900,12 +2071,14 @@
     }
     return NONE;
   }
+  const USES = new Set(['get', 'getOrDefault', 'put', 'putIfAbsent', 'merge', 'compute', 'computeIfAbsent', 'computeIfPresent']);
   function mapMethod(I, m, id, args, tys, refs, n, recvRef) {
     const lang = I.lang;
     const a0 = args[0], a1 = args[1];
     const K = v => I.conv(v, m.kt), V = v => I.conv(v, m.vt);
     const immut = () => { if (m.immutable) throw I.ex('UnsupportedOperationException', null); };
     if (lang === 'java') {
+      if (m.acc && USES.has(id)) { const k = keyOf(I, a0), r = m.m.get(k); if (r) { m.m.delete(k); m.m.set(k, r); } }
       switch (id) {
         case 'put': { immut(); const old = m.put(I, K(a0), V(a1)); return R(old === undefined ? null : old, m.vt); }
         case 'get': { const r = m.get(I, a0); return R(r ? r.v : null, m.vt); }
@@ -1922,9 +2095,9 @@
         case 'computeIfAbsent': { const r = m.get(I, a0); if (r && r.v !== null) return R(r.v, m.vt); const nv = I.callFn(a1, [a0], [m.kt]); if (nv !== null) m.put(I, K(a0), V(nv)); return R(nv, m.vt); }
         case 'computeIfPresent': { const r = m.get(I, a0); if (!r || r.v === null) return R(null, m.vt); const nv = I.callFn(a1, [a0, r.v], [m.kt, m.vt]); if (nv === null) m.del(I, a0); else r.v = V(nv); return R(nv, m.vt); }
         case 'putAll': for (const e of a0.ents(I)) m.put(I, e.k, e.v); return R(undefined, TY.void);
-        case 'keySet': { const s = newSet(I, 'KeyView', m.kt); m.ents(I).forEach(e => s.add(I, e.k)); s.kind = 'LinkedHashSet'; s.view = m; return R(s, T('Set', { args: [m.kt] })); }
-        case 'values': return R(newList(I, 'ValuesView', m.vt, m.ents(I).map(e => e.v)), T('Collection', { args: [m.vt] }));
-        case 'entrySet': { const l = newList(I, 'EntrySet', T('Entry', { args: [m.kt, m.vt] }), m.ents(I).map(e => entryOf(I, m, e))); return R(l, T('Set')); }
+        case 'keySet': { const s = newSet(I, 'KeyView', m.kt); m.ents(I).forEach(e => s.add(I, e.k)); s.kind = 'LinkedHashSet'; s.ofMap = m; s.viewEnts = m.ents(I).map(e => [e.k, e.k]); return R(s, T('Set', { args: [m.kt] })); }
+        case 'values': { const l = newList(I, 'ValuesView', m.vt, m.ents(I).map(e => e.v)); l.ofMap = m; l.viewEnts = m.ents(I).map(e => [e.k, e.v]); return R(l, T('Collection', { args: [m.vt] })); }
+        case 'entrySet': { const l = newList(I, 'EntrySet', T('Entry', { args: [m.kt, m.vt] }), m.ents(I).map(e => entryOf(I, m, e))); l.ofMap = m; l.viewEnts = m.ents(I).map((e, i) => [e.k, l.a[i]]); return R(l, T('Set')); }
         case 'forEach': for (const e of m.ents(I)) I.callFn(a0, [e.k, e.v], [m.kt, m.vt]); return R(undefined, TY.void);
         case 'replaceAll': for (const e of m.ents(I)) e.v = V(I.callFn(a0, [e.k, e.v], [m.kt, m.vt])); return R(undefined, TY.void);
         case 'toString': return R(m.$str(I), TY.string);
@@ -1938,7 +2111,8 @@
           if (/Entry$/.test(id)) return R(pick ? entryOf(I, m, pick) : null, T('Entry'));
           return R(pick ? pick.k : null, m.kt);
         }
-        case 'headMap': case 'tailMap': { const c = newMap(I, 'TreeMap', m.kt, m.vt); for (const e of m.ents(I)) { const x = natCmp(I, e.k, a0); if (id === 'headMap' ? x < 0 || (a1 && x === 0) : x >= 0) c.put(I, e.k, e.v); } return R(c, m.$ty()); }
+        case 'subMap': { const four = args.length === 4, hi = four ? args[2] : a1, from = four ? args[1] : true, to = four ? args[3] : false; const c = newMap(I, 'TreeMap', m.kt, m.vt); for (const e of m.ents(I)) { const x = natCmp(I, e.k, a0), y = natCmp(I, e.k, hi); if ((x > 0 || from && x === 0) && (y < 0 || to && y === 0)) c.put(I, e.k, e.v); } return R(c, m.$ty()); }
+        case 'headMap': case 'tailMap': { const c = newMap(I, 'TreeMap', m.kt, m.vt); for (const e of m.ents(I)) { const x = natCmp(I, e.k, a0); if (id === 'headMap' ? x < 0 || (a1 && x === 0) : (a1 === false ? x > 0 : x >= 0)) c.put(I, e.k, e.v); } return R(c, m.$ty()); }
         case 'descendingMap': { const c = newMap(I, 'LinkedHashMap', m.kt, m.vt); m.ents(I).reverse().forEach(e => c.put(I, e.k, e.v)); return R(c, m.$ty()); }
         case 'navigableKeySet': case 'descendingKeySet': { const s = newSet(I, 'LinkedHashSet', m.kt); (id === 'descendingKeySet' ? m.ents(I).reverse() : m.ents(I)).forEach(e => s.add(I, e.k)); return R(s, T('Set')); }
       }
@@ -1992,7 +2166,7 @@
     if (lang === 'java') {
       switch (id) {
         case 'add': if (s.immutable) throw I.ex('UnsupportedOperationException', null); return R(s.add(I, C(a0)), TY.bool);
-        case 'remove': if (s.view) s.view.del(I, a0); return R(s.del(I, a0), TY.bool);
+        case 'remove': if (s.ofMap) s.ofMap.del(I, a0); return R(s.del(I, a0), TY.bool);
         case 'contains': return R(s.has(I, a0), TY.bool);
         case 'size': return R(s.size(), TY.int);
         case 'isEmpty': return R(s.size() === 0, TY.bool);

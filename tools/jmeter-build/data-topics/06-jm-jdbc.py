@@ -70,18 +70,34 @@ DB = J.plan('Database test', [
         J.jdbc('Stock of Blue Pen', POOL, 'SELECT stock FROM products WHERE id = 1', kids=[J.assert_text('491', name='500 minus 9 sales')])])])
 
 K.lesson('why', 'Why test a database directly', f'''
-{talk('Behind most slow pages sits a slow database query. When the checkout of a shopping site gets slow on a sale day, the cause is often one query that reads too many rows, or a table that is locked by many writers. JMeter can talk to a database directly with JDBC, the standard Java way to connect to databases. That lets you load the database alone, without the web layer, to find out how many queries per second it can take, whether an index helps, and how many connections the application really needs.')}
+<h3>The cellar under the shop</h3>
+<p>In a shoe shop everything looks good. Friendly staff, short distances, a quick till. And yet one waits for eight minutes. The shop assistant has gone into the cellar. There are 40,000 boxes down there, and they are not sorted. She is looking for a size 38.</p>
+<p>If you only stand upstairs with a stopwatch, you know that it takes eight minutes. You do not know why. You could buy a faster till. It would not help.</p>
+<p>Under nearly every website there is such a cellar. It is called a database. And when something is slow, the reason is there more often than anywhere else. JMeter can go down into the cellar directly, without the shop. The language in which one speaks to databases from Java is called JDBC.</p>
 {table(['Use', 'Example'], [
     ['Load the database alone', '500 product searches per second straight to PostgreSQL'],
     ['Prepare test data', 'Insert 1,000 users in a setUp Thread Group'],
     ['Check what the app saved', 'After an order call, SELECT the order row and assert its status'],
     ['Clean up', 'Delete test orders in a tearDown Thread Group'],
     ['Compare before and after', 'Same query load with and without a new index']])}
+<h3>Five reasons for going down</h3>
+<p>The first is the search for the culprit. If the page takes 900 ms and the same question takes 850 ms in the cellar, then you know where the work is waiting.</p>
+<p>The second is preparation. For a test you need 1,000 customers. Creating them by way of the page takes an hour. Directly it takes two seconds.</p>
+<p>The third is a check for the suspicious. The page says, &ldquo;Order saved.&rdquo; Is it true? One look into the cellar.</p>
+<p>The fourth is tidying up afterwards.</p>
+<p>And the fifth is comparing: the same question with and without an index. An index is what the unsorted cellar lacks, a card file that says on which shelf something is. You will see that it often makes the difference between 800 ms and 2.</p>
 {note('Load a database only in a test environment the team owns, never production. A heavy query run can lock tables real customers need.', 'warn')}
+<p>A word of warning before you begin. Down here there is no door that asks whether you are sure. A DELETE without a condition empties the shelf. So never work on the real cellar, always on a copy, and with a user who is allowed to do no more than necessary.</p>
+<h3>Two views of the same second</h3>
+<p>Take a page that shows the orders of a customer. From above, with an HTTP Request, it takes 900 ms. What happens in this time? The request travels to the server, 5 ms. The program checks the pass, 10 ms. It asks the database for the customer, 2 ms. It asks for the orders, 850 ms. It builds the page, 30 ms. It travels back, 3 ms.</p>
+<p>5 + 10 + 2 + 850 + 30 + 3 = 900 ms</p>
+<p>From above you only see the 900. If you take the one question for the orders and ask it directly, 850 comes out. Now you know that nobody has to work on the page, on the network or on the check of the pass, even if somebody has very good ideas for it. All of these together are 50 ms.</p>
+<p>This is why you should have a small plan with the five heaviest questions of your system lying ready. You do not need it every day. But if somebody says, &ldquo;The site is slow,&rdquo; you know within five minutes on which floor the search begins.</p>
 ''', kw=['JDBC', 'database testing', 'slow query', 'index', 'test data'])
 
 K.lesson('setup', 'Set up the driver and the connection', f'''
-{talk('JMeter does not ship database drivers. Each database has its own driver jar. Download it, copy it into the lib folder of JMeter, and restart JMeter so it can see the new jar. Then add one JDBC Connection Configuration. Give the pool a variable name, like shopdb, and every JDBC Request names the same pool. This chapter uses H2, a small database written in Java that can run in memory inside JMeter itself, so you can practise with no database server at all.')}
+<h3>The adapter for the socket</h3>
+<p>You know this already: in a foreign country you need an adapter. Every database has a socket of its own. The adapter is called a driver, and it is a single file with the ending .jar. JMeter does not supply any, since there are too many and since each belongs to its manufacturer.</p>
 {steps('Add a database driver, step by step', [
     'Find the driver jar of your database. For practice, download <b>h2-2.2.224.jar</b> from Maven Central (group com.h2database, artifact h2).',
     'Copy the jar into <code>apache-jmeter-5.6.3/lib</code>. On Windows that is for example <code>C:\\jmeter\\lib</code>, on macOS and Linux <code>~/apache-jmeter-5.6.3/lib</code>.',
@@ -91,12 +107,19 @@ K.lesson('setup', 'Set up the driver and the connection', f'''
     'Database URL: <code>jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1</code>. JDBC Driver class: <code>org.h2.Driver</code>. Username and Password empty for H2 in memory.',
     'Add a <b>JDBC Request</b> sampler, Variable Name of Pool <b>shopdb</b>, and a query. Run it with View Results Tree.'])}
 {term(['$ cp ~/Downloads/h2-2.2.224.jar ~/apache-jmeter-5.6.3/lib/', '$ ls ~/apache-jmeter-5.6.3/lib | grep h2', 'h2-2.2.224.jar'], 'Linux and macOS')}
+<h3>Into lib and not into lib/ext</h3>
+<p>Remember this one difference. Extensions for JMeter itself go into lib/ext. Everything else, so drivers as well, goes into lib. And then start JMeter again. It only looks into the folder when it starts.</p>
+{gotcha('ClassNotFoundException for the driver means the jar is not in lib, or JMeter was not restarted after you copied it.')}
+<p>If it says ClassNotFoundException, then it is one of two things: the file is in the wrong place, or it was not started again. There is hardly ever a third.</p>
 {table(['Database', 'Driver class', 'Database URL example'], [
     ['MySQL (Connector/J 8 and later)', '<code>com.mysql.cj.jdbc.Driver</code>', '<code>jdbc:mysql://localhost:3306/shop</code>'],
     ['PostgreSQL', '<code>org.postgresql.Driver</code>', '<code>jdbc:postgresql://localhost:5432/shop</code>'],
     ['Microsoft SQL Server', '<code>com.microsoft.sqlserver.jdbc.SQLServerDriver</code>', '<code>jdbc:sqlserver://localhost:1433;databaseName=shop</code>'],
     ['Oracle', '<code>oracle.jdbc.OracleDriver</code>', '<code>jdbc:oracle:thin:@localhost:1521/ORCLPDB1</code>'],
     ['H2 in memory', '<code>org.h2.Driver</code>', '<code>jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1</code>']])}
+<h3>Reading the address</h3>
+<p>jdbc:postgresql://localhost:5432/shop. From left to right: &ldquo;I speak JDBC, with a PostgreSQL. It is on this computer, at door 5432, and the cellar is called shop.&rdquo; Each manufacturer has a slightly different form, which is why there is this table. Copy it from here. Hardly anybody knows it by heart.</p>
+<p>In this chapter we take H2. It is a tiny database which runs inside JMeter, in the memory. You need not install any server. When the test is over, it has gone. It is like a toy shop with a real till, just right for practising.</p>
 {cfg('JDBC Connection Configuration', [
     ('Variable Name for created pool', 'shopdb', 'Every JDBC Request uses this name'),
     ('Max Number of Connections', '0', 'The manual advises 0: each thread gets its own single connection'),
@@ -105,11 +128,19 @@ K.lesson('setup', 'Set up the driver and the connection', f'''
     ('Validation Query', 'empty', 'Empty uses the driver isValid(). Oracle may need select 1 from dual'),
     ('Preinit Pool', 'False', 'True opens connections at start, so the first queries are not slower'),
     ('Database URL, Driver class, Username, Password', 'see the table', 'Pass the password with ${__P(dbpass)}')])}
-{gotcha('ClassNotFoundException for the driver means the jar is not in lib, or JMeter was not restarted after you copied it.')}
+<h3>The name of the pool</h3>
+<p>&ldquo;Variable Name for created pool&rdquo; is the word that connects everything. You give it a name, shopdb, and each single question later says, &ldquo;Please by way of shopdb.&rdquo; If you have written &ldquo;shopDB&rdquo; in one place, then JMeter says that this pool does not exist. Capital letters count.</p>
+<p>&ldquo;Max Number of Connections: 0&rdquo; looks like a mistake, and you will read about it in the last lesson. Leave it at 0.</p>
+<p>&ldquo;Auto Commit: True&rdquo; means that everything is valid immediately. You will also see this again, with a surprise.</p>
+<h3>Trying out the connection first</h3>
+<p>Before you build a large plan, build a tiny one: a connection and one single question, SELECT 1. This is the shortest question there is. It means &ldquo;say one&rdquo;. It needs no table and no rights.</p>
+<p>If the 1 comes back, then the driver is in the right place, the address is right, the door is open, and the name and the password are correct. All four at once. If it does not come, the message tells you which of the four it is. &ldquo;No suitable driver&rdquo; is the adapter, or a typing mistake at the beginning of the address. &ldquo;Connection refused&rdquo; is the address or the door. &ldquo;Access denied&rdquo; or &ldquo;password authentication failed&rdquo; is the name or the password.</p>
+<p>And the password does not belong in the plan. Write ${{__P(dbpass)}} into the field and give it when you start, as with the interface in the last chapter. A password to a database is worth more than one to a website.</p>
 ''', kw=['JDBC driver', 'lib folder', 'JDBC Connection Configuration', 'pool name', 'Max Number of Connections', 'H2', 'driver class', 'database URL'])
 
 K.lesson('request', 'The JDBC Request in detail', f'''
-{talk('The JDBC Request runs one SQL statement. Pick the query type: Select for reading, Update for insert, update, delete and table changes, and the Prepared types when the query has question marks for values. Prepared statements are what real applications use: the database plans the query once and reuses it, and values can never break the SQL. Variable Names turn the result into JMeter variables: for each name you get name underscore hash with the number of rows, and name underscore 1, name underscore 2 for each row. Result Variable Name stores all rows as one object for Groovy.')}
+<h3>The slip for the cellar</h3>
+<p>In the cellar there is somebody who takes slips. On each slip there is one single sentence. &ldquo;Give me the name and the stock of product 4.&rdquo; The language for this is called SQL, and it has a subject of its own on this site.</p>
 {cfg('JDBC Request fields', [
     ('Variable Name of Pool', 'shopdb', 'Same as the Connection Configuration'),
     ('Query Type', 'Prepared Select Statement', 'Select, Update, Callable, Prepared Select, Prepared Update, Commit, Rollback, AutoCommit(false), AutoCommit(true), Edit'),
@@ -120,7 +151,14 @@ K.lesson('request', 'The JDBC Request in detail', f'''
     ('Result Variable Name', 'rows', 'A list of row maps for Groovy: vars.getObject("rows")'),
     ('Query timeout (s)', 'empty', 'Fail queries that run too long'),
     ('Handle ResultSet', 'Store as String', 'For callable statements that return cursors')])}
-{run('rows')}
+<h3>Which kind of slip</h3>
+<p>The most important field is the Query Type. There are two large kinds. &ldquo;Select&rdquo; is for questions, the shelf remains as it was. &ldquo;Update&rdquo; is for everything that changes something: insert, change, delete, create a table. If you choose the wrong one, you get an error message that does not say this clearly.</p>
+<p>And of both there is a &ldquo;Prepared&rdquo; version, with question marks in the text.</p>
+<h3>Why with question marks</h3>
+<p>SELECT name FROM products WHERE id = ? and separately, &ldquo;the question mark is a 4&rdquo;.</p>
+<p>There are two reasons for it. The first is speed. For the cellar it is always the same sentence, only with a different number. It thinks once about how it will go about it, and then remembers. If you write the number directly into the text, it is a new sentence each time, and it thinks anew each time. You know this from the scripts: the Hungarian recipe with the date in it.</p>
+<p>The second is safety. What is given separately is only ever a value and never a part of the instruction. Nobody can smuggle in an order with it.</p>
+<p>Real applications do it in this way. So if you want to test how the database behaves in reality, you have to do it like this too. A test with values in the text can be much slower than the real thing, and then you are looking for a problem that does not exist.</p>
 {table(['Query type', 'Use it for', 'Answer in Response data'], [
     ['Select Statement', 'SELECT with fixed text', 'Column names, then one row per line, tab separated'],
     ['Prepared Select Statement', 'SELECT with ? values', 'Same as Select'],
@@ -128,11 +166,16 @@ K.lesson('request', 'The JDBC Request in detail', f'''
     ['Prepared Update Statement', 'INSERT, UPDATE, DELETE with ? values', '<code>1 updates.</code>'],
     ['Callable Statement', 'Stored procedures', 'OUT values into Variable Names'],
     ['AutoCommit(false), Commit, Rollback, AutoCommit(true)', 'Change the state of the connection', 'The SQL text is ignored']])}
+{run('rows')}
+<h3>What comes back</h3>
+<p>The question had three results. &ldquo;Variable Names&rdquo; said pid,pname. From this come eight variables. pid_# is 3, the number of rows. pid_1, pid_2, pid_3 are the numbers 1, 2 and 6. pname_1 to pname_3 the names.</p>
+<p>This is the same pattern as with the extractor with -1. And here as well you can go through all of them with a ForEach Controller.</p>
 {gotcha('For a real transaction, use a JDBC Connection Configuration with Auto Commit set to False, then end with a Commit or Rollback request. An AutoCommit(false) request on an auto commit pool does not last to the next request. The real run below shows both.')}
 ''', kw=['JDBC Request', 'Prepared Statement', 'Parameter values', 'Parameter types', 'Variable Names', 'Result Variable Name', 'Commit', 'Rollback'])
 
 K.lesson('real', 'A real run: a database test in JMeter', f'''
-{talk('This plan runs inside JMeter against an in memory H2 database. The setUp group creates a products table and adds six rows. Then it shows a trap we found while building this chapter: a JDBC Request of type AutoCommit false on a pool whose Auto Commit is True does not last, because the connection goes back to the pool after each request and the pool turns auto commit on again. So the Rollback undoes nothing and row 98 stays, and the count is seven. The right way is a second pool with Auto Commit set to False: there the Rollback really removes row 99 and the count is six again. Three users run three loops: a Select for cheap products into variables, a Prepared Select for a random product, and a Prepared Update that sells one Blue Pen. The tearDown group checks the stock: 500 minus 9 sales must be 491. The log under the table shows the variables each JDBC Request made.')}
+<h3>A day in the toy shop</h3>
+<p>Now a complete day. In the morning somebody fills the shelves. During the day three customers come, three times each. In the evening somebody counts.</p>
 {jplan('jdbc', 'Products table in H2: setUp, load and check', DB, notes=[
     ('Add 6 products', 'Update Statement. Response is 6 updates.'),
     ('Trap: AutoCommit(false) on an auto commit pool', 'Row 98 survives the Rollback. The count is 7, so the plan deletes it by hand.'),
@@ -141,13 +184,38 @@ K.lesson('real', 'A real run: a database test in JMeter', f'''
     ('Product by id', 'Prepared Select with ? = ${__Random(1,6)} of type INTEGER. Result Variable Name rows.'),
     ('Buy one Blue Pen', 'Prepared Update. 3 users &times; 3 loops = 9 sales.'),
     ('Stock of Blue Pen', 'tearDown asserts 491.')])}
+<h3>In the morning: a trap and the right way</h3>
+<p>The setUp group creates a table, empties it, and puts in six products. Then it shows something that is easily believed to be a mistake in the database.</p>
+<p>The idea is called a transaction. &ldquo;I am going to do several things, and in the end I will say whether they are valid.&rdquo; Commit means, &ldquo;All valid.&rdquo; Rollback means, &ldquo;Forget it, as if nothing had happened.&rdquo; When you transfer money, this is vital: taken from one account and put into the other, either both or neither.</p>
+<p>First attempt: &ldquo;Switch off auto commit.&rdquo; Then insert row 98. Then Rollback. Then count. Seven! Row 98 is still there, although it had been taken back.</p>
+<p>Why? After each request the connection goes back into the pool, and the pool sets it back to &ldquo;valid immediately&rdquo;. So the switching off only lasted for this one request. It is like a hotel room. You set the heating to 18, go out, and when you come back, the cleaner has set it back to 21.</p>
+<p>Second attempt, with a second pool which has Auto Commit set to False from the beginning. Insert row 99, Rollback, count. Six. That is right.</p>
+<h3>During the day</h3>
+<p>3 users × 3 rounds = 9 of each question. Look at the times: 1 ms, 1 ms, 1 ms. This is how quick a database is if it is small and in the memory. The first request, creating the table, took 181 ms, since the first connection had to be opened.</p>
+<p>In the log there is something nice: &ldquo;picked=Blue Pen stock=492&rdquo;. At that moment 8 pens had been sold, 500 − 8. Somebody was looking at the shelf in the middle of the day.</p>
 {note('H2 answers column names in capitals, like NAME and STOCK, so the rows object shows STOCK:500. Other databases keep the case you wrote. Variable Names do not care, because they follow the column order.', 'tip')}
+<h3>In the evening</h3>
+<p>The tearDown group asks for the stock of the blue pen and expects 491.</p>
+<p>500 − 9 = 491</p>
+<p>It is right. Three users sold at the same time, and nothing was lost. This is the most important result of the whole run, more important than any time. If two sell at the same moment and the database is used wrongly, then both read 500, both write 499, and one pen has been sold without anybody noticing. You know the picture from the notice board. This check at the end finds this.</p>
 ''', kw=['real run', 'H2 in memory', 'setUp data', 'rollback', 'tearDown check'])
 
 K.lesson('pool', 'Connection pools and what the numbers mean', f'''
-{talk('The JMeter manual gives one clear tip: set Max Number of Connections to 0 in most cases. Then each thread has its own connection, like each real application server process would. If you set a shared pool smaller than the number of threads, threads queue for a free connection, and JMeter counts that wait in the latency, so the database looks slow when only the pool is small. Try it in the animation: six threads and a pool of two make three waves, and the average time doubles.')}
+<h3>The wheelchairs at the airport</h3>
+<p>At the airport there are wheelchairs for passengers who need one. There are not as many as there are passengers, but a few which are used again and again. Whoever has got to the gate gives it back, and the next one takes it. If all of them are in use, one waits.</p>
+<p>A connection to a database is expensive to open: greet each other, check the password, reserve some memory. This is why one keeps a few open and lends them out. This store is called a pool.</p>
 {viz('jmpool')}
+<h3>Three waves</h3>
+<p>In the animation six users have the same question at the same moment, and each takes 40 ms. There are two connections.</p>
+<p>From 0 to 40 ms: numbers 1 and 2. Four are waiting. From 40 to 80: 3 and 4. From 80 to 120: 5 and 6.</p>
+<p>How long did each one experience? 40, 40, 80, 80, 120, 120. On average:</p>
+<p>(40 + 40 + 80 + 80 + 120 + 120) ÷ 6 = 80 ms</p>
+<p>The database needed 40 for each. The other 40 were waiting for a wheelchair. And JMeter cannot tell the two apart. It says, &ldquo;80 ms.&rdquo; If you do not know this, you go to the people with the database and complain. They look in their log. &ldquo;40 ms. What do you want?&rdquo;</p>
 {run('pool')}
+<p>In the output the whole row: with one connection 140 on average, with two 80, with three 60, with six 40. And 0 is the same as six, because 0 means &ldquo;each gets their own&rdquo;.</p>
+<h3>Why 0</h3>
+<p>The manual advises 0, and now you see the reason. You want to know how fast the database is and not how long the queue at your own wheelchairs is.</p>
+<p>But there is a reason to do it differently. If the real application has a pool of 10, and you want to know whether 10 are enough, then set it to 10, and let 50 users come. Now it is precisely the queue that you want to measure. So know beforehand which of the two questions you are asking.</p>
 {table(['You see', 'Likely cause'], [
     ['High latency, short query time in the database logs', 'Threads waiting for a pooled connection'],
     ['Errors: Cannot get a connection, pool exhausted', 'Pool max smaller than threads and Max Wait too short'],
@@ -155,19 +223,40 @@ K.lesson('pool', 'Connection pools and what the numbers mean', f'''
     ['One query slow at every load', 'Missing index or a full table scan. Ask for the query plan'],
     ['Times grow as data grows', 'Test with production sized data, not ten rows']])}
 {deep('Why not test the database only through the website', '<p>Through the website you see the total. Straight to the database you see the database part alone. When the page takes 900 ms and the same query takes 850 ms alone, you know where to look. Both views are useful, and good teams keep a small JDBC plan for the five heaviest queries next to the web test.</p>')}
+<h3>A small number for thinking about</h3>
+<p>Many people think that a larger pool makes everything quicker. It does so only until the database itself has its hands full. If it has 8 processors, then it can really work on about 8 to 20 questions at once. With 200 connections it runs to and fro between them and gets slower overall. More wheelchairs do not help if there are only two lifts.</p>
+<h3>What a queue at the pool looks like in the results</h3>
+<p>You do not see the queue directly, but it leaves traces. The first trace: the time rises evenly with the number of users, although the question is the same. With 6 users 80 ms, with 12 users 140, with 18 users 200, always about 60 more. A question that is really slow would also be slow with one single user.</p>
+<p>The second trace: the shortest time stays short. Somebody always gets a connection at once and finishes after 40 ms. If Min is 40 and the average is 140, then the work takes 40, and the rest is waiting.</p>
+<p>The third: in the log of the database the same question has 40 ms. This is the proof. Ask for it, since it costs the colleagues two minutes, and it saves you a day of arguing.</p>
+<p>If all three are there, you have found something, and it can often be repaired in one line of a settings file.</p>
 ''', kw=['connection pool', 'pool exhausted', 'latency', 'Preinit Pool', 'index', 'query plan'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs one SELECT through JMeter. A student sets up drivers and pools, uses prepared statements, and reads results into variables. A professional prepares and cleans data in setUp and tearDown, checks what the application saved, and reads pool and latency numbers correctly. An expert loads the heaviest queries alone with real data sizes and works with the database team on indexes and plans.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A driver in lib, one JDBC Connection Configuration and one SELECT.</p>',
     '<p>Prepared statements with parameter types, Variable Names, Result Variable Name, transactions.</p>',
     '<p>setUp and tearDown data, assertions on saved rows, pool max 0, passwords from properties.</p>',
     '<p>Heaviest queries alone at production data size, query plans and index checks with the DBA.</p>')}
 {grow('Run a SELECT against H2.', 'Turn results into variables and use them in the next request.', 'Prove an index helps with a before and after run.')}
+<h3>A second example: the archive of the local newspaper</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A local newspaper has an archive in the basement, with every issue since 1911. Readers may ask for articles. Upstairs sits Mrs Park at the counter, downstairs Emil, who fetches the folders. The readers complain: it takes 20 minutes.</p>
+<p>The publisher wants to put a second person at the counter. Mrs Park says, &ldquo;Let me go down for a day first.&rdquo;</p>
+<p>She takes the same slips which come upstairs, 30 of them, and gives them to Emil directly. For most he needs one minute. For some he needs 18. She looks at these. &ldquo;All articles about the river.&rdquo; For this Emil takes every folder since 1911 off the shelf and leafs through it. There is no list of topics. For &ldquo;issue of 4 May 1968&rdquo; he goes directly to the shelf.</p>
+<p>So it is not the counter. And it is not Emil either, but certain questions. In the winter two students make a card file: topic, year, page. After that &ldquo;the river&rdquo; takes two minutes. This is the index.</p>
+<p>Then she looks at a second thing. There is only one lamp down there that one can carry about, and three people work in the basement. While Emil is looking, the other two are standing in the dark. When Mrs Park had measured &ldquo;18 minutes&rdquo; for the slip, 6 of them had been waiting for the lamp. She buys two lamps for 12 euros each. This is the pool.</p>
+<p>She also wants to know whether the slips upstairs were right. The counter had noted, &ldquo;Returned,&rdquo; for 200 folders in the last month. She goes along the shelf and counts. 197. Three are missing, although each of them had a tick. Somebody had written &ldquo;returned&rdquo; when the reader put the folder on the counter, and then somebody else had taken it with them to read. In the evening one now counts once.</p>
+<p>And one afternoon she makes a mistake that she will not forget. She wanted to throw away the test slips and told Emil, &ldquo;Everything from this box can go.&rdquo; It was the wrong box. Since then there has been a rule: nobody clears anything out without first saying aloud how many pieces it is. &ldquo;How many?&rdquo; &ldquo;Eleven.&rdquo; &ldquo;It should be thirty. Stop.&rdquo; In SQL this means: first a SELECT count with the same condition, and only then the DELETE.</p>
+<p>The second person at the counter was never hired.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If the database answers in 1 ms, it is fast enough.&rdquo; It says 1 ms with six products in the table. In the real shop there are two million. A question without an index takes ten times as long with ten times as many rows. In your test everything is wonderful, and in the real system it takes 40 seconds. So the first question about every database test is not, &ldquo;How fast?&rdquo; but, &ldquo;How many rows were in it?&rdquo; Fill the table with as many as there will be in two years&rsquo; time before you believe any number.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the animation and find out by trying: 8 users, a question takes 50 ms, and nobody is to wait for longer than 100 ms altogether. What is the smallest pool that is enough? Calculate it on paper first, with the waves.</p>
+<p>After that build the plan with H2. In the setUp group put in not six but 100,000 products, with a small script or with a clever INSERT. Then ask for one by its number and one by its name. Which one becomes slower? Then create an index on the name and ask again.</p>
 {recap([
     '<b>Driver</b>: copy the jar into lib and restart JMeter.',
     '<b>JDBC Connection Configuration</b>: pool name, URL, driver class, Max Number of Connections 0.',

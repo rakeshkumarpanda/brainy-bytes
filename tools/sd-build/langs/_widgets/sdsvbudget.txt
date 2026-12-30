@@ -1,0 +1,29 @@
+//== java
+String handle(Request request) {
+@left     var left = Duration.between(now(), request.deadline());
+@no     if (left.compareTo(USUAL_TIME) < 0) return "too late";
+@work     doMyPart();
+@call     return callNext(request.deadline());
+}
+//== typescript
+async function handle(request: Request) {
+@left   const left = request.deadline - Date.now();
+@no   if (left < USUAL_TIME) return "too late";
+@work   await doMyPart();
+@call   return callNext({ deadline: request.deadline });
+}
+//== go
+func handle(ctx context.Context) error {
+@left 	deadline, _ := ctx.Deadline()
+@left 	left := time.Until(deadline)
+@no 	if left < usualTime { return errTooLate }
+@work 	doMyPart(ctx)
+@call 	return callNext(ctx)       // ctx carries the deadline
+}
+//== rust
+async fn handle(request: Request) -> Result<Reply> {
+@left     let left = request.deadline - Instant::now();
+@no     if left < USUAL_TIME { return Err(TooLate); }
+@work     do_my_part().await;
+@call     call_next(request.deadline).await
+}

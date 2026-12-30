@@ -59,7 +59,7 @@ const CYP = (() => {
   const { trace, D } = MLZ;
   const { cbox } = CYZ;
   const { face, party, zap, banner, tint, sha } = CYP;
-  trace('cychain', {
+  trace('cyblocks', {
     title: 'Build a chain of blocks, then try to cheat',
     sub: 'Each block holds some payments, the fingerprint (SHA-256 hash) of the block before it, and its own fingerprint. The hashes here are real SHA-256 values worked out in your browser. Type your own payments, one per line.',
     W: 640, H: 360,
@@ -521,10 +521,11 @@ const CYP = (() => {
     title: 'A sandwich attack in the mempool',
     sub: 'Before a transaction is put in a block it waits in a public waiting room, the mempool. Priya wants to buy ETH with 20,000 USDC from a pool of 200,000 USDC and 100 ETH. She sets a slippage limit: the trade is cancelled if she would get too little ETH. A bot watches the mempool.',
     W: 640, H: 350,
-    params: [{ k: 'slip', label: 'Priya’s slippage limit', type: 'select', v: '0.05', opts: [['0.005', '0.5%'], ['0.02', '2%'], ['0.05', '5%'], ['0.1', '10%']] }],
+    params: [{ k: 'slip', label: 'Priya’s slippage limit', type: 'select', v: '0.05', opts: [['0.001', '0.1%'], ['0.005', '0.5%'], ['0.02', '2%'], ['0.05', '5%'], ['0.1', '10%']] }],
     tips: [
       { t: 'Play with a 5% limit. The bot buys just before Priya and sells just after her.', play: true },
-      { t: 'Choose 0.5%. There is almost no room to squeeze, so the bot’s profit falls below its fees and it does not attack.', set: { slip: '0.005' }, play: true }
+      { t: 'Choose 0.5%. The bot still attacks, but it earns less than a tenth.', set: { slip: '0.005' }, play: true },
+      { t: 'Choose 0.1%. There is almost no room to squeeze, so the bot’s profit falls below its fees and it does not attack.', set: { slip: '0.001' }, play: true }
     ],
     frames(p) {
       const slip = +p.slip, X = 200000, Y = 100, V = 20000, fair = buy(X, Y, V), minOut = fair * (1 - slip), gas = 30;
@@ -608,7 +609,7 @@ const CYP = (() => {
       fr.push({ M, n: 0, say: `A message arrives: "${M.subj}". Before clicking anything, slow down and check five clues.` });
       M.checks.forEach((c, i) => fr.push({ M, n: i + 1, say: `${c[1] ? 'Looks fine' : 'Warning'}. ${c[0]}: ${c[2]}` }));
       const bad = M.checks.filter(c => !c[1]).length;
-      fr.push({ M, n: M.checks.length, end: true, say: M.phish ? `${bad} warning signs: this is a phishing message. Do not click, reply or pay. Report it with your mail’s "Report phishing" button, or forward bank fraud SMS to 7726 (SPAM) in India and report cyber fraud at cybercrime.gov.in or on 1930.` : 'Every clue looks fine, so this message is genuine. Being careful does not mean distrusting everything, it means checking before you act.' });
+      fr.push({ M, n: M.checks.length, end: true, say: M.phish ? `${bad} warning signs: this is a phishing message. Do not click, reply or pay. Report it with your mail’s "Report phishing" button, and in India report cyber fraud at cybercrime.gov.in or on 1930, and suspicious SMS with Chakshu on Sanchar Saathi.` : 'Every clue looks fine, so this message is genuine. Being careful does not mean distrusting everything, it means checking before you act.' });
       return fr;
     },
     paint(z, f) {

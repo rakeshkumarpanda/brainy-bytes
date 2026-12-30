@@ -164,15 +164,24 @@ print(string.ascii_lowercase[:5], string.digits)
 ''')
 
 K.lesson('idea', 'Modules: code in many files', f'''
+<h3>The neighbour with the long ladder</h3>
+<p>You need a long ladder once a year, for the gutter. You could buy one. It costs money, takes up half the cellar, and you have to look after it. Or you ring next door, where there has been one for twenty years. It has been tested, it is the right one, and it is given back after use.</p>
+<p>Programs work in the same way. Somebody has already solved the task of drawing a root, of shuffling cards or of finding out on which weekday your birthday falls. The solution lies in a file, and with one line you borrow it.</p>
+<p>Such a file is called a module. It is nothing mysterious: an ordinary <code>.py</code> file with functions and values in it. The line with which you borrow it begins with <code>import</code>.</p>
 {src('Python 3.14 tutorial chapter 6, language reference chapter 5 "The import system", PCAP-31-03 section 1.')}
 {wwh('A <b>module</b> is a .py file whose functions, classes and variables other programs can use. A <b>package</b> is a folder of modules. <b>import</b> loads a module and gives you a name to reach what is inside.',
      'One huge file is hard to read, test and share. Modules split a program into parts with clear jobs, let many programs reuse the same code, and give you the standard library: more than 200 modules for maths, dates, files, the web and much more, already installed. pip adds over half a million more from PyPI.',
      'import name checks a cache (sys.modules). If the module is not loaded yet, Python searches the folders in sys.path, runs the file once from top to bottom in a new module object, stores it in the cache and binds the name. Later imports reuse the cached module.')}
-{scene('a toolbox with labelled drawers', '<p>A carpenter does not carry every tool in one heap. There is a drawer for measuring tools, one for saws, one for drills. "import math" opens the measuring drawer. "from math import sqrt" takes out just the one tool you need. The standard library is the toolbox that comes with Python, and pip is the shop where you buy new drawers.</p>')}
 {run('imports')}
+<p>Four ways of borrowing in one program. <code>import math</code> puts the complete toolbox on the table, and you say each time which box the tool comes from: <code>math.sqrt</code>. With <code>from math import factorial</code> you take out a single tool, and it then lies on the table without its box. <code>as st</code> gives the box a shorter name. The last lines ask the box what is in it: 62 public names, and that is only one of more than two hundred modules that come with Python.</p>
+{scene('a toolbox with labelled drawers', '<p>A carpenter does not carry every tool in one heap. There is a drawer for measuring tools, one for saws, one for drills. "import math" opens the measuring drawer. "from math import sqrt" takes out just the one tool you need. The standard library is the toolbox that comes with Python, and pip is the shop where you buy new drawers.</p>')}
+<h3>The other half of the story</h3>
+<p>Borrowing is one half. The other is that you make modules yourself. As soon as your program has more than two or three hundred lines, you will begin to scroll. Then it is time to divide it: everything to do with prices in one file, everything to do with printing in another. Then you find things again, two people can work at the same time, and the part with the prices can be used in the next program too.</p>
 ''', kw=['module', 'package', 'import', 'standard library', 'reuse'])
 
 K.lesson('forms', 'Every way to write import', f'''
+<h3>With or without the family name</h3>
+<p>In a small team one says &ldquo;Tom&rdquo;. If there are two of them, one says &ldquo;Tom from accounts&rdquo;. With <code>math.sqrt</code> you say the family name each time. It is a little longer, but there is never any doubt.</p>
 {table(['Form', 'Binds', 'Use as'], [
     ['import math', 'math', 'math.sqrt(2)'],
     ['import math as m', 'm', 'm.sqrt(2)'],
@@ -181,6 +190,7 @@ K.lesson('forms', 'Every way to write import', f'''
     ['from math import *', 'every public name (or those in __all__)', 'sqrt(2), pi, ... (avoid in real code)'],
     ['import os.path', 'os (and loads os.path)', 'os.path.join(...)'],
     ['from . import circle', 'circle, from the same package', 'circle.area(1) (relative import, inside packages only)']])}
+<p>The last line of the table is the one with the star. It tips the whole box out onto the table. Afterwards sixty tools lie among your own things, and if one of them is called the same as one of yours, it has simply been put on top of it. You will see the star in many instructions on the internet, because it is short. In your own programs leave it out.</p>
 {versus('import module or from module import name', ['', 'import math', 'from math import sqrt'], [
     ['Where a name comes from', 'Clear: math.sqrt', 'You must look at the top of the file'],
     ['Name clashes', 'None: math.log and your own log can live together', 'Possible: a later def log replaces the imported one'],
@@ -189,7 +199,11 @@ K.lesson('forms', 'Every way to write import', f'''
 ''', kw=['import forms', 'from import', 'alias', 'import star', 'relative import', 'namespace'])
 
 K.lesson('mathmod', 'The math module', f'''
+<h3>The drawer with the measuring tools</h3>
 {run('mathmod')}
+<p>Take the first two lines and picture a staircase. <code>ceil</code> goes up to the next step, <code>floor</code> goes down to the one below. For 4.2 up is 5 and for 4.8 down is 4. Below zero it is just the same, only that down is further away from zero: <code>floor(-4.2)</code> is minus 5. <code>trunc</code> does not think in terms of up and down. It cuts off what stands after the point, and that is why minus 4.8 becomes minus 4. And <code>round(4.5)</code> is 4, because exactly in the middle Python goes to the even number.</p>
+<p><code>hypot(3, 4)</code> is the diagonal of a rectangle, and with 3 and 4 it is exactly 5. A bricklayer uses this to check whether a corner is a right angle.</p>
+<p><code>comb(5, 2)</code> answers the question of how many different pairs can be formed from five people: 10. If it matters who comes first, president and deputy, there are twice as many, and <code>perm(5, 2)</code> gives 20.</p>
 {table(['Function', 'Does', 'Example'], [
     ['ceil(x), floor(x)', 'Round up, round down to a whole number', 'ceil(4.2) = 5, floor(-4.2) = &minus;5'],
     ['trunc(x)', 'Cut off the fraction, toward zero', 'trunc(&minus;4.8) = &minus;4'],
@@ -203,7 +217,12 @@ K.lesson('mathmod', 'The math module', f'''
 ''', kw=['math module', 'ceil', 'floor', 'trunc', 'sqrt', 'factorial', 'hypot', 'gcd', 'isclose'])
 
 K.lesson('randmod', 'The random module', f'''
+<h3>A pack of cards that remembers how it was shuffled</h3>
+<p>Real chance is hard for a machine. It does what it is told. What <code>random</code> delivers only looks like chance. There is a formula that makes the next number out of the last one, and the results jump about so wildly that no pattern can be seen.</p>
+<p>It needs a number to begin with, the seed. With the same seed the same sequence always comes out, just as two identical packs of cards are in the same order after exactly the same shuffling movements.</p>
 {run('randmod')}
+<p><code>random.seed(42)</code> fixes the beginning. That is why you get the same numbers when you press Run as are printed here. This is extremely useful when you are looking for a mistake in a game: the same bad luck can be repeated as often as you like. Leave out the line, and it is different each time, because Python then takes a value from the operating system.</p>
+<p>Note a small inconsistency. With <code>randint(1, 6)</code> the 6 is included, as with a real die. With <code>randrange</code> the end is not included, as with <code>range</code>.</p>
 {table(['Function', 'Gives'], [
     ['random()', 'A float with 0.0 &le; x &lt; 1.0'],
     ['randint(a, b)', 'A whole number with a &le; n &le; b (b included!)'],
@@ -212,32 +231,52 @@ K.lesson('randmod', 'The random module', f'''
     ['sample(seq, k)', 'k different items, as a new list'],
     ['shuffle(list)', 'Mixes the list in place and returns None'],
     ['seed(n)', 'Restart the sequence, so results repeat (useful for tests)']])}
+<h3>Not for secrets</h3>
+<p>Whoever has seen enough numbers from this formula can calculate the next ones. For a dice game that does not matter. For a password or a link for resetting one it would be a gift to a burglar. For such things there is a module of its own called <code>secrets</code>.</p>
 {note('random gives <b>pseudo-random</b> numbers from the Mersenne Twister algorithm: good for games and simulations, but predictable. For passwords, tokens and anything secret use the secrets module (secrets.token_hex(16)).', 'warn')}
 ''', kw=['random module', 'seed', 'randint', 'choice', 'sample', 'shuffle', 'Mersenne Twister', 'secrets'])
 
 K.lesson('platmod', 'platform and sys: where am I running', f'''
+<h3>Where am I</h3>
+<p>Somebody wakes up in a hotel room and does not know for a moment which town they are in. They look at the telephone on the bedside table, and there it is. Programs sometimes need this look too, for example because on Windows a file lies in a different place from where it does on a Mac.</p>
 {run('platmod')}
+<p>The line with <code>version_info &gt;= (3, 10)</code> is the one that you will meet most often. A program that uses <code>match</code> can check at the start whether the Python it is running on is new enough, and otherwise say something friendly instead of failing with a grammar error.</p>
 {note('The output above came from the build machine. Press Run on this page and platform.system() says Emscripten, because the Python on this page runs inside your browser (Pyodide). The same code gives Windows or Darwin on other computers.', 'tip')}
 ''', kw=['platform module', 'sys module', 'python_version', 'system', 'implementation'])
 
 K.lesson('makemod', 'Writing your own module', f'''
+<h3>What really happens when you import</h3>
+<p><code>import shapes</code> looks like a small word, and a whole chain of actions lies behind it. Think of a new colleague who is to join a meeting.</p>
+<p>First somebody looks whether she is already sitting in the room. If yes, that is all. If not, they go through the offices on a list, one after another, and call her name. When they have found her, she comes in, says once who she is and unpacks her things. After that she sits there, and from now on she is known.</p>
 {viz('pyimport')}
+<p>Go through &ldquo;for the first time&rdquo; and then &ldquo;import it again&rdquo;. The second time the file is not opened at all. Then choose the module that does not exist: all the offices on the list are searched, and at the end there is a <code>ModuleNotFoundError</code>. The list of offices is called <code>sys.path</code>, and the list of those who are already sitting there is called <code>sys.modules</code>.</p>
 {run('makemod')}
+<p>The program writes a small file shapes.py itself and then imports it. Look at the output: &ldquo;loading shapes&rdquo; appears a single time, although there are two import lines. Only <code>reload</code> at the end sends the colleague out and has her come in again.</p>
+<p>From this follows something that beginners overlook. Importing carries out the file. If in your module there is a <code>print</code> at the edge on the left, or a long calculation, then this happens when it is imported. In a module there should therefore only be definitions, and the starting of things belongs in the protected section that comes in a moment.</p>
 {note('Any file name.py that Python can find is a module called name. Use lower case names with underscores, and never name your file after a standard module: a file called random.py in your folder hides the real random module, and import random gives you your own file.', 'warn')}
+<p>This warning in the box has cost many people an evening. They call their first exercise <code>random.py</code>, write <code>import random</code> in it, and Python finds their own file first. The error message then says something about a missing <code>randint</code>, and nobody would think of the file name.</p>
 {deep('__pycache__', '<p>When a module is imported, CPython compiles it to bytecode and saves it as __pycache__/name.cpython-314.pyc. The next import skips compiling if the .py file has not changed. The main script you run is compiled every time and never cached. You can delete __pycache__ folders safely, and they usually go in .gitignore.</p>')}
 ''', kw=['own module', 'sys.path', 'sys.modules', 'importlib.reload', '__pycache__', 'pyc', 'shadowing a module'])
 
 K.lesson('package', 'Packages: folders of modules', f'''
+<h3>Rooms in a house</h3>
+<p>If you have thirty modules, a single folder gets messy. You make subfolders: one for prices, one for customers. A folder with modules is called a package. In it there is a file with the strange name <code>__init__.py</code>. This is the entrance hall. Whoever enters the house comes through it.</p>
 {run('package')}
+<p>In the entrance hall stands <code>from .circle import area</code>. The dot means &ldquo;from this same house&rdquo;. That is why you can write <code>geometry.area</code> from outside without having to know that the function really lives in the room called circle. A good entrance hall presents what visitors need and hides how many rooms there are behind it.</p>
 {show('geometry/ (the package built by the program above)', '''geometry/
     __init__.py      runs on "import geometry"
     circle.py        geometry.circle
     square.py        geometry.square''', {1: 'A folder with an __init__.py file is a regular package.', 2: '__init__.py can be empty. Here it prints a line and re-exports area from circle.', 3: 'Inside the package, from .circle import area is a relative import: the dot means "this package".'}, 'text')}
+<p>The second function, for the square, is also called <code>area</code>. There is no quarrel, because each lives in a room of its own: <code>geometry.circle.area</code> and <code>geometry.square.area</code>. For this, packages were invented.</p>
 {note('Since Python 3.3 a folder without __init__.py can still be imported as a namespace package, but an __init__.py makes the intent clear and lets you run setup code and choose what the package exports.', 'tip')}
 ''', kw=['package', '__init__.py', 'submodule', 'relative import', 'namespace package', '__all__'])
 
 K.lesson('private', 'Public and private names, and __all__', f'''
+<h3>Staff only</h3>
+<p>In a restaurant there is a sign on the kitchen door: staff only. The door is not locked. If you go through, nobody shoots. But you will be in the way, and if tomorrow the kitchen is rebuilt, you must not complain.</p>
+<p>In Python an underscore at the beginning of the name is this sign.</p>
 {run('private')}
+<p><code>from tools import *</code> fetches only what stands in the list <code>__all__</code>. <code>shout</code> was not on it, and <code>_clean</code> was not either. The last line goes into the kitchen all the same, and it works. Python trusts you. Other languages put a lock on it.</p>
 {table(['Name', 'Meaning by convention'], [
     ['slug', 'Public: part of what the module offers'],
     ['_clean', 'Internal: may change without warning. from module import * skips it'],
@@ -246,22 +285,36 @@ K.lesson('private', 'Public and private names, and __all__', f'''
 ''', kw=['private name', 'underscore', '__all__', 'public API', 'convention'])
 
 K.lesson('mainguard', 'if __name__ == "__main__"', f'''
+<h3>The cookbook on the shelf and the cook on the stage</h3>
+<p>A cookbook author can cook the dish herself, on a stage, from beginning to end. Or somebody buys her book and only uses the recipe for the sauce. In the second case she should not suddenly be standing in the kitchen and beginning to cook.</p>
+<p>Your file can also play both parts. You start it directly, and then it should do something. Or another file imports it because it needs one function, and then it should keep quiet.</p>
 {run('mainguard')}
+<p>How does a file find out which part it is playing? Python tells it. In the variable <code>__name__</code> there is <code>"__main__"</code> if the file was started directly. If it was imported, the name of the module is there, as you saw with shapes above. The <code>if</code> asks for it.</p>
 {wwh('Every module has a name in __name__. When you run a file directly, its __name__ is "__main__". When it is imported, __name__ is the module name.',
      'You often want one file to be both a library (functions others import) and a program (code that runs when you start it). Without the check, importing the file would also run the program part.',
      'Put the program part in a main() function and call it under if __name__ == "__main__":. Importing the file then only defines the functions.')}
+<p>Get used to this pattern from your second file on: definitions at the top, then a function <code>main()</code>, and at the bottom the two lines. It costs nothing and makes every one of your programs usable as a toolbox.</p>
 ''', kw=['__name__', '__main__', 'main guard', 'script vs module'])
 
 K.lesson('pip', 'pip, PyPI and virtual environments', f'''
+<h3>The large market outside</h3>
+<p>What comes with Python is the household toolbox. Outside there is an enormous market with hundreds of thousands of stalls, where people from all over the world give away their tools. It is called PyPI, and <code>pip</code> is the messenger who fetches something from there.</p>
 {term(['$ python3 -m venv .venv               # make a private environment for this project', '$ source .venv/bin/activate          # Windows: .venv\\Scripts\\activate', '(.venv) $ pip install requests       # download from PyPI and install', '(.venv) $ pip list                   # what is installed', '(.venv) $ pip show requests          # version, location, dependencies', '(.venv) $ pip install "flask>=3.0"     # a version rule', '(.venv) $ pip freeze > requirements.txt', '(.venv) $ pip install -r requirements.txt', '(.venv) $ pip uninstall requests', '(.venv) $ deactivate'], 'Installing packages (a typical session)')}
+<h3>Why every project gets its own cupboard</h3>
+<p>Imagine that you share one single spice cupboard with all your flatmates. For her curry Anna needs the mild paprika, version 2. For his goulash Ben swaps it for the hot one, version 3. Anna&rsquo;s curry is ruined, and she does not know why.</p>
+<p>That is precisely what happens when all your projects share the same packages. A virtual environment is a cupboard of its own for each project. The first line in the terminal builds it, the second opens it. If something in it breaks, you delete the folder and build it anew. Nothing else on the computer notices.</p>
 {wwh('<b>PyPI</b> (the Python Package Index, pypi.org) hosts hundreds of thousands of packages. <b>pip</b> downloads and installs them. A <b>virtual environment</b> (venv) is a private folder of packages for one project.',
      'Different projects need different versions: one app needs Django 4, another Django 5. Installing everything into the one system Python causes conflicts and can even break tools of your operating system.',
      'python -m venv .venv makes the folder. Activating it puts its python and pip first on your PATH, so pip install goes into that project only. requirements.txt records exact versions so others can rebuild the same environment.')}
+<p>A word of caution. At a market with hundreds of thousands of stalls there are also cheats. Some give their packages names that differ from a famous one by a single letter. So copy the name from the official instructions and do not type it from memory.</p>
 {note('Run pip as python -m pip install ... when you are not sure which Python a plain pip belongs to. Modern projects describe their dependencies in a pyproject.toml file, and tools such as uv and poetry manage environments for you.', 'tip')}
 ''', kw=['pip', 'PyPI', 'venv', 'virtual environment', 'requirements.txt', 'pip install', 'pip freeze', 'pyproject.toml'])
 
 K.lesson('stdlib', 'A short tour of the standard library', f'''
+<h3>A walk through the household toolbox</h3>
 {run('stdlib')}
+<p>With <code>datetime</code> you can calculate with days. Between the 7th of November and the 1st of December 2026 there are 24 days, and two weeks later it is the 15th. Nobody has to know how many days November has.</p>
+<p><code>Counter</code> you have already met. <code>json</code> too. <code>os.path.join</code> puts a path together with the right separator for the system on which it is running. <code>statistics.median</code> gives the value in the middle: from 1, 1, 3, 4, 5 it is the 3. The mode is the most frequent, here the 1.</p>
 {table(['Module', 'For', 'Chapter'], [
     ['math, statistics, random, decimal, fractions', 'Numbers', 'Core 1.3 and here'],
     ['datetime, time, calendar', 'Dates and times', 'Here'],
@@ -273,9 +326,13 @@ K.lesson('stdlib', 'A short tour of the standard library', f'''
     ['socket, http, urllib', 'Networks and the web', 'Web 1.1 to 1.2'],
     ['unittest, doctest', 'Testing', 'Advanced 3.2'],
     ['tkinter', 'Desktop windows', 'Advanced 6.3']])}
+<p>You do not have to know these modules by heart. It is enough to know that they exist. When you have a task, ask first: has somebody already built this into Python? For dates, for file names, for random numbers and for statistics the answer is almost always yes. And the ready-made version knows about leap years and other nasty things that you would only think of in three years.</p>
 ''', kw=['standard library', 'datetime', 'collections', 'json', 'os.path', 'statistics', 'batteries included'])
 
 K.lesson('maths', 'Maths you get from math and random', f'''
+<h3>Tiles without cutting</h3>
+<p>A bathroom floor is 1,071 by 462 centimetres. You want to lay it with square tiles, all the same size, without cutting any. How large can the tiles be at most? What you are looking for is the greatest number by which both can be divided.</p>
+<p>Euclid had an idea more than two thousand years ago that every tiler understands. Lay squares of 462 as long as they fit. There are two of them, and a strip of 147 is left over. Now fill this strip with squares of 147. A strip of 21 is left. And 21 fits into 147 exactly. So the tile measures 21 centimetres.</p>
 {fxs(fx('Combinations and permutations', 'C(n, k) = n! / (k!(n &minus; k)!), P(n, k) = n! / (n &minus; k)!', 'math.comb(5, 2) = 10, math.perm(5, 2) = 20.', key=True),
      fx('Euclid: greatest common divisor', 'gcd(a, b) = gcd(b, a mod b), gcd(a, 0) = a', 'gcd(84, 36) = gcd(36, 12) = gcd(12, 0) = 12. lcm(a, b) = a &times; b / gcd(a, b).', key=True),
      fx('Change of base for logarithms', 'log<sub>b</sub> x = ln x / ln b', 'math.log(8, 2) = 3.0. Floats can make this 2.9999999999999996 for other numbers, so use log2 for base 2.'),
@@ -286,9 +343,11 @@ K.lesson('maths', 'Maths you get from math and random', f'''
     '462 mod 147 = 21, so it equals gcd(147, 21).',
     '147 mod 21 = 0, so it equals gcd(21, 0).',
     eq('gcd(1071, 462) = 21, which is what math.gcd(1071, 462) returns')])}
+<p>Three steps were enough, and for numbers with hundreds of digits it is a few hundred. This little procedure lies at the bottom of the encryption with which your browser speaks to your bank. <code>math.gcd</code> does nothing else.</p>
 ''', kw=['combinations', 'permutations', 'Euclid gcd', 'logarithm base', 'expected value', 'Monte Carlo'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the ladder to the import system</h3>
 {ladder(
     '<p>import math gives you math.sqrt and friends. A .py file you write is a module you can import too.</p>',
     '<p>Know every import form, the math, random and platform modules, packages with __init__.py, private _names, __all__, and if __name__ == "__main__". Install packages with pip inside a venv.</p>',
@@ -297,6 +356,16 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Import a module three ways and use math and random.',
       'Write your own module and package, use __name__ and __all__, and manage packages with pip and venv.',
       'Explain sys.modules, sys.path, finders and loaders, and package a project with pyproject.toml.')}
+<h3>A second example: the bell ringers of Hexham</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Hexham in the north of England Isobel looks after the timetable of a group of bell ringers. Her program began with forty lines and now has nine hundred. There is one single file, and whenever she changes something about the printing, she is afraid of the calculation of the dates.</p>
+<p>She divides it up. <code>people.py</code> knows who can ring which bell. <code>dates.py</code> knows Sundays, holidays and weddings. <code>sheet.py</code> prints the plan. And <code>plan.py</code> puts everything together. Her first attempt fails with an odd message: <code>dates.py</code> needs something from <code>people.py</code>, and <code>people.py</code> needs something from <code>dates.py</code>. Both are waiting for the other to finish introducing itself. That is called a circular import. She moves the one function that both need into a third file, and the knot has been untied.</p>
+<p>Then she imports <code>sheet</code> in order to use only one function, and out of the printer comes the plan for the whole of last year. In <code>sheet.py</code> the call to print was standing at the edge on the left. It moves into a <code>main()</code>, with the two lines about <code>__name__</code> below it.</p>
+<p>A nephew helps her and suggests naming the file with the dates <code>calendar.py</code>. From then on nothing works, because a module of the standard library is also called that. She renames it back and writes the sentence on a piece of paper: before you name a file, check whether Python already has one called that.</p>
+<p>In summer she gets a new computer. She takes a file called <code>requirements.txt</code> along, in which there are three lines with three packages. One command, two minutes, and everything runs as before. On the old computer it had once taken her a weekend to find out what she had actually installed over the years.</p>
+<h3>What you should take with you</h3>
+<ul><li>A module is a file, a package is a folder of files. <code>import</code> borrows from it.</li><li>Importing carries out the file, but only the first time.</li><li>Say where a tool comes from: <code>math.sqrt</code> rather than a star.</li><li>Put the starting of things under <code>if __name__ == "__main__":</code>.</li><li>Never name your files like a module that already exists.</li><li>A virtual environment for every project, and the exact name of the package from the official instructions.</li></ul>
+<p>Something for today: open the help for one module that you do not know yet, <code>textwrap</code> or <code>calendar</code> for example. Try out one function from it. Five minutes, and one more tool is in the drawer.</p>
 ''', kw=['beginner', 'expert', 'meta_path', 'finders and loaders', 'pyproject', 'circular import'])
 
 lc(1979, 'Find Greatest Common Divisor of Array', 'find-greatest-common-divisor-of-array', 'e', 'math.gcd', 'Take the smallest and the largest number and return math.gcd of the two.', r'''
@@ -411,6 +480,7 @@ class WeightedPicker:  # called Solution on LeetCode, with pickIndex
 K.lesson('leetcode', 'LeetCode practice', leet('<p>These problems are easy once you know the right standard module: math for gcd and square roots, datetime for calendars, random and bisect for random picks. Knowing the library is a skill interviewers value.</p>'), kw=['LeetCode', 'math.gcd', 'isqrt', 'datetime', 'random', 'bisect', 'Fisher Yates'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A <b>module</b> is a .py file, a <b>package</b> is a folder of modules (usually with __init__.py).',
     'import math, import math as m, from math import sqrt, from math import sqrt as root. Avoid import *.',

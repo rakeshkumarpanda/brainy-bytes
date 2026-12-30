@@ -253,7 +253,7 @@ var CF = (typeof self !== 'undefined' ? self : globalThis).CF || {};
   };
   /* library types each language knows, so the reader can tell a declaration from an expression */
   const LIBT = {
-    java: 'Scanner,ArrayList,List,LinkedList,HashMap,Map,TreeMap,LinkedHashMap,HashSet,Set,TreeSet,LinkedHashSet,Stack,Queue,Deque,ArrayDeque,PriorityQueue,StringBuilder,StringBuffer,Random,Iterator,Collection,Exception,RuntimeException,Arrays,Collections,Math,System,Map.Entry,Entry,Optional,BufferedReader,InputStreamReader,Thread,Runnable,Comparator,Function,BiFunction,Supplier,Consumer,Predicate,IntStream,Stream,Collectors,Objects,Character,Iterable,BigInteger,Vector',
+    java: 'Scanner,ArrayList,List,LinkedList,HashMap,Map,TreeMap,LinkedHashMap,HashSet,Set,TreeSet,LinkedHashSet,Stack,Queue,Deque,ArrayDeque,PriorityQueue,StringBuilder,StringBuffer,StringJoiner,Random,Iterator,Collection,Exception,RuntimeException,Arrays,Collections,Math,System,Map.Entry,Entry,Optional,BufferedReader,InputStreamReader,Thread,Runnable,Comparator,Function,BiFunction,Supplier,Consumer,Predicate,IntStream,Stream,Collectors,Objects,Character,Iterable,BigInteger,Vector,CRC32,MessageDigest,Mac,HexFormat,ByteBuffer,Base64,SecretKeySpec,ByteArrayOutputStream',
     cs: 'List,Dictionary,HashSet,SortedSet,SortedDictionary,Stack,Queue,LinkedList,StringBuilder,Random,Console,Math,Exception,KeyValuePair,IEnumerable,IList,ICollection,IDictionary,Func,Action,Predicate,Tuple,PriorityQueue,Array,Convert,Enumerable,Environment,Comparison,DateTime,TimeSpan,Nullable',
     c: '',
     cpp: 'vector,map,unordered_map,set,unordered_set,multiset,multimap,stack,queue,deque,priority_queue,pair,list,array,string,ostringstream,stringstream,istringstream,function,tuple,greater,less,optional,exception,runtime_error,out_of_range,invalid_argument,logic_error,iterator,size_type,unique_ptr,shared_ptr'
@@ -400,7 +400,7 @@ var CF = (typeof self !== 'undefined' ? self : globalThis).CF || {};
           if (name === 'std' || /^(java|util|io|lang|System|Collections|Generic|Text|Linq)$/.test(name) || /^(java\.|System\.)/.test(name)) name = nx;
           else name = name + '.' + nx;
         }
-        if (name === 'Map.Entry') name = 'Entry';
+        if (name === 'Map.Entry' && !toks.some((t, i) => i && t.v === 'Entry' && /^(record|class|interface|enum)$/.test(toks[i - 1].v))) name = 'Entry';
         if (typedefs[name]) t = Object.assign({}, typedefs[name]);
         else if (prim[name] && !(lang === 'java' && name === 'var' && !(peek().t === 'id'))) t = { n: prim[name], box: /^[A-Z]/.test(name) && lang === 'java' && name !== 'String' && name !== 'Object' };
         else if (typeParams.some(s => s.has(name))) t = { n: 'dyn', tp: name };
@@ -581,10 +581,10 @@ var CF = (typeof self !== 'undefined' ? self : globalThis).CF || {};
       for (;;) {
         const t = peek();
         let op = null;
-        if (lv === 8) op = shiftAt() || (at('<<') ? '<<' : null);
+        if (lv === 8) op = assignOpAt() ? null : shiftAt() || (at('<<') ? '<<' : null);
         else if (BIN[lv].includes(t.v) && (t.t === 'op' || ['instanceof', 'is', 'as'].includes(t.v))) {
           op = t.v;
-          if (op === '>' && shiftAt()) op = null;
+          if (op === '>' && (shiftAt() || assignOpAt())) op = null;
           if (op === 'is' && lang !== 'cs') op = null;
           if (op === 'as' && lang !== 'cs') op = null;
           if (op === 'instanceof' && lang !== 'java') op = null;

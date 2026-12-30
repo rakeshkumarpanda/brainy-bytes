@@ -1,0 +1,62 @@
+//== java
+@o1 database.save(order);                // two systems
+@o2 log.send(event);
+
+try (var tx = database.begin()) {    // outbox
+@t1     tx.save(order);
+@t2     tx.saveNote(event);
+@t3     tx.commit();                     // both or none
+}
+
+while (true) {                       // the relay
+@r1     for (var note : oldestNotes()) {
+@r2         log.send(note.event());
+@r3         delete(note);
+    }
+}
+//== typescript
+@o1 await database.save(order);          // two systems
+@o2 await log.send(event);
+
+await database.transaction(async (tx) => {  // outbox
+@t1   await tx.save(order);
+@t2   await tx.saveNote(event);
+@t3   // commit: both or none
+});
+
+while (true) {                       // the relay
+@r1   for (const note of await oldestNotes()) {
+@r2     await log.send(note.event);
+@r3     await remove(note);
+  }
+}
+//== go
+@o1 database.Save(order)                 // two systems
+@o2 log.Send(event)
+
+tx := database.Begin()               // outbox
+@t1 tx.Save(order)
+@t2 tx.SaveNote(event)
+@t3 tx.Commit()                          // both or none
+
+for {                                // the relay
+@r1 	for _, note := range oldestNotes() {
+@r2 		log.Send(note.Event)
+@r3 		remove(note)
+	}
+}
+//== rust
+@o1 database.save(&order)?;              // two systems
+@o2 log.send(&event)?;
+
+let mut tx = database.transaction()?; // outbox
+@t1 tx.save(&order)?;
+@t2 tx.save_note(&event)?;
+@t3 tx.commit()?;                        // both or none
+
+loop {                               // the relay
+@r1     for note in oldest_notes()? {
+@r2         log.send(&note.event)?;
+@r3         delete(note)?;
+    }
+}

@@ -1,0 +1,236 @@
+{
+"as:cells": {
+"go": {
+"sha": "4a20ce9b56aebe03",
+"wants": [
+"[[1,1],[1,2],[2,1],[2,2]]",
+"[[0,0]]",
+"36",
+"[[0,0]]"
+],
+"run": true
+},
+"java": {
+"sha": "717c93a22b303886",
+"wants": [
+"[(1, 1), (1, 2), (2, 1), (2, 2)]",
+"[(0, 0)]",
+"36",
+"[(0, 0)]"
+],
+"run": true
+},
+"javascript": {
+"sha": "7af68bb643ede1f1",
+"wants": [
+"[[1,1],[1,2],[2,1],[2,2]]",
+"[[0,0]]",
+"36",
+"[[0,0]]"
+],
+"run": true
+},
+"rust": {
+"sha": "de7dd440f9212d26",
+"wants": [
+"[(1, 1), (1, 2), (2, 1), (2, 2)]",
+"[(0, 0)]",
+"36",
+"[(0, 0)]"
+],
+"run": true
+},
+"typescript": {
+"sha": "699f5f43732f4bb0",
+"wants": [
+"[[1,1],[1,2],[2,1],[2,2]]",
+"[[0,0]]",
+"36",
+"[[0,0]]"
+],
+"run": true
+}
+},
+"as:trip": {
+"go": {
+"sha": "b97fec2f2914616a",
+"wants": [
+"[\"finished\",0]",
+"[\"cancelled\",1]",
+"[\"accepted\",2]",
+"[\"driving\",1]"
+],
+"run": true
+},
+"java": {
+"sha": "18d8c2d4ed42623c",
+"wants": [
+"(finished, 0)",
+"(cancelled, 1)",
+"(accepted, 2)",
+"(driving, 1)"
+],
+"run": true
+},
+"javascript": {
+"sha": "b9e120d7bcdd7538",
+"wants": [
+"[\"finished\",0]",
+"[\"cancelled\",1]",
+"[\"accepted\",2]",
+"[\"driving\",1]"
+],
+"run": true
+},
+"rust": {
+"sha": "1c179192c125947c",
+"wants": [
+"(\"finished\", 0)",
+"(\"cancelled\", 1)",
+"(\"accepted\", 2)",
+"(\"driving\", 1)"
+],
+"run": true
+},
+"typescript": {
+"sha": "59b567cc699185c7",
+"wants": [
+"[\"finished\",0]",
+"[\"cancelled\",1]",
+"[\"accepted\",2]",
+"[\"driving\",1]"
+],
+"run": true
+}
+},
+"drivers": {
+"go": {
+"sha": "1b04665011d834a7",
+"out": "drivers known: 5001\none position is one number: 3574463106478591 and as text tdr1vcq69z0\nbefore the sweep: [ghost 11 m, d1170 235 m, d2286 432 m]\nswept away: 1\nafter the sweep:  [d1170 235 m, d2286 432 m, d3541 442 m]\nd42 has moved:    [d42 24 m] known: 5000\npositions written per second by one client, in groups of 500: about 380,000"
+},
+"java": {
+"sha": "cf83599ce1813585",
+"out": "drivers known: 5001\none position is one number: 3574463106478591 and as text tdr1vcq69z0\nbefore the sweep: [ghost 11 m, d3333 116 m, d1939 144 m]\nswept away: 1\nafter the sweep:  [d3333 116 m, d1939 144 m, d1743 350 m]\nd42 has moved:    [d42 24 m] known: 5000\npositions written per second by one client, in groups of 500: about 440,000"
+},
+"javascript": {
+"sha": "509289e020521cd1",
+"out": "drivers known: 5001\none position is one number: 3574463106478591 and as text tdr1vcq69z0\nbefore the sweep: [ 'ghost 11 m', 'd1053 223 m', 'd1178 267 m' ]\nswept away: 1\nafter the sweep:  [ 'd1053 223 m', 'd1178 267 m', 'd4731 278 m' ]\nd42 has moved:    [ 'd42 24 m' ] known: 5000\npositions written per second by one client, in groups of 500: about 250,000"
+},
+"rust": {
+"sha": "674b6a8f24d83d7b",
+"out": "drivers known: 5001\none position is one number: 3574463106478591 and as text tdr1vcq69z0\nbefore the sweep: [\"ghost 11 m\", \"d1360 50 m\", \"d2277 245 m\"]\nswept away: 1\nafter the sweep:  [\"d1360 50 m\", \"d2277 245 m\", \"d2802 309 m\"]\nd42 has moved:    [\"d42 24 m\"] known: 5000\npositions written per second by one client, in groups of 500: about 190,000"
+},
+"typescript": {
+"sha": "5843ae420a53cca8",
+"out": "drivers known: 5001\none position is one number: 3574463106478591 and as text tdr1vcq69z0\nbefore the sweep: [ 'ghost 11 m', 'd1053 223 m', 'd1178 267 m' ]\nswept away: 1\nafter the sweep:  [ 'd1053 223 m', 'd1178 267 m', 'd4731 278 m' ]\nd42 has moved:    [ 'd42 24 m' ] known: 5000\npositions written per second by one client, in groups of 500: about 250,000"
+}
+},
+"geohash": {
+"go": {
+"sha": "bd7d540959da3e42",
+"out": "cafe                   tdr1vc\nbank, 60 m away        tdr1vc\npark, 3 km away        tdr1v6\nMysuru, 130 km away    tdnmzy\ntwo doors of one shop tdr1vc tdr1y1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0ac62d11a58f3e8c",
+"out": "cafe                   tdr1vc\nbank, 60 m away        tdr1vc\npark, 3 km away        tdr1v6\nMysuru, 130 km away    tdnmzy\ntwo doors of one shop tdr1vc tdr1y1",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8ec33a41d8a4503d",
+"out": "cafe                   tdr1vc\nbank, 60 m away        tdr1vc\npark, 3 km away        tdr1v6\nMysuru, 130 km away    tdnmzy\ntwo doors of one shop tdr1vc tdr1y1",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "56aec42d604eefb1",
+"out": "cafe                   tdr1vc\nbank, 60 m away        tdr1vc\npark, 3 km away        tdr1v6\nMysuru, 130 km away    tdnmzy\ntwo doors of one shop tdr1vc tdr1y1",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "48be34755fb61b8b",
+"out": "cafe                   tdr1vc\nbank, 60 m away        tdr1vc\npark, 3 km away        tdr1v6\nMysuru, 130 km away    tdnmzy\ntwo doors of one shop tdr1vc tdr1y1",
+"run": true,
+"step": true
+}
+},
+"match": {
+"go": {
+"sha": "25e639808962721f",
+"out": "one after the other: [2, 8, 6] sum 16 longest 8\nall together:        [3, 1, 6] sum 10 longest 6\nplans compared: 6",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "7158b4d04cd1270e",
+"out": "one after the other: [2, 8, 6] sum 16 longest 8\nall together:        [3, 1, 6] sum 10 longest 6\nplans compared: 6",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "513d1fd32c47aba3",
+"out": "one after the other: [ 2, 8, 6 ] sum 16 longest 8\nall together:        [ 3, 1, 6 ] sum 10 longest 6\nplans compared: 6",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "cbd974bdc87bd4ee",
+"out": "one after the other: [2, 8, 6] sum 16 longest 8\nall together:        [3, 1, 6] sum 10 longest 6\nplans compared: 6",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6f3e79597d31f3ce",
+"out": "one after the other: [ 2, 8, 6 ] sum 16 longest 8\nall together:        [ 3, 1, 6 ] sum 10 longest 6\nplans compared: 6",
+"run": true,
+"step": true
+}
+},
+"nearby": {
+"go": {
+"sha": "f583ffe00d7ca4f6",
+"out": "way                    rows looked at    found    pages read\nevery row                     500,000       24         3,712\na strip by latitude             3,953       24         2,405\nnine geohash cells                 94       24           118\na tree of boxes                    30       24            35\nthe three nearest: 1.25 km, 1.32 km, 1.51 km"
+},
+"java": {
+"sha": "c8eb99e4c118f54f",
+"out": "way                    rows looked at    found    pages read\nevery row                     500,000       31         3,712\na strip by latitude             4,026       31         2,463\nnine geohash cells                117       31           143\na tree of boxes                    39       31            47\nthe three nearest: 0.49 km, 0.54 km, 0.99 km"
+},
+"javascript": {
+"sha": "4b68a63c9145f04d",
+"out": "way                    rows looked at    found    pages read\nevery row                     500,000       29         3,677\na strip by latitude             3,972       29         2,440\nnine geohash cells                113       29           138\na tree of boxes                    35       29            43\nthe three nearest: 0.24 km, 0.37 km, 0.45 km"
+},
+"rust": {
+"sha": "069c1baa91bb13cc",
+"out": "way                    rows looked at    found    pages read\nevery row                     500,000       23         3,712\na strip by latitude             4,035       23         2,458\nnine geohash cells                105       23           130\na tree of boxes                    28       23            35\nthe three nearest: 0.81 km, 0.97 km, 1.00 km"
+},
+"typescript": {
+"sha": "1e9f3f10ed37dbfd",
+"out": "way                    rows looked at    found    pages read\nevery row                     500,000       29         3,677\na strip by latitude             3,972       29         2,440\nnine geohash cells                113       29           138\na tree of boxes                    35       29            43\nthe three nearest: 0.24 km, 0.37 km, 0.45 km"
+}
+},
+"offer": {
+"go": {
+"sha": "75714cd20a32ddc9",
+"out": "lookThenWrite    20 riders were promised 1 different drivers, the busiest got 20 promises\nclaim            20 riders were promised 20 different drivers, the busiest got 1 promises\ndriver 1 accepts: 1 row changed. The phone sends it again: 0 rows changed"
+},
+"java": {
+"sha": "c2c0732d98bf250c",
+"out": "lookThenWrite    20 riders were promised 1 different drivers, the busiest got 20 promises\nclaim            20 riders were promised 20 different drivers, the busiest got 1 promises\ndriver 1 accepts: 1 row changed. The phone sends it again: 0 rows changed"
+},
+"javascript": {
+"sha": "f86348b6fc724055",
+"out": "lookThenWrite    20 riders were promised 1 different drivers, the busiest got 20 promises\nclaim            20 riders were promised 20 different drivers, the busiest got 1 promises\ndriver 1 accepts: 1 row changed. The phone sends it again: 0 rows changed"
+},
+"rust": {
+"sha": "0ed12a59cb463ead",
+"out": "look_then_write  20 riders were promised 1 different drivers, the busiest got 20 promises\nclaim            20 riders were promised 20 different drivers, the busiest got 1 promises\ndriver 1 accepts: 1 row changed. The phone sends it again: 0 rows changed"
+},
+"typescript": {
+"sha": "17d2e0802a54c92e",
+"out": "lookThenWrite    20 riders were promised 1 different drivers, the busiest got 20 promises\nclaim            20 riders were promised 20 different drivers, the busiest got 1 promises\ndriver 1 accepts: 1 row changed. The phone sends it again: 0 rows changed"
+}
+}
+}

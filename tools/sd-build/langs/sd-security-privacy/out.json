@@ -1,0 +1,276 @@
+{
+"as:forget": {
+"go": {
+"sha": "48608702382f9f1c",
+"wants": [
+"[[[\"database\",\"delete\"],[\"event log\",\"shred\"],[\"search\",\"delete\"],[\"old archive\",\"wait\"]],7]",
+"[[[\"database\",\"delete\"]],0]",
+"[[],0]",
+"[[[\"backup\",\"shred\"]],0]"
+],
+"run": true
+},
+"java": {
+"sha": "636ce360e9392a1b",
+"wants": [
+"([(database, delete), (event log, shred), (search, delete), (old archive, wait)], 7)",
+"([(database, delete)], 0)",
+"([], 0)",
+"([(backup, shred)], 0)"
+],
+"run": true
+},
+"javascript": {
+"sha": "678e6cc634a40a6e",
+"wants": [
+"[[[\"database\",\"delete\"],[\"event log\",\"shred\"],[\"search\",\"delete\"],[\"old archive\",\"wait\"]],7]",
+"[[[\"database\",\"delete\"]],0]",
+"[[],0]",
+"[[[\"backup\",\"shred\"]],0]"
+],
+"run": true
+},
+"rust": {
+"sha": "5e730e5fce99fde1",
+"wants": [
+"([(\"database\", \"delete\"), (\"event log\", \"shred\"), (\"search\", \"delete\"), (\"old archive\", \"wait\")], 7)",
+"([(\"database\", \"delete\")], 0)",
+"([], 0)",
+"([(\"backup\", \"shred\")], 0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "ab0c1d33dc73bbe3",
+"wants": [
+"[[[\"database\",\"delete\"],[\"event log\",\"shred\"],[\"search\",\"delete\"],[\"old archive\",\"wait\"]],7]",
+"[[[\"database\",\"delete\"]],0]",
+"[[],0]",
+"[[[\"backup\",\"shred\"]],0]"
+],
+"run": true
+}
+},
+"as:reach": {
+"go": {
+"sha": "33708c626cb51406",
+"wants": [
+"[\"db\",\"orders\",\"queue\"]",
+"[]",
+"[\"b\",\"c\"]",
+"[\"db\",\"payments\",\"registry\",\"secrets\"]"
+],
+"run": true
+},
+"java": {
+"sha": "20a3f9789702a6a7",
+"wants": [
+"[db, orders, queue]",
+"[]",
+"[b, c]",
+"[db, payments, registry, secrets]"
+],
+"run": true
+},
+"javascript": {
+"sha": "a7841de55dca0bba",
+"wants": [
+"[\"db\",\"orders\",\"queue\"]",
+"[]",
+"[\"b\",\"c\"]",
+"[\"db\",\"payments\",\"registry\",\"secrets\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "a9d2a371429ec9d9",
+"wants": [
+"[\"db\", \"orders\", \"queue\"]",
+"[]",
+"[\"b\", \"c\"]",
+"[\"db\", \"payments\", \"registry\", \"secrets\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "0194468e6e9307b6",
+"wants": [
+"[\"db\",\"orders\",\"queue\"]",
+"[]",
+"[\"b\",\"c\"]",
+"[\"db\",\"payments\",\"registry\",\"secrets\"]"
+],
+"run": true
+}
+},
+"chain": {
+"go": {
+"sha": "7d92ce6f297a6901",
+"out": "our image:               started\nchanged in the registry: refused: the note belongs to another image\nbuilt on a laptop:       refused: the note was not signed by our build server\nnote edited by hand:     refused: the note was not signed by our build server\nlibrary replaced:        build stopped, library tea-lib 2.1 has another fingerprint than the list"
+},
+"java": {
+"sha": "38672321a1161c72",
+"out": "our image:               started\nchanged in the registry: refused: the note belongs to another image\nbuilt on a laptop:       refused: the note was not signed by our build server\nnote edited by hand:     refused: the note was not signed by our build server\nlibrary replaced:        build stopped, library tea-lib 2.1 has another fingerprint than the list"
+},
+"javascript": {
+"sha": "2486d276ff1de7fd",
+"out": "our image:               started\nchanged in the registry: refused: the note belongs to another image\nbuilt on a laptop:       refused: the note was not signed by our build server\nnote edited by hand:     refused: the note was not signed by our build server\nlibrary replaced:        build stopped, library tea-lib 2.1 has another fingerprint than the list"
+},
+"rust": {
+"sha": "20ae93d39f4b8fc8",
+"out": "our image:               started\nchanged in the registry: refused: the note belongs to another image\nbuilt on a laptop:       refused: the note was not signed by our build server\nnote edited by hand:     refused: the note was not signed by our build server\nlibrary replaced:        build stopped, library tea-lib 2.1 has another fingerprint than the list"
+},
+"typescript": {
+"sha": "941743eba65d66c8",
+"out": "our image:               started\nchanged in the registry: refused: the note belongs to another image\nbuilt on a laptop:       refused: the note was not signed by our build server\nnote edited by hand:     refused: the note was not signed by our build server\nlibrary replaced:        build stopped, library tea-lib 2.1 has another fingerprint than the list"
+}
+},
+"dates": {
+"go": {
+"sha": "76de579d052872cd",
+"out": "2026-10-01 | in force: only the first part | next part in 43 days\n2026-12-25 | in force: consent managers can register | next part in 139 days\n2027-06-01 | in force: consent managers can register; duties of companies and rights of people | next part in 0 days\nleak known: Friday 18:30 | detailed report due: Monday 18:30\na request of a person, answered within 90 days: until 2027-09-02",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5477d0acdfff2d7b",
+"out": "2026-10-01 | in force: only the first part | next part in 43 days\n2026-12-25 | in force: consent managers can register | next part in 139 days\n2027-06-01 | in force: consent managers can register; duties of companies and rights of people | next part in 0 days\nleak known: Friday 18:30 | detailed report due: Monday 18:30\na request of a person, answered within 90 days: until 2027-09-02"
+},
+"javascript": {
+"sha": "e5fc1564e1467e79",
+"out": "2026-10-01 | in force: only the first part | next part in 43 days\n2026-12-25 | in force: consent managers can register | next part in 139 days\n2027-06-01 | in force: consent managers can register; duties of companies and rights of people | next part in 0 days\nleak known: Friday 18:30 | detailed report due: Monday 18:30\na request of a person, answered within 90 days: until 2027-09-02",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "fabd7d4673bfd02a",
+"out": "2026-10-01 | in force: only the first part | next part in 43 days\n2026-12-25 | in force: consent managers can register | next part in 139 days\n2027-06-01 | in force: consent managers can register; duties of companies and rights of people | next part in 0 days\nleak known: Friday 18:30 | detailed report due: Monday 18:30\na request of a person, answered within 90 days: until 2027-09-02"
+},
+"typescript": {
+"sha": "a06a62acbe646144",
+"out": "2026-10-01 | in force: only the first part | next part in 43 days\n2026-12-25 | in force: consent managers can register | next part in 139 days\n2027-06-01 | in force: consent managers can register; duties of companies and rights of people | next part in 0 days\nleak known: Friday 18:30 | detailed report due: Monday 18:30\na request of a person, answered within 90 days: until 2027-09-02",
+"run": true,
+"step": true
+}
+},
+"envelope": {
+"go": {
+"sha": "e843f3fa582256a6",
+"out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [{\"shop\" \"asha\"} {\"shop\" \"asha\"} {\"support desk\" \"ben\"}]"
+},
+"java": {
+"sha": "0a89d99783b4d86e",
+"out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [Opened[who=shop, what=asha], Opened[who=shop, what=asha], Opened[who=support desk, what=ben]]"
+},
+"javascript": {
+"sha": "96a55d303f6c4679",
+"out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [ [ 'shop', 'asha' ], [ 'shop', 'asha' ], [ 'support desk', 'ben' ] ]"
+},
+"rust": {
+"sha": "0b8f225f716cfcf5",
+"out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [(\"shop\", \"asha\"), (\"shop\", \"asha\"), (\"support desk\", \"ben\")]"
+},
+"typescript": {
+"sha": "a507bb518b0de18e",
+"out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [ [ 'shop', 'asha' ], [ 'shop', 'asha' ], [ 'support desk', 'ben' ] ]"
+}
+},
+"pseudo": {
+"go": {
+"sha": "659a6861240ebc62",
+"out": "plain hash, last five digits unknown: found again: true | under one second: true\nwith a secret key, the same search finds it: false\nsame person, same purpose, same token: true\nsame person, two purposes, same token: false\nlog: order 17 paid by <email>\nlog: call <phone> about order 17\nlog: note: Asha lives above the bakery"
+},
+"java": {
+"sha": "a3e6fc3fca1947ab",
+"out": "plain hash, last five digits unknown: found again: true | under one second: true\nwith a secret key, the same search finds it: false\nsame person, same purpose, same token: true\nsame person, two purposes, same token: false\nlog: order 17 paid by <email>\nlog: call <phone> about order 17\nlog: note: Asha lives above the bakery"
+},
+"javascript": {
+"sha": "2ab95cbd6d53405a",
+"out": "plain hash, last five digits unknown: found again: true | under one second: true\nwith a secret key, the same search finds it: false\nsame person, same purpose, same token: true\nsame person, two purposes, same token: false\nlog: order 17 paid by <email>\nlog: call <phone> about order 17\nlog: note: Asha lives above the bakery"
+},
+"rust": {
+"sha": "7391bbcef6e53649",
+"out": "plain hash, last five digits unknown: found again: true | under one second: true\nwith a secret key, the same search finds it: false\nsame person, same purpose, same token: true\nsame person, two purposes, same token: false\nlog: order 17 paid by <email>\nlog: call <phone> about order 17\nlog: note: Asha lives above the bakery"
+},
+"typescript": {
+"sha": "d0f5dea28aebe6a7",
+"out": "plain hash, last five digits unknown: found again: true | under one second: true\nwith a secret key, the same search finds it: false\nsame person, same purpose, same token: true\nsame person, two purposes, same token: false\nlog: order 17 paid by <email>\nlog: call <phone> about order 17\nlog: note: Asha lives above the bakery"
+}
+},
+"rotate": {
+"go": {
+"sha": "a456df621b1df4a8",
+"out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
+},
+"java": {
+"sha": "655789c0d855a8f9",
+"out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
+},
+"javascript": {
+"sha": "25cbec03a22bf1e2",
+"out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
+},
+"rust": {
+"sha": "b2ed3cca7e0d38ee",
+"out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
+},
+"typescript": {
+"sha": "54a5d0d40074361d",
+"out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
+}
+},
+"shred": {
+"go": {
+"sha": "3ab89334d2d45fce",
+"out": "delete the rows: events are never changed\nthe live system after the key of customer 2 is destroyed\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\n   sales are still right: 1550 cents\nthe old backup, opened with the keys of today\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\nthe old backup, if the keys were saved in it as well\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, Ben\n   customer 2: 250 cents, Ben"
+},
+"java": {
+"sha": "2ca36113dcf78f1d",
+"out": "delete the rows: events are never changed\nthe live system after the key of customer 2 is destroyed\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\n   sales are still right: 1550 cents\nthe old backup, opened with the keys of today\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\nthe old backup, if the keys were saved in it as well\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, Ben\n   customer 2: 250 cents, Ben"
+},
+"javascript": {
+"sha": "f386e75feea11f09",
+"out": "delete the rows: events are never changed\nthe live system after the key of customer 2 is destroyed\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\n   sales are still right: 1550 cents\nthe old backup, opened with the keys of today\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\nthe old backup, if the keys were saved in it as well\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, Ben\n   customer 2: 250 cents, Ben"
+},
+"rust": {
+"sha": "e795423c121c809d",
+"out": "delete the rows: events are never changed\nthe live system after the key of customer 2 is destroyed\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\n   sales are still right: 1550 cents\nthe old backup, opened with the keys of today\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\nthe old backup, if the keys were saved in it as well\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, Ben\n   customer 2: 250 cents, Ben"
+},
+"typescript": {
+"sha": "a34e732c6456bfc1",
+"out": "delete the rows: events are never changed\nthe live system after the key of customer 2 is destroyed\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\n   sales are still right: 1550 cents\nthe old backup, opened with the keys of today\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, (forgotten)\n   customer 2: 250 cents, (forgotten)\nthe old backup, if the keys were saved in it as well\n   customer 1: 900 cents, Asha\n   customer 2: 400 cents, Ben\n   customer 2: 250 cents, Ben"
+}
+},
+"threats": {
+"go": {
+"sha": "1a8681c48f406286",
+"out": "questions in all: 22\n6  test copy of the data: tampering, repudiation, disclosure, denial\n6  customer to app: tampering, disclosure, denial\n6  app: spoofing, tampering, repudiation, disclosure, denial, privilege\n3  database: tampering, repudiation, disclosure, denial\n3  app to database: tampering, disclosure, denial\n2  customer: spoofing, repudiation",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "be3fe704a92ca9b3",
+"out": "questions in all: 22\n6  test copy of the data: tampering, repudiation, disclosure, denial\n6  customer to app: tampering, disclosure, denial\n6  app: spoofing, tampering, repudiation, disclosure, denial, privilege\n3  database: tampering, repudiation, disclosure, denial\n3  app to database: tampering, disclosure, denial\n2  customer: spoofing, repudiation",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "43c1b48a85141b64",
+"out": "questions in all: 22\n6  test copy of the data: tampering, repudiation, disclosure, denial\n6  customer to app: tampering, disclosure, denial\n6  app: spoofing, tampering, repudiation, disclosure, denial, privilege\n3  database: tampering, repudiation, disclosure, denial\n3  app to database: tampering, disclosure, denial\n2  customer: spoofing, repudiation",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9591d176099ddb76",
+"out": "questions in all: 22\n6  test copy of the data: tampering, repudiation, disclosure, denial\n6  customer to app: tampering, disclosure, denial\n6  app: spoofing, tampering, repudiation, disclosure, denial, privilege\n3  database: tampering, repudiation, disclosure, denial\n3  app to database: tampering, disclosure, denial\n2  customer: spoofing, repudiation",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7fd2ea886f08c0a7",
+"out": "questions in all: 22\n6  test copy of the data: tampering, repudiation, disclosure, denial\n6  customer to app: tampering, disclosure, denial\n6  app: spoofing, tampering, repudiation, disclosure, denial, privilege\n3  database: tampering, repudiation, disclosure, denial\n3  app to database: tampering, disclosure, denial\n2  customer: spoofing, repudiation",
+"run": true,
+"step": true
+}
+}
+}

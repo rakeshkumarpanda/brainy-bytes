@@ -180,25 +180,34 @@ print("about", round(new_vertices / blocks), "times fewer global atomics")
 ''', stdin='50000\n20000\n256\n')
 
 K.lesson('why', 'Graphs: friends, maps and the web', f'''
-<p>A <b>graph</b> is a set of <b>vertices</b> (people, road junctions, web pages) joined by <b>edges</b> (friendships, roads, links). <b>Breadth first search</b> (BFS) starts at one vertex and visits everything one hop away, then two hops away, and so on. The hop count of each vertex is its <b>level</b>.</p>
-<ul>
-<li><b>Friend suggestions.</b> Friends of your friends are exactly the vertices at level 2 from you. Professional networks label people as 1st, 2nd and 3rd degree connections, which is a BFS to depth 3.</li>
-<li><b>Maps and metro lines.</b> The fewest stops between two stations is a BFS on the station graph. Real road routing adds distances and uses weighted versions (Dijkstra and its cousins), but BFS is the starting point.</li>
-<li><b>The web and networks.</b> Crawlers walk links level by level, and network tools find how many hops a packet needs.</li>
-<li><b>Benchmarks.</b> The Graph500 list ranks supercomputers by how fast they run BFS on huge graphs, measured in traversed edges per second (TEPS).</li>
-</ul>
+<h3>How the news travels round the valley</h3>
+<p>In a mountain valley there is no telephone. If a child is born in the top farm, the farmer goes to his two neighbours. On the next day these two go to theirs. On the third day those go further. Nobody has a plan of the valley. Everybody only knows their own neighbours. And yet in the end everybody knows, and on top of that the news has reached everyone on the shortest possible path. Whoever hears it on the fourth day lives four farms away.</p>
+<p>This spreading in rounds is called breadth first search, BFS for short. The farms are vertices, the paths between them are edges, and the whole is a graph. The day on which somebody hears it is their level.</p>
+<p>Friend suggestions. The friends of your friends are exactly the people on level 2. When a network for careers says &ldquo;2nd degree connection&rdquo;, it has counted like this.</p>
+<p>Maps. Which connection has the fewest stops? That is the number of rounds from one station to the other. If the distances matter too, it becomes a little more complicated, but it begins like this.</p>
+<p>Networks. How many devices does a message pass through before it arrives? How does a search engine find a page that it doesn&rsquo;t know yet? By following links, round by round.</p>
+<p>Benchmarks. There is even a ranking list of the largest computers that measures only this one thing, the Graph500. It is counted how many edges are walked per second.</p>
 {fxs(
     fx('Work of BFS', 'work = O(V + E)', 'Each vertex enters the frontier once, and each edge is looked at a small number of times.', key=True),
     fx('Levels', 'BFS rounds = largest level + 1', 'Social graphs are "small worlds": a few rounds reach almost everyone.'),
     fx('Speed', 'TEPS = edges traversed ÷ seconds', 'Merrill, Garland and Grimshaw reached more than 3.3 billion per second on one GPU (2012).'))}
-<p>BFS is hard for a GPU for three reasons. The amount of work per level changes wildly (one vertex at level 0, maybe a million at level 3). The neighbours of a vertex sit anywhere in memory, so reads are scattered. And some vertices have millions of edges while most have a few, the same imbalance as the long rows of chapter 6.1. A graph stored in <b>CSR</b> is the same thing as a sparse matrix: rowPtr says where each vertex\'s neighbour list starts.</p>
+<p>The first line says that it isn&rsquo;t a lot of work. Every farm is visited once, every path is walked once or twice. The second says something pretty about people. In networks of people there are hardly any long distances. A few rounds, and nearly everybody has been reached.</p>
+<h3>Three reasons why a graphics card doesn&rsquo;t like it</h3>
+<p>It is little work, it can be done in parallel, and even so it is one of the most difficult tasks for a card. In the first place the amount changes. On day one there are two people walking, on day four perhaps a hundred thousand. How many workers are you to start? Secondly the neighbours live anywhere. My neighbour 17 and my neighbour 90,000 lie far apart in memory, and no box contains both. Thirdly some know three people, and some know a million.</p>
+<p>You know the last two from the chapter on sparse matrices. That is no coincidence. A graph is a sparse matrix.</p>
 {viz('sparsefmt', m='0 1 1 0 0 0\n1 0 0 1 0 0\n1 0 0 1 0 0\n0 1 1 0 1 0\n0 0 0 1 0 1\n0 0 0 0 1 0', f='csr')}
+<p>Here you see it. The table with six rows and six columns has a 1 wherever there is a path between two. In CSR the register says where the list of neighbours begins for each one, and in the array of the columns are the neighbours themselves. So everything that you have learned about CSR you can use here again.</p>
 {scene('the school rumour', '<p>A new pupil tells a secret to her two best friends during the first break. In the second break each of them tells their own friends, and by the end of the day the whole school knows. Nobody hears the rumour twice from the same telling, and the break in which you heard it is your level. A GPU BFS works in breaks: one kernel launch per level, every teller in the frontier working at the same time.</p>')}
 ''', kw=['graph', 'vertex', 'edge', 'BFS', 'level', 'friend suggestions', 'Graph500', 'TEPS', 'CSR graph'])
 
 K.lesson('vertex', 'Vertex centric BFS: push and pull', f'''
-<p>The simplest GPU BFS launches one thread per vertex, once per level. In <b>top down</b> or <b>push</b> style, a thread whose vertex is on the current level walks its neighbour list and marks every unvisited neighbour with level + 1. In <b>bottom up</b> or <b>pull</b> style, a thread whose vertex is still unvisited walks its own neighbour list looking for any neighbour on the current level, and stops at the first one.</p>
+<h3>Calling out and asking around</h3>
+<p>There are two ways in which the news can get round. Those who already know go to their neighbours and tell them. Or those who don&rsquo;t yet know go to their neighbours and ask whether anybody has heard anything.</p>
+<p>The first is called push, the second pull. In the end everybody knows the same, and on the same day. But the number of paths is quite different, as you will see in the lesson before last.</p>
 {viz('bfs')}
+<p>Choose the lesson graph and push, and go through it. The orange ones are those who are walking on this day, and that is called the frontier. The bold lines are the paths that are being looked at. Then switch to pull. On the first day now everybody walks who doesn&rsquo;t know anything yet, so nearly everybody, and most of them get no answer. Then try the hub, a person with many friends.</p>
+<h3>The same day twice, by hand</h3>
+<p>Take the lesson graph from the animation and do two days with a pencil. 0 knows it. On day one 0 tells 1 and 2. Two paths, two new ones. On day two 1 and 2 are walking. 1 goes to 0, who knows already, and to 3, who is new. 2 goes to 0, to 3 and to 6. 3 has now been visited twice, 6 once. So that is five paths for two new ones. Now the same day with asking. The ones who don&rsquo;t know are 3, 4, 5, 6 and 7. 3 asks its first neighbour, that is 1, and has its answer. 4 asks 3 and 5, nobody. 5 asks 4 and 7, nobody. 6 asks 2, yes. 7 asks 5 and 6, nobody. That is eight paths. So on day two telling is still cheaper. It isn&rsquo;t much of a difference with eight farms. With eight million it is.</p>
 {cu('bfs_vertex.cu', PUSH, {6: 'Only vertices on the current level do any work. All other threads exit at once: wasted threads when the level is small.', 9: 'level −1 means not visited yet.', 10: 'Several threads may write the same u, but they all write cur + 1, so the result is still right.', 11: 'Tell the host that another level is needed.', 20: 'Pull: only unvisited vertices search.', 22: 'Finding one parent on the current level is enough.', 25: 'The early exit is why pull wins when the frontier is large: most searches end after a few edges.', 43: 'One launch per level. The host loop stops when a level adds nothing.'},
    out="""vertex 0 level 0
 vertex 1 level 1
@@ -206,61 +215,97 @@ vertex 2 level 1
 vertex 3 level 2
 vertex 4 level 3
 vertex 5 level 4""")}
-<p>Both versions launch V threads every level, even when only a handful of vertices are on the frontier. For a graph with a million vertices and twenty levels, that is twenty million thread starts to do work for maybe a million vertices. The fix is to keep an explicit list of the frontier, so only useful threads are launched.</p>
+<p>Both kernels are simple. For every farm a worker is started, on every day. In the first one the worker asks: did my farm hear it yesterday? If not, they go home at once. If it did, they go through the list of neighbours and write tomorrow&rsquo;s day next to everybody who doesn&rsquo;t have one yet.</p>
+<p>In line 10 you may flinch. Two workers can find the same neighbour at the same time and both write. In most cases that would be a mistake. Here it isn&rsquo;t, because both write the same thing. It doesn&rsquo;t matter who wins.</p>
+<p>In the second kernel the worker asks: does my farm still know nothing? Then I go through my neighbours, and as soon as one of them knew it yesterday, I am finished. Line 25, the early ending, is worth its weight in gold.</p>
+<p>In line 43 the loop runs on the CPU, one start for each day. If on some day nobody new has been added, it is over.</p>
+<h3>What is wasted here</h3>
+<p>With a million farms and twenty days, twenty million workers are started. On the first day only one of them has something to do. The others look at their door, see that nothing concerns them, and go. That costs little each time, but it is twenty million times.</p>
 {code('bfslev')}
+<p>The program does it differently, and its output shows it. It keeps a list: who is walking today? Day 0: only 0. Day 1: 1 and 2. Day 2: 3 and 6. Only those on the list go to work.</p>
 ''', kw=['vertex centric', 'top down', 'bottom up', 'push', 'pull', 'one launch per level', 'benign race'])
 
 K.lesson('frontier', 'Frontiers and privatised queues', f'''
-<p>A <b>frontier</b> is the list of vertices on the current level. Launch one thread per frontier vertex. Each thread walks its neighbour list and, for every neighbour it is the first to reach, appends that neighbour to the <b>next frontier</b>. Two problems appear:</p>
-<ol>
-<li><b>Two threads may find the same neighbour.</b> Use <code>atomicCAS(&amp;level[u], −1, cur + 1)</code>: only the thread that sees −1 and swaps it wins, so each vertex enters the next frontier once.</li>
-<li><b>Everyone appends to one list.</b> A global <code>atomicAdd</code> on the list size per new vertex makes all threads queue on one address. The fix is <b>privatisation</b> (chapter 8.2): each block keeps its own small queue in shared memory, threads append there with cheap shared atomics, and at the end the block does <b>one</b> global atomicAdd to reserve space and copies its queue out with coalesced writes.</li>
-</ol>
+<h3>The list for tomorrow</h3>
+<p>In the parish hall there hangs a list every evening: who is walking tomorrow. Everybody who has told somebody new today enters that person there. That gives two problems.</p>
+<p>In the first place two people may have been at the same farm, and it is on the list twice. Then two walk from there tomorrow, and the day after tomorrow four. So before you write somebody down, you have to be sure that you were the first with them. On the farm there is a slate on the door that says &ldquo;not yet&rdquo;. Whoever comes first wipes it off and writes the day on it. Whoever comes second sees that something is already there. The important thing is that looking and wiping are one single movement. That is <code>atomicCAS</code>: if it still says minus 1, write my number, and tell me what was there. If you get minus 1 back, you were the first.</p>
+<p>Secondly, there is only one list and one pencil. If ten thousand people want to enter something in the evening, there is a queue as far as the church.</p>
 {fxs(
     fx('Global atomics, naive', 'one per new vertex', '50,000 new vertices: 50,000 atomics on one counter.'),
     fx('Global atomics, privatised', 'one per block = ⌈frontier ÷ B⌉', '20,000 frontier threads in blocks of 256: 79.', key=True))}
+<p>For that you already know the solution, from the histogram and from the beer garden. Each block keeps a small list of its own on its table. In the evening one person goes to the parish hall, asks for a piece of the big list that is long enough, and copies the small one there. 50,000 trips become 79.</p>
 {cu('bfs_frontier.cu', QUEUE, {7: 'The block\'s private queue lives in fast shared memory.', 12: 'Threads are launched only for frontier vertices.', 16: 'atomicCAS claims u: only the first thread to see −1 changes it, so u is added once.', 17: 'Shared memory atomics are fast and only compete inside this block.', 19: 'If the local queue overflows, fall back to the global queue for the extra vertices.', 25: 'One global atomic reserves space for the whole block\'s queue.', 28: 'Copy out with neighbouring threads writing neighbouring slots.', 32: 'Edge centric: one thread per edge. Every edge is checked every level, but no thread has more work than any other.'})}
+<p>Go through the lines with the picture in mind. In line 7 the small list on the table. In line 12 only those are started who are on today&rsquo;s list. In line 16 the slate on the door. In line 17 the entry on the small list. In line 25 the one trip to the parish hall: I need so many lines, where may I begin. In line 28 everybody copies out together, nicely next to each other.</p>
+<p>Line 19 deals with an uncomfortable case. What if the small list is full? Its size was decided beforehand, and nobody knew how many would come. Then the extra ones go to the parish hall individually. Slower, but not wrong. Always think of the full list. A program that forgets about it works with every small test and loses people with a large one.</p>
+<p>How large should the small list be? On the table in the room there are perhaps 48 kilobytes for each block. A number has four bytes, so 12,000 entries would fit. But a block with a table as large as that fits into the room only once, and then most of the room stands empty, as you know from the chapter about occupancy. A thousand to two thousand entries are usual. If the list overflows more often than now and then, make it larger. If it never overflows, you have probably given away room.</p>
 {code('queue')}
-<p>The <b>edge centric</b> version at the end of the listing gives one thread to each edge. It reads every edge every level, which is wasteful, but no thread ever waits for a celebrity vertex with millions of edges. Merrill, Garland and Grimshaw combined the ideas: a scan over the frontier\'s degrees gives every edge a slot, so the work is spread evenly over threads, warps or whole blocks depending on the degree.</p>
+<h3>When one person knows a million</h3>
+<p>One problem remains. If 256 people walk and one of them has a million neighbours, 255 wait. So better programs don&rsquo;t divide up the people but the paths. Everybody on the list says how many neighbours they have, then you add up as you go along, and after that every single path has a number. Now you can deal out the paths in equal portions. That is a scan again, and it is the third time in this chapter that something from chapter 5 has helped.</p>
+<p>The last kernel in the listing goes even further. It simply starts one worker for each path in the whole valley, every day. That is a lot of walking in vain. In return nobody ever has more to do than anybody else.</p>
 ''', kw=['frontier', 'next frontier', 'atomicCAS', 'privatisation', 'shared memory queue', 'edge centric', 'load balancing'])
 
 K.lesson('dirop', 'Direction optimising BFS', f'''
-<p>Push and pull do very different amounts of work at different levels. Early on the frontier is small, so push looks at a few edges while pull would make every unvisited vertex search. In the middle levels of a social graph the frontier can hold most of the graph. Then push looks at every edge of that huge frontier, and most of those edges lead to vertices that are already visited. Pull is cheaper there, because each unvisited vertex stops at its first parent and there are few unvisited vertices left.</p>
-<p>Beamer, Asanovic and Patterson (SC12) proposed <b>direction optimising BFS</b>: run push while the frontier is small, switch to pull when the frontier\'s edges become a large share of the graph, and switch back to push near the end. It does not change the levels, only how many edges are inspected.</p>
+<h3>When asking becomes cheaper than telling</h3>
+<p>Imagine the fifth day. Two thirds of the valley already know it, and nearly all of them only heard it yesterday. So today they all set off and tell their neighbours. At nearly every door they hear: &ldquo;We know.&rdquo; Thousands of walks for a handful of people who hadn&rsquo;t heard yet.</p>
+<p>On this day it would be smarter if those few asked. &ldquo;Have you heard anything?&rdquo; The very first neighbour they ask knows, since nearly everybody knows. One walk each, and it is over.</p>
+<p>On the first day on the other hand asking would be madness. Everybody in the valley would go round all of their neighbours, and nobody would know anything.</p>
 {viz('diropt')}
+<p>The bars show for each day how many paths would be walked with telling and how many with asking. At the beginning telling is tiny and asking is huge. Then it turns round. Set the average number of friends to 3, and there are many days with few people, and telling is nearly always better. At 30 everything is over in a few days, and one of them decides everything.</p>
 {code('dirop')}
+<p>Look at level 4 in the output. A thousand people are walking. Telling: 8,869 paths. Asking: 1,129. The day after, 4,711 against 12. If you always tell, you walk 16,000 paths in all. If you change over at the right moment, it is about 3,500.</p>
 {steps('A rule of thumb for switching', [
     'm_f = edges leaving the frontier, m_u = edges touching unvisited vertices.',
     'Push costs about m_f edge checks. Pull costs at most m_u, usually much less because of the early exit.',
     'Switch to pull when m_f becomes larger than m_u ÷ α, with α a tuning constant (Beamer et al. used 14).',
     'Switch back to push when the frontier shrinks below V ÷ β (they used β = 24).',
     eq('Same levels, far fewer edges looked at in the middle levels')])}
+<p>This idea is called direction optimising and was published in 2012 by Scott Beamer and his colleagues. The rule is simple: if there are more paths leading out of today&rsquo;s group than a fourteenth of the paths that lead to the unknowing ones, then change over. The fourteen is measured, not calculated. On your computer another number may be better.</p>
+<p>And notice what doesn&rsquo;t change. Everybody hears the news on the same day as before. The result is identical. Only the number of walks has shrunk.</p>
 {note('Pull needs the edges coming into each vertex. For an undirected graph that is the same CSR. For a directed graph you also store the transpose (CSC), which doubles the memory.', 'warn')}
 ''', kw=['direction optimising', 'Beamer', 'push to pull switch', 'alpha', 'beta', 'small world'])
 
 K.lesson('lib', 'Libraries and a friend suggestion job', f'''
-<p>Graph libraries do all of this for you. NVIDIA\'s <b>cuGraph</b> (part of RAPIDS) offers BFS, PageRank, shortest paths and community detection from Python, with a pandas like API. <b>Gunrock</b> is a research library from UC Davis built around frontiers and operators (advance, filter) that run on the GPU.</p>
-<p><b>A friend suggestion job.</b> To suggest people for user s, a site runs BFS from s to depth 2. Level 1 is s\'s friends. Level 2 is friends of friends who are not already friends. Counting how many level 1 vertices point to each level 2 vertex ("you have 12 mutual friends") is a histogram over the level 2 edges, with atomics or privatisation (chapter 5.5). For millions of users at once, the same work becomes a sparse matrix product: A² counts paths of length 2 between every pair, which is the SpGEMM mentioned in chapter 6.1.</p>
+<h3>Who might you know</h3>
+<p>In practice there are libraries for this as well. In Python NVIDIA offers cuGraph. You give it a table with two columns, from and to, and call a function. For research there is Gunrock, which is built entirely round the list for tomorrow.</p>
+<p>Let us build something with it that everybody has already seen: &ldquo;People you may know&rdquo;.</p>
+<p>You begin with one person and do two rounds. Level 1 are their friends. Level 2 are the friends of those who aren&rsquo;t yet friends themselves. And now not everybody on level 2 is equally interesting. If somebody has only one friend in common with me, it may be a coincidence. If it is twelve, we have probably been to the same school.</p>
 {steps('Mutual friends by hand', [
     'Friends of s: a, b, c. Friends of a: s, d, e. Friends of b: s, d. Friends of c: s, e, f.',
     'Level 2 (friends of friends, not s, not already friends): d, e, f.',
     'Count paths: d is reached from a and b, e from a and c, f from c.',
     eq('Suggest d (2 mutual), e (2 mutual), then f (1 mutual)')])}
+<p>So for each one on level 2 you count how many paths lead there. That is a histogram, and there you know what to do. D is known to both a and b, that is two. F only to c, that is one. You suggest d and e.</p>
+<p>If you want to do this for all users at once, there is a surprising abbreviation. Take the table of friendships and multiply it by itself. In the field &ldquo;Anna, Bert&rdquo; there is afterwards exactly how many friends the two have in common. Two rounds of walking are one multiplication of matrices. Sparse times sparse.</p>
 {table(['Approach', 'Work per level', 'Best when'], [
     ['vertex centric push', 'V threads, edges of the frontier', 'tiny graphs, teaching'],
     ['vertex centric pull', 'V threads, early exit', 'huge frontier, few unvisited'],
     ['frontier queue (push)', 'frontier threads, edges of the frontier', 'small to medium frontiers'],
     ['edge centric', 'E threads', 'very skewed degrees, few levels'],
     ['direction optimising', 'push or pull per level', 'small world graphs such as social networks']])}
+<p>Five ways, and in the right-hand column is what they are good for. If you don&rsquo;t know how your graph is built, begin with the list for tomorrow. It is never very bad.</p>
 {deep('going deeper: weights, many sources and many GPUs', '<p>With weights on the edges, BFS becomes single source shortest paths. Delta stepping groups vertices into distance buckets so each bucket is processed in parallel like a BFS level. Betweenness centrality runs a BFS from many sources and adds up the paths, often batched as sparse matrix products. Graphs too large for one GPU are split across GPUs, and each level ends with an exchange of frontier vertices over NVLink, which is why Merrill et al. reported both one GPU and four GPU numbers.</p>')}
 ''', kw=['cuGraph', 'RAPIDS', 'Gunrock', 'friend suggestions', 'mutual friends', 'SpGEMM', 'shortest paths'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Day by day through the valley</h3>
 {ladder(
     '<p>News spreads in rounds: first your close friends, then their friends. The round in which someone hears it is their level.</p>',
     '<p>Graphs in CSR, one launch per level, push (frontier marks neighbours) and pull (unvisited vertices look for a parent), atomicCAS to claim a vertex, privatised frontier queues with one global atomic per block.</p>',
     '<p>Frontier expansion balanced with a scan over degrees, edge centric kernels for skewed graphs, direction optimising switches with α and β, and the transpose for pull on directed graphs.</p>',
     '<p>Delta stepping shortest paths, multi source BFS as sparse matrix products, distributed BFS across GPUs, and Graph500 style benchmarks measured in TEPS.</p>')}
+<h3>A second example: the avalanche warning in Valais</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the winter of a year with a lot of snow the telephone network fails in a side valley in Valais. Annina is in charge of the emergency committee. 180 households have to be told that nobody is allowed to leave the house tomorrow. She has two radios and a great many people with skis.</p>
+<p>Her brother Beat draws the houses on a sheet and joins together those that you can get between without danger. &ldquo;In the first hour the two with the radios go,&rdquo; he says. &ldquo;Then everybody who knows goes on.&rdquo; The first hour works well. In the second fourteen people are out, in the third over fifty.</p>
+<p>Then somebody comes back and reports that he was at the Rieders&rsquo; and that three others had been there before him. At the Kalbermattens&rsquo; five people were standing in front of the door at the same time. &ldquo;Put a mark on the door,&rdquo; says Annina over the radio. &ldquo;Chalk. Whoever sees a mark turns round.&rdquo; It gets better. But they still walk to every door in order to look whether there is a mark on it.</p>
+<p>By the fourth hour 150 houses have been told. All of these are now setting off. Annina looks at the sheet. Thirty are still missing. &ldquo;Stop,&rdquo; she says. &ldquo;Nobody goes any more. Ring the church bell.&rdquo; When the bell rings, everybody who doesn&rsquo;t yet know anything is to go to the nearest house and ask. That was agreed in the autumn. Thirty people open their doors, walk thirty metres, and come back again.</p>
+<p>At seven o&rsquo;clock all 180 marks are there. At half past four in the morning the avalanche comes down, across the road, and nobody is on it.</p>
+<p>In the summer Beat explains to his students in Fribourg what direction optimising BFS is. He draws a valley, and somebody asks where he got the number at which you have to change over. &ldquo;From my sister,&rdquo; he says.</p>
+<h3>A wrong belief: more threads make BFS faster</h3>
+<p>In the kernel with one worker for each farm there are a million threads, and most of them do nothing. That looks like parallelism and is only noise. What limits BFS is something else. There are only as many people who can walk today as heard it yesterday, and if the valley is long and narrow, there are never more than three. A long street with ten thousand houses takes ten thousand days, no matter what card you buy. For such graphs a CPU is often the better choice. A card shines when the valley is wide, when after three days a hundred thousand are on their way at the same time.</p>
+<h3>What you should take with you</h3>
+<p>BFS spreads in rounds, and the round in which somebody is reached is their distance. A graph is a sparse matrix, and in CSR every vertex finds its neighbours. Those who know can tell, or those who don&rsquo;t know can ask. Early on telling is better, in the crowded middle asking is. With a list for tomorrow only those walk who have something to do. Whoever is first claims the door with one single movement. And each block collects its new ones itself and only goes to the big list once.</p>
+<p>Something for today: draw eight people as dots and join some of them. Choose one and write the day next to every other dot. Then count for each day how many paths would have been walked with telling and how many with asking. Find the day on which you would have changed over.</p>
 ''', kw=['ladder', 'delta stepping', 'distributed BFS', 'TEPS'])
 
 K.quiz('e', 'BFS visits vertices', ['In random order', 'Level by level, by number of hops from the source', 'By weight', 'Deepest first'], 1, 'Breadth first.', 'Hop count.')

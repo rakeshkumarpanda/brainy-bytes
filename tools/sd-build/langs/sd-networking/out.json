@@ -1,0 +1,256 @@
+{
+"as:resolver": {
+"go": {
+"sha": "22c2f3f6bb43cad4",
+"wants": [
+"4",
+"2",
+"0",
+"2"
+],
+"run": true
+},
+"java": {
+"sha": "43dfe493a6665c0a",
+"wants": [
+"4",
+"2",
+"0",
+"2"
+],
+"run": true
+},
+"javascript": {
+"sha": "c16068b7dda5c116",
+"wants": [
+"4",
+"2",
+"0",
+"2"
+],
+"run": true
+},
+"rust": {
+"sha": "eddbe3658fe2dce2",
+"wants": [
+"4",
+"2",
+"0",
+"2"
+],
+"run": true
+},
+"typescript": {
+"sha": "eff333a795c885c1",
+"wants": [
+"4",
+"2",
+"0",
+"2"
+],
+"run": true
+}
+},
+"as:ttfbfn": {
+"go": {
+"sha": "a801ac7aa82e033b",
+"wants": [
+"420",
+"260",
+"100",
+"100"
+],
+"run": true
+},
+"java": {
+"sha": "9a811d5671c65cb0",
+"wants": [
+"420",
+"260",
+"100",
+"100"
+],
+"run": true
+},
+"javascript": {
+"sha": "d12dc1cb4b09f3b1",
+"wants": [
+"420",
+"260",
+"100",
+"100"
+],
+"run": true
+},
+"rust": {
+"sha": "e82f99f1ed4034a1",
+"wants": [
+"420",
+"260",
+"100",
+"100"
+],
+"run": true
+},
+"typescript": {
+"sha": "a834cd3d12f12eb4",
+"wants": [
+"420",
+"260",
+"100",
+"100"
+],
+"run": true
+}
+},
+"calls": {
+"go": {
+"sha": "e67531587ee96b2a",
+"out": "user       starts at   0 ms, ready at  20 ms\ncart       starts at  20 ms, ready at  50 ms\nstock      starts at  50 ms, ready at  90 ms\nprices     starts at  50 ms, ready at  75 ms\ntax        starts at  75 ms, ready at  90 ms\nrecommend  starts at  20 ms, ready at  80 ms\none after another 190 ms, as early as possible 90 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "9173f80951939b73",
+"out": "user       starts at   0 ms, ready at  20 ms\ncart       starts at  20 ms, ready at  50 ms\nstock      starts at  50 ms, ready at  90 ms\nprices     starts at  50 ms, ready at  75 ms\ntax        starts at  75 ms, ready at  90 ms\nrecommend  starts at  20 ms, ready at  80 ms\none after another 190 ms, as early as possible 90 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "36710bcfc9be1fa2",
+"out": "user       starts at   0 ms, ready at  20 ms\ncart       starts at  20 ms, ready at  50 ms\nstock      starts at  50 ms, ready at  90 ms\nprices     starts at  50 ms, ready at  75 ms\ntax        starts at  75 ms, ready at  90 ms\nrecommend  starts at  20 ms, ready at  80 ms\none after another 190 ms, as early as possible 90 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "472360e35aa5dc04",
+"out": "user       starts at   0 ms, ready at  20 ms\ncart       starts at  20 ms, ready at  50 ms\nstock      starts at  50 ms, ready at  90 ms\nprices     starts at  50 ms, ready at  75 ms\ntax        starts at  75 ms, ready at  90 ms\nrecommend  starts at  20 ms, ready at  80 ms\none after another 190 ms, as early as possible 90 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a202cacb73e4908e",
+"out": "user       starts at   0 ms, ready at  20 ms\ncart       starts at  20 ms, ready at  50 ms\nstock      starts at  50 ms, ready at  90 ms\nprices     starts at  50 ms, ready at  75 ms\ntax        starts at  75 ms, ready at  90 ms\nrecommend  starts at  20 ms, ready at  80 ms\none after another 190 ms, as early as possible 90 ms",
+"run": true,
+"step": true
+}
+},
+"dnscache": {
+"go": {
+"sha": "6465d7a8cdd510d8",
+"out": "minute  0 shop.example  asked the authoritative server\nminute  1 shop.example  from cache (expires at 5)\nminute  3 img.example   asked the authoritative server\nminute  4 shop.example  from cache (expires at 5)\nminute  6 shop.example  asked the authoritative server\nminute  7 img.example   from cache (expires at 8)\nminute 12 shop.example  asked the authoritative server\n4 of 7 lookups left the resolver",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "8d2db1dcb45cc906",
+"out": "minute  0 shop.example  asked the authoritative server\nminute  1 shop.example  from cache (expires at 5)\nminute  3 img.example   asked the authoritative server\nminute  4 shop.example  from cache (expires at 5)\nminute  6 shop.example  asked the authoritative server\nminute  7 img.example   from cache (expires at 8)\nminute 12 shop.example  asked the authoritative server\n4 of 7 lookups left the resolver",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "cd8c2ab205af97a6",
+"out": "minute  0 shop.example  asked the authoritative server\nminute  1 shop.example  from cache (expires at 5)\nminute  3 img.example   asked the authoritative server\nminute  4 shop.example  from cache (expires at 5)\nminute  6 shop.example  asked the authoritative server\nminute  7 img.example   from cache (expires at 8)\nminute 12 shop.example  asked the authoritative server\n4 of 7 lookups left the resolver",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "6196d93982f1ff32",
+"out": "minute  0 shop.example  asked the authoritative server\nminute  1 shop.example  from cache (expires at 5)\nminute  3 img.example   asked the authoritative server\nminute  4 shop.example  from cache (expires at 5)\nminute  6 shop.example  asked the authoritative server\nminute  7 img.example   from cache (expires at 8)\nminute 12 shop.example  asked the authoritative server\n4 of 7 lookups left the resolver",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e05203db9dfe151b",
+"out": "minute  0 shop.example  asked the authoritative server\nminute  1 shop.example  from cache (expires at 5)\nminute  3 img.example   asked the authoritative server\nminute  4 shop.example  from cache (expires at 5)\nminute  6 shop.example  asked the authoritative server\nminute  7 img.example   from cache (expires at 8)\nminute 12 shop.example  asked the authoritative server\n4 of 7 lookups left the resolver",
+"run": true,
+"step": true
+}
+},
+"hol": {
+"go": {
+"sha": "601d80fad950e5d1",
+"out": "HTML HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 11\nCSS  HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 8\nJS   HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 9",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "7e804094c2d3744d",
+"out": "HTML HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 11\nCSS  HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 8\nJS   HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 9",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "78b5e27aaf0ce2d7",
+"out": "HTML HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 11\nCSS  HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 8\nJS   HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 9",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "2204b5d395af020a",
+"out": "HTML HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 11\nCSS  HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 8\nJS   HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 9",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "f1ceacc939d47ac2",
+"out": "HTML HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 11\nCSS  HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 8\nJS   HTTP/2 over TCP ready at 11,  HTTP/3 over QUIC ready at 9",
+"run": true,
+"step": true
+}
+},
+"tls_versions": {
+"go": {
+"sha": "dce8920073507064",
+"out": "one round trip through the relay: 50 ms\nTLS 1.2: handshake  107 ms = 2.1 round trips, request  50 ms, got 'HTTP/1.1 200 OK', cipher TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\nTLS 1.3: handshake   52 ms = 1.0 round trips, request  51 ms, got 'HTTP/1.1 200 OK', cipher TLS_AES_128_GCM_SHA256"
+},
+"java": {
+"sha": "3537af1e0f9d7abd",
+"out": "one round trip through the relay: 50 ms\nTLSv1.2: handshake  116 ms = 2.3 round trips, request  51 ms, got 'HTTP/1.1 200 OK', cipher TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\nTLSv1.3: handshake   57 ms = 1.1 round trips, request  52 ms, got 'HTTP/1.1 200 OK', cipher TLS_AES_256_GCM_SHA384"
+},
+"javascript": {
+"sha": "d5decf5fdfb82bba",
+"out": "one round trip through the relay: 50 ms\nTLSv1.2: handshake  108 ms = 2.2 round trips, request  55 ms, got 'HTTP/1.1 200 OK', cipher ECDHE-ECDSA-AES128-GCM-SHA256\nTLSv1.3: handshake   54 ms = 1.1 round trips, request  51 ms, got 'HTTP/1.1 200 OK', cipher TLS_AES_256_GCM_SHA384"
+},
+"rust": {
+"sha": "339da75a0657ebdb",
+"out": "one round trip through the relay: 50 ms\nTLSv1_2: handshake  106 ms = 2.1 round trips, request  51 ms, got 'HTTP/1.1 200 OK', cipher TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\nTLSv1_3: handshake   53 ms = 1.1 round trips, request  51 ms, got 'HTTP/1.1 200 OK', cipher TLS13_AES_256_GCM_SHA384"
+},
+"typescript": {
+"sha": "a8923bbf7846332a",
+"out": "one round trip through the relay: 50 ms\nTLSv1.2: handshake  109 ms = 2.2 round trips, request  53 ms, got 'HTTP/1.1 200 OK', cipher ECDHE-ECDSA-AES128-GCM-SHA256\nTLSv1.3: handshake   54 ms = 1.1 round trips, request  53 ms, got 'HTTP/1.1 200 OK', cipher TLS_AES_256_GCM_SHA384"
+}
+},
+"ttfb": {
+"go": {
+"sha": "79004aa23f4f65a6",
+"out": "HTTP/2, TCP + TLS 1.2    4 round trips -> first byte after 420 ms\nHTTP/2, TCP + TLS 1.3    3 round trips -> first byte after 320 ms\nHTTP/3, QUIC new         2 round trips -> first byte after 220 ms\nHTTP/3, QUIC 0-RTT       1 round trips -> first byte after 120 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "8ed01332f4f56377",
+"out": "HTTP/2, TCP + TLS 1.2    4 round trips -> first byte after 420 ms\nHTTP/2, TCP + TLS 1.3    3 round trips -> first byte after 320 ms\nHTTP/3, QUIC new         2 round trips -> first byte after 220 ms\nHTTP/3, QUIC 0-RTT       1 round trips -> first byte after 120 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "573004c96f245b15",
+"out": "HTTP/2, TCP + TLS 1.2    4 round trips -> first byte after 420 ms\nHTTP/2, TCP + TLS 1.3    3 round trips -> first byte after 320 ms\nHTTP/3, QUIC new         2 round trips -> first byte after 220 ms\nHTTP/3, QUIC 0-RTT       1 round trips -> first byte after 120 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "831a5d8f754cda65",
+"out": "HTTP/2, TCP + TLS 1.2    4 round trips -> first byte after 420 ms\nHTTP/2, TCP + TLS 1.3    3 round trips -> first byte after 320 ms\nHTTP/3, QUIC new         2 round trips -> first byte after 220 ms\nHTTP/3, QUIC 0-RTT       1 round trips -> first byte after 120 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "573004c96f245b15",
+"out": "HTTP/2, TCP + TLS 1.2    4 round trips -> first byte after 420 ms\nHTTP/2, TCP + TLS 1.3    3 round trips -> first byte after 320 ms\nHTTP/3, QUIC new         2 round trips -> first byte after 220 ms\nHTTP/3, QUIC 0-RTT       1 round trips -> first byte after 120 ms",
+"run": true,
+"step": true
+}
+}
+}

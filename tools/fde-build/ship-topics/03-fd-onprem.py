@@ -286,7 +286,9 @@ spec:
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Where there is no internet', f'''
-{talk('Think of a submarine. Once it dives, nobody can pop in with a spare part or send a quick fix by email. Everything the crew needs must be on board before it leaves port, checked twice, and the crew must be able to fix things alone. Some customers run software like that: a defence site, a hospital network, a factory floor or a bank\u2019s secure zone with no link to the internet. Shipping there means packing everything into one checked bundle and making sure your software never tries to phone home.')}
+<h3>The hut in winter</h3>
+<p>A mountain hut is supplied by helicopter in September. After that it snows, and until May nobody comes up. The warden makes a list. Flour, gas, candles, medicine. And then the things that one only thinks of in the second winter: a spare part for the pump. The tin opener. A second tin opener.</p>
+<p>If something is missing in January, then it is missing. There is no shop, there is no &ldquo;I will just quickly&rdquo;.</p>
 {wwh('An on-prem install runs on the customer\u2019s own hardware. A private cloud is their own virtualised data centre. An air-gapped or disconnected site has no network path to the internet at all, so software, models and updates arrive on approved media.',
      'Government, defence, health and finance customers keep their most sensitive data on networks like this. If your product cannot run there, it cannot be sold there.',
      'Pack images, charts, model weights, an SBOM and checksums into one signed bundle, mirror images into their registry, serve an open-weight model on their GPUs, prove there is no outbound traffic, and plan patches, licences and support without remote access.')}
@@ -295,16 +297,23 @@ K.lesson('why', 'Where there is no internet', f'''
     ['Connected', 'Normal internet, maybe through a proxy', 'Pulled from registries and APIs', 'Proxies and certificate inspection'],
     ['Restricted', 'Outbound only to an allow list', 'Pulled from approved hosts, or a mirror', 'Every new host needs a firewall change and an approval'],
     ['Disconnected (air-gapped)', 'No path to the internet', 'Media carried in and scanned at an intake station', 'Anything that downloads at start up, and every update']])}
+<h3>&ldquo;We are on-prem&rdquo;</h3>
+<p>Three very different things are called by the same word. The first has the internet, only with a gate in front of it. The second lets through a few addresses. The third has nothing, no cable, not even for five minutes.</p>
+<p>People say &ldquo;on-prem&rdquo; and mean one of the three, and each thinks that it is clear which. Ask: &ldquo;If somebody in your building types a web address into the browser, what happens?&rdquo; With this question you know in ten seconds where you are.</p>
 {story('Palantir\u2019s cloud accreditation is extended to on-prem and edge sites', 'February 2026', '<p>The US Defense Information Systems Agency authorised Palantir Federal Cloud Service Forward. It extends Palantir\u2019s Impact Level 5 and 6 provisional authorisations, normally given to cloud services, to on-premises and edge deployments on hardware the customer chooses, from data centres to a small unit in the back of a vehicle. Each end customer inherits the authorisation package, which Palantir describes as authorise once, use many. The point for an FDE: at this level the install is judged as a whole system, so the bundle, the patches and the support process are part of what is approved.</p>', 'https://www.businesswire.com/news/home/20260212887851/en/Palantir-Receives-DISA-Authorization-for-PFCS-Forward-Extending-IL5-and-IL6-Accreditation-to-On-Premises-and-Edge-Deployments')}
 {field('the first call with a disconnected site', [
     ['They say "on-prem" but mean a private cloud with a proxy', 'Ask the exact mode: any outbound path at all, and to which hosts'],
     ['Media must pass an intake process', 'Ask the allowed media, the size limit, the scan process and how many days it takes'],
     ['You will not be allowed to log in remotely', 'Plan support as diagnostic bundles the site runs and sends back, as in the incidents chapter'],
     ['Their GPUs were bought last year', 'Size the model to the cards they have, not the ones you wish they had']])}
+<h3>A week for a comma</h3>
+<p>If it takes a week for something to be carried in, then every mistake costs a week. You notice on Thursday that a comma is missing. On your side it is a minute. Then the disc, the scan, the form, the officer who is on duty on Tuesdays and Fridays. The comma arrives the Thursday after.</p>
+<p>This changes the way you work. You no longer try things out there. You try them out at home until there is nothing left to try.</p>
 ''', kw=['on-prem', 'private cloud', 'air-gapped', 'disconnected', 'restricted network', 'intake', 'IL5', 'IL6', 'DISA', 'Palantir'])
 
 K.lesson('setup', 'Set up the offline toolkit', f'''
-{talk('To pack for the submarine you need a few special tools: one that copies container images into a file, one that lists every part inside them, one that checks those parts for known security holes, and one that runs an AI model from files on disk. All of them are free and run on your laptop. Practise with your laptop\u2019s network turned off, because that is the only honest test.')}
+<h3>Packing with the light off</h3>
+<p>Before a night hike an experienced guide has everybody pack their rucksack and then turns off the light in the hut. &ldquo;And now find your head torch.&rdquo; It sounds like a joke. Half of them have it right at the bottom.</p>
 {setup('skopeo, copy images without a Docker daemon', [
     ['Ubuntu or Debian', '<code>sudo apt-get install skopeo</code>'],
     ['Fedora or RHEL', '<code>sudo dnf install skopeo</code>'],
@@ -323,6 +332,9 @@ K.lesson('setup', 'Set up the offline toolkit', f'''
     ['Ollama (laptop practice)', '<code>curl -fsSL https://ollama.com/install.sh | sh</code> on Linux, or the installer from <code>ollama.com/download</code>. Pull a small model while online, then turn the network off and run it.'],
     ['vLLM (GPU servers)', 'On a Linux machine with an NVIDIA GPU: <code>pip install vllm</code>, then <code>vllm serve /path/to/model</code>. It serves an OpenAI compatible API on port 8000.'],
     ['Check it', '<code>curl localhost:8000/v1/models</code> lists the served model with the network cable out.']])}
+<h3>The only honest test</h3>
+<p>Switch off the Wi-Fi. Pull the cable out. And then try to install your own program. Not in your head, really.</p>
+<p>Practically everybody is surprised the first time. Something wants to fetch a word list. Something wants to know if there is a newer version. Something hangs for 60 seconds and you do not know what it is waiting for. Each of these is a tin opener. Better in your living room in September.</p>
 {ladder(
     '<p>An air-gapped site has no internet, so everything must be packed in advance.</p>',
     '<p>Build a bundle of images, a chart and a model with checksums, and verify it.</p>',
@@ -340,10 +352,18 @@ K.lesson('setup', 'Set up the offline toolkit', f'''
 ''', kw=['skopeo', 'Syft', 'Trivy', 'offline database', 'Ollama', 'vLLM', 'Harbor', 'Zarf', 'Hauler', 'crane', 'beginner', 'expert'])
 
 K.lesson('bundle', 'The offline bundle and the transfer', f'''
-{talk('Packing for a long trip, you make a list, tick off every item as it goes in the case, and check the list again when you unpack. An offline bundle is that case. Every file in it has a fingerprint called a checksum. If one bit changes on the way, the fingerprint no longer matches. The site checks every fingerprint before anything is installed, so a broken or tampered file is caught at the door.')}
+<h3>The list on the lid</h3>
+<p>If a removal firm transports a kitchen, there is a list on each crate: twelve plates, six deep ones, one jug. On arrival somebody opens it, counts, and signs. If there are only eleven, one knows it now and not at Christmas, and one knows on which stretch it happened.</p>
 {viz('fdprembundle')}
+<h3>34 gigabytes on two discs</h3>
+<p>In the animation the case is being packed. Four images, just over one gigabyte. The instructions, almost nothing. Then the model: 32 gigabytes. The database of the scanner, one. The lists. At the end 34.2, and a disc holds 25. So two. And since the model alone does not fit on one, it has to be cut up, and each part gets a line on the list.</p>
+<p>Switch the model from 8 to 4 bits, and it is halved. Then choose the 70 billion with 16 bits and a USB stick. You see: the model decides how large your suitcase is. Everything else is toothbrushes.</p>
 {cfg('build-bundle.sh', BUILD_SH, {3: 'Stop on the first error, so a half built bundle is never shipped.', 8: 'Images are copied by digest into plain archive files.', 10: 'The chart is packaged with the same version as the images.', 11: 'The model licence file travels with the weights.', 13: 'One SBOM per image, with licences, in CycloneDX JSON.', 15: 'The vulnerability database, so the site can scan offline.', 17: 'Checksums of every file, in a stable order.', 18: 'A signature on the checksum list proves who built it.', 22: 'The site checks the signature first, then every checksum.'}, 'bash')}
 {run('bundlemanifest')}
+<h3>One is broken and one is missing</h3>
+<p>The program writes a fingerprint of every file. On the other side it takes the fingerprints again. Three are fine. The model has a different one: BAD CHECKSUM. It was cut off during copying. And the list of ingredients did not arrive at all.</p>
+<p>Now read the last line. It does not say &ldquo;almost everything is there&rdquo;. It says: do not install.</p>
+<p>A model with a piece missing does not necessarily crash. Perhaps it starts and gives answers that are a little strange. You would search for three weeks, in the wrong place.</p>
 {steps('A transfer procedure the site can sign', [
     '<b>Build</b> the bundle in a clean pipeline, never on a laptop, and record its version and checksum list.',
     '<b>Write</b> it to the media the site allows, within the size limit, and log the chain of custody.',
@@ -352,11 +372,14 @@ K.lesson('bundle', 'The offline bundle and the transfer', f'''
     '<b>Load</b>: push the images into the site registry, for example with <code>skopeo copy docker-archive:app.tar docker://harbor.site.local/fde/app:1.4.1</code>, then install the chart with the offline values file.',
     '<b>Record</b> what was installed, by whom and when, and keep the previous bundle for rollback.'])}
 {note('Count the days. A bundle that takes a week to pass intake means a fix also takes a week. Agree with the site how urgent security fixes can take a faster path, before the first one is needed.', 'warn')}
+<h3>Who sealed the crate</h3>
+<p>A list alone does not help if somebody exchanges the crate and the list. This is why somebody signs it, with a signature that only your company can make. On arrival one looks first at whether the signature is genuine, then at whether the list fits the crate. In this order. The other way round one would have checked very carefully that a forgery is complete.</p>
 {see('linux', 'containers-inside', 'What a container really is', 'Layers and archives explain what an image file in the bundle really holds.')}
 ''', kw=['offline bundle', 'checksum', 'sha256sum', 'signature', 'gpg', 'chain of custody', 'intake', 'transfer media', 'skopeo copy', 'private registry', 'mirror'])
 
 K.lesson('sbom', 'The SBOM and licences of packages and models', f'''
-{talk('A tin of food has a list of ingredients on the side, so a person with an allergy can check it before eating. A software bill of materials, or SBOM, is the ingredient list of your bundle: every library, its version and its licence. The licence is the rule the author set for using their work. Most say "use it, keep my name on it". A few say "if you change it and offer it to others over a network, share your changes too". Open-weight models come with their own rules about who may use them and how.')}
+<h3>What is in the sausage</h3>
+<p>At the butcher&rsquo;s a mother asks if there are nuts in this sausage. One butcher says: &ldquo;I do not think so.&rdquo; Another takes a folder from the shelf, opens it and reads out seven ingredients. The child can eat with the second.</p>
 {cfg('app.cdx.json', CDX, {2: 'CycloneDX is one standard SBOM format. SPDX is the other common one.', 7: 'Every library with name, version and a package URL.', 11: 'The licence, as an SPDX identifier.', 18: 'AGPL here is a flag for the customer\u2019s legal team.', 21: 'Models can be listed too, as machine-learning-model components.', 24: 'The hash of the weights proves which model was shipped.'}, 'json')}
 {table(['Licence', 'In short', 'What the FDE does'], [
     ['MIT, BSD, Apache 2.0', 'Permissive: use, change and ship, keep the notices', 'Ship the notice files with the bundle'],
@@ -366,19 +389,36 @@ K.lesson('sbom', 'The SBOM and licences of packages and models', f'''
     ['Llama 3.3 Community License', 'Free use, but companies with more than 700 million monthly active users must ask Meta for a licence, products must show "Built with Llama", and derived models must start their name with Llama', 'Check the terms against the customer\u2019s use and naming'],
     ['Apache 2.0 models', 'OpenAI\u2019s gpt-oss models and Google\u2019s Gemma 4 ship under Apache 2.0. Earlier Gemma versions came with Google\u2019s own Gemma terms', 'Read the licence of the exact model version you ship'],
     ['No licence found', 'All rights reserved by default', 'Block it until the licence is found']])}
+<h3>Free is not the same as free</h3>
+<p>All of these things can be downloaded for nothing. But each has a slip attached. On most of them it says: do what you like, but mention my name. On some: if you change it and pass it on, you have to pass on your changes as well. On some models: not if you are very large, and name it after us.</p>
+<p>And then there are those without a slip. Many people think that these are the freest of all. It is the other way round. Without a slip nobody has given you permission.</p>
 {run('licencecheck')}
+<h3>Seven parts, one stop</h3>
+<p>Four are fine. Two get a flag: somebody from the legal department has to look. One is blocked: &ldquo;pdf-fonts, UNKNOWN.&rdquo; These are fonts that somebody downloaded from somewhere once. Nobody thinks of fonts. This is exactly why a program does the reading.</p>
+<p>A flag does not mean no. It means: ask now, while there is still time. If you ask in the week of delivery, the legal department has only one word left, and it is not yes.</p>
 {ts('licence_gate.ts', LICENCE_TS, {2: 'One SBOM component: name, type and licence.', 7: 'The parts read from the SBOM file.', 14: 'The policy, in order: unknown blocks, permissive passes, copyleft and model licences are flagged.', 28: 'A blocked part stops the build, so nothing unknown reaches a site.'})}
 {note('This lesson is not legal advice. Licence terms change between model versions, so read the licence on the official page for the exact version you ship, and let the customer\u2019s legal team decide. Your job is to give them a complete, accurate SBOM early.', 'warn')}
 {see('ethical-hacking', 'eh-supply', 'Supply chain security', 'Dependency attacks, signing and provenance, the security side of the same ingredient list.')}
 ''', kw=['SBOM', 'CycloneDX', 'SPDX', 'licence', 'MIT', 'Apache 2.0', 'GPL', 'AGPL', 'copyleft', 'Llama licence', 'gpt-oss', 'Gemma', 'open-weight model licence', 'PyMuPDF'])
 
 K.lesson('models', 'Open-weight models on a fixed GPU budget', f'''
-{talk('Packing a suitcase with a weight limit, you can take fewer things, or fold them tighter. A model on a GPU is the same. The GPU has a fixed amount of memory, and the model\u2019s numbers must fit inside it with room left over for the conversation. Quantisation folds the numbers tighter: each one is stored with fewer bits. The model gets smaller and faster, and usually a little less accurate. On a site where the GPUs were bought last year, this is often the only way a good model fits.')}
+<h3>The boot of the small car</h3>
+<p>You are going on holiday for two weeks and have a small car. Your neighbour advises you to buy an estate car. This is good advice, and you are leaving tomorrow.</p>
+<p>So you fold. You take the soft bag instead of the hard case. You leave the second pair of boots at home. It fits. And in the evening you look at whether you miss anything.</p>
 {run('gpusize')}
+<h3>Two cards of 48</h3>
+<p>The site bought these cards two years ago. They have 86.4 gigabytes, if one leaves a little free. The table shows what fits. The 70 billion with 16 bits need 175: no. With 8 bits 87.5: no, by one single gigabyte. With 4 bits 43.8: yes, with room to spare.</p>
+<p>And look at the 32 billion with 8 bits: 40. This also fits. So you have two candidates: a large one, strongly folded, and a medium one, only slightly. Which is better? It is not in the table, and it is not on the internet either. Only your own tasks know it.</p>
 {table(['Bits per weight', 'Size of a 70B model', 'Typical effect', 'When to use it'], [
     ['16 (FP16 or BF16)', 'About 140 GB', 'The reference quality', 'When the site has the memory'],
     ['8 (INT8 or FP8)', 'About 70 GB', 'Usually close to 16 bit on most tasks', 'A good default when memory is tight'],
     ['4 (GPTQ, AWQ, GGUF Q4)', 'About 35 GB', 'Noticeable loss on some tasks, such as maths and long reasoning', 'Small sites and edge boxes, after re-running the acceptance evals']])}
+<h3>Room for the conversation</h3>
+<p>The table calculates more than the bare size of the model, and this is easy to overlook. With 32 billion at 8 bits the weights are 32 gigabytes, but the program says 40. The difference is the space for the conversation itself. Everything that somebody has written to the model, and everything it has already answered, has to lie on the table while it goes on.</p>
+<p>If one person asks a short question, this is little. If 20 people each paste in a document of 50 pages, it is a lot, and then a model that fitted perfectly in the morning no longer fits at eleven. In the car it is like the food for the journey: one tends to pack the boot full and then stands there with three bags of sandwiches. So ask not only &ldquo;Which cards do you have?&rdquo; but also &ldquo;How many people will use it at the same time, and how long are their texts?&rdquo;</p>
+<h3>Do not only believe that folding costs nothing</h3>
+<p>&ldquo;You will not notice a difference.&rdquo; With most texts it is right. With arithmetic, with long chains of thought or in a small language, something can be missing after all. It is like a photo made smaller: the faces are still there, you can no longer read the sign in the background.</p>
+<p>So let the exact file that is going on the disc answer the same exam as the one before. Then put both results on the table.</p>
 {note('Never assume the quantised model is good enough. Run the same acceptance suite you used for the hosted model on the exact quantised file you will ship, and show the customer both scores.', 'warn')}
 {cfg('Dockerfile.model', MODEL_DF, {2: 'Pinned by digest, from the site mirror.', 4: 'The Hugging Face libraries must never try to download.', 6: 'Turn off usage reporting that would try to call out.', 10: 'Serve from a local folder. The name is what the app asks for.', 12: 'The test that matters: no network at all.'}, 'dockerfile')}
 {cfg('values-offline.yaml', VALUES_OFF, {3: 'Images from the registry inside the gap.', 7: 'The app talks to the local model server.', 10: 'No hosted model to fall back to.', 11: 'Telemetry and update checks are off at the source, not only blocked.', 15: 'The licence is a local file, checked with no phone home.', 20: 'The web UI must not load fonts or scripts from a CDN.', 22: 'A deny all egress policy, with the two allowed services.'})}
@@ -388,8 +428,13 @@ K.lesson('models', 'Open-weight models on a fixed GPU budget', f'''
 ''', kw=['open-weight model', 'GPU memory', 'quantisation', 'INT8', 'FP8', '4 bit', 'GGUF', 'AWQ', 'GPTQ', 'KV cache', 'vLLM', 'HF_HUB_OFFLINE', 'offline values'])
 
 K.lesson('egress', 'Harden it and prove it never calls home', f'''
-{talk('Before a submarine dives, the crew closes every hatch and then checks each one, because one forgotten hatch sinks the boat. Software has hidden hatches: a library that downloads a file on first use, a dashboard that fetches a font, a tool that reports usage statistics. On a disconnected site each of those causes a hang, an error or an alarm in the security team. You find them by running the whole app with the network switched off and watching what tries to get out.')}
+<h3>Before you go on holiday</h3>
+<p>You lock up the house for three weeks. Windows closed, water turned off. And then the timer switches on the lamp in the evening, the freezer beeps, and the garden watering wants to be connected to the Wi-Fi. A house does a lot on its own.</p>
 {viz('fdpremegress')}
+<h3>Four who wanted to get out</h3>
+<p>In the animation the program is started without a network. Four times something knocks from inside. A word list on the first start. A statistic every five minutes. A font. And the fourth is the sneakiest: if the local model is busy, the app wants to ask one on the internet instead. You would only see this one at busy times, that is, on the third day, when everybody is there.</p>
+<p>Then each is switched off at the source. After that the program is started again: zero.</p>
+<p>Tick the licence as well and start it. Now nothing works at all. In a building without a line this means a wasted week.</p>
 {table(['Hidden caller', 'How it shows up', 'The fix'], [
     ['Tokenizer or model download on first use', 'A long hang at start up, then a connection error', 'Ship the files in the bundle and set the libraries to offline mode'],
     ['Usage telemetry and error reporting', 'Blocked connections in the firewall log every few minutes', 'Turn it off in config, and test that it is off'],
@@ -397,6 +442,8 @@ K.lesson('egress', 'Harden it and prove it never calls home', f'''
     ['Fonts, scripts or maps from a CDN', 'A broken looking web page', 'Bundle the assets with the web app'],
     ['Licence server', 'The app refuses to start', 'An offline signed licence file'],
     ['Hosted model fallback', 'Errors only when the local model is busy', 'Remove the fallback, queue instead']])}
+<h3>Do not just hold the door shut</h3>
+<p>You could say: &ldquo;It does not matter, the firewall blocks it anyway.&rdquo; It is true that nothing gets out. But the app waits for a minute every time. And in the security team&rsquo;s log there is a line every five minutes: &ldquo;Attempted connection to the outside&rdquo;. They have a job, and it consists of taking such lines seriously. After a week you have a meeting that you do not want to have.</p>
 {cfg('networkpolicy.yaml', NETPOL, {7: 'Applies to every pod in the namespace.', 8: 'Only outbound traffic is controlled here.', 11: 'Pods may talk to each other inside the namespace.', 15: 'And to the cluster DNS, nothing else.'})}
 {deep('Hardened images and FIPS mode', '<p>Government and defence sites often accept only hardened base images, such as the US Department of Defense Iron Bank repository, Red Hat UBI, or a vendor\u2019s hardened catalogue, rebuilt and scanned on a schedule. Many also require cryptography from FIPS 140 validated modules, with the operating system in FIPS mode. In that mode some algorithms are refused. In Python, for example, <code>hashlib.md5()</code> can fail unless the call says it is not for security with <code>usedforsecurity=False</code>, and old TLS settings stop working. Test your images on a host in FIPS mode before the site does, and keep a list of every place your code uses cryptography.</p>')}
 {field('proving no egress to the security team', [
@@ -407,13 +454,19 @@ K.lesson('egress', 'Harden it and prove it never calls home', f'''
 ''', kw=['no egress', 'network none', 'NetworkPolicy', 'deny egress', 'telemetry', 'CDN', 'hardened image', 'Iron Bank', 'UBI', 'FIPS 140', 'FIPS mode', 'usedforsecurity'])
 
 K.lesson('operate', 'Patches, licences and support without access', f'''
-{talk('Once the submarine has dived, the crew still needs news and spare parts now and then. They arrive on a schedule, by a supply boat, and the crew knows what to do if the boat is late. A disconnected site is the same. It needs security patches on a promised schedule, a licence that keeps working if a renewal is late, and a way to get help when no one from your company can log in.')}
+<h3>The supply ship</h3>
+<p>On a small island the ship comes every second Thursday. Everybody has adapted to it. The shop has enough for three weeks, in case it is stormy. Nobody asks if it is coming tomorrow. The nice thing about a timetable is not that it is fast. It is that one can rely on it.</p>
 {table(['Patch type', 'A cadence to promise', 'What travels'], [
     ['Regular release', 'Monthly or quarterly bundle', 'New images, chart, SBOM, scanner database, release notes'],
     ['Critical security fix', 'An agreed number of days after a fix exists', 'Only the changed images, through the fast intake path agreed in advance'],
     ['Scanner database only', 'Weekly or with each bundle', 'So the site can scan what it already runs against new CVEs'],
     ['Model update', 'Only after the acceptance suite passes on the new weights', 'Weights, hash, licence file and eval report']])}
 {run('offlicence')}
+<h3>What happens on the day after</h3>
+<p>In the output you can see the same licence on four days. On day 300 all is well. On day 380 a yellow line for the administrator: 20 days left. On day 410 it has expired, and everything still works: a period of grace. On day 440 no new jobs are possible, but everything that is there can still be read.</p>
+<p>At no point does it say: off.</p>
+<p>Imagine it is a hospital, and the renewal is on a disc that is lying at the gate because the officer is ill. The invoice is not the thing that matters at this moment. You want your money, and you should get it. But not by switching off the light in the operating theatre.</p>
+<p>And the last line: somebody has changed the file. Here too it does not simply go dark. It carries on with the last valid one and calls the administrator.</p>
 {versus('What happens when an offline licence expires', ['Design', 'Effect on the site', 'Verdict'], [
     ['Hard stop on the expiry date', 'A hospital or a defence site goes dark because a file was late', 'Never'],
     ['Warning, then grace, then read only', 'Admins see the date coming, work goes on in grace, data stays readable after', 'The safe pattern'],
@@ -425,6 +478,12 @@ K.lesson('operate', 'Patches, licences and support without access', f'''
     '<b>Reproduce</b>: load the same bundle version into a lab copy at your office and recreate the problem there.',
     '<b>Guided session</b>: if allowed, a screen share where the site admin types and you guide, with an agreed script of safe commands.',
     '<b>Fix</b>: ship a patched bundle through intake, never a quick edit by phone.'])}
+<h3>A rehearsal of the update</h3>
+<p>The first delivery is always a big event. Everybody is there, everybody pays attention. The second one, three months later, is done by one person on a Thursday, while the telephone rings. It is this second one that you have to prepare for.</p>
+<p>So do the update once already on the first visit. Take a version with one tiny change with you, for example a different word on the login page. Let their administrator do it alone, from the disc to the new word. Then let them go back to the old one. You will notice which sentence in the instructions was not clear. It is always one, and it is always one that seemed obvious to you.</p>
+<h3>Helping by letter</h3>
+<p>You may not log in. You may not even call and have the screen shown to you. What you get is an envelope with a report that somebody has read beforehand, whether there is anything secret in it.</p>
+<p>So think about what has to be in the report before the first one is needed. Versions, settings, the last errors, what is running and what is not. And build it so that the officer can understand it in five minutes. If they do not understand something, they cross it out, and it will be precisely the line that you would have needed.</p>
 {tmpl('patch promise for the site security officer', """Product: fde-assistant, disconnected edition, version 1.4.1
 
 Regular bundles: quarterly, with images, chart, SBOM, scanner database and release notes.
@@ -436,6 +495,25 @@ Support: diagnostic bundle reviewed by your officer before it leaves the site. N
 ''', kw=['patch cadence', 'CVE', 'offline patching', 'offline licence', 'grace period', 'expiry', 'read only', 'diagnostic bundle', 'support without access', 'lab reproduction'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What a second journey costs</h3>
+<p>An example calculation. Two people travel to a site for three days: travel, hotel, time, together 6,500 euros. On the first morning they notice that a file is missing. The next date is in three weeks. A second journey, the same again. In these three weeks 80 people do not have the program they were promised.</p>
+<p>A rehearsal at home with the cable pulled out takes two people one day: 1,600. It would have found the file at ten past nine.</p>
+<h3>A second example: the power station at Kariba</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At Lake Kariba, between Zambia and Zimbabwe, stands a large dam with a power station. The control area has no connection to the outside, and rightly so. The operating team wanted an assistant that searches through 11,000 pages of manuals and fault reports. Chipo Mwale was given two months for it, of which she was allowed to be on site for four days.</p>
+<p>On the first call she asked the question with the web address. &ldquo;Nothing happens,&rdquo; said the shift leader, Tendai Ncube. &ldquo;There is not even a socket.&rdquo; Media: DVDs, single use, scanned by two people. She worked out what fits on a DVD. 4.7 gigabytes. Then she asked about the graphics cards. There was one, with 24 gigabytes, bought for something that had never come.</p>
+<p>So a small model, 8 billion, at 8 bits. She tested it with 90 questions that Tendai&rsquo;s colleagues had asked in the past year. 81 right. The one that was half the size managed 70. She took the first one, and it was two discs more.</p>
+<p>In her flat in Lusaka she built the whole thing up on an old computer and pulled the cable. On the first evening it took four minutes to start. Something wanted to know if there was a new version. She found five of these. The fifth was a picture of a small lock on the login page that came from the internet. Without it there was a grey box. It did not break anything. She fixed it all the same, because she knew what 40 engineers would ask about first.</p>
+<p>On the day itself the intake took from eight until two. One disc could not be read. It was the third of the model. On the list was its fingerprint, and it was clear within a minute that it was this one and no other. She had every disc with her twice. Tendai asked whether this was superstition. She said that it was arithmetic.</p>
+<p>At four in the afternoon somebody asked the first question. Pump three was vibrating. The assistant found a report from 1998, handwritten, scanned, with a sketch. The man who had drawn it, Mr Phiri, had retired. Tendai called him anyway, from outside, in the car park.</p>
+<p>Chipo cannot log in there. Every three months she sends discs, and every three months she gets an envelope with one page. On the last one somebody had written something by hand at the bottom: the officer had checked it, there was nothing secret in it, and he had one question himself about how to scan old drawings.</p>
+<h3>A wrong belief: without a network it is secure by itself</h3>
+<p>&ldquo;Nothing can happen here, there is no internet.&rdquo; It sounds convincing. And it is why such places are sometimes less careful than others.</p>
+<p>Something does come in, though: with every disc, with every laptop of a technician, with every new device. And what came in once stays for longer, because updates are rare. A gap that was closed everywhere else within three days can stay open here for a year, and nobody even knows about it, as the list of gaps did not come along.</p>
+<p>So do not pack only your program in the suitcase. Pack the latest list of known gaps as well. It is one gigabyte. It tells the people inside what they would otherwise be the last to find out.</p>
+<h3>What you should take with you</h3>
+<p>Ask what happens if somebody types in a web address. Pack for the whole winter, and pack with the light off. A list on the lid, a signature on the list, and one missing piece means no. Know what is in the sausage, including the fonts. The boot is as big as it is, so fold, and then test the folded one. Switch off at the source whatever knocks from inside. The ship comes on time, the licence never turns the light off, and help comes by letter.</p>
+<p>Something for today: switch your phone to flight mode for one hour and try to do what you would normally do with it. Note what does not work, although you had thought that it was &ldquo;on the phone&rdquo;.</p>
 {recap([
     '<b>Modes</b>: connected, restricted or disconnected. Ask which, and how media gets in.',
     '<b>Bundle</b>: images by digest, chart, weights and licence files, SBOM, scanner database, a checksum list and a signature, verified before anything loads.',

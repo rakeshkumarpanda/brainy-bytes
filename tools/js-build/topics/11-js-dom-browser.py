@@ -336,8 +336,12 @@ console.log(problems.length ? problems : "all good");
 
 PARTS = [
     part('dom', '🌳', 'The DOM tree', '''
-<p>When a browser loads HTML, it builds the <b>DOM</b> (Document Object Model): a tree of objects, one for each element, piece of text and comment. JavaScript reads and changes the page only through this tree, and so does every UI automation tool.</p>
+<h3>The family tree on the wall</h3>
+<p>In a hallway in Levoča hangs a family tree. At the top is one couple, below them their children, below those the grandchildren. If you want to know who the mother of little Adam is, you go one line up. If you want to know his sisters, you go sideways. And if you are looking for everybody called Eva, you go through the whole thing from the top.</p>
+<p>When a browser loads a page, it draws such a tree. At the top is the document, below it the body, below that a header and a main part, below that the products, and in each one a heading, a price and a button. This tree is called the <b>DOM</b>, the document object model. Every box in it is an <b>element</b>, an object with properties and methods.</p>
+<p>What you see on the screen is only a painting of this tree. JavaScript never touches the painting. It changes the tree, and the browser paints anew.</p>
 [[tree]]
+<p>The page contains three products. <code>querySelector(".card")</code> finds the first, <code>querySelectorAll</code> finds all three. Then the program goes for a walk, starting from the price of the pen. <code>parentElement</code> goes up and finds the card with its number PEN-01. <code>previousElementSibling</code> goes sideways and finds the heading. <code>closest("main")</code> climbs until it meets something that matches.</p>
 <div class="tw"><table class="jt"><tr><th>Method</th><th>Returns</th></tr>
 <tr><td><code>getElementById("x")</code></td><td>one element or <code>null</code></td></tr>
 <tr><td><code>querySelector(css)</code></td><td>the first match or <code>null</code></td></tr>
@@ -345,14 +349,19 @@ PARTS = [
 <tr><td><code>el.closest(css)</code></td><td>the element itself or its nearest ancestor that matches</td></tr>
 <tr><td><code>parentElement</code>, <code>children</code>, <code>nextElementSibling</code></td><td>neighbours in the tree</td></tr>
 </table></div>
+<p class="key">The browser keeps the page as a tree of objects. JavaScript searches this tree, walks through it and changes it, and the screen follows.</p>
+<p>The word <code>null</code> in the table deserves attention. If nothing is found, there is no error at first. The error comes with the next step, when you want to read the text of something that does not exist. &ldquo;Cannot read properties of null&rdquo; on a web page therefore nearly always means: my search has found nothing.</p>
 ''', qa=True, qa_why='Every locator in Selenium, Playwright and Cypress finds nodes in this tree.',
         kw=['DOM', 'document', 'element', 'node', 'tree', 'getElementById', 'querySelector', 'querySelectorAll', 'closest', 'NodeList', 'parentElement']),
     part('selectors', '🎯', 'Selectors and locators', '''
-<p>A <b>CSS selector</b> describes elements by tag, id, class, attribute and position. The same selector works in <code>document.querySelector</code>, in your stylesheet and in every test tool.</p>
+<h3>Describing a house to the postman</h3>
+<p>&ldquo;The third house on the left.&rdquo; That works until somebody builds a new one in front. &ldquo;The house with the green door.&rdquo; Better, until it is painted. &ldquo;The house where the Novák family lives.&rdquo; That remains right even if the whole street is rebuilt.</p>
+<p>To find an element you need a description too, a <b>selector</b>. The same language is used for the design of pages: a word for the kind of element, a dot for the class, a hash for the id, square brackets for attributes.</p>
 [[selectors]]
-<p><b>XPath</b> is an older query language for the same tree. It can find elements by their text and step up to ancestors, which CSS cannot. Selenium supports it fully and many older suites use it.</p>
+<p>Go down the list. <code>article</code> finds all three products by their kind, <code>.card</code> by their class. <code>.card.sold-out</code> requires both classes at the same time, so only one is left. <code>[data-sku^="PEN"]</code> asks for an attribute that begins with PEN. <code>:not(...)</code> excludes something. And <code>article:has(button:disabled)</code> turns the question around: give me the card that contains a switched off button. For a long time that was not possible in CSS.</p>
 [[xpath]]
-<h3>Which locator to choose</h3>
+<p><b>XPath</b> is an older language for the same purpose. It can do two things that are otherwise difficult: search by visible text and go upwards. The second example reads: find the heading &ldquo;Coffee mug&rdquo;, go up to the article, then down to the button. You will meet it mainly in older Selenium projects.</p>
+<h3>Which description lasts</h3>
 <div class="tw"><table class="jt"><tr><th>Locator</th><th>Example</th><th>Stability</th></tr>
 <tr><td>Role and name (what a user sees)</td><td><code>getByRole("button", { name: "Add to cart" })</code></td><td>best: survives layout and styling changes</td></tr>
 <tr><td>Label or text</td><td><code>getByLabel("Email")</code>, <code>getByText("Deals")</code></td><td>good, changes with the wording</td></tr>
@@ -360,47 +369,77 @@ PARTS = [
 <tr><td>Short CSS</td><td><code>.card .price</code></td><td>fair, breaks when classes change</td></tr>
 <tr><td>Long CSS or XPath by position</td><td><code>/html/body/main/article[3]/button</code></td><td>poor, breaks with any layout change</td></tr>
 </table></div>
+<p>The table is sorted like the three descriptions of the house. At the top stands what a person would say: &ldquo;the button with the words Add to cart&rdquo;. At the bottom stands &ldquo;the third house on the left&rdquo;. The lower you go, the more often your test breaks without the shop being broken.</p>
+<p class="key">A selector describes an element by kind, class, attribute or place. Choose what a user would recognise, because names last longer than positions.</p>
+<p>A good test for a locator is the question: what would have to happen for this to be wrong. If the answer is &ldquo;somebody inserts a banner&rdquo;, it is too weak. If the answer is &ldquo;the button has a different meaning now&rdquo;, it is right, because then the test should fail.</p>
 ''', qa=['Playwright', 'Selenium', 'Cypress', 'WebdriverIO'], qa_why='Choosing stable locators decides how often your UI tests break.',
         kw=['CSS selector', 'locator', 'XPath', 'attribute selector', ':has', ':not', 'nth-of-type', 'data-test', 'data-testid', 'getByRole', 'getByText', 'stable locators', 'ancestor']),
     part('change', '✏️', 'Changing the page', '''
-<p>Elements can be changed in place: their text, classes, attributes and children. <code>textContent</code> sets plain text and is always safe. <code>innerHTML</code> parses HTML, so putting user input into it can run an attacker's code, a bug called <b>cross site scripting</b> (XSS).</p>
+<h3>Rewriting the notice board</h3>
+<p>On the notice board of a sports club you can cross out the time and write a new one. You can put a red pin next to it. You can hang up a new sheet or take an old one down. These four actions exist in the DOM too.</p>
 [[change]]
+<p>The text of the pen is changed with <code>textContent</code>. With <code>classList</code> classes are added or switched, which mostly means a different appearance. <code>dataset.qty</code> writes an attribute that begins with <code>data-</code>. Then a new element is created. It exists at first only in memory, like a sheet in your hand. Only <code>prepend</code> pins it to the board. At the end a card is removed, and two remain.</p>
+<p>The middle part is the most important one in this chapter. Somebody has typed something into a form that looks like HTML. If you set it as <code>textContent</code>, it is treated as text. The output shows <code>&amp;lt;img</code>, so the pointed bracket has been made harmless. If you wrote the same thing into <code>innerHTML</code>, the browser would build a real element from it, and foreign code could run on your page. This is called <b>cross site scripting</b>, XSS for short.</p>
+<p>Think of the notice board. Whoever hangs up a sheet with &ldquo;please open the safe&rdquo; on it has only hung up a sheet. It becomes dangerous only if the caretaker obeys everything that hangs there.</p>
 <div class="tw"><table class="jt"><tr><th>Property</th><th>Reads or writes</th></tr>
 <tr><td><code>textContent</code></td><td>all text, including hidden elements, fast</td></tr>
 <tr><td><code>innerText</code></td><td>only the text a user can see, with layout applied (what Selenium's <code>getText()</code> returns)</td></tr>
 <tr><td><code>innerHTML</code></td><td>the HTML inside the element</td></tr>
 <tr><td><code>value</code></td><td>what is typed in an input, select or textarea</td></tr>
 </table></div>
+<p class="key">Change text with textContent, looks with classList and structure with append and remove. Never put text from users into innerHTML.</p>
+<p>The first two rows of the table are easily confused. <code>textContent</code> reads everything that stands in the tree, even hidden things. <code>innerText</code> reads only what a person can see. If a test finds a text that is not on the screen, this is often the reason.</p>
 <div class="qa-box">Testers deliberately type <code>&lt;script&gt;</code> and <code>&lt;img onerror&gt;</code> payloads into forms to check that the page shows them as text. If an alert pops up, you found an XSS bug.</div>
 ''', kw=['textContent', 'innerText', 'innerHTML', 'classList', 'setAttribute', 'dataset', 'createElement', 'append', 'remove', 'XSS', 'cross site scripting']),
     part('events', '🖱️', 'Events', '''
-<p>Clicks, key presses, input changes and form submits are <b>events</b>. <code>addEventListener(type, handler)</code> runs your function each time one happens. An event travels down from the window to the target (<b>capture</b>), then back up (<b>bubble</b>), so a listener on a parent hears clicks on its children.</p>
+<h3>Knocking on the door of a flat</h3>
+<p>Somebody rings the bell of flat 7. The sound travels: first the front door opens, then the stairwell, then the flat. When the person inside says something, it goes the opposite way: out of the flat, through the stairwell, down to the street. Whoever sits in the stairwell hears everything, no matter which flat was meant.</p>
+<p>A click is an <b>event</b>. It travels from the very top of the tree down to the element that was clicked. This is the <b>capture</b> phase. Then it climbs up again, and this is the <b>bubble</b> phase. Whoever listens on the way hears it.</p>
 <div class="viz" data-viz="bubble"></div>
+<p>Press Play, or click the button inside the boxes. Then switch on <code>stopPropagation</code> and watch how the journey ends at the card. The document no longer learns anything of the click. This is rarely a good idea, because others may be waiting for it.</p>
 [[events]]
-<p><b>Event delegation</b> uses this: one listener on a list handles every item, including items added later. <code>event.target</code> is what was clicked and <code>event.currentTarget</code> is where the listener sits. <code>preventDefault()</code> stops the browser's own action, such as following a link.</p>
+<p>The program uses the stairwell. Instead of hanging a listener on every button, it hangs one single one on the list of products. When a click arrives, it asks: did you come from a button with the class add. <code>event.target</code> is the place where the click happened, <code>event.currentTarget</code> is where the listener is sitting. This is called <b>event delegation</b>. It has a wonderful side effect. If more products are loaded later, their buttons work at once, because the listener in the stairwell was there before.</p>
+<p>The sold out notebook has a switched off button, and nothing happens. The link is stopped with <code>preventDefault</code>, so the browser does not leave the page. At the end the program sends an event it has invented itself.</p>
+<p class="key">An event travels down to the clicked element and back up again. One listener on a parent can therefore serve all its children, even later ones.</p>
 <div class="warn">Events created by scripts have <code>isTrusted</code> set to false, and <code>element.click()</code> skips the checks a real user goes through: it works on hidden or covered buttons. That is why Playwright and Selenium move a real mouse and check that the element is visible and not covered before clicking, and why <code>{ force: true }</code> clicks can hide real bugs.</div>
+<p>The last line of the output, <code>false</code>, is about this. The browser knows whether a finger clicked or a line of code. For a test this makes a big difference. A real person cannot press a button that is covered by an advertisement.</p>
 ''', qa=['Playwright', 'Selenium', 'Cypress'], qa_why='Understanding bubbling and trusted events explains "element click intercepted" errors and why forced clicks hide bugs.',
         kw=['event', 'addEventListener', 'click', 'capture', 'bubble', 'event delegation', 'target', 'currentTarget', 'preventDefault', 'stopPropagation', 'CustomEvent', 'dispatchEvent', 'isTrusted', 'force click']),
     part('forms', '📝', 'Forms and validation', '''
-<p>Form fields hold their current value in <code>value</code> (or <code>checked</code> for checkboxes). HTML attributes such as <code>required</code>, <code>type="email"</code> and <code>min</code> give free validation, which JavaScript reads through <code>checkValidity()</code> and each field's <code>validity</code>. <code>FormData</code> collects every named field in one go.</p>
+<h3>At the registration desk</h3>
+<p>At a registration desk somebody looks over the sheet before accepting it. &ldquo;Your date of birth is missing here. And this is no email address.&rdquo; That saves both sides a journey. The clerk in the back office will look at it again anyway, but the simplest mistakes never get that far.</p>
+<p>The browser brings such a person along. You say in the HTML what is required: <code>required</code>, <code>type="email"</code>, <code>min="18"</code>. JavaScript can ask at any time whether everything is right.</p>
 [[forms]]
+<p>In the first round there are three mistakes, and each has a name. <code>typeMismatch</code>: this does not look like an address. <code>rangeUnderflow</code>: 15 is less than 18. <code>valueMissing</code>: the tick is missing. With these names you can write your own friendly sentences instead of the standard ones.</p>
+<p>In the second round everything is right. <code>FormData</code> collects all fields that have a <code>name</code>. Look closely at the result. The age is <code>'29'</code>, a text. The ticked box delivers <code>'on'</code>. What comes from a form always has to be converted before you calculate with it.</p>
+<p class="key">HTML attributes give simple checks for free, JavaScript reads the result by name, and FormData collects all values as text.</p>
 <div class="qa-box">Form testing checklist: required fields, wrong formats, boundary values (17, 18, 120, 121 for an age between 18 and 120), very long text, leading and trailing spaces, pasted text, the Enter key, double submit, and the error message text. Always check the server rejects bad data too, because client side checks are easy to skip.</div>
+<p>The last sentence in the box is the most important. The check in the browser is a courtesy to honest visitors. Somebody with bad intentions leaves it out and sends whatever they like straight to the server. So the server must check everything again. The person at the front desk is friendly. The one in the back has to be strict.</p>
 ''', qa=True, qa_why='Forms are the most tested part of any web app, and their validation rules are the source of many test cases.',
         kw=['form', 'input', 'value', 'checked', 'select', 'validation', 'checkValidity', 'validity', 'required', 'FormData', 'submit', 'requestSubmit', 'boundary values']),
     part('advanced', '🧱', 'Shadow DOM, iframes and observers', '''
-<p><b>Web components</b> hide their inner elements inside a <b>shadow root</b>. A normal <code>querySelector</code> from the document cannot see inside it. An <b>iframe</b> holds a whole separate document, often for payment forms, maps or embedded editors.</p>
+<h3>A room within the room</h3>
+<p>In a department store there is a small shop of a watchmaker. It has its own door, its own till and its own order. If you ask the staff of the department store for the red screwdriver, they do not find it. It is in there, and they do not look in there. You have to go through the door first.</p>
+<p>On web pages there are two such rooms. The <b>shadow root</b> belongs to a <b>web component</b>, that is, an element somebody has built themselves. The <b>iframe</b> is a complete page within a page, often from a different company, for example for payment.</p>
 [[shadow]]
+<p>The normal search finds <code>null</code> both times, although the name and the button are clearly visible. Only through <code>host.shadowRoot</code> and through <code>frame.contentDocument</code> do you get inside. If a test cannot find something that you can see with your own eyes, ask first: is there a room around it.</p>
 <div class="tw"><table class="jt"><tr><th>Tool</th><th>Shadow DOM</th><th>Iframes</th></tr>
 <tr><td>Playwright</td><td>pierced automatically by most locators</td><td><code>page.frameLocator("#pay").getByRole(...)</code></td></tr>
 <tr><td>Selenium</td><td><code>element.getShadowRoot()</code></td><td><code>driver.switchTo().frame(...)</code>, then back with <code>defaultContent()</code></td></tr>
 <tr><td>Cypress</td><td><code>.shadow()</code> or <code>includeShadowDom</code></td><td>needs a helper or plugin, same origin only</td></tr>
 </table></div>
-<p>A <b>MutationObserver</b> calls you back whenever the DOM changes. It is how "wait until the element appears" is built without polling.</p>
+<h3>Sitting by the door instead of running back and forth</h3>
+<p>A child waits for the postman. It can run to the letterbox every minute. Or it sits down on the stairs and hears the flap.</p>
 [[observer]]
+<p>A <b>MutationObserver</b> sits on the stairs. The browser calls it whenever something in the tree changes. <code>waitForElement</code> looks once at the beginning, in case the element is already there. If not, the observer takes over. As soon as the list appears, it stops watching and delivers the result. If nothing comes within the limit, there is an error with a clear sentence.</p>
+<p>Notice the <code>disconnect()</code>. Whoever forgets it leaves a child sitting on the stairs forever.</p>
+<p class="key">Shadow roots and iframes are separate rooms that a normal search does not enter. A MutationObserver reports changes in the tree, so you do not have to look again and again.</p>
 ''', qa=['Playwright', 'Selenium', 'Cypress'], qa_why='Elements inside shadow roots and iframes are the most common reason a correct looking locator finds nothing.',
         kw=['shadow DOM', 'shadowRoot', 'web components', 'custom elements', 'iframe', 'contentDocument', 'frameLocator', 'switchTo frame', 'MutationObserver', 'wait for element']),
     part('rendering', '🎨', 'How the browser draws the page', '''
-<p>Changing the DOM does not change the screen straight away. The browser collects your changes and then runs its <b>rendering pipeline</b>, usually 60 times a second, between tasks of the event loop ({{ch:js-how-it-runs}}).</p>
+<h3>The stage set between two scenes</h3>
+<p>In the theatre nobody paints the scenery while the actor is speaking. The curtain falls, the stagehands change everything that is on their list, and the curtain rises. The audience never sees half a wall.</p>
+<p>The browser works in the same way. You change the tree in ten places, and nothing happens on the screen yet. When your code is finished, the browser goes through its stations and shows the new picture. On most screens it does this 60 times a second.</p>
 <div class="viz" data-viz="flow" data-k="render"></div>
 <ol class="steps">
 <li><b>Parse</b> the HTML into the DOM and the CSS into the CSSOM.</li>
@@ -409,29 +448,53 @@ PARTS = [
 <li><b>Paint</b>: fill in the pixels for text, colours, borders and images, in layers.</li>
 <li><b>Composite</b>: put the layers together on the screen, often on the GPU.</li>
 </ol>
-<p>Each step costs time, and changes restart the pipeline from different points. Changing <code>width</code> needs layout, paint and composite. Changing <code>color</code> skips layout. Changing <code>transform</code> or <code>opacity</code> can skip both layout and paint, which is why smooth animations use them.</p>
+<p>Follow the stations. From HTML and CSS come two trees. In <b>style</b> it is worked out which rule applies to whom. In <b>layout</b> every box gets its place and its size. In <b>paint</b> the colours are filled in. In <b>composite</b> the layers are put on top of each other.</p>
+<p>Not every change needs all the stations. If you widen a wall, all the furniture has to be moved. If you paint it blue, the furniture can stay where it is. If you only slide a finished cardboard cloud from left to right, nobody needs a brush. That is why animations with <code>transform</code> and <code>opacity</code> are so smooth, and animations with <code>width</code> are not.</p>
 [[raf]]
+<p>There are four habits in this example. The first: for movements use <code>requestAnimationFrame</code>, then you are called exactly before each picture. The second: do not take turns writing and reading. If you ask for a height immediately after a change, the browser has to work out everything at once in order to answer. With a hundred rows it does so a hundred times. Read everything first, then write everything.</p>
+<p>The third: load pictures only when they come into view. The fourth: give the browser a turn in long loops, otherwise the curtain stays down.</p>
 <div class="tw"><table class="jt"><tr><th>Tool</th><th>When your code runs</th><th>Typical use</th></tr>
 <tr><td><code>requestAnimationFrame</code></td><td>just before the next paint</td><td>smooth animations, measuring after a change</td></tr>
 <tr><td><code>IntersectionObserver</code></td><td>when an element enters or leaves the visible area</td><td>lazy images, infinite scroll, "seen" analytics</td></tr>
 <tr><td><code>ResizeObserver</code></td><td>when an element changes size</td><td>charts that redraw to fit</td></tr>
 <tr><td><code>MutationObserver</code></td><td>after DOM changes, as a microtask</td><td>waiting for elements, as shown above</td></tr>
 <tr><td><code>requestIdleCallback</code></td><td>when the browser has nothing else to do</td><td>sending analytics, warming caches</td></tr></table></div>
+<p class="key">The browser collects changes and then runs style, layout, paint and composite. Moving with transform is cheap, changing sizes is expensive.</p>
 <div class="qa-box">Many "element not clickable" and "element is not stable" errors come from this pipeline: the element exists in the DOM but is still moving, hidden behind another layer or not laid out yet. Playwright waits for an element to be visible, stable and able to receive events before clicking. Visual regression tests compare the result of paint and composite, so they need fonts loaded and animations turned off.</div>
 ''', qa=['Playwright', 'Cypress', 'Selenium'], qa_why='Clicks fail on elements that are still moving or covered, and visual tests compare painted pixels.',
         kw=['rendering pipeline', 'critical rendering path', 'DOM', 'CSSOM', 'style', 'layout', 'reflow', 'paint', 'composite', 'requestAnimationFrame', 'layout thrashing', 'IntersectionObserver', 'ResizeObserver', 'requestIdleCallback', 'scheduler.yield', 'element is not stable', 'visual regression']),
     part('storage', '🍪', 'Storage and cookies', '''
-<p>Browsers keep data for a site in three main places. <b>localStorage</b> keeps strings until they are deleted. <b>sessionStorage</b> keeps them until the tab closes. <b>Cookies</b> are small strings that are also sent to the server with every request, which is why logins usually live in them.</p>
+<h3>The drawer, the slip and the wristband</h3>
+<p>A hotel remembers things in three ways. In the room there is a drawer in which your things lie until you clear it out. At the reception there is a slip that is thrown away when you check out. And on your arm you wear a band that you show every time you go to the pool or the restaurant.</p>
+<p>The browser has the same three. <code>localStorage</code> is the drawer. <code>sessionStorage</code> is the slip that disappears with the tab. <b>Cookies</b> are the wristband. They are sent along to the server with every request, without your doing anything.</p>
 [[storage]]
+<p>All of these stores accept only text. That is why the cart is packed with <code>JSON.stringify</code> and unpacked with <code>JSON.parse</code>. If you ask for something that is not there, you get <code>null</code>.</p>
 [[cookies]]
+<p>A cookie is a small line with a name, a value and a few conditions: for which pages it applies, how long, and whether it may be sent along to other sites. Reading them is awkward. You get everything in one long text and have to take it apart yourself. Deleting works by setting the lifetime to 0.</p>
 <div class="warn">Cookies marked <code>HttpOnly</code> cannot be read from JavaScript at all, which protects session tokens from XSS. Test tools read them through the browser instead, for example <code>context.cookies()</code> in Playwright.</div>
+<p>For this reason a login never belongs in <code>localStorage</code>. The drawer can be opened by any code running on the page, including foreign code. The wristband with <code>HttpOnly</code> can be seen only by the hotel.</p>
 [[pw-state]]
+<p class="key">localStorage stays, sessionStorage ends with the tab, and cookies travel to the server with every request. Logins belong in HttpOnly cookies.</p>
 ''', qa=['Playwright', 'Cypress', 'Selenium'], qa_why='Seeding storage and cookies skips slow login screens and sets up feature flags and consent banners.',
         kw=['localStorage', 'sessionStorage', 'cookie', 'document.cookie', 'HttpOnly', 'SameSite', 'storageState', 'session', 'login state']),
     part('scenario', '🎬', 'Real world scenario: check an order table', '''
+<h3>Checking the bill at the restaurant</h3>
+<p>Four people, one long bill. One of you looks at the bottom: 86.40, that sounds about right. Another one goes through it line by line: &ldquo;Two coffees at 3.20 are 6.40. It says 4.60 here.&rdquo; The sum at the bottom had been correct, namely the correct sum of wrong lines.</p>
 <div class="scenario"><b>The situation</b>A customer says the order history shows wrong amounts. You must check every row: quantity times price must equal the line total, and the lines must add up to the footer total.</div>
 [[scenario]]
-<p>Reading the header cells first turns each row into an object keyed by column name, so the check keeps working if a column is added or moved. The footer does match the rows as shown, so a check of the total alone would have missed this bug. Only the line by line check catches it.</p>
+<p>First the headings of the table are read. Then each row becomes an object with these headings as keys: <code>r.Qty</code>, <code>r.Price</code>. This looks like a detour. But if a column for the discount is added tomorrow, the check still works. With &ldquo;the third cell&rdquo; it would now be calculating with the wrong number.</p>
+<p>After that quantity times price is worked out for each row. In row #1045 it should be 2598, and on the page stands 2,589. Two digits were swapped. The check of the total finds nothing, because the footer correctly adds up what stands there. This is the bill in the restaurant.</p>
+<h3>A second example: the seating chart in Sighișoara</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ioana runs a small puppet theatre in Sighișoara with 48 seats. On her page visitors click on a seat, and it turns red. Her nephew Radu has built it, with a listener on each seat. In December Ioana adds a second evening. The seats are loaded when somebody chooses the date, and now none of them reacts to a click.</p>
+<p>Radu looks at the page and sees 48 beautiful seats. In the tree they are there too. Then it dawns on him: he hung up the listeners when the page was opened. The new seats came later, and nobody told them anything. He removes the 48 listeners and puts a single one on the hall. Now it no longer matters when a seat arrives.</p>
+<p>A week later a visitor enters a rather strange name in the booking form, with pointed brackets in it. On the list at the entrance a large picture appears where the name should be. Nothing bad has happened, somebody wanted to make a joke. Radu turns pale all the same, because it could have been something else. He searches for <code>innerHTML</code> in his code and finds it in three places. In all three he only wanted to show text. He writes <code>textContent</code> instead and tries it again with the joker&rsquo;s name. This time it stands there letter by letter, brackets and all.</p>
+<h3>A wrong belief: what I see is what is there</h3>
+<p>On a page there are things you see and cannot find, namely in a shadow root or an iframe. There are things you find and cannot see, because they are hidden. And there are things that are there and visible, and still cannot be clicked, because something transparent is lying on top. Whoever builds or tests pages looks at both, the picture and the tree. Press F12 and go to the Elements tab. There stands the truth.</p>
+<p class="key">Turn table rows into objects by their headings and check every line as well as the total, because a correct sum can be made of wrong lines.</p>
+<h3>What you should take with you</h3>
+<p>The page is a tree, and the screen is only its picture. You search by what a person would recognise. You change text as text. You listen on a parent, because clicks climb upwards. You check forms at the front for politeness and at the back for safety. And you leave the painting to the browser, which does it in its own rhythm, provided you leave it enough air.</p>
+<p>Something for today: open any shop, press F12 and type <code>document.querySelectorAll("button").length</code> in the console. Then try to find a selector that hits exactly one of these buttons, without using its position. Reload the page and check whether your selector still works.</p>
 ''', qa=True, kw=['table', 'rows', 'cells', 'scrape', 'data validation', 'totals', 'price parsing', 'UI data check']),
 ]
 

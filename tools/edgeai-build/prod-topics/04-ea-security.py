@@ -58,25 +58,48 @@ print(act(np.array([0.40, 0.35, 0.25])))
 ''')
 
 K.lesson('threats', 'What can go wrong when the model sits on the device', f'''
-{talk('When a model ships inside an app or a gadget, the attacker can hold a copy in their hand. A 2021 study of tens of thousands of Android apps found that many shipped their models with no protection at all, so the models could simply be copied. Someone might also try to change the file so it gives wrong answers, feed it specially crafted inputs such as a printed patch that confuses a camera, or study its answers to learn about the data it was trained on. We name these risks in plain words so we can defend against them. How to carry out attacks is not taught here.')}
+<h3>The safe that stands in the thief&rsquo;s living room</h3>
+<p>A bank keeps its safe in the cellar, with guards in front of it. If somebody wants to get at it, they have to get past the guards first. Now imagine that the bank gave every customer a copy of the safe to take home. Each of them could try things out in peace, with a drill and all the time in the world.</p>
+<p>A model on a server is the safe in the cellar. A model in an app is the copy in the living room. Whoever has installed the app has the file. This is not a mistake in your work. It lies in the nature of the matter, and you have to plan with it.</p>
+<p>In a study from 2021 researchers looked at tens of thousands of Android apps. Many of the models in them lay there without any protection. Anybody could have copied them.</p>
 {table(['Risk', 'In plain words', 'Main defences'], [
     ['Model theft', 'Someone copies the model file out of the app', 'Encryption at rest, keeping key parts server side, licence terms, watermarking'],
     ['Tampering', 'The file or runtime is changed to give wrong answers', 'Signed models, hash checks, integrity checks of the app and device'],
     ['Adversarial inputs', 'Odd looking inputs, such as a sticker, fool the model', 'Robust training, input checks, sensor fusion, human review for high stakes'],
     ['Privacy leaks', 'Answers reveal facts about training data', 'Differential privacy, limit output detail, avoid training on secrets'],
     ['Supply chain', 'A poisoned pretrained model or library is used', 'Trusted sources, hashes, scanning, software bills of materials']])}
+<h3>Five worries and what they mean for you</h3>
+<p>Go through the table and ask yourself with each line, &ldquo;Would that be bad for my product?&rdquo;</p>
+<p>Model theft: a rival takes your model instead of training one. For a filter with funny ears this does not matter. For a model on which ten people worked for two years, it does. Tampering: somebody exchanges the file. With a game this is a nuisance, with a door lock it is dangerous. Adversarial inputs: something is held in front of the camera that is made to confuse it. Privacy leaks: the answers give away something about the people in the training data. And supply chain: you have downloaded a model from the internet that somebody had prepared beforehand.</p>
+<p>You do not have to do the same against all five. A plant recogniser needs hashes and otherwise hardly anything. A model that opens doors needs nearly everything. The right amount of protection depends on what happens if it goes wrong.</p>
+<p>In this chapter we look at everything from the side of the defender. How attacks are carried out in detail is not taught here. In order to protect a house you need to know that windows can be broken. You need not learn how to do it.</p>
 {see('ai-security', 'as-extract', 'Model extraction and theft', 'The AI Security subject covers these threats and their defences in depth.')}
+<h3>How to find out what is worth protecting</h3>
+<p>Take a sheet of paper and draw three columns. On the left, what do I have? The model file, the training data, the keys, the answers. In the middle, who could want it, and why? A rival, somebody who is bored, somebody who wants to get into the house. On the right, what would be the damage?</p>
+<p>With a plant recogniser this sheet is finished after five minutes, and there is hardly anything on the right. With a door lock you will sit over it for an hour. This is called a threat model, and it is the cheapest piece of security that there is. Without it people protect what is easy to protect. They encrypt the model and forget that the door also opens if somebody holds up a photo.</p>
 ''', kw=['model theft', 'tampering', 'adversarial input', 'adversarial patch', 'privacy leak', 'supply chain', 'threat model', 'OWASP ML Top 10'])
 
 K.lesson('protect', 'Protecting the model file', f'''
-{talk('First, check every model before loading it. A hash tells you the file is not corrupted. A signature, made on your build server with a private key and checked on the device with the public key, tells you nobody changed it. Second, if the model is valuable, encrypt it at rest: Core ML can encrypt models with keys managed by Apple, and on other platforms you can decrypt into memory only. Remember the honest truth: a determined attacker with the device can eventually read anything that runs on it. So keep the most valuable parts, such as the biggest model or the business rules, on the server when that matters, and use legal protection too.')}
+<h3>The seal on the medicine</h3>
+<p>If you buy medicine, there is a small seal on the box. If it is broken, you do not take it. In addition there is a number with which the pharmacist can check whether the box really comes from the manufacturer. These are two different questions. The first: has anything been damaged or opened? The second: who does it come from?</p>
+<p>For a model file there is exactly this. The hash is the answer to the first question. From the whole file one calculates a short number with 64 characters, a fingerprint. If a single bit changes, the number becomes completely different. The app compares it with the one it expects.</p>
+<p>But a hash alone is not enough. Somebody who can exchange the file can perhaps exchange the expected number too. This is what the second one is for, the signature. On your build server there is a secret key. With it you sign the file. In the app there is only the matching public key. With this one can check a signature and cannot make one. So nobody can forge it, even if they take the app apart completely.</p>
 {run('verify')}
+<p>In the program first the original passes. Then a single byte is changed, the last one, and the answer is &ldquo;refuse&rdquo;. For simplicity a common secret key is used here. In the comment it says that real systems take a pair of keys. The reason is what you have just read: a secret key inside the app would not be secret.</p>
 {viz('eaguard')}
+<p>The animation goes through a whole day in eight steps. With &ldquo;Normal day&rdquo; everything passes. With &ldquo;File damaged in download&rdquo; the hash stops it. With &ldquo;File and its hash replaced&rdquo; the hash is fooled, and the signature catches it. So here you see why one needs both. The further cases concern the input and the uncertain answer, and we will come to these.</p>
+<h3>If the model is valuable</h3>
+<p>You can encrypt the file. Core ML offers this for iPhones, and Apple looks after the keys. On other systems you decrypt it only into the memory and never write it to the storage in readable form.</p>
+<p>But be honest with yourself. In order to calculate, the telephone needs the numbers in plain form. So somebody who has the device and enough patience will get them. Encryption is a fence and not a wall. It keeps out the 99 per cent who are only passing by.</p>
+<p>If something must never fall into other hands, do not deliver it. Let the small, ordinary part run on the device and the valuable one on the server. And use what lawyers offer: terms of use, and a hidden mark in the model by which you can recognise it if it turns up elsewhere.</p>
 {gotcha('Hard coding the signing key inside the app. Anyone who unpacks the app gets the key and can sign their own models. Sign on the build server with a private key, and ship only the public key.')}
 ''', kw=['hash', 'SHA-256', 'signature', 'code signing', 'model encryption', 'Core ML encryption', 'private key', 'public key'])
 
 K.lesson('device', 'Trusting the device and the runtime', f'''
-{talk('A checked model on a hacked phone can still be misused. Phones offer hardware help. Trusted execution environments, such as Arm TrustZone on many chips and the Secure Enclave on Apple devices, keep keys in a separate protected area. Attestation services, such as the Play Integrity API on Android, let your server ask whether the app and device look genuine before sending a new model or trusting a result. Keep the runtime updated, because runtimes are software with security fixes like any other.')}
+<h3>A true letter in a false house</h3>
+<p>Your model is genuine and undamaged. But what about the telephone on which it is running? Perhaps somebody has changed the operating system so that every answer is replaced by &ldquo;yes&rdquo;. Then the best signature is of no use.</p>
+<p>For this telephones have help built in. In the chip there is a small separate room with its own lock. On Apple devices it is called the Secure Enclave, on many others TrustZone. Keys are kept in it, and not even the operating system can look inside. It can only ask, &ldquo;Please sign this,&rdquo; and gets the result back through a slit.</p>
+<p>And there is a kind of identity check. Your server asks, &ldquo;Is this a genuine telephone with my genuine app?&rdquo; The answer comes signed by the manufacturer of the system. This is called attestation, on Android it is the Play Integrity API. You ask before you send out something valuable, or before you believe an important result.</p>
 {steps('A layered defence for an edge model', [
     'Get models and libraries only from trusted sources, and record their hashes.',
     'Sign models on the build server, check the signature on the device before loading.',
@@ -84,16 +107,33 @@ K.lesson('device', 'Trusting the device and the runtime', f'''
     'Check the app and device with attestation before sending sensitive models.',
     'Validate inputs, and handle low confidence outputs carefully.',
     'Update runtimes, and monitor for odd patterns in telemetry.'])}
+<h3>Several thin layers</h3>
+<p>Look at the six steps. None of them is perfect. A signature does not help against a changed telephone. The identity check does not help against a sticker in front of the camera. But somebody who wants to do harm would have to overcome all of them, and one after another. This is called layered defence. Think of winter clothing: a vest, a shirt, a pullover, a jacket. None of these alone keeps you warm.</p>
+<p>The first step is the cheapest and the one that is most often left out. Where did you get the model from which you started? From the official page of the maker, or from a copy that somebody uploaded with a similar name? Write down the source and the hash. Some old file formats can even contain program code that is executed when loading. So prefer formats that can only contain numbers, such as ONNX or safetensors.</p>
+<p>And the last step. A runtime is a program like any other, and mistakes are found in it from time to time. If you have been delivering the same version for two years, then you are also delivering all the mistakes that have become known since then. So put it on your calendar: update every three months.</p>
+<h3>If something has happened all the same</h3>
+<p>One day you will learn that something is wrong with a version that has been delivered. Perhaps a library contained a mistake. What do you do in the first hour? If you only begin to think about this then, it will be a long hour.</p>
+<p>So prepare three things. A switch on the server with which you can tell the app, &ldquo;Do not use the local model, take the simple rule instead.&rdquo; The old version, which is still on the device. And a list of who has which version, so that you know whether it concerns 200 people or 2 million. With these three things a bad evening does not turn into a bad month.</p>
 ''', kw=['trusted execution environment', 'TrustZone', 'Secure Enclave', 'attestation', 'Play Integrity', 'runtime updates', 'defence in depth'])
 
 K.lesson('robust', 'Robust behaviour in the real world', f'''
-{talk('Not every odd input is an attack: rain on a lens, a new phone camera or a strange accent can also confuse a model. Good engineering handles both. Check that inputs have the right shape and range. Treat low confidence answers as unsure, and ask the user or a second sensor. For high stakes uses, such as cars or medical devices, never let one model decide alone: combine sensors, add rules, and keep a human in the loop. Robust training with varied and augmented data makes models less fragile.')}
+<h3>Rain is not an attacker</h3>
+<p>Not everything that confuses a model is meant badly. Rain on the lens. A child holding the telephone upside down. A new camera with different colours. For the model it makes no difference whether somebody wants to deceive it or whether it is just raining. This is why the same precautions help against both.</p>
+<p>The first precaution stands before the model. Does the input make sense at all? Does it have the right size? Are all values in the permitted range?</p>
 {run('guard')}
+<p>In the program the second picture consists of nothing but sevens, although the values should lie between 0 and 1. Perhaps the camera is broken, perhaps somebody forgot to divide. Without this check the model would answer all the same, with a class and a high percentage. A model never says, &ldquo;What sort of thing is this?&rdquo; You have to ask that in its place.</p>
+<p>The second precaution stands behind it. With 0.92 the app acts. With 0.40, 0.35 and 0.25 it does not, but asks. It would also have been possible simply to take the largest number. But 0.40 means that it is more likely to be wrong than right.</p>
+<h3>Never let one alone decide</h3>
+<p>If it gets serious, a third one is added: nobody decides alone. A car does not look only with the camera but also with radar. A sticker on a road sign may fool the camera, and the radar and the map still know what is there. A device that finds skin cancer makes a suggestion, and a doctor decides.</p>
+<p>You can also use common sense as a rule. If the model reads &ldquo;speed limit 120&rdquo; and the car is in the middle of a town according to the map, then something is wrong. Such rules are three lines long and catch the mistakes about which one would otherwise read in the newspaper.</p>
+<h3>Practise with bad weather</h3>
+<p>And finally: show the model the bad weather already during training. Take your pictures and make them darker, blurred, tilted, partly covered. This is called augmentation. A model that has only ever seen clean pictures is like somebody who has learned to drive only on sunny Sundays.</p>
+<p>Then test exactly this. Make a small collection of difficult pictures, 100 are enough: rain, night, backlight, fingers in front of the lens. Each new version has to pass this collection too. If the average rises by one point and the result on the bad weather falls by ten, then the new version is not better.</p>
 {see('ai-security', 'as-evasion', 'Evasion and robustness', 'The AI Security subject explains robust training and testing.')}
 ''', kw=['robustness', 'input validation', 'confidence', 'sensor fusion', 'human in the loop', 'data augmentation', 'high stakes'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that a model in an app can be copied. A student signs and checks model files and validates inputs. A professional builds layered defences with encryption, attestation, secure updates and monitoring, and writes a threat model for each product. An expert researches robust models and hardware security for AI.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Models on devices can be copied, changed or fooled.</p>',
     '<p>Hashes, signatures, input checks, confidence handling.</p>',
@@ -101,9 +141,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Research on robust models, watermarking and secure hardware for AI.</p>')}
 {grow('Know the risks.', 'Ship protected models.', 'Research defences.')}
 {deep('why signatures beat secrecy', '<p>Hiding a model only slows a determined attacker. A signature does not hide anything, but it makes any change detectable, because only the holder of the private key can make a valid signature. Integrity is easier to guarantee than secrecy on a device you do not control.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We have encrypted the model, so it is safe.&rdquo; It is harder to copy. Whether the file is genuine, whether the telephone is genuine, whether the picture makes sense, and what happens with an uncertain answer, about all this encryption says nothing. Security is not one lock. It is a habit of asking at every station, &ldquo;What if this is wrong?&rdquo;</p>
 ''', kw=['beginner', 'expert', 'threat model', 'integrity'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take an app that opens a garage door when it recognises your face. Go through the five lines of the table and write down one sentence for each: how bad would it be, and what would you do about it? Then set the animation to &ldquo;A strange picture&rdquo; and raise the limit to 0.95. Think about what it means for you if it is raining and the door does not recognise you, and what it means if it opens for somebody else. Which of the two mistakes would you rather have? With this question you have arrived at the heart of security.</p>
 {recap([
     '<b>Risks</b>: theft, tampering, adversarial inputs, privacy leaks, supply chain.',
     '<b>File protection</b>: hash and signature checks before loading, encryption at rest, keys never in the app.',

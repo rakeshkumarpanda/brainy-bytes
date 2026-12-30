@@ -311,11 +311,15 @@ server.shutdown()
 WHY_NET = 'It talks to a small server on your own computer, and the Python inside this page has no network sockets. Install the libraries once with <code>pip install requests httpx</code>.'
 
 K.lesson('idea', 'What changes when an API is real', f'''
+<h3>The model railway and the real one</h3>
+<p>With a model railway the trains always arrive. The track is a circle, there is no weather, and nobody misses a connection. The real railway has the same trains and the same tracks. And in addition it has snow, strikes, cows on the line and passengers who hold the door open.</p>
+<p>The services in tutorials are model railways. One asks, and the answer comes. The real ones send their data in portions, they are sometimes busy, they say &ldquo;not so fast&rdquo;, and now and then there is something in the answer that ought not to be there. This chapter is about the difference. Afterwards your program will not only work on Sunday afternoon at home but also on a Monday morning when everybody is using it.</p>
 {src('requests, urllib3 Retry, httpx and pydantic 2 documentation, RFC 9110 and RFC 6585 (429 and Retry-After), and the AWS Architecture Blog article on exponential backoff and jitter.')}
 {wwh('Real APIs are bigger and less polite than examples. Answers come in <b>pages</b>, servers sometimes fail for a moment, they <b>limit</b> how many calls you may make, and the data does not always have the shape the documentation promises. Real API work means handling all four.',
      'A script that reads only the first page misses data. A script that gives up after one 503 fails for no good reason. One that retries too fast makes the outage worse or gets blocked. One that trusts every field crashes deep inside the program on the first odd record.',
      'Loop over pages with a generator, retry only temporary errors with exponential backoff and random jitter, respect 429 and Retry-After, check the data at the door with pydantic, and use an async client such as httpx when you need many calls at once.')}
 {viz('pyretry')}
+<p>Three programs want something from a server that can only serve two at the same moment. Choose how they behave when they are turned away. First &ldquo;fixed wait&rdquo;: all three wait for exactly one second and then collide again. Then &ldquo;backoff&rdquo; and &ldquo;with jitter&rdquo;, and watch how they get out of each other&rsquo;s way. The last case shows a server that itself says how long one should wait.</p>
 {versus('Ways to retry a failed call', ['', 'No retry', 'Fixed wait', 'Exponential backoff', 'Backoff with jitter'], [
     ['Waits', 'None', '1, 1, 1 s', '1, 2, 4, 8 s', 'random(0, 1), random(0, 2), random(0, 4) s'],
     ['A short outage', 'Fails', 'Recovers', 'Recovers', 'Recovers'],
@@ -325,23 +329,42 @@ K.lesson('idea', 'What changes when an API is real', f'''
 ''', kw=['pagination', 'retries', 'backoff', 'jitter', 'rate limit', '429', 'validation', 'pydantic', 'httpx', 'async'])
 
 K.lesson('paging', 'Pagination: getting every page', f'''
+<h3>The encyclopaedia in volumes</h3>
+<p>Nobody sends you a whole encyclopaedia in one parcel. You get volume 1, and on the last page it says: &ldquo;Continued in volume 2.&rdquo; With services it is the same. Behind the question &ldquo;all orders&rdquo; there may be two million. So you get fifty, and a hint as to how it goes on.</p>
+<p>There are two ways of giving this hint.</p>
 {local('pagination', WHY_NET)}
+<p>With page numbers: &ldquo;Give me page 2, three per page.&rdquo; That is easy to understand. And it has a catch, which the third line of the output shows. While you are reading page 1, a new thing is added at the front. Everything slides back by one place. What was the last on page 1 is now the first on page 2. <code>item3</code> appears twice. If something had been deleted instead, you would have missed one without noticing.</p>
+<p>With a bookmark, a cursor: &ldquo;Give me the next three after item3.&rdquo; No matter what happens at the front, the bookmark remains in its place. The fourth line is clean.</p>
 {table(['Style', 'The request', 'Good', 'Weak'], [
     ['Page number', '?page=3&amp;size=50', 'Simple, can jump to any page', 'Items shift when data changes, so you can see one twice or miss one'],
     ['Offset and limit', '?offset=100&amp;limit=50', 'The same as pages, in rows', 'Slow for big offsets, the database still skips every row'],
     ['Cursor', '?after=item3 or ?cursor=eyJpZCI6...', 'Stable while data changes, fast', 'Cannot jump to page 40'],
     ['Link header', '<code>Link: &lt;...?page=4&gt;; rel="next"</code>', 'The server gives the next URL', 'You must read the header (requests: r.links["next"]["url"])']])}
 {note('Write the loop as a <b>generator</b> with yield from. The caller sees one long stream of items and can stop early, and pages are only fetched when they are needed.', 'tip')}
+<h3>The caller should not notice anything of this</h3>
+<p>Look at how <code>by_page</code> and <code>by_cursor</code> are used. A simple <code>for</code> or <code>list(...)</code>. The whole business with the pages is inside the generator. Whoever uses it sees one long row of things. And if they only want the first ten and stop, the remaining pages are never fetched. This is one of the most beautiful applications of generators there is.</p>
+<p>Pay attention to the end, too. The loop needs a clear condition for stopping: no more bookmark, or the last page reached. If you forget it, or if the service has an error and keeps sending the same bookmark, your program will run until somebody notices. A second safeguard, &ldquo;at most 1,000 pages&rdquo;, costs one line.</p>
+<h3>Carrying on where you left off</h3>
+<p>Whoever fetches 3,000 pages has to expect that something will go wrong on page 2,400. The power, the network, the service, or you yourself close the lid of the laptop. If everything is only in memory, you begin again at page 1.</p>
+<p>Do it like somebody reading a thick book. Put a bookmark in it. After each page write the data away, and note in a small file how far you have got: the last cursor, the number so far. At the start the program looks to see whether there is a bookmark. This costs perhaps ten lines and turns a fragile night into a calm one.</p>
+<p>And make sure that it does no harm if a page is stored twice. If each entry has a number and you write &ldquo;insert or replace&rdquo;, then the same page can come five times, and the result is the same. You know the word for this by now: idempotent.</p>
 ''', kw=['pagination', 'page', 'offset', 'limit', 'cursor', 'Link header', 'generator', 'yield from', 'r.links'])
 
 K.lesson('retries', 'Retries with backoff, jitter and Retry-After', f'''
+<h3>The engaged tone</h3>
+<p>You ring up the doctor&rsquo;s surgery on Monday at eight. Engaged. What do you do? You can press redial immediately, twenty times a minute. So does everybody else, and in this way nobody gets through. Or you wait for a minute, then for two, then for four. That is backoff: after each failure wait twice as long.</p>
+<p>It gets even better if you do not wait for exactly two minutes but for some time between zero and two. Because if all the patients got the engaged tone at 8:00 and all wait for exactly two minutes, they all ring up again at 8:02. The random share pulls them apart. It is called jitter, trembling.</p>
 {local('retries', WHY_NET)}
+<p>Go through the program. The first address answers twice with 503 and then with 200. The function waits, waits, and gets its answer. The second says 429 and adds: &ldquo;Retry-After: 1&rdquo;. The server itself says how long. Then one does not calculate, one obeys. The third shows that <code>requests</code> can do this by itself if one sets it up.</p>
 {table(['Retry?', 'Status or error', 'Why'], [
     ['Yes', 'ConnectionError, Timeout', 'The network or the server had a short problem'],
     ['Yes', '429 Too Many Requests', 'Wait as long as Retry-After says, then try again'],
     ['Yes', '502, 503, 504, sometimes 500', 'A server or a gateway is busy or restarting'],
     ['No', '400, 401, 403, 404, 422', 'The request itself is wrong, it will fail the same way again'],
     ['Careful', 'POST and PATCH', 'Not idempotent: the first try may have worked. Retry only with an idempotency key']])}
+<h3>What must not be repeated</h3>
+<p>Not every failure becomes better through repetition. A 404 will also be a 404 in ten seconds. A 401 needs a new key and not patience. Only repeat what is temporary.</p>
+<p>And then there is the question of whether repeating does any harm. You send &ldquo;transfer 100 euros&rdquo;. The answer does not come. Did it not arrive, or was only the answer lost? If you send it again, perhaps 200 euros are gone. For such cases good services have an idempotency key: you give your order a number of its own, and if the same number comes twice, it is only carried out once. As with an order form on which there is a serial number.</p>
 {steps('Rules for good retries', [
     'Retry only temporary errors, and only for safe or idempotent requests.',
     'Wait base &times; 2<sup>attempt</sup>, pick a random wait between 0 and that number (full jitter), and never more than a cap such as 30 s.',
@@ -351,7 +374,12 @@ K.lesson('retries', 'Retries with backoff, jitter and Retry-After', f'''
 ''', kw=['retry', 'exponential backoff', 'jitter', 'Retry-After', '429', '503', 'idempotent', 'urllib3 Retry', 'HTTPAdapter', 'backoff_factor'])
 
 K.lesson('limits', 'Rate limits: the token bucket', f'''
+<h3>The bowl of tokens at the merry-go-round</h3>
+<p>At the merry-go-round there stands a bowl with tokens. Whoever wants a ride takes one out. Every half second somebody puts a new one in, but no more than three fit. If you come after a break, there are three, and you can ride three times in a row. After that you have to wait for each one.</p>
+<p>This is how most services limit their visitors. It is called a token bucket.</p>
 {run('token_bucket')}
+<p>Follow the numbers. At the beginning there are three. At 0.0, 0.1 and 0.2 seconds one is taken each time, and a little trickles in between. At 0.3 only 0.6 is left, and for a ride you need a whole one. Rejected. At 1.0 enough has trickled in again. Then until 3.0 nobody comes, and the bowl is full, with exactly three, although there would have been time for more. That is why the fourth at 3.0 seconds fails.</p>
+<p>Two numbers describe the whole thing: how fast it is refilled, and how much fits in. The first determines the permanent speed, the second how large a rush may be.</p>
 {table(['Header', 'Meaning'], [
     ['Retry-After: 30', 'Wait 30 seconds before the next call (it can also be a date)'],
     ['X-RateLimit-Limit: 5000', 'How many calls you may make in the current window'],
@@ -360,10 +388,21 @@ K.lesson('limits', 'Rate limits: the token bucket', f'''
     ['RateLimit-Policy, RateLimit', 'Newer standard names for the same ideas (an IETF draft)']])}
 {scene('a script that syncs orders every night', '<p>A shop syncs 20,000 orders from a partner API that allows 10 calls per second. The script keeps its own token bucket with rate 10, so it never sends faster than allowed. When the partner is busy and sends 429 with Retry-After: 5, the script waits 5 seconds and goes on. The sync takes about 35 minutes and never gets the API key blocked.</p>')}
 {note('A token bucket holds up to capacity tokens and refills rate tokens every second. Each call takes one token, and with no token the call must wait or gets 429. So it allows short bursts but keeps the average at the rate. Servers use it to protect themselves, and clients can use it to stay polite.', 'exam')}
+<h3>Being a good guest</h3>
+<p>You can use the same bowl on your side. Then you never send too fast in the first place and never have to be turned away. This is more polite, and at the end it is also faster, because every rejection costs time. If the service tells you in its headers how many calls are left, look at them. If there are only twelve for this hour, it is better to become slower than to stand before a closed door in five minutes.</p>
+<h3>What does a limit really mean</h3>
+<p>&ldquo;5,000 calls per hour&rdquo; sounds like a lot. Per second it is not even one and a half. If you use up the whole allowance in the first minute, you will stand in front of a closed door for 59. That is why it is better to spread the calls evenly.</p>
+<p>Find out too what the limit is counted by. Per key? Per address on the internet? Then everybody in the same office shares it. And some services have two at the same time, a small one per second and a large one per day. Your own bowl of tokens should respect the narrower one. If you need more on a regular basis, ask. Behind most services there are people, and an email with an honest description of what you intend to do works surprisingly often.</p>
 ''', kw=['rate limit', 'token bucket', 'burst', 'X-RateLimit-Remaining', 'Retry-After', 'throttling', '429'])
 
 K.lesson('validate', 'Checking the data with pydantic', f'''
+<h3>The goods entrance</h3>
+<p>At the back of every supermarket there is an entrance for deliveries. Somebody stands there with a list and a thermometer. Are there really 40 crates? Is the milk cold? What is wrong goes straight back. If one only noticed it at the cheese counter, one would have to clear out half the shop.</p>
+<p>Data from outside needs such an entrance too. With pydantic you write down what a delivery has to look like, and check it at the door.</p>
 {run('validate')}
+<p>The class <code>Book</code> is the delivery note: an id as a number, a title with at least one character, a year between 0 and 2100, tags if there are any, and an author who in turn has a form of their own.</p>
+<p>The good delivery contains an id as the text <code>"7"</code>. That is generously turned into the number 7. The unknown field <code>extra</code> is left out.</p>
+<p>The bad delivery has four mistakes, and all four are reported at the same time, each with the exact place: <code>author.name</code>, field required. That is worth its weight in gold. Without checking, your program would crash somewhere deep down with &ldquo;NoneType has no attribute&rdquo;, and you would look for hours.</p>
 {versus('Ways to check an API answer', ['', 'Trust it', 'Checks by hand', 'dataclass', 'pydantic'], [
     ['Wrong type, such as "seven" for an int', 'Crashes later, far away', 'Found if you wrote the check', 'Not found', 'Found at once with a clear message'],
     ['"7" for an int', 'Stays a str', 'Your choice', 'Stays a str', 'Turned into 7 (lax mode)'],
@@ -372,10 +411,18 @@ K.lesson('validate', 'Checking the data with pydantic', f'''
     ['Cost', 'None', 'Many lines', 'Few lines', 'One class, a fast core written in Rust']],
     'Check data where it enters your program. pydantic is the usual choice, and FastAPI uses it for every request (step 5).')}
 {note('By default pydantic ignores fields it does not know (like "extra" above). Set model_config = ConfigDict(extra="forbid") to reject them, or strict=True to refuse "7" for an int.', 'tip')}
+<h3>Strict or lenient</h3>
+<p>Imagine the service adds a field tomorrow. Should your program fail because of this? Usually not, otherwise you will be rung up at night because of something that does not concern you. That is why unknown things are ignored by default. But what you need you should insist on. Be lenient with what is surplus and strict with what is missing.</p>
+<h3>Where a wrong value costs the most</h3>
+<p>A wrong value that is noticed at the door costs one line in a log. One that gets as far as the database costs a correction. One that gets into a report costs a conversation with the boss. And one on the basis of which somebody has made a decision costs what it costs.</p>
+<p>That is why the check belongs right at the beginning, as soon as the answer is there, and not where you happen to need the value. Behind this line you can then relax. There a <code>book.year</code> is a number between 0 and 2100, and nobody has to ask again. This drawing of a line between &ldquo;outside, distrust&rdquo; and &ldquo;inside, trust&rdquo; makes programs simpler, because the distrust stands in one place and not scattered everywhere.</p>
 ''', kw=['validation', 'pydantic', 'BaseModel', 'Field', 'ValidationError', 'model_validate', 'model_dump', 'TypeAdapter', 'JSON schema', 'type hints'])
 
 K.lesson('async', 'Many calls at once with httpx', f'''
+<h3>Five pots, one cook</h3>
+<p>Five calls that take 0.2 seconds each. One after another: one second. At the same time: 0.2. You know this from the chapter on asyncio, and here you can see it with real calls.</p>
 {local('httpx_async', WHY_NET)}
+<p><code>httpx</code> looks almost like <code>requests</code> and can do both: ordinary, and with <code>await</code>. The third line of the output is the one you should take home. With at most two at the same time it takes 0.6 seconds, because five calls make three rounds. That is slower than 0.2 and still nearly twice as fast as one after another. And above all the other side stays friendly.</p>
 {steps('What happened', [
     'One by one, 5 calls of 0.2 s take 5 &times; 0.2 = 1.0 s, because each call waits for the one before.',
     'With httpx.AsyncClient and asyncio.gather, all 5 wait at the same time, so the total is about one call: 0.2 s.',
@@ -389,6 +436,8 @@ K.lesson('async', 'Many calls at once with httpx', f'''
 ''', kw=['httpx', 'AsyncClient', 'asyncio.gather', 'Semaphore', 'concurrency', 'HTTP/2', 'ThreadPoolExecutor', 'blocking'])
 
 K.lesson('maths', 'The maths: backoff, limits and pages', f'''
+<h3>How often do you have to try</h3>
+<p>Suppose every fifth call fails. If you try once, you have a 20 percent chance of being out of luck. For four attempts in a row to fail, you have to be unlucky four times: 0.2 times 0.2 times 0.2 times 0.2. That is 0.0016, sixteen in ten thousand.</p>
 {fxs(fx('Backoff wait', 'wait<sub>n</sub> = min(cap, base &times; 2<sup>n</sup>)', 'base 0.5 s: 0.5, 1, 2, 4, 8 s for n = 0 to 4.', key=True),
      fx('Total backoff time', 'base &times; (2<sup>k</sup> &minus; 1) for k waits', 'base 1 s, 4 waits: 1 + 2 + 4 + 8 = 15 s.'),
      fx('Full jitter', 'wait = random(0, base &times; 2<sup>n</sup>), mean = base &times; 2<sup>n</sup> / 2', 'n = 3, base 1 s: random between 0 and 8 s, 4 s on average.'),
@@ -401,9 +450,12 @@ K.lesson('maths', 'The maths: backoff, limits and pages', f'''
     'With 4 tries all must fail: 0.2<sup>4</sup> = 0.0016, that is 16 in 10,000.',
     'With backoff base 0.5 s the 3 waits add up to 0.5 + 1 + 2 = 3.5 s at most, which is fine for a nightly job but too long for a web page.',
     eq('P(all k tries fail) = p<sup>k</sup>')])}
+<p>But look at the waiting time too. 1, 2, 4 and 8 seconds are 15 together. Somebody who is sitting in front of a button does not wait for 15 seconds. For a nightly script that is nothing. So choose the number of attempts according to who is waiting.</p>
+<p>There is one condition in this calculation: that the attempts are independent of one another. If the server has caught fire, it will also be on fire at the tenth attempt. That is why after a while one should stop trying altogether for some minutes and say so. This is known as a circuit breaker, like the fuse in the cellar.</p>
 ''', kw=['backoff formula', 'jitter', 'token bucket', 'offset cost', 'Little law', 'probability of failure'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From one page to a robust client</h3>
 {ladder(
     '<p>Loop over pages until there are no more, and know which errors are worth a retry.</p>',
     '<p>Write page generators, retries with backoff and jitter, respect 429 and Retry-After, and check answers with pydantic.</p>',
@@ -411,6 +463,19 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Design clients with idempotency keys, circuit breakers and timeouts on every layer, and measure them with logs and metrics.</p>')}
 {grow('Read every page safely.', 'Retry, limit and validate.', 'Build clients that stay up when the API does not.')}
 {deep('Circuit breaker', '<p>If an API keeps failing, every caller still waits for timeouts and retries. A circuit breaker counts failures, and after too many it "opens": calls fail at once for a while without touching the network. After a pause it lets one test call through and closes again if that works. Libraries such as pybreaker do this, and service meshes do it for whole systems.</p>')}
+<h3>A second example: the bird observatory on Fair Isle</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Fair Isle lies between Orkney and Shetland, and on it there is a station where birds are ringed. Elspeth is to fetch all the sightings of the last ten years from a national database. 640,000 entries, 200 per page, so 3,200 pages.</p>
+<p>She writes a loop over the page numbers and lets it run overnight. In the morning she has 611,000 entries and an error message at page 3,058: 503. She had not planned for it. Everything lay in memory, and with the crash it was gone. In the second version she writes every page to a file immediately and notes how far she has got. If something goes wrong, she carries on there.</p>
+<p>On the second night it runs through. She counts. 640,212 entries, but 189 of them twice. While she was reading, others all over the country had been entering new birds, and everything had moved along. The database also offers a cursor. With that there are no longer any duplicates.</p>
+<p>On the third day she gets an email from the operator. Her program sent 40 calls per second, and other people had noticed it. She apologises, builds in a bowl with five per second and adds a header with the name of the station and her address, so that next time one can ring her up instead of blocking her.</p>
+<p>When she evaluates the data, a gannet weighs 3,000 kilograms. Somebody had entered grams where kilograms were wanted. She describes with pydantic what a bird may weigh. 74 entries fall through. She does not throw them away but puts them in a list and sends it back. Two weeks later the reply comes: &ldquo;Thank you. Nobody had ever noticed.&rdquo;</p>
+<p>Fetching the data now takes eleven minutes and no longer a night. It is quicker because it is slower: no rejection, no repetition from the beginning. At five per second 3,200 pages take not quite eleven minutes.</p>
+<h3>A wrong belief: retrying makes everything more reliable</h3>
+<p>Retrying makes your program more reliable. For the server it can be the last straw. Imagine it is overloaded and rejects half. If now all the clients try again three times, it gets several times as much work, exactly at the moment when it can do the least. Whole services have been kept on the ground in this way for hours. For this reason the increasing waiting time, the random share and an upper limit are not refinements. They are the difference between helping and trampling.</p>
+<h3>What you should take with you</h3>
+<ul><li>Large answers come in pages. Hide this in a generator.</li><li>Cursors are more reliable than page numbers when the data is changing.</li><li>Repeat only what is temporary, and only what may be repeated.</li><li>Wait twice as long each time, with a random share, up to a limit.</li><li>If the server says how long, then obey.</li><li>Send no faster than allowed, using a bowl of tokens of your own.</li><li>Check data at the door and not at the cheese counter.</li><li>Store intermediate results so that you do not have to start again.</li></ul>
+<p>Something for today: take your function from the last chapter and let it fail on purpose, with a wrong address. Then build in three attempts with increasing waiting time and print each one.</p>
 ''', kw=['beginner', 'expert', 'circuit breaker', 'idempotency key', 'observability'])
 
 PLAY = '''
@@ -585,6 +650,7 @@ class MyCalendarThree:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>API work is full of time ranges and streams: merging sorted pages, finding records that two sources share, booking time slots without overlap, keeping the k largest or the median of recent values, and refusing a third overlapping booking. These problems practise those patterns.</p>'), kw=['LeetCode', 'merge', 'intervals', 'heap', 'calendar booking', 'sliding window median', 'stream'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'APIs answer in pages. Walk them with a generator. Cursors stay correct while data changes, page numbers do not.',
     'Retry only temporary errors (timeouts, 429, 502, 503, 504) and only safe requests, with exponential backoff, jitter and a cap.',

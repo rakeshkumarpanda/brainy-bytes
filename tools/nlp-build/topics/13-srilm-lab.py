@@ -52,14 +52,19 @@ for name, (bi, tri) in sorted(rows.items(), key=lambda kv: kv[1][0]):
 ''')
 
 K.lesson('workflow', 'SRILM in three commands', f'''
-<p>SRILM, the SRI Language Modeling toolkit, is a set of C++ libraries and command line programs for building and applying statistical language models. It has been used for speech recognition, tagging, segmentation and machine translation. The lecture used it to check every hand calculation of the activity.</p>
+<h3>The recipe and the kitchen machine</h3>
+<p>Somebody who has kneaded dough by hand knows how it has to feel. If they buy a machine after that, they notice straight away when it is too dry. Somebody who has only ever had the machine sees nothing. They press the button, and at the end there is something or other in the bowl.</p>
+<p>You have now done everything by hand. You have counted, divided, multiplied and given away a little to the unknown. In this chapter you get the machine. It is called SRILM, and for more than twenty years research groups all over the world have used it to build language models. It does exactly what you have done, only with a million words instead of 22. And because you have the numbers from the small example, you can check whether it does the same as you.</p>
+<p>It is used in three commands. You type them in a black window, one after the other. No mouse, no pictures.</p>
 {table(['Step', 'Command', 'What it does'], [
     ['1. Count', '<code>ngram-count -text train.txt -order 2 -write train.count</code>', 'Writes every n-gram with its count'],
     ['2. Estimate', '<code>ngram-count -text train.txt -order 2 -lm train.lm -addsmooth 0</code>', 'Turns counts into probabilities and backoff weights, saved as an ARPA file'],
     ['3. Test', '<code>ngram -lm train.lm -ppl test.txt -debug 2</code>', 'Prints each word\'s probability, then logprob, ppl and ppl1']])}
-<p>The training file has one sentence per line and no tags. The toolkit adds &lt;s&gt; and &lt;/s&gt; to every line itself. Add <code>-unk</code> to both commands to keep an &lt;unk&gt; token and map unknown test words to it.</p>
-<h3>The count file and the ARPA file</h3>
-<p>The count file lists one n-gram per line with its count: &lt;s&gt; 5, &lt;s&gt; Sam 3, I 5, I am 2, the same numbers as chapter 4.1. The ARPA file, a format named after DARPA, starts with a header such as "ngram 1=8, ngram 2=14": 8 unigram entries including &lt;s&gt; and &lt;unk&gt;, and 14 different bigrams. Then each line holds a log₁₀ probability, the n-gram, and for lower orders a log₁₀ backoff weight.</p>
+<p>First count. Then make a model out of the counts. Then test the model on a new text. Three steps, three files. The word after the minus sign says what is meant: text is where it reads from, order is how many words long the pieces are, write is where it writes to.</p>
+<p>You don&rsquo;t have to put in the signs for beginning and end. The program does it. If you put them in all the same, they are there twice, and the numbers are wrong. This is one of the commonest mistakes in the assignment.</p>
+<h3>What is in the files</h3>
+<p>The first file is easy to read. One line per piece, and after it how often it occurred. &ldquo;I am 2&rdquo;. You know it already.</p>
+<p>The second one looks strange at first. All the numbers are negative. These are the logarithms, to the base ten, because of the small numbers from the last but one chapter. The format is called ARPA after the American authority that paid for it at the time.</p>
 {table(['ARPA value', 'Check by hand'], [
     ['−0.6434527 for I, Sam and &lt;/s&gt;', 'log₁₀(5/22)'],
     ['−1.041393 for am and do', 'log₁₀(2/22)'],
@@ -67,60 +72,96 @@ K.lesson('workflow', 'SRILM in three commands', f'''
     ['−0.2218488 for &lt;s&gt; Sam and Sam I', 'log₁₀(3/5)'],
     ['−0.1760913 for like &lt;/s&gt;', 'log₁₀(2/3)'],
     ['−99 for &lt;s&gt;', 'The ARPA stand in for log 0. &lt;s&gt; is never predicted.']])}
+<p>Take the pocket calculator and check one line. Five divided by 22 is 0.227. The logarithm of that is −0.643. It is in the file. This is a good feeling, and you should give it to yourself. After that you will trust the machine for a different reason than before.</p>
+<p>The last line is odd. −99 for the beginning of the sentence. It doesn&rsquo;t mean that it is terribly rare. It means: here I would have had to write minus infinity, and I can&rsquo;t. The beginning of a sentence is never guessed, so it has no chance either.</p>
 {code('arpa')}
-<h3>Reading the test output</h3>
-<p>For every token SRILM prints <code>p( word | context ) = [2gram] probability [ log10 ]</code>. "[2gram]" means the bigram was found. "[1gram]" would mean it backed off to the unigram. Each sentence ends with two lines: the number of words and OOVs, then zeroprobs, logprob, ppl and ppl1. The last two lines do the same for the whole file.</p>
+<p>The program writes the first part of such a file itself. Compare it with the table. In the head of the file it says 8, although we only have six words. The beginning sign and the place card for unknown words are counted as well.</p>
+<h3>Reading what comes out</h3>
 {viz('ngramlm', test='Sam I do I like\nSam I am', view='srilm')}
+<p>Before you look at the output, think for a moment about who is speaking here. It is the finished model, and it is reading a text that it has never seen. At every word it says how surprised it was. As if somebody was reading the newspaper aloud next to you and after every single word murmured &ldquo;I thought so&rdquo; or &ldquo;oh&rdquo;. If you listen to them for a while, you don&rsquo;t only know how good they are at guessing. You also know what they are bad at.</p>
+<p>This is what the third command prints. One line per word: what was guessed, what was before it, how long a piece was used, the chance and its logarithm. In the square brackets it says 2gram. This means the pair was found. If it says 1gram there, it had to go one step back. You know this from the last chapter. If you see a lot of 1gram, your training text doesn&rsquo;t fit your test text.</p>
 {code('debug')}
+<p>Here a small program takes the printed lines and adds up the logarithms once more. −2.01773. Then divided by six and by five, and the same two perplexities come out as in the last line. So the whole of the output hangs together, and nothing in it is secret.</p>
 {fxs(
     fx('Flags for smoothing', '-addsmooth k, &nbsp; -cdiscount d, &nbsp; -wbdiscount, &nbsp; -kndiscount, &nbsp; -interpolate', 'Add-k, absolute discounting, Witten-Bell, Kneser-Ney, and making a method interpolated instead of backoff.'),
     fx('Default', 'no flag = Good-Turing discounting with Katz backoff', 'Heard as "good viewing" in the lecture recording.'))}
+<p>These little words after the minus are the smoothing methods from the last chapter. If you don&rsquo;t give any, the program takes Good-Turing. You need to know this. Otherwise you write in your report &ldquo;without smoothing&rdquo;, and it isn&rsquo;t true.</p>
 {note('If SRILM cannot be installed, NLTK\'s nltk.lm module (MLE, Laplace, KneserNeyInterpolated) reproduces the toy numbers. Check its padding and its token count for perplexity against SRILM\'s ppl and ppl1 before trusting it.', 'tip')}
 ''', kw=['SRILM', 'ngram-count', 'ngram -ppl', 'debug 2', 'count file', 'ARPA format', 'backoff weight', '-99', 'addsmooth', 'unk flag'])
 
 K.lesson('brown', 'From the toy corpus to the Brown corpus', f'''
-<p>In-class activity 2 repeated the toy exercise on a real corpus. The Brown corpus has about one million words of American English published in 1961, spread over 15 genres: news, religion, lore, fiction, romance and others. The professor put it as "one class of text is fiction, another is fact". It is also tagged with parts of speech, which step 5 uses.</p>
-<p>The data came split three ways: brown-train, brown-dev and brown-test. The task was to build unigram and bigram models with the commands from the tutorial, test on dev and test, report logprob, ppl, ppl1 and OOVs, then try smoothing. Asked whether Python was needed, the professor said no: the tutorial commands were enough and it was "hardly half an hour of work".</p>
+<h3>From the paddling pool to the sea</h3>
+<p>You have learned to swim in a paddling pool with 22 words. Now it goes out to sea. The Brown corpus has about a million words. In 1961 somebody took 500 pieces from everything that was printed in America that year. Newspapers, prayers, instructions for gardens, crime novels, romances. Each about 2,000 words long. For its time it was enormous. Nowadays your phone could swallow it as a snack.</p>
+<p>The mixture is the point of it. If you only take newspapers, your model believes that every person has a function and every sentence a date. The professor said: one part is invented, the other is true. A model has to be able to do both.</p>
+<p>It comes already divided into three. A large heap to learn from, a small one to try things out, and one for the exam. You know why from chapter 4.2. If you count on the third heap even once, you have to throw it away.</p>
 {steps('A sensible order of work', [
     'Count and estimate on brown-train only. Never let dev or test text into the counts.',
     'Run an unsmoothed bigram on dev and read the OOV and zeroprob counts. They will be large.',
     'Add -unk so unknown words are scored, and a smoothing flag so unseen bigrams get probability.',
     'Compare methods and settings on dev. Pick the best.',
     'Run the chosen model once on test and report that number.'])}
+<p>There is one more thing that surprises everybody the first time. In the test text there are lots of words that don&rsquo;t occur in the training text, although that has around a million words. Names of places. The surname of a mayor. An old word for a tool. You know why from chapter 3.1: half of all the words in a text occur only once. If you take a second text of the same kind, it brings its own rare words with it, and most of them are different ones.</p>
+<p>Go through these five steps, and in this order. The second is unpleasant, but important. You build the model without any smoothing and look at how many zeros it finds. There are a shocking number. Only then do you know what smoothing is for. Whoever switches it on straight away never sees the problem, and later can&rsquo;t say what the solution is good for.</p>
+<p>Somebody asked how long it takes. Half an hour, said the professor. That is true for the typing. Understanding why the numbers are as they are takes longer, and that is the actual assignment.</p>
 {note('The professor asked students to do the coding activities with their own hands and not with a chatbot: "knowing is one thing, doing it with your hand is a different experience". The widgets in this chapter show the results so you can check yours, not replace them.', 'tip')}
 ''', kw=['Brown corpus', 'in-class activity 2', 'train dev test', 'genres', 'OOV', 'smoothing flags'])
 
 K.lesson('a2', 'Assignment 2, question by question', f'''
-<p>This lesson rebuilds the submitted answers of assignment 2 as interactive charts. The numbers are the ones SRILM printed on the Brown data.</p>
-<h3>Question 1: why the unknown word breaks the model</h3>
-<p>&lt;unk&gt; never appears in the training data. With <code>-addsmooth 0</code> nothing is smoothed, so P(&lt;unk&gt;) = 0 and its log is −∞, and bigrams that need it back off to zero as well. <code>-addsmooth 0</code> means a δ of 0, and <code>-unk</code> keeps an &lt;unk&gt; word in the model and maps OOV test words to it. The fix used was <code>-addsmooth 1 -unk</code>: then log₁₀ P(&lt;unk&gt;) = −5.428, with 0 OOVs and 0 zeroprobs.</p>
-<h3>Questions 2 and 3: five ways to smooth</h3>
+<h3>Five cooks and the same soup</h3>
+<p>Five cooks get the same ingredients. The same carrots, the same water. At the end five quite different soups are on the table. The differences aren&rsquo;t in what they had but in what they did with it.</p>
+<p>In the assignment the ingredients are the counts from the Brown corpus. They are the same for all. The five cooks are the five kinds of smoothing. And the taster is the test text.</p>
+<h3>Question 1: why everything breaks at the unknown word</h3>
+<p>There is always a word in the test text that wasn&rsquo;t in the training text. The place card for it is called unk. But if you switch smoothing off, there is a place card on which nothing is written. It has the count 0. So the chance is 0, and the logarithm is minus infinity. It is no use either to go one step back, because there is a 0 there as well.</p>
+<p>It is worth asking what the machine should have done instead. Stopping would be the honest thing. &ldquo;I don&rsquo;t know this word, so I say nothing about the entire text.&rdquo; But then a single surname would make a test with three hundred thousand words useless. Leaving the word out would be convenient, but then the model that knows the least words gets the best mark, because it may leave out the most. So there is only one fair way. The unknown word has to count, and it has to have a price that isn&rsquo;t infinite.</p>
+<p>The solution is two words long. -addsmooth 1 gives everybody one more, and -unk makes sure that the place card is really used. After that there are no unknown ones left and no zeros. The place card now has −5.428. That is about four in a million. Not much, but a number.</p>
+<h3>Questions 2 and 3: who cooks best</h3>
 {viz('srilmtable')}
+<p>First set the order to bigram and look at the five. One sticks up like a tower. That is adding one, with 2,493. All the others are between 350 and 650. The tick at the bottom takes it away so that the rest can be compared. Then choose &ldquo;bigram and trigram side by side&rdquo;.</p>
 {table(['SRILM option', 'Bigram ppl', 'Bigram ppl1', 'Trigram ppl', 'Trigram ppl1', 'log₁₀ P(&lt;unk&gt;)'], [
     ['-addsmooth 1', '2493.24', '3600.57', '3620.71', '5321.27', '−5.428'],
     ['Absolute discounting', '391.85', '518.76', '384.91', '509.14', '−1.401'],
     ['Good-Turing', '642.33', '870.35', '629.24', '851.77', '−5.408'],
     ['Witten-Bell', '396.83', '525.66', '385.06', '509.35', '−1.298'],
     ['Kneser-Ney', '352.45', '464.28', '340.18', '447.38', '−0.878']])}
+<p>In this table there is something remarkable. For four of the five it gets better when the model remembers one word more. For the first it gets much worse, from 2,493 to 3,620. Think about the village and the bag of fruit. With a longer memory there are far more histories that have only occurred once. And to each of them you add one for each of forty thousand words. The one single real observation drowns.</p>
 {code('compare')}
-<p>Every discounting method beats add-one, and Kneser-Ney is best. A large part of the gap comes from how much probability each method keeps for &lt;unk&gt;: add-one and Good-Turing give it about 10<sup>−5.4</sup>, Kneser-Ney about 10<sup>−0.9</sup>. Moving from bigram to trigram lowers perplexity for the four discounting methods and raises it for add-one.</p>
-<h3>Question 4: punctuation and stop words</h3>
+<p>Now look at the last column of the table, it explains more than all the others. There it says how much each of them gave to the place card. Kneser-Ney −0.878, that is about 13 percent. Adding one, four millionths. In the test text there really are unknown words. Each time the first one says &ldquo;there, I thought so&rdquo;, and the last one is completely taken aback. A large part of the difference comes from here alone. So Kneser-Ney isn&rsquo;t only cleverer at sharing out, it is also more modest.</p>
+<h3>Question 4: may one throw away the small words</h3>
 {viz('stopwords')}
 {table(['Data version', 'Test words', 'Model unigrams', 'ppl', 'ppl1'], [
     ['Original', '305,056', '40,607', '396.83', '525.66'],
     ['Punctuation tokens removed', '268,236', '40,590', '610.78', '859.35'],
     ['Punctuation and stop words removed', '148,503', '40,262', '3,234.52', '7,019.32']])}
-<p>Perplexity rises after each removal. Since the vocabulary and token count change, this is a trend and not a strict comparison. Punctuation and stop words are frequent and easy to predict, so they pull the average down. Without them only the harder content words remain, words that were never neighbours become adjacent, and the bigram context weakens.</p>
-<h3>Question 5: tuning k and λ together</h3>
+<p>People often say that you should remove full stops and small words like &ldquo;the&rdquo; because they don&rsquo;t mean anything. For some tasks this is right. If you do it here, the perplexity goes up from 397 to 611, and then to 3,235.</p>
+<p>Look at how many words are left as well. First 305,056, then 268,236 without the punctuation, then 148,503. So more than half of the text was full stops, commas and small words. And that is just the half that is easy to foresee. After &ldquo;in&rdquo; there often comes &ldquo;the&rdquo;. After &ldquo;United States&rdquo; there often comes &ldquo;of&rdquo;. After a full stop a sentence begins.</p>
+<p>Imagine a quiz in which every second question is &ldquo;What comes after Monday?&rdquo; You have many points. Then somebody takes out all the easy questions. You haven&rsquo;t become more stupid, but your average falls. Added to this is something else. If you cut &ldquo;the&rdquo;, &ldquo;of&rdquo; and &ldquo;a&rdquo; out of a sentence, words are suddenly next to each other that never stood there. &ldquo;House hill&rdquo; instead of &ldquo;the house on the hill&rdquo;. The memory looks back and sees something that nobody has ever said.</p>
+<p>And because the number of words has changed, you may only read this as a direction. You know the rule: compare only if everything is the same.</p>
+<h3>Question 5: two controls at once</h3>
 {viz('addkgrid')}
+<p>Now you turn two taps at the same time. The first is how much is added, k. The second is how strongly you trust the memory, lambda. For each k the best lambda was looked for on the practice heap.</p>
 {table(['-addsmooth k', '1', '0.1', '0.01', '0.001', '0.0001'], [['Best λ', '0.3', '0.6', '0.7', '0.7', '0.6'], ['Dev ppl', '1123.66', '833.51', '656.01', '581.03', '582.25']])}
-<p>The minimum is k = 0.001 with λ = 0.7 and dev ppl 581.03. On the unseen test set this model gives ppl 681.35 and ppl1 925.77. The same two components alone gave 963.11 for the bigram and 1362.51 for the unigram. Kneser-Ney still did better than the tuned mixture.</p>
+<p>With k = 1 the lambda is only 0.3. The model with memory is so watered down by all the adding that you had better not trust it. The smaller k becomes, the better it gets, and at a thousandth you have arrived. Even smaller doesn&rsquo;t help any more. 581 on the practice heap, and then once, one single time, on the exam heap: 681.</p>
+<p>Be glad that the second number is worse. It has to be. You turned the controls until it fitted the practice heap particularly well. If the exam number had come out better, you should become suspicious.</p>
+<p>And at the end a little humility. The carefully tuned mixture gets 681. Kneser-Ney, without anybody turning anything, 352. A good idea beats a lot of turning.</p>
 {scene('choosing a model for a support chatbot', '<p>A team must pick a language model to rank reply suggestions. They follow the assignment\'s recipe: train on old tickets, tune on last month\'s tickets, test once on this week\'s. They also keep the tokenisation fixed across all candidates, because the stop word experiment showed how much perplexity moves when the vocabulary changes.</p>')}
 {ladder(
     '<p>A toolkit does the counting and the arithmetic, and you check that its numbers match what you can do by hand on a small example.</p>',
     '<p>ngram-count builds counts and an ARPA model, ngram -ppl scores text. Read OOVs and zeroprobs before trusting a ppl. On Brown, Kneser-Ney beats Witten-Bell, absolute discounting, Good-Turing and add-one.</p>',
     '<p>ARPA stores log₁₀ probabilities and backoff weights so that any n-gram probability is a short look up. The best method depends on how it shares mass with unseen events, which is visible in log P(&lt;unk&gt;). Grid search over k and λ is model selection on held out data.</p>',
     '<p>Modern toolkits such as KenLM build modified Kneser-Ney models over billions of words with quantised tries. n-gram models are still used as fast first pass scorers, for data filtering, and as baselines when measuring how much a neural model really gains.</p>')}
+<h3>A second example: the cheese scales of Bohinj</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the valley of Bohinj in Slovenia, Francka makes cheese, as her mother did. For the mild one she has always gone by feel. She puts her elbow in the milk, then she knows. Now her son Luka has bought a device with a display. It measures the temperature, stirs, and at the end it prints a slip of paper.</p>
+<p>&ldquo;First we do one together,&rdquo; says Francka. &ldquo;Your machine and my elbow. A small pot.&rdquo; Luka thinks that is a waste of time. She makes it from five litres and writes down every step. At 32 degrees the rennet. After 40 minutes she cuts it. The machine does the same next to her. At the end she looks at the slip. &ldquo;It says 34 here.&rdquo; &ldquo;Then it was 34.&rdquo; &ldquo;It was 32. My elbow has been 32 for forty years.&rdquo;</p>
+<p>They look for it. In the settings there is a line: &ldquo;Without entry: standard programme.&rdquo; Luka hadn&rsquo;t entered anything and thought that then nothing would happen. But something does. The machine warms it up by two degrees, because most people want it like that.</p>
+<p>He puts it right, and the second small pot is the same as hers. &ldquo;Now you can take the big one,&rdquo; says Francka.</p>
+<p>With the 400 litre one Luka tries things out for a whole autumn. A little more salt, a little less time. He always tests on the same three neighbours. In November they are over the moon. Then he takes the cheese to the market in Bled. People buy it, but nobody is over the moon. &ldquo;It has become worse,&rdquo; says Luka. &ldquo;No,&rdquo; says Francka. &ldquo;You&rsquo;ve made a cheese for Janez, Marija and Tone. And you&rsquo;ve made it very well.&rdquo;</p>
+<p>Next year three other neighbours get to taste it at the end, just once. And Luka now writes the settings at the top of every slip. Even the ones that he hasn&rsquo;t changed.</p>
+<h3>A wrong belief: the tool always calculates what I mean</h3>
+<p>A tool calculates what it says in the command, and if nothing is there, it takes something itself. Without a flag SRILM smooths with Good-Turing. Other programs count the beginning sign as well, or they divide by a different number, or take another logarithm. All of this is right in its own way, and still the numbers don&rsquo;t fit together. This is why you begin with a text whose result you have worked out by hand. Five sentences are enough. If the small one is right, you may trust the large one. If you start with the large one, you will never find out.</p>
+<h3>What you should take with you</h3>
+<p>SRILM does what you have done by hand, in three commands: count, build, test. The model file contains logarithms to the base ten, and −99 stands for &ldquo;never&rdquo;. Before you look at a perplexity, look at the number of unknown words and of zeros. On the Brown corpus adding one is by far the worst and Kneser-Ney the best, largely because it expects something unknown more often. Small words make the text easier, and whoever takes them out makes it harder. And the exam heap is opened once.</p>
+<p>Something for today: check three lines of the ARPA table with a pocket calculator. Then write down for each of the three commands, in your own words, what goes in and what comes out. If you can do that without looking, you are ready for the assignment.</p>
 ''', kw=['assignment 2', 'Brown', 'Kneser-Ney', 'Witten-Bell', 'Good-Turing', 'absolute discounting', 'stop words', 'punctuation', 'k and lambda search', 'unk probability'])
 
 # ---------------------------------------------------------------- quiz

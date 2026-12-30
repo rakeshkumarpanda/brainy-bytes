@@ -1,0 +1,198 @@
+{
+"as:siblings": {
+"go": {
+"sha": "1153cc45ef689c9e",
+"wants": [
+"[\"tea milk\",\"tea salt\"]",
+"[\"all\"]",
+"[\"x\"]",
+"[\"a\",\"x\"]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "593d9f21a26d383d",
+"wants": [
+"[tea milk, tea salt]",
+"[all]",
+"[x]",
+"[a, x]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "dfcaf4ac5f21d58c",
+"wants": [
+"[\"tea milk\",\"tea salt\"]",
+"[\"all\"]",
+"[\"x\"]",
+"[\"a\",\"x\"]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "3b7804fc3a5e565e",
+"wants": [
+"[\"tea milk\", \"tea salt\"]",
+"[\"all\"]",
+"[\"x\"]",
+"[\"a\", \"x\"]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "df343cd18faf28ea",
+"wants": [
+"[\"tea milk\",\"tea salt\"]",
+"[\"all\"]",
+"[\"x\"]",
+"[\"a\",\"x\"]",
+"[]"
+],
+"run": true
+}
+},
+"as:trees": {
+"go": {
+"sha": "45ce4a70a13c1815",
+"wants": [
+"[[4],7]",
+"[[],1]",
+"[[0],5]",
+"[[0,3],7]",
+"[[0],1]"
+],
+"run": true
+},
+"java": {
+"sha": "7bb81ab167c24046",
+"wants": [
+"([4], 7)",
+"([], 1)",
+"([0], 5)",
+"([0, 3], 7)",
+"([0], 1)"
+],
+"run": true
+},
+"javascript": {
+"sha": "826c0249de3b26e0",
+"wants": [
+"[[4],7]",
+"[[],1]",
+"[[0],5]",
+"[[0,3],7]",
+"[[0],1]"
+],
+"run": true
+},
+"rust": {
+"sha": "6e3164b1d4d7f5fd",
+"wants": [
+"([4], 7)",
+"([], 1)",
+"([0], 5)",
+"([0, 3], 7)",
+"([0], 1)"
+],
+"run": true
+},
+"typescript": {
+"sha": "8f478f0f53ed1232",
+"wants": [
+"[[4],7]",
+"[[],1]",
+"[[0],5]",
+"[[0,3],7]",
+"[[0],1]"
+],
+"run": true
+}
+},
+"merkle": {
+"go": {
+"sha": "cca84458ceda6e97",
+"out": "level 0: 1 numbers compared, 1 differ\nlevel 1: 2 numbers compared, 1 differ\nlevel 2: 2 numbers compared, 2 differ\nlevel 3: 4 numbers compared, 3 differ\nlevel 4: 6 numbers compared, 3 differ\nlevel 5: 6 numbers compared, 3 differ\nlevel 6: 6 numbers compared, 3 differ\nlevel 7: 6 numbers compared, 3 differ\nlevel 8: 6 numbers compared, 3 differ\nnumbers compared in all: 39  keys sent: 40 of 4096\nthe difference: [cart:1500, cart:3001, cart:77]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "db3c3de3dd623083",
+"out": "level 0: 1 numbers compared, 1 differ\nlevel 1: 2 numbers compared, 1 differ\nlevel 2: 2 numbers compared, 2 differ\nlevel 3: 4 numbers compared, 3 differ\nlevel 4: 6 numbers compared, 3 differ\nlevel 5: 6 numbers compared, 3 differ\nlevel 6: 6 numbers compared, 3 differ\nlevel 7: 6 numbers compared, 3 differ\nlevel 8: 6 numbers compared, 3 differ\nnumbers compared in all: 39  keys sent: 40 of 4096\nthe difference: [cart:1500, cart:3001, cart:77]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4b9ff9883ba12a02",
+"out": "level 0: 1 numbers compared, 1 differ\nlevel 1: 2 numbers compared, 1 differ\nlevel 2: 2 numbers compared, 2 differ\nlevel 3: 4 numbers compared, 3 differ\nlevel 4: 6 numbers compared, 3 differ\nlevel 5: 6 numbers compared, 3 differ\nlevel 6: 6 numbers compared, 3 differ\nlevel 7: 6 numbers compared, 3 differ\nlevel 8: 6 numbers compared, 3 differ\nnumbers compared in all: 39  keys sent: 40 of 4096\nthe difference: [ 'cart:1500', 'cart:3001', 'cart:77' ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "2e6227e6c5ffdccd",
+"out": "level 0: 1 numbers compared, 1 differ\nlevel 1: 2 numbers compared, 1 differ\nlevel 2: 2 numbers compared, 2 differ\nlevel 3: 4 numbers compared, 3 differ\nlevel 4: 6 numbers compared, 3 differ\nlevel 5: 6 numbers compared, 3 differ\nlevel 6: 6 numbers compared, 3 differ\nlevel 7: 6 numbers compared, 3 differ\nlevel 8: 6 numbers compared, 3 differ\nnumbers compared in all: 39  keys sent: 40 of 4096\nthe difference: {\"cart:1500\", \"cart:3001\", \"cart:77\"}"
+},
+"typescript": {
+"sha": "dd34e7411e9935c6",
+"out": "level 0: 1 numbers compared, 1 differ\nlevel 1: 2 numbers compared, 1 differ\nlevel 2: 2 numbers compared, 2 differ\nlevel 3: 4 numbers compared, 3 differ\nlevel 4: 6 numbers compared, 3 differ\nlevel 5: 6 numbers compared, 3 differ\nlevel 6: 6 numbers compared, 3 differ\nlevel 7: 6 numbers compared, 3 differ\nlevel 8: 6 numbers compared, 3 differ\nnumbers compared in all: 39  keys sent: 40 of 4096\nthe difference: [ 'cart:1500', 'cart:3001', 'cart:77' ]",
+"run": true,
+"step": true
+}
+},
+"ring": {
+"go": {
+"sha": "635eb35d0db211e6",
+"out": "cart:mia is in piece 57 with copies on [D, E, F]\ncart:tom is in piece 63 with copies on [D, E, F]\ncart:ana is in piece 2 with copies on [C, D, E]\npieces now: {A: 13, B: 14, C: 14, D: 14, E: 14, F: 14, G: 13}\nthe first copy moved for 14 percent of the keys",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f832fa118ba35954",
+"out": "cart:mia is in piece 57 with copies on [D, E, F]\ncart:tom is in piece 63 with copies on [D, E, F]\ncart:ana is in piece 2 with copies on [C, D, E]\npieces now: {A: 13, B: 14, C: 14, D: 14, E: 14, F: 14, G: 13}\nthe first copy moved for 14 percent of the keys",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "24e3902532f96523",
+"out": "cart:mia is in piece 57 with copies on [ 'D', 'E', 'F' ]\ncart:tom is in piece 63 with copies on [ 'D', 'E', 'F' ]\ncart:ana is in piece 2 with copies on [ 'C', 'D', 'E' ]\npieces now: { A: 13, B: 14, C: 14, D: 14, E: 14, F: 14, G: 13 }\nthe first copy moved for 14 percent of the keys",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "375db12bd20872b2",
+"out": "cart:mia is in piece 57 with copies on ['D', 'E', 'F']\ncart:tom is in piece 63 with copies on ['D', 'E', 'F']\ncart:ana is in piece 2 with copies on ['C', 'D', 'E']\npieces now: {'A': 13, 'B': 14, 'C': 14, 'D': 14, 'E': 14, 'F': 14, 'G': 13}\nthe first copy moved for 14 percent of the keys"
+},
+"typescript": {
+"sha": "f867532402c6ad0a",
+"out": "cart:mia is in piece 57 with copies on [ 'D', 'E', 'F' ]\ncart:tom is in piece 63 with copies on [ 'D', 'E', 'F' ]\ncart:ana is in piece 2 with copies on [ 'C', 'D', 'E' ]\npieces now: { A: 13, B: 14, C: 14, D: 14, E: 14, F: 14, G: 13 }\nthe first copy moved for 14 percent of the keys",
+"run": true,
+"step": true
+}
+},
+"store": {
+"go": {
+"sha": "0de2a2fe08539591",
+"out": "homes of cart:mia are [F A B] and we talk to C\nput tea:              {\"ok\":true,\"stored\":[\"F\",\"A\",\"B\"]}\n\nF and A are killed\nstrict put:           {\"ok\":false,\"stored\":[\"B\"]}\nput tea and milk:     {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [[\"tea\",\"milk\"],[\"tea\",\"salt\"]]\nput the union:        {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [[\"milk\",\"salt\",\"tea\"]]\n\nF and A are back\nwhat the homes hold:  {F: [[\"tea\"]], A: [[\"tea\"]], B: [[\"milk\",\"salt\",\"tea\"]]}\ndelivery:             [C gives 2 to F, D gives 2 to A]\nwhat the homes hold:  {F: [[\"milk\",\"salt\",\"tea\"]], A: [[\"milk\",\"salt\",\"tea\"]], B: [[\"milk\",\"salt\",\"tea\"]]}"
+},
+"java": {
+"sha": "521676a0a1b10348",
+"out": "homes of cart:mia are [F, A, B] and we talk to C\nput tea:              {\"ok\":true,\"stored\":[\"F\",\"A\",\"B\"]}\n\nF and A are killed\nstrict put:           {\"ok\":false,\"stored\":[\"B\"]}\nput tea and milk:     {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [[tea, milk], [tea, salt]]\nput the union:        {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [[milk, salt, tea]]\n\nF and A are back\nwhat the homes hold:  {F: [[tea]], A: [[tea]], B: [[milk, salt, tea]]}\ndelivery:             [C gives 2 to F, D gives 2 to A]\nwhat the homes hold:  {F: [[milk, salt, tea]], A: [[milk, salt, tea]], B: [[milk, salt, tea]]}"
+},
+"javascript": {
+"sha": "6a3a165f9988deda",
+"out": "homes of cart:mia are [ 'F', 'A', 'B' ] and we talk to C\nput tea:              {\"ok\":true,\"stored\":[\"F\",\"A\",\"B\"]}\n\nF and A are killed\nstrict put:           {\"ok\":false,\"stored\":[\"B\"]}\nput tea and milk:     {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [ [ 'tea', 'milk' ], [ 'tea', 'salt' ] ]\nput the union:        {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [ [ 'milk', 'salt', 'tea' ] ]\n\nF and A are back\nwhat the homes hold:  {F: [[\"tea\"]], A: [[\"tea\"]], B: [[\"milk\",\"salt\",\"tea\"]]}\ndelivery:             [ 'C gives 2 to F', 'D gives 2 to A' ]\nwhat the homes hold:  {F: [[\"milk\",\"salt\",\"tea\"]], A: [[\"milk\",\"salt\",\"tea\"]], B: [[\"milk\",\"salt\",\"tea\"]]}"
+},
+"rust": {
+"sha": "f39163d44c91b5ff",
+"out": "homes of cart:mia are [\"F\", \"A\", \"B\"] and we talk to C\nput tea:              {\"ok\":true,\"stored\":[\"F\",\"A\",\"B\"]}\n\nF and A are killed\nstrict put:           {\"ok\":false,\"stored\":[\"B\"]}\nput tea and milk:     {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [[\"tea\", \"milk\"], [\"tea\", \"salt\"]]\nput the union:        {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [[\"milk\", \"salt\", \"tea\"]]\n\nF and A are back\nwhat the homes hold:  {F: [[\"tea\"]], A: [[\"tea\"]], B: [[\"milk\", \"salt\", \"tea\"]]}\ndelivery:             [\"C gives 2 to F\", \"D gives 2 to A\"]\nwhat the homes hold:  {F: [[\"milk\", \"salt\", \"tea\"]], A: [[\"milk\", \"salt\", \"tea\"]], B: [[\"milk\", \"salt\", \"tea\"]]}"
+},
+"typescript": {
+"sha": "04a943f8d523ea99",
+"out": "homes of cart:mia are [ 'F', 'A', 'B' ] and we talk to C\nput tea:              {\"ok\":true,\"stored\":[\"F\",\"A\",\"B\"]}\n\nF and A are killed\nstrict put:           {\"ok\":false,\"stored\":[\"B\"]}\nput tea and milk:     {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [ [ 'tea', 'milk' ], [ 'tea', 'salt' ] ]\nput the union:        {\"ok\":true,\"stored\":[\"C for F\",\"D for A\",\"B\"]}\nget:                  [ [ 'milk', 'salt', 'tea' ] ]\n\nF and A are back\nwhat the homes hold:  {F: [[\"tea\"]], A: [[\"tea\"]], B: [[\"milk\",\"salt\",\"tea\"]]}\ndelivery:             [ 'C gives 2 to F', 'D gives 2 to A' ]\nwhat the homes hold:  {F: [[\"milk\",\"salt\",\"tea\"]], A: [[\"milk\",\"salt\",\"tea\"]], B: [[\"milk\",\"salt\",\"tea\"]]}"
+}
+}
+}

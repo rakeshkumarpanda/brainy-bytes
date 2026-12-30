@@ -1,0 +1,214 @@
+{
+"alike": {
+"go": {
+"sha": "d71c83263eacdf54",
+"out": "1.00  how can i cancel my order from monday\n0.87  how can i cancel the order from monday\n0.87  how can i cancel my order from friday\n0.87  how can i change my order from monday\n0.21  i want to stop a delivery that i bought",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c4646937b44bb2e4",
+"out": "1.00  how can i cancel my order from monday\n0.87  how can i cancel the order from monday\n0.87  how can i cancel my order from friday\n0.87  how can i change my order from monday\n0.21  i want to stop a delivery that i bought",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "55ce671218f1566a",
+"out": "1.00  how can i cancel my order from monday\n0.87  how can i cancel the order from monday\n0.87  how can i cancel my order from friday\n0.87  how can i change my order from monday\n0.21  i want to stop a delivery that i bought",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9b851a7c5dc5776f",
+"out": "1.00  how can i cancel my order from monday\n0.87  how can i cancel the order from monday\n0.87  how can i cancel my order from friday\n0.87  how can i change my order from monday\n0.21  i want to stop a delivery that i bought",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "3605f9089f52e69c",
+"out": "1.00  how can i cancel my order from monday\n0.87  how can i cancel the order from monday\n0.87  how can i cancel my order from friday\n0.87  how can i change my order from monday\n0.21  i want to stop a delivery that i bought",
+"run": true,
+"step": true
+}
+},
+"as:lift": {
+"go": {
+"sha": "a387c5bf92de8461",
+"wants": [
+"[1,2,3]",
+"[2,3,4]",
+"[1,1,1]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "b0d6919a6bea9a39",
+"wants": [
+"[1, 2, 3]",
+"[2, 3, 4]",
+"[1, 1, 1]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "6991dec254e8dad7",
+"wants": [
+"[1,2,3]",
+"[2,3,4]",
+"[1,1,1]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "28f300afcb1f802d",
+"wants": [
+"[1, 2, 3]",
+"[2, 3, 4]",
+"[1, 1, 1]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "7cc1bd7df73b2bf8",
+"wants": [
+"[1,2,3]",
+"[2,3,4]",
+"[1,1,1]",
+"[]"
+],
+"run": true
+}
+},
+"as:loans": {
+"go": {
+"sha": "7cb92bf98dbd7659",
+"wants": [
+"[[\"a\",\"c\"],30,60]",
+"[[\"a\"],10,0]",
+"[[],0,0]",
+"[[],0,0]"
+],
+"run": true
+},
+"java": {
+"sha": "c1d004c5d50af404",
+"wants": [
+"[[a, c], 30, 60]",
+"[[a], 10, 0]",
+"[[], 0, 0]",
+"[[], 0, 0]"
+],
+"run": true
+},
+"javascript": {
+"sha": "cd899c3d1b4110d2",
+"wants": [
+"[[\"a\",\"c\"],30,60]",
+"[[\"a\"],10,0]",
+"[[],0,0]",
+"[[],0,0]"
+],
+"run": true
+},
+"rust": {
+"sha": "9c94ca8d6d10cd60",
+"wants": [
+"([\"a\", \"c\"], 30, 60)",
+"([\"a\"], 10, 0)",
+"([], 0, 0)",
+"([], 0, 0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "2fc83c66806b232c",
+"wants": [
+"[[\"a\",\"c\"],30,60]",
+"[[\"a\"],10,0]",
+"[[],0,0]",
+"[[],0,0]"
+],
+"run": true
+}
+},
+"batch": {
+"go": {
+"sha": "32d49ad8f30a6765",
+"out": "whole_groups {a: 2, b: 9, c: 3, d: 11, e: 13, f: 11}\n  steps: 13  places in use: 56 percent  average wait: 8.2\nstep_by_step {a: 2, b: 9, c: 3, d: 4, e: 7, f: 6}\n  steps: 9  places in use: 81 percent  average wait: 5.2",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "929876fecf53d688",
+"out": "whole_groups {a: 2, b: 9, c: 3, d: 11, e: 13, f: 11}\n  steps: 13  places in use: 56 percent  average wait: 8.2\nstep_by_step {a: 2, b: 9, c: 3, d: 4, e: 7, f: 6}\n  steps: 9  places in use: 81 percent  average wait: 5.2",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5ec5d39507732550",
+"out": "whole_groups {a: 2, b: 9, c: 3, d: 11, e: 13, f: 11}\n  steps: 13  places in use: 56 percent  average wait: 8.2\nstep_by_step {a: 2, b: 9, c: 3, d: 4, e: 7, f: 6}\n  steps: 9  places in use: 81 percent  average wait: 5.2",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "33485296e3ce5c4d",
+"out": "whole_groups {'a': 2, 'b': 9, 'c': 3, 'd': 11, 'e': 13, 'f': 11}\n  steps: 13  places in use: 56 percent  average wait: 8.2\nstep_by_step {'a': 2, 'b': 9, 'c': 3, 'd': 4, 'e': 7, 'f': 6}\n  steps: 9  places in use: 81 percent  average wait: 5.2",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "5c7f3249b2e68dbe",
+"out": "whole_groups {a: 2, b: 9, c: 3, d: 11, e: 13, f: 11}\n  steps: 13  places in use: 56 percent  average wait: 8.2\nstep_by_step {a: 2, b: 9, c: 3, d: 4, e: 7, f: 6}\n  steps: 9  places in use: 81 percent  average wait: 5.2",
+"run": true,
+"step": true
+}
+},
+"quota": {
+"go": {
+"sha": "4af1f593b004cda1",
+"out": "look first, count later:   44,345 tokens used of 30,000\nreserve the largest case:  10 requests pass, 10 are told to wait, left: 0\nafter settling:            used 21,812, left 8,188, together 30,000\nnow also pass:             2 more, open loans: 2"
+},
+"java": {
+"sha": "8ad3da38eb369594",
+"out": "look first, count later:   44,345 tokens used of 30,000\nreserve the largest case:  10 requests pass, 10 are told to wait, left: 0\nafter settling:            used 21,812, left 8,188, together 30,000\nnow also pass:             2 more, open loans: 2"
+},
+"javascript": {
+"sha": "9698bcdee52e9e01",
+"out": "look first, count later:   44,345 tokens used of 30,000\nreserve the largest case:  10 requests pass, 10 are told to wait, left: 0\nafter settling:            used 21,812, left 8,188, together 30,000\nnow also pass:             2 more, open loans: 2"
+},
+"rust": {
+"sha": "2104605be06e8548",
+"out": "look first, count later:   44,345 tokens used of 30,000\nreserve the largest case:  10 requests pass, 10 are told to wait, left: 0\nafter settling:            used 21,812, left 8,188, together 30,000\nnow also pass:             2 more, open loans: 2"
+},
+"typescript": {
+"sha": "d5ddf61b1f3389ff",
+"out": "look first, count later:   44,345 tokens used of 30,000\nreserve the largest case:  10 requests pass, 10 are told to wait, left: 0\nafter settling:            used 21,812, left 8,188, together 30,000\nnow also pass:             2 more, open loans: 2"
+}
+},
+"relay": {
+"go": {
+"sha": "f887b26cdeec596b",
+"out": "a long answer\n  answered by works, tried before: [\"refuses\",\"hangs\"]\n  end: {\"words\":100}\n  first word after 0.4 s, all 100 words after 2.5 s\nthe same, asked again\n  answered by works, tried before: []\n  end: {\"words\":100}\n  first word after 0.02 s, all 100 words after 2.0 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 5\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: \"the answer broke off, please ask again\"\n  words that the reader got: 7"
+},
+"java": {
+"sha": "2c5a2820f39b7240",
+"out": "a long answer\n  answered by works, tried before: [\"refuses\",\"hangs\"]\n  end: {\"words\":100}\n  first word after 0.6 s, all 100 words after 2.7 s\nthe same, asked again\n  answered by works, tried before: []\n  end: {\"words\":100}\n  first word after 0.09 s, all 100 words after 2.1 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 9\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: \"the answer broke off, please ask again\"\n  words that the reader got: 7"
+},
+"javascript": {
+"sha": "83a883c319084868",
+"out": "a long answer\n  answered by works, tried before: [ 'refuses', 'hangs' ]\n  end: { words: 100 }\n  first word after 0.5 s, all 100 words after 2.5 s\nthe same, asked again\n  answered by works, tried before: []\n  end: { words: 100 }\n  first word after 0.03 s, all 100 words after 3.1 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 5\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: the answer broke off, please ask again\n  words that the reader got: 7"
+},
+"rust": {
+"sha": "1010bb3a2420e6af",
+"out": "a long answer\n  answered by works, tried before: [\"refuses\",\"hangs\"]\n  end: {\"words\":100}\n  first word after 0.4 s, all 100 words after 2.4 s\nthe same, asked again\n  answered by works, tried before: []\n  end: {\"words\":100}\n  first word after 0.02 s, all 100 words after 2.0 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 9\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: \"the answer broke off, please ask again\"\n  words that the reader got: 7"
+},
+"typescript": {
+"sha": "e23d67ee1efa8628",
+"out": "a long answer\n  answered by works, tried before: [ 'refuses', 'hangs' ]\n  end: { words: 100 }\n  first word after 0.5 s, all 100 words after 2.5 s\nthe same, asked again\n  answered by works, tried before: []\n  end: { words: 100 }\n  first word after 0.03 s, all 100 words after 2.0 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 5\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: the answer broke off, please ask again\n  words that the reader got: 7"
+}
+}
+}

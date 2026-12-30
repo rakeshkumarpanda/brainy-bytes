@@ -75,15 +75,37 @@ for hit in model.rank(question, shortlist, top_k=5, return_documents=True):
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'A second, more careful look', f'''
-{talk('Vector search compares a question vector with page vectors that were made separately, long before the question existed. That is fast, but the page vector never saw the question, so subtle things slip through. A page that says opened headphones cannot be returned looks very similar to one that says unopened items can be returned. A re-ranker reads the question and the page together, word against word, like a person reading carefully, and gives a much better relevance score. It is too slow to run on every page, so we use it only on the shortlist from the first pass.')}
+<h3>Two hundred applications for one job</h3>
+<p>A company is looking for a new employee, and two hundred applications arrive. Nobody can hold two hundred interviews. So somebody first goes through the pile quickly: is the training right, is the experience there. Half a minute for each. Ten people remain. These ten are invited, and an hour is taken for each of them. Only in the conversation does it become clear who really fits.</p>
+<p>Both steps are needed. With the quick look alone the wrong person would be hired. With conversations alone they would still be busy next year.</p>
+<p>Searching works the same way. The first pass, by vectors or words, looks through millions of pieces and brings a shortlist. It is fast and rough. Then a second model takes a careful look at these few and puts them in a better order. This second step is called re-ranking.</p>
+<h3>What the first pass overlooks</h3>
+<p>A customer asks: &ldquo;Can I return opened headphones?&rdquo; In the collection there is a page that says &ldquo;Unopened items can be returned within 30 days&rdquo;, and another one that says &ldquo;Opened headphones cannot be returned for hygiene reasons&rdquo;.</p>
+<p>For an embedding both are nearly equal. They are about returning, about goods, about opened or unopened. The small syllable &ldquo;un&rdquo; and the little word &ldquo;not&rdquo; hardly move the vector, yet they turn the meaning into its opposite. If the wrong page is in first place, the language model answers: &ldquo;Yes, within 30 days.&rdquo; This is worse than no answer.</p>
+<p>Why does this happen? The vector of the page was calculated months ago. At that time nobody knew which question would come. It is a summary for all possible questions, and in a summary details are lost.</p>
 {wwh('Re-ranking re-scores the top N results of a fast first pass with a slower, more accurate model, usually a cross-encoder, and keeps the best k.',
      'It is one of the most reliable ways to improve RAG answers, because the model sees the best few pages in the best order.',
      'Retrieve 20 to 100 candidates with hybrid search, score each (question, page) pair with the re-ranker, sort, keep 3 to 10 for the prompt.')}
+<h3>See the order change</h3>
 {viz('rgrerank')}
+<p>In the first step all six pages have stored vectors, and the order is found in no time. In the second the best four go on, and everything below is dropped. In the third the careful model reads the question together with each page. The page about opened headphones gets 0.97, the general instructions 0.55, and the page about unopened items only 0.22. In the end the page that really answers the question is at the top.</p>
+<p>Pay attention to the second step. What is not among the first four never gets a second chance. Set N to a small value and look at what happens if the right page is cut off. The best interview does not help somebody whose application was sorted out in the first minute.</p>
 ''', kw=['re-ranking', 'reranker', 'second stage', 'shortlist', 'relevance'])
 
 K.lesson('bicross', 'Bi-encoders and cross-encoders', f'''
-{talk('An embedding model is a bi-encoder: it encodes the question and each page on their own, which is why page vectors can be computed once and stored. Sentence-BERT, from Reimers and Gurevych in 2019, made this practical. A cross-encoder joins the question and the page into one input and lets every word of one attend to every word of the other, then outputs a single relevance score. Nogueira and Cho showed in 2019 that a BERT cross-encoder re-ranking search results lifted quality a lot on the MS MARCO benchmark. ColBERT, from Khattab and Zaharia in 2020, sits in between: it stores one vector per word and matches word vectors at question time, which is called late interaction.')}
+<h3>Reading separately or together</h3>
+<p>Two people are supposed to find out whether a key fits a lock. In the first method one describes the key in writing and the other describes the lock, each in a room of their own. Then the descriptions are compared. In the second method one person takes both into their hands and tries.</p>
+<p>An embedding model works by the first method. It reads the question and makes a vector. It reads the page and makes a vector. The two are never read together. This is called a bi-encoder, from &ldquo;bi&rdquo; for two. The great advantage: the vectors of the pages can be calculated in advance. Nils Reimers and Iryna Gurevych showed with Sentence-BERT in 2019 how to do this well with language models.</p>
+<p>The second method is called a cross-encoder. Question and page are put one after the other into one text, and the model reads both at once. Every word of the question can pay attention to every word of the page. The model sees that &ldquo;opened&rdquo; in the question belongs to &ldquo;opened&rdquo; on this page and not to &ldquo;unopened&rdquo; on the other, and that a &ldquo;cannot&rdquo; follows. At the end it gives out a single number: how well does this page answer this question.</p>
+<p>Rodrigo Nogueira and Kyunghyun Cho tried this out with BERT in 2019 and improved the results of a well-known test with questions from a search engine considerably. Since then the second step has been part of almost every serious search.</p>
+<h3>Why not always the good one</h3>
+<p>Nothing can be calculated in advance with a cross-encoder. The number exists only for a pair, and the question is known only when it is asked. So for each question the model has to read every candidate again.</p>
+{run('twostage')}
+<p>The program calculates with rough values: 0.002 milliseconds for a fast comparison and 4 milliseconds for a careful one. With 10 candidates it takes 60 milliseconds, with 50 it is 220 and with 200 it is 820. If the careful model had to read all 10,000 pages, it would take 40 seconds. And 10,000 pages is a small collection.</p>
+<p>Compare the three results as well. With N = 10 the best pages are 6321, 5321 and 4321. With N = 50 two others are in front, and with N = 200 they are different again. The more candidates are allowed in, the better are the pages that the careful model can find. This is the exchange that this chapter is about: quality for time.</p>
+<h3>A way in between</h3>
+<p>In 2020 Omar Khattab and Matei Zaharia presented ColBERT. Here a page gets not one vector but one for each word. The question too. When searching, each word of the question looks for its best partner among the words of the page, and these best values are added up. This is called late interaction.</p>
+<p>The word vectors of the pages can be stored in advance, and the comparison is much quicker than reading. The result lies between the two others. The price is space: a page with 200 words has 200 vectors.</p>
 {versus('Three ways to score', ['', 'Bi-encoder', 'Late interaction (ColBERT)', 'Cross-encoder'], [
     ['Sees question and page', 'Separately', 'Separately, matched word by word later', 'Together'],
     ['Pre computed', 'One vector per page', 'One vector per word piece', 'Nothing'],
@@ -91,40 +113,76 @@ K.lesson('bicross', 'Bi-encoders and cross-encoders', f'''
     ['Accuracy', 'Good', 'Better', 'Best'],
     ['Use for', 'First pass over millions', 'First pass or re-rank', 'Re-rank the top N']],
     'Fast and broad first, slow and precise last.')}
-{run('twostage')}
+<h3>What happens inside the careful model</h3>
+<p>Let us look over the shoulder of a cross-encoder at its work. The question and the page are written one after the other, with a separator between them: question, separator, page. The model takes this text apart into word pieces, just like every language model.</p>
+<p>Then the layers begin. In each of them every word piece looks at all the others and collects what is important for it. This is the mechanism called attention. In the first layers simple connections arise: &ldquo;headphones&rdquo; in the question finds &ldquo;headphones&rdquo; on the page. In later ones they become more complicated: &ldquo;opened&rdquo; is linked with &ldquo;headphones&rdquo;, &ldquo;cannot&rdquo; with &ldquo;returned&rdquo;, and the question &ldquo;can I&rdquo; with the answer &ldquo;cannot&rdquo;. After 12 or 24 layers a single place at the beginning of the text has collected everything, and from it one number is calculated.</p>
+<p>What does this number mean? During training the model saw many hundreds of thousands of pairs. For each one it was known whether the page answers the question. For suitable pairs the number was supposed to rise, and for unsuitable ones to fall. The unsuitable ones were mostly not chosen at random. A page about cooking is easy to reject for a question about headphones, and nothing is learned from it. The best teachers are the hard negatives: pages that sound very similar and still do not contain the answer. The page about unopened goods is exactly such a case.</p>
+<p>With this you can also understand why the model takes so much time. Suppose question and page together have 300 word pieces. Then in each layer 300 times 300, so 90,000, relations are considered. With pages twice as long it is four times as many. So shorter pieces make re-ranking faster, and by more than you would think at first.</p>
+<p>And you can see where it can go wrong. If the model was trained with questions to a search engine in English, then it has a good idea of what an answer looks like there. If you show it lines from a log file, tables with prices or contracts in Hindi, it has seen little or nothing of the kind. It will still give you a number. It has no way of saying &ldquo;I do not know my way around here&rdquo;.</p>
 ''', kw=['bi-encoder', 'cross-encoder', 'ColBERT', 'late interaction', 'Sentence-BERT', 'MS MARCO'])
 
 K.lesson('use', 'Using a re-ranker', f'''
-{talk('Open re-rankers run on your own machine with the sentence-transformers library. BAAI’s bge-reranker-v2-m3 handles many languages, and the ms-marco MiniLM cross-encoders are small and quick for English. The rank method takes a question and a list of texts and returns them sorted with a score. Hosted options include rerank models from Cohere, Voyage and Pinecone, called over an API. Large language models can also re-rank by being asked to order a list, as RankGPT showed in 2023, but they cost more per question.')}
+<h3>On your own computer</h3>
+<p>The library sentence-transformers contains cross-encoders, and with it you need only a few lines.</p>
 {show('rerank.py', CE_PY, {2: 'CrossEncoder lives in the main sentence_transformers package.', 4: 'A multilingual re-ranker from BAAI.', 7: 'The shortlist comes from your hybrid search, about 50 pages.', 9: 'rank sorts for you and returns corpus_id, score and text.'}, 'python')}
-{ts('rerank.ts', RR_TS, {5: 'Score every pair, sort, keep k.', 9: 'A toy scorer that reads both texts. Real ones are neural models.', 19: 'The page that says cannot rises to the top.'})}
+<p>The model <code>bge-reranker-v2-m3</code> understands many languages and is a good beginning. For English alone there are the smaller MiniLM models, which are many times faster and fast enough even without a graphics card. <code>rank</code> takes the question and the list and returns it in sorted order.</p>
+<p>Three things you should know. The model has a maximum length, often 512 word pieces, for question and page together. What goes beyond this is cut off without a message. If your pieces are longer, the model never sees the end. Then use shorter pieces or a model with a greater length.</p>
+<p>The values have no fixed meaning. For some models they lie between 0 and 1, for others between −10 and 10. A 0.7 for one question may be excellent and for another mediocre.</p>
+<p>And give the model the text that a person would need too. If the piece only says &ldquo;This is not possible after 14 days&rdquo;, then neither you nor the model know what it is about. Put the title of the document in front of it: &ldquo;Returns, headphones: This is not possible after 14 days.&rdquo;</p>
 {note('Re-ranker scores are only comparable within one question. Do not use a fixed score threshold across questions without checking it on labelled data.', 'warn')}
+<h3>As a small building block</h3>
+<p>A re-ranker is easy to insert, because it changes nothing in the rest of the system. It gets a list and returns a list.</p>
+{ts('rerank.ts', RR_TS, {5: 'Score every pair, sort, keep k.', 9: 'A toy scorer that reads both texts. Real ones are neural models.', 19: 'The page that says cannot rises to the top.'})}
+<p>The model in this example is a toy: it counts common words and gives 2 additional points if there is a &ldquo;cannot&rdquo; on the page and the question is about something opened. A real model learned such connections from millions of examples. But the frame around it, <code>rerank</code>, is precisely what you would use in practice. It evaluates each pair, sorts, and keeps the best.</p>
+<p>In the result the page with &ldquo;cannot be returned&rdquo; is at the top with 5 points, ahead of the page about unopened goods with 2.</p>
+<h3>By service or by language model</h3>
+<p>If you do not want to run a model, several providers offer re-ranking over the internet, among them Cohere, Voyage and Pinecone. You send the question and the texts and receive the order. It costs a small amount per question, and your texts leave your building.</p>
+<p>You can also ask a large language model: &ldquo;Here are ten texts. Sort them by how well they answer this question.&rdquo; Weiwei Sun and others showed in 2023 with RankGPT that this works surprisingly well. It is slower and more expensive than a cross-encoder, but you can explain to it in words what is important to you, for example &ldquo;prefer texts from this year&rdquo;. For questions where a mistake is costly this can be worthwhile.</p>
 ''', kw=['sentence-transformers', 'CrossEncoder', 'bge-reranker-v2-m3', 'ms-marco-MiniLM', 'Cohere rerank', 'RankGPT'])
 
 K.lesson('tune', 'How big should N be', f'''
-{talk('Two numbers matter. N is how many candidates reach the re-ranker. Too small, and the right page is cut before it gets a fair look, as the animation shows. Too large, and the re-ranker takes too long, because its cost grows with every pair. k is how many re-ranked pages go into the prompt. Measure both on labelled questions: track whether the right page is inside the top N of the first pass, which is recall at N, and where it lands after re-ranking, which is mean reciprocal rank.')}
+<h3>How many get an interview</h3>
+<p>If you invite too few applicants, the right person may not be among them. If you invite too many, it takes for ever. With re-ranking there are two such numbers.</p>
+<p>N is the number of candidates that the first pass hands over. k is the number that remains at the end and goes into the prompt. Usual values are 50 for N and 5 for k.</p>
 {fx('Two stage cost', 'time &asymp; first pass + N &times; time per pair', 'Re-ranker time grows with N and with page length.', key=True)}
+<p>The time for the second step grows in proportion to N. On a graphics card the model reads several pairs at the same time, and 50 candidates may take 50 to 100 milliseconds. Without one it can be several seconds. Measure it on the machine on which it will really run.</p>
+<h3>Finding N</h3>
+<p>Use the recall of the first pass, this time not against exact search but against the truth: for how many questions is the right page somewhere among the first N. This is called recall at N.</p>
+<p>Imagine you measure 71 percent at N = 10, 88 at 25, 95 at 50, 96 at 100 and 96 at 200. From 50 on almost nothing is added. So 50 is a good choice. And 96 percent is the ceiling. In the other 4 percent the right page is not found by the first pass at all, and no re-ranker in the world can bring it back. For these questions you have to improve the first pass, for example through hybrid search or better pieces.</p>
+<h3>Measuring what it brings</h3>
 {run('mrr')}
+<p>The first list shows for seven questions in which place the right page was after the first pass. The second shows it after the re-ranking. The MRR rises from 0.487 to 0.833, and the right page is in first place in 5 cases rather than 2.</p>
+<p>Calculate the first value yourself: 1/3 + 1/1 + 1/5 + 1/2 + 1/8 + 1/1 + 1/4 = 3.41, and divided by 7 that is 0.487. This metric rewards first places strongly. From place 2 to place 1 it gains 0.5, from place 8 to place 7 hardly anything. For RAG this is sensible, because the first pages influence the answer the most.</p>
 {steps('Tune a re-ranker', [
     'Label 50 to 200 questions with their right pages.',
     'Measure recall at N for the first pass with N from 10 to 200.',
     'Pick the smallest N with recall near its ceiling.',
     'Measure MRR and nDCG after re-ranking, and the added latency.',
     'Choose k for the prompt by answer quality, not only retrieval scores.'])}
+<h3>Why few good pages are better than many</h3>
+<p>One could think: why sort at all, if modern language models can read hundreds of pages. Just give them all fifty.</p>
+<p>There are three reasons against it. It costs more, because every word in the prompt is paid for. It takes longer until the first word of the answer appears. And above all, the answer becomes worse. Experiments have shown that language models use what is at the beginning and at the end of a long text better than what is in the middle. Irrelevant pages also distract them, just as they distract people. Five good pages in the right order nearly always beat fifty mixed ones.</p>
+<p>A wrong belief to be careful about: that re-ranking repairs a bad search. It only sorts what it gets. If the shortlist contains nothing useful, then the best useless page will be at the top afterwards.</p>
 ''', kw=['shortlist size', 'N', 'k', 'recall at N', 'MRR', 'latency budget'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners know a second, careful look improves the order. Intermediate learners use a cross-encoder on the top N. Professionals tune N and k with recall and MRR. Experts train or fine tune re-rankers on their own click and label data, and balance cost per question.')}
+<h3>From one line to a well-founded choice</h3>
+<p>Adding a re-ranker is one of the few changes that can improve a system noticeably in an afternoon. This is why many people do it early. Do it too, but measure before and after, or you will never know whether it was worth it.</p>
+<p>Later you will meet its limits. In your field words are used that the model does not know. Then you can train it further with your own pairs of questions and pages. A few thousand examples are often enough, and you find them in your log: which source did users open, and which answer did they mark as helpful.</p>
+<p>And at some point you will ask what a question may cost. If the re-ranking takes 80 milliseconds and the language model 2,000, nobody will notice it. If you want to show results while somebody is typing, 80 milliseconds are too many.</p>
 {ladder(
     '<p>Fast search first, careful reading of the best few second.</p>',
     '<p>Bi-encoders against cross-encoders, CrossEncoder.rank.</p>',
     '<p>N and k tuned with recall at N, MRR and latency budgets.</p>',
     '<p>Fine tuned or distilled re-rankers, LLM re-ranking where it pays, cost per question.</p>')}
 {grow('Explain re-ranking.', 'Add a cross-encoder to a RAG app.', 'Tune and own the ranking stack.')}
+<h3>Three values for N</h3>
+<p>In the lab you compare N = 10, 20, 50 and 100. Enter the results in a small table with two columns, quality and time. The right value is then easy to see.</p>
 {lab('Measure a re-ranker', 'On your lab, retrieve the top 50 with hybrid search for 30 labelled questions, re-rank with bge-reranker-v2-m3, and compare MRR and latency before and after. Repeat with N = 10, 20 and 100.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>The first pass is fast and rough, the second is slow and careful. A bi-encoder reads question and page separately, and its vectors can be stored. A cross-encoder reads both together and notices a &ldquo;not&rdquo;, but it has to read every pair anew. That is why it only gets the shortlist. N is chosen by the recall of the first pass, and k by the quality of the answers. What is missing from the shortlist cannot be brought back by any re-ranker.</p>
 {recap([
     '<b>Re-ranking</b>: a careful model re-scores the top N of a fast first pass.',
     '<b>Bi-encoders</b> score separately and fast. <b>Cross-encoders</b> read both together, slower and better.',

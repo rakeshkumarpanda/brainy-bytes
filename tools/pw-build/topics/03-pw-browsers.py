@@ -579,45 +579,68 @@ CODES = {
 }
 
 PARTS = [
-    part('levels', '🏢', 'Browser, context and page', f'''
-<p>Playwright gives you three levels of objects, and it helps to picture them as real things:</p>
+    part('levels', '🏢', 'Browser, context and page', '''
+<h3>The swimming pool with the changing cubicles</h3>
+<p>A public swimming pool has one building. It takes a while to open it in the morning: switch on the pumps, warm up the water, unlock the doors. So it is done once a day and not for every guest.</p>
+<p>Inside there are changing cubicles. Everybody gets one of their own. What you leave on the hook there, nobody else sees. When you go, the cubicle is empty again, and the next person finds nothing of yours. And in your cubicle there are several hooks, but they all belong to you.</p>
+<p>Playwright has exactly these three levels, and nearly everything in this chapter is about keeping them apart.</p>
 <ul>
 <li><b>Browser</b>: the browser program that is running, such as Chromium. Starting it is slow, about half a second, so you start one and reuse it.</li>
 <li><b>Browser context</b>: a brand new, empty browser profile inside that browser. It has its own cookies, storage, cache and permissions, like a fresh incognito window. Creating one takes a few milliseconds.</li>
 <li><b>Page</b>: one tab inside a context. A context can have many pages, and they share the context's login.</li>
 </ul>
-{tip('Picture a shop with one building and many changing rooms. The building is the browser. Each changing room is a context: what one customer leaves in their room never appears in another room. The pages are the hangers in the room, all belonging to the same customer.', 'kid')}
-<p>Build them yourself below. Add contexts and pages, sign a context in, and watch what is shared and what is not.</p>
-{viz('pwctx')}
-<p>This is why test runners create a new context for every test. Two tests can never see each other's cookies, so they pass in any order and can run in parallel.</p>
+<p>The building is the browser. It is slow to start, so you start it once. The cubicle is the context. That is the most important word in this chapter, and people who come from other tools often don&rsquo;t know it. The hook is the page, so a tab.</p>
+''' + str(tip('Picture a shop with one building and many changing rooms. The building is the browser. Each changing room is a context: what one customer leaves in their room never appears in another room. The pages are the hangers in the room, all belonging to the same customer.', 'kid')) + '''
+<p>What is on the shared shelf inside a cubicle? Above all the cookies. A cookie is a small slip of paper on which a website writes something down, for example &ldquo;this is Asha, she is signed in&rdquo;. The website puts it down with you, and with every further page it asks for it again. This is why you don&rsquo;t have to sign in again on every page. And this is why two tests that share a slip get in each other&rsquo;s way.</p>
+''' + str(viz('pwctx')) + '''
+<p>Build it yourself. Press the button for a new context twice. Now sign Asha in to the first. Then open a second page in the first context: she is signed in there as well. Then open one in the second: a stranger. Read the small lines about cookies in each box, that is where the difference is.</p>
+<p>A test runner makes a new cubicle for every single test. You could think that is wasteful. But it takes only a few thousandths of a second, and in return you never have to ask yourself again what the test before left lying around.</p>
+<p class="key">A browser is the building and is started once. A context is an empty cubicle of its own with its own cookies, and each test gets a new one. Pages in one context share the login.</p>
 ''', easy=True, kw=['browser', 'context', 'page', 'isolation', 'incognito']),
 
-    part('launch', '🚀', 'Launching a browser', f'''
-<p>In a script you launch the browser yourself. In a test runner the runner launches it for you, and you only set the options.</p>
+    part('launch', '🚀', 'Launching a browser', '''
+<h3>Fetching the hire car yourself or having it brought</h3>
+<p>You can fetch a hire car yourself. Then you choose the size, adjust the seat and bring it back in the evening with a full tank. Or somebody parks it in front of your door, and you only get in. The car is the same.</p>
+<p>In a script you fetch the browser yourself. In a test you get it brought by the test runner. But even then you may say which car it should be.</p>
 [[launch]]
-{table(['Option', 'What it does', 'When you use it'], [
+<p>Read the output like a handover report. Which type, which version, connected: yes. No contexts yet, because nobody has gone into a cubicle. Then it is closed, and connected: no. Everything that was open inside is gone too.</p>
+<p>The two options at the top are the ones that you will need most often. With <code>headless</code> you decide whether you see a window. With the slow motion you make the browser wait a moment before each action. Without it your test runs so quickly that you only see a flicker.</p>
+''' + str(table(['Option', 'What it does', 'When you use it'], [
     ['headless', 'run without a window (the default)', 'always on CI, turn off to watch a test locally'],
     ['slowMo', 'pause before each action', 'to follow a test with your eyes or record a demo'],
     ['channel', 'use an installed branded browser: <code>chrome</code>, <code>msedge</code>, <code>chrome-beta</code>', 'when the team must test the exact browser users have'],
     ['args', 'extra command line switches for the browser', 'rare cases, such as a language or a fake camera'],
     ['executablePath', 'start a browser from a path you give', 'company images with their own browser build'],
     ['timeout', 'how long to wait for the browser to start', 'slow CI machines'],
-])}
-<p>{by(java='In JUnit with <code>@UsePlaywright</code>, set these in your options class with <code>setHeadless</code>, <code>setChannel</code>, <code>setBrowserName</code> and <code>setLaunchOptions</code>.',
-      py='With pytest-playwright, use <code>--headed</code>, <code>--slowmo</code>, <code>--browser</code> and <code>--browser-channel</code>, or override the <code>browser_type_launch_args</code> fixture in conftest.py.',
-      js='In Playwright Test, put them in <code>use</code> in the config: <code>headless</code>, <code>channel</code>, and <code>launchOptions: { slowMo, args }</code>.')}</p>
+])) + '''
+<p>The third row is a question that comes up in every company: &ldquo;Our customers have Chrome. Why don&rsquo;t we test with Chrome?&rdquo; You can. Usually the version that Playwright brings along is enough, because the engine is the same. But if it is about something that only the real Chrome has, for instance certain film formats, then you take the installed one.</p>
+<p>And a word about the last row. When a build server is very busy, a browser can need more than half a minute to start. If all your tests are red in the morning with the same message about launching, nothing is wrong with your shop. The machine is out of breath.</p>
+<p><div class="only-java"><p>In Java you set all this in your options class if you use <code>@UsePlaywright</code>. The methods there are called <code>setHeadless</code>, <code>setChannel</code>, <code>setBrowserName</code> and <code>setLaunchOptions</code>.</p></div></p>
+<p><div class="only-py"><p>In Python with pytest there are switches on the command line for it: <code>--headed</code>, <code>--slowmo</code>, <code>--browser</code> and <code>--browser-channel</code>. For everything else you override the fixture <code>browser_type_launch_args</code> in the file <code>conftest.py</code>.</p></div></p>
+<p><div class="only-js only-ts"><p>In Playwright Test this belongs in the section <code>use</code> of the settings file: <code>headless</code>, <code>channel</code>, and slow motion inside <code>launchOptions</code>.</p></div></p>
+<p class="key">In a script you start and close the browser yourself, in a test the runner does it. Headless, slow motion and the channel are the options that you need most.</p>
 ''', easy=True, kw=['launch', 'headless', 'slowMo', 'channel', 'chrome', 'msedge']),
 
-    part('contexts', '🧳', 'Contexts keep tests apart', f'''
-<p>One browser can hold many contexts at the same time. This test signs Asha in inside one context and checks that a second context, in the same browser, is still a guest.</p>
+    part('contexts', '🧳', 'Contexts keep tests apart', '''
+<h3>Two people on one sofa</h3>
+<p>Two sisters are sitting on the sofa with one laptop. One of them wants to see whether the birthday present that the other has hidden in the shop is still in the basket. She can&rsquo;t, because the laptop belongs to the other one, and everything on it is signed in as her. So she opens a private window. Now both are in the same shop, in the same browser, and they know nothing of each other.</p>
 [[iso]]
-{tip('Real projects use two contexts in one test for features with two people: a chat between a customer and a support agent, an admin approving an order while the customer waits, or two players in a game. Each person gets their own context.', 'pro')}
+<p>This is the sofa as a test. Two contexts, two pages. Asha signs in. The guest looks at the products and still has the link &ldquo;Sign in&rdquo; at the top. And the output says it quite dryly: Asha has one cookie, the guest none.</p>
+<p>Pay attention to the first line of the test. It doesn&rsquo;t ask for a page but for the browser. With one page you have one cubicle. If you need two, you have to make them yourself, and then you also have to clear them away.</p>
+''' + str(tip('Real projects use two contexts in one test for features with two people: a chat between a customer and a support agent, an admin approving an order while the customer waits, or two players in a game. Each person gets their own context.', 'pro')) + '''
+<p>When do you need this in real life? As soon as two people have something to do with each other on a website. A seller ships something, and the buyer sees it. A teacher gives a mark, and only one pupil may see it. That last example is the most interesting one, because you check there that something is not visible. For this you need a second person who looks, and that person mustn&rsquo;t share a single cookie with the first.</p>
+<p>If you come from an older tool, you know it differently. There you started a second browser. That took seconds and a lot of memory, and so hardly anybody did it. Here it is one line.</p>
+<p class="key">Several contexts in one browser know nothing of each other. So one test can play two people at the same time, for example a buyer and a seller.</p>
 ''', kw=['newContext', 'cookies', 'isolation', 'multiple users']),
 
-    part('emulate', '🎭', 'Pretend to be another user', f'''
-<p>Context options change what the website sees about the browser. You can test a German user in India on a small screen in dark mode, without leaving your desk. The shop's <b>About you</b> page prints what it sees.</p>
+    part('emulate', '🎭', 'Pretend to be another user', '''
+<h3>The actor with the box of costumes</h3>
+<p>An actor has a box with him. He puts on a hat, sticks on a beard, speaks with a different accent, and the audience sees an old captain. Underneath it is the same man as before.</p>
+<p>A website doesn&rsquo;t see you. It only sees what your browser says about you. How wide the screen is. Which language you prefer. What time it is where you are. Whether you like it dark. All of these are answers to questions that the page asks, and Playwright may answer them as it likes.</p>
 [[emu]]
-{table(['Option', 'Example', 'What the page sees'], [
+<p>Five costumes at once. A narrow screen, German, the clock in India, dark, and a finger instead of a mouse. Then the page is asked what it sees. Look at the price: 1.299,50 €. In German there is a point for the thousands and a comma for the cents, exactly the other way round from English. If a program reads such a price in the wrong way, a lamp for thirteen hundred euros costs one euro thirty. There have been real shops with this mistake.</p>
+<p>The time zone says Calcutta although we had written Kolkata. That is the old name of the same city, and Chromium still uses it. Remember this in case you ever compare such a text and don&rsquo;t understand why the test is red.</p>
+''' + str(table(['Option', 'Example', 'What the page sees'], [
     ['viewport', '390 × 844', '<code>innerWidth</code>, media queries'],
     ['locale', 'de-DE', '<code>navigator.language</code>, number and date formats'],
     ['timezoneId', 'Asia/Kolkata', 'dates and times'],
@@ -626,44 +649,83 @@ PARTS = [
     ['geolocation, permissions', 'New Delhi', 'the location API'],
     ['userAgent', 'any string', '<code>navigator.userAgent</code>'],
     ['offline', 'true', 'no network at all'],
-])}
+])) + '''
+<p>Which of these do you need every day? The size of the screen, certainly. The language, if your page has several. The time zone is the one that people forget most often. Imagine an appointment on the first of March at half past midnight. For somebody in another country it is still February. If your test always runs on a server in one country, you will never notice it.</p>
 [[geo]]
+<p>Here it is about the question that you know from your phone: &ldquo;This page would like to know where you are.&rdquo; The first test says yes and gives a place, New Delhi. The second says no. And the second is nearly the more important one. Most programmers try out a page on their own computer, where they once pressed &ldquo;allow&rdquo;. What happens if somebody says no, nobody has seen for months. Often it is an empty page.</p>
+<p class="key">The context options decide what the website sees: size, language, time zone, dark mode, location and permissions. Nothing changes on your computer. Test the refusal as well.</p>
 ''', kw=['emulation', 'locale', 'timezone', 'viewport', 'dark mode', 'geolocation', 'permissions']),
 
-    part('devices', '📱', 'Phones and tablets', f'''
-<p>Playwright ships a list of more than 200 device profiles, such as <b>iPhone 15</b>, <b>Pixel 7</b> and <b>Galaxy S24</b>. Each profile is a set of context options. This is emulation inside a desktop browser engine: it gets the size, the touch input and the user agent right, but it is not a real phone.</p>
+    part('devices', '📱', 'Phones and tablets', '''
+<h3>The flight simulator</h3>
+<p>Pilots practise in a simulator. There are the same switches, the same view, the same warning sounds. They can practise there a hundred times how to land with one engine, and nobody gets hurt. But before they fly passengers, they sit in a real plane. Because in the simulator there is no draught.</p>
+<p>Playwright has a simulator for phones. There are over two hundred of them in the list, and each name stands for a whole box of settings.</p>
 [[device]]
-{tip('Emulation catches most layout and touch bugs and costs nothing. Some bugs only show on real hardware, such as a keyboard covering a field or a slow phone. Many teams run emulated phones on every commit and real devices in a cloud service before a release.', 'warn')}
+<p>And here something exciting happened. The phone is 412 points wide. The page says 981. Is the simulator broken? No, it is doing exactly what a real phone does. If a page doesn&rsquo;t say that it is made for phones, then the phone assumes that it is an old page for large screens. So it lays it out wide and shows it shrunken, and you have to zoom in with two fingers. What is missing is a single line at the top of the page. The simulator had found a real mistake, in our own practice shop.</p>
+''' + str(tip('Emulation catches most layout and touch bugs and costs nothing. Some bugs only show on real hardware, such as a keyboard covering a field or a slow phone. Many teams run emulated phones on every commit and real devices in a cloud service before a release.', 'warn')) + '''
+<p>What can the simulator not do? It doesn&rsquo;t know that the keyboard pops up from below and covers half of the form. It doesn&rsquo;t know that the phone gets warm and slow after ten minutes. It doesn&rsquo;t know that somebody is standing on a bus and holding on with one hand. For these things take a real phone, not for every change, but before every larger release.</p>
+<p class="key">A device name sets the size, touch, pixel density and identification of a phone in one go. This finds most mistakes in the layout, but it doesn&rsquo;t replace a real phone.</p>
 ''', kw=['devices', 'mobile', 'iPhone', 'Pixel', 'emulation']),
 
-    part('tabs', '🗂️', 'New tabs and pop ups', f'''
-<p>When a click opens a new tab or window, Playwright gives you a new page object for it. The trick is to start waiting <b>before</b> the click, so the event cannot be missed.</p>
+    part('tabs', '🗂️', 'New tabs and pop ups', '''
+<h3>Catching the ball</h3>
+<p>Somebody throws you a ball. If you only hold your hands up after they have thrown it, it is lying behind you. You have to be ready beforehand.</p>
+<p>When you click on a link and a new window opens, this is the ball. It comes at some moment, perhaps immediately, perhaps after a second. If you click first and only then say &ldquo;now I&rsquo;m waiting for a new window&rdquo;, it may already have been there. And then you wait for a second one that never comes.</p>
 [[tabs]]
-<p>{by(java='Java wraps the action in a lambda: <code>page.waitForPopup(() -&gt; ...click())</code> runs the click and returns the new page.',
-      py='Python uses a <code>with page.expect_popup() as info:</code> block around the click, then <code>info.value</code> is the new page.',
-      js='JavaScript stores the promise first, <code>const p = page.waitForEvent(\'popup\')</code>, then clicks, then awaits the promise.')}</p>
-<p>To catch any new page in the context, not only popups of one page, wait for the context's <code>page</code> event instead.</p>
+<p>So the order is always: get ready, click, catch. In the code it looks a bit strange at first, because the waiting is above the click. Read it like this: &ldquo;I&rsquo;m holding my hands up. Now throw. Ah, there it is.&rdquo; What you have caught is a quite normal page, with everything that a page can do.</p>
+<p>The output shows two tabs and then one, because the test closes the second again. Both are in the same cubicle. If Asha is signed in on the first, she is on the second as well.</p>
+<p><div class="only-java"><p>In Java the click is inside the brackets of <code>page.waitForPopup(...)</code>. In this way you can&rsquo;t get the order wrong at all. What you get back is the new page.</p></div></p>
+<p><div class="only-py"><p>In Python the click is in a <code>with page.expect_popup() as info:</code> block. Hands up at the beginning of the block, throw inside it, and afterwards the page is in <code>info.value</code>.</p></div></p>
+<p><div class="only-js only-ts"><p>In JavaScript the first line has no <code>await</code>, and that is on purpose. With <code>await</code> you would stand there with your hands up, and nobody would ever throw, because the click only comes in the next line. You keep the promise, click, and then await the promise.</p></div></p>
+<p>You will see this pattern again with downloads, with messages from the server and with small question windows. If you have understood it once, you have understood all of them. If you want to catch every new page, no matter which page it was opened from, then wait at the context and not at the page.</p>
+<p class="key">First get ready, then click, then catch. The new window is a normal page and shares the login with the first.</p>
 ''', kw=['popup', 'new tab', 'waitForPopup', 'expect_popup', 'window.open']),
 
-    part('browsers', '🦊', 'Chromium, Firefox and WebKit', f'''
-<p>Each Playwright release is tested with its own builds of Chromium, Firefox and WebKit. Running the same tests in all three catches bugs that only one engine shows, such as a date picker that breaks in Safari.</p>
+    part('browsers', '🦊', 'Chromium, Firefox and WebKit', '''
+<h3>Three cooks and one recipe</h3>
+<p>Give the same recipe to three cooks, and you get three soups. All three have done what it says. But &ldquo;a pinch&rdquo; was more for one of them than for the others, and &ldquo;simmer&rdquo; means something different to each.</p>
+<p>A website is a recipe. The browser cooks a page from it. There are three large kitchens in the world: Chromium, which is inside Chrome and Edge, Firefox, and WebKit, which is inside Safari. On an iPhone nearly everybody uses the third one, even if the icon says something else.</p>
 [[multi]]
-{table(['', '☕ Java', '🐍 Python', '🟨🔷 Playwright Test'], [
+<p>In this settings file there are five entries. Each test is run once for each entry. You write it once and get five results. With <code>--project</code> you choose a single one.</p>
+''' + str(table(['', '☕ Java', '🐍 Python', '🟨🔷 Playwright Test'], [
     ['pick the engine', '<code>playwright.firefox()</code> or <code>setBrowserName("firefox")</code>', '<code>--browser firefox</code>', 'a project with <code>devices[\'Desktop Firefox\']</code>'],
     ['all three in one run', 'a parameterized test or three Maven runs', '<code>--browser chromium --browser firefox --browser webkit</code>', 'three projects in the config'],
     ['branded Chrome or Edge', '<code>setChannel("chrome")</code>', '<code>--browser-channel chrome</code>', '<code>channel: \'chrome\'</code>'],
-])}
-{tip('WebKit on Windows and Linux is the engine of Safari, not Safari itself. It catches most Safari bugs. For the last few percent, teams run a small smoke suite on real Safari on a Mac.', 'tip')}
+])) + '''
+<p>Do you really need all three every time? Many teams do it in two steps. With each change only Chromium runs, that is quick. During the night, or before a release, all three run. In this way you don&rsquo;t wait, and still you notice on the next morning that a date field in Safari looks different.</p>
+''' + str(tip('WebKit on Windows and Linux is the engine of Safari, not Safari itself. It catches most Safari bugs. For the last few percent, teams run a small smoke suite on real Safari on a Mac.', 'tip')) + '''
+<p>What kind of mistakes are these? Often dates and times that one browser reads and another doesn&rsquo;t. Buttons that stay grey. A menu that opens behind the picture. They are rarely spectacular. But for a person with an iPhone who can&rsquo;t press the button, it makes no difference that it works everywhere else.</p>
+<p class="key">The same tests run in Chromium, Firefox and WebKit, one entry in the settings for each. With every change one is often enough, before a release take all three.</p>
 ''', kw=['firefox', 'webkit', 'safari', 'projects', 'cross browser']),
 
-    part('lifecycle', '♻️', 'Profiles, closing and remote browsers', f'''
-<p>Most of the time a fresh context per test is right. Two other ways to get a browser are worth knowing.</p>
+    part('lifecycle', '♻️', 'Profiles, closing and remote browsers', '''
+<h3>The guest book and the open door</h3>
+<p>In most hotels you get a room that looks as if nobody had ever been there. But some guests have been coming for twenty years, and for them there is a room in which their slippers are still standing. This is nice for the guest. For somebody who wants to check whether the rooms are clean, it is no use at all.</p>
 [[persist]]
+<p>Here the slippers stay. The test chooses a folder on the disk, changes the colours of the shop to dark, closes everything and comes back. And it is still dark. The browser has put its notes in the folder, just as your own does.</p>
+<p>For tests that is nearly always wrong, because then the first leaves something for the second. But there are two cases in which you need it. Additions for the browser, for example an ad blocker, only work with a real profile. And if you write a small script for yourself that gets your bills from a page every month, you don&rsquo;t want to sign in again each time.</p>
 <ul>
 <li><b>Connect to a browser that is already running.</b> <code>chromium.connectOverCDP(url)</code> attaches to a Chrome started with a remote debugging port, for example to automate a browser that a person already signed into.</li>
 <li><b>Run browsers on another machine.</b> <code>launchServer()</code> starts a browser that others connect to with <code>browserType.connect(wsEndpoint)</code>. Cloud grids and the Playwright Docker image use this.</li>
 </ul>
-{tip('Close what you open. In a test runner the fixtures close contexts and pages for you. In a script, close the browser at the end, or use try with resources in Java and a with block in Python, so a crash does not leave browser processes running on the machine.', 'tip')}
+<p>The two ways in this list are about browsers that you haven&rsquo;t started yourself. The first joins one that is already running. The second uses one that is running on another machine, perhaps in a cloud with fifty others next to it. You don&rsquo;t need either of them at the beginning. But if somebody in your company says &ldquo;our browsers are in the grid&rdquo;, you know now what that means.</p>
+''' + str(tip('Close what you open. In a test runner the fixtures close contexts and pages for you. In a script, close the browser at the end, or use try with resources in Java and a with block in Python, so a crash does not leave browser processes running on the machine.', 'tip')) + '''
+<p>And please lock up. A script that crashes in the middle may leave a browser running that nobody can see. After a day there are forty of them, and the computer is groaning. The forms that close by themselves at the end, whatever happens, are the best protection against it.</p>
+<h3>A second example: the ferry timetable of Lerwick</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Lerwick on Shetland, Inga looks after the website of a small boat that goes to an island with birds. Tourists come from everywhere. On the page there is a table with the departures and a button for booking.</p>
+<p>In May an email comes from a couple in Canada. They had been standing at the harbour at nine o&rsquo;clock, and nobody was there. Inga looks at their booking. They had booked for two in the afternoon. She asks for a photo of their screen. It says there: &ldquo;Departure 9:00 AM.&rdquo; The page had been so kind as to convert the time to theirs.</p>
+<p>Inga had tried it out a hundred times. But always at her own desk, with her own clock.</p>
+<p>Her friend Magnus writes a test for her. He puts on four costumes. One from Canada, one from Japan, one from Germany, one from Shetland. All four open the same page, and in each it must say 14:00. The first time only one of four is green, the one from Shetland. After an hour Inga has changed the page, and all four are.</p>
+<p>&ldquo;Then we could also do the phone,&rdquo; says Magnus. He takes one with a small screen. The table is so wide that the button for booking is outside on the right. Inga has a phone like that herself. She takes it out of her pocket and looks. &ldquo;It&rsquo;s there,&rdquo; she says. &ldquo;You just have to push it over.&rdquo; &ldquo;Did you know that when you opened it for the first time?&rdquo; asks Magnus. She doesn&rsquo;t say anything.</p>
+<p>In the last test there are two people. A German books the last seat. A Japanese woman has had the page open since yesterday and presses the button now. Both had seen &ldquo;1 seat left&rdquo;. For this Magnus needs two cubicles in one browser. The result is that the boat has thirteen passengers for twelve seats.</p>
+<p>&ldquo;Has that ever happened?&rdquo; he asks. Inga thinks of a day last August. &ldquo;I thought I&rsquo;d miscounted,&rdquo; she says.</p>
+<h3>A wrong belief: if it works in my browser, it works</h3>
+<p>Your browser has been with you for years. It knows who you are, it once got the permission, it has half of the pictures stored, it has your language and your clock and your large screen. There is hardly a worse place for finding out how the page looks to a stranger. An empty context is that stranger. This is the reason why so many mistakes that only customers find show up straight away in a test: it isn&rsquo;t cleverer than you, it is only here for the first time.</p>
+<h3>What you should take with you</h3>
+<p>A browser is a building, a context is a cubicle, a page is a hook. Start the building once and give each test a cubicle of its own. With options you put on costumes, from the language to the location, and a device name is a whole costume at once. For everything that comes flying after a click: first hands up, then click. The three engines cook the same page differently. And a permanent profile is for scripts and additions and not for tests.</p>
+<p>Something for today: open a page that you know well in a private window and make the window as narrow as a phone. Write down three things that look different from usual. Each of them is a test that you could write.</p>
+<p class="key">A permanent profile keeps cookies between two runs and is meant for scripts and browser additions. Tests take a fresh context, and everything that was opened is closed at the end.</p>
 ''', kw=['launchPersistentContext', 'profile', 'connectOverCDP', 'launchServer', 'close']),
 ]
 

@@ -58,22 +58,39 @@ for name, l, i, owner in sorted(threats, key=lambda t: -t[1] * t[2]):
 ''')
 
 K.lesson('what', 'What a threat model is', f'''
-{talk('A threat model is a simple, written answer to four questions, popularised by the security author Adam Shostack. What are we working on? What can go wrong? What are we going to do about it? Did we do a good job? You answer them with a drawing of the system, a list of threats, the defences you chose, and a check afterwards. It is done at the design stage, when changes are cheap, and repeated when the system changes. For AI, the drawing must include data sources, the model, prompts, documents the model reads, and any tools it can use.')}
+<h3>The evening before the trip</h3>
+<p>Tomorrow class 5 goes to the mountains. This evening two teachers sit at the kitchen table with a cup of tea. One asks: where exactly are we going? They draw the route on a sheet of paper. The other asks: what could go wrong? A child gets lost at the station. Somebody is allergic to nuts. It rains. The last bus is full. Then: what do we do about it? Pairs who hold hands, a list of allergies, raincoats, reserved seats. After the trip they sit down once more and ask: did we think of the right things?</p>
+{scene('planning a school trip', '<p>Before a school trip, teachers ask: where are we going, what could go wrong (a child gets lost, rain, a food allergy), what will we do (buddy pairs, raincoats, a list of allergies), and afterwards, did it work? That is a threat model.</p>')}
+<p>These two teachers have just made a threat model. It needs no special program and no degree. It needs somebody who draws, somebody who asks unpleasant questions, and an hour of peace and quiet.</p>
+<p>The four questions became well known through Adam Shostack, who worked on this at Microsoft for many years. What are we working on? What can go wrong? What are we going to do about it? Did we do a good job? Learn them by heart. Everything else in this chapter only helps you to answer them more thoroughly.</p>
 {wwh('A threat model is a drawing of a system plus a list of what could go wrong at each part, with the chosen defences.',
      'It finds problems while they are still cheap to fix, and it shows auditors and laws that risks were considered.',
      'Draw the data flows, mark trust boundaries, apply STRIDE and AI specific lists to each part, rank the threats, assign owners, and review after changes.')}
-{scene('planning a school trip', '<p>Before a school trip, teachers ask: where are we going, what could go wrong (a child gets lost, rain, a food allergy), what will we do (buddy pairs, raincoats, a list of allergies), and afterwards, did it work? That is a threat model.</p>')}
+<h3>Why on paper and not afterwards</h3>
+<p>Suppose that during the drawing you notice the chatbot can read the documents of all customers. On paper you erase a line and draw it anew. This takes ten seconds. If you notice it after three months of programming, you have to rebuild the data storage, which takes two weeks. If you notice it because a newspaper calls, nobody can say what it will cost.</p>
+<p>The mistake is the same in all three cases. Only the moment is different. This is why the threat model belongs at the beginning, and why it is brought out again when something changes. A new tool for the agent, a new source of documents, a new provider: each of these is a reason to spend half an hour with the drawing.</p>
 ''', kw=['threat model', 'four questions', 'Adam Shostack', 'design review', 'secure by design'])
 
 K.lesson('draw', 'Draw the system: data flows and trust boundaries', f'''
-{talk('Start with a data flow diagram. Draw boxes for each part, such as the user, the app, the language model, the vector database and any tools. Draw arrows for data moving between them. Then draw trust boundaries, which are lines between zones you trust differently, such as the internet, your company network and an outside model vendor. Every arrow that crosses a trust boundary is a place where checks are needed. For AI, remember a sneaky arrow: content the model reads, such as a web page or an email, comes from outside even if it arrives through your own app.')}
-{viz('asstride')}
+<h3>Boxes, arrows and fences</h3>
+<p>Take a sheet of paper. For every thing that does something, you draw a box: the user, your application, the language model, the storage for documents, the tool that sends e-mails. For everything that moves, you draw an arrow, and beside it you write what is moving there. &ldquo;Question.&rdquo; &ldquo;Text of the website.&rdquo; &ldquo;Answer.&rdquo; This is a data flow diagram.</p>
+<p>Now comes the most important stroke. Draw a dashed line wherever trust changes. Think of a hospital. In the entrance hall anybody can walk around. Behind the first door only patients and visitors are allowed. In the operating theatre only people who have washed. At every door somebody looks. These doors are called trust boundaries.</p>
+<p>In our case there are usually three areas: the internet, where anybody can write anything, your own company, and the provider of the model, which is a different company with rules of its own.</p>
 {run('boundary')}
+<p>The program goes through five arrows and compares the area at the beginning with that at the end. Four of them cross a boundary. Only the way from the application to the vector database stays within the house. So there are four places at which somebody must check something: what comes in, and also what goes out. The arrow from the application to the provider is often forgotten. There your customer data leave the house.</p>
+<h3>The arrow that everybody forgets</h3>
+<p>Look at the third line: &ldquo;web page -> app&rdquo;. Nobody typed this text in. The application fetched it itself. This is why it feels like something of its own. But anybody in the world can have written it, and the language model reads it with the same attention as the instructions from you.</p>
+{viz('asstride')}
+<p>The animation takes exactly this web page and goes through six kinds of threats, which you will get to know in the next lesson. Two of them apply. Tampering, because the page can hide instructions. And information disclosure, because such an instruction can bring the model to give something away. Then choose the e-mail tool from the list. Suddenly different letters light up, since a tool that can act has other dangers than a text that is only read. And look at the vector database too: there it is about who may see which file.</p>
 {note('Any text a language model reads is an input. Draw an arrow for every document, web page, email and tool result, not only for what the user types.', 'warn')}
+<p>A test for your drawing: ask of every text that ends up in the model, &ldquo;Who could have written this?&rdquo; If the answer is not &ldquo;only we ourselves&rdquo;, a fence belongs there.</p>
 ''', kw=['data flow diagram', 'trust boundary', 'DFD', 'zones', 'external content', 'indirect input'])
 
 K.lesson('stride', 'STRIDE for AI systems', f'''
-{talk('STRIDE is a checklist from Microsoft. Each letter is a kind of threat. Spoofing is pretending to be someone else. Tampering is changing data or code. Repudiation is doing something and denying it later because there is no record. Information disclosure is leaking data. Denial of service is making the system unavailable. Elevation of privilege is getting more power than you should. For AI each letter has a new form. Tampering includes poisoned data and prompt injection. Information disclosure includes a model repeating private training data. Elevation of privilege includes an agent using a powerful tool because injected text told it to.')}
+<h3>Six ways to spoil a birthday party</h3>
+<p>Free thinking is good, but it has gaps. You think of what happened to you last. A checklist forces you to look into the corners as well. Two people at Microsoft made one in 1999 whose first letters form a word: STRIDE.</p>
+<p>Imagine a children&rsquo;s birthday party. Somebody comes in who is not invited and says that they are the cousin: spoofing. Somebody swaps the sugar for salt: tampering. Somebody breaks the vase and says &ldquo;It was not me&rdquo;, and nobody saw it: repudiation. Somebody tells the birthday child what is in the presents: information disclosure. Somebody locks themselves in the only toilet: denial of service. A guest suddenly has the key to the parents&rsquo; bedroom: elevation of privilege.</p>
+<p>You see that these are six quite different kinds of harm, and each one needs a different remedy. A guest list does not help against salt in the cake.</p>
 {table(['Letter', 'Threat', 'AI form', 'Defence'], [
     ['S', 'Spoofing', 'Fake user, fake service, deepfake voice', 'Strong authentication, verify by second channel'],
     ['T', 'Tampering', 'Poisoned data, swapped model file, prompt injection', 'Signatures, hashes, input isolation'],
@@ -81,11 +98,19 @@ K.lesson('stride', 'STRIDE for AI systems', f'''
     ['I', 'Information disclosure', 'Model leaks training data or other users’ documents', 'Access control, data minimisation, output filters'],
     ['D', 'Denial of service', 'Huge prompts, endless agent loops', 'Rate limits, token caps, step limits'],
     ['E', 'Elevation of privilege', 'Agent misuses a tool after injection', 'Least privilege, allow lists, human approval']])}
+<p>The third column translates it into the world of AI. Two rows deserve particular attention.</p>
+<p>With tampering there is suddenly something that did not exist before. With ordinary software somebody has to change a file. With a language model it is enough to say something to it. A sentence in a document can change its behaviour, without a single file having been touched.</p>
+<p>With elevation of privilege it is about agents. The agent is allowed to delete files, because it needs this for its work. A stranger is not allowed to. But if the stranger brings the agent to delete something for them, then they have borrowed its rights. In English this has an old name, &ldquo;the confused deputy&rdquo;: an official who means well and is used by somebody else.</p>
 {run('stride')}
+<p>The program goes through four parts of a small chatbot. For the user it finds S and R, for the documents T and I, for the model T, I and D, and for the e-mail tool E and R. You will notice that not every letter fits every part. This is intended. If you write down all six for each part, you have 24 entries, half of which nobody will read. Seven or eight real ones are better.</p>
+<h3>A row worked out in full</h3>
+<p>Take &ldquo;the model, information disclosure&rdquo; and make a complete sentence from it. Who does what, and what follows? &ldquo;A user asks cleverly and the model names the order of another customer, because the application gives it all orders as reading material.&rdquo; Now the remedy is almost obvious: give it only the orders of the person who is asking. If you cannot turn a threat into such a sentence, then you have not understood it yet, and it does not belong on the list.</p>
 ''', kw=['STRIDE', 'spoofing', 'tampering', 'repudiation', 'information disclosure', 'denial of service', 'elevation of privilege'])
 
 K.lesson('ai', 'Add AI specific checklists', f'''
-{talk('STRIDE is a good start but it does not name every AI problem. So defenders add the AI lists. For each part of the drawing, ask which MITRE ATLAS techniques and which OWASP LLM or Agentic risks apply. Google’s Secure AI Framework, called SAIF, published in June 2023, is another useful map of risks and controls across the AI lifecycle. Also add responsible AI questions that are not about attackers at all: could this part treat a group unfairly, could it invent facts, and who can a user appeal to?')}
+<h3>What STRIDE does not see</h3>
+<p>STRIDE is more than twenty-five years old. When it was made, there were no language models. If you use only these six letters, then something falls through the net.</p>
+<p>Think of a doctor who examines a patient with a very good checklist from 1999. Blood pressure, heart, lungs: all done well. But nobody asks about a new illness that has existed only since 2020. The old list is not wrong. It needs an appendix.</p>
 {table(['Part of the drawing', 'Extra AI questions'], [
     ['Training data', 'Where did it come from? Could it be poisoned? Does it contain personal data? Is it balanced?'],
     ['Model file', 'Is it from a trusted source? Is it in a safe format? Is it signed?'],
@@ -93,22 +118,38 @@ K.lesson('ai', 'Add AI specific checklists', f'''
     ['Retrieved documents', 'Can a user see only what they are allowed to? Could a document carry instructions?'],
     ['Tools', 'What is the worst action? Is there an allow list and approval?'],
     ['Output', 'Is it escaped before use in web pages, SQL or shell? Could it be wrong or unfair?']])}
+<p>Go through the table with a real example, a chatbot for a travel agency. Training data: we have none, crossed out. Model file: comes from a big provider, crossed out. Prompt: we wrote the discount code for employees into it, and that is a secret in the wrong place. Retrieved documents: the bot reads reviews of hotels, and anybody can write those. Tools: it can cancel bookings, so what is the worst case? Somebody cancels the holiday of another person. Output: its answer is shown as part of a web page, so it must not be able to contain any code.</p>
+<p>That took ten minutes, and we have found four things to do.</p>
+<h3>Questions without an attacker</h3>
+<p>The last row also asks whether something could be &ldquo;wrong or unfair&rdquo;. At this point many security people say: &ldquo;This is not my department.&rdquo; It should be asked all the same, since the drawing is on the table just now and the right people are in the room.</p>
+<p>Could the travel bot invent a rule on cancellations, as with Air Canada? Does it answer in Tamil as well as in English? If a customer has been treated wrongly by it, how do they reach a human being? These questions cost three minutes here. They appear nowhere in STRIDE.</p>
+<p>Besides ATLAS and the OWASP lists Google&rsquo;s Secure AI Framework is useful, SAIF for short, from June 2023. It divides the whole into areas such as data, infrastructure, model and application, and names the risks and measures for each. If you are stuck, take one of these maps and let your finger wander over it.</p>
 {see('ai-security', 'as-inject', 'Prompt injection defence', 'The next section takes the prompt and document questions much deeper.')}
 ''', kw=['MITRE ATLAS mapping', 'OWASP LLM', 'SAIF', 'Secure AI Framework', 'responsible AI questions'])
 
 K.lesson('rank', 'Rank, own and track', f'''
-{talk('A threat list is only useful if the most important items get fixed. Score each threat with likelihood times impact, give it an owner and a due date, and track it like any other bug. Write down threats you decide to accept, and who accepted them. Repeat the model when the system changes, for example when an agent gets a new tool or the app starts reading a new kind of document. Free tools such as OWASP Threat Dragon and the Microsoft Threat Modeling Tool help draw and keep the model.')}
+<h3>The list on the refrigerator</h3>
+<p>After an afternoon you have twenty threats on the wall. Everybody goes home satisfied, and nothing happens. This is the most frequent way in which threat models die.</p>
+<p>A list only works like the one on the refrigerator at home. &ldquo;Buy milk&rdquo; is not enough. &ldquo;Ben buys milk on the way home today&rdquo; works. There is a name and a time.</p>
 {run('rank')}
+<p>The program orders four threats. Check two of them: hidden instructions from web pages, 4 × 4 = 16, the application team. Files of another customer from the vector database, 2 × 5 = 10, the platform team. The third, a flood of tokens, has 9, and the leaked key has 8. Behind each one there stands a team that knows about it.</p>
+<p>Look at the difference between places two and three. 10 and 9 are practically the same. Nobody should argue for an hour about which of them comes first. What matters is that 16 is taken care of this week and that 8 is not forgotten.</p>
+<h3>Accepting something is allowed</h3>
+<p>You will not repair everything. This is all right if somebody says it openly. &ldquo;We accept that somebody can find out the name of our model. Decided by Dev, valid until June.&rdquo; This is a decision. If the same thing is simply never mentioned, then it is an oversight, and later nobody can tell the two apart.</p>
+<p>A date belongs to it, since what is small today can be big in a year. As long as the bot only gives out opening hours, a trick is harmless. As soon as it can see bookings, the same trick is an incident.</p>
 {setup('OWASP Threat Dragon', [
     ('Download', 'the desktop app for Windows, macOS or Linux from the project’s GitHub releases page, or use the web version.'),
     ('New model', 'choose a STRIDE diagram and add a process box for your app and a store box for the vector database.'),
     ('Boundaries', 'drag a trust boundary between the internet and your app, and another before the model vendor.'),
     ('Threats', 'click each part and add threats with a status, a score and a mitigation.'),
     ('Save', 'the model as JSON in the same repository as the code, so it is reviewed with every change.')])}
+<p>You can use Threat Dragon, a free program, or a photograph of the whiteboard. The best tool is the one that you will open again. It is advisable to put the file next to the code. Then the drawing is looked at with every change, and it does not get dusty in a folder that nobody can find.</p>
+<h3>Did we do a good job</h3>
+<p>The fourth question is the one that is forgotten. Ask it at two moments. Straight afterwards: have we been through every arrow that crosses a fence? And after an incident: was this on our list? If yes, why was it not repaired? If no, what kind of question would have brought us to it? Add this question to your checklist. In this way it becomes better with each year, and it fits your house and no other.</p>
 ''', kw=['risk ranking', 'owner', 'accepted risk', 'Threat Dragon', 'Microsoft Threat Modeling Tool', 'living threat model'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner can answer the four questions for a small app. A student draws flows and trust boundaries and applies STRIDE. A professional adds ATLAS and OWASP, ranks, assigns owners and keeps the model current. An expert builds threat modelling into the company’s design process and trains others.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>What are we building, what can go wrong, what will we do, did it work.</p>',
     '<p>Data flow diagrams, trust boundaries and STRIDE.</p>',
@@ -116,9 +157,15 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Threat modelling programs, patterns for agent platforms, and training other teams.</p>')}
 {grow('Ask the four questions.', 'Model one AI app.', 'Run threat modelling at scale.')}
 {deep('attack trees', '<p>An attack tree puts the attacker’s goal at the top and the ways to reach it as branches. Defenders use it to find the cheapest branch for an attacker and put a control there. The Cybersecurity subject has a full chapter on risk with attack trees.</p>')}
+<h3>A small attack tree by hand</h3>
+<p>At the top stands what the attacker wants: &ldquo;Read the orders of other customers.&rdquo; Underneath are the ways. A: get hold of the password of an employee. B: bring the chatbot to say it. C: break into the database.</p>
+<p>Write a rough price for each way. A costs perhaps a few forged e-mails and a day. B costs ten minutes and some imagination. C costs weeks and a great deal of knowledge. An attacker takes B. So your first measure belongs there, even if C sounds more frightening. After that you calculate again: if B now takes a week, then A is the cheapest one. In this way you move from one branch to the next, and always work where it matters.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;A threat model is for large companies with a security department.&rdquo; In truth it is most useful for small ones. A large company survives a mistake. A small one with a single product may not. And with three people and one drawing on a sheet of paper it is finished in an hour.</p>
 ''', kw=['beginner', 'expert', 'attack tree'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take an application that you use every day, perhaps the one from your bank. Draw five boxes and the fences. Then find one threat for each letter of STRIDE. You will never see this application with the same eyes again.</p>
 {recap([
     '<b>Four questions</b>: what are we working on, what can go wrong, what will we do, did we do a good job.',
     '<b>Draw</b>: data flows and trust boundaries. Any text the model reads is an input.',

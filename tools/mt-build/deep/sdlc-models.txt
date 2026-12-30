@@ -1,0 +1,303 @@
+=== what-sdlc
+## The house of the Moreau family
+
+A family wants to build a house. In the first evening they sit at the kitchen table and write down: four bedrooms, a workshop, no stairs for Grandma, moving in before Christmas. Then a builder comes, does some sums and shakes his head about Christmas. An architect draws first the rooms and after that the walls to the centimetre. The masons come. An inspector turns on every tap. In May they get the keys. And in November water is dripping from the ceiling of the workshop, and somebody comes and repairs it.
+
+Nobody would think of putting up the walls first and asking afterwards how many bedrooms there should be. The order is given by the thing itself.
+
+With software it is just the same, and the order has a name: SDLC, the software development life cycle. It means all the steps from the first wish to the repair years later.
+
+[[table]]
+
+Read the table row by row and you will see that you have known this process for a long time. Only the names are new. The architect stays the architect. The inspector is you.
+
+[[viz]]
+
+Press Play and go through the seven stations. Look at what is passed on at each arrow: a list of wishes becomes a decision, the decision becomes a drawing, the drawing becomes walls. If there is a mistake in the list at the very beginning, then it will be built in brick at the end. Nobody down the line can see that it was a mistake. The masons only have the drawing.
+
+For this reason a tester who only appears at station five comes too late for the most expensive mistakes. In the course of this chapter you will see that the various ways of working differ above all in when you are called.
+
+KEY: The life cycle leads from the wish through the design, the building and the testing to maintenance. Its order comes from the matter itself, and an early mistake travels along through every later step.
+
+=== companies
+## The made-to-measure suit and the suit off the rail
+
+One tailor sews a suit for Mr Haddad. She takes his measurements, asks about the wedding, and in the end the suit belongs to him. If he wants a pocket on the inside, he gets one. A clothing factory sews ten thousand suits for people whom it doesn't know. Nobody there asks Mr Haddad. Somebody looks at what people are wearing this year and decides.
+
+There are both kinds in software as well.
+
+[[grid2]]
+
+[[viz]]
+
+Look at who writes down the wishes. With the tailor it is a business analyst who talks to one customer. In the factory it is a product analyst who watches a whole market. And look at who owns the thing at the end.
+
+For you as a tester this makes a difference every day. In the first kind of company you can ask: "Did the customer mean it like that?" There is one person who knows. In the second there is nobody to ask, for your customers are millions of people who don't know each other. So you have to imagine many different ones: the one in a hurry, the old one, the one with the cheap phone.
+
+[[tip]]
+
+KEY: Service companies build for one customer who then owns the software. Product companies build for a market and keep the product. In the first case ask the customer, in the second imagine very different users.
+
+=== phases
+## Seven stations and the people who stand there
+
+In a relay race it isn't only important who runs quickly. It is important how the baton is handed over. Most races are lost at the handover. So for each station ask three questions: who is standing here, what do they do, and what do they pass on?
+
+[[table]]
+
+The right column is the baton. If you ever sit in a project in which nobody can say what the output of a phase is, you have found the reason for the trouble.
+
+The second row is the one that is skipped most often. "Of course we can do it." The feasibility study is the moment at which somebody may say no without having lost anything. A no at this point costs a week. A no after a year costs a year.
+
+The third consists of two halves. First the large things are drawn, then the small ones. With a mail program the first drawing says that there is signing in, writing, an inbox and signing out. The second one says what lies on the page for signing in: two boxes and two buttons.
+
+[[viz]]
+
+You can see it in the picture: from Gmail the arrows go to the modules, and from one module to its parts. The first is called high level design, HLD, the second low level design, LLD. For testing this is useful. From the first you know which areas have to work together. From the second you know what you have to press on a single page.
+
+[[warn]]
+
+How do you get from Bangalore to Goa? By train, by bus, by plane, by motorbike. The start and the destination are the same, and yet one person takes an hour and another two days, and one of them sees a waterfall on the way. It is the same with the seven stations. They are always there. But there are several ways of passing through them, and these are called models. The rest of the chapter goes along them one after the other.
+
+KEY: Every phase has somebody responsible and a result that it hands on. The phases stay the same, and a model is the way in which you go through them.
+
+=== requirements
+## Two shopping lists
+
+On the fridge there is a note: "Something for breakfast, for the weekend." This is one kind of list. It says what is needed, and anybody in the family understands it. The daughter who does the shopping turns it into another one in the shop: twelve rolls, one litre of milk, 1.5 percent fat, apricot jam, no pieces. With the first list you can talk to the family. With the second you can check at the till whether everything is in the bag.
+
+[[grid2]]
+
+The first is called CRS or BRS, the second SRS or FS. The names sound alike, so remember the fridge and the till. As a tester you work with the second one, because it can be ticked off.
+
+[[pseudo]]
+
+The numbers in front of the lines aren't there for tidiness. If you write in a bug report "breaks 1.1.1", everybody knows without any further word what is meant. And at the end you can go through number by number and see for which you haven't got a test yet.
+
+But not every list that has numbers is a good one.
+
+[[table]]
+
+Cover the right column and try to improve the left yourself before you look. With "The page should load fast" the best question is: "How fast, and with how many people at the same time?" Both numbers have to be in it. Three seconds for one person is easy. Three seconds for a thousand is something quite different.
+
+KEY: The CRS says in the customer's language what is needed, the SRS says exactly and with numbers how it has to behave. A good requirement can be answered with a clear yes or no.
+
+=== waterfall
+## The letter that has been posted
+
+In former times you wrote a letter to a relative overseas. You thought about it for a long time, for once it was in the box, it was gone. If you noticed on the way home that the date was wrong, you couldn't do anything. A second letter had to be sent after it, and it arrived three weeks later.
+
+The waterfall model works like this. One phase is completely finished before the next begins, and what has been finished isn't touched again. Water runs down the steps and never up.
+
+[[viz]]
+
+Let it run through and wait for the last step. There a requirement turns out to be wrong. It can't flow back up. It drips down into every following phase, and nobody can stop it without beginning again from the top.
+
+[[grid2]]
+
+You might ask yourself why anybody ever worked like this. But the letter has its good sides. Everybody knows what to do. There are clear results. Nobody comes on a Thursday with a new idea. If what is needed is really fixed, then this is peaceful and quick.
+
+Only it rarely is fixed. The business grows, a new kind of phone appears, people have become used to something different. A hospital that has been waiting for its program for two years may no longer have the same wards.
+
+[[rule]]
+
+In practice such critical projects, for example in medical technology, today often work with the V model, which you will get to know further down. It keeps the fixed order and adds strict checking to every step.
+
+There is a second thing that you can work out. In the waterfall the testers don't begin to think until everything has been built.
+
+[[table]]
+
+Compare the last two rows. In the waterfall, testing takes eight weeks, from week 25 to 32: three for thinking up the tests and five for carrying them out. In the V model it takes five, because the thinking was already done while the others were drawing and building. Three weeks less, without anybody having worked faster.
+
+KEY: In the waterfall every phase is finished before the next one begins, and there is no way back. It suits requirements that really stay fixed, and it is expensive as soon as something changes.
+
+=== spiral
+## Knitting a blanket out of squares
+
+A grandmother is knitting a blanket for her grandson. She could knit it in one piece, then he will get it in two years. Instead she knits squares. After six weeks there is a small blanket for the doll. After three months it is enough for the pram. She sews each new square to the others and pulls on the seam to see whether it holds, and on the old seams too, because they are pulled along.
+
+The spiral model builds in this way. An application with four large parts, each taking half a year, is not delivered after two years but every six months by one part. Each round goes through the same four fields: requirement, design, coding, testing.
+
+[[viz]]
+
+First choose "No changes" and press Play. Module A begins in the centre, and every full turn adds one. Then choose "Minor change to A". The small wish is taken along in one of the next rounds, like a loose thread that is sewn in when you are at it anyway. With "Major change to A" there is a round of its own.
+
+[[grid2]]
+
+Like everything this way of working has two sides, and the box shows both:
+
+[[table]]
+
+Now for the seam. If B is added, it isn't enough to test B. A is hanging on it, and it could have been pulled crooked. So A is tested again as well. With C, you test A, B and C.
+
+[[table2]]
+
+Add up the last column yourself: 1 + 2 + 3 + 4 = 10. Four modules, but ten rounds of testing. A alone is tested four times. This growing heap has a name that you will meet often, regression, and it is the reason why sooner or later people begin to automate.
+
+KEY: The spiral delivers one part after the other and lets the customer use something early. With each part all the earlier ones have to be tested again, so the testing grows from round to round.
+
+=== prototype
+## The kitchen made of cardboard
+
+A couple are having a new kitchen built. The fitter comes with cardboard boxes, puts them in the room and says: "This is the fridge, this is the oven. Cook something." They laugh, but they do it. After three minutes they bump into each other. The fridge door opens in the wrong direction. The box is turned round. That cost nothing. If it had been the real fridge, it would have been the first quarrel in the new home.
+
+A prototype is a kitchen made of cardboard. The pages look almost real, but there is nothing behind them.
+
+[[viz]]
+
+Look at the small loop in the middle of the picture. The customer looks at it, wants something changed, it is changed, the customer looks again. This loop may go round five times, for it is cheap. Only when somebody says "Yes, like that" does the expensive part begin.
+
+It is interesting who tests here. The dummy is looked at by the business analyst, because it is only a question of whether it matches what the customer said. You as a tester come later, when something is actually working.
+
+[[viz2]]
+
+In the second picture you can see what such a dummy is made of. Click on the boxes. Labels, text boxes, round buttons, buttons to press. These four words are worth remembering, because you will need them in every bug report. "The thing at the top" is found by nobody. "The text box for the username" is found by everybody.
+
+[[grid2]]
+
+A prototype has a danger that isn't in the box. The customer sees the pages and thinks that it is almost finished. "Then you'll have it by next week!" Tell them clearly that there is no oven inside the box.
+
+[[rule]]
+
+KEY: A prototype shows the customer pages without any function, so that they can change their mind cheaply. It is worthwhile when somebody is unsure what they need, and nobody should mistake it for the finished thing.
+
+=== vmodel
+## The exam paper is written before the course
+
+A driving school does something clever. On the day on which the timetable for the course is drawn up, somebody also writes down what will be asked in the exam. For each lesson the matching question. While doing this they notice that lesson seven isn't clear: what exactly is supposed to be learned in it? They change it before the first pupil has sat down.
+
+This is the V model. On the left side it goes down, from the large wish to the small detail. On the right side it goes up again, from the small test to the large one. And to each step on the left belongs one on the right.
+
+[[viz]]
+
+Go through it slowly and always look across. At the top left the business analyst writes the CRS. At the same moment somebody opposite writes what the customer will check at the end. One step lower, the SRS and the system test. Lower still, the plan of the modules and the test of whether they work together. At the bottom is the detail of a single page and the test of its functions. When the code is finished, all the tests are already lying in the drawer and only have to be taken out, from the bottom to the top.
+
+[[table]]
+
+The left half is called verification: is what we are writing down right? The right half is called validation: does what we have built do what it should?
+
+[[exam]]
+
+The example in this box is worth copying. Somebody has read a list with five words. No program existed yet. And already they have found that two words mean the same thing and that registration is missing. This took two minutes. In the waterfall nobody would have asked.
+
+[[grid2]]
+
+It has its price. The testers are there from the first day and want to be paid. And if the requirement changes in the middle, then not only the plans have to be rewritten but also all the tests for them. The driving school that suddenly has to teach on motorbikes throws away its beautiful exam paper.
+
+[[rule]]
+
+KEY: In the V model every document on the left has a level of testing on the right, and the tests are prepared while the document is being written. In this way mistakes come to light before anything has been built.
+
+=== agile
+## The portrait and the sketches
+
+A man wants to give his wife a portrait of her for her birthday. The first painter asks him for a photo, shuts herself in for two months and brings a large picture. "That's not her," he says. "She never smiles like that." The second one comes with a sheet of paper after three days. A few lines. "Is the direction right?" He says: "The eyes are, the mouth isn't." Three days later she is there again. In the end there is a picture that he would never have been able to describe.
+
+The second painter works in an agile way. In small steps, and after each one somebody looks at it whose opinion counts. The most widespread form of this is called Scrum.
+
+[[viz]]
+
+In the picture you can see one round, called a sprint. On the left lie all the wishes in a pile, the most important at the top. The team takes as many as it can manage in two or three weeks. In these weeks things are built and tested, next to each other and not one after the other. Every morning there is a short talk standing up. At the end there is something that works, and it is shown. Then everybody considers what could go better the next time.
+
+[[table]]
+
+Don't be confused if a team uses the words a little differently. The story of the pigs and the chickens, for example, comes from the early days and is no longer in the official Scrum Guide. In interviews somebody still likes to ask about it.
+
+[[table2]]
+
+The table looks like a lot of meetings. Added up it is about one day per sprint, and it replaces many emails. The one that is most easily left out is the last, the retrospective, because by then everybody is tired. But it is the only one in which the team itself gets better.
+
+Here is a list of wishes that has been spread over several sprints:
+
+[[table3]]
+
+Read the right column. In the first sprint two things were planned and one was finished. "Register" was carried forward. That isn't a disaster. In the waterfall somebody would have noticed only after months that the plan was too full. Here it was known after two weeks, and from the fourth sprint on the plan fits.
+
+[[exam]]
+
+KEY: Agile teams build in short rounds and show each result. In Scrum building and testing happen within the same sprint, and what isn't finished moves on to the next one.
+
+=== choose
+## Which shoes for which path?
+
+Nobody asks: "What are the best shoes?" You ask where the path leads. Rubber boots for the moor, light shoes for the town, heavy ones for the glacier. And some people take two pairs with them.
+
+With the models it is the same. Taking two pairs is called a hybrid model here. The most frequent mixture is spiral with prototype: each part is first shown in cardboard, then built, then comes the next. Or the prototype with the V model: first the customer nods, then it goes on with strict checking.
+
+[[viz]]
+
+Try it out with a project that you know. Put a tick at "Requirement is fixed and clear", and the waterfall is in front. Add "Life or machine critical", and it moves even further ahead. Now take both away and tick "Requirements change often". Agile takes the lead. If you then add "Customer is new or unclear about the need", two are suddenly level, prototype and agile. This isn't a fault in the program. It is an honest answer: here both would be possible, and you have to talk about it.
+
+[[table]]
+
+[[table2]]
+
+Go through the six examples in the lower table and give the reason yourself each time before you read the middle column. The bakery doesn't know what it wants, so show it something. The food delivery app has new wishes every week, so take small steps. The reason is always more important than the name.
+
+In real life you will hardly ever find a pure model. Many teams say "We do Scrum", and when you look more closely, there is a long testing phase at the end, as in the waterfall. Don't laugh about it. Ask what they need it for. Sometimes there is a good reason, and sometimes only a habit.
+
+KEY: There is no best model, only one that fits the project. Ask how fixed the requirement is, how much depends on it and how clear the customer is, and then choose.
+
+=== kanban-devops
+## The board in the bicycle workshop
+
+In a bicycle workshop there is a board on the wall. To do, in progress, testing, done. Each bicycle is a card. There is a rule in red writing: no more than three cards under "Testing". On Tuesday the fourth bicycle is ready to be tested. The mechanic can't hang up his card. So instead of starting on the next bicycle he goes across and helps to test the brakes on the third.
+
+This is Kanban. There are no fixed rounds, the work simply flows. The red number is called the WIP limit, for work in progress.
+
+[[grid2]]
+
+[[table]]
+
+Compare the first and the third row. In Scrum the round is the limit: this is all that fits in. In Kanban the column is the limit. For a team that repairs things and never knows what will come in tomorrow, the second one fits better. For a team that is building something new, the first one often does.
+
+[[tip]]
+
+This rule is the best friend of the testers. Without it a heap grows in front of them that nobody else can see. With it the heap is everybody's problem.
+
+The third word, DevOps, tears down a wall. In the past some people built the software, and others had to keep it running at night. If it crashed, each side blamed the other. Now both do both.
+
+[[viz]]
+
+You see that the picture has no end. What the watching has brought to light goes back into the next plan. For the testers this means that the work doesn't stop on the day of the release.
+
+KEY: Kanban lets work flow and limits how much may lie in a column. DevOps makes building and running a common task in a loop that never ends.
+
+=== testing-per-model
+## When does the tester ring the bell?
+
+At a wedding the photographer can come at three different times. If she only comes for the cake, she takes nice pictures of the cake. If she comes for the ceremony, she has the most important part. If she was there when the bride was looking for her shoe in the morning, she has the whole day.
+
+The models differ in exactly this for you: when do you arrive, how often do you look, and what do you miss?
+
+[[table]]
+
+The right column is the most honest one. No model is without danger. In the waterfall the great mistakes come late. In the spiral the heap of repetitions grows. In Scrum there is no time to test the old things again if no machine helps. And if everything runs through a belt, people easily believe that somebody has thought about it, although only a machine has ticked it.
+
+[[viz]]
+
+Follow the red thread through the picture. The same wrong rule costs one sentence, then a few drawings, then code, then a whole round of testing, and at the end the trust of people whom you don't even know. The exact factors are estimates and vary from project to project. But every new model of the last fifty years has tried the same thing: to let somebody look earlier.
+
+## A second example: the mountain rescuers of Luz Alta
+
+In a valley in the Argentine Andes, near the village of Luz Alta, volunteers fetch people down from the mountain. Until now an alarm has gone from phone to phone. Rosalía, who coordinates the group, wants an app. Two of the volunteers can program, Tadeo and Milagros, and Rosalía's father Eusebio, who used to inspect cable cars, is to test it.
+
+Tadeo suggests writing everything down first, building it over the winter and handing it over in spring. Eusebio asks: "Do we know what we need?" They don't. In the last three years every rescue was different. So Milagros takes cardboard from a pizza box and draws four screens on it. At the next exercise the volunteers have to press on the cardboard with gloves on. Two buttons are too small. And everybody looks for a thing that nobody had drawn: a button that says "I'm not coming".
+
+Then they build in rounds of two weeks. After the first there is only the alarm. Ugly, but it rings. After the second there is the answer. While testing the second, Eusebio also tries the first again, and lo and behold, the alarm is silent when the phone is charging. "It rang last time," says Tadeo. "That was last time," says Eusebio.
+
+There is one part with which they proceed differently. The app is also supposed to work out how much oxygen has to be taken along for how many people. Here Eusebio insists on paper. The doctor from the health centre writes down the rule, two people read it independently of each other, and Eusebio writes his test cases before Tadeo has typed a single line. The first time through he finds a mistake in the doctor's table, a comma. She turns pale and corrects it.
+
+In April the app is on 19 phones. "Which model is this now?" asks Milagros, who is reading a book about it. Eusebio thinks for a moment. "Cardboard where we didn't know what we wanted. Small steps where it could change. And the V where somebody can die from it."
+
+## A wrong belief: modern means good and old means bad
+
+Many people laugh about the waterfall and are proud of their sprints. But a sprint in which nobody asks the customer is only a small waterfall with a nice name. And a carefully checked project in the old order can be exactly right if what is needed really is fixed and people's lives depend on it. A model is a tool. Ask of each one which mistake it was invented against. If you have this mistake in your project, take it.
+
+## What you should take with you
+
+The seven steps are always there, from the wish to the repair. The models only decide in which rhythm you go through them. The waterfall goes once and never back. The spiral adds piece by piece. The prototype shows cardboard. The V model writes the exam before the lesson. Agile teams show something every few weeks. Kanban lets it flow, and DevOps doesn't stop at the release. For you the same question counts every time: how early may I look? Fight for the earliest possible answer.
+
+Something for today: think of something that you planned recently, a journey, a move, a party. Which model did you use without knowing it? And at which point did you notice the most expensive mistake?
+
+KEY: Every model tests, only at different times. Find out at the beginning of a project when you will be called and which mistakes you would miss by it, and suggest a remedy.

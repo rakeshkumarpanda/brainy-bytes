@@ -254,46 +254,79 @@ console.log(other.email);
 
 PARTS = [
     part('functions', '🧩', 'Declaring functions', '''
-<p>A <b>function</b> is a named, reusable piece of code. It takes <b>parameters</b>, does some work and <b>returns</b> a value. A function without a <code>return</code> returns <code>undefined</code>.</p>
+<h3>The recipe card with gaps</h3>
+<p>In the kitchen of a hostel in Ooty hangs a card: &ldquo;Tea for __ people. Water: a cup for each. Leaves: one spoon for each, and one for the pot.&rdquo; Nobody writes a new card when nine guests come instead of four. They put a 9 in the gap and follow the same lines.</p>
+<p>A <b>function</b> is such a card. It has a name, it has gaps, and it has a few lines that say what to do with them. The gaps are called <b>parameters</b>. What you put into them when you use the card is called an <b>argument</b>. When it is finished, the function hands something back with <code>return</code>, just as the kitchen hands out a pot of tea.</p>
 [[declare]]
+<p><code>add(2, 3)</code> gives 5, as you expect. The next two lines are more interesting. In <code>add(2)</code> the second gap stays empty. JavaScript does not complain. It puts <code>undefined</code> there, and 2 plus nothing known is <code>NaN</code>. In <code>add(2, 3, 99)</code> there is one argument too many, and it is quietly ignored. Many other languages would refuse both. JavaScript trusts you, and so you have to look more carefully yourself.</p>
+<p>Then follows <code>logIn</code> with <b>default values</b>. It is as if somebody had written into the gap in pencil: &ldquo;if nothing is said, take this&rdquo;. For <code>asha</code> both defaults are used. For <code>ravi</code> the second gap says <code>undefined</code>, so the pencil note counts again. For <code>mei</code> it says <code>null</code>, and this is a real answer: no password, on purpose. The default is not used.</p>
 <ul>
 <li>JavaScript does not check how many arguments you pass. Missing ones are <code>undefined</code> and extra ones are ignored.</li>
 <li><b>Default values</b> replace <code>undefined</code> only. Passing <code>null</code> keeps <code>null</code>.</li>
 </ul>
-<h3>Rest, spread and options objects</h3>
+<p class="key">A function is a named piece of work with gaps. Arguments fill the gaps, return hands back the result, and default values step in only when an argument is missing or undefined.</p>
+<h3>As many guests as you like</h3>
+<p>Some cards do not know how many ingredients will come. &ldquo;Put everything into the pot that the neighbours bring.&rdquo;</p>
 [[rest-spread]]
+<p><code>...prices</code> in the first line of the function means: gather everything that is left into one list. That is called a <b>rest parameter</b>. In the call further down the same three dots mean the opposite: take the list apart and hand over the items one by one. That is called <b>spread</b>. You can tell them apart by the place. Where a function is declared, the dots collect. Where something is called, they distribute.</p>
+<p>The last function takes one single object and picks the fields out of it by name. The <code>= {}</code> at the end is a safety net, so that even a call without any argument works. You see it in the last line: the name is <code>undefined</code>, but role and active have their defaults.</p>
 <div class="tip">When a function has more than two or three parameters, take one <b>options object</b> and destructure it. Calls read like labels (<code>launch({ headless: true, slowMo: 50 })</code>) and the order stops mattering. Playwright, Cypress and Jest all configure this way.</div>
+<p>Compare two calls: <code>book("Asha", true, false, 3)</code> and <code>book({ name: "Asha", breakfast: true, parking: false, nights: 3 })</code>. In the first one you have to look up what <code>true, false</code> mean. The second one explains itself.</p>
 ''', kw=['function', 'parameter', 'argument', 'return', 'default parameter', 'rest parameter', 'spread', 'options object', 'destructuring parameters']),
     part('arrows', '🏹', 'Function expressions and arrow functions', '''
-<p>A function can also be written as an <b>expression</b> and stored in a variable. The shorter <b>arrow function</b> syntax is the most common form in modern code and in test files.</p>
+<h3>The full form and the note on the fridge</h3>
+<p>You can write a formal letter to a flatmate: &ldquo;Dear Paul, I hereby ask you to buy milk.&rdquo; Or you stick a note on the fridge: &ldquo;Milk!&rdquo; Both say the same. The short one is quicker to write and quicker to read.</p>
+<p>In JavaScript there are also a long and a short way of writing a function. The short one is called an <b>arrow function</b>, because of the sign <code>=&gt;</code>. You read it as &ldquo;becomes&rdquo;. <code>n =&gt; n * n * n</code> means: n becomes n times n times n.</p>
 [[arrows]]
+<p>There are a few rules for the short form. With one parameter you may leave out the round brackets. With none, or with several, you need them. If there is only one expression behind the arrow, its value is returned by itself, without the word <code>return</code>. If you use curly brackets, you have to write <code>return</code> again, because then it is a block with several lines.</p>
+<p>The fourth line has a special feature. A curly bracket right after the arrow would be read as the beginning of a block. If you want to return an object, you put round brackets around it. This is one of the most common small mistakes: the function runs, reports no error and returns <code>undefined</code>.</p>
 <div class="tw"><table class="jt"><tr><th>Form</th><th>Notes</th></tr>
 <tr><td><code>function name() {}</code></td><td>Hoisted, so it can be called before its line. Has its own <code>this</code>.</td></tr>
 <tr><td><code>const f = function () {}</code></td><td>Not hoisted. Has its own <code>this</code>.</td></tr>
 <tr><td><code>const f = () =&gt; {}</code></td><td>Not hoisted. No own <code>this</code> or <code>arguments</code>: it uses the ones around it. Cannot be called with <code>new</code>.</td></tr>
 </table></div>
+<p>The table names two differences that go beyond the way of writing. A function with the word <code>function</code> can be called above its own line. An arrow function cannot, since it is stored in a <code>const</code>. And an arrow function has no <code>this</code> of its own. What that means comes two parts further on.</p>
+<p class="key">An arrow function is the short form of a function. Without curly brackets it returns its value by itself, and it has no this of its own.</p>
+<p>Functions are values here. You can put them in a variable, in a list or in an object, and you can hand them to another function. Think of the recipe card once more. You can read it, and you can also give it to somebody else, so that they cook with it.</p>
 <div class="qa-box">Test files are mostly arrow functions: <code>test("adds to cart", async ({ page }) =&gt; { ... })</code>. The exceptions are Mocha and Cypress code that uses <code>this</code>, covered below.</div>
 ''', qa=['Playwright', 'Jest', 'Cypress'], kw=['function expression', 'arrow function', 'implicit return', 'anonymous function', 'callback']),
     part('scope', '🔭', 'Scope, hoisting and the temporal dead zone', '''
-<p><b>Scope</b> decides where a name can be seen. JavaScript looks for a name in the current block, then in each enclosing block and function, out to the global scope. This chain is fixed by where the code is <b>written</b>, which is called lexical scope.</p>
+<h3>Who hears what in which room</h3>
+<p>In a house you hear in the kitchen what is said in the kitchen. You also hear the bell that rings in the hall, because the door is open. But people in the hall do not hear what is whispered in the kitchen. The bell of the whole house reaches everybody.</p>
+<p>The region in which a name can be seen is called its <b>scope</b>. There is the global scope, which is the whole house. Every function is a room, and every pair of curly brackets with <code>let</code> or <code>const</code> is a corner of a room. Whoever stands inside sees everything outside. Whoever stands outside sees nothing of the inside.</p>
 <div class="viz" data-viz="lanes" data-k="scope"></div>
+<p>Watch the last column, &ldquo;Lookup&rdquo;. For every name the engine first looks in the innermost corner. If it is not there, it goes one door further out, and so on. If it is not found in the hall either, there is a <code>ReferenceError</code>.</p>
 [[scope]]
-<h3>Hoisting</h3>
-<p>Before running a scope, the engine registers its declarations. Function declarations are ready at once. <code>var</code> exists but is <code>undefined</code>. <code>let</code> and <code>const</code> exist but cannot be touched until their line runs. That gap is the <b>temporal dead zone</b>.</p>
+<p>In the first line of the output three names come together from three places: &ldquo;Shop&rdquo; from outside, 499 from the function, &ldquo;big order&rdquo; from the block. Then <code>typeof message</code> says <code>undefined</code>, because the block has been left. The same is true of <code>total</code> outside the function.</p>
+<p>The second half shows two variables with the same name. Inside <code>shadow</code> a new <code>level</code> hides the outer one. This is called <b>shadowing</b>. Two people named Maria can live in one house without a problem, as long as each one stays in her own room. For the reader, however, it is confusing. Give the inner one a different name.</p>
+<p class="key">A name can be seen in the block where it was declared and in everything inside it. The search always goes from the inside to the outside and never the other way.</p>
+<h3>Known before its turn</h3>
+<p>Before a room is entered, the engine already knows all the names that will appear there. You saw this in {{ch:js-how-it-runs}} as the seating plan. Here is the short form.</p>
 [[hoisting]]
+<p><code>sayHi()</code> works above its own line. <code>oldStyle</code> exists but is still <code>undefined</code>. <code>modern</code> may not be touched yet, and the message says it in clear words: cannot access before initialization.</p>
 <div class="rule">Declare variables at the top of the block where you need them, with <code>const</code> or <code>let</code>. Then hoisting never surprises you.</div>
+<p>Why does scope exist at all. Because without it every program would be one large room in which hundreds of people call out names. If two of them use the word <code>count</code>, one overwrites the other. With small rooms you only have to know what is happening in your own.</p>
 ''', kw=['scope', 'lexical scope', 'block scope', 'function scope', 'global scope', 'shadowing', 'hoisting', 'temporal dead zone', 'TDZ', 'scope chain']),
     part('closures', '🎒', 'Closures', '''
-<p>A <b>closure</b> is a function together with the variables it could see when it was created. Those variables stay alive as long as the function does, even after the outer function has returned. Closures give you private state without classes.</p>
+<h3>The backpack</h3>
+<p>A girl moves out of her parents&rsquo; house. In her backpack she takes a notebook in which she had been counting something at home. The room she lived in no longer exists as her room. But the notebook is still there, she can go on writing in it, and nobody else can get at it.</p>
+<p>A function in JavaScript has such a backpack. If it is created inside another function, it takes along the variables it can see there. This also holds when the outer function has long since finished. The function together with its backpack is called a <b>closure</b>.</p>
 <div class="viz" data-viz="lanes" data-k="closure"></div>
+<p>Look at the middle column in the animation, &ldquo;Kept alive by the closure&rdquo;. <code>makeCounter</code> is finished after the second step. Normally its variables would be thrown away. But the arrow function still holds on to <code>count</code>, and so it stays. With every call the number in the backpack goes up by one.</p>
 [[closure]]
-<p>Each call to <code>makeCounter</code> creates a fresh <code>count</code>, so <code>visits</code> and <code>retries</code> never interfere.</p>
+<p>Here <code>makeCounter</code> is called twice. That makes two backpacks. <code>visits</code> counts to 2, <code>retries</code> begins at 10 and goes to 11, and neither knows of the other. After <code>reset</code> there is a 0. The last line is the most important: <code>visits.count</code> is <code>undefined</code>. From outside there is no way to the number. It can only be changed by those who carry the backpack.</p>
+<p>This is useful whenever a value has to be protected. You cannot accidentally set the counter to minus 5, because there is no door for it.</p>
+<p class="key">A closure is a function that keeps the variables it could see where it was created. They live on, separately for every call of the outer function, and nobody else can reach them.</p>
+<h3>One notebook for three or one for each</h3>
 [[loop-closure]]
+<p>In the first loop three functions are made, and each is supposed to remember its number. All of them say 3. The reason is <code>var</code>: there is only one single <code>i</code> for the entire loop. Three children look at the same clock on the wall, and by the time they are asked, it has moved on. With <code>let</code> every round gets its own <code>j</code>. Now each child has its own piece of paper: 0, 1, 2.</p>
 <div class="exam">With <code>var</code>, every function created in the loop shares one variable, which has its final value by the time they run. <code>let</code> creates a new binding for each turn. This was a famous interview question before <code>let</code> existed.</div>
 <div class="qa-box">Closures are everywhere in test code: a <code>let page</code> declared in a <code>describe</code> block and set in <code>beforeEach</code> is captured by every test inside. Test data factories, custom wait helpers and Page Object methods all rely on them.</div>
 ''', qa=['Jest', 'Mocha', 'Playwright'], kw=['closure', 'private state', 'factory function', 'counter', 'loop closure', 'var in loop', 'encapsulation']),
     part('this', '👉', 'this, call, apply and bind', '''
-<p><code>this</code> is decided by <b>how</b> a function is called, not where it is written. Arrow functions are the exception: they never get their own <code>this</code> and use the one from the surrounding code.</p>
+<h3>&ldquo;My desk&rdquo;</h3>
+<p>Two people sit in an office and both say: &ldquo;The key is in my desk.&rdquo; The sentence is the same. Which desk is meant depends on who is speaking.</p>
+<p>The word <code>this</code> works in the same way. It stands in a function and means: the one who is being addressed right now. What it means is decided only at the moment of the call. The rule is easy to see. Look at what stands <b>before the dot</b>.</p>
 <div class="tw"><table class="jt"><tr><th>Call</th><th>this is</th></tr>
 <tr><td><code>obj.method()</code></td><td><code>obj</code>, the object before the dot</td></tr>
 <tr><td><code>fn()</code></td><td><code>undefined</code> in strict code (the global object in old sloppy code)</td></tr>
@@ -303,17 +336,31 @@ PARTS = [
 <tr><td>arrow function</td><td>whatever this was where the arrow was written</td></tr>
 </table></div>
 [[this]]
-<h3>Why test runners care</h3>
-<p>Mocha puts helpers such as <code>this.timeout()</code> and <code>this.retries()</code> on the test's <code>this</code>. Cypress stores aliases on it too (<code>this.user</code> after <code>cy.wrap(user).as("user")</code>). Both only work when the test is a normal <code>function</code>. An arrow test borrows <code>this</code> from the code around it, and below, where <code>describe</code> is an arrow too, that is the module and not Mocha.</p>
+<p><code>cart.describe()</code>: before the dot stands <code>cart</code>, so <code>this</code> is the cart, and the answer is &ldquo;Asha has 2 items&rdquo;. Then the method is taken off: <code>const loose = cart.describe</code>. Without brackets the function is not called, it is only copied. When <code>loose()</code> is called afterwards, nothing stands before a dot. <code>this</code> is <code>undefined</code>, and the program fails with the familiar message about reading properties. Somebody has found a note saying &ldquo;the key is in my desk&rdquo;, without a name on it.</p>
+<p>There are two ways to help. <code>bind</code> writes the name firmly on the note. From then on it always means this one cart. <code>call</code> says for a single call who is meant, and suddenly the same function describes Ravi&rsquo;s three items.</p>
+<p class="key">The value of this is decided by the call: it is the object before the dot. Arrow functions have none of their own and take the one from their surroundings.</p>
+<h3>Why an arrow function helps here</h3>
+<p>Look at <code>describeLater</code> once more. For every item an arrow function is called, and inside it stands <code>this.owner</code>. An arrow function has no <code>this</code> of its own. It takes the one of its surroundings, and that is the cart. With an ordinary function in this place <code>this</code> would be <code>undefined</code>, and the line would fail.</p>
+<p>So the rule of thumb is: for methods in an object use the normal form, and for small helpers inside a method use the arrow.</p>
+<h3>When a test tool wants to speak to you</h3>
 [[mocha-this]]
+<p>Mocha puts its tools on <code>this</code>. The first test is a normal function, so Mocha can hand them over. The second is an arrow function, and an arrow function accepts nothing. It looks around in its surroundings and finds only the file. Hence the message &ldquo;this.timeout is not a function&rdquo;. Nobody made a typing mistake here. The function was written in the wrong form.</p>
 <div class="rule">If a Mocha or Cypress test uses <code>this</code>, write both the <code>describe</code> and the test with <code>function</code>. Everywhere else, arrows are fine.</div>
 ''', qa=['Mocha', 'Cypress'], qa_why='Mocha this.timeout and Cypress aliases on this only work inside function, not arrow functions.',
         kw=['this', 'call', 'apply', 'bind', 'method', 'arrow function this', 'lost this', 'Mocha this.timeout', 'Cypress alias this']),
     part('higher-order', '🧠', 'Higher order functions', '''
-<p>A <b>higher order function</b> takes a function as an argument or returns one. You already used one: <code>array.map(fn)</code>. They let you write the shape of a task once and plug in the details.</p>
+<h3>The craftsman who lends out his tools</h3>
+<p>A tailor in Kochi has three measuring rules on the wall. One for shirts, one for sleeves, one for collars. He does not sew the rule into the shirt. He takes the one that fits, holds it against the cloth and says &ldquo;fits&rdquo; or &ldquo;too short&rdquo;. If a new kind of garment comes, he hangs up a new rule, and his way of measuring stays the same.</p>
+<p>A function can receive another function, just as the tailor picks up a rule. Such a function is called a <b>higher order function</b>. It describes the process, and the details are passed in.</p>
 [[hof]]
-<p><code>rules.min(3)</code> returns a new function that remembers <code>3</code>. Returning configured functions like this is the basis of matchers, middleware and plugins.</p>
+<p><code>validate</code> is the tailor. It receives a text and any number of checks. It goes through them and collects the complaints. It does not know what an email address is, and it does not have to. The three rules hang on the wall in the object <code>rules</code>.</p>
+<p>The third one is special. <code>min</code> is not a rule. It is a workshop for rules. <code>rules.min(3)</code> delivers a function that demands at least 3 characters, and <code>rules.min(8)</code> one that demands 8. The number sits in the backpack, so this is a closure again.</p>
+<p>In the output the good address has no complaints. &ldquo;ab&rdquo; has two: it is no address, and it is too short.</p>
+<p class="key">Functions can receive functions and return them. That is how one general process is written once and the changing part is handed in.</p>
+<h3>Two helpers from daily life</h3>
 [[memo]]
+<p>The first helper is called <code>memoize</code>. A receptionist is asked for the opening hours of the museum. She looks them up. When the next guest asks the same, she knows the answer. In the example <code>fastSquare</code> is called four times, three times with 9 and once with 4. The real calculation ran only twice.</p>
+<p>The second is called <code>debounce</code>. An automatic door does not close after each person. It waits until nobody has come for two seconds. In the example somebody types p, ph, pho, phone in quick succession. Each new letter stops the old timer and starts a new one. Only after the last one is there enough quiet, and a single search is started: phone. A shop with thousands of visitors saves its server a great deal of useless work this way.</p>
 <ul>
 <li><b>memoize</b> remembers results so a slow, pure function runs once per input.</li>
 <li><b>debounce</b> waits until calls stop for a while, then runs once. Search boxes use it so the server gets one request instead of one per key press.</li>
@@ -321,20 +368,42 @@ PARTS = [
 <div class="qa-box">Debounced inputs explain a classic test failure: the test types "phone" and checks the results at once, before the debounce timer fires. Assert on the results with an auto-waiting check (<code>await expect(list).toHaveCount(3)</code>) instead of reading them immediately.</div>
 ''', qa=['Playwright', 'Cypress'], kw=['higher order function', 'callback', 'function returning function', 'currying', 'memoize', 'debounce', 'throttle', 'validation rules']),
     part('recursion', '🪆', 'Recursion and the call stack', '''
-<p>A <b>recursive</b> function calls itself on a smaller piece of the problem. It needs a <b>base case</b> that stops the calls. Every call waits on the <b>call stack</b> until the one it made returns.</p>
+<h3>The row in the cinema</h3>
+<p>You sit in the dark in a cinema and want to know which row you are in. You ask the person in front of you. They do not know either and ask the one in front of them. This goes on to the very first row. The person there does not have to ask anybody: &ldquo;I am in row 1.&rdquo; Then the answer travels back. 2, 3, 4, until it reaches you.</p>
+<p>A function that asks itself the same question about a smaller problem is called <b>recursive</b>. Two things are needed. There has to be somebody in the first row, who can answer without asking. That is the <b>base case</b>. And each question has to come closer to the first row.</p>
 <div class="viz" data-viz="lanes" data-k="stack"></div>
+<p>In the animation <code>factorial(3)</code> asks for <code>factorial(2)</code>, and that asks for <code>factorial(1)</code>. In the column on the left the waiting ones pile up. At 1 the answer is known, and then the pile is taken down from the top: 1, then 2, then 6.</p>
 [[recursion]]
-<p>Recursion is natural for nested data: menus, folder trees, JSON with nested objects, the DOM itself. Without a base case, the stack fills up and you get <code>RangeError: Maximum call stack size exceeded</code>.</p>
+<p><code>factorial(5)</code> is 5 times 4 times 3 times 2 times 1, so 120. For this a loop would do just as well. The second example shows where recursion is really at home. A menu contains entries, and an entry can contain entries again, nobody knows how deep. The function prints its own label and then asks the same of all its children, one step further to the right. A few lines of code draw the whole tree.</p>
+<p>At the end you see what happens when there is no first row. Everybody asks further and further, the pile grows, and at some point the engine ends it with <code>Maximum call stack size exceeded</code>.</p>
+<p class="key">A recursive function solves a smaller version of the same problem. It needs a base case that answers without another call, and every call must come closer to it.</p>
+<p>You find such nested things more often than you would think: folders within folders, comments with replies to replies, the elements of a web page. Whenever the inside looks like the outside, think of the row in the cinema.</p>
 ''', kw=['recursion', 'base case', 'call stack', 'stack overflow', 'Maximum call stack size exceeded', 'factorial', 'tree walk', 'nested data']),
     part('scenario', '🎬', 'Real world scenario: a test data factory', '''
+<h3>A fresh form for every guest</h3>
+<p>In a guest house every new guest gets a fresh registration form. Nobody crosses out the name of the last one and writes the new one over it. With test data people often do exactly that, and then this happens.</p>
 <div class="scenario"><b>The situation</b>Your sign up tests keep failing with "email already registered" because every test uses <code>test@example.com</code>. You need valid, unique users by default, and an easy way for one test to ask for an admin or an unverified user.</div>
 [[scenario]]
+<p><code>userFactory</code> is the pad of forms. It gives back the function <code>build</code>, and in its backpack there is a counter, <code>seq</code>. With every call the number goes up, and so every address is new. At the bottom stands <code>...overrides</code>. Because it is last, it wins over everything written above it. A test that needs an administrator says only that: <code>{ role: "admin" }</code>. Everything else is filled in sensibly.</p>
+<p>In the table you see the three users. The first is entirely standard. The second has another role. The third has an invalid address on purpose and has not been confirmed. Below that, a second factory for another group of tests has started its own counting at 1.</p>
 <ul>
 <li>The closure keeps a private <code>seq</code> counter per factory, so emails never repeat within a run.</li>
 <li>The object spread <code>...overrides</code> lets each test change only what it cares about. The test reads as "a user, but unverified".</li>
 <li>Separate factories have separate counters, so suites do not depend on each other.</li>
 </ul>
+<h3>A second example: the bicycle hire in Sintra</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Beatriz hires out bicycles in Sintra. The price depends on the length of the hire, and on Sundays there is a discount for families. Her neighbour Tiago has written a function for her: <code>price(hours, true, false, true)</code>. It works. In March Beatriz wants to add helmets. Now it is <code>price(hours, true, false, true, 2)</code>, and she herself no longer knows whether the second <code>true</code> stands for Sunday or for the family.</p>
+<p>One afternoon a family of four pays far too much. Tiago looks for it for an hour. Two of the arguments had been swapped, and JavaScript had said nothing, because both were <code>true</code> or <code>false</code>.</p>
+<p>He rewrites it. The function now takes one object: <code>price({ hours: 3, sunday: true, family: true, helmets: 2 })</code>. What is not mentioned has a default. Then he does something else. Every hire station has its own basic price, so he writes <code>makePricing(basePrice)</code>, which gives back a finished function. The station near the palace gets its own, the one by the railway gets another. Each carries its price in its backpack, and nobody can confuse them any more.</p>
+<p>&ldquo;It has become longer,&rdquo; says Beatriz as she looks at the call. &ldquo;It has become readable,&rdquo; says Tiago. She changes the number of helmets herself, without asking him.</p>
+<h3>A wrong belief: closures are something for experts</h3>
+<p>The word sounds difficult, and in interviews people like to ask about it. But you have already used closures all the time. Every arrow function inside a <code>map</code> that reads a variable from outside is one. Every click function that knows which product it belongs to is one. There is no special command for it. A function simply does not forget where it comes from.</p>
+<p class="key">A factory function builds fresh, valid data on every call and lets each test change only the field it is about.</p>
 <div class="dev-box">The same pattern builds fixtures for unit tests of the app code itself. Libraries such as Fishery and @faker-js/faker grow it further with realistic random values.</div>
+<h3>What you should take with you</h3>
+<p>A function is a card with gaps, and good cards have readable names and few gaps. It sees everything outside its own room and hides what is inside. If it is created inside another one, it takes a backpack along. What <code>this</code> means is decided by the caller, except with arrows. And because functions are values, you can hand them on like tools.</p>
+<p>Something for today: write <code>makeGreeter(word)</code>, which gives back a function that greets a name with this word. Make one with &ldquo;Hello&rdquo; and one with &ldquo;Namaste&rdquo; and call both in turn. Then explain aloud where the word is stored after <code>makeGreeter</code> has finished.</p>
 ''', qa=True, kw=['test data factory', 'builder pattern', 'unique email', 'overrides', 'fixtures', 'faker']),
 ]
 

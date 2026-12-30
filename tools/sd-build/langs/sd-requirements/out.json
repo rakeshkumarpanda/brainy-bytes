@@ -1,0 +1,256 @@
+{
+"as:budgetfn": {
+"go": {
+"sha": "97a2dca791855d19",
+"wants": [
+"0.75",
+"-2",
+"0.5",
+"1"
+],
+"run": true
+},
+"java": {
+"sha": "d165f8352464895a",
+"wants": [
+"0.75",
+"-2.0",
+"0.5",
+"1.0"
+],
+"run": true
+},
+"javascript": {
+"sha": "bc3d655b7dbf5ea3",
+"wants": [
+"0.75",
+"-2",
+"0.5",
+"1"
+],
+"run": true
+},
+"rust": {
+"sha": "4cc5aa1ad71ffcde",
+"wants": [
+"0.75",
+"-2.0",
+"0.5",
+"1.0"
+],
+"run": true
+},
+"typescript": {
+"sha": "16f7e467e08131ab",
+"wants": [
+"0.75",
+"-2",
+"0.5",
+"1"
+],
+"run": true
+}
+},
+"as:chainfn": {
+"go": {
+"sha": "0ab3f39f335de1c2",
+"wants": [
+"0.997003",
+"0.9999",
+"0.899999",
+"1"
+],
+"run": true
+},
+"java": {
+"sha": "f9868dc016062dc6",
+"wants": [
+"0.997003",
+"0.9999",
+"0.899999",
+"1.0"
+],
+"run": true
+},
+"javascript": {
+"sha": "afedb9995e60c513",
+"wants": [
+"0.997003",
+"0.9999",
+"0.899999",
+"1"
+],
+"run": true
+},
+"rust": {
+"sha": "d9a6b8b46190cede",
+"wants": [
+"0.997003",
+"0.9999",
+"0.899999",
+"1.0"
+],
+"run": true
+},
+"typescript": {
+"sha": "3ee091eb9a4f5ddf",
+"wants": [
+"0.997003",
+"0.9999",
+"0.899999",
+"1"
+],
+"run": true
+}
+},
+"bottleneck": {
+"go": {
+"sha": "de070562d7958e1b",
+"out": "cache answers 0% of the queries, so the database allows 2,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  2,000 requests a second, limited by the database\n  16 app servers ->  2,000 requests a second, limited by the database\n  32 app servers ->  2,000 requests a second, limited by the database\ncache answers 80% of the queries, so the database allows 10,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  4,000 requests a second, limited by the app servers\n  16 app servers ->  8,000 requests a second, limited by the app servers\n  32 app servers -> 10,000 requests a second, limited by the database",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "7a89887f2f10f58a",
+"out": "cache answers 0% of the queries, so the database allows 2,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  2,000 requests a second, limited by the database\n  16 app servers ->  2,000 requests a second, limited by the database\n  32 app servers ->  2,000 requests a second, limited by the database\ncache answers 80% of the queries, so the database allows 10,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  4,000 requests a second, limited by the app servers\n  16 app servers ->  8,000 requests a second, limited by the app servers\n  32 app servers -> 10,000 requests a second, limited by the database",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "48f55cecf20cf43d",
+"out": "cache answers 0% of the queries, so the database allows 2,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  2,000 requests a second, limited by the database\n  16 app servers ->  2,000 requests a second, limited by the database\n  32 app servers ->  2,000 requests a second, limited by the database\ncache answers 80% of the queries, so the database allows 10,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  4,000 requests a second, limited by the app servers\n  16 app servers ->  8,000 requests a second, limited by the app servers\n  32 app servers -> 10,000 requests a second, limited by the database",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "2ebf04152fa77067",
+"out": "cache answers 0% of the queries, so the database allows 2,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  2,000 requests a second, limited by the database\n  16 app servers ->  2,000 requests a second, limited by the database\n  32 app servers ->  2,000 requests a second, limited by the database\ncache answers 80% of the queries, so the database allows 10,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  4,000 requests a second, limited by the app servers\n  16 app servers ->  8,000 requests a second, limited by the app servers\n  32 app servers -> 10,000 requests a second, limited by the database",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7ee3a36ee7615c2d",
+"out": "cache answers 0% of the queries, so the database allows 2,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  2,000 requests a second, limited by the database\n  16 app servers ->  2,000 requests a second, limited by the database\n  32 app servers ->  2,000 requests a second, limited by the database\ncache answers 80% of the queries, so the database allows 10,000 requests a second\n   1 app servers ->    500 requests a second, limited by the app servers\n   2 app servers ->  1,000 requests a second, limited by the app servers\n   4 app servers ->  2,000 requests a second, limited by the app servers\n   8 app servers ->  4,000 requests a second, limited by the app servers\n  16 app servers ->  8,000 requests a second, limited by the app servers\n  32 app servers -> 10,000 requests a second, limited by the database",
+"run": true,
+"step": true
+}
+},
+"chain": {
+"go": {
+"sha": "616b0f6c3ae03bdb",
+"out": "one part                           99.9000%   down   8.76 hours a year\nthree parts in a row               99.7003%   down  26.25 hours a year\nthree parts, two copies of each    99.9997%   down   0.03 hours a year\none part, two copies               99.9999%   down   0.01 hours a year\ntwo copies, 10% shared failures    99.9899%   down   0.88 hours a year",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "fee62fa172b6226d",
+"out": "one part                           99.9000%   down   8.76 hours a year\nthree parts in a row               99.7003%   down  26.25 hours a year\nthree parts, two copies of each    99.9997%   down   0.03 hours a year\none part, two copies               99.9999%   down   0.01 hours a year\ntwo copies, 10% shared failures    99.9899%   down   0.88 hours a year",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "24abc7abbf5e634b",
+"out": "one part                           99.9000%   down   8.76 hours a year\nthree parts in a row               99.7003%   down  26.25 hours a year\nthree parts, two copies of each    99.9997%   down   0.03 hours a year\none part, two copies               99.9999%   down   0.01 hours a year\ntwo copies, 10% shared failures    99.9899%   down   0.88 hours a year",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "12df9df4d67867a2",
+"out": "one part                           99.9000%   down   8.76 hours a year\nthree parts in a row               99.7003%   down  26.25 hours a year\nthree parts, two copies of each    99.9997%   down   0.03 hours a year\none part, two copies               99.9999%   down   0.01 hours a year\ntwo copies, 10% shared failures    99.9899%   down   0.88 hours a year",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b3d16a8dcb8f7359",
+"out": "one part                           99.9000%   down   8.76 hours a year\nthree parts in a row               99.7003%   down  26.25 hours a year\nthree parts, two copies of each    99.9997%   down   0.03 hours a year\none part, two copies               99.9999%   down   0.01 hours a year\ntwo copies, 10% shared failures    99.9899%   down   0.88 hours a year",
+"run": true,
+"step": true
+}
+},
+"nines": {
+"go": {
+"sha": "f3f43ab416ddc1a4",
+"out": "target    per year      per 30 days    failed requests a day\n99        3.7 days      7.2 hours      25,000\n99.9      8.8 hours     43.2 minutes   2,500\n99.99     52.6 minutes  4.3 minutes    250\n99.999    5.3 minutes   25.9 seconds   25",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5c655addaac4f364",
+"out": "target    per year      per 30 days    failed requests a day\n99.0      3.7 days      7.2 hours      25,000\n99.9      8.8 hours     43.2 minutes   2,500\n99.99     52.6 minutes  4.3 minutes    250\n99.999    5.3 minutes   25.9 seconds   25",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4e90d0ae62336ab3",
+"out": "target    per year      per 30 days    failed requests a day\n99        3.7 days      7.2 hours      25,000\n99.9      8.8 hours     43.2 minutes   2,500\n99.99     52.6 minutes  4.3 minutes    250\n99.999    5.3 minutes   25.9 seconds   25",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "12d9e75fc3374e71",
+"out": "target    per year      per 30 days    failed requests a day\n99        3.7 days      7.2 hours      25,000\n99.9      8.8 hours     43.2 minutes   2,500\n99.99     52.6 minutes  4.3 minutes    250\n99.999    5.3 minutes   25.9 seconds   25",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7a7577158bb0f5ce",
+"out": "target    per year      per 30 days    failed requests a day\n99        3.7 days      7.2 hours      25,000\n99.9      8.8 hours     43.2 minutes   2,500\n99.99     52.6 minutes  4.3 minutes    250\n99.999    5.3 minutes   25.9 seconds   25",
+"run": true,
+"step": true
+}
+},
+"sli": {
+"go": {
+"sha": "440bff7309cea089",
+"out": "budget for the week: 7,000 bad requests out of 7,000,000\nMon  SLI 99.970%   used  4.3% today,   4.3% so far\nTue  SLI 99.975%   used  3.6% today,   7.9% so far\nWed  SLI 99.960%   used  5.7% today,  13.6% so far\nThu  SLI 99.690%   used 44.3% today,  57.9% so far\nFri  SLI 99.965%   used  5.0% today,  62.9% so far\nSat  SLI 99.980%   used  2.9% today,  65.7% so far\nSun  SLI 99.970%   used  4.3% today,  70.0% so far\nSLI of the week 99.930%, budget left 2,100 requests",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "18b5504ac36c6617",
+"out": "budget for the week: 7,000 bad requests out of 7,000,000\nMon  SLI 99.970%   used  4.3% today,   4.3% so far\nTue  SLI 99.975%   used  3.6% today,   7.9% so far\nWed  SLI 99.960%   used  5.7% today,  13.6% so far\nThu  SLI 99.690%   used 44.3% today,  57.9% so far\nFri  SLI 99.965%   used  5.0% today,  62.9% so far\nSat  SLI 99.980%   used  2.9% today,  65.7% so far\nSun  SLI 99.970%   used  4.3% today,  70.0% so far\nSLI of the week 99.930%, budget left 2,100 requests",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "42f59b44640c0646",
+"out": "budget for the week: 7,000 bad requests out of 7,000,000\nMon  SLI 99.970%   used  4.3% today,   4.3% so far\nTue  SLI 99.975%   used  3.6% today,   7.9% so far\nWed  SLI 99.960%   used  5.7% today,  13.6% so far\nThu  SLI 99.690%   used 44.3% today,  57.9% so far\nFri  SLI 99.965%   used  5.0% today,  62.9% so far\nSat  SLI 99.980%   used  2.9% today,  65.7% so far\nSun  SLI 99.970%   used  4.3% today,  70.0% so far\nSLI of the week 99.930%, budget left 2,100 requests",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ab2b8aaecdacf183",
+"out": "budget for the week: 7,000 bad requests out of 7,000,000\nMon  SLI 99.970%   used  4.3% today,   4.3% so far\nTue  SLI 99.975%   used  3.6% today,   7.9% so far\nWed  SLI 99.960%   used  5.7% today,  13.6% so far\nThu  SLI 99.690%   used 44.3% today,  57.9% so far\nFri  SLI 99.965%   used  5.0% today,  62.9% so far\nSat  SLI 99.980%   used  2.9% today,  65.7% so far\nSun  SLI 99.970%   used  4.3% today,  70.0% so far\nSLI of the week 99.930%, budget left 2,100 requests",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "92f983cec099c267",
+"out": "budget for the week: 7,000 bad requests out of 7,000,000\nMon  SLI 99.970%   used  4.3% today,   4.3% so far\nTue  SLI 99.975%   used  3.6% today,   7.9% so far\nWed  SLI 99.960%   used  5.7% today,  13.6% so far\nThu  SLI 99.690%   used 44.3% today,  57.9% so far\nFri  SLI 99.965%   used  5.0% today,  62.9% so far\nSat  SLI 99.980%   used  2.9% today,  65.7% so far\nSun  SLI 99.970%   used  4.3% today,  70.0% so far\nSLI of the week 99.930%, budget left 2,100 requests",
+"run": true,
+"step": true
+}
+},
+"stateless": {
+"go": {
+"sha": "07e385887563846c",
+"out": "sessions in the memory of each server\n  asha   stays  -> 200 asha\n  bilal  moved  -> 401 please log in\n  chen   stays  -> 200 chen\n  dina   moved  -> 401 please log in\n  emil   stays  -> 200 emil\n  farah  moved  -> 401 please log in\n  logged out by the crash: 3 of 6\nsessions in Redis, shared by all servers\n  asha   stays  -> 200 asha\n  bilal  moved  -> 200 bilal\n  chen   stays  -> 200 chen\n  dina   moved  -> 200 dina\n  emil   stays  -> 200 emil\n  farah  moved  -> 200 farah\n  logged out by the crash: 0 of 6"
+},
+"java": {
+"sha": "7129dd7955713e89",
+"out": "sessions in the memory of each server\n  asha   stays  -> 200 asha\n  bilal  moved  -> 401 please log in\n  chen   stays  -> 200 chen\n  dina   moved  -> 401 please log in\n  emil   stays  -> 200 emil\n  farah  moved  -> 401 please log in\n  logged out by the crash: 3 of 6\nsessions in Redis, shared by all servers\n  asha   stays  -> 200 asha\n  bilal  moved  -> 200 bilal\n  chen   stays  -> 200 chen\n  dina   moved  -> 200 dina\n  emil   stays  -> 200 emil\n  farah  moved  -> 200 farah\n  logged out by the crash: 0 of 6"
+},
+"javascript": {
+"sha": "1600e215123393fb",
+"out": "sessions in the memory of each server\n  asha   stays  -> 200 asha\n  bilal  moved  -> 401 please log in\n  chen   stays  -> 200 chen\n  dina   moved  -> 401 please log in\n  emil   stays  -> 200 emil\n  farah  moved  -> 401 please log in\n  logged out by the crash: 3 of 6\nsessions in Redis, shared by all servers\n  asha   stays  -> 200 asha\n  bilal  moved  -> 200 bilal\n  chen   stays  -> 200 chen\n  dina   moved  -> 200 dina\n  emil   stays  -> 200 emil\n  farah  moved  -> 200 farah\n  logged out by the crash: 0 of 6"
+},
+"rust": {
+"sha": "cb601261c3afd5c6",
+"out": "sessions in the memory of each server\n  asha   stays  -> 200 asha\n  bilal  moved  -> 401 please log in\n  chen   stays  -> 200 chen\n  dina   moved  -> 401 please log in\n  emil   stays  -> 200 emil\n  farah  moved  -> 401 please log in\n  logged out by the crash: 3 of 6\nsessions in Redis, shared by all servers\n  asha   stays  -> 200 asha\n  bilal  moved  -> 200 bilal\n  chen   stays  -> 200 chen\n  dina   moved  -> 200 dina\n  emil   stays  -> 200 emil\n  farah  moved  -> 200 farah\n  logged out by the crash: 0 of 6"
+},
+"typescript": {
+"sha": "442ead7c3da482b2",
+"out": "sessions in the memory of each server\n  asha   stays  -> 200 asha\n  bilal  moved  -> 401 please log in\n  chen   stays  -> 200 chen\n  dina   moved  -> 401 please log in\n  emil   stays  -> 200 emil\n  farah  moved  -> 401 please log in\n  logged out by the crash: 3 of 6\nsessions in Redis, shared by all servers\n  asha   stays  -> 200 asha\n  bilal  moved  -> 200 bilal\n  chen   stays  -> 200 chen\n  dina   moved  -> 200 dina\n  emil   stays  -> 200 emil\n  farah  moved  -> 200 farah\n  logged out by the crash: 0 of 6"
+}
+}
+}

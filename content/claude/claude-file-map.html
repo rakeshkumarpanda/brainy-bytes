@@ -28,6 +28,11 @@
 
 <section class="card reveal jsec easy-part" id="map" data-say="map"><div class="sec-num">Part 1</div><h2><span class="sec-em">🗺️</span><span>Every file, and what goes in it</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span><span class="cl-file">📄 CLAUDE.md</span><span class="cl-file">📄 CLAUDE.local.md</span><span class="cl-file">📄 .claude/rules/</span><span class="cl-file">📄 .claude/skills/</span><span class="cl-file">📄 .claude/agents/</span><span class="cl-file">📄 .claude/settings.json</span><span class="cl-file">📄 .mcp.json</span></div>
+<h3>Where things are in a house</h3>
+<p>In a kitchen there is a note on the fridge door: &ldquo;Bins on Tuesday. Mia can&rsquo;t eat nuts.&rdquo; Everybody sees it, every day. On the shelf are the cookbooks. Nobody reads them at breakfast, but on Sunday one of them is taken down. In the hallway is the fuse box. It does not ask, it switches off. And the passports are in a drawer that visitors know nothing about.</p>
+<p>Four places, and nobody ever had to write down why. If you put the cookbook on the fridge door, there is no room for the bins any more. If you put the passports on the door, that is worse.</p>
+<p>In a project with Claude Code there are places like that too. You have got to know each one in its own chapter. Now we stand in the hallway and look at the whole house.</p>
+<p class="key">Each file has one job: <code>CLAUDE.md</code> is always read, rules and skills are fetched when needed, settings and hooks are enforced, and <code>.mcp.json</code> connects.</p>
 <div class="codewrap" data-k="map"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Every Claude file in one picture · 📂 The full map</span><button type="button" class="copy">Copy</button></div><pre class="src main">my-project/
 ├── CLAUDE.md                     facts and rules for everyone, every session (under 200 lines)
 ├── CLAUDE.local.md               your private notes for this project (in .gitignore)
@@ -51,6 +56,11 @@
 ~/.claude/CLAUDE.md               your rules in every project
 ~/.claude/settings.json           your settings in every project
 ~/.claude.json                    your local and user scoped MCP servers</pre></div>
+<p>Go through it from top to bottom, and connect it with the house.</p>
+<p><code>CLAUDE.md</code> is the fridge door. What is there is read every time, so there should be little there. <code>rules</code> and <code>skills</code> are the cookbooks. They are taken off the shelf when the subject comes up. <code>settings.json</code> and the <code>hooks</code> are the fuse box. They work whether somebody thinks of them or not. <code>.mcp.json</code> is the telephone socket, the line to the outside world.</p>
+<p>Then there are the places that you will need less often. In <code>agents</code> stand the job descriptions of your helpers. <code>output-styles</code> is the tone in which people speak in this house. And in <code>.github</code> there is a note for the caretaker who works on somebody else&rsquo;s computer. You do not need all of this. A small house with a fridge door and one shelf is a complete house.</p>
+<p>The two files with <code>local</code> in their name are the drawer. They are for you, and they do not get into git.</p>
+<p>Right at the bottom are three lines that begin with <code>~</code>. This sign means your home folder. So those are not in the project at all. They go with you wherever you go, like the reading glasses in your jacket.</p>
 <div class="tw"><table class="jt"><tr><th>File</th><th>Put in it</th><th>Keep out of it</th></tr>
 <tr><td><code>CLAUDE.md</code></td><td>build and test commands, code style, project facts, "IMPORTANT" rules</td><td>long procedures, secrets, things a linter already enforces</td></tr>
 <tr><td><code>CLAUDE.local.md</code></td><td>your ports, test accounts, personal shortcuts</td><td>anything the team needs</td></tr>
@@ -61,9 +71,14 @@
 <tr><td><code>.mcp.json</code></td><td>MCP servers, with <code>${VARS}</code> for keys</td><td>real keys</td></tr>
 <tr><td>output style</td><td>tone, role and answer format</td><td>project rules</td></tr>
 <tr><td><code>plugin.json</code></td><td>name, description, version of a bundle</td><td>skills or agents (they sit beside it)</td></tr></table></div>
+<p>The right-hand column is the more valuable one. Most setups that do not work do not suffer from something missing. There is something in the wrong place. A procedure with forty steps in <code>CLAUDE.md</code> is a cookbook on the fridge door. A key in <code>.mcp.json</code> is a passport on it.</p>
 </section>
 <section class="card reveal jsec easy-part" id="names" data-say="names"><div class="sec-num">Part 2</div><h2><span class="sec-em">🔎</span><span>The real names behind the names people use</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
+<h3>The thing for the tap</h3>
+<p>An old man goes into the hardware shop. &ldquo;I need the thing for the tap. The round one. Black.&rdquo; The shop assistant thinks for a second and puts down a packet in front of him: &ldquo;Seal, three-quarter inch.&rdquo; From now on he knows what it is called, and next time he can order it over the phone.</p>
+<p>About Claude there are also such names going around, in videos, in forums, over lunch. &ldquo;Just put it into the rules.md.&rdquo; It sounds like a file. If you create it, nothing at all happens, and there is no error message either.</p>
+<p class="key">Claude Code reads only certain names in certain places, and a file with a name that it does not know is simply never opened.</p>
 <div class="tw"><table class="jt"><tr><th>People say</th><th>What really exists</th></tr>
 <tr><td>"rules.md"</td><td>a folder: <code>.claude/rules/</code>, one Markdown file per topic, optional <code>paths:</code></td></tr>
 <tr><td>"skills.md"</td><td><code>SKILL.md</code> inside its own folder: <code>.claude/skills/&lt;name&gt;/SKILL.md</code></td></tr>
@@ -72,10 +87,24 @@
 <tr><td>"mcp.json"</td><td><code>.mcp.json</code> at the project root, or <code>~/.claude.json</code> for local and user scope</td></tr>
 <tr><td>"memory.md"</td><td>auto memory's <code>MEMORY.md</code> index, which Claude writes itself. Your own memory file is <code>CLAUDE.md</code></td></tr>
 <tr><td>"system prompt file"</td><td>CLAUDE.md for Claude Code, Project instructions on claude.ai, the <code>system</code> field in the API</td></tr></table></div>
+<p>Three of them cause the most trouble.</p>
+<p><b>&ldquo;skills.md&rdquo;</b> does not exist. Each skill has a folder of its own, and in it the file is always called <code>SKILL.md</code>, in capital letters. The name of the skill is the name of the folder.</p>
+<p><b>&ldquo;agents.md&rdquo;</b> exists twice, and that is the mean thing about it. Your own helpers are in <code>.claude/agents/</code>, one file for each. <code>AGENTS.md</code> in capital letters at the root of the project is something quite different, namely a sheet of instructions that several programs share. Claude Code takes it when there is no <code>CLAUDE.md</code>.</p>
+<p><b>&ldquo;prompt file&rdquo;</b> is what people say when they have a good request that they would like to use again. The right name for it is skill.</p>
+<p><b>&ldquo;memory.md&rdquo;</b> also comes up a lot. There are two memories, and they belong to two different people. <code>CLAUDE.md</code> is yours, you write it. <code>MEMORY.md</code> belongs to Claude, which makes notes in it by itself. You may read them, correct them and delete them. But if you want something to apply for certain, then write it into your own file and not into Claude&rsquo;s notebook.</p>
+<p>If you are ever unsure whether a file is being read, ask instead of guessing. <code>/memory</code> shows you which instruction files have been loaded, <code>/skills</code> shows the skills, <code>/mcp</code> the servers. What is not in there has not been read.</p>
 </section>
 <section class="card reveal jsec easy-part" id="decide" data-say="decide"><div class="sec-num">Part 3</div><h2><span class="sec-em">🧭</span><span>Decide where an instruction belongs</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
-<p>Ask four questions in order. <b>Must it happen every time?</b> Use a hook. <b>Is it about what Claude may do?</b> Use permissions. <b>Is it a procedure or only for some files?</b> Use a skill or a path rule. <b>Otherwise</b> it is a short line in <code>CLAUDE.md</code>.</p>
+<h3>Four bins</h3>
+<p>In many towns there are four bins in the yard. At the beginning you stand in front of them with the yoghurt pot and hesitate. After two weeks your hand knows the way. You no longer think about yoghurt pots. You ask yourself only: what is it made of?</p>
+<p>With an instruction it is the same. Do not think about the file. Ask what kind of instruction it is.</p>
+<p class="key">Must it happen every time, take a hook, is it about permission, take the settings, is it needed only sometimes, take a skill or a rule, and otherwise write one line in <code>CLAUDE.md</code>.</p>
+<p>The order matters. Go through the questions from the front and stop at the first yes.</p>
+<p>Must it happen every time, without exception? Then a request is not enough. A hook does it, even if Claude is thinking of something else.</p>
+<p>Is it about what Claude is allowed to do? Then it goes into the settings under <code>permissions</code>. &ldquo;Please never&rdquo; is a wish. <code>deny</code> is a locked door.</p>
+<p>Is it a procedure, or does it only concern some of the files? A procedure becomes a skill. Something that applies only to one folder becomes a rule with <code>paths:</code>.</p>
+<p>None of those? Then it is a short line for the fridge door.</p>
 <div class="tw"><table class="jt"><tr><th>Instruction</th><th>Where it goes</th></tr>
 <tr><td>Run tests with pytest, check with ruff check .</td><td><code>CLAUDE.md</code>, a short fact the whole team needs every session</td></tr>
 <tr><td>Always run ruff format after every edit</td><td><code>.claude/settings.json</code> hook, because it must happen every time</td></tr>
@@ -88,10 +117,16 @@
 <tr><td>Explain like I am 10 and use cricket examples</td><td><code>~/.claude/output-styles/&lt;name&gt;.md</code>, how every answer sounds</td></tr>
 <tr><td>My local URL is http://localhost:4100</td><td><code>CLAUDE.local.md</code>, your private notes for this project</td></tr>
 <tr><td>Prices are stored in paise as integers</td><td><code>CLAUDE.md</code>, a rule everyone needs</td></tr></table></div>
+<p>Cover the right-hand column with your hand and go through the lines. &ldquo;Always run ruff format after every edit&rdquo; has the word &ldquo;always&rdquo; in it, so the first question has already been answered. &ldquo;Never let Claude run rm -rf&rdquo; is a matter of permission. &ldquo;Files in app/api&rdquo; applies to one folder.</p>
+<p>One more, because it is so easily confused: &ldquo;Explain like I am 10 and use cricket examples.&rdquo; That is not a rule about the project at all. It is about how somebody would like to be spoken to. So it belongs in an output style, and in the one in your home folder, because you are still the same person in the next project. If you had put it into <code>CLAUDE.md</code>, the whole team would be given explanations with cricket from now on.</p>
+<p>In the middle there is a trap: the API key. It does not belong in any of the bins. It goes into an environment variable or a password store, and in the files there is only its name.</p>
 </section>
 <section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 4</div><h2><span class="sec-em">🏗️</span><span>A complete project, reviewed</span></h2>
 <div class="cl-tags"><span class="cl-file">📄 CLAUDE.md</span><span class="cl-file">📄 .claude/settings.json</span><span class="cl-file">📄 .mcp.json</span><span class="cl-file">📄 .claude/rules/api.md</span></div>
-<p>Here is a whole shop project with every kind of Claude file. Read the tree, then the three main files, and look for what a careful reviewer would flag.</p>
+<h3>The bicycle at the flea market</h3>
+<p>You want to buy a used bicycle. It is shiny. You could now say &ldquo;nice&rdquo; and pay. Or you squeeze the brakes, spin each wheel once, look at the chain, and turn it over to see whether the number has been scratched off. It takes three minutes, and it always takes place in the same order.</p>
+<p>That is how you look over a setup, somebody else&rsquo;s or your own.</p>
+<p class="key">Review a setup in a fixed order: which files exist, what each one says, and whether anything secret or private could end up in git.</p>
 <div class="codewrap" data-k="setup-tree"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Every Claude file in the GreenLeaf shop · 📂 Folder layout</span><button type="button" class="copy">Copy</button></div><pre class="src main">greenleaf-shop/
 ├── CLAUDE.md                          📘 project memory, 12 lines: commands and the paise rule
 ├── CLAUDE.local.md                    🔒 private notes: my dev port and test login
@@ -103,6 +138,7 @@
     ├── rules/api.md                   📏 rule for app/api/**/*.py
     ├── skills/release-notes/SKILL.md  🧰 skill /release-notes
     └── agents/code-reviewer.md        🤖 agent code-reviewer (tools: Read, Grep, Glob, Bash)</pre></div>
+<p>First the tree. A shop for plants, with everything that belongs to it. Two files are marked as private, <code>CLAUDE.local.md</code> and nothing else. Keep that in mind. And look at what stands in <code>.gitignore</code>.</p>
 <div class="codewrap" data-k="setup-claude"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">greenleaf-shop/CLAUDE.md · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k"># GreenLeaf shop</span>
 
 Online plant shop. FastAPI back end, PostgreSQL, pytest.
@@ -114,6 +150,7 @@ Online plant shop. FastAPI back end, PostgreSQL, pytest.
 <span class="k">## Rules</span>
 <span class="t">-</span> Prices are stored in paise as integers. Format with <span class="s">`format_inr()`</span>.
 <span class="t">-</span> IMPORTANT: never edit <span class="s">`app/generated/`</span>. Run <span class="s">`make codegen`</span>.</pre></div>
+<p>Then the fridge door. It is short, that is good. Prices are stored in paise, whole numbers, which is a real peculiarity that nobody could guess. And there is a warning about a folder that is generated. Nothing to complain about.</p>
 <div class="codewrap" data-k="setup-settings"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">greenleaf-shop/.claude/settings.json · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main">{
   <span class="s">"permissions"</span>: {
     <span class="s">"allow"</span>: [<span class="s">"Bash(ruff check *)"</span>, <span class="s">"Bash(pytest *)"</span>, <span class="s">"mcp__claude-code-docs__*"</span>],
@@ -126,6 +163,7 @@ Online plant shop. FastAPI back end, PostgreSQL, pytest.
     ]
   }
 }</pre></div>
+<p>The fuse box. Three things are always allowed, two are locked, and after each change a script puts the file in order. The secret file <code>.env</code> is locked for reading. Good as well.</p>
 <div class="codewrap" data-k="setup-mcp"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">greenleaf-shop/.mcp.json (with a mistake) · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main">{
   <span class="s">"mcpServers"</span>: {
     <span class="s">"claude-code-docs"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"https://code.claude.com/docs/mcp"</span> },
@@ -136,14 +174,23 @@ Online plant shop. FastAPI back end, PostgreSQL, pytest.
     }
   }
 }</pre></div>
+<p>And here you should stop. Read the last line slowly once more.</p>
 <div class="tw"><table class="jt"><tr><th>Problem</th><th>Why it matters</th><th>Fix</th></tr>
 <tr><td>a real key in <code>.mcp.json</code></td><td>the file is committed, so everyone with the repository sees the key</td><td><code>"Bearer ${PAYMENTS_TOKEN}"</code></td></tr>
 <tr><td><code>.gitignore</code> does not list <code>CLAUDE.local.md</code></td><td>private notes and test logins could be committed</td><td>add a <code>CLAUDE.local.md</code> line</td></tr></table></div>
+<p>The key is written there, in plain text, in a file that is meant for everybody. It does not matter that the project is private at the moment. In a year somebody will join, somebody will leave, and git remembers everything. So take the key out, put the name of a variable in its place, and then have the old key blocked where it came from. Just deleting the line does not help, because it is still in the history.</p>
+<p>The second finding is quieter. <code>CLAUDE.local.md</code> is supposed to be private, but <code>.gitignore</code> says nothing about it. At the next <code>git add .</code> it goes along.</p>
+<p>Do the same with your own projects, about every three months. Print out the tree, or have Claude list it. For each file ask three questions: Is it still correct? Does anybody need it? May everybody see it? For most files it takes less than a minute, and the one file for which it takes longer is the reason why you did it.</p>
+<p>Both have the same cause. Nobody did anything wrong on purpose. Somebody only wanted to see quickly whether it worked. That is why you check in a fixed order and not by feeling.</p>
 </section>
 <section class="card reveal jsec easy-part" id="kid" data-say="kid"><div class="sec-num">Part 5</div><h2><span class="sec-em">🧒</span><span>Build a homework helper, step by step</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span><span class="cl-file">📄 homework-helper/CLAUDE.md</span><span class="cl-file">📄 homework-helper/.claude/skills/quiz-me/SKILL.md</span></div>
-<p>This is small enough for a child and a parent to build together in 15 minutes.</p>
+<h3>The hand under the belly</h3>
+<p>If a child is learning to swim, the teacher stands beside it in the water and holds a hand under its belly. She does not carry it. If she carried it, the child would get to the other side and could not swim. With every lesson the hand gets lighter. At some point it is not there any more, and the child has not noticed.</p>
+<p>A homework helper should be like that. An answer is quickly said. Riya, aged 10, would write it down and would be no wiser than before.</p>
+<p class="key">The whole character of the helper is in one short <code>CLAUDE.md</code>: hints instead of answers, simple words, praise first, and a few rules for safety.</p>
 <ol class="steps"><li>Make a folder called <code>homework-helper</code>.</li><li>Save the <code>CLAUDE.md</code> below in it. These are the rules Claude follows every time.</li><li>Save the <code>quiz-me</code> skill.</li><li>Open Claude Code in the folder and pick the Learning output style.</li><li>Type <code>/quiz-me fractions</code>.</li></ol>
+<p>One thing beforehand: an account with Claude is for adults. So the mother, the father or an older sister signs in, sits at the keyboard and stays there. That is not a disadvantage. The best questions come up between the two of them anyway.</p>
 <div class="codewrap" data-k="kid-md"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">homework-helper/CLAUDE.md · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k"># Riya's homework helper</span>
 
 Riya is 10 and in class 5. She is learning maths, science and English.
@@ -157,6 +204,8 @@ Riya is 10 and in class 5. She is learning maths, science and English.
 <span class="k">## Safety</span>
 <span class="t">-</span> Do not ask for her full name, school, address or photos.
 <span class="t">-</span> For anything about health or feeling unsafe, tell her to talk to a parent or teacher.</pre></div>
+<p>Read the four lines under &ldquo;How to help&rdquo; as if you were the teacher in the water. Do not give the answer first. Short sentences, examples from cricket and cooking. First what was good, then what needs repairing. And after three hints without success, show how it is done and set a similar task. This last one is important, because a child who gets nothing but hints will give up.</p>
+<p>Below it are two lines for safety. No surname, no address, no photos. And if it is about health or fear, a person is responsible, not a program.</p>
 <div class="codewrap" data-k="kid-skill"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">homework-helper/.claude/skills/quiz-me/SKILL.md · 📄 Ready to copy</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">---</span>
 <span class="a">name</span>: <span class="s">quiz-me</span>
 <span class="a">description</span>: <span class="s">Make a 5 question practice quiz on a topic for a class 5 student, then mark the answers.</span>
@@ -167,23 +216,29 @@ Riya is 10 and in class 5. She is learning maths, science and English.
 <span class="t">3.</span> Wait for all 5 answers.
 <span class="t">4.</span> Mark each with ✅ or ❌, explain each ❌ in one sentence, and give a score out of 5.
 <span class="t">5.</span> Finish with one star sticker line, for example "⭐ Fractions champion!"</pre></div>
+<p>The quiz is a procedure, so it is a skill and not another paragraph in <code>CLAUDE.md</code>. Five questions, the easiest first, then wait, then mark them.</p>
 <div class="codewrap" data-k="kid-steps"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Start the helper · ⌨️ Type this in your terminal</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">mkdir</span> homework-helper &amp;&amp; <span class="k">cd</span> homework-helper
 <span class="c"># save CLAUDE.md and the quiz-me skill from this page into the folder</span>
 <span class="k">claude</span>
-&gt; /output-style learning
+&gt; /output-style Learning
 &gt; /quiz-me fractions</pre></div>
 <div class="codewrap" data-k="kid-chat"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">What a session looks like · 💬 Prompt to try</span><button type="button" class="copy">Copy</button></div><pre class="src main">Riya: what is 3/4 + 1/8
 Claude: Good question! What do you need first when you add fractions with different bottoms?
 Riya: the same bottom number?
 Claude: Yes! Can you turn 3/4 into eighths? Think of a roti cut into 8 pieces.</pre><div class="note-out"><span>What happens</span><p>The rules in CLAUDE.md make Claude give hints, not answers, in every session, with no need to repeat them.</p></div></div>
+<p>Look at what is happening in this small conversation. Riya asks what 3/4 and 1/8 are. She does not get a number. She gets a question that she can answer. Then a picture, a roti in eight pieces. Three quarters of it are six pieces, one more makes seven. She will get to seven eighths on her own, and she will be proud of it.</p>
 <div class="codewrap" data-k="ai-project"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">No terminal? The same helper as a claude.ai Project · 💬 Prompt to try</span><button type="button" class="copy">Copy</button></div><pre class="src main">Project instructions (claude.ai, Projects, then Instructions):
   You help Riya, age 10, with class 5 homework. Give hints, not answers.
   Use short sentences and examples from cricket and cooking.
 
 Project knowledge (upload): class-5-syllabus.pdf, maths-textbook-ch4.pdf</pre><div class="note-out"><span>What happens</span><p>Project instructions play the role of CLAUDE.md, and knowledge files are what Claude can read. Every chat in the project follows them.</p></div></div>
+<p>And if nobody in the family wants to have anything to do with a terminal, the same thing works in the browser. The instructions of a project then take over the job of <code>CLAUDE.md</code>.</p>
 </section>
 <section class="card reveal jsec easy-part" id="next" data-say="next"><div class="sec-num">Part 6</div><h2><span class="sec-em">🚀</span><span>Your next level, one week at a time</span></h2>
 <div class="cl-tags"><span class="cl-easy">🧒 Beginner friendly</span></div>
+<h3>From the sofa to five kilometres</h3>
+<p>There are running plans for people who have not run since school. In the first week you run for one minute and walk for two. It feels ridiculous. Nobody is out of breath. In the ninth week you run for half an hour. Nobody could have started with that, and hardly anybody would have held out.</p>
+<p class="key">Add one thing a week and use it for real before the next one comes, because a setup that has grown gets used.</p>
 <div class="tw"><table class="jt"><tr><th>Week</th><th>Do this</th><th>You will have</th></tr>
 <tr><td>1</td><td>Run <code>/init</code>, trim CLAUDE.md under 200 lines, add two path rules</td><td>Claude that knows your project</td></tr>
 <tr><td>2</td><td>Turn your most repeated request into a skill</td><td>one command for a 10 minute job</td></tr>
@@ -191,13 +246,31 @@ Project knowledge (upload): class-5-syllabus.pdf, maths-textbook-ch4.pdf</pre><d
 <tr><td>4</td><td>Connect one MCP server you use daily</td><td>Claude working in your real tools</td></tr>
 <tr><td>5</td><td>Write a reviewer subagent and a <code>claude -p</code> recipe</td><td>checks and automation</td></tr>
 <tr><td>6</td><td>Build a small agent with the API for one business task</td><td>your own AI tool</td></tr></table></div>
+<p>Each week has one thing. In the first, only the fridge door. In the second, the one request that you have typed the most often becomes a skill. That is the week in which most people notice for the first time that they are saving time.</p>
+<p>In the third week it gets a little technical, because hooks are small programs. Have Claude write them for you, but read what they do before you switch them on. In the fifth week a second pair of eyes joins in, a helper that looks over your changes. And in the sixth you build something that no longer has anything to do with your own project, a little agent for a job that comes up every day. If you think of the first week then, you will be surprised at how short the way was.</p>
+<p>Skip a week if you do not need it. If you do not use any other programs, you do not need a server. The list is a running plan and not an examination.</p>
+<h3>A second example: the translation office in Braşov</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ioana and Radu run a translation office in Braşov, with five people. For a year they have been working with Claude Code, and for a year everybody has added something to <code>CLAUDE.md</code> whenever they were annoyed. Now it has 340 lines. &ldquo;It used to listen better,&rdquo; says Radu.</p>
+<p>One Friday they print it out. Ioana takes the scissors and cuts it up, one slip for each line. They clear the big table and lay out piles.</p>
+<p>After an hour the largest pile is one that they had not planned for. 120 slips belong to only three procedures: checking a contract, preparing an invoice, setting up a new customer. Those become three skills. 60 slips concern only certain folders, the medical texts for example, where a number is never written as a word. Those become rules. 12 slips contain &ldquo;always&rdquo; or &ldquo;never&rdquo; and really mean it. Those move to the fuse box, as hooks and permissions.</p>
+<p>20 slips are private. &ldquo;My second screen is on the left.&rdquo; Radu clears his throat. They are his.</p>
+<p>90 slips go into the wastepaper basket. Half of them say what Claude does anyway. Two contradict each other: one says &ldquo;Use the formal form of address&rdquo;, the other &ldquo;We&rsquo;re on first-name terms with customers&rdquo;. Both have been there since March. &ldquo;No wonder,&rdquo; says Ioana. And on one slip there is a password, for the server of a customer. It becomes very quiet at the table. That same evening they change it.</p>
+<p>That leaves 38. They type them up neatly, on one page.</p>
+<p>On Monday Claude checks a contract and does it the way it is supposed to be done. Radu is almost disappointed that nothing special happens. In April a new colleague starts. She reads the page while her tea is getting cold, and then she knows how the office works. Nobody had thought of that.</p>
+<p>They have kept the 38 slips. They are on the fridge.</p>
+<h3>A wrong belief: the more files, the better the setup</h3>
+<p>A setup is not a collection. Each file costs attention, yours and Claude&rsquo;s, and each one gets out of date. Somebody with a <code>CLAUDE.md</code> of twenty lines and one skill that is used every day is better off than somebody with thirty files that nobody has opened since summer.</p>
+<h3>What you should take with you</h3>
+<p>The house has its places. Always true goes on the fridge door, needed sometimes goes on the shelf, must happen goes into the fuse box, private goes into the drawer, and keys go into none of them. Use the real names, because a file with an invented name is never read. Go over your setup every few months in the same order. And let it grow slowly, one thing a week.</p>
+<p>Something for today: open your <code>CLAUDE.md</code>, or write one with ten lines. Then put the four questions to each line. At least one of them will move out.</p>
 </section>
 
   <section class="card reveal" id="real-life"></section>
   <section id="practice" hidden></section>
   <section class="card reveal" id="quiz" data-say="practice"></section>
   <section class="card reveal" id="numbers"></section>
-  <p class="cl-checked">📖 Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in October 2026.</p>
+  <p class="cl-checked">📖 Every file name, folder, setting and command on this page was checked against the official Claude and Claude Code documentation in December 2026.</p>
   <nav class="pager"><a class="prev" href="./claude-agents.html" data-topic="claude-agents"><small>← Previous chapter</small><b>🤖 Build agents</b></a><a class="next" href="./claude-101.html" data-topic="claude-101"><small>Next chapter →</small><b>🎓 Claude 101 and certification</b></a></nav>
 </div>
 <script src="../../assets/fun.js"></script>

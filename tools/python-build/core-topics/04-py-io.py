@@ -96,32 +96,58 @@ print("You ordered", qty)
 ''')
 
 K.lesson('idea', 'Input and output: how a program talks to people', f'''
+<h3>The parrot and the receptionist</h3>
+<p>A parrot can say a sentence. It says it beautifully and always in the same way, no matter who is standing in front of it. A receptionist in a hotel also says sentences, but first she asks: &ldquo;What is your name?&rdquo; She listens, and what she says next depends on the answer.</p>
+<p>So far our programs have been parrots. They always wrote the same thing. In this chapter they learn to ask and listen. What a program shows is called output. What it takes in from outside is called input. Between the two lies the work.</p>
 {src('Python 3.14 tutorial chapter 7 (Input and Output), the Format Specification Mini-Language, and PCEP-30-02 section 1.5.')}
 {wwh('<b>Output</b> is what a program shows (print). <b>Input</b> is what it reads from the user while it runs (input). Together they make the program interactive.',
      'A program that always uses the same numbers is not very useful. Reading input lets one program work for any user, any shop bill, any set of marks.',
      'input(prompt) shows the prompt, waits for the user to press Enter and returns what was typed as <b>text</b>. You convert it with int() or float() before doing maths. print() and f-strings turn values back into neat text.')}
 {run('greet')}
+<p><code>input()</code> does three things one after the other. It writes the question on the screen. Then it waits, for as long as it takes, a second or an hour. And when somebody presses the Enter key, it hands over what was typed. The name on the left catches the answer.</p>
+<p>In the recorded output the two questions stand directly next to each other, because the typed answers do not appear there. On your own screen Asha would stand after the first question and 25 after the second.</p>
+<p>Look at the difference between the two input lines. Around the second one there is an <code>int()</code>. Without it the last line would fail. The next section is entirely about this.</p>
 {note('The Run button above feeds the typed answers (Asha and 25) for you. On your own computer, Python waits for you to type them.', 'tip')}
 {scene('a ticket machine at a metro station', '<p>The machine shows "Choose your station" (output), you press a station (input), it shows the fare (output), you insert money (input) and it prints a ticket (output). Every interactive program, from an ATM to a quiz app, is this loop of asking, reading, working out and showing.</p>')}
 ''', kw=['input', 'output', 'interactive', 'prompt', 'console', 'standard input', 'standard output'])
 
 K.lesson('inputs', 'input() always returns text', f'''
+<h3>A letter with a number in it</h3>
+<p>A grandmother writes in a letter: &ldquo;I am 82 now.&rdquo; You read the characters 8 and 2. The letter cannot be added to anything. It is paper.</p>
+<p>Everything that is typed on a keyboard arrives like this letter. <code>input()</code> always returns a text, even if there are only digits in it. Python does not guess whether 42 is supposed to be an age, a house number or the beginning of a code. It hands you the letter unopened, and you decide.</p>
 {viz('pyinput')}
+<p>Leave the example at 42 and choose the first line of code, without <code>int()</code>. With <code>age + 1</code> a TypeError appears: a text and a number cannot be added. That is annoying but honest. Then choose <code>age * 2</code>. No error, and the result is 4242. That is much worse, because the program carries on as if everything were in order. Finally choose <code>int()</code>, and you get 43 and 84.</p>
+<p>Look at the spaces in the typed text too. <code>int()</code> puts up with spaces before and after the digits and simply ignores them. A comma or a word is too much for it.</p>
 {table(['You want', 'Write', 'User types', 'You get'], [
     ['Text', 'name = input("Name: ")', 'Asha', '"Asha"'],
     ['A whole number', 'n = int(input("N: "))', '42', '42'],
     ['A decimal number', 'x = float(input("X: "))', '3.5', '3.5'],
     ['Several numbers on one line', 'a, b = map(int, input().split())', '4 9', '4 and 9'],
     ['Yes or no', 'ok = input("y/n? ").strip().lower() == "y"', ' Y ', 'True']])}
+<h3>Why input always gives you text</h3>
+<p>A keyboard sends characters and nothing else. When you press 4 and then 2, two characters arrive, not the number forty-two. Python cannot know what you mean by them. It could be an age, a house number, a postcode or the beginning of a telephone number. With a telephone number it would even be harmful to turn it into a number, because the zero at the front would disappear.</p>
+<p>So Python hands you exactly what was typed and leaves the decision to you. Think of a post office. The person at the counter gives you the closed envelope. Whether there is a bill or a birthday card in it you find out when you open it. <code>int(...)</code> is the opening. It is your statement: &ldquo;I expect a number here.&rdquo; If something else is in the envelope, Python complains immediately and at the right place, not ten lines later in a calculation.</p>
+<p>A good habit follows from this. Convert at once, in the same line in which you ask, and from then on carry only the finished number around with you. Whoever lets the text travel through the program sooner or later calculates <code>"5" * 3</code> and gets <code>555</code> without any error at all.</p>
+<h3>Several values in one line</h3>
+<p>Sometimes people type everything at once: <code>78 91 64</code>. That is one text with two gaps in it. <code>split()</code> cuts it at the gaps, like a chain of sausages, and gives a list with three short texts. Texts, still. Each one has to go through <code>int()</code>.</p>
 {run('many')}
+<p>The total is 233 and the average 77.66666666666667. The last digit is a 7 because the computer had to round somewhere. How to show such a number decently is what we will learn in a minute.</p>
+<p>In the last lines <code>map(int, ...)</code> does the conversion for all the pieces in one go. Read it as &ldquo;apply int to each piece&rdquo;. You do not have to write it like this. But you will come across it often.</p>
 {note('input() returns text even when the user types digits. "5" + "5" is "55". Convert first, then calculate.', 'warn')}
 ''', kw=['input()', 'int(input())', 'float(input())', 'split', 'map', 'strip', 'lower', 'TypeError'])
 
 K.lesson('fstrings', 'f-strings: the modern way to build text', f'''
+<h3>The form letter with gaps</h3>
+<p>A dentist&rsquo;s surgery sends the same card a hundred times: &ldquo;Dear ____, your appointment is on ____ at ____.&rdquo; The sentence is printed, only the gaps are filled in by hand. Nobody would write the whole card anew every time.</p>
+<p>An f-string is this card. You put an <code>f</code> in front of the quotation marks, and wherever there is a gap you use curly brackets. What stands in the brackets is worked out by Python and put in.</p>
 {wwh('An f-string is a text with an f before the quotes: <code>f"Total: {total}"</code>. Anything inside curly brackets is worked out and put into the text.',
      'Joining texts with + and str() is long and easy to get wrong ("Total: " + str(total)). f-strings are shorter, easier to read and also the fastest way.',
      'Python finds each {...} field, works out the expression, formats it with the optional spec after a colon, and joins all the pieces.')}
+<p>Before f-strings existed one had to glue the sentence together: <code>"Total: " + str(total) + " rupees"</code>. With three values that is already hard to read, and it is easy to forget a space. In an f-string you can see the finished sentence.</p>
 {run('fstr')}
+<p>In the second line there is a whole calculation in the brackets, <code>qty * price</code>, and Python puts in the result. In the third line <code>!r</code> puts the quotation marks around the text, which is useful when you are looking for a mistake and want to see whether there is a space hiding at the end.</p>
+<p>The fourth line is a gift for everybody who is looking for errors. <code>{{price = }}</code> writes the name and the value: <code>price = 45.5</code>. You do not have to type the name twice.</p>
+<p>In the last line the word is placed in a field that is 12 characters wide, and the width itself comes from a variable.</p>
 {table(['Inside the brackets', 'Meaning', 'Example', 'Gives'], [
     ['{x}', 'The value as str(x)', 'f"{3 * 4}"', '12'],
     ['{x!r}', 'repr(x), shows quotes on text', 'f"{\'hi\'!r}"', "'hi'"],
@@ -132,16 +158,32 @@ K.lesson('fstrings', 'f-strings: the modern way to build text', f'''
 ''', kw=['f-string', 'formatted string literal', 'interpolation', 'repr', 'self documenting expression', 'PEP 498', 'PEP 701'])
 
 K.lesson('spec', 'The format spec: width, alignment, decimals and more', f'''
+<h3>The tailor&rsquo;s slip</h3>
+<p>When you take trousers to be altered, a small slip is pinned to them: &ldquo;take in 2, shorten 3, press.&rdquo; The trousers are yours, the slip tells the tailor what they should look like in the end.</p>
+<p>After the value in an f-string you can put a colon, and after the colon comes such a slip. It is called the format spec. It changes nothing about the value. It only says how it should be shown.</p>
 {viz('pyfmt')}
+<p>The example <code>*&gt;14,.2f</code> looks like a secret code. Step through and it falls apart into small orders. Fill up with stars. Align to the right. Make it 14 characters wide. Put commas between the thousands. Two decimal places. As an ordinary decimal number. The order is fixed, and each part may be missing.</p>
+<p>Then try the simple ones. <code>.2f</code> alone is what you will use in nine out of ten cases. <code>.1%</code> multiplies by 100 and adds a percent sign.</p>
 {fxs(fx('Format spec grammar', '[[fill]align][sign][#][0][width][grouping][.precision][type]', 'Every part is optional, but the order is fixed. align is &lt; &gt; ^ or =.', key=True),
      fx('Common types', 'd (int), f (fixed), e (scientific), % (percent), b o x X (bases), s (text)', 'No type means the same as str() for most values.'))}
 {run('spec')}
+<p>Compare the lines with the code. The same number 1234567.891 appears four times and looks different each time. In the third line no decimals were wanted, so 1,234,567.891 was rounded up to 1_234_568. In the fifth line the three words stand on the left, in the middle and on the right of their fields, and the vertical bars show where the fields end.</p>
+<h3>Columns that stand straight</h3>
+<p>Why would you want a fixed width? Look at a till receipt. The prices stand exactly below each other, although &ldquo;Pen&rdquo; is shorter than &ldquo;Notebook&rdquo;. The machine gives every column the same number of characters and fills up the rest with spaces.</p>
 {run('table')}
+<p>In the heading and in the rows there are the same numbers: 10, 5, 10, 10. Together that is 35, and that is also the length of the dashed line. Texts are aligned to the left, amounts to the right, so that the decimal points stand below each other. Then the eye can compare them without reading them.</p>
 {note('.2f rounds the stored binary value, and exact halves go to the even digit: f"{2.5:.0f}" gives 2 and f"{2.675:.2f}" gives 2.67.', 'exam')}
+<h3>Money, percentages and large numbers</h3>
+<p>Three patterns come up so often that it is worth knowing them by heart.</p>
+<ul><li><code>f"{{price:.2f}}"</code> always shows two places after the point. Nobody wants to read a price of 4.5.</li><li><code>f"{{share:.1%}}"</code> turns 0.256 into 25.6%. Python multiplies by a hundred itself. If you have done it already, 2560% stands there, and one is surprised.</li><li><code>f"{{people:,}}"</code> writes 1,417,000 instead of 1417000. The eye counts groups of three and not seven digits in a row.</li></ul>
+<p>Remember that the format only changes the picture of the number. The number itself remains exactly as it was. It is like a passport photo cut to size: the person has not become any smaller. If you want to go on calculating with a rounded value, you need <code>round</code>, and with money it is better to use <code>Decimal</code> from the very beginning.</p>
 ''', kw=['format spec', 'mini language', 'width', 'align', 'fill', 'precision', 'thousands separator', 'percent', 'scientific notation', 'table output'])
 
 K.lesson('older', 'Older ways: % formatting and str.format()', f'''
+<h3>Three generations at one table</h3>
+<p>At a family party grandmother speaks a dialect, the parents speak differently again, and the children say it in the shortest way. They all mean the same thing. You only have to speak the newest form, but you ought to understand the older ones, because programs live long and in many of them grandmother is still speaking.</p>
 {run('old')}
+<p>Four lines and four times nearly the same result. The oldest form uses the percent sign, with <code>%s</code> for text and <code>%.1f</code> for a number with one decimal place. After it came <code>.format()</code>, with empty curly brackets that are filled in order. In the third line there are numbers in the brackets, which allows the name to appear twice.</p>
 {versus('Three ways to format text', ['', '% formatting', 'str.format()', 'f-string'], [
     ['Looks like', '"%s is %d" % (name, age)', '"{} is {}".format(name, age)', 'f"{name} is {age}"'],
     ['Since', 'Python 1 (copied from C printf)', 'Python 2.6', 'Python 3.6'],
@@ -149,30 +191,41 @@ K.lesson('older', 'Older ways: % formatting and str.format()', f'''
     ['Speed', 'Medium', 'Slowest', 'Fastest'],
     ['Still useful for', 'logging messages: log.info("%s", x)', 'templates stored as data, built before the values exist', 'almost everything else']],
     'use f-strings in new code. Recognise the other two because you will meet them in older code and in exams.')}
+<p>Use f-strings for everything new. There is one important exception that you will meet later: texts that go into a database query should never be put together in any of these ways. For that there are special placeholders, so that nobody can smuggle something in.</p>
 ''', kw=['percent formatting', 'printf style', 'str.format', 'positional fields', 'logging'])
 
 K.lesson('robust', 'Reading input safely', f'''
-<p>Users make typing mistakes. A good program checks the input and asks again instead of crashing with a ValueError.</p>
+<h3>The patient lady at the counter</h3>
+<p>At the registry office there is a form with the field &ldquo;number of children&rdquo;. Somebody writes &ldquo;two lovely girls&rdquo;. The lady at the counter does not faint and does not close the office. She hands back the form and says: &ldquo;Please, just a number.&rdquo; If necessary three times.</p>
+<p>A program without this patience crashes as soon as somebody types &ldquo;ten&rdquo; instead of 10. A good program does what the lady does.</p>
 {run('robust')}
+<p>In this example the three answers are laid out ready, so that you can watch the process. First comes &ldquo;ten&rdquo;. <code>int()</code> fails, and the failure is caught with <code>except</code>. The program explains what it wants. Then comes minus 3. That is a number, but not a sensible one for an order. This too is explained, in different words. Only 12 passes both checks, and <code>break</code> leaves the loop.</p>
 {steps('The ask again pattern', [
     'Loop for ever with while True.',
     'Read the text and try to convert it inside try.',
     'On ValueError, explain the problem and continue (go back to the top of the loop).',
     'If the number is out of range, explain and continue.',
     eq('Only a good value reaches break, which leaves the loop')])}
+<p>There are two different kinds of check here, and beginners often only think of the first. Can it be read at all? And if so, does it make sense? An age of 700 can be read without any trouble.</p>
 {note('Loops arrive in Core 2.2 and try/except in Core 5.1. You can use this pattern now and understand every line later.', 'tip')}
 ''', kw=['input validation', 'try except ValueError', 'while True', 'ask again', 'robust input'])
 
 K.lesson('streams', 'Where input and output really go', f'''
+<h3>Three pipes in the wall</h3>
+<p>Behind every program there are three pipes in the wall. Through one something comes in. Through the second ordinary results go out. Through the third complaints go out. Usually the first is connected to the keyboard and the other two to the screen, so you do not notice that there are two.</p>
 {table(['Stream', 'Python name', 'Normally', 'Used by'], [
     ['Standard input', 'sys.stdin', 'The keyboard', 'input()'],
     ['Standard output', 'sys.stdout', 'The screen', 'print()'],
     ['Standard error', 'sys.stderr', 'The screen, often in red', 'Tracebacks, print(..., file=sys.stderr)']])}
+<p>Why would one separate results and complaints? Imagine a baker who puts the bread and the broken crockery into the same basket. As long as he sorts everything himself, it is all right. But if the basket goes straight to a shop, there should only be bread in it. If you redirect the results of a program into a file, the error messages should not end up in the middle of the table.</p>
 {term(['$ python3 bill.py < answers.txt > result.txt', '$ python3 bill.py | sort', '$ python3 bill.py 2> errors.txt'], 'Redirecting the streams in a terminal')}
+<p>In the first line the arrow turns the second pipe towards a file. In the second line the vertical bar connects it directly to the first pipe of another program, which sorts what arrives. In the third line only the complaints are caught. Your program does not know anything about any of this. It writes with <code>print()</code> as always.</p>
 {deep('why input() is slow in competitive programming', '<p>input() reads one line at a time and does extra work for the prompt. For a million lines, sys.stdin.readline() or sys.stdin.read().split() is several times faster. Competitive programmers often write input = sys.stdin.readline at the top of their file.</p>')}
 ''', kw=['stdin', 'stdout', 'stderr', 'redirect', 'pipe', 'sys.stdin.readline'])
 
 K.lesson('maths', 'The maths: widths and rounding', f'''
+<h3>A sign for the bakery window</h3>
+<p>A sign has room for eleven letters, and the word Menu has only four. Seven places are left over. If the word is supposed to be in the middle, you divide seven by two, and that does not work out evenly. Somebody has to decide which side gets the extra one. In Python it is the right-hand side.</p>
 {fxs(fx('Padding added by a width', 'pad = max(0, width &minus; len(text))', 'Width is a minimum. It never cuts the text.', key=True),
      fx('Centre alignment', 'left = &lfloor;pad / 2&rfloor;, right = pad &minus; left', 'With an odd pad the extra character goes on the right.', key=True),
      fx('Rounding to p places', 'round half to even on the exact binary value', 'f"{0.125:.2f}" is 0.12 because 0.125 is exact and 2 is even.'),
@@ -182,9 +235,11 @@ K.lesson('maths', 'The maths: widths and rounding', f'''
     'pad = 11 &minus; 4 = 7.',
     'left = 7 // 2 = 3, right = 7 &minus; 3 = 4.',
     eq('***Menu****')])}
+<p>The width is always a minimum. If the word is longer than the field, nothing is cut off. The word simply sticks out and pushes everything after it to the right. This is precisely what has happened when, in a table, a single row looks crooked: one name was longer than its column.</p>
 ''', kw=['width', 'padding', 'centre', 'rounding', 'half to even'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the greeting to the data stream</h3>
 {ladder(
     '<p>input() asks a question and gives you the answer as text. f-strings let you put values into a sentence.</p>',
     '<p>Convert input with int() or float(), split lines with split(). Use the format spec for width, alignment, decimals and separators. Check input with try and a loop.</p>',
@@ -193,7 +248,20 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Read a name and a number, and print a sentence with an f-string.',
       'Format a bill as a neat table and keep asking until the input is valid.',
       'Write __format__ for your own class and explain why t-strings help against injection.')}
+<h3>A second example: the parcel desk in Lofthus</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 {scene('printing a pay slip', '<p>A payroll script reads hours and rate for each worker, works out the pay and prints a pay slip where every column lines up: names left aligned in 15 characters, amounts right aligned with two decimals and thousands separators. This is exactly f"{name:&lt;15}{pay:&gt;12,.2f}". Without widths, columns zigzag and the slip is hard to check.</p>')}
+<p>In Lofthus, a village on a Norwegian fjord, Sigrid runs the small shop that also accepts parcels. She writes a program that asks for the weight and prints a slip with the price.</p>
+<p>The first version asks &ldquo;Weight in kg: &rdquo; and multiplies the answer by 30 crowns. A customer brings a parcel weighing 2 kilos. The slip is half a metre long and full of twos. Sigrid had forgotten to convert the text into a number, and the text &ldquo;2&rdquo; times 30 is thirty twos in a row. She laughs, writes <code>float()</code> around it, and gets 60.0.</p>
+<p>Then a man types &ldquo;2,5&rdquo; with a comma, as is usual in Norway. <code>float()</code> does not accept that, and the program crashes in front of the queue. Sigrid adds a line that turns the comma into a point, and she builds in the patient lady: if it still cannot be read, a friendly sentence appears and the question is asked again. The next day her son types minus 4 for fun. So the second check is added: more than zero and not more than 35.</p>
+<p>Last comes the slip. At first the amounts stand one after the other, a different number of decimals each time. Sigrid gives the description 18 characters on the left and the amount 9 characters on the right with <code>.2f</code>. Now 60.00 and 1,250.00 stand neatly below each other, and in the evening she adds up the column at a glance.</p>
+<p>It is still the same calculation as in the first version, weight times 30. Everything she has added has to do with people: how they type, how they make mistakes and how they read.</p>
+<h3>A wrong belief: print is only for beginners</h3>
+<p>Some people think that real programs do not print anything any more, only small exercises do. The opposite is true. Many of the most useful tools in the world do nothing but read text and write text. That is precisely why they can be put together like pipes. One looks for lines, the next sorts them, the third counts.</p>
+<p>What is true is something else. Messages about how the program is doing do not belong in the same pipe as the result. If your program writes a table that somebody else goes on working with, a line &ldquo;Now beginning with file 3&rdquo; in the middle of it disturbs. Such messages go to <code>stderr</code>, or into a log. Keep the two apart from the first day, and your small script will fit into every larger thing without having to be rebuilt.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>input()</code> always gives a text. Convert it first, then calculate.</li><li>An f-string is a form letter: what stands in curly brackets is worked out and put in.</li><li>After the colon stands how it is shown. <code>.2f</code> for two decimals, <code>&lt;</code> and <code>&gt;</code> for left and right, a number for the width.</li><li>Check twice: can it be read, and does it make sense.</li><li>Results and error messages go out through different pipes.</li></ul>
+<p>Something for today: take a till receipt and count the characters in one line. Then write down the format for each column: how wide, left or right, how many decimal places.</p>
 ''', kw=['beginner', 'expert', '__format__', 't-strings', 'PEP 750'])
 
 lc(412, 'Fizz Buzz', 'fizz-buzz', 'e', 'Modulo and building text', 'Check divisible by 15 first, then 3, then 5. Build a list of texts.', r'''
@@ -234,6 +302,7 @@ def maximum_odd_binary_number(s):
 K.lesson('leetcode', 'LeetCode practice', leet(), kw=['LeetCode', 'fizz buzz', 'to lower case'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     '<b>input(prompt)</b> shows the prompt, waits for Enter and returns <b>text</b>. Use int() or float() before doing maths.',
     'Several values on one line: a, b = map(int, input().split()).',

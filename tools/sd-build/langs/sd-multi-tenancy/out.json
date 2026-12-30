@@ -1,0 +1,273 @@
+{
+"as:mixed": {
+"go": {
+"sha": "0693d4861902c33d",
+"wants": [
+"[\"total\"]",
+"[]",
+"[]",
+"[\"a\",\"b\"]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "355a402f84658472",
+"wants": [
+"[total]",
+"[]",
+"[]",
+"[a, b]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "7306d3d881bba6ae",
+"wants": [
+"[\"total\"]",
+"[]",
+"[]",
+"[\"a\",\"b\"]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "b921b5a3ecc5d685",
+"wants": [
+"[\"total\"]",
+"[]",
+"[]",
+"[\"a\", \"b\"]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "9586a0fc7d685cbb",
+"wants": [
+"[\"total\"]",
+"[]",
+"[]",
+"[\"a\",\"b\"]",
+"[]"
+],
+"run": true
+}
+},
+"as:turns": {
+"go": {
+"sha": "5c51733c49fd1a56",
+"wants": [
+"[10,20,1,21,2,3,4,5]",
+"[10,1,2,3,11,4,5]",
+"[10,1,2,3]",
+"[7]",
+"[]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "710625fd0d747b90",
+"wants": [
+"[10, 20, 1, 21, 2, 3, 4, 5]",
+"[10, 1, 2, 3, 11, 4, 5]",
+"[10, 1, 2, 3]",
+"[7]",
+"[]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "932c1d83861d75db",
+"wants": [
+"[10,20,1,21,2,3,4,5]",
+"[10,1,2,3,11,4,5]",
+"[10,1,2,3]",
+"[7]",
+"[]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "6491faea04ae8fbe",
+"wants": [
+"[10, 20, 1, 21, 2, 3, 4, 5]",
+"[10, 1, 2, 3, 11, 4, 5]",
+"[10, 1, 2, 3]",
+"[7]",
+"[]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "b8133778eb81ac51",
+"wants": [
+"[10,20,1,21,2,3,4,5]",
+"[10,1,2,3,11,4,5]",
+"[10,1,2,3]",
+"[7]",
+"[]",
+"[]"
+],
+"run": true
+}
+},
+"fair": {
+"go": {
+"sha": "c8684dcabc5cdb27",
+"out": "one line for all\n   whale waits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], on average 5.5 s\n   asha  waits [11, 12], on average 11.5 s\n   ben   waits [12], on average 12.0 s\none line for each\n   whale waits [0, 1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14], on average 7.9 s\n   asha  waits [1, 3], on average 2.0 s\n   ben   waits [2], on average 2.0 s",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "fb28a9d5165b91a0",
+"out": "one line for all\n   whale waits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], on average 5.5 s\n   asha  waits [11, 12], on average 11.5 s\n   ben   waits [12], on average 12.0 s\none line for each\n   whale waits [0, 1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14], on average 7.9 s\n   asha  waits [1, 3], on average 2.0 s\n   ben   waits [2], on average 2.0 s",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "485b70ba1df541e6",
+"out": "one line for all\n   whale waits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], on average 5.5 s\n   asha  waits [11, 12], on average 11.5 s\n   ben   waits [12], on average 12.0 s\none line for each\n   whale waits [0, 1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14], on average 7.9 s\n   asha  waits [1, 3], on average 2.0 s\n   ben   waits [2], on average 2.0 s",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "becb57f0ec2eb743",
+"out": "one line for all\n   whale waits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], on average 5.5 s\n   asha  waits [11, 12], on average 11.5 s\n   ben   waits [12], on average 12.0 s\none line for each\n   whale waits [0, 1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14], on average 7.9 s\n   asha  waits [1, 3], on average 2.0 s\n   ben   waits [2], on average 2.0 s",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "94c933b06faad0c8",
+"out": "one line for all\n   whale waits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], on average 5.5 s\n   asha  waits [11, 12], on average 11.5 s\n   ben   waits [12], on average 12.0 s\none line for each\n   whale waits [0, 1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14], on average 7.9 s\n   asha  waits [1, 3], on average 2.0 s\n   ben   waits [2], on average 2.0 s",
+"run": true,
+"step": true
+}
+},
+"keys": {
+"go": {
+"sha": "361b07aa688ef7eb",
+"out": "north: key 'total' gives 40, key with tenant gives 40\nsouth: key 'total' gives 40, key with tenant gives 970\nsouth asks for order 1: (north, 1, 40) | with the tenant: (south, 1, 900)\nthe worker with the tenant in the job: (south, 1, 900)\nthe worker without it: does not know whose order 1 is meant",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "899a366955632852",
+"out": "north: key 'total' gives 40, key with tenant gives 40\nsouth: key 'total' gives 40, key with tenant gives 970\nsouth asks for order 1: (north, 1, 40) | with the tenant: (south, 1, 900)\nthe worker with the tenant in the job: (south, 1, 900)\nthe worker without it: does not know whose order 1 is meant",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "b3ea4b4f7ed8c6cf",
+"out": "north: key 'total' gives 40, key with tenant gives 40\nsouth: key 'total' gives 40, key with tenant gives 970\nsouth asks for order 1: [ 'north', 1, 40 ] | with the tenant: [ 'south', 1, 900 ]\nthe worker with the tenant in the job: [ 'south', 1, 900 ]\nthe worker without it: does not know whose order 1 is meant",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "153a5e91cc3e2385",
+"out": "north: key 'total' gives 40, key with tenant gives 40\nsouth: key 'total' gives 40, key with tenant gives 970\nsouth asks for order 1: (\"north\", 1, 40) | with the tenant: (\"south\", 1, 900)\nthe worker with the tenant in the job: (\"south\", 1, 900)\nthe worker without it: does not know whose order 1 is meant",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "2461519ec3ee5508",
+"out": "north: key 'total' gives 40, key with tenant gives 40\nsouth: key 'total' gives 40, key with tenant gives 970\nsouth asks for order 1: [ 'north', 1, 40 ] | with the tenant: [ 'south', 1, 900 ]\nthe worker with the tenant in the job: [ 'south', 1, 900 ]\nthe worker without it: does not know whose order 1 is meant",
+"run": true,
+"step": true
+}
+},
+"move": {
+"go": {
+"sha": "fcdd0c0498e44836",
+"out": "1 copied 20,000 rows, and meanwhile the shop went on selling: true\n2 caught up, the rest is small: true\n3 both sides equal: true\n4 the shop sells in the new house: true\n  sold pieces missing in the books: 0\n  slowest sale under half a second: true\n  the other customers did not move: 40000 rows\n5 days later, remove the old copy:  20000 rows"
+},
+"java": {
+"sha": "bf066232c0a34541",
+"out": "1 copied 20,000 rows, and meanwhile the shop went on selling: true\n2 caught up, the rest is small: true\n3 both sides equal: true\n4 the shop sells in the new house: true\n  sold pieces missing in the books: 0\n  slowest sale under half a second: true\n  the other customers did not move: 40000 rows\n5 days later, remove the old copy:  20000 rows"
+},
+"javascript": {
+"sha": "1d48ab6fc88931fe",
+"out": "1 copied 20,000 rows, and meanwhile the shop went on selling: true\n2 caught up, the rest is small: true\n3 both sides equal: true\n4 the shop sells in the new house: true\n  sold pieces missing in the books: 0\n  slowest sale under half a second: true\n  the other customers did not move: 40000 rows\n5 days later, remove the old copy:  20000 rows"
+},
+"rust": {
+"sha": "d75d573a74e355c1",
+"out": "1 copied 20,000 rows, and meanwhile the shop went on selling: true\n2 caught up, the rest is small: true\n3 both sides equal: true\n4 the shop sells in the new house: true\n  sold pieces missing in the books: 0\n  slowest sale under half a second: true\n  the other customers did not move: 40000 rows\n5 days later, remove the old copy:  20000 rows"
+},
+"typescript": {
+"sha": "d8850340206979ad",
+"out": "1 copied 20,000 rows, and meanwhile the shop went on selling: true\n2 caught up, the rest is small: true\n3 both sides equal: true\n4 the shop sells in the new house: true\n  sold pieces missing in the books: 0\n  slowest sale under half a second: true\n  the other customers did not move: 40000 rows\n5 days later, remove the old copy:  20000 rows"
+}
+},
+"pool": {
+"go": {
+"sha": "ad8565d75f7e1081",
+"out": "careless, request of tenant 7:        (400, 7)\ncareless, next request forgets it:    (400, 7) <- rows of tenant 7\ncareful, request of tenant 7:         (400, 7)\ncareful, next request forgets it:     (0, None)\nwithout an index:                     Parallel Seq Scan 1082 pages of 8 KB\nwith an index that begins with tenant: Bitmap Heap Scan 404 pages of 8 KB"
+},
+"java": {
+"sha": "b7e050a44a161c6e",
+"out": "careless, request of tenant 7:        (400, 7)\ncareless, next request forgets it:    (400, 7) <- rows of tenant 7\ncareful, request of tenant 7:         (400, 7)\ncareful, next request forgets it:     (0, null)\nwithout an index:                     Parallel Seq Scan 1082 pages of 8 KB\nwith an index that begins with tenant: Bitmap Heap Scan 404 pages of 8 KB"
+},
+"javascript": {
+"sha": "27f9be9ee0e4d946",
+"out": "careless, request of tenant 7:        [ 400, 7 ]\ncareless, next request forgets it:    [ 400, 7 ] <- rows of tenant 7\ncareful, request of tenant 7:         [ 400, 7 ]\ncareful, next request forgets it:     [ 0, null ]\nwithout an index:                     Parallel Seq Scan 1082 pages of 8 KB\nwith an index that begins with tenant: Bitmap Heap Scan 404 pages of 8 KB"
+},
+"rust": {
+"sha": "a1b29ed60cb5bb47",
+"out": "careless, request of tenant 7:        (400, 7)\ncareless, next request forgets it:    (400, 7) <- rows of tenant 7\ncareful, request of tenant 7:         (400, 7)\ncareful, next request forgets it:     (0, None)\nwithout an index:                     Parallel Seq Scan 1082 pages of 8 KB\nwith an index that begins with tenant: Bitmap Heap Scan 404 pages of 8 KB"
+},
+"typescript": {
+"sha": "06c2c35b0989d45e",
+"out": "careless, request of tenant 7:        [ 400, 7 ]\ncareless, next request forgets it:    [ 400, 7 ] <- rows of tenant 7\ncareful, request of tenant 7:         [ 400, 7 ]\ncareful, next request forgets it:     [ 0, null ]\nwithout an index:                     Parallel Seq Scan 1082 pages of 8 KB\nwith an index that begins with tenant: Bitmap Heap Scan 404 pages of 8 KB"
+}
+},
+"quota": {
+"go": {
+"sha": "475453db8ad5e530",
+"out": "whale sends 60 requests at once: 40 served, the next answer: 429 try again in 0.1 s\nsmall, in the same moment:       [200, 200, 200, 200, 429 try again in 0.5 s]\nsmall, one second later:         [200, 200, 429 try again in 0.5 s]\nwhale starts four exports:       [started, started, started, waits]\nsmall starts one:                started\none of the whale is finished:    started\na worker died without a word:    waits | after its lease: started"
+},
+"java": {
+"sha": "30910e3298d5713e",
+"out": "whale sends 60 requests at once: 40 served, the next answer: 429 try again in 0.1 s\nsmall, in the same moment:       [200, 200, 200, 200, 429 try again in 0.5 s]\nsmall, one second later:         [200, 200, 429 try again in 0.5 s]\nwhale starts four exports:       [started, started, started, waits]\nsmall starts one:                started\none of the whale is finished:    started\na worker died without a word:    waits | after its lease: started"
+},
+"javascript": {
+"sha": "ea40ff6e009f9f43",
+"out": "whale sends 60 requests at once: 40 served, the next answer: 429 try again in 0.1 s\nsmall, in the same moment:       [ '200', '200', '200', '200', '429 try again in 0.5 s' ]\nsmall, one second later:         [ '200', '200', '429 try again in 0.5 s' ]\nwhale starts four exports:       [ 'started', 'started', 'started', 'waits' ]\nsmall starts one:                started\none of the whale is finished:    started\na worker died without a word:    waits | after its lease: started"
+},
+"rust": {
+"sha": "186e9fb6b73028bb",
+"out": "whale sends 60 requests at once: 40 served, the next answer: 429 try again in 0.1 s\nsmall, in the same moment:       [\"200\", \"200\", \"200\", \"200\", \"429 try again in 0.5 s\"]\nsmall, one second later:         [\"200\", \"200\", \"429 try again in 0.5 s\"]\nwhale starts four exports:       [\"started\", \"started\", \"started\", \"waits\"]\nsmall starts one:                started\none of the whale is finished:    started\na worker died without a word:    waits | after its lease: started"
+},
+"typescript": {
+"sha": "5313759f8ba0910c",
+"out": "whale sends 60 requests at once: 40 served, the next answer: 429 try again in 0.1 s\nsmall, in the same moment:       [ '200', '200', '200', '200', '429 try again in 0.5 s' ]\nsmall, one second later:         [ '200', '200', '429 try again in 0.5 s' ]\nwhale starts four exports:       [ 'started', 'started', 'started', 'waits' ]\nsmall starts one:                started\none of the whale is finished:    started\na worker died without a word:    waits | after its lease: started"
+}
+},
+"rls": {
+"go": {
+"sha": "9782ff6d4375dd1f",
+"out": "tenant 1 asks for everything: [(1, 1, 40), (1, 2, 70)]\ntenant 2 asks for everything: [(2, 1, 900)]\nno tenant set:                []\n1 changes invoices of 2:      0 rows changed\n1 writes a row for 2:         ERROR new row violates row-level security policy for table \"invoice\"\n1 writes without a tenant:    [(1, 3)]\n1 takes a coupon name of 2:   ERROR duplicate key value violates unique constraint \"coupon_pkey\"\nthe owner of the table:       4 rows\nthe owner after FORCE:        3 rows\na superuser:                  4 rows\na view made by a superuser:   4 rows\nthe view with the rights of the caller: 3 rows"
+},
+"java": {
+"sha": "6be900324696703f",
+"out": "tenant 1 asks for everything: [[1, 1, 40], [1, 2, 70]]\ntenant 2 asks for everything: [[2, 1, 900]]\nno tenant set:                []\n1 changes invoices of 2:      0 rows changed\n1 writes a row for 2:         ERROR new row violates row-level security policy for table \"invoice\"\n1 writes without a tenant:    [[1, 3]]\n1 takes a coupon name of 2:   ERROR duplicate key value violates unique constraint \"coupon_pkey\"\nthe owner of the table:       4 rows\nthe owner after FORCE:        3 rows\na superuser:                  4 rows\na view made by a superuser:   4 rows\nthe view with the rights of the caller: 3 rows"
+},
+"javascript": {
+"sha": "2685bf98d4645002",
+"out": "tenant 1 asks for everything: [ [ 1, 1, 40 ], [ 1, 2, 70 ] ]\ntenant 2 asks for everything: [ [ 2, 1, 900 ] ]\nno tenant set:                []\n1 changes invoices of 2:      0 rows changed\n1 writes a row for 2:         ERROR new row violates row-level security policy for table \"invoice\"\n1 writes without a tenant:    [ [ 1, 3 ] ]\n1 takes a coupon name of 2:   ERROR duplicate key value violates unique constraint \"coupon_pkey\"\nthe owner of the table:       4 rows\nthe owner after FORCE:        3 rows\na superuser:                  4 rows\na view made by a superuser:   4 rows\nthe view with the rights of the caller: 3 rows"
+},
+"rust": {
+"sha": "97575820a40fca89",
+"out": "tenant 1 asks for everything: [[\"1\", \"1\", \"40\"], [\"1\", \"2\", \"70\"]]\ntenant 2 asks for everything: [[\"2\", \"1\", \"900\"]]\nno tenant set:                []\n1 changes invoices of 2:      0 rows changed\n1 writes a row for 2:         ERROR new row violates row-level security policy for table \"invoice\"\n1 writes without a tenant:    [[\"1\", \"3\"]]\n1 takes a coupon name of 2:   ERROR duplicate key value violates unique constraint \"coupon_pkey\"\nthe owner of the table:       4 rows\nthe owner after FORCE:        3 rows\na superuser:                  4 rows\na view made by a superuser:   4 rows\nthe view with the rights of the caller: 3 rows"
+},
+"typescript": {
+"sha": "dc4d4dcf44038275",
+"out": "tenant 1 asks for everything: [ [ 1, 1, 40 ], [ 1, 2, 70 ] ]\ntenant 2 asks for everything: [ [ 2, 1, 900 ] ]\nno tenant set:                []\n1 changes invoices of 2:      0 rows changed\n1 writes a row for 2:         ERROR new row violates row-level security policy for table \"invoice\"\n1 writes without a tenant:    [ [ 1, 3 ] ]\n1 takes a coupon name of 2:   ERROR duplicate key value violates unique constraint \"coupon_pkey\"\nthe owner of the table:       4 rows\nthe owner after FORCE:        3 rows\na superuser:                  4 rows\na view made by a superuser:   4 rows\nthe view with the rights of the caller: 3 rows"
+}
+}
+}

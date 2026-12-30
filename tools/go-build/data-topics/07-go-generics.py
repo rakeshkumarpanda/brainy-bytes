@@ -12,7 +12,10 @@ chapter('go-generics')
 K = Kit()
 
 K.lesson('why', 'Why generics', f'''
-{talk('Before generics, if you wanted a Max function for ints and another for float64s and another for strings, you wrote it three times, or used any and lost type checking. Generics, added in Go 1.18, let you write the function once with a type parameter, a placeholder for a type written in square brackets. It is like a cookie cutter: one shape, and you choose the dough each time. The compiler still checks every call, so mistakes are caught before the program runs.')}
+<h3>One cutter for every dough</h3>
+<p>Somebody bakes stars. For the short pastry they have a star cutter. For the gingerbread they buy a second one, also a star, precisely the same size. For the marzipan a third. In the drawer there are now three identical cutters with three labels, &ldquo;Star, short pastry&rdquo;, &ldquo;Star, gingerbread&rdquo;, &ldquo;Star, marzipan&rdquo;. When one point bends, it has to be bent back on all three.</p>
+<p>This sounds stupid. But before 2022 it was everyday life in Go. If you wanted the larger of two numbers, you wrote <code>MaxInt</code>, <code>MaxFloat</code> and <code>MaxString</code>, three functions with the same content, only with a different type at the top.</p>
+<p>With generics you have one cutter. Which dough goes under it is said when you use it.</p>
 {gorun('max', """
 package main
 
@@ -47,11 +50,29 @@ func main() {
       16: 'var total T starts at the zero value of whatever T is.',
       24: 'Go infers T from the arguments: int, float64, then string.',
       26: 'You can also write the type argument yourself.'})}
+<h3>Reading the square brackets</h3>
+<p><code>func Max[T cmp.Ordered](a, b T) T</code>. T is a placeholder. It stands for a type that is not yet known. Behind it there is what must be true of it: it must be possible to put it in an order, so to ask with <code>&gt;</code> which one is larger.</p>
+<p>Then a and b are of the kind T, and so is the result. This is a promise. Whoever puts in two texts gets a text. Whoever wants to mix a number and a text gets a refusal.</p>
+<p>In the output there is 7, 2.5 and kiwi. Three calls, three types, one function. You did not have to say which type it is. Go looks at 3 and 7 and knows: int. &ldquo;kiwi&rdquo; is larger than &ldquo;apple&rdquo; because it comes later in the alphabet.</p>
+<p><code>Sum</code> lists directly what is allowed, <code>int | float64</code>. And look at <code>var total T</code>. For int it is 0, for float64 it is 0.0. The zero value again. Without it one would not even know with what to begin adding.</p>
+<p><code>Max[float64](3, 4.5)</code> says the type explicitly. This is necessary if Go cannot work it out or if you want it to be different.</p>
+<h3>Why not simply any</h3>
+<p>One could have written <code>any</code> for everything, &ldquo;everything fits&rdquo;. But two things of which one knows nothing cannot be compared. One would have to unpack them first. And if somebody hands in a number and a text, one only notices it when it is running, perhaps with a customer. With T the compiler notices it, with you, at your desk.</p>
+<h3>What it looks like in the call</h3>
+<p>You normally do not see that a function is generic. You write <code>Max(3, 7)</code>, as if it had only been built for whole numbers. All the effort lies with the one who wrote it. The one who uses it has nothing to do with the square brackets.</p>
+<p>A small stumbling block. <code>Max(3, 4.5)</code> works, as Go turns the 3 into a 3.0 because both are written directly. But if you have two variables, one an int and the other a float64, then it is refused. T can only be one thing. Then you have to convert one of them, <code>Max(float64(a), b)</code>. This is the same rule that you know from the chapter on basics. Go never converts secretly.</p>
+<p>By the way, for <code>max</code> and <code>min</code> you do not even need your own function. Since Go 1.21 both are built in. The program shows it because it is the shortest example with which one can understand all of it.</p>
 ''', kw=['generics', 'type parameter', 'Go 1.18', 'cmp.Ordered', 'type inference', 'type argument'])
 
 K.lesson('constraints', 'Constraints and type sets', f'''
-{talk('A constraint is an interface that describes which types a type parameter may be. any allows every type. comparable allows types you can compare with equals, which is what map keys need. cmp dot Ordered allows numbers and strings. A tilde before a type means any type whose underlying type is that one, so a type Celsius based on float64 is allowed by tilde float64. Pick different types in the animation and see which ones the compiler accepts.')}
+<h3>The height bar at the merry-go-round</h3>
+<p>At the fairground there is a bar in front of the big wheel: &ldquo;From 1.20 metres.&rdquo; Nobody asks your name or where you come from. One condition is checked, and whoever meets it may go in. At the children&rsquo;s merry-go-round there is a different bar. At the shooting range one has to be 18.</p>
+<p>The part behind T is such a bar. It says what a type has to be able to do so that it may go in.</p>
 {viz('gogen')}
+<h3>Who gets in</h3>
+<p>In the animation somebody calls <code>Max</code> with different types. Two whole numbers: the underlying type is int, int is in the set, it is allowed, 7 comes out.</p>
+<p>Take <code>Celsius</code>. This is a type of its own that somebody has built on a float64. On the bar it says <code>~float64</code>, with a small wavy line. This means: float64 and everything built on it. So it may go in. Without the wavy line it would be refused, although there is nothing but a number inside.</p>
+<p>Take bool. Is true larger than false? Go says that this is not a sensible question. Refused. And two slices? One cannot ask which is larger either. Refused, and you learn it before the program has even started.</p>
 {gorun('constraints', """
 package main
 
@@ -91,16 +112,29 @@ func main() {
       17: 'count has type T too, so sum / count is allowed. T(len(xs)) would also work.',
       19: 'comparable allows == and !=.',
       29: 'Average returns a Celsius, not a plain float64.'})}
+<h3>An average that stays a temperature</h3>
+<p><code>Average</code> accepts everything that is a Number, and that is a bar of your own with three types. Four days with 30, 32, 31 and 35 degrees. Together 128, divided by 4 is 32. The output says 32.</p>
+<p>What one does not see in the output: this 32 is a Celsius and not a naked number. If you now wanted to add it to a Fahrenheit, Go would stop you. In 1999 a space probe was lost at Mars because one team calculated in pounds and the other in newtons. It cost about 125 million dollars. Types that say what they mean are not pedantry.</p>
+<p><code>count</code> is of the kind T too. Otherwise one would be dividing a Celsius by a whole number, and this is not allowed.</p>
+<p><code>IndexOf</code> only wants to know whether two things are equal. For this <code>comparable</code> is enough. &ldquo;c&rdquo; is in place 2.</p>
 {table(['Constraint', 'Allows', 'From'], [
     ['<code>any</code>', 'every type', 'built in'],
     ['<code>comparable</code>', 'types that work with == and !=', 'built in'],
     ['<code>cmp.Ordered</code>', 'integers, floats and strings (with ~)', 'cmp package (Go 1.21)'],
     ['<code>~int | ~float64</code>', 'those underlying types', 'your own interface'],
     ['<code>interface{{ String() string }}</code>', 'types with that method', 'your own interface']])}
+<h3>Demand as little as possible</h3>
+<p>A bar that is higher than necessary keeps people out without a reason. If you only need <code>==</code>, do not demand Ordered. If you need nothing at all, because you are only passing things on, then take <code>any</code>. The question is always: what do I really do with T in this function?</p>
+<h3>Building a bar of your own</h3>
+<p>Say that you want to add up amounts of money, and in your program money is <code>type Cents int64</code>. You want a function <code>Total</code> that works for Cents and for normal int64. The bar is called <code>~int64</code>. If you forget the wavy line, then Cents stays outside, and the message reads: &ldquo;Cents does not satisfy int64 (possibly missing ~ for int64)&rdquo;. Go has already guessed what you have forgotten.</p>
+<p>A bar can also demand a method. If you write the types in one line of the interface and <code>Name() string</code> in the next, it means: something built on a whole number or a text that also has a name. You will hardly ever need this. But in the standard library you will meet such bars, and now you can read them.</p>
+<p>Such a set of types may only be used as a bar, by the way. You cannot create a variable of the type <code>Number</code>. It is not a thing. It is a condition.</p>
 ''', kw=['constraint', 'type set', '~', 'underlying type', 'comparable', 'any', 'union'])
 
 K.lesson('types', 'Generic types', f'''
-{talk('Types can have type parameters too. A Stack of T works for a stack of ints, a stack of strings, or a stack of anything, while staying fully typed. When you use the type you say which T you want, like Stack of int. Methods on a generic type use the same T. The standard library has generic helpers in slices, maps, cmp and sync, such as sync dot OnceValue and atomic dot Pointer.')}
+<h3>Stacking crates</h3>
+<p>There are crates that can be stacked. The way they are stacked is always the same: one on top, and one can only get at the top one. Whether there are apples or bottles in them does not matter. But an apple crate stays an apple crate. Nobody wants to reach into it in the dark and hold a bottle in their hand.</p>
+<p><code>Stack[T any]</code> is a pile for anything. As soon as you write <code>Stack[string]</code>, it is a pile for texts, and only for texts.</p>
 {gorun('stack', """
 package main
 
@@ -144,10 +178,22 @@ func main() {
       14: 'Returning the zero value of T when the stack is empty.',
       23: 'Two type parameters, each with its own constraint.',
       29: 'Stack[string] fixes T to string.'})}
+<h3>Two plates</h3>
+<p>plate 1 goes on it, plate 2 goes on it. <code>Pop</code> takes the top one, so plate 2, and one is left. The output says <code>plate 2 1</code>.</p>
+<p>And if the pile is empty? Then there is nothing to give back. But the function has promised a T. What does one take if one does not know what T is? <code>var zero T</code>, the zero value of whatever it is. And next to it a <code>false</code>, so that everybody knows that this was not a real plate. The pattern with the second value that you know from the map.</p>
+<p><code>Pair[K, V]</code> has two placeholders, one for the key and one for the value. In the program it is a text and a number, age and 9.</p>
+<h3>What there already is</h3>
+<p>You do not have to build much yourself. The packages <code>slices</code> and <code>maps</code> consist of generic functions. <code>sync.OnceValue</code> calculates something precisely once, no matter of what type. Look there before you write a cutter yourself. For a pile, by the way, a plain slice is mostly enough, as you saw in the table of the chapter on slices.</p>
+<h3>A set that everybody can read</h3>
+<p>In the chapter on maps a set was made from <code>map[string]struct{{}}</code>. It works, but anyone who sees <code>seen["red"] = struct{{}}{{}}</code> for the first time will frown. With a type of your own one can hide this.</p>
+<p><code>type Set[T comparable] map[T]struct{{}}</code>, and three small methods with it, Add, Has and Len. From then on it says <code>colours.Add("red")</code> and <code>colours.Has("blue")</code>. The placeholder has to be comparable, since it is going to be a key in a map. You know why this is so: a tag must be something of which one can say clearly whether two are equal.</p>
+<p>Twelve lines, written once, tested once, used for texts, for numbers and for points on a game board. This is about the size at which a generic type is a pleasure. If yours has 200 lines and four placeholders, then sleep on it.</p>
 ''', kw=['generic type', 'generic struct', 'Stack', 'Pair', 'zero value of T'])
 
 K.lesson('methods127', 'Generic methods (Go 1.27)', f'''
-{talk('Until Go 1.27 a method could only use the type parameters of its type. You could not write a Map method on a List of T that turns it into a List of some other type U. Go 1.27, released in August 2026, allows a method to declare its own type parameters. There is one rule to remember: interfaces cannot declare generic methods, so a generic method never counts towards satisfying an interface. The browser runner on this site does not support this new feature yet, so the output below comes from real Go 1.27.')}
+<h3>The machine that turns fruit into something else</h3>
+<p>A press in the village takes apples. In front apples go in, at the back juice comes out. In another year somebody wants to make vinegar out of it, or jelly. The input stays the same, the output is different each time.</p>
+<p>Until the summer of 2026 a method in Go could not do this. A list of T could have methods, but in them only T was allowed to occur. A <code>Map</code> that turns a list of texts into a list of numbers needs a second placeholder, and this was forbidden with methods. One had to write a loose function. Since Go 1.27 it is allowed.</p>
 {gorun('genmethod', """
 package main
 
@@ -183,25 +229,56 @@ func main() {
 """, {16: 'Go 1.27: the method Map declares its own type parameter U.',
       28: 'U is inferred as int from the function passed in.',
       29: 'Here U is string.'})}
+<h3>From names to lengths</h3>
+<p>In the list there are &ldquo;asha&rdquo; and &ldquo;ravi&rdquo;. <code>names.Map(...)</code> with a function that returns the length gives <code>[4 4]</code>. The list consisted of texts, the new one consists of numbers. With <code>strings.ToUpper</code> it is texts again, <code>[ASHA RAVI]</code>. U is recognised by Go from the function that you hand over.</p>
+<p>One can now read such chains from left to right. Take the names, turn them into this, keep only those. Before that one had to read from the inside out, as with brackets in maths.</p>
 {note('Your go.mod needs go 1.27 or newer to use generic methods.', 'tip')}
+<h3>The one limit</h3>
+<p>An interface may not demand such a method. &ldquo;Must be able to turn itself into anything&rdquo; cannot be put on a notice, since the compiler would not know how many versions it should prepare. So such a method is a convenience for people and never a reason for something to fit an interface.</p>
+<h3>Reading it out loud</h3>
+<p><code>func (l *List[T]) Map[U any](f func(T) U) *List[U]</code>. From left to right: this is a method of a list of T. It is called Map. It brings along a placeholder of its own, U, which can be anything. It takes a function that turns a T into a U. And it gives back a list of U.</p>
+<p>If you put in a function that counts the letters, then T is a text and U is a number, and the line reads: from a list of texts and a rule from text to number, a list of numbers is made. Say it to yourself with real types whenever such a line confuses you. With T = apple and U = juice it is only a sentence about a press.</p>
 ''', kw=['generic methods', 'Go 1.27', 'method type parameters', 'Map method'])
 
 K.lesson('when', 'When to use generics', f'''
-{talk('Generics are great for containers like stacks, queues, sets and trees, and for helpers that work on slices and maps of any type. They are not a replacement for interfaces. If what changes is the behaviour, such as different shapes computing their area differently, an interface is the right tool. A simple rule from the Go team: write the code with concrete types first, and reach for a type parameter when you find yourself writing the same code a second time for another type.')}
+<h3>Two different questions</h3>
+<p>Somebody has a parcel service. &ldquo;We carry everything, no matter what is in it.&rdquo; This is one kind of generality. The way of working is always the same, the content varies.</p>
+<p>Next door there is a theatre agency. &ldquo;We need somebody who performs.&rdquo; The singer sings, the magician does magic. The request is always the same, but what happens is different for each one.</p>
+<p>The parcel service is generics. The theatre agency is an interface.</p>
 {versus('Generics against interfaces', ['Question', 'Generics', 'Interfaces'], [
     ['What varies', 'The type of the data', 'The behaviour (methods)'],
     ['Checked', 'At compile time per call', 'At compile time, dispatched at run time'],
     ['Good for', 'Containers, slice and map helpers, Max, Map, Filter', 'Plugins, io.Reader, http.Handler, mocks'],
     ['Cost', 'Code may be specialised per type shape', 'A small indirect call']], 'Use generics for the same algorithm on many types. Use interfaces for many behaviours behind one method set.')}
+<h3>A test that nearly always works</h3>
+<p>Ask: does the function do precisely the same thing for each type? Finding the largest, turning round, storing on a pile, counting. Then a placeholder. Or does each type do something of its own, calculate its own area, save itself in its own way? Then an interface.</p>
+<p>And the most frequent answer is: neither. If you have only one type, write the function for this one type. The people who make Go advise: first write it normally. If you write the same thing a second time for another type, then consider it. Not before. Code with four placeholders in the brackets is read by nobody with joy.</p>
 {deep('how Go compiles generics', '<p>Go uses a mix called GC shape stenciling with dictionaries. Types with the same memory shape, for example all pointer types, share one compiled copy, and a hidden dictionary passes the type details. This keeps binaries small, at a small speed cost compared with fully specialised code.</p>')}
+<h3>Three small cases</h3>
+<p>A function is to turn round the order in a slice. For numbers, texts, orders. The same thing happens each time, no matter what is in it. Placeholder.</p>
+<p>A function is to print an invoice as a PDF, as a web page or as plain text. With each of the three something completely different happens. Interface with a method <code>Render</code>.</p>
+<p>A function is to calculate the postage for a parcel. There is one kind of parcel. Neither. Write <code>func Postage(p Parcel) Cents</code> and go and have lunch.</p>
+<p>If you catch yourself writing a type switch on T inside a generic function, &ldquo;if T is an int, then do this, otherwise that&rdquo;, then this is a clear sign. You wanted an interface.</p>
 ''', kw=['when to use generics', 'generics versus interfaces', 'GC shape stenciling', 'dictionaries'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>Call generic functions such as slices.Max and Max[T].</p>',
         '<p>Write functions and types with type parameters and constraints like any, comparable and cmp.Ordered.</p>',
         '<p>Type sets with ~, constraint interfaces, inference rules, generic methods in Go 1.27.</p>',
         '<p>Performance of shape stenciling, avoiding over abstraction, and designing generic library APIs that stay readable.</p>')}
 {grow('Use generic helpers.', 'Write generic code.', 'Know when not to.')}
+<h3>A second example: the label printer of the Kowalczyk brewery</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the Kowalczyk brewery in Wrocław there is a machine for labels. It was built for beer. Bottle in, label on, bottle out. When the family begins to make lemonade, old Mr Kowalczyk has a second machine built. It is the same, only on the side it says &ldquo;Lemonade&rdquo;. For the apple juice there comes a third.</p>
+<p>In the hall it gets cramped. Then a part breaks in all three, one after the other, since they are all the same. The mechanic, Jagoda, repairs the first on Monday, the second on Tuesday, and forgets the third. On Friday there are 800 bottles of apple juice with crooked labels.</p>
+<p>&ldquo;Why do you have three?&rdquo; she asks. &ldquo;Because one is beer and one is lemonade,&rdquo; says Mr Kowalczyk. &ldquo;Does the machine know that?&rdquo; He has never thought about it. She paints over the writing on the side. &ldquo;Bottle goes in here.&rdquo;</p>
+<p>On the first day somebody puts in a jar of gherkins. It falls over. Jagoda makes a stencil out of metal in front of the entrance. Whatever fits through it may go in. What is in it does not matter. The stencil is a little wider than a beer bottle, so that the new slim bottles that are made from the same mould fit through as well. The jar does not fit. It is turned away before it is on the belt, and not only when it is lying there in pieces.</p>
+<p>The daughter wants more. &ldquo;It should also be able to fill, and weigh, and pack.&rdquo; Jagoda draws it. The drawing has eleven stencils. &ldquo;Who is to operate this?&rdquo; she asks. The drawing is hanging in the toilet today.</p>
+<p>At the end of the belt there are two people who pack. The crates are stacked, always in the same way. A crate with beer is a crate with beer. In the beginning they had only written &ldquo;crate&rdquo; on it. In a restaurant 20 bottles of lemonade were opened at a beer tasting, and it became a very quiet evening.</p>
+<p>And then there is the tasting room, in which each kind is served in its own way. The dark beer is poured slowly, the wheat beer with a swirl, the lemonade with ice. &ldquo;Could we not have one machine for that too?&rdquo; asks Mr Kowalczyk, who has got a taste for it. &ldquo;No,&rdquo; says Jagoda. &ldquo;There each one does something different. You need people who know how theirs works. You only tell them, &rsquo;Pour, please.&rsquo;&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Generics make my program faster.&rdquo; Sometimes a bit, compared with any, since nothing has to be packed and unpacked. But it was not built for this. It was built so that you do not write the same thing three times and so that the compiler can go on helping you. If you use it for the speed, then measure it. In one of two cases you will be disappointed.</p>
 {task('filter', 'm', 'A generic Filter', '<p>Write <code>Filter[T any](xs []T, keep func(T) bool) []T</code>. The program should print <code>[2 4]</code> and <code>[go]</code>.</p>', """
 package main
 
@@ -233,6 +310,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'Filter'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Look in your kitchen for a cutter and for a theatre agency. The cutter: something that does the same with everything, a sieve for instance. The agency: something that everybody is asked to do and does in their own way, &ldquo;Lay the table, please&rdquo; with three different family members.</p>
+<p>Then say for each whether the bar is <code>any</code>, <code>comparable</code> or <code>cmp.Ordered</code>: turning a list round. Finding duplicates. Finding the smallest. The answers are any, comparable and Ordered.</p>
 {recap([
     '<b>Type parameters</b> in square brackets let one function or type work for many types, checked at compile time.',
     '<b>Constraints</b>: any, comparable, cmp.Ordered, unions with |, and ~ for underlying types.',

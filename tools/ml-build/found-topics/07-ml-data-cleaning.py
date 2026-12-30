@@ -171,11 +171,18 @@ print("all checks pass")
 ''')
 
 K.lesson('inspect', 'Load the data and look before you touch it', f'''
-{src('McKinney, Python for Data Analysis chapters 6 to 8 and 10, the pandas 3.0 user guide, the scikit-learn 1.8 imputation guide, Little and Rubin, Statistical Analysis with Missing Data chapter 1, and Tukey, Exploratory Data Analysis.')}
+<h3>The box from grandfather&rsquo;s cellar</h3>
+<p>After the death of an old man his grandchildren find a box in the cellar with recipes on slips of paper. They want to make a book out of them. At first it looks like an afternoon&rsquo;s work. Then they begin to read.</p>
+<p>On one slip it says &ldquo;flour, 500&rdquo;, on the next &ldquo;flour, one pound&rdquo;. One recipe is there three times, in slightly different handwriting. With one the lower half has been eaten by a mouse. One says &ldquo;salt: 40 g&rdquo;, and that is surely a mistake, since 4 was meant. And on a few there is only &ldquo;as always&rdquo;.</p>
+<p>Nobody would send this box to a printer as it is. But with data people do exactly this all the time. They throw it into a model as it comes, and are then surprised at what comes out.</p>
+<p>Data cleaning is the evening at the kitchen table with this box. You put everything in front of you, look at it, and decide slip by slip. And the first rule is: look first, touch later.</p>
 {wwh('<b>Data cleaning</b> means finding and fixing the problems in raw data: missing values, repeated rows, wrong types, messy text, impossible numbers and outliers. It starts with <b>inspecting</b> the data: its size, column types, missing counts and unusual values.',
      'A model learns whatever the data says, including its mistakes. "Garbage in, garbage out" is the first rule of machine learning. In real projects, cleaning and preparing data often takes more time than training the model.',
      'Load the file with pandas, then ask a fixed list of questions: how many rows and columns (shape), what type each column has (dtypes), how many values are missing (isna().sum()), are there repeated rows (duplicated()), and what values does each text column hold (unique()). Write down every problem before fixing anything.')}
 {run('inspect_data')}
+<p>Eight rows, and there is hardly anything that is not wrong with them. Go through the output slowly. The price has the type <code>str</code>, so text. A price is a number, so somewhere there must be something in it that is not one. In fact one row says &ldquo;unknown&rdquo;. This one word has turned the whole column into text.</p>
+<p>One size is missing. Two numbers of rooms are missing. One row is there twice. And the cities: six different ones, says the computer. A person sees three. <code>' mumbai '</code> with spaces before and after is a different city from <code>'Mumbai'</code> for the machine.</p>
+<p>And one thing is not in the output, although it is the worst of all. The flat with the number 7 has 2,000 square metres. There is no error message for that. It is a perfectly normal number. One only finds it if one looks at the smallest and the largest value of each column and asks: &ldquo;Can that be?&rdquo;</p>
 {table(['What the output shows', 'The problem', 'The fix (next lessons)'], [
     ['price has type str, not a number', 'One value is the word "unknown"', 'pd.to_numeric(errors="coerce")'],
     ['size_m2 has 1 missing, rooms has 2', 'Holes in the data', 'Drop or fill (impute)'],
@@ -184,14 +191,23 @@ K.lesson('inspect', 'Load the data and look before you touch it', f'''
     ['size_m2 of 2000 for a flat', 'Almost surely a typing mistake', 'Outlier check, then fix or remove']])}
 {note('pandas 3.0 stores text in a new string type, shown as <code>str</code>, instead of the old <code>object</code>. Older tutorials show object for text columns. Both work the same way for cleaning.', 'tip')}
 {scene('cooking with fresh ingredients', '<p>A chef checks every vegetable before cooking: throws out the rotten ones, washes the dirty ones and cuts them to the same size. Nobody blames the recipe when the ingredients were bad. Data cleaning is that check, and the model is the recipe.</p>')}
+{src('McKinney, Python for Data Analysis chapters 6 to 8 and 10, the pandas 3.0 user guide, the scikit-learn 1.8 imputation guide, Little and Rubin, Statistical Analysis with Missing Data chapter 1, and Tukey, Exploratory Data Analysis.')}
 ''', kw=['data cleaning', 'inspect data', 'shape', 'dtypes', 'isna', 'duplicated', 'unique', 'read_csv', 'garbage in garbage out'])
 
 K.lesson('missing', 'Missing values: drop or fill', f'''
-{viz('mlimpute')}
+<h3>An empty box on the form</h3>
+<p>At a doctor&rsquo;s reception people fill in a form. With some of them the line for &ldquo;How much alcohol do you drink per week?&rdquo; stays empty.</p>
+<p>What does this empty line mean? Perhaps the patient overlooked it. Perhaps they do not drink and thought that one could skip it. Perhaps they drink a lot and do not want to say so. It is the same white space in all three cases, and in the third it is a message.</p>
+<p>So before you fill holes, ask why they are there. If a sensor simply failed for a moment, then the hole says nothing, and you can fill it without worrying. If people with a high income are less inclined to give it, then the hole says something about the income, and the average of the others is certainly wrong.</p>
 {wwh('A <b>missing value</b> is a hole in the table, shown by pandas as NaN (or None, or NaT for dates). You can <b>drop</b> rows or columns with holes, or <b>impute</b> (fill) them with a sensible value such as the mean, the median or the most common value.',
      'Most scikit-learn models refuse to train on NaN. Dropping is simple but throws away good information in the other columns: in the program below, dropping keeps only 3 of 6 rows. Filling keeps every row.',
      'For numbers use the median (safe with outliers) or the mean. For categories use the mode. Add a 0 or 1 column that says "this value was missing", because missingness itself can carry information. Compute the fill value on the training rows only, then use that same value for the test rows.')}
+{viz('mlimpute')}
+<p>In the animation you type in a column, with a question mark for each hole. Choose the mean, and then the median. With the 90 in the column the mean is pulled upwards. Then take a column with many holes and watch the spread. It shrinks. If one fills half of all the holes with the same number, everybody looks more alike than they are.</p>
 {run('fill_missing')}
+<p>Simply deleting all rows with holes sounds clean. Here six rows then turn into three. Half of the data is gone, on account of three little holes.</p>
+<p>So the program does it differently. First it writes a new column: <code>age_was_missing</code>. Only then does it fill. This is a small trick with a big effect. The hole is filled, but the information that there was one has not been lost. If the empty box on the form was a message, then the model can still read it.</p>
+<p>The age gets the median, 32. The city gets the most frequent one, Delhi. The last line does the same with the ready-made tool and the mean. 32.25.</p>
 {table(['Why the value is missing', 'Name', 'Example', 'What to do'], [
     ['Pure chance', 'MCAR (missing completely at random)', 'A sensor glitch loses some readings', 'Dropping or simple filling is fine'],
     ['Depends on other columns you have', 'MAR (missing at random)', 'Older people skip the "app usage" question', 'Fill using the other columns (KNN or iterative imputer)'],
@@ -200,10 +216,15 @@ K.lesson('missing', 'Missing values: drop or fill', f'''
 ''', kw=['missing values', 'NaN', 'dropna', 'fillna', 'imputation', 'SimpleImputer', 'missing indicator', 'MCAR', 'MAR', 'MNAR'])
 
 K.lesson('types', 'Fix types, text, dates and duplicates', f'''
+<h3>The same street, written in five ways</h3>
+<p>A parcel delivery service has a list of addresses. &ldquo;Main Street 5&rdquo;, &ldquo;Main St. 5&rdquo;, &ldquo;main street 5&rdquo;, &ldquo; Main Street 5&rdquo;, &ldquo;Mainstreet 5&rdquo;. Every postman knows at once that these are the same house. A computer sees five houses with one parcel each.</p>
+<p>This is the most tedious and the most rewarding part of cleaning. Tedious because one has to look. Rewarding because it nearly always helps. A model that sees &ldquo;Delhi&rdquo; three times under three names has to learn three times what it could learn once.</p>
 {wwh('Raw columns often have the wrong <b>type</b> (numbers stored as text), <b>messy text</b> (extra spaces, mixed case, different names for the same thing), dates stored as plain strings, and <b>duplicate</b> rows.',
      'A model sees "Delhi", " delhi" and "DELHI" as three different cities, and a price stored as text cannot be averaged at all. Duplicate rows count some examples twice and can leak the same row into both the training and the test set.',
      'Use the .str methods to strip spaces and fix case, replace to merge synonyms ("Bombay" into "mumbai"), pd.to_numeric and pd.to_datetime with errors="coerce" to turn bad values into NaN instead of crashing, and drop_duplicates to remove repeated rows.')}
 {run('fix_types_text')}
+<p>Two short commands, <code>strip</code> for the spaces at the edge and <code>lower</code> for the small letters, and three Delhis turn into one. Bombay needs more. No rule in the world knows that Bombay and Mumbai are the same city. Somebody has to know that and write it down. That is what <code>replace</code> with a small dictionary is there for.</p>
+<p>Then the numbers. <code>errors="coerce"</code> says: &ldquo;If you cannot make a number out of it, then make a hole.&rdquo; The &ldquo;unknown&rdquo; becomes <code>NaN</code>. And with the dates there is a trap that one easily reads over: 30 February. This day does not exist. It becomes <code>NaT</code>, the hole for dates.</p>
 {table(['Problem', 'pandas tool', 'Example'], [
     ['Extra spaces', 'str.strip()', '" Delhi " to "Delhi"'],
     ['Mixed case', 'str.lower(), str.title()', '"DELHI" to "delhi"'],
@@ -213,35 +234,57 @@ K.lesson('types', 'Fix types, text, dates and duplicates', f'''
     ['Repeated rows', 'drop_duplicates(subset=...)', 'Keep the first copy'],
     ['Wrong integer type', 'astype(int)', 'After all holes are filled']])}
 {note('errors="coerce" hides problems quietly. After using it, count the new NaN values and look at the original text of those rows, so you know what you turned into missing values.', 'tip')}
+<p>The note is worth reading twice. The command turns everything that it does not understand into a hole, and says nothing about it. If somebody writes the prices with a comma instead of a point, then the whole column may be empty afterwards, and the program goes on running quite cheerfully. So count the holes before and after. If there are suddenly many more, look at the original text.</p>
 ''', kw=['data types', 'astype', 'to_numeric', 'to_datetime', 'errors coerce', 'str strip', 'str lower', 'replace', 'drop_duplicates'])
 
 K.lesson('outliers', 'Outliers: find them, then decide', f'''
+<h3>The man in the lift</h3>
+<p>Ten people are standing in a lift. On average they have a normal income. The door opens and a billionaire gets in. Now everybody in the lift is a multimillionaire, on average.</p>
+<p>Nobody has become richer. Only the average has gone mad. This is the effect that a single extreme value has, and that is why one has to look for them.</p>
+<p>But the billionaire is real. He is not a typing mistake. And this is the actual question with every outlier: is it an error, or is it the most interesting thing in the whole table? A flat with 2,000 square metres is probably an error. A payment of 9,000 euros on a card with which otherwise only bread is bought is what one is looking for.</p>
 {viz('mliqr')}
+<p>The animation shows the most usual rule. All the values are sorted. The middle half gets a box. Then one puts up a fence on the left and on the right, one and a half box widths away. Whoever is standing outside the fence is conspicuous. Make the fences wider with the control, and see how few remain. Then type in your own numbers.</p>
 {wwh('An <b>outlier</b> is a value far away from the rest. The <b>IQR rule</b> flags values below Q1 &minus; 1.5 IQR or above Q3 + 1.5 IQR, where the IQR is the width of the middle half of the data. The <b>z score rule</b> flags values more than 3 standard deviations from the mean.',
      'Outliers can be mistakes (a 2,000 m<sup>2</sup> flat) that pull a linear model badly off course, or real rare events (fraud, a machine about to fail) that are exactly what you want to find. Either way you must know they are there.',
      'Compute the quartiles, the IQR and the fences, and list the values outside them. Then look at each one. Fix or remove clear mistakes. For real but extreme values, keep them, clip them to the fences (winsorising), use a log transform, or use a robust model such as a tree.')}
 {run('find_outliers')}
+<p>Here two rules are competing, and the well-known one loses. The z rule says: whatever is more than three standard deviations from the mean is conspicuous. The 150 is at 2.97. Just under it. It is not reported.</p>
+<p>How can that be, when anybody sees at first glance that it does not belong there? Because it has hidden itself. It has pulled the mean up from 40 to 50.7, and it has blown up the standard deviation. The ruler with which it is being measured was bent by itself. As if a thief were allowed to help draw the wanted poster.</p>
+<p>The rule with the box does not fall for that. It looks at the quarter marks, and whether the largest value is 60 or 150 or a million does not matter to them at all.</p>
 {note('The z score rule missed the 150 in the program: z = 2.97, just under 3. The outlier itself raised the mean and the standard deviation, which hid it. This is called <b>masking</b>. The IQR rule uses quartiles, which one extreme value cannot move, so it is more robust.', 'exam')}
 {fxs(fx('IQR fences', 'low = Q1 &minus; 1.5 &times; IQR, high = Q3 + 1.5 &times; IQR, IQR = Q3 &minus; Q1', 'Tukey’s box plot rule. Use 3 instead of 1.5 for far outliers.', key=True),
      fx('z score', 'z = (x &minus; mean) / std', 'Flag |z| &gt; 3. Easily fooled by the outliers themselves.', key=True),
      fx('Robust z score', 'z = 0.6745 (x &minus; median) / MAD', 'MAD is the median of |x &minus; median|. Flag |z| &gt; 3.5.'))}
+<p>The last line shows a third way out, between deleting and leaving: clipping. The 150 becomes 56.5. The person stays in the table and is still the highest, but no longer pulls everything towards them.</p>
 ''', kw=['outlier', 'IQR', 'quartile', 'box plot', 'z score', 'masking', 'winsorising', 'clip', 'robust statistics', 'MAD'])
 
 K.lesson('combine', 'Combine and reshape tables', f'''
+<h3>The guest list and the seating plan</h3>
+<p>At a wedding there are two lists. One has the names of the guests and their numbers. The other has the presents: number of the guest and what they gave. If you want to write thank you letters, you have to put the two together.</p>
+<p>And at once the questions begin. What about guests who gave nothing? What about presents that have a number that does not exist on the guest list? What about an aunt who gave two things?</p>
 {wwh('Data often lives in several tables. <b>merge</b> joins two tables on a shared key, like SQL JOIN. <b>melt</b> turns wide tables (one column per subject) into long tables (one row per student and subject), and <b>pivot</b> turns them back.',
      'A model needs one row per example with all its features. Customer details and their orders are in different tables, so you join them. Many plotting and grouping tools want long data, while models want wide data, so you reshape.',
      'Pick the key column and the join type. An inner join keeps only keys found in both tables. A left join keeps every row of the left table and fills NaN where the right table has no match. After a merge, always check the row count, because a key that repeats multiplies rows.')}
 {run('merge_reshape')}
+<p>The inner join only takes what is found in both lists. Three rows. Ravi has disappeared, he ordered nothing. The order with the number 13 has disappeared too, because nobody knows a customer number 4. And nobody has said anything about it.</p>
+<p>The left join keeps all the customers. Ravi is there, with a hole. Asha is there twice, since she has two orders. If you now count the rows and say &ldquo;we have four customers&rdquo;, you have made a mistake that happens in real companies every week.</p>
+<p>So make it a habit: write down the number of rows before every join and after it. If it changes in a way that you cannot explain, stop.</p>
 {table(['Join', 'Keeps', 'In the program'], [
     ['inner', 'Only keys in both tables', '3 rows: customer 4 has no name and Ravi has no order'],
     ['left', 'Every left row', '4 rows: Ravi appears with NaN order'],
     ['right', 'Every right row', 'Would keep the order from customer 4'],
     ['outer', 'Every key from both', 'Ravi and customer 4 both appear']])}
 {note('Asha has two orders, so she appears twice after the join. If you wanted one row per customer, group the orders first (for example total amount per customer) and then merge. Use merge(..., validate="one_to_one") to make pandas check this for you.', 'tip')}
+<p>The second half of the program is about shape. The school report has one column per subject, <code>wide</code>. That is pleasant to read. For many calculations one would like it the other way round, one row per pupil and subject, <code>long</code>. <code>melt</code> lays the table flat, <code>pivot</code> sets it up again. It is still the same information.</p>
 ''', kw=['merge', 'join', 'inner join', 'left join', 'melt', 'pivot', 'wide and long data', 'key'])
 
 K.lesson('smart', 'Smarter filling compared', f'''
+<h3>Asking the neighbours</h3>
+<p>In one street a house number is missing on the plan. You could write down the average of all the house numbers in the town. That would be silly. You look to the left and to the right, 14 and 18, and write 16.</p>
+<p>With holes in tables it is just the same. The mean of the column is the average of the town. Better are the neighbours: which rows are most similar to this one in all the other columns?</p>
 {run('knn_vs_mean')}
+<p>Sixty flats, and for twelve of them the program hides the price. It knows the truth and can therefore check it. The mean is off by 23.75 on average, since it gives a small room and a penthouse the same price. The three most similar flats lead to a result that is only off by 4.09.</p>
+<p>And copy this way of testing. If you want to know which way of filling is good for your data, then hide a few values that you know, have them filled, and compare. Nobody has to argue about it.</p>
 {versus('Ways to handle missing values', ['', 'Drop rows', 'Mean or median fill', 'KNN imputer', 'Iterative imputer', 'Model handles NaN'], [
     ['Idea', 'Remove rows with holes', 'One number for every hole', 'Average of the k most similar rows', 'Predict each column from the others, repeat', 'Trees learn which way NaN goes'],
     ['Keeps rows', 'No', 'Yes', 'Yes', 'Yes', 'Yes'],
@@ -253,10 +296,16 @@ K.lesson('smart', 'Smarter filling compared', f'''
 ''', kw=['KNN imputer', 'IterativeImputer', 'mean imputation', 'HistGradientBoosting missing values', 'imputation comparison'])
 
 K.lesson('pipeline', 'A cleaning function you can trust', f'''
+<h3>Not again by hand next Monday</h3>
+<p>The grandchildren finish the recipe box after three evenings. Then an uncle rings: &ldquo;I&rsquo;ve found another box.&rdquo;</p>
+<p>If they have noted down how they did it, a pound is 500 grams, &ldquo;as always&rdquo; means 180 degrees, then the second box is a matter of one hour. If they decided everything by feeling, they will start from the beginning. And this time they will decide a few things differently without noticing.</p>
 {wwh('Put all the cleaning steps into one <b>function</b> that takes raw data and returns clean data, and finish it with <b>checks</b> (assert statements) that fail loudly if something is still wrong.',
      'New data arrives every week. If the cleaning lives in scattered notebook cells, someone will forget a step and the model will quietly get worse. A function gives the same result every time, and checks catch new kinds of mess the moment they appear.',
      'Write the steps in a fixed order: drop duplicates, fix text, fix types, mark impossible values as missing, fill holes, set final types. Then assert the rules your data must follow: ids are unique, nothing is missing, values sit in sensible ranges.')}
 {run('clean_function')}
+<p>All the steps are in a single function. Raw in at the front, clean out at the back. Next month a new file comes, and one line is enough.</p>
+<p>See how it fills the holes: not with the mean of all the flats but with the median of the same city. The missing size in Delhi becomes 80. And the 2,000 square metres are first turned into a hole and then filled like any other.</p>
+<p>The best part is at the end, the three <code>assert</code> lines. They say: &ldquo;I swear that each number occurs only once, that there are no more holes, and that no flat is smaller than 10 or larger than 1,000 square metres.&rdquo; If one of them is not true, the program stops with a bang. That sounds unpleasant, and it is a gift. The worst mistakes are the ones that say nothing.</p>
 {steps('The cleaning checklist', [
     'Inspect: shape, dtypes, isna().sum(), duplicated().sum(), unique values of text columns, describe().',
     'Remove exact duplicates, then fix text (strip, case, synonyms).',
@@ -268,6 +317,7 @@ K.lesson('pipeline', 'A cleaning function you can trust', f'''
 ''', kw=['cleaning function', 'assert', 'data validation', 'reproducible cleaning', 'groupby transform', 'checklist'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Quantile position (pandas linear method)', 'position = (n &minus; 1) &times; q, then interpolate between the two nearest sorted values', 'Q1 is q = 0.25, the median q = 0.5, Q3 q = 0.75.', key=True),
      fx('IQR fences', 'Q1 &minus; 1.5 IQR and Q3 + 1.5 IQR', 'Values outside are outliers.', key=True),
      fx('Mean after mean filling', 'mean stays the same, variance shrinks by the factor (n<sub>known</sub> &minus; 1)/(n &minus; 1) or so', 'Every filled value sits exactly at the mean, adding no spread.', key=True),
@@ -278,15 +328,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Q3 position = 9 &times; 0.75 = 6.75, so Q3 = 43 + 0.75 &times; (45 &minus; 43) = 44.5.',
     eq('IQR = 8, fences = 36.5 &minus; 12 = 24.5 and 44.5 + 12 = 56.5'),
     'Only 150 is above 56.5, so it is the only outlier. This matches the program.'])}
+<p>This calculation with the quarter marks looks awkward because position 2.25 does not exist. One goes a quarter of the way from the third to the fourth value. It is like the question of who is standing a quarter of the way between two people. Nobody. So one takes a height in between.</p>
 {deep('Why single imputation makes models too confident', '<p>Filling a hole with one value treats a guess as if it were measured, so the variance of the column and the standard errors of anything estimated from it come out too small. Multiple imputation (Rubin, 1987) fills each hole several times with random draws from a model, analyses each completed dataset, and combines the results so the uncertainty of the guesses is included. scikit-learn’s IterativeImputer with sample_posterior=True can produce such draws.</p>')}
+<h3>A second example: the honey of Veszprém</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the hills near Veszprém forty beekeepers supply a small cooperative. Everybody enters into a shared table how many kilograms each hive gave. Réka is to find out from it whether hives next to lime trees give more than hives next to acacias.</p>
+<p>The first evaluation says: lime trees, by far, almost double. Réka is pleased for about a minute. Then she looks at the largest values. One hive has 310 kilograms. The others are between 15 and 40. She rings up. Old Mr Barna laughs. He enters his whole harvest in one row, he has eight hives, &ldquo;adding them up is less writing&rdquo;. Three more do the same.</p>
+<p>She does not delete these rows. She asks how many hives there are and divides.</p>
+<p>Then the zeros. Twenty-two hives have 0 kilograms. She already wants to treat them as holes. To be on the safe side she asks once more. With fourteen of them 0 really means zero, the colony died in winter. With eight it means &ldquo;not harvested yet&rdquo;. That is the same digit for two completely different things. She makes a new column out of it, &ldquo;colony alive, yes or no&rdquo;, and turns the other eight into proper holes.</p>
+<p>And finally the trees. &ldquo;Lime&rdquo;, &ldquo;lime tree&rdquo;, &ldquo;linden&rdquo;, &ldquo;Lime+acacia&rdquo;, &ldquo;wood&rdquo;. For &ldquo;wood&rdquo; she gives up and writes &ldquo;unknown&rdquo;, instead of guessing.</p>
+<p>After all this the second evaluation says: lime trees have an advantage of about 10 per cent, and it is so small that it could be chance. That is less exciting than double. The cooperative had already been thinking about moving sixty hives. They do not do it now. And from the next season the table has a new column, &ldquo;number of hives in this row&rdquo;.</p>
+<p>Four days of cleaning, ten minutes of evaluation. Réka says that she got to know the beekeepers in those four days.</p>
+<h3>A wrong belief: with enough data the errors cancel each other out</h3>
+<p>One often hears this, and with one kind of error it is true. If forty people weigh a little too much or a little too little by chance, that evens itself out in the average. But most errors in tables are not chance. They all go in the same direction. All the rows of Mr Barna were too large. All the sensors of one manufacturer show two degrees too much. If one adds more of the same data, one is not less wrong. One is wrong with more conviction.</p>
 ''', kw=['quantile', 'IQR', 'fences', 'variance shrink', 'multiple imputation', 'z score'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From wiping up to asking</h3>
 {ladder(
     '<p>Real data has holes, repeats, typing mistakes and strange values. Look at the data first, then fix each problem, and check the result.</p>',
     '<p>Inspect with shape, dtypes, isna and duplicated. Drop or fill missing values with mean, median or mode plus a missing flag, fix text and types with .str, to_numeric and to_datetime, find outliers with the IQR rule, and join tables with merge.</p>',
     '<p>Know MCAR, MAR and MNAR, use KNN or iterative imputers and models that accept NaN, avoid leakage by fitting imputers inside a Pipeline, use robust outlier rules, and write a validated cleaning function.</p>',
     '<p>Use multiple imputation for honest uncertainty, model the missingness mechanism, build data contracts and schema checks (for example with pandera or Great Expectations) into production pipelines, and monitor data quality over time (MLOps 1.3).</p>')}
+<p>A beginner deletes what is in the way. Somebody with more experience fills it sensibly. A professional writes it into a function with checks, so that it holds next month too. And the best ones pick up the telephone and ask the person who made the table. No method in this chapter is as good as this call.</p>
 {grow('Load a CSV, find missing values and duplicates, and fill holes with the median.',
       'Clean text, types and dates, flag outliers with the IQR rule, and merge tables safely.',
       'Pick an imputation method from the missingness mechanism and turn cleaning into a tested, validated pipeline.')}
@@ -351,6 +415,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>LeetCode has a pandas track (
          kw=['LeetCode', 'pandas', '30 Days of Pandas', 'drop_duplicates', 'dropna', 'fillna', 'melt', 'isin'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Look first, then touch. An empty box can be a message, so write down that it was empty. The mean lets itself be led astray by one billionaire, the median does not. Count the rows before and after every join. And put everything in a function that swears at the end that it is all right.</p>
 {recap([
     '<b>Inspect first</b>: shape, dtypes, isna().sum(), duplicated().sum(), unique values, describe().',
     '<b>Missing values</b>: drop, or fill with median (numbers) or mode (categories), and add a missing flag. Learn fill values on training data only.',
@@ -361,6 +427,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'KNN and iterative imputers use the other columns and usually beat a single fill value.',
     'Wrap cleaning in a function and finish with assert checks.'],
     'Foundations 3.2 turns clean data into good features: encoding categories, scaling, new features and feature selection.')}
+<p>Something for today: open the contacts in your telephone and look at them as if they were a table. How many people are in there twice. How many have only a first name. Which number belongs to somebody whom you do not know any more. Write down three rules with which you would clean it up. Then think about for which of the three you would have to ask somebody.</p>
 {files('Three tasks: count missing values per column, fill holes with the median, and find outliers with the IQR rule.')}
 ''', kw=['summary', 'recap'])
 

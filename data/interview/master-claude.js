@@ -358,8 +358,8 @@ IQ_SETS["master-claude"] = {
    "lv": "m",
    "q": "How do you choose between Haiku, Sonnet, Opus and Fable?",
    "hint": "Volume and difficulty.",
-   "answer": "Start with Sonnet 5.5 for most apps. Move simple, high volume steps such as classification and extraction to Haiku 5.5, and the hardest reasoning or long agent work to Opus 5.5 or Fable 5.1. Decide with your own eval examples, not by feel.",
-   "explain": "<p>Prices per million tokens in and out: Haiku 5.5 $0.10 and $0.50 (prompts up to 100K tokens), Sonnet 5.5 $2 and $10, Opus 5.5 $4 and $20, Fable 5.1 $10 and $50.</p>"
+   "answer": "Start with Sonnet 5.6 for most apps. Move simple, high volume steps such as classification and extraction to Haiku 5.5, and the hardest reasoning or long agent work to Opus 5.6 or Fable 5.2. Decide with your own eval examples, not by feel.",
+   "explain": "<p>Prices per million tokens in and out: Haiku 5.5 $0.10 and $0.50 (prompts up to 100K tokens), Sonnet 5.6 $2 and $10, Opus 5.6 $4 and $20, Fable 5.2 $8 and $40.</p>"
   },
   {
    "id": "cost-output",
@@ -393,7 +393,7 @@ IQ_SETS["master-claude"] = {
    "lv": "h",
    "q": "When does prompt caching help, and how do you turn it on?",
    "hint": "A long prefix you send again and again.",
-   "answer": "It helps when a large, stable prefix such as a system prompt, a policy document or tool definitions is sent with many requests. Add cache_control: {\"type\": \"ephemeral\"} on the last block of that prefix. Later requests within the cache lifetime read it at a fraction of the input price, for example $0.20 per million instead of $4 on Opus 5.5.",
+   "answer": "It helps when a large, stable prefix such as a system prompt, a policy document or tool definitions is sent with many requests. Add cache_control: {\"type\": \"ephemeral\"} on the last block of that prefix. Later requests within the cache lifetime read it at a fraction of the input price, for example $0.20 per million instead of $4 on Opus 5.6.",
    "explain": "<p>Keep the cached part identical and put changing content after it, or the cache is missed. Check usage.cache_read_input_tokens to confirm hits.</p>"
   },
   {

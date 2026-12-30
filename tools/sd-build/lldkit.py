@@ -19,6 +19,8 @@ import sdkit
 from pykit import show, STATE
 
 NAMES = {'python': 'Python', 'java': 'Java', 'javascript': 'JavaScript', 'typescript': 'TypeScript'}
+# what every four() program prints, for its Go and Rust versions in langs/<slug>/ (see langkit.py): {slug: {key: output}}
+FOUR = {}
 EXT = {'python': 'py', 'java': 'java', 'javascript': 'js', 'typescript': 'ts'}
 RUN = {'python': 'python3 {f}', 'java': 'java {f}', 'javascript': 'node {f}', 'typescript': 'node {f}'}
 
@@ -43,7 +45,7 @@ def four(key, title, srcs, notes=None):
     slug = STATE['slug']
     if set(srcs) != set(NAMES):
         raise SystemExit(f'four {key}: give all of {sorted(NAMES)}')
-    out, tabs, panes, links = None, '', '', ''
+    out, tabs, panes = None, '', ''
     folder = os.path.join(sdkit.ROOT, 'content', 'system-design', 'files', slug)
     os.makedirs(folder, exist_ok=True)
     for i, lang in enumerate(NAMES):
@@ -62,6 +64,22 @@ def four(key, title, srcs, notes=None):
         panes += (f'<div class="ld-p" data-ld="{lang}"{" hidden" if i else ""}>{show(name, src, n, NAMES[lang])}'
                   f'<div class="py-dlrow"><a class="py-dl" href="./files/{slug}/{name}" download>Download this program (.{EXT[lang]})</a>'
                   f'<span>Run it with <code>{RUN[lang].format(f=name)}</code>.</span></div></div>')
+    import langkit
+    FOUR.setdefault(slug, {})[key] = out
+    done = langkit.results(slug).get(key, {})
+    for lang in ('go', 'rust'):
+        path = langkit.files(slug)[0].get((key, lang))
+        if not path or done.get(lang, {}).get('sha') != langkit.sha(open(path, encoding='utf-8').read()):
+            continue
+        p = langkit.parse(open(path, encoding='utf-8').read())
+        name = f'{key}.{langkit.EXT[lang]}'
+        inst, run = langkit.howto(lang, name, p['src'])
+        open(os.path.join(folder, name), 'w', encoding='utf-8').write(
+            f'// Program "{key}" in {langkit.LANGS[lang]}, from the Brainy Bytes System Design subject.\n\n{p["src"]}\n')
+        tabs += f'<button type="button" class="ld-t" data-ld="{lang}">{langkit.LANGS[lang]}</button>'
+        panes += (f'<div class="ld-p" data-ld="{lang}" hidden>{show(name, p["src"], dict(p["notes"]), langkit.LANGS[lang])}'
+                  f'<div class="py-dlrow"><a class="py-dl" href="./files/{slug}/{name}" download>Download this program (.{langkit.EXT[lang]})</a>'
+                  f'<span>{inst} {run}</span></div></div>')
     return (f'<div class="ladder sd-four"><div class="ld-h">{title}</div><div class="ld-tabs" role="tablist">{tabs}</div>{panes}</div>'
-            f'<div class="sd-out"><b>Output (all four programs ran when this page was built, and each printed exactly this)</b>'
+            f'<div class="sd-out"><b>Output (the programs in all the languages above really ran, and each printed exactly this)</b>'
             f'<pre>{_h.escape(out)}</pre></div>')

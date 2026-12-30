@@ -156,7 +156,9 @@ fn main() {
 ''')
 
 K.lesson('crates', 'Packages, crates and Cargo', f'''
-{talk('As programs grow, you split them into parts. Rust has a few words for the parts. A crate is the smallest unit the compiler builds: either a binary crate, a program with a main function, or a library crate, code for other programs to use. A package is a folder with a Cargo dot toml file that holds one or more crates. Cargo looks for src main dot rs for a binary and src lib dot rs for a library. Those files are called crate roots.')}
+<h3>The moving boxes</h3>
+<p>When people move for the first time, they throw everything into boxes as it comes. In the new flat they open the third box looking for the tin opener and find a boot, two books and a lamp. When they move for the second time, they write &ldquo;Kitchen 1&rdquo; on it and put only kitchen things in.</p>
+<p>A program with 100 lines fits into one single box. With 1,000 you begin to search. With 10,000 nobody finds anything any more unless somebody has sorted it. Rust gives you three sizes of container for this, and the names are a little unusual.</p>
 {table(['Word', 'What it is', 'Example'], [
     ['Package', 'A Cargo.toml plus its crates', 'The restaurant folder'],
     ['Crate', 'One unit the compiler builds', 'restaurant (library) and restaurant (binary)'],
@@ -164,45 +166,94 @@ K.lesson('crates', 'Packages, crates and Cargo', f'''
     ['Module', 'A named group of items inside a crate', 'front_of_house, hosting'],
     ['Path', 'The name of an item, step by step', 'crate::front_of_house::hosting'],
 ])}
+<h3>Package, crate, module</h3>
+<p>A package is the lorry. It has a freight list, the file <code>Cargo.toml</code>, and everything travels together.</p>
+<p>A crate is a box on the lorry. For the compiler this is the unit: it always translates one whole crate. There are two sorts. A binary crate becomes a program that one can start, and it has a <code>main</code>. A library crate becomes a collection of tools that others can use, and has none.</p>
+<p>A module is a compartment in the box. It exists only so that people can find their way around. For the compiler you could just as well throw everything together.</p>
+<p>And a path is the description of the way there: lorry, box, compartment, thing.</p>
 {steps('Rules Cargo follows', [
     'A package can have at most one library crate.',
     'It can have any number of binary crates. Extra ones go in <code>src/bin/</code>, one file each.',
     'It must have at least one crate.',
     '<code>cargo new name</code> makes a binary package, <code>cargo new --lib name</code> a library.',
 ])}
+<h3>Why at most one library</h3>
+<p>These rules look arbitrary. The thought behind them: if somebody writes <code>rand = "0.9"</code>, then they want to get one thing and not have to choose from three. So a package offers at most one library to the outside. Programs, on the other hand, may be several, for example a server and next to it a small tool for tidying up, and both use the same library.</p>
+<p>This gives you a good structure for almost every project. Put what the program can do into the library, <code>src/lib.rs</code>. Leave in <code>src/main.rs</code> only what is needed for starting: read the command line, call the library, print the result. Then you can test everything without starting the program, and if one day you want a website on top of it, the library is already there.</p>
 {show('Cargo.toml with dependencies', '[package]\nname = "restaurant"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\nrand = "0.9"\nserde = {{ version = "1", features = ["derive"] }}', {7: 'Means any 0.9.x version: Cargo follows semantic versioning, so 0.9 to below 0.10.', 8: 'Means 1.x, at least 1.0.0 and below 2.0.0. features turns on optional parts of the crate.'}, 'toml')}
 {note('<code>cargo add rand</code> writes the line for you with the newest version. Cargo.lock records the exact versions picked, so every build of an application uses the same code. Commit Cargo.lock for applications.', 'tip')}
+<h3>Reading the version numbers</h3>
+<p>A version has three numbers: large, medium, small. If the last one goes up, something was repaired. If the middle one goes up, something was added. If the first one goes up, something may have been changed so that your code no longer fits.</p>
+<p><code>serde = "1"</code> therefore means: anything from version 1, but not 2. For packages that still begin with a 0, the rule is stricter, because they are still moving a lot. There the middle number counts as the large one. This is why <code>rand = "0.9"</code> does not take 0.10.</p>
+<h3>What comes along with one package</h3>
+<p>If you write one line into the freight list, more than one thing often arrives. <code>rand</code> needs other packages for its own work, and these need others again. With <code>cargo tree</code> you see the whole family as a tree. A small web server of a few hundred lines easily comes to 80 or 100 crates.</p>
+<p>This is not bad in itself. These people have done work that you do not have to do. But each one is code by strangers that runs in your program with all your rights. Two questions are worth asking before you add one. Would it be twenty lines if I wrote it myself. And is somebody still looking after it, that is, when was the last version published. For a package that pads a text with spaces on the left, the answer to the first is yes. For encryption it is always no.</p>
 ''', kw=['package', 'crate', 'binary crate', 'library crate', 'crate root', 'Cargo.toml', 'cargo add', 'Cargo.lock'])
 
 K.lesson('mods', 'Modules and paths', f'''
-{talk('A module groups related code, like rooms in a restaurant. The front of house is where guests are seated and served. The back of house is the kitchen. You write mod and a name, then put functions, structs and other modules inside. To use an item, you give its path. An absolute path starts with the word crate. A relative path starts from where you are. super means go up one level to the parent module, like dot dot in a folder path.')}
+<h3>The restaurant with two worlds</h3>
+<p>A restaurant has a front and a back. In the front there are tables, guests, a book with reservations. At the back it is hot, and somebody shouts for more parsley. The two have different people, different rules, and a door in between.</p>
+<p>The official Rust book uses this restaurant for its explanation of modules, and we stay with it, since the picture fits so well.</p>
 {run('restaurant')}
+<h3>Who calls whom</h3>
+<p>There are two modules, <code>front_of_house</code> and <code>back_of_house</code>. In the front one there is another one, <code>hosting</code>, for receiving guests. Modules can contain modules, as folders contain folders.</p>
+<p><code>eat_at_restaurant</code> stands outside both. It goes to the reception in two ways. The first begins with <code>crate::</code>, that is, at the very top, like an address with town, street and house number. The second begins where you are standing, like &ldquo;second door on the left&rdquo;.</p>
+<p>In the kitchen there is a third way. <code>super::deliver_order()</code> means: go one floor up and look there. The kitchen has repaired an order, and the delivery is a matter of the house and not of the kitchen.</p>
 {versus('Path styles', ['Starts with', 'Meaning', 'Example'], [
     ['crate::', 'From the crate root (absolute)', '<code>crate::front_of_house::hosting</code>'],
     ['a name', 'From the current module (relative)', '<code>front_of_house::hosting</code>'],
     ['super::', 'From the parent module', '<code>super::deliver_order()</code>'],
     ['self::', 'From the current module, said clearly', '<code>self::circle::area</code>'],
 ], 'Absolute paths keep working when you move the calling code. Relative paths keep working when you move a whole group of modules together.')}
+<h3>Which form when</h3>
+<p>If you are not sure, take the one with <code>crate::</code>. It works from everywhere and can be searched for. The relative one is shorter and has an advantage when a whole module moves: what is inside it does not have to be changed.</p>
+<p><code>super</code> is most common in tests. There is a small module <code>tests</code> at the bottom of the file, and with <code>use super::*;</code> it fetches everything from the floor above. You will see this in the chapter on testing.</p>
 ''', kw=['module', 'mod', 'path', 'crate::', 'super', 'self', 'module tree'])
 
 K.lesson('privacy', 'Private by default, pub to share', f'''
-{talk('Everything in Rust is private by default. Code in a parent module cannot use private items in its child modules, but code in a child can use everything in its parents. Like a restaurant: the kitchen staff can see the dining room, but guests cannot walk into the kitchen. To open a door, add pub. Making a module pub only opens the module itself, its contents stay private until they are marked pub too.')}
+<h3>The staff door</h3>
+<p>In a restaurant there is a door with a sign, &ldquo;Staff only&rdquo;. A guest does not go in there. Not because there is a secret behind it, but because they would be in the way, and because the cook wants to be able to move the pots around without having to ask the guests.</p>
+<p>In Rust each door is a staff door at first. If the guests are to go through, you write <code>pub</code> on it, for public.</p>
 {viz('rsmod')}
+<h3>Door by door</h3>
+<p>The path has several stations, and each one has to be open. In the animation <code>hosting</code> and <code>add_to_waitlist</code> are marked as <code>pub</code>. The first station is the house itself. <code>front_of_house</code> is not marked and is nevertheless visible, because <code>eat_at_restaurant</code> stands on the same corridor. Neighbours see each other. Then come two open doors, and the call works.</p>
+<p>Now delete <code>hosting</code> in the field and play it again. Now it already ends at the second door, although the function behind it is open. An open cupboard in a locked room is of no use to you.</p>
 {run('private')}
 {compiler('error E0603: module hosting is private. The note points at the line where hosting is declared without pub. Fix it by writing <code>pub mod hosting</code> and <code>pub fn add_to_waitlist</code>.')}
 {run('fields')}
+<h3>The breakfast with the secret ingredient</h3>
+<p>A <code>Breakfast</code> has two boxes. The guest may choose the toast, so <code>toast</code> is public. Which fruit there is is decided by the kitchen depending on the season, so <code>seasonal_fruit</code> is not.</p>
+<p>That is why the guest cannot put a breakfast together themselves. They would have to fill in all the boxes, and they cannot reach one of them. They have to ask the kitchen: <code>Breakfast::summer("Rye")</code>. After that they may change the toast to Wheat, but not the fruit. The output says &ldquo;Wheat toast please, with peaches&rdquo;.</p>
+<p>With the enum it is different. If the starters are public, all of them are. A menu with a secret starter would be of no use to anybody.</p>
 {table(['Item', 'pub makes public', 'Still private'], [
     ['pub struct', 'The type name', 'Every field, until each field gets pub'],
     ['pub enum', 'The type and all its variants', 'Nothing, variants are always public'],
     ['pub mod', 'The module name', 'Its contents, until each item gets pub'],
     ['pub fn', 'The function', 'Nothing'],
 ])}
+<h3>What the locks are good for</h3>
+<p>It is not about secrets. Anyone can open the file and read everything. It is about promises.</p>
+<p>Everything that is <code>pub</code> is a promise to all the others: this exists, and it stays. Everything without <code>pub</code> you may change tomorrow. If you make a box private and offer a function for it, you can later store the thing differently, and nobody notices anything.</p>
+<p>A small calculation shows how much this matters. Say a module has 40 functions, 6 of which are public. If you want to rebuild something, you have to look at the use of 6 functions in the whole program. If all 40 were public, it would be 40. So open as few doors as possible. You can always open one later. To close one again you first have to ask everybody who goes through it.</p>
 {note('A struct with a private field cannot be built with braces from outside its module. That is why Breakfast needs a constructor such as summer. This is how libraries protect rules about their data.', 'exam')}
+<h3>A rule that cannot be broken any more</h3>
+<p>Here is what private boxes are really good for. A discount must be between 0 and 50 percent. If the box is public, then everyone in the program can write a 90 into it, and the rule lives only in the heads of the people who know about it.</p>
+<p>If the box is private and there is only <code>Discount::new(value)</code>, which refuses everything above 50, then the rule holds in the whole program. Nobody can get past it, not by accident and not in a hurry. When reading you no longer have to wonder whether the value is right. If there is a <code>Discount</code>, then it is right.</p>
+<p>You have already seen this with <code>String</code>. The bytes inside are private, and that is why every <code>String</code> contains valid text. If anyone could write into it directly, each function would have to check first.</p>
+<h3>Neighbours and floors</h3>
+<p>Two rules answer nearly all questions about visibility. A thing without <code>pub</code> can be seen in its own module and in everything inside it. So a child sees everything its parents have, even the private things. The parents do not see what the child keeps to itself. In the restaurant the kitchen may use <code>deliver_order</code>, which has no <code>pub</code>, because the kitchen lies inside the house.</p>
+<p>If you remember this picture, you will not have to look it up: from inside one can look out, from outside one cannot look in.</p>
 ''', kw=['pub', 'privacy', 'E0603', 'private by default', 'pub struct', 'pub enum', 'E0616'])
 
 K.lesson('use', 'Bringing names in with use', f'''
-{talk('Writing long paths every time is tiring. use makes a shortcut, so after use std collections HashMap you can just write HashMap. The habit in Rust is to bring in the parent module for functions, so the call shows where it came from, and the full path for structs and enums. If two names clash, rename one with as. pub use re exports a name, so users of your library can reach it by a shorter path.')}
+<h3>The speed dial</h3>
+<p>You could dial the complete number of your mother each time, with the country code. Or you save it under &ldquo;Mum&rdquo;. The number remains the same, only the way there becomes shorter.</p>
+<p><code>use</code> is this entry in the telephone. After <code>use std::collections::HashMap;</code> you only write <code>HashMap</code>.</p>
 {run('use')}
+<h3>The special forms, one after the other</h3>
+<p>In the program there are two things with the name <code>Result</code>, one for formatting and one for input and output. Two contacts called &ldquo;Anna&rdquo; are a problem, so one of them gets a different name: <code>use std::io::Result as IoResult;</code>.</p>
+<p><code>use std::{{cmp::Ordering, mem}};</code> fetches two things from the same house in one line.</p>
+<p><code>pub use self::circle::area as circle_area;</code> is a special case. It makes a shortcut and gives it to others as well. In the output you can see both ways: <code>circle::area(1.0)</code> gives 3.14 and <code>shapes::circle_area(2.0)</code> gives 12.57. The formula is pi times the radius squared, so 3.14159 times 4 for the second one.</p>
 {table(['Form', 'Example', 'Effect'], [
     ['Plain', '<code>use std::collections::HashMap;</code>', 'HashMap can be used directly'],
     ['Rename', '<code>use std::io::Result as IoResult;</code>', 'A new local name'],
@@ -211,27 +262,65 @@ K.lesson('use', 'Bringing names in with use', f'''
     ['Glob', '<code>use std::collections::*;</code>', 'Everything public, mostly for tests and preludes'],
     ['Re-export', '<code>pub use crate::front_of_house::hosting;</code>', 'Users can write restaurant::hosting'],
 ])}
+<h3>Habits that others expect</h3>
+<p>For functions people usually fetch the module and not the function: <code>use shapes::circle;</code> and then <code>circle::area(...)</code>. Whoever reads the line sees that <code>area</code> comes from somewhere else. For types such as <code>HashMap</code> people fetch the thing directly, since everyone knows it.</p>
+<p>Avoid the star in ordinary code. <code>use something::*;</code> fetches everything that is there, and after three such lines nobody can say where a name comes from. In tests and for packages that offer a <code>prelude</code> expressly for this purpose it is in order.</p>
+<h3>Why some names are simply there</h3>
+<p>You have used <code>Vec</code>, <code>String</code>, <code>Option</code> and <code>println!</code> without ever fetching them with <code>use</code>. There is a short list of names that Rust puts in every file by itself. It is called the prelude, the part that is played before the actual piece begins. It contains only what practically every program needs. <code>HashMap</code> is not in it, and that is why you have to fetch it.</p>
+<p>Since the 2024 edition a few more names belong to it, for example <code>Future</code>. If you see an example on the internet in which a <code>use</code> line is missing or superfluous, it may be due to this.</p>
+<p>The error for a missing name is E0433 or E0425, &ldquo;cannot find&rdquo;. The compiler nearly always suggests the right <code>use</code> line along with it, and in the editor one click inserts it. You do not have to learn by heart where things live.</p>
 ''', kw=['use', 'as', 'pub use', 're-export', 'nested paths', 'glob import', 'idiomatic use'])
 
 K.lesson('files', 'Modules in separate files', f'''
-{talk('When a module grows, move it into its own file. In the crate root you write mod front of house with a semicolon instead of a block. The compiler then looks for src front of house dot rs. A child module hosting inside it lives in src front of house hosting dot rs. The module tree stays exactly the same, only the code moves.')}
+<h3>One folder per room</h3>
+<p>So far all the modules have stood in one file. That is good for learning. In a real project each module gets its own file, and Rust makes a simple rule out of it: the name of the module is the name of the file.</p>
 {term(['restaurant/', '  Cargo.toml', '  src/', '    lib.rs                  mod front_of_house;  pub use ...hosting;', '    main.rs                 fn main() calls restaurant::eat_at_restaurant()', '    front_of_house.rs       pub mod hosting;', '    front_of_house/', '      hosting.rs            pub fn add_to_waitlist()'], 'The file layout')}
 {show('src/lib.rs', 'mod front_of_house;\n\npub use crate::front_of_house::hosting;\n\npub fn eat_at_restaurant() -> String {{\n    hosting::add_to_waitlist()\n}}', {1: 'A semicolon, not a block: load the module from src/front_of_house.rs.', 3: 'Re-export hosting, so main.rs and other crates can write restaurant::hosting.'})}
+<h3>The one line that does everything</h3>
+<p>In <code>lib.rs</code> it says <code>mod front_of_house;</code> with a semicolon in place of the curly brackets. This means: this module exists, its content is in <code>front_of_house.rs</code>. In that file it says <code>pub mod hosting;</code>, and so Rust looks in the folder <code>front_of_house</code> for <code>hosting.rs</code>.</p>
+<p>Many people think that <code>mod</code> is like <code>import</code> in Python and write it at the top of every file that needs something. That is not so. <code>mod</code> is the entry in the table of contents, and each chapter is entered exactly once. For using it there is <code>use</code>.</p>
+<p>If you create a file and forget the <code>mod</code> line, then the file does not exist for the compiler. You can write any nonsense in it, and there will be no message. If one day you wonder why a mistake is not being reported, look there first.</p>
 {term(['$ cargo run', '   Compiling restaurant v0.1.0 (/home/you/restaurant)', '    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s', '     Running `target/debug/restaurant`', 'added to the waitlist', 'added to the waitlist'], 'A real run with cargo 1.100.1')}
 {note('The older style <code>src/front_of_house/mod.rs</code> still works, but mixing both styles for one module is an error. Most new code uses front_of_house.rs next to a front_of_house folder.', 'tip')}
+<h3>When to split</h3>
+<p>There is no fixed limit. Good reasons are: you are scrolling a lot, two people often work on the same file, or you can say in one sentence what a part does. A bad reason is a number of lines that somebody once read somewhere.</p>
+<p>And split by subject and not by kind. A folder &ldquo;structs&rdquo;, one &ldquo;functions&rdquo; and one &ldquo;errors&rdquo; looks tidy, but for each change you have to go into all three. &ldquo;Orders&rdquo;, &ldquo;customers&rdquo; and &ldquo;invoices&rdquo; is better.</p>
+<h3>How a project grows</h3>
+<p>It helps to have seen the three usual stages once.</p>
+<p>At first there is one file, <code>main.rs</code>, with 150 lines. That is entirely in order. Do not begin with ten empty files.</p>
+<p>At 500 lines you notice that three subjects have formed. You mark them with <code>mod prices {{ ... }}</code> in the same file. Nothing is moved yet, but the compiler now shows you who needs what from whom, because everywhere a <code>pub</code> is missing it complains. This is a free check of your structure. If you need a <code>pub</code> on nearly everything, then the border is in the wrong place.</p>
+<p>After that you cut out each block and put it in its own file. Only the content of the brackets moves, and in the place of the block there is <code>mod prices;</code>. No other line in the program has to be changed, since the paths stay the same. This works in five minutes, and you can do it at any time.</p>
+<p>If it grows further, several packages come into being that live in one folder and share one <code>Cargo.lock</code>. That is called a workspace, and it comes in the section on real projects.</p>
 ''', kw=['module files', 'mod.rs', 'src/lib.rs', 'src/main.rs', 'file layout'])
 
 K.lesson('vis', 'Finer visibility', f'''
-{talk('Sometimes pub is too open and private is too closed. pub crate means visible anywhere in this crate, but not to other crates that use your library. pub super means visible to the parent module only. pub in a path names exactly which module may see it. Big projects use pub crate a lot for helpers that several modules share but users should not touch.')}
+<h3>Keys for the staff</h3>
+<p>Between &ldquo;everyone&rdquo; and &ldquo;nobody&rdquo; there is a lot. In a hotel the cook has a key to the storeroom, the cleaning staff has one to all the rooms, and the guest one to their own.</p>
 {run('vis')}
+<h3>Three keys</h3>
+<p><code>pub(crate)</code> opens for everything in the same crate, but not for strangers who use your library. This is the most useful one by far. Inside you can work together as you like, and to the outside you have promised nothing.</p>
+<p><code>pub(super)</code> opens for one floor up. <code>pub(in crate::library)</code> says the same with a complete address. You will meet the last two rarely.</p>
+<p>If you write a library, the difference between <code>pub</code> and <code>pub(crate)</code> is a decision with consequences. The first is a contract with people whom you do not know. The second is an arrangement within the family.</p>
+<h3>A second example: the theatre group in Turku</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A theatre group in Turku has a small program for its bookings. Eero wrote it in one file, 2,300 lines. Now Saara is to help, and on the first evening she asks where the price for pupils is worked out. Eero searches for ten minutes.</p>
+<p>They take a sheet of paper and write down what the program deals with: performances, seats, prices, letters to guests. This becomes four modules, each in its own file. Then they draw lines, who needs what from whom. The letters need the name of the performance. Prices need the kind of seat. The seats need nobody.</p>
+<p>Then comes the interesting part. In the module <code>seats</code> there is a list with the states of all the seats. Up to now every part of the program had access to it, and once a seat had been sold twice because the letters module had set a seat to &ldquo;free&rdquo; while testing. Now the list is private. There are three public functions: <code>is_free</code>, <code>reserve</code> and <code>release</code>. Whoever wants to change something has to go through one of these doors, and behind each one there is a check.</p>
+<p>In 2,300 lines there had been 31 places that touched the list. Afterwards there are three.</p>
+<p>Eero writes <code>pub(crate)</code> in front of the function that Saara needs for the evening statistics, since a visitor from outside has no use for it. And <code>main.rs</code> has 40 lines at the end. It opens the window, and everything else is in the library.</p>
+<p>Saara finds the price for pupils the next time in less than a minute. It is in <code>prices.rs</code>. Nobody had to explain it to her.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>A crate is a program or a library. Modules group code inside it, and paths name things. Everything is private until you write pub.</p>',
     '<p>crate::, super:: and self:: start paths. use makes shortcuts, as renames, pub use re-exports. <code>mod x;</code> loads src/x.rs.</p>',
     '<p>pub on a struct does not open its fields. Enum variants are always public. pub(crate) and pub(super) give in between visibility.</p>',
     '<p>A crate’s public API is everything reachable through pub paths, including re-exports. Tools like cargo-semver-checks compare public APIs between versions to catch breaking changes before you publish.</p>')}
+<h3>A wrong belief: private means safe</h3>
+<p><code>pub</code> and private are for the people who build the program. They have nothing to do with attackers. If there is a password in a private box, it is in the finished file nevertheless, and with a simple tool it can be read out in a few seconds. Secrets do not belong in the code, no matter behind how many doors.</p>
 ''', kw=['pub(crate)', 'pub(super)', 'pub(in path)', 'visibility', 'public API'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: look at a folder on your computer that has got out of hand. If it were a program, which three or four modules would there be. And with each one: which two or three things would others really need to get at, and what could you keep to yourself.</p>
 {recap([
     '<b>Package</b> = Cargo.toml + crates. <b>Crate</b> = one binary or library, starting at its crate root.',
     '<b>mod</b> groups items. Paths start with crate::, a name, super:: or self::.',

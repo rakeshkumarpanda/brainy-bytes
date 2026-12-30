@@ -141,6 +141,12 @@ def viz(name, **data):
     return f'<div class="cvz" data-viz="{name}"' + (f' data-cfg="{cfg}"' if cfg else '') + '></div>'
 
 
+def flow(lang, *keys):
+    """Flowchart animations of if, switch and loops from assets/flowkit.js, for example flow('go', 'cf-if', 'cf-ifelse')."""
+    return ('<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road '
+            'not taken fades.</p>\n' + '\n'.join(f'<div class="viz" data-viz="pk" data-pk="{k}" data-lang="{lang}"></div>' for k in keys))
+
+
 def eq(s):
     """An equation on its own line, used inside worked problem steps."""
     return f'<span class="eq">{s}</span>'

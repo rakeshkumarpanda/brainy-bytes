@@ -271,16 +271,31 @@ with shelve.open(path) as db:                  # open again later: still there
 ''')
 
 K.lesson('idea', 'Exceptions, copies and saved objects', f'''
+<h3>Three things that sound simple</h3>
+<p>&ldquo;Report the mistake.&rdquo; &ldquo;Make a copy of it.&rdquo; &ldquo;Put it away until tomorrow.&rdquo; Three sentences that everybody uses in the office. And with each one there is a story of how it went wrong.</p>
+<p>The report only said &ldquo;something isn&rsquo;t working&rdquo;, and the technician drove there for nothing. The copy was a copy of the cover, and inside were the original pages, on which somebody then scribbled. And what was put away until tomorrow had been written in shorthand that nobody could read the next day.</p>
+<p>This chapter is about doing these three things properly. How an exception tells its complete story. When a copy really is a copy. And how to put an object away and take it out again unharmed.</p>
 {src('Python 3.14 tutorial chapter 8, PEP 3134, PEP 654, PEP 678, and the traceback, warnings, copy, pickle and shelve documentation, plus PCPP-32-101 block 1.')}
 {wwh('This chapter goes deeper into three things every real program needs: <b>exceptions</b> that carry their full story (their own types, causes, notes and groups), <b>copies</b> of objects that do or do not share their insides, and <b>serialisation</b>, turning objects into bytes so they can be saved and loaded later with pickle and shelve.',
      'In a big program a bare "ValueError" says little. You need to know what went wrong, where, and what caused it. Copying is a classic source of bugs: changing a "copy" that secretly shares data with the original. And objects vanish when the program ends unless you save them.',
      'Custom exception classes form a family you can catch at any level. raise ... from ... links a new error to its cause. add_note and ExceptionGroup add context and report many errors at once. copy.copy and copy.deepcopy decide how deep a copy goes. pickle.dumps turns almost any object into bytes and pickle.loads rebuilds it.')}
 {run('hierarchy')}
+<p>It begins with exceptions of your own. A small shop has a family: <code>ShopError</code> is the parent, <code>OutOfStock</code> and <code>PaymentFailed</code> are children. Whoever catches <code>OutOfStock</code> gets more than a sentence. In <code>err.left</code> there is the number of pens still available. The website can use it to say: &ldquo;Unfortunately there are only 3 left. Would you like to take those?&rdquo; From a mere sentence it would have to fish out the number with difficulty.</p>
 {note('Give your package one base exception (ShopError) and children for each problem. Callers can then catch one specific error, or everything from your package with one except.', 'tip')}
+<h3>Why a parent of one&rsquo;s own</h3>
+<p>Imagine that you use somebody else&rsquo;s package. It can raise twelve different exceptions. If all of them have a common parent, you write one single <code>except ShopError</code> and have covered everything that can go wrong in this shop, while a mistake of your own, a wrong name for example, still comes through undisturbed. That is considerate towards the people who will use your code.</p>
+<h3>What belongs in an exception and what does not</h3>
+<p>A good exception answers three questions: what was attempted, what was in the way, and with which values. &ldquo;pen: wanted 5, only 3 left&rdquo; answers all three in seven words. &ldquo;Error in stock&rdquo; answers none.</p>
+<p>There is one thing that should never be in it. Passwords, card numbers and other secrets have no business in an error message. Exceptions are written into log files, the log files are copied to other computers, and are read by people who were never meant to see them. Write the number of the customer in it and not their address.</p>
 ''', kw=['custom exception', 'exception hierarchy', 'serialisation', 'copy', 'pickle', 'err.args'])
 
 K.lesson('chain', 'Chaining: __cause__ and __context__', f'''
+<h3>The report with the attached note</h3>
+<p>A customer complains to the head office: &ldquo;My delivery hasn&rsquo;t arrived.&rdquo; The branch writes: &ldquo;Delivery failed.&rdquo; That is true and of little use. Better: &ldquo;Delivery failed, because the house number was missing.&rdquo; Whoever wants to solve the problem needs the reason, not just the result.</p>
 {run('chain')}
+<p>In the first part a text cannot be turned into a number. This low-level error means nothing to the user, and so a more understandable one is raised: &ldquo;bad age in the form&rdquo;. With <code>from err</code> the original is attached. Both are visible in the report, connected by a sentence saying that one was the direct cause of the other.</p>
+<p>In the second part a mistake happens while another one is being dealt with. Somebody slips when mopping up the spilt water. Python remembers this too, by itself, but calls it something else: not cause but context. &ldquo;During handling of this, another exception occurred.&rdquo;</p>
+<p>In the third part the original is hidden on purpose with <code>from None</code>. That is sensible when it would only confuse the reader.</p>
 {table(['You write', 'Attribute set on the new error', 'Traceback says'], [
     ['raise New() from old', '__cause__ = old', '"The above exception was the direct cause of the following exception"'],
     ['raise New() inside an except block', '__context__ = the error being handled', '"During handling of the above exception, another exception occurred"'],
@@ -289,9 +304,22 @@ K.lesson('chain', 'Chaining: __cause__ and __context__', f'''
 ''', kw=['exception chaining', '__cause__', '__context__', 'raise from', 'from None', '__suppress_context__', 'PEP 3134'])
 
 K.lesson('trace', 'Tracebacks, notes and exception groups', f'''
+<h3>Reading the trail backwards</h3>
+<p>If you have lost your keys, you go back over the day: in the car I still had them, in the shop too, at the till I took out my purse. A traceback is this walk back, written down by Python.</p>
 {run('tracebacks')}
+<p>Four lines, from the outside to the inside. The main program called level1, that one level2, that one level3, and there the division took place. Read it from the bottom. At the bottom is what happened. One line above is where it happened. And further up is how one got there.</p>
+<p>An old habit of beginners is to be startled by the length and close the window. Do the opposite. The longer it is, the more it tells you.</p>
+<h3>A note on the file</h3>
 {run('notes')}
+<p>&ldquo;invalid literal for int(): &rsquo;thirty&rsquo;&rdquo; is correct. In a file with 40,000 rows it is of no help. <code>add_note</code> sticks a note on the exception that is just flying past: &ldquo;while reading row 2&rdquo;. The exception stays the same and flies on, only now one knows where to look.</p>
+<h3>Why not simply write a new exception</h3>
+<p>One could catch the error and raise a new one with a longer sentence. That works too, and sometimes it is right. But then the type changes, and somebody further up who was waiting for a <code>ValueError</code> no longer catches it. With a note everything remains as it was, and only the information is added. It is like the sticky note on a letter that is passed on. The letter is not rewritten for it.</p>
+<p>The bare <code>raise</code> at the end of the branch is important here. It sends the same exception on its way again. If you forget it, the error has been swallowed, and the row with &ldquo;thirty&rdquo; would be missing without anybody noticing.</p>
+<h3>All mistakes at once</h3>
+<p>You fill in a form online, press Send, and it says: &ldquo;Name missing.&rdquo; You add the name, press Send: &ldquo;Age is wrong.&rdquo; You correct it: &ldquo;The email address is not valid.&rdquo; After the fourth time you would like to throw the computer out of the window.</p>
 {run('groups')}
+<p>An <code>ExceptionGroup</code> collects several exceptions in one parcel. The star in <code>except*</code> says: take what is yours out of the parcel and leave the rest to the others. The two value problems go to the first branch, the type problem goes to the second. The user hears about all three in one go.</p>
+<p>The parcel has a second use, which you will need later. If ten tasks are running at the same time, three can fail simultaneously. Then there is no single exception but three.</p>
 {versus('Reporting problems', ['', 'raise one exception', 'add_note', 'ExceptionGroup and except*'], [
     ['Since', 'Always', 'Python 3.11', 'Python 3.11'],
     ['Reports', 'The first problem', 'One problem with extra context', 'Many problems at once'],
@@ -301,19 +329,39 @@ K.lesson('trace', 'Tracebacks, notes and exception groups', f'''
 ''', kw=['traceback', 'extract_tb', '__traceback__', 'add_note', '__notes__', 'ExceptionGroup', 'except*', 'PEP 654', 'PEP 678'])
 
 K.lesson('warn', 'Warnings and assertions', f'''
+<h3>The yellow light</h3>
+<p>A red light on the dashboard says: stop at once. A yellow one says: you may drive on, but go to the garage soon. An exception is red. A warning is yellow.</p>
 {run('warn')}
+<p><code>old_area</code> still works and delivers 12. In addition it says that it is going to disappear. With such yellow lights the makers of a library give the others time. It would be impolite to remove a function overnight.</p>
+<p>The lower half turns the warnings into errors. That sounds strict, and in tests it is exactly right: there you want to know about every yellow light, before the function really disappears.</p>
 {versus('Signals that something is wrong', ['', 'exception', 'warning', 'assert'], [
     ['Stops the program', 'Yes, unless caught', 'No, by default it prints once', 'Yes (AssertionError)'],
     ['For', 'Errors the caller must handle', 'Old or risky use that still works', 'Checks of your own logic while developing'],
     ['Turned off by', 'Never', 'warnings filters', 'python -O removes every assert'],
     ['Example', 'raise ValueError', 'warnings.warn(..., DeprecationWarning)', 'assert total &gt;= 0']],
     'never use assert to check user input, because -O deletes it.')}
+<p><code>assert</code> is something else again. With it you write down what you are convinced of: &ldquo;At this point the list cannot be empty.&rdquo; If it is empty all the same, you have made a mistake in your thinking. For checking what users enter it is not suitable, because Python can be started in such a way that it skips all asserts.</p>
 ''', kw=['warnings', 'DeprecationWarning', 'catch_warnings', 'simplefilter', 'assert', 'python -O'])
 
 K.lesson('copying', 'Shallow and deep copies', f'''
+<h3>The binder and the drawings in it</h3>
+<p>An architect has a binder with drawings. A colleague says: &ldquo;Give me a copy of it.&rdquo;</p>
+<p>She can do three things. She can say &ldquo;it is over there on the shelf&rdquo;. Then there is only one binder, and both work in it. She can take a new binder and put a list of the same drawings in it. Then the colleague has a binder of his own, but whoever draws a window in drawing 1 draws it for both. Or she really copies every single sheet.</p>
 {viz('pycopy')}
+<p>This animation has no choice, only Play and Step. Go through it slowly and stop at the fifth step. A single <code>append</code>, and it is visible through three of the four names, because three of them lead to the same inner list.</p>
 {run('copying')}
+<p><code>b = a</code> is the shelf. <code>c = a.copy()</code> is the new binder with the old drawings, a shallow copy. <code>d = copy.deepcopy(a)</code> is copied right down to the last sheet, a deep copy.</p>
+<p>Now the output becomes readable. <code>c[0].append(9)</code> draws in a shared drawing, and so the 9 is in <code>a</code> too. <code>c.append([5])</code> puts a new sheet in the binder of c, and <code>a</code> knows nothing about it. d has remained untouched by everything.</p>
+<p>The last part contains a small curiosity: a list that contains itself. A naive copier would run for ever. <code>deepcopy</code> keeps a list of what it has already copied and notices that it is going round in circles.</p>
+<h3>Drawing the picture yourself</h3>
+<p>If you are unsure what a line does, take a pencil. Draw a circle for each list and an arrow for each place in it. For <code>a = [[1, 2], [3, 4]]</code> there are three circles: one outer and two inner ones. Two arrows go from the outer one to the inner ones.</p>
+<ul><li>With <code>b = a</code> no circle is added. Only a second name with an arrow to the same outer circle.</li><li>With <code>a.copy()</code> one circle is added, the outer one. Its two arrows go to the old inner circles.</li><li>With <code>deepcopy</code> three circles are added.</li></ul>
+<p>Now the question of who sees a change can be answered by following the arrows. Whoever can reach the changed circle by any path sees the change. There is no more to it than that, and it also holds for objects in objects and dictionaries in lists.</p>
+<h3>When shallow is enough</h3>
+<p>If the inside consists only of numbers, texts and tuples, a shallow copy is always enough. Nobody can scribble on a number. It only becomes dangerous when there are lists or dictionaries inside. A rule of thumb: one level, shallow. Several levels in which something is to be changed, deep. A deep copy costs time, since every single sheet goes through the machine. With a large structure in a loop you will feel it.</p>
+<h3>When an object should decide for itself</h3>
 {run('customcopy')}
+<p>A document has pages, and those should come along. But it also has a cache, a scrap of paper with interim results. Nobody needs a copy of somebody else&rsquo;s scrap paper. With <code>__copy__</code> and <code>__deepcopy__</code> a class says itself what goes along and what begins anew.</p>
 {versus('Three ways to "copy"', ['', 'b = a', 'shallow copy', 'deep copy'], [
     ['Written as', 'b = a', 'a.copy(), a[:], list(a), dict(a), copy.copy(a)', 'copy.deepcopy(a)'],
     ['New outer object', 'No', 'Yes', 'Yes'],
@@ -324,19 +372,33 @@ K.lesson('copying', 'Shallow and deep copies', f'''
 ''', kw=['shallow copy', 'deep copy', 'copy.copy', 'copy.deepcopy', 'memo', '__copy__', '__deepcopy__', 'aliasing'])
 
 K.lesson('pickling', 'pickle and shelve: save objects', f'''
+<h3>The furniture and the assembly instructions</h3>
+<p>You are moving to another town, and a cupboard does not fit in the lift. So you take it apart, pack the boards flat and put it together again at the other end. Turning an object into a row of bytes and back again is called serialising. In Python the module for it is called <code>pickle</code>, as in pickled gherkins: put in a jar in order to keep.</p>
 {run('pickling')}
-{run('shelf')}
+<p>The player becomes 92 bytes. Afterwards a new player is made from them, equal to the old one but not the same. In the second part a whole game is saved in a file and loaded again. And the lambda function is refused, because it has no name under which it could be found again when unpacking.</p>
 {note('Never unpickle data from a source you do not trust. pickle.loads can run any code the data asks for, so a crafted file can take over your computer. For data from users or the internet use JSON.', 'warn')}
+<p>Take this warning seriously. A pickle file does not contain only boards. It contains instructions, and whoever unpacks it carries them out. Somebody who sends you a prepared file can write into the instructions what they like, and your computer does it. That is why pickle is only for files that you yourself made and that nobody else can get at. For everything that comes from outside take JSON. In JSON there are only data and no instructions.</p>
 {versus('Saving data', ['', 'json', 'pickle', 'shelve'], [
     ['Format', 'Text, readable by any language', 'Python only bytes', 'A pickle per key in a small database'],
     ['Saves', 'dict, list, str, numbers, bool, None', 'Almost any Python object', 'Almost any object, by string key'],
     ['Safe with untrusted data', 'Yes', 'NO', 'NO'],
     ['Good for', 'APIs, config, data exchange', 'Caches, saving program state, sending objects between Python processes', 'A simple persistent dict']],
     'use JSON to talk to the world, pickle for trusted Python to Python data, and shelve when you want a dict that survives restarts.')}
+<p>There is one more disadvantage. If you rename the class or move it to another file, old pickles can no longer be unpacked. For data that are to be readable in five years it is the wrong jar.</p>
+<h3>A dictionary that survives the night</h3>
+{run('shelf')}
+<p><code>shelve</code> is a dictionary on the disk. It has the same square brackets, and tomorrow everything will still be there. But one trap is built in. When you fetch an entry, you get a copy. If you change it, you change the copy. Only when you put it back with <code>db["ravi"] = entry</code> has it been saved.</p>
 {note('A shelf returns copies. db["ravi"]["tags"].append("work") changes a copy that is thrown away. Read the value, change it and assign it back (or open with writeback=True).', 'exam')}
+<h3>A wrong belief: with a copy one is always on the safe side</h3>
+<p>Some people, after a bad experience, write <code>deepcopy</code> everywhere. This makes the program slow, and it hides the real question: who is allowed to change this list? If a function should not change anything, it is better if it does not change anything. Then nobody needs a copy. Copy at the border, where data come in from outside or go out, and inside trust that everyone sticks to the agreement.</p>
+<h3>Which jar for what</h3>
+<p>Ask three questions before you store something. Who will read it? If it is another program or another person, take JSON or CSV. How long does it have to last? If it is longer than your program will remain unchanged, take a format that does not depend on your classes. Does it come from outside? Then never pickle.</p>
+<p>What remains is a small area in which pickle is unbeatable: the result of a long calculation that you want to have at hand again tomorrow, on the same computer, with the same program. For that it is one line, and it preserves everything, down to the date and the set inside the object.</p>
 ''', kw=['pickle', 'dumps', 'loads', 'dump', 'load', 'protocol', 'shelve', 'security', 'json vs pickle', 'writeback'])
 
 K.lesson('maths', 'The maths: retries, copies and sizes', f'''
+<h3>Trying three times</h3>
+<p>A telephone line fails in one out of five calls. If you try three times, how probable is it that it does not work even once? One fifth of one fifth of one fifth. That is 8 in a thousand. So in 99.2 percent of cases you get through.</p>
 {fxs(fx('Chance that k independent attempts all fail', 'P(all fail) = p<sup>k</sup>, P(success) = 1 &minus; p<sup>k</sup>', 'A call fails 20 % of the time. With 3 attempts: 1 &minus; 0.2<sup>3</sup> = 99.2 % success.', key=True),
      fx('Objects created by copies of an n by m nested list', 'shallow: 1 list. deep: 1 + n lists', 'For [[1, 2], [3, 4]]: shallow makes 1 new list, deep makes 3. The ints are immutable and shared either way.', key=True),
      fx('Attempts needed for a target', 'k &ge; log(1 &minus; target) / log(p)', 'p = 0.2, target 99.99 %: k &ge; log(0.0001) / log(0.2) &asymp; 5.7, so 6 attempts.'),
@@ -345,9 +407,11 @@ K.lesson('maths', 'The maths: retries, copies and sizes', f'''
     'All three fail: 0.2 &times; 0.2 &times; 0.2 = 0.008.',
     'So at least one succeeds with 1 &minus; 0.008.',
     eq('0.992, which is 99.2 %')])}
+<p>This only holds if the attempts have nothing to do with each other. If the line fails because somebody has cut through the cable, then the thousandth attempt is as useless as the first. Before you build in repetitions, ask yourself which kind of failure you have in front of you.</p>
 ''', kw=['probability of failure', 'retries', 'geometric distribution', 'copy cost', 'expected attempts'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the report to the format of the file</h3>
 {ladder(
     '<p>Write your own exception class, and know that b = a does not copy while a.copy() and copy.deepcopy(a) do.</p>',
     '<p>Build an exception hierarchy, chain with raise from, read tracebacks, choose shallow or deep copies, and save objects with pickle and shelve.</p>',
@@ -356,6 +420,16 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Raise and catch your own exceptions, copy lists safely.',
       'Chain exceptions, choose the right copy, pickle and shelve objects.',
       'Use exception groups and notes, customise copying and pickling, explain the pickle VM.')}
+<h3>A second example: the bird atlas of Hailuoto</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Finnish island of Hailuoto Aino collects observations of birds from forty volunteers. Each one sends a file. Her program reads them all and makes a map out of them.</p>
+<p>In the first spring the program stops with &ldquo;could not convert string to float&rdquo;. It says nothing else. Forty files, thousands of rows. Aino spends a Sunday looking for a row in which somebody has written &ldquo;approx. 65.0&rdquo; as the coordinate. After that she adds a note to each exception with the name of the file and the number of the row. The next time it takes her one minute.</p>
+<p>Then she notices that she is annoying her volunteers. She writes to Eero that row 12 is wrong. He corrects it. She writes to him that row 57 is wrong. After the fourth message he does not reply any more. She rebuilds the check in such a way that it collects everything and reports it at the end in one go. Eero gets one message with four points and is content.</p>
+<p>For the map she makes a version without the breeding places of rare birds, because those must not become public. <code>public = observations.copy()</code>, and then she deletes the coordinates in the entries. In the evening they are missing in her own data as well. The binder was new. The drawings were the same. She has a backup from the morning, and since then <code>copy.deepcopy</code> stands there.</p>
+<p>At the end of the season she wants to store everything. She thinks of pickle, because it is a single line. But the data are to be read in twenty years by somebody whom she does not know, perhaps in another programming language. She takes CSV with a description beside it. For the interim results of the calculation, which only live until the next morning, she takes pickle. Each jar for what it is good for.</p>
+<h3>What you should take with you</h3>
+<ul><li>An exception of your own can carry data, not only a sentence.</li><li><code>raise New(...) from err</code> attaches the reason. Never throw it away.</li><li>Read tracebacks from the bottom up.</li><li><code>add_note</code> says where, <code>ExceptionGroup</code> says everything at once.</li><li><code>b = a</code> is not a copy. <code>copy()</code> copies the binder, <code>deepcopy()</code> also the sheets.</li><li>Never open a pickle that comes from somebody else.</li></ul>
+<p>Something for today: make a list of lists, copy it with <code>[:]</code> and change something inside. Then look at the original. Whoever has seen it once with their own eyes no longer falls into this trap.</p>
 ''', kw=['beginner', 'expert', '__reduce__', '__getstate__', 'PEP 574', 'pickle protocol'])
 
 TREE = '''
@@ -631,6 +705,7 @@ def parse_bool_expr(expression):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Two problems are deep copies done by hand with a memo dict, which is exactly how copy.deepcopy avoids loops. Five are serialisation: turning trees and URLs into strings and back, like pickle. Two rebuild nested structure from a flat string with a stack, which is what any loader does.</p>'), kw=['LeetCode', 'deep copy', 'clone graph', 'serialize tree', 'parsing', 'decode string'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Make one base exception per package and a child per problem. Pass a clear message to super().__init__ and store useful fields.',
     'raise New() from err sets __cause__. Raising inside except sets __context__. from None hides the original.',

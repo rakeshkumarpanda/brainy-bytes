@@ -1,0 +1,44 @@
+//== java
+void insert(int key) {
+@down     var leaf = walkDownFromRoot(key);
+@put     leaf.insertSorted(key);
+@over     if (leaf.size() > CAPACITY) {
+@split         var right = leaf.splitOffHalf();
+@up         leaf.parent().add(right.firstKey(), right);
+@pover         // the parent may be too full now and splits in the same way
+@over     }
+@root     // a root that splits gets a new root above it
+}
+//== typescript
+function insert(key: number) {
+@down   const leaf = walkDownFromRoot(key);
+@put   leaf.insertSorted(key);
+@over   if (leaf.keys.length > CAPACITY) {
+@split     const [left, right] = halves(leaf);
+@up     parent.add(firstKey(right), right);
+@pover     // the parent may be too full now and splits in the same way
+@over   }
+@root   // a root that splits gets a new root above it
+}
+//== go
+func insert(key int) {
+@down 	leaf := walkDownFromRoot(key)
+@put 	leaf.InsertSorted(key)
+@over 	if len(leaf.Keys) > capacity {
+@split 		right := leaf.SplitOffHalf()
+@up 		leaf.Parent.Add(right.Keys[0], right)
+@pover 		// the parent may be too full now and splits in the same way
+@over 	}
+@root 	// a root that splits gets a new root above it
+}
+//== rust
+fn insert(&mut self, key: u32) {
+@down     let (leaf, parent) = self.walk_down_from_root(key);
+@put     leaf.insert_sorted(key);
+@over     if leaf.keys.len() > CAPACITY {
+@split         let right = leaf.keys.split_off(leaf.keys.len() / 2);
+@up         parent.add(right[0], right);
+@pover         // the parent may be too full now and splits in the same way
+@over     }
+@root     // a root that splits gets a new root above it
+}

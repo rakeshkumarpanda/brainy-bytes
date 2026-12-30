@@ -57,34 +57,70 @@ print(needed(loan_bot))
 ''')
 
 K.lesson('what', 'What an impact assessment is', f'''
-{talk('Before a new bridge opens, engineers check what loads it must carry and what happens if it fails. An AI impact assessment does the same for an AI system. It asks who the system affects, how it could help or harm them, what could go wrong, how likely and how serious that is, and what will be done about it. It is written before launch and updated when the system changes. Several laws now require one. The GDPR requires a data protection impact assessment (DPIA) for high risk processing of personal data (Article 35). The EU AI Act requires a fundamental rights impact assessment (FRIA) from certain deployers of high risk systems (Article 27). ISO/IEC 42005, published in May 2025, gives guidance on AI system impact assessments in general.')}
+<h3>Before the bridge opens</h3>
+<p>A new bridge is to be opened next week. Before that an engineer sits down and asks unpleasant questions. What if there is a storm and a traffic jam at the same time? What if a lorry hits the pillar? Who lives below it? The mayor would like to cut the ribbon. The engineer would like to know who will be hurt if it goes wrong, and is right.</p>
+<p>An impact assessment is this hour with the engineer, only for an AI. One asks before the start: whom does this concern? How could it harm them? How likely is it, and how bad? What are we doing about it? And what is left over, and who bears the responsibility for it?</p>
 {wwh('An impact assessment is a structured, written review of how an AI system could affect people, groups and society, and what is done to reduce harm.',
      'It finds problems while they are cheap to fix, it gives affected people a voice, and laws such as the GDPR and the EU AI Act require it.',
      'Describe the system and its context, identify affected people and possible harms, rate them, plan controls, record residual risk and sign off, then revisit.')}
+<h3>The difference from an ordinary risk list</h3>
+<p>A company has many lists of risks. In them it usually says: what can happen to us? Loss of money, bad press, a fine. The impact assessment turns the point of view round. What can happen to them? To the mother who does not get her money. To the applicant who never learns why.</p>
+<p>This is a small change in the question, and quite different things come out. &ldquo;0.5 per cent wrong decisions&rdquo; is a splendid value from the point of view of the company. From the other side, with 200,000 cases, it is 1,000 families.</p>
 {risk('Skipping the assessment means harms are discovered by the people affected, often after many decisions. The Dutch benefits scandal and Robodebt both involved systems launched without a proper look at who could be hurt.')}
+<h3>Why before and not afterwards</h3>
+<p>A mistake in the drawing costs an eraser. The same mistake in the finished building costs a demolition. If you notice beforehand that a program works poorly with people over 75, you change the data. If you notice it after a year, 10,000 letters have been sent, there are complaints, and somebody has perhaps lost their flat. This cannot be repaired with an update.</p>
 ''', kw=['impact assessment', 'DPIA', 'FRIA', 'ISO/IEC 42005', 'GDPR Article 35', 'EU AI Act Article 27', 'algorithmic impact assessment'])
 
 K.lesson('kinds', 'DPIA, FRIA and algorithmic impact assessments', f'''
-{talk('The assessments overlap but have different focus. A DPIA looks at risks to people from processing their personal data, such as privacy, security and fairness. A FRIA under the AI Act looks wider, at all fundamental rights, such as non discrimination, dignity, freedom of expression and access to services, for the people a high risk system will affect. Public bodies and private bodies providing public services, as well as deployers using AI for credit scoring or life and health insurance pricing, must do one before first use. The 2026 Digital Omnibus lets a FRIA refer to an existing DPIA and asks the AI Office to provide a template. Canada was an early mover: its 2019 Directive on Automated Decision Making makes federal bodies complete an Algorithmic Impact Assessment questionnaire that sets an impact level from I to IV, with stronger safeguards at higher levels.')}
+<h3>Several forms, one idea</h3>
+<p>In practice you will meet several names, and they are easily confused.</p>
+<p>The oldest is the DPIA, from the GDPR. It asks about personal data: what are you collecting, why, is this much necessary, and what can happen to people through it? It is compulsory if the risk is high.</p>
+<p>The second is the FRIA, from the European AI Act. It looks wider, at the fundamental rights. Not only privacy but also equal treatment, dignity, freedom of opinion, access to help. It concerns certain users of high risk systems, above all public bodies, and those who decide about loans or life and health insurance.</p>
+<p>The third comes from Canada and has existed since 2019. There authorities fill in a questionnaire on the internet, and out comes a level from I to IV. The higher the level, the more protection is compulsory. This is very practical, and the questions are public. You can try it out with your own project.</p>
 {table(['Assessment', 'Required by', 'Main focus'], [
     ['DPIA', 'GDPR Article 35 (and similar privacy laws)', 'Risks from processing personal data'],
     ['FRIA', 'EU AI Act Article 27', 'Fundamental rights of people affected by high risk AI'],
     ['Algorithmic Impact Assessment', 'Canada Directive on Automated Decision Making (2019)', 'Impact level I to IV for public sector automation'],
     ['AI system impact assessment', 'ISO/IEC 42005 guidance, ISO/IEC 42001 control', 'Effects on individuals, groups and society'],
     ['Bias audit', 'NYC Local Law 144 and others', 'Impact ratios by group for hiring tools']])}
+<h3>Which ones do I need</h3>
 {run('triggers')}
+<p>The program answers this for an example: a loan assistant that processes personal data, falls into a high risk area and is used by a lender. All three. This sounds like three times the work. In fact the three share perhaps two thirds of their contents: what does the system do, which data, whom does it concern, what can happen? The European change of 2026 expressly allows the FRIA to refer to an existing DPIA. So write one good document and add two short parts to it.</p>
 {run('aia')}
+<p>The second program imitates the Canadian idea. For every answer there are points, here 11 of 15, and this results in level III. The number itself does not matter much. What matters is that it was determined in advance what level III means, for example that a person must make the final decision and that an outside expert must look at it. Nobody can then say in the discussion, &ldquo;But in our case this is not necessary.&rdquo;</p>
+<h3>How deep does it have to go</h3>
+<p>Not every project needs forty pages. There is a short preliminary check for this, five questions that you can answer in ten minutes. Does it decide about people or influence such a decision? Does it process personal data? Could somebody lose money, work, a home, health or freedom through it? Does it concern children, ill people or others who can hardly defend themselves? Is it difficult to undo?</p>
+<p>Five times no: write down the five answers with a date, and you are done. This is important. The proof that you asked is worth something even if the result is &ldquo;harmless&rdquo;. One or two times yes: a short assessment, two pages, an hour with three people. Three or more: the whole thing, with those affected at the table.</p>
+<p>An example for each. A program that suggests songs for the canteen: five times no. A program that sorts applications for a parking space: once yes, somebody could be disadvantaged, so two pages. A program that recommends which children in a school should get extra lessons: four times yes. Extra lessons sound friendly, and this is exactly why nobody would have thought of it without the five questions. A child who is passed over loses something and will never know about it.</p>
 ''', kw=['DPIA', 'FRIA', 'Canada Directive on Automated Decision-Making', 'AIA tool', 'impact levels', 'bias audit', 'Digital Omnibus FRIA template'])
 
 K.lesson('register', 'The AI risk register', f'''
-{talk('A risk register is a living list of risks, each with a description, an owner, a likelihood and an impact score, the controls in place, and a review date. Inherent risk is the score before controls. Residual risk is what remains after them. The organisation sets a risk appetite: the level of residual risk it will accept. Anything above it needs more controls or a senior person who signs to accept it. Some controls make a problem less likely, such as input filters. Others make it less harmful when it happens, such as human review, limits and fast rollback. A heat map shows all risks at once and makes the biggest ones easy to spot.')}
+<h3>The list on the fridge</h3>
+<p>Families have a list on the fridge: who fetches whom, who buys milk. It works because everybody sees it and there is a name behind every item. A risk register is this list for things that could go wrong.</p>
+<p>For each risk there are: what could happen, who looks after it, how likely, how bad, what we are doing about it, and when we will look at it again. The most important column is the name. &ldquo;The team&rdquo; is not a name.</p>
+<h3>Two numbers and a multiplication</h3>
 {fx('Risk score', 'risk = likelihood &times; impact', 'Both on a 1 to 5 scale. Inherent risk is before controls, residual risk after them.', key=True)}
+<p>You give 1 to 5 points for how likely it is, and 1 to 5 for how bad it would be. Then you multiply. The first value, before you do anything, is called inherent risk. The second, after the measures, is residual risk. And beforehand the management says up to which number it is prepared to live with it. This is the risk appetite.</p>
 {viz('asimpact')}
+<p>In the animation there is a hiring model that could treat a group unfairly. Likelihood 4, impact 5, that is 20 of a maximum of 25. Dark red. The first measure is a bias test before every version. This makes it less likely: 2 instead of 4, so 2 × 5 = 10. The second is a human being who looks at every refusal. This does not make the mistake rarer, but it hurts less: 4 instead of 5, so 2 × 4 = 8. The limit is 6. It is still not enough.</p>
+<p>This is the most honest moment of the animation. One did two sensible things, and the result is: not yet. Now there are three ways. Do more. Do without it. Or somebody with sufficient authority signs that they accept the remaining risk, with their name. It is remarkable how often a further measure is found as soon as somebody has to sign.</p>
+<p>Then play the third suggestion, the chatbot that invents refund rules. There the same two measures bring it below the limit.</p>
 {run('register')}
+<p>The program lists three risks. From 20 to 8, from 12 to 4, from 15 to 8. Only the one in the middle is below 6 and is accepted. The other two go to the management.</p>
+<h3>Be careful with the numbers</h3>
+<p>A 4 times 5 looks like mathematics and is an estimate. Two people will give different numbers. This is not bad, as long as they talk about it. If one says 2 and the other 5, one of them knows something that the other does not know, and exactly this conversation is the value of the table.</p>
+<p>There is also a trap in multiplying. Something that is very unlikely and terrible, 1 × 5 = 5, has almost the same value as something that is frequent and harmless, 4 × 1 = 4. By the number alone both would be accepted. But with the first, people may die. So look at everything with impact 5 separately, no matter what the product says.</p>
+<h3>A list that lives</h3>
+<p>Most registers die after three months. At the beginning everybody fills them in, then it becomes a file with 87 lines that nobody opens. How do you prevent this?</p>
+<p>Keep it short. Ten real risks are better than eighty that somebody copied from a template. &ldquo;Data could be lost&rdquo; is not a risk but a sigh. &ldquo;The assistant could show a patient the findings of another one because both have the same name&rdquo; is one. You see a person in it, and you know at once what you would have to do.</p>
+<p>Look at it on a fixed day, for example on the first Monday of the month, for twenty minutes. For each line only three questions: has anything changed, is the measure finished, is it still in the right place? Delete what has been dealt with, or put it in an archive.</p>
+<p>And let it have consequences. If the same line has been &ldquo;in progress&rdquo; for the third time in a row, then it goes to the management automatically. After this has happened once, the lines move more quickly.</p>
 ''', kw=['risk register', 'likelihood', 'impact', 'inherent risk', 'residual risk', 'risk appetite', 'heat map', 'risk owner'])
 
 K.lesson('how', 'Running a good assessment', f'''
-{talk('Start early, while the design can still change. Bring in more than the builders: legal, privacy, security, domain experts and, where possible, people who will be affected or groups that represent them. Describe the purpose, data, users and decisions clearly. List harms broadly, including to people who never use the system but are affected by it. Rate each harm honestly, decide controls, and write down what risk remains and who accepted it. Publish a summary where you can. Revisit the assessment when the model, the data, the users or the law change, and after any incident.')}
+<h3>Who should sit at the table</h3>
+<p>If only the builders fill in the form, they will find technical risks. They do not know what it is like to live on benefits. So invite others: somebody from the law department, from data protection, from security, somebody who does the work today. And if possible people about whom the system will decide, or an association that speaks for them.</p>
+<p>This last one is often left out, because it is laborious. Think of the Dutch families. A single conversation with an advice centre for parents beforehand would probably have been enough: &ldquo;If you demand all of the money back because of one missing signature, people will lose their homes.&rdquo;</p>
 {steps('An assessment in eight steps', [
     'Describe the system: purpose, data, users, decisions, deployment.',
     'Identify everyone affected, including people who never touch it.',
@@ -94,16 +130,24 @@ K.lesson('how', 'Running a good assessment', f'''
     'Record residual risk and who accepted it.',
     'Consult affected people or their representatives, and publish a summary where possible.',
     'Set review triggers: new version, new data, new use, incidents, law changes.'])}
+<h3>An hour with a real case</h3>
+<p>A town wants to use a program to decide which flats are inspected first for mould. You work through the steps.</p>
+<p>Describe: it uses the age of the house, complaints and the district. It decides on the order, and not whether somebody comes at all. Affected: tenants, landlords, inspectors. And those who live in a flat but do not have a contract, who are never in any list.</p>
+<p>Harm: tenants who do not speak the language complain less often. So the program sees fewer complaints in their district and sends the inspectors later. Those with the worst flats would wait the longest. Rate: likely 4, bad 4, that is 16.</p>
+<p>Measures: do not use complaints alone, but the age of the building and measured dampness as well. Every month 10 per cent of the inspections are chosen by lot, so that one sees what the program overlooks. Afterwards perhaps 2 × 3 = 6. Who signs? The head of the housing department. When do we look again? After three months, and if the number of complaints from a district falls to zero, at once.</p>
+<p>This took an hour, and it has changed the program. This is how you recognise a good assessment: something is different afterwards. If it is filled in and the plan remains exactly as it was, it was probably only paper.</p>
 {controls([
     ['Early assessment', 'Finds harms while design can change', 'Design phase'],
     ['Diverse reviewers', 'Catches harms builders miss', 'Assessment workshop'],
     ['Risk register with owners', 'Keeps risks visible and assigned', 'GRC tool'],
     ['Sign off above appetite', 'Makes risk acceptance a real decision', 'Risk committee'],
     ['Review triggers', 'Keeps the assessment current', 'Change management']])}
+<h3>When it has to be done again</h3>
+<p>An assessment is about the system as it was. If there is a new version, other data, a new group of users or a new law, then look at it again. The same applies after every incident. Most of the time ten minutes are enough: &ldquo;Has anything changed about this?&rdquo; But somebody has to ask the question, so write the next date on the first page.</p>
 ''', kw=['assessment steps', 'stakeholder consultation', 'review triggers', 'sign off', 'GRC'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows to ask who an AI system could hurt before launching it. A student can fill in a risk register and a simple assessment. A professional leads DPIAs and FRIAs and manages the register. An expert designs assessment methods, involves communities and advises regulators.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Before launch, ask who could be hurt and how.</p>',
     '<p>Likelihood times impact, inherent and residual risk, risk appetite.</p>',
@@ -111,9 +155,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Participatory assessment, societal and environmental impact, methodology design.</p>')}
 {grow('Ask who could be hurt.', 'Run assessments and registers.', 'Design assessment programs.')}
 {deep('scores are not the whole story', '<p>Multiplying likelihood by impact treats a rare disaster the same as a frequent nuisance with the same product. Many organisations add a rule that any harm with the highest impact, such as loss of life or serious rights violations, needs senior review no matter how unlikely it seems.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;An impact assessment is there to get the project approved.&rdquo; If you go into it with this aim, you will find what you are looking for. It is there to find out whether you should do it, and how. Sometimes the best result is a sentence such as: &ldquo;We will not build this.&rdquo; Nobody writes about those cases in the newspaper, and precisely that is their success.</p>
 ''', kw=['beginner', 'expert', 'severity override'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take something from your surroundings, a camera at the entrance of the school for example. Write down who is affected, and add at least two people who would not have occurred to you at first. Then one harm, two numbers from 1 to 5, and one measure. You have just done an impact assessment.</p>
 {recap([
     '<b>What</b>: a written review of who an AI system affects, possible harms, controls and remaining risk.',
     '<b>Kinds</b>: DPIA (GDPR Article 35), FRIA (AI Act Article 27), Canada’s AIA (2019, levels I to IV), ISO/IEC 42005 (May 2025), bias audits.',

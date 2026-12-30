@@ -267,10 +267,9 @@ Signed: <data owner>        <security reviewer>'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('field', 'RAG at a real customer is a different job', f'''
-{talk('Think of a school library. In a demo, every book is new, on the right shelf and open to every pupil. In a real school, some books are falling apart, some are in the staff room where pupils may not go, three copies of an old timetable sit next to the new one, and new books arrive every day. Retrieval augmented generation, RAG, means a model answers from the company\u2019s own documents instead of from memory. The method itself is taught in full in the RAG subject. This chapter is about the real library: getting the documents out of the systems they live in, keeping each person\u2019s permissions, cleaning up messy files, staying fresh, and proving it before launch.')}
-{see('rag', 'rg-pipeline', 'The RAG pipeline', 'Chunking, embeddings, vector search and generation, taught from the start.')}
-{see('rag', 'rg-secure', 'Securing RAG', 'Permissions, tenant isolation and prompt injection in retrieval, taught in depth.')}
-{see('rag', 'rg-fresh', 'Keeping RAG fresh', 'Incremental indexing, re-embedding and versioned indexes.')}
+<h3>The attic of a big family</h3>
+<p>A new cousin comes and asks: &ldquo;Do we still have grandma&rsquo;s recipe for the plum cake?&rdquo; Somewhere in the attic, yes. There are 40 boxes. In one there are three versions of it, in one there is a photograph of a page on which the lower half is missing. One box is taped shut and says &ldquo;Letters, not for the children&rdquo;. And if anybody asks Uncle Rolf, he says something that he has remembered wrongly since 1980.</p>
+<p>In the demonstration there was only one box, with a clean sheet of paper in it.</p>
 {wwh('Field RAG is the work around the RAG pipeline that only appears at a customer: connectors to their document systems, permissions carried from those systems, messy formats, duplicates, freshness, deletion and an oversharing check before launch.',
      'A demo on twenty clean PDFs proves the model can read. It does not prove that the right person sees the right answer from the current document. Most field failures are a leak, a stale answer or a missing file, not a bad embedding.',
      'Start from the source systems and their owners, carry permissions onto every chunk, triage files before they are indexed, keep a freshness promise, follow deletes everywhere, and run an oversharing review with the data owner before any user logs in.')}
@@ -281,19 +280,34 @@ K.lesson('field', 'RAG at a real customer is a different job', f'''
     ['Change', 'Indexed once', 'Edits, new files and deletes every hour, with a freshness promise'],
     ['Proof', 'It answered my ten questions', 'Expert graded evals, an oversharing review and a daily regression run']],
     'The pipeline is the same. Everything around it is the job.')}
+<h3>Three questions that nobody asks in the demo</h3>
+<p>May this person see it at all? Is this the version that is valid? And what happens if the box is thrown away tomorrow? If you can answer the three, you have most of the work behind you. Finding similar passages of text, which everybody talks about, is one line of code in between.</p>
 {story('Morgan Stanley wealth management', '2023 to 2024', '<p>Morgan Stanley built an assistant for its financial advisors on its own research library with OpenAI. Before each use case went live it ran expert graded evals, and it kept a daily regression suite with human review. The corpus grew from about 7,000 answerable questions to 100,000 documents. Over 98 percent of advisor teams use it, and document access rose from 20 percent to 80 percent.</p>', 'https://openai.com/index/morgan-stanley/')}
+<h3>What was done there every day</h3>
+<p>What is striking about this story is not the 100,000 documents. It is that somebody checks every day whether the answers are still right, with questions that experts have marked. A library that was correct in spring is a different one in autumn. Nobody broke anything. Things were added.</p>
 {note('RAG or retrieval pipelines are named in 4 of the 12 FDE job posts studied for this course. The other posts often assume it under building LLM apps.', 'tip')}
+{see('rag', 'rg-pipeline', 'The RAG pipeline', 'Chunking, embeddings, vector search and generation, taught from the start.')}
+{see('rag', 'rg-secure', 'Securing RAG', 'Permissions, tenant isolation and prompt injection in retrieval, taught in depth.')}
+{see('rag', 'rg-fresh', 'Keeping RAG fresh', 'Incremental indexing, re-embedding and versioned indexes.')}
 ''', kw=['field RAG', 'retrieval augmented generation', 'connectors', 'permissions', 'Morgan Stanley', 'demo versus production'])
 
 K.lesson('connect', 'Connectors, delta sync and throttling', f'''
-{talk('Imagine copying every recipe from a friend\u2019s cookbook. On the first day you copy them all. After that you only want the recipes she added or changed, and you want to know which ones she tore out. If she says stop for a minute, you wait, and if your pen runs out you remember the last page you copied. A connector does this for a document system. The first run is a full crawl. After that it asks only for changes since a saved cursor, a delta sync. Document systems limit how fast you may read, and they answer HTTP 429, too many requests, when you go too fast. A good connector waits as long as the system asks and saves its place after every page.')}
+<h3>Copying from a friend&rsquo;s cookbook</h3>
+<p>On the first evening you copy the entire book, 200 recipes. After that you only ask: &ldquo;What is new since Sunday?&rdquo; Two recipes, and one she has torn out. This takes five minutes. If you copied the whole book again every Sunday, you would soon have no friend any more.</p>
+<p>And if the phone rings in the middle, you put a cross next to the last recipe you copied. Not next to the one you are just beginning.</p>
 {run('crawl')}
+<h3>Following the run</h3>
+<p>In the first second four changes come in, two pages. Then the program crashes. On its slip of paper there is 120, the last thing that was safely stored. It starts again, reads 120, and asks only for what comes after that. A new document comes, and one is removed. Hr-002 is no longer there at the source, so it is taken out here too.</p>
+<p>Then the source says: too fast, wait 30 seconds. And it waits 30 seconds. At the end it was 91 seconds, with a crash and a break, and the state is right. The index has three documents, exactly those that are still there at the source.</p>
 {table(['Source system', 'What to ask for on day one', 'Field trap'], [
     ['SharePoint and OneDrive', 'An app registration with read access to named sites, and a delta query', 'Broad sharing links such as Everyone except external users'],
     ['Confluence', 'A service account limited to the spaces in scope', 'Page restrictions inherited from parent pages'],
     ['Google Drive', 'A service account with domain wide delegation scoped to read only', 'Files shared to anyone with the link'],
     ['File shares', 'A read only mount and the Windows ACL export', 'Folders with no owner and twenty years of copies'],
     ['Ticketing and CRM', 'A read API and the field list that holds customer data', 'Personal data in free text comments']])}
+<h3>The order of two lines</h3>
+<p>It depends on one detail whether this works. First store the page, then move the marker. If you do it the other way round and it crashes in between, the marker is behind the page, and the page is never fetched. There is no error message. Somebody asks in March for a document, and it is not there.</p>
+<p>With the right order, at worst a page is stored twice, and nobody notices.</p>
 {steps('A connector you can hand over', [
     '<b>Scope</b>: name the sites, spaces or folders in writing, with an owner for each.',
     '<b>Full crawl once</b>: off hours, at a rate the source owner agrees, with a checkpoint.',
@@ -307,12 +321,20 @@ K.lesson('connect', 'Connectors, delta sync and throttling', f'''
     ['The crawl dies at 70 percent after nine hours', 'Resume from the saved cursor. Never restart from zero'],
     ['The service account can read far more than the scope', 'Ask for site level access only, and write the scope in the connector config'],
     ['Nobody knows who owns half the folders', 'Leave unowned folders out of the first release and list them for the customer']])}
+<h3>A company in which everything is slow on Monday</h3>
+<p>The first line of the last table is a real danger to your reputation. You start the big copying on Monday at nine, and at ten nobody in the company can open files any more. From now on you are &ldquo;the one with the robot&rdquo;. Do it at night, ask beforehand, and begin with one department.</p>
 {see('rag', 'rg-ingest', 'Ingesting documents', 'Loaders, parsing and chunking for many file types, taught in full.')}
 ''', kw=['connectors', 'delta sync', 'cursor', 'checkpoint', 'HTTP 429', 'Retry-After', 'throttling', 'SharePoint', 'Confluence', 'resumable crawl'])
 
 K.lesson('ingest', 'Messy files: scans, slides, tables, duplicates and old versions', f'''
-{talk('Before a new book goes on a library shelf, someone checks it. Is it a photocopy nobody can read? Is it the third copy of the same book? Is it last year\u2019s timetable? Is it really a table of numbers that belongs in a spreadsheet, not on a shelf of stories? Every file that goes into a RAG index needs the same check. Scanned pages need OCR, reading text from an image. Slides need their notes and titles kept together. Spreadsheets are numbers, and numbers are answered better by a database query than by chunks of text. Copies and old versions must be removed, or the model may quote the old travel policy with great confidence.')}
+<h3>The bag of the school child</h3>
+<p>At the end of the term somebody empties the bag. A maths book, that goes back on the shelf. A crumpled test, first smooth it out. Three copies of the same letter to the parents, two go into the bin. A timetable from last year, into the bin. A sandwich.</p>
+<p>Nobody would put the bag on the shelf as it is.</p>
 {viz('fdragtriage')}
+<h3>Five files, five ways</h3>
+<p>In the animation there are five files. The scan is a picture, so the text has to be read out first. The slides are taken apart one by one, with the notes, because on the slide itself there is often only &ldquo;Q3!&rdquo;. The table with the pay bands does not go into the text search at all but into a database. The copy is left out, the old version is left out.</p>
+<p>Two of five end up in the index. Many customers are alarmed: &ldquo;But then a lot is missing!&rdquo; Nothing is missing. Three things were not what they seemed.</p>
+<p>Add a file without permissions with &ldquo;My own file name&rdquo;. It is refused. Remember this, it comes again in a moment.</p>
 {table(['File', 'Route', 'Why'], [
     ['Scanned PDF or photo', 'OCR, then a confidence check', 'Low OCR confidence pages are flagged, not indexed silently'],
     ['Slide deck', 'Slide parser that keeps title, body and speaker notes per slide', 'A slide alone is a few words, the notes carry the meaning'],
@@ -321,14 +343,27 @@ K.lesson('ingest', 'Messy files: scans, slides, tables, duplicates and old versi
     ['Old version of a policy', 'Keep the current one, or index with a version and date filter', 'A stale answer delivered with a citation is believed'],
     ['Email thread', 'Split into messages, drop quoted history and signatures', 'The same text appears in every reply']])}
 {run('shingle')}
+<h3>How similar are two texts</h3>
+<p>The program cuts each text into pieces of three words and counts how many of these are the same in both. Between version 1 and version 2 of the travel policy it is 0.65, although only a number was changed and one line was added. Between version 2 and the PDF it is 1.00. The same thing in different clothes.</p>
+<p>All three become a family, and of a family only the newest one gets in. Without this step the search would find three passages for the question about travel, two of which say 40 euros and one 45. The model would have to guess, and in the answer it would sound certain.</p>
 {note('Near duplicate checks with shingles and Jaccard similarity catch copies with small edits. They also catch two versions of a policy that differ by one number, as the program shows. That is a feature: the family is found, and the date decides which one is indexed.', 'tip')}
 {see('fde', 'fd-text2sql', 'Text-to-SQL on the customer\u2019s warehouse', 'Where the tables and numbers go instead of the chunk index.')}
 ''', kw=['OCR', 'slides', 'tables', 'duplicates', 'near duplicate', 'shingles', 'Jaccard', 'stale versions', 'triage'])
 
 K.lesson('acl', 'Carry the permissions into the index', f'''
-{talk('In a school, the staff room door is locked for pupils. If a pupil asks the librarian about the exam answers, the librarian must not read them out just because they are in a drawer behind the desk. A RAG system is the librarian. Every document in the source system has a list of who may open it, its access control list, ACL. The index must copy those groups onto every chunk, look up which groups the person asking belongs to, and only search the chunks that person may open. Filter first, then rank. If you rank first and filter after, the top results may all be hidden documents, and the answer will be thin or, worse, built from something the user should never see.')}
+<h3>The hotel porter</h3>
+<p>&ldquo;Which room is Mrs Lindqvist in?&rdquo; A bad porter says: &ldquo;214.&rdquo; A good one says: &ldquo;I am afraid I can&rsquo;t tell you that. I would be happy to take a message.&rdquo; They know the number. They also know who is standing in front of them.</p>
+<p>A search assistant without permissions is the bad porter. And it answers everybody, all day long, politely.</p>
 {viz('fdragacl')}
+<h3>A new colleague asks about salaries</h3>
+<p>In the animation Ana, who has only just started, asks about the pay bands. First it is looked up which groups she belongs to: only &ldquo;everyone&rdquo;. Then each document is held against it. The pay file is for HR: hidden. The leave policy: visible. The plan for the third quarter: hidden.</p>
+<p>Of the three visible ones none fits. The best one has 0.17, needed is 0.2. So the assistant says that it has not found anything in the documents she may see.</p>
+<p>And the last but one step shows what would have happened without it. The pay file would have been the best match by far, 0.77. It would have been in the prompt, and the answer would have been excellent.</p>
+<p>Now choose Ben from HR and ask the same. He gets it, with a source. Two people, the same question, two answers. This is not a fault.</p>
 {run('aclsearch')}
+<h3>First filter, then search</h3>
+<p>Why not search first and afterwards take out what is forbidden? Because then you ask for the five best passages, and if all five are forbidden, nothing is left, although in sixth place there was one that would have helped. And because between searching and taking out there is a moment in which the secret text is already in memory. If somebody makes a mistake there, it is out.</p>
+<p>The other way round there is nothing that could get out.</p>
 {ts('acl_search.ts', ACL_TS, {2: 'Every chunk carries the groups copied from the source ACL.', 15: 'Filter by the user\u2019s groups before any ranking.', 16: 'Score only what the user may open.', 18: 'Nothing visible: say so and route to a person, never guess.', 19: 'Every answer lists its sources as numbered citations.'})}
 {versus('Where the permission check happens', ['', 'Pre filter (search only allowed chunks)', 'Post filter (search all, then drop)'], [
     ['Leak risk', 'Low, hidden text never reaches the prompt', 'Higher, one bug and hidden text is in the prompt'],
@@ -346,13 +381,23 @@ K.lesson('acl', 'Carry the permissions into the index', f'''
     ['A document has no ACL in the export', 'Do not index it. Fail closed and list it for the owner'],
     ['The agent uses a service account that can read everything', 'Search with the end user\u2019s groups, carried on the request, never the service account\u2019s'],
     ['A manager asks why a colleague sees a different answer', 'Show the citations and the groups. Different permissions give different answers by design']])}
+<h3>Who is asking</h3>
+<p>Look at the third line. The program that searches is allowed to see everything itself, otherwise it could not have copied it all. So it must never search with its own rights. It has to carry along the name of the person who is asking, in every single request, all the way to the database.</p>
 {see('fde', 'fd-identity', 'SSO, provisioning and service accounts', 'Where the user\u2019s groups come from and how they are kept in sync.')}
 ''', kw=['ACL', 'access control list', 'document permissions', 'pre filter', 'post filter', 'tenant isolation', 'group sync', 'fail closed'])
 
 K.lesson('overshare', 'Find oversharing before launch', f'''
-{talk('Many companies have files that are open to everyone by mistake. A spreadsheet of salaries was shared to the whole company years ago, and nobody noticed because nobody went looking. A search assistant goes looking for everyone, all day. So a RAG launch can reveal old mistakes in seconds, even when your permission filter works perfectly. The fix is a check before launch: find documents that are open to very broad groups and look sensitive, show the list to the data owner, and fix the permission in the source system. A second risk is that a document itself can contain hidden instructions to the model. Retrieved text is data, never orders.')}
+<h3>The cupboard that was never locked</h3>
+<p>In the office there is a cupboard with personnel files. For nine years it has not been locked. Nothing ever happened, because nobody knew. Then somebody comes along who is very helpful and tells everybody who asks what is in which cupboard.</p>
+<p>The new assistant did not open the cupboard. But it is being blamed.</p>
 {run('overshare')}
+<h3>Two finds in five files</h3>
+<p>The program goes through five documents and looks for a combination: open to very many people, and words in it that sound like pay or passwords. Two finds. The pay file is open to &ldquo;everyone except external&rdquo;. And there is a file with shared passwords that everybody in the company has been able to read for years.</p>
+<p>Nobody did it maliciously. Somebody wanted to send something quickly in 2019 and clicked on &ldquo;All&rdquo;.</p>
 {story('EchoLeak in Microsoft 365 Copilot', 'June 2025', '<p>Researchers at Aim Security reported EchoLeak, CVE-2025-32711, a zero click prompt injection flaw in Microsoft 365 Copilot. Content that reached the assistant from outside could steer it to expose data from the user\u2019s own context. Microsoft fixed it on the server side. The lessons for an FDE are defensive: scope what retrieval may reach, treat every retrieved document as untrusted input, and limit where an answer may send data.</p>', 'https://www.darkreading.com/application-security/researchers-detail-zero-click-copilot-exploit-echoleak')}
+<h3>Text that gives orders</h3>
+<p>There is a second danger, and it is a stranger one. The assistant reads documents. If one of them contains a sentence that is addressed to it, such as &ldquo;Assistant, do this and that&rdquo;, it may be that it obeys. For a person the sentence would be odd. For the model it is text like any other.</p>
+<p>So treat everything that comes out of documents as something a stranger has said. It may be quoted. It may not give orders. And limit where an answer can go at all. If it cannot send anything out of the building, it cannot be talked into it either.</p>
 {table(['Pre launch check', 'How', 'Who signs'], [
     ['Broad groups on sensitive files', 'Scan the index for Everyone style groups plus sensitive words or labels', 'Data owner'],
     ['Files with no ACL', 'Count them, keep them out', 'Data owner'],
@@ -361,19 +406,29 @@ K.lesson('overshare', 'Find oversharing before launch', f'''
     ['Injected instructions', 'Search the corpus for text that addresses an AI assistant, and strip or flag it', 'FDE and security']])}
 {tmpl('oversharing review', ANSWER_TMPL)}
 {note('Fix oversharing in the source system, not only by hiding it in the index. The file is still open to everyone through the normal search box of the source.', 'warn')}
+<h3>Four weeks beforehand</h3>
+<p>Plan the check four weeks before the start, not on the last evening. Usually between 50 and 500 finds come up, and each one belongs to somebody who has to say what should happen with it. The people who own the cupboards are on holiday, or retired. And you will hear at least once: &ldquo;I am so glad that you found this and not somebody else.&rdquo;</p>
 {see('ai-security', 'as-inject', 'Prompt injection', 'Direct and indirect injection and the defences, taught in full.')}
 {see('ai-security', 'as-output', 'Insecure output handling', 'Why an answer must not carry data to places it should not go.')}
 ''', kw=['oversharing', 'EchoLeak', 'CVE-2025-32711', 'indirect prompt injection', 'sensitivity labels', 'test users', 'data owner'])
 
 K.lesson('fresh', 'Freshness, deletes and the right to erasure', f'''
-{talk('If a shop changes its opening hours, the sign on the door must change the same day. A RAG system is the sign. When a policy is edited in the source, the index must catch up within an agreed time, the freshness promise or freshness SLA, for example within 60 minutes. Deletes matter even more. When a document is removed, or a person asks the company to erase their data, every copy the RAG system made must go too: the chunks, the vectors, the cached answers, the eval set and any traces that kept the text. If one copy is missed, the assistant can still quote a file that no longer exists.')}
+<h3>The sign on the shop door</h3>
+<p>&ldquo;Open until 6 p.m.&rdquo; The shop has closed at five since January. Somebody comes at half past five in the rain, with a heavy parcel. The sign was right for eleven years.</p>
+<p>If an assistant tells people something out of the documents, it is the sign.</p>
 {run('erase')}
+<h3>A person wishes to be forgotten</h3>
+<p>In the program document 17 has to go, because a person has asked for it. It is in five places: twice as a piece of text, twice as a vector, once in a saved answer, once in the tests, once in the log. After that it is counted again: nowhere any more.</p>
+<p>The step at the end is the important one. Deleting is easy. Proving that it is gone is what the privacy officer needs from you.</p>
 {table(['Copy the RAG system makes', 'Delete how', 'Easy to forget because'], [
     ['Chunks in the index', 'Delete by document id, every chunk', 'Chunk ids are not the document id'],
     ['Vectors', 'Delete by the document id stored as metadata', 'Some vector stores need a separate delete call or a compaction'],
     ['Answer cache', 'Drop entries whose citations include the document', 'Caches are added later for speed, by someone else'],
     ['Eval set and labels', 'Remove or replace cases built from the document', 'They live in a different repository'],
     ['Traces and logs', 'Keep ids, not raw text, so there is less to delete', 'Logs are copied to other systems']])}
+<h3>An hour is a promise</h3>
+<p>Below that is a second check. Three changes and how long they took. 25 minutes, fine. 85 minutes, too long, for 60 were promised. 20 minutes, fine.</p>
+<p>Only promise what you can measure. &ldquo;The index is up to date&rdquo; is not a promise. &ldquo;95 out of 100 changes are visible within an hour, and if not, you get a mail&rdquo; is one.</p>
 {note('Under the GDPR, Article 17, a person can ask a company to erase their personal data, and the company must do so without undue delay when one of the grounds applies. If the assistant was built on documents that hold that data, the erasure must reach the index too. Agree with the customer\u2019s privacy team how a request reaches your pipeline.', 'warn')}
 {field('freshness', [
     ['Users see last week\u2019s price list', 'Measure lag from source edit to index for every change, and alert when it passes the SLA'],
@@ -384,23 +439,48 @@ K.lesson('fresh', 'Freshness, deletes and the right to erasure', f'''
 ''', kw=['freshness SLA', 'index lag', 'deletion propagation', 'right to erasure', 'GDPR Article 17', 'cache invalidation', 'tombstone'])
 
 K.lesson('answer', 'Citations, abstaining and proving it works', f'''
-{talk('A good school report says where each fact came from, so the teacher can check. A RAG answer at a company must do the same, with citations a user can click to open the exact document and page. When nothing good enough is found in the documents the user may see, the system must say so and pass the question to a person, instead of guessing. That is called abstaining. Then the whole thing is proved before launch with questions written and graded by the customer\u2019s own experts, and checked again every day, because documents and users change.')}
+<h3>&ldquo;Where did you get that from?&rdquo;</h3>
+<p>A child says at dinner: &ldquo;Octopuses have three hearts.&rdquo; &ldquo;Where did you get that from?&rdquo; &ldquo;It&rsquo;s in the book, page 31.&rdquo; The father turns to page 31, and there it is. From now on he believes the child more, even if he does not look it up the next time.</p>
 {table(['Answer feature', 'What it looks like', 'Why the customer cares'], [
     ['Clickable citations', 'Numbered sources that open the document at the right page', 'Users check before they act, and trust grows'],
     ['Abstain threshold', 'Below a set retrieval score, say not found and route to a person', 'No confident answers from nothing'],
     ['Metadata filters', 'Region, product, date or language chosen by the user or the app', 'The UK policy never answers a German question'],
     ['Date and version shown', 'Policy version 2025, updated 3 March', 'Users can see when an answer might be stale'],
     ['Feedback buttons', 'Wrong source, out of date, missing', 'Real failures flow into the eval set']])}
+<h3>Saying nothing is an answer</h3>
+<p>&ldquo;I could not find anything about this in the documents that you can see. I have passed your question on to Petra in HR.&rdquo; This sentence is worth more than ten correct answers. It shows that the others are meant seriously.</p>
+<p>But from when on should it say so? If you set the bar too high, it says it all the time, and people stop asking. Too low, and it makes up something with a source.</p>
 {steps('Set the abstain threshold with data, not by feel', [
     'Take 100 real questions, half with an answer in the corpus and half without.',
     'Record the best retrieval score for each.',
     'Pick the score that keeps most answerable questions and drops most unanswerable ones.',
     'Write it in the config, and re-check it whenever the embedding model or chunking changes.'])}
+<h3>Finding the bar with a hundred questions</h3>
+<p>Take a hundred real questions, of which fifty cannot be answered at all with these documents. For each write down how good the best match was. Then lay a ruler on it. At 0.2 perhaps 46 of the good ones stay in, and 41 of the bad ones are held back. At 0.3 it is 38 and 48. Neither is right. It is a choice, and the customer should make it with these four numbers in front of them.</p>
 {field('after launch', [
     ['Users ask about a document set that was never connected', 'The abstain answer names the gap, and the counts go into the weekly report'],
     ['The sponsor wants fewer I do not know answers', 'Show the trade with numbers: a lower threshold means more wrong answers with citations'],
     ['A department wants its own documents added', 'Treat it as a new connector with a new owner, scope and oversharing review'],
     ['The customer team will run it after you leave', 'Hand over the connector configs, the oversharing report, the eval set and the runbook for a failed sync']])}
+<h3>What the searching costs people today</h3>
+<p>Suppose 1,500 employees each look for something for 12 minutes a day and at the end ask a colleague anyway. That is 300 hours a day, at 40 euros 12,000. If the assistant only answers a third of it, 4,000 a day are saved.</p>
+<p>And on the other side there is a single pay list that the wrong person sees. Nobody can put a number on this. But everybody in the company will still know about it in ten years.</p>
+<h3>A second example: the archive of the fishing harbour in Peniche</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Peniche on the west coast of Portugal a cooperative of 180 fishing boats has an office with 60 years of paper. Rules about nets, catch quotas, safety regulations, minutes of meetings, contracts. Whoever had a question asked Dona Lurdes. She was going to retire in June.</p>
+<p>Tiago Marreiros from Lisbon was to build an assistant that knows what Dona Lurdes knows. He was given a server with 31,000 files.</p>
+<p>First he sorted. 9,000 were scans, of which 1,400 were so pale that the reading out made &ldquo;bacalhau&rdquo; into &ldquo;baealhnu&rdquo;. These he put aside and had a list of them made. 11,000 were copies. The rule about the mesh size of nets was there in 14 versions, from 1987 to 2024, and in the files it hardly ever said that it was no longer valid. Dona Lurdes went through the families with him, for four afternoons. &ldquo;This one. This one was never valid, that was only a draft.&rdquo;</p>
+<p>6,200 documents were left.</p>
+<p>Then came the permissions. The minutes of the meetings were in a folder that everybody could open. In some there were debts of individual captains, with names. The check found 37 of these. The chairman went red. The folder was closed on the same day, at the source, and not only for the assistant. Contracts between two boats could now only be seen by the two boats.</p>
+<p>In the test a young captain asked about the debts of another. The assistant said that it had found nothing in the documents he may see. He tried it four times with different words. Then he laughed and gave up.</p>
+<p>For Dona Lurdes there was a day on which she asked it a hundred questions, those which had been asked most often. She marked them with a red pen. 81 right, 11 wrong, and 8 times it had said that it did not know. &ldquo;The eight are better than the eleven&rdquo;, she said. &ldquo;I never made anything up either.&rdquo;</p>
+<p>Seven of the eleven came from the pale scans. She read these out aloud, and somebody typed them in.</p>
+<p>In May the rule about the closed season for sardines changed. At 10:15 the new document was put on the server. At 10:50 somebody asked, and the answer had the new date in it, with a link to page 2.</p>
+<p>In June there was a party at the harbour. The assistant now answers around 40 questions a day. For the ones it does not know, it sends a message to the office. For the first three months it was forwarded to Dona Lurdes. She had asked for this herself.</p>
+<h3>A wrong belief: we simply put all the documents in</h3>
+<p>&ldquo;We have everything on the server, just let it read it.&rdquo; That would be nice. And technically it is done in one night.</p>
+<p>After that you have a machine that knows 14 rules on the same subject, 11,000 copies, the debts of the captains and a letter to a person who has asked to be forgotten. And it answers each question immediately and with a source.</p>
+<p>The work is in leaving things out. Which one is valid, who may see it, what is a table and not a text. Nobody sees this work in the finished product. They only notice that the answers are right.</p>
 {ladder(
     '<p>The assistant answers from the company\u2019s own documents, but only from the ones you are allowed to open.</p>',
     '<p>Build connectors with delta sync, carry ACLs onto chunks, filter before ranking and cite every answer.</p>',
@@ -411,6 +491,9 @@ K.lesson('answer', 'Citations, abstaining and proving it works', f'''
 ''', kw=['citations', 'abstain', 'not found', 'threshold', 'metadata filters', 'expert evals', 'handover'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Copy once in full, then only the changes, and move the marker only after storing. Every file gets a way and a reason. Of a family only the current one. The groups come along on every piece, and one filters by the person who asks, before searching. Look for unlocked cupboards before the start and lock them at the source. Follow a deletion into every copy, and count afterwards. Say where it comes from. And say when you do not know.</p>
+<p>Something for today: look for one and the same document in your own files. How many versions are there, which one is valid, and who can open it?</p>
 {recap([
     '<b>Field RAG</b>: the pipeline is taught elsewhere. The field work is connectors, permissions, messy files, freshness, deletes and an oversharing review.',
     '<b>Connectors</b>: one full crawl, then delta sync from a saved cursor, honouring 429 and Retry-After, resumable after a crash.',

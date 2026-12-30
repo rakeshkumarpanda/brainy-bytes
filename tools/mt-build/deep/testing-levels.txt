@@ -1,0 +1,282 @@
+=== black-box
+## The vending machine at the station
+
+At a station there is a vending machine for drinks. You want to know whether it works. You haven't got a key and can't look inside. So you put in a coin and press the button for water. Then you press water without a coin. Then you put in a foreign coin. Then you press the button for return. After ten minutes you know a great deal about the machine, although you have never seen a single gear wheel in it.
+
+This is black box testing. Nothing is known about the inside, only what is supposed to happen, and that is written in the requirement. Here is one for a page with which money is sent from one account to another:
+
+[[pseudo]]
+
+FAN is the account from which the money comes, TAN is the account to which it goes. Every numbered line is a promise. Your work consists of taking each promise and seeing whether it is kept, both when somebody does everything right and when somebody does everything wrong.
+
+[[viz]]
+
+Now test it yourself. First press Transfer with the values that are already there. Then change only one box, for example FAN to "12345", and press again. Look at the message. Put FAN back and take the next box. In the test log below you can see a line for each attempt, and this list is already the beginning of a proper test report.
+
+[[table]]
+
+In the row for the amount you can see that 9999 is accepted and 10000 isn't. The two lie right next to each other, and between them runs the border. The row with Cancel is forgotten most often. Nobody thinks of testing the button that does nothing, until somebody presses it and an old amount is still in the box.
+
+[[tip]]
+
+The question about 0 is a good example. You can say "of course nobody sends zero". Somebody else says "why not, it doesn't hurt". As long as nobody has decided it, both are right, and it isn't your task to decide. It is your task to notice that nobody has decided.
+
+KEY: In black box testing you only know what should happen and check it from the outside. Every line of the requirement becomes a check with right and wrong values, and gaps in it become questions.
+
+=== functional
+## Checking the stalls one by one
+
+Before a school fair opens, a teacher walks from stall to stall. At the waffles she asks: "Does the iron get hot? Is there batter? What do you do if somebody pays with a fifty?" Then she goes on to the tombola. She doesn't look at how people get from one stall to the next. That comes later. First each one has to work on its own.
+
+This is functional testing. Every part of a module, and every module, is checked alone.
+
+[[rule]]
+
+The first of these rules sounds harmless and saves the most time. Suppose that you type in a wrong FAN and a wrong amount, and an error appears. Which of the two set it off? You don't know. If everything else was right and only one thing was wrong, then you know straight away. A doctor who tests for allergies also puts only one substance on each spot of skin.
+
+The third rule protects you from working for nothing. If 500 is accepted, then 501, 502 and 503 will be as well. You don't have to try the numbers one by one.
+
+[[table]]
+
+Go down the column "Error message" and you will notice something. For every box somebody has considered what a person could do wrong there: leave out the @, put a space in the middle, drag a picture into the subject. A good tester has a feeling for the small clumsinesses of other people. It isn't mean. It is caring.
+
+And here is what it looks like when one single box, the FAN, is tested thoroughly:
+
+[[table2]]
+
+Eight values, and seven of them end in an error. Each has its own message. If the page wrote only "Error" for all of them, a person who has forgotten one digit would think that their account was blocked. The message is a part of the function. Test the words as well.
+
+KEY: Functional testing checks each part on its own, with one thing wrong at a time while everything else is right. One value stands for its whole group, and the text of the error message is tested too.
+
+=== integration
+## The parcel that got lost between two offices
+
+A woman hands in a parcel at a post office. The clerk weighs it, sticks on a label, everything is perfect. In the town of the recipient the postwoman is waiting with her bicycle, she is punctual and friendly, also perfect. Only the parcel never arrives. It is lying somewhere in between, in a van whose driver hadn't been told about the new office. Both offices were tested. The way between them wasn't.
+
+Integration testing checks these ways. What data leaves one module, and does it arrive in the next one just as it was?
+
+[[viz]]
+
+The three steps of the picture show the difference clearly. In the first, each box lights up by itself. In the second it is about the lines between the boxes. In the third it is about one long path from the entrance to the exit.
+
+[[table]]
+
+Notice in this table that one action often leads to two places. If you send a mail, it must arrive in the inbox of the other person, and at the same time a copy must lie in your own sent items. Many people only look in one. The mistake is in the other.
+
+[[list]]
+
+Then there is an example that every tester should know, because it shows how a page can lie without meaning to:
+
+[[table2]]
+
+Do the sums. In the second row 10,000 leave A, from 15,000 to 5,000. That is right. The message is friendly and green. But B had 10,000 before and has 10,000 afterwards. The money is gone. Somebody who only looks at the message notes "Pass". Only somebody who opens the second account sees it.
+
+From this comes a habit for your whole working life: never believe the message alone. Go to the place where the thing should have arrived and look there.
+
+KEY: Integration testing checks whether data arrives completely and correctly from one module in the next. A success message is not proof. Always look at both ends.
+
+=== it-types
+## Putting up a tent alone
+
+If you put up a large tent alone, you need something that holds the pole while you go to the other side. You jam a chair against it. The chair isn't part of the tent. When the other pole is standing, you take it away.
+
+When software is put together piece by piece, there is always something missing as well. The chair has two names here. If the lower part is missing, the one that is supposed to be called, you put in a stub. It answers something simple so that the upper part can go on. If the upper part is missing, the one that is supposed to call, you use a driver. It does the calling in its place.
+
+A small bridge to remember them by: a driver drives, so it sits on top and gives orders. A stub is what is left when something has been cut off, so it sits at the bottom.
+
+[[viz]]
+
+In the picture is a firm with a boss, managers, team leads and employees, and each of them has a page in the program. Go through the four orders. From the top to the bottom, from the bottom to the top, all at once, and from both sides at the same time until they meet in the middle like two teams digging a tunnel.
+
+[[table]]
+
+The last way, all at once, sounds tempting. No chairs, no waiting. But if the tent falls down in the end, you don't know which pole it was. With two or three small parts that is bearable. With thirty it means a week of searching.
+
+[[table2]]
+
+Read both rows and notice that the second is exactly the first one backwards. If you understand that, you don't have to learn anything by heart.
+
+In real life you will seldom write stubs yourself as a manual tester. But you will hear the sentence "The payment part is only a stub for now", and then you know: a chair is standing there. What you are testing at the moment isn't the real pole. So test it once more when the chair has gone.
+
+[[exam]]
+
+KEY: Modules can be joined from above, from below, from both sides or all at once. A stub stands in for a missing part that is called, a driver for a missing part that does the calling.
+
+=== system
+## A whole day at the swimming pool
+
+A new swimming pool is being opened. The turnstile has been tested, so have the lockers, the showers and the slide. Now the manager asks her brother-in-law to spend a whole day there. He buys a ticket, gets changed, swims, eats chips, slides, showers, gets dressed and goes home. In the evening he says: "Everything works. But the locker takes a coin, and I had put my purse in the locker." Nobody had noticed this, because everybody had tested only their own bit.
+
+System testing is this whole day. From signing in to signing out, just as a real person would do it, with everything on the way.
+
+[[viz]]
+
+The example is an advance on the salary, called an overdraft, OD for short. A person earns 20,000 a month and may borrow two months of that: 2 × 20,000 = 40,000. Follow the journey step by step. Two people take part in it, the customer and the manager, and there are 30 days in between.
+
+[[steps]]
+
+Check the sums on the way. The balance is 10,000. With the advance it is 10,000 + 40,000 = 50,000. What has to be paid back is 40,000 plus 500 interest plus a 500 fee, so 41,000, and 50,000 - 41,000 = 9,000. For the second advance the fee is waived: 9,000 + 40,000 - 40,500 = 8,500. If you work the numbers out by hand beforehand, you will notice a wrong one immediately. If you only look at the screen, you will nod at it.
+
+You may be asking yourself who waits for 30 days. Nobody. In the test database the date is set back, and the program believes that a month has gone by. You will find out more about this in the chapter about environments.
+
+[[rule]]
+
+A pool without water, with the lights off and at five degrees, tells you nothing about a day in August. So the test server should be as similar as possible to the real one.
+
+KEY: System testing goes through whole journeys as real people do, with all the roles and all the waiting times. Work out the expected numbers beforehand on paper.
+
+=== smoke
+## Turn on the tap before you unpack
+
+A family is moving into a holiday flat. The father wants to unpack the suitcases straight away. The mother turns on the tap, presses the light switch and looks at whether the bed is there. Two minutes. There is no water. They ring the landlord before a single jumper is lying in the wardrobe. If they had unpacked first, they would have packed everything up again in the evening.
+
+This is a smoke test. As soon as a new version has arrived, you check the few things without which everything else is pointless, each with a single simple attempt. If one of them fails, the version goes back. Nobody begins with the details.
+
+[[viz]]
+
+Play it through and compare both teams day by day. Team B tries everything briefly on day one and finds that Compose is broken. The developer has two calm days for the repair, and in the meantime the team tests Login, Home and Help. Team A begins thoroughly with Login. It doesn't notice until day five. Then it sits idle for two days, while the developer hurries. In the end team B is finished on day nine, when team A still has a module to go. Both have done the same work. Only the order was different.
+
+[[grid2]]
+
+[[table]]
+
+The right column is a piece of good advice. Even if nobody says it, do it. Nobody will be cross with you because you turned on the tap first.
+
+[[table2]]
+
+Look at B002. It isn't a disgrace to send a version back. It is a service. The sentence for it should be short and exact: "B002 rejected, Compose can't send a mail, first attempt with valid data." With this the developer can start immediately.
+
+[[tip]]
+
+KEY: A smoke test checks the most important functions once and briefly as soon as a version is installed. If something basic fails, the version goes back before anybody has put in days of work.
+
+=== adhoc
+## Grandson Emil and the new radio
+
+The grandparents have a new radio. They have read the instructions and use it as it says there. Then Emil comes to visit, who is four. He presses two buttons at the same time. He turns the knob while it is searching for a station. He pulls out the plug and puts it back in. After five minutes the radio is speaking Danish, and nobody knows how to get it back again. Emil has found something that wasn't in any set of instructions.
+
+Ad hoc testing is testing like Emil. Without a plan, criss-cross, and somewhat cheeky.
+
+[[list]]
+
+All three examples have the same cause: people are impatient. The page is slow, so they press again. They press something else. They close it. Every page that has to do with money has to put up with this. For this reason the button should turn grey after the first click, so that three clicks don't become three transfers.
+
+[[table]]
+
+The two kinds of testing in this table are opposites. The smoke test comes first and is well behaved. Ad hoc testing comes last and is naughty. If you began with it, you would find a hundred small oddities and overlook the fact that nobody can sign in.
+
+Exploratory testing is related, but it isn't the same. Here you go through an unknown town with a notebook. You have no map because nobody has drawn one, that is, the requirement is missing. So you walk, look, write down, form an idea and walk on where it is getting interesting. Afterwards you have a map. It takes time, and you can never be sure that you have seen every alley. And sometimes you take something for a mistake that was meant that way. So it is best done by somebody who knows similar towns.
+
+Whichever you do, write down what you pressed. "The radio is speaking Danish" doesn't help anybody. "Pressed the third and the fifth button at the same time during the search" can be repaired.
+
+KEY: Ad hoc testing tries out without a plan what impatient people do, and it comes at the end. Exploratory testing explores and learns at the same time, and it helps when the requirement is missing.
+
+=== uat
+## The bride tries on the dress
+
+The dressmaker has measured every seam. Everything is correct. And yet the bride comes for a fitting, for she doesn't only want to know whether the seams are right. She wants to know whether she can sit down in it, whether she can dance, whether she can hug her grandmother. She checks her own life, not the dressmaker's list.
+
+This is the acceptance test by the customer, UAT for short. The testers have asked: "Does it match what is written?" The customer asks: "Can I work with it?"
+
+[[table]]
+
+There are three ways, depending on who has the time and the money. The second is interesting for you, because it could be you who is sent. For two weeks you sit next to the people who will be working with the program, and you see how they really do it. Many testers say afterwards that they learned more there than in the whole year before.
+
+[[viz]]
+
+In the picture the upper row belongs to firms that build for one customer, the lower row to those that build for many. In the lower row there isn't one bride who could try something on. So first your own people test, this is called alpha, and then volunteers from outside get a trial version, this is called beta.
+
+[[grid2]]
+
+You have probably taken part in a beta yourself without calling it that: "Try the new version before everybody else." You are then the bride, together with ten thousand others.
+
+A piece of advice for the acceptance test: don't write the steps for the customer too exactly. If you say to the bride "Now please walk three metres straight ahead", she will do that, and nobody will find out that she can't sit down.
+
+KEY: In the acceptance test the customer checks whether they can do their real work with it. Where there are many unknown customers, alpha testing in house and beta testing with volunteers take its place.
+
+=== levels
+## Four circles around a stone
+
+If you throw a stone into a pond, there are circles, each one larger than the one before. The levels of testing are arranged like this. In the innermost circle there is a single box on a page. In the next, two modules that pass something on to each other. In the third, a whole journey. And in the outermost, the life of the customer.
+
+[[table]]
+
+It is useful to ask with every mistake in which circle it could have been found first. If the FAN accepts letters, then the innermost would have been enough. If the money disappears on the way to B, the second. If the locker needs the coin that is locked inside it, the third. If the nurse needs both hands and the program needs a mouse, only the fourth.
+
+The further out a mistake is found, the more people have already been busy with it. So one tries to catch it as far in as possible. But one doesn't leave out the outer circles, for there are mistakes that simply don't exist further in.
+
+[[grid2]]
+
+These two words will accompany you everywhere. Functional means what it does. Non functional means how well it does it. A lift that takes you to the fifth floor has done what it should. If it needs four minutes for it and shakes, it has still failed. The chapter about non functional testing deals with the shaking.
+
+KEY: The levels go from the single part through the connection and the whole journey to the customer's life. Look for each mistake as far in as possible, and don't leave out any circle.
+
+=== pos-neg
+## The key that fits, and the key that doesn't
+
+If you have a new lock fitted, you put your key in and turn it. It opens. Good. But the lock isn't there for that. It is there for all the other keys. So try the neighbour's key too, and the old one, and a hairgrip. If it opens with those as well, then it is a very bad lock, although the first test was passed.
+
+The first is positive testing, the rest is negative.
+
+[[grid2]]
+
+Many beginners only test with the right key. They mean well, they want it to work. But nobody rings up because the right key fits. Try to get used to asking after each successful attempt: "And now, how could it go wrong?"
+
+There are always more wrong keys than right ones. That is why there are several negative tests for each positive one. For the amount: zero, less than zero, letters, more than there is, nothing at all.
+
+Then there is the long path, end to end:
+
+[[viz]]
+
+Count how many different firms take part in it when somebody pays their electricity bill on the phone. The bank, the electricity supplier, the one that sends the SMS. Each could say: "It works at our end." But the customer doesn't have an end. For them it is one thing. If the SMS says 500 and the bill says 50, all of them have failed together.
+
+[[table]]
+
+In the table there are also a few words that you will meet in interviews. The apes stand for how somebody goes about it: the monkey presses wildly here and there, the gorilla keeps hammering on one single spot. Sanity testing is the small quick look after a repair: is the one thing right again and is what is next to it still standing?
+
+KEY: Positive tests show that the right thing works, negative ones that the wrong thing is refused kindly and safely. End to end tests follow one person through all the systems that take part.
+
+=== api-level
+## The kitchen hatch
+
+In a restaurant there is a hatch between the dining room and the kitchen. The waiter pushes a note through: table 4, soup, no cream. The kitchen pushes back the soup. If a guest gets soup with cream, it helps to look at the note. Was it written wrongly, or was it read wrongly? Without a look at the hatch, the waiter and the cook will quarrel.
+
+Modern applications consist of many such kitchens, and the hatches are called APIs. The page that you see is only the dining room. A tester who can read the notes doesn't only say "The soup is wrong", they say "The note is right, it's the kitchen."
+
+[[table]]
+
+The third row is important. The page has a rule: no negative amounts. But this rule is hanging in the dining room, so to speak. If somebody goes directly to the hatch and pushes through a note with "minus 500", the kitchen should refuse too. If it doesn't, then the rule was only decoration.
+
+[[grid2]]
+
+Among the numbers in the right box, three are enough for the beginning. 200 means: done. Something with 4 at the front means: you asked for something wrong. Something with 5 at the front means: something broke at our end. If a customer types in a wrong date and gets a 500, then you have found a mistake, for the kitchen shouldn't collapse because of a badly written note.
+
+[[tip]]
+
+Try it out today on any page that you like. You don't have to understand everything. Just watch how many notes go back and forth when you press one single button.
+
+## A second example: the river market of Valdivia
+
+In Valdivia in the south of Chile there is a market right on the river. Fishermen and women sell hake and mussels there, and sea lions wait for the leftovers. Marisol runs a stall with her cousin Nicanor. They want to take orders from restaurants through a small website that Nicanor's daughter Antonella has made. Before it goes online, Marisol's friend Ulises, who used to be a bus inspector, is to test it.
+
+Ulises first does the shortest thing. He opens the page, orders one kilo of hake and looks at whether something appears at the stall. Nothing. "Back to you," he says to Antonella. It took three minutes. In the evening the second version is there, and an order arrives.
+
+On the next day he takes one box after another. The quantity takes half a kilo, one, twenty. It also takes minus two. "Then we owe them fish," says Marisol. It takes "a lot" too. Antonella writes a rule for it.
+
+On the third day he looks at the ways. He orders five kilos of mussels. The page says thank you. On the list at the stall there are five kilos. But in the stock that Nicanor keeps on the same page, there are still as many mussels as before. "So ten restaurants can order the same five kilos," says Ulises. Each page had been right on its own.
+
+On the fourth day they play a whole morning. A cook from the restaurant El Coihue takes part. She orders at six, changes it at half past seven, Nicanor packs, she comes to collect it, pays, gets a receipt. Everything works. Only one thing doesn't. She wipes her hands and says: "I was standing in the cold store when I ordered. I had gloves on. I had to take them off for this tiny button." Nobody had written that down, because nobody had been standing in a cold store.
+
+Antonella makes the button large. On the first real Saturday there are eleven orders. A sea lion gets hold of the twelfth, because Nicanor had put it down too close to the edge. "I couldn't have tested for that," says Ulises. Marisol considers it. "Yes you could," she says. "You've known the sea lions for thirty years."
+
+## A wrong belief: if every part works, then the whole works
+
+It sounds so logical, and yet it is the most expensive mistake on this page. The parcel, the swimming pool, the mussels: every part had passed its test. The gaps are between the parts, and nobody feels responsible for a gap. If you are ever short of time, then don't leave out all the ways between them in order to test the twentieth value in one box. It is better to follow one mussel from the order to the stock.
+
+## What you should take with you
+
+First turn on the tap and see whether anything comes at all. Then test each part alone, with one mistake at a time. Then the ways between them, always at both ends. Then a whole day, as a real person would live it. Then let the person themselves have a go. Along the way ask about the wrong keys and not only about the right one. And if there is still time at the end, be Emil for half an hour.
+
+Something for today: take an app that you use often, and go through one thing in all the circles. One box, one way between two places, one whole journey. And then ask somebody whose life is different from yours to use it, and don't say a word.
+
+KEY: Beneath the page, systems talk to each other through APIs, and a look there shows on which side the mistake lies. Rules must hold there as well and not only on the page.

@@ -329,11 +329,16 @@ print("tests pass")
 ''')
 
 K.lesson('idea', 'Windows, buttons and the event loop', f'''
+<h3>Who leads the conversation</h3>
+<p>Your programs up to now were like a questionnaire. They ask, you answer, they ask the next thing. The program decides what comes next. If you want to change your mind about question two while you are at question five, you are out of luck.</p>
+<p>A window is the other way round. There are ten buttons and three fields in it, and you decide what you touch and when. Perhaps you click on &ldquo;Save&rdquo; at once. Perhaps you fetch a coffee first. The program does not know. It can only wait and be ready for everything.</p>
+<p>It is like the difference between a clerk with a form and a waiter in a café. The waiter does not run through a list. He stands there, watches the tables, and when somebody raises a hand, he goes there. When nobody raises a hand, he does nothing. This standing and watching is the heart of every window program, and it is called the event loop.</p>
 {src('Python 3.14 documentation of tkinter and tkinter.ttk, and the PCPP-32-101 GUI programming section.')}
 {wwh('A <b>GUI</b> (graphical user interface) is a program with windows, buttons, text boxes and menus instead of typed commands. <b>tkinter</b> is the GUI toolkit that comes with Python. It wraps <b>Tk</b>, a toolkit that runs on Windows, macOS and Linux.',
      'Many users never open a terminal. A small window lets them pick a file, fill in a form or press a button, and it can show pictures, charts and live data. Office tools, installers and lab instruments often need exactly this.',
      'You build a tree of <b>widgets</b> (the window, frames, labels, buttons), place them with a <b>geometry manager</b> (pack, grid or place), connect events such as clicks to your functions, and hand control to <b>mainloop()</b>. From then on your code runs only when an event calls it.')}
 {viz('pytk')}
+<p>Choose the first case, a click on a button. You see the window, next to it the events that are waiting, and what <code>mainloop</code> is currently doing. Then take the slow callback, which makes the window freeze. This second case explains something that has surely annoyed you before: a program that turns grey and &ldquo;is not responding&rdquo;.</p>
 {versus('Ways to build a user interface in Python', ['', 'tkinter', 'PySide6 or PyQt6', 'Kivy', 'Web app (Flask, Django)', 'Textual'], [
     ['Install', 'Comes with Python', 'pip, about 100 MB', 'pip', 'pip, plus a browser', 'pip'],
     ['Look', 'Simple, native with ttk', 'Modern, very rich', 'Its own touch style', 'Anything HTML and CSS can do', 'Text in the terminal'],
@@ -341,10 +346,15 @@ K.lesson('idea', 'Windows, buttons and the event loop', f'''
     ['Licence', 'Python licence', 'LGPL (PySide6) or GPL / paid (PyQt6)', 'MIT', 'Your choice', 'MIT'],
     ['Best for', 'Small tools, teaching, the PCPP exam', 'Large desktop applications', 'Touch and mobile apps', 'Apps for many users', 'Developer tools']],
     'tkinter to learn how every GUI works and for small tools, Qt for big desktop programs, and a web app when many people must use it.')}
+<p><code>tkinter</code> comes with Python and is the quickest way to a window of your own. The windows do not win any beauty contests. But what you learn here, events, callbacks, layout, not blocking, is the same in every other toolkit, on the web and on the telephone.</p>
+<p>The window programs in this chapter have to be started on your own computer, because a web page cannot open a window. The pictures show what they look like.</p>
 ''', kw=['GUI', 'tkinter', 'Tk', 'widget', 'event', 'event loop', 'mainloop', 'event driven', 'PySide6', 'PyQt', 'Kivy', 'Textual'])
 
 K.lesson('first', 'Your first window', f'''
+<h3>A window with a single button</h3>
 {gui('hello_window', HELLO, {1: 'Import tkinter under the short name tk. This is the usual style.', 6: 'The function the button will call. It changes the global counter, so it needs the global statement.', 12: 'tk.Tk() makes the main window. A program has exactly one Tk object.', 14: 'geometry("WIDTHxHEIGHT") sets the size in pixels.', 16: 'Every widget gets its parent as the first argument. Options such as text and font are keyword arguments.', 17: 'A widget is invisible until a geometry manager places it. pack() stacks widgets from the top.', 19: 'command=say_hello hands over the function itself, without brackets. Tk calls it on every click.', 22: 'mainloop() shows the window and handles events until the window is closed.', 23: 'This line runs only after the window is closed.'}, 'hello.png', 'The window after two clicks on "Say hello".')}
+<p>There are only four steps, and they are the same in every program, however large.</p>
+<ul><li>Make a main window, <code>tk.Tk()</code>.</li><li>Make something for it: a label, a button. Each one is told in which window it lives.</li><li>Place it, with <code>pack</code> or <code>grid</code>. If you forget this, it exists but nobody sees it. This is the first of the two beginner&rsquo;s mistakes.</li><li>Start <code>mainloop()</code>. From here on the waiter stands in the room.</li></ul>
 {table(['Step', 'Code', 'What it does'], [
     ['1', 'root = tk.Tk()', 'Make the main window'],
     ['2', 'w = tk.Label(root, text=...)', 'Make a widget inside a parent'],
@@ -352,12 +362,24 @@ K.lesson('first', 'Your first window', f'''
     ['4', 'command=function, w.bind(event, function)', 'Connect events to your functions'],
     ['5', 'w.config(text=...) or w["text"] = ...', 'Change a widget later'],
     ['6', 'root.mainloop()', 'Start the event loop']])}
+<h3>Leaving your telephone number</h3>
+<p><code>command=say_hello</code> is the most important spot. You do not call the function. You hand it over: &ldquo;Here is my number, call me if somebody clicks.&rdquo; Such a function is known as a callback, literally somebody whom one calls back.</p>
 <p>mainloop() is a loop that waits for events and calls the right function for each one. This small model shows the idea without a window, so it runs in the page:</p>
 {run('event_loop_model')}
+<p>You already know everything in it. A queue of events. A dictionary that says which function belongs to which event. A loop that takes the next event, looks up the function and calls it. For the timer nobody has left a number, and so nothing happens. With &ldquo;close&rdquo; the loop ends. The real mainloop is written in another language and handles many more kinds of events, but it is built exactly like this.</p>
 {note('command=say_hello() (with brackets) is the classic beginner bug: it calls the function ONCE while the button is made and stores its result, None, as the command. Then clicks do nothing. To pass arguments, use command=lambda: say(name).', 'exam')}
+<p>And here is the second beginner&rsquo;s mistake. With the brackets, <code>command=say_hello()</code>, you do not give the number but ring yourself up. The function runs at once, while the window is being built, and what it returns, None, is entered as the number. Later you click and nothing happens. No error message, only silence. If a button does nothing, look for a pair of brackets.</p>
+<h3>Which event comes when</h3>
+<p>One thing surprises many people when they write their first window. The lines after <code>root.mainloop()</code> are not carried out until the window has been closed. The program does not go past this line. It lives in it. So everything that is to be set up has to stand before it, and everything that is to happen while the window is open has to hang on an event.</p>
+<p>And the callbacks are carried out one after another, never two at the same time. If somebody clicks three times quickly, there are three events in the queue, and they are dealt with in turn. That makes thinking easier. While your function is running, nobody can change anything behind its back.</p>
 ''', kw=['Tk', 'title', 'geometry', 'Label', 'Button', 'command', 'pack', 'mainloop', 'config', 'event queue', 'callback'])
 
 K.lesson('layout', 'Placing widgets: pack, grid and place', f'''
+<h3>Furnishing a room</h3>
+<p>You have bought the furniture, now it has to be put somewhere. There are three ways of doing this.</p>
+<p><code>pack</code> is like stacking boxes: one below the other or side by side, from one edge. That is quick and good for a row of buttons.</p>
+<p><code>grid</code> is like a chessboard. Every thing gets a row and a column. For forms, labels on the left and fields on the right, there is nothing better.</p>
+<p><code>place</code> is measuring with a ruler: exactly 40 pixels from the left. It sounds tempting because one has everything under control. Until somebody uses a larger font or a longer translation, and then the texts lie on top of one another.</p>
 {gui('form_grid', FORM, {6: 'Entry.get() returns the text the user typed, always as a string.', 8: 'Check the input before you use it. isdigit() is True only for whole numbers made of digits.', 9: 'messagebox shows a small dialog window and waits until the user closes it.', 17: 'weight=1: when the window gets wider, column 1 gets the extra space.', 19: 'grid puts the label in row 0, column 0. sticky="e" pushes it to the right side of its cell.', 21: 'sticky="ew" stretches the entry from the left to the right edge of its cell.', 27: 'columnspan=2 lets the button use both columns.', 31: 'focus() puts the text cursor in the name box, so the user can type at once.', 32: 'bind connects the Enter key to submit. A bound function gets an event object, so the lambda takes one argument.'}, 'form.png', 'The sign up form after typing Ann and 31 and submitting.')}
 {versus('Geometry managers', ['', 'pack', 'grid', 'place'], [
     ['Idea', 'Stack widgets from one side (top, left ...)', 'A table of rows and columns', 'Exact x, y position or relative position'],
@@ -366,10 +388,18 @@ K.lesson('layout', 'Placing widgets: pack, grid and place', f'''
     ['Main options', 'side, fill, expand, padx, pady, anchor', 'row, column, sticky, columnspan, rowspan, padx, pady', 'x, y, relx, rely, anchor, width, height']],
     'Use grid for forms and most windows, pack for simple stacks. Inside ONE parent use only one of them.')}
 {note('Never mix pack and grid for widgets with the same parent: Tk raises TclError ("cannot use geometry manager grid inside . which already has slaves managed by pack"). Put each group in its own Frame instead, and each Frame can use its own manager.', 'warn')}
+<h3>Growing with the window</h3>
+<p>Drag the window of a badly built program larger. The contents stick in the top left-hand corner and an empty grey area arises around them. In a good one the text field grows along.</p>
+<p>For this you need two things. <code>sticky="nsew"</code> says to a thing: hold on to all four walls of your cell, north, south, east and west. <code>weight=1</code> says to a row or column: when there is space left over, it is for you. Without weight the cell does not grow, and holding on to the walls of a cell that does not grow is of no use. If it does not work, one of the two is nearly always missing.</p>
 ''', kw=['pack', 'grid', 'place', 'sticky', 'columnspan', 'weight', 'columnconfigure', 'padx', 'pady', 'Entry', 'get', 'messagebox', 'focus', 'Frame'])
 
 K.lesson('vars', 'Widgets and control variables', f'''
+<h3>The scoreboard and the players</h3>
+<p>At a football ground there is one scoreboard. The referee does not go to every single spectator and tell them the score. He has it changed in one place, and everybody who looks sees the new number.</p>
+<p>A <code>StringVar</code> is such a scoreboard. Several things can look at it. If its value changes, everything that is attached to it changes too, without you having to do anything.</p>
 {gui('pizza_order', PIZZA, {9: 'A StringVar holds a string. Widgets that share it stay in step with it automatically.', 10: 'BooleanVar for a check box, IntVar for whole numbers. value= sets the start value.', 15: 'A function for trace_add gets three arguments from Tk. *args collects and ignores them.', 23: 'All three radio buttons share variable=size, so choosing one sets size to its value and clears the others.', 26: 'A Scale gives floats. The command rounds the value, so count stays a whole number.', 27: 'textvariable=summary: the label shows whatever summary holds, now and after every change.', 30: 'trace_add("write", f) calls f every time the variable gets a new value.'}, 'pizza.png', 'The pizza window after choosing Large and moving the scale to 3.')}
+<p>If a field and a label share the same variable, the label shows while you type what is in the field. With <code>trace_add</code> you can also attach a function that is called on every change. In the pizza window the price is recalculated in this way, no matter which of the boxes was ticked.</p>
+<p>This saves you from the most frequent source of errors in windows: two places that should show the same thing and at some point no longer do.</p>
 {table(['Widget', 'Use it for', 'Read or set'], [
     ['ttk.Label, tk.Message', 'Text or an image', 'config(text=...) or textvariable'],
     ['ttk.Button', 'An action', 'command='],
@@ -385,7 +415,10 @@ K.lesson('vars', 'Widgets and control variables', f'''
 ''', kw=['StringVar', 'IntVar', 'BooleanVar', 'DoubleVar', 'textvariable', 'trace_add', 'Radiobutton', 'Checkbutton', 'Scale', 'Combobox', 'Listbox', 'Text', 'ttk', 'themes'])
 
 K.lesson('events', 'Events, the Canvas and animation with after()', f'''
+<h3>More than clicks</h3>
+<p>A button knows only one event, being pressed. But a window notices much more: each key, each movement of the mouse, the turning of the wheel, the pulling at the corner. With <code>bind</code> you can leave a number for each of these.</p>
 {gui('bouncing_ball', BALL, {9: 'A Canvas is a drawing area. Its point (0, 0) is the TOP left corner, and y grows downwards.', 12: 'Every create_ method draws an item and returns its id, a number you use later to move or change it.', 15: 'Keep the id of the ball so that move() can find it again.', 22: 'move() changes global variables, so it names them in a global statement.', 25: 'canvas.move(item, dx, dy) shifts the item by dx pixels right and dy pixels down.', 26: 'coords(item) gives the corners x1, y1, x2, y2 of the box around the oval.', 27: 'At the left or right wall, turn the horizontal direction round.', 31: 'after(20, move) asks mainloop to call move again in 20 ms. This is how tkinter animates without blocking.', 34: 'Event handlers get an event object with details: event.x, event.y, event.keysym, event.char.', 43: '"<space>" is the space key. "<Button-1>" is a click with the left mouse button.'}, 'ball.png', 'The canvas while the ball is bouncing.')}
+<p>The function then receives an object that says what exactly happened: <code>event.x</code> and <code>event.y</code> for the place, <code>event.keysym</code> for the key. This is how one builds a drawing program: when the left button is held down and the mouse moves, draw a small line from the last point to the new one.</p>
 {table(['Event string', 'Happens when', 'Useful event fields'], [
     ['&lt;Button-1&gt;, &lt;Button-3&gt;', 'Left or right mouse button pressed', 'event.x, event.y'],
     ['&lt;Double-Button-1&gt;', 'Double click', 'event.x, event.y'],
@@ -394,22 +427,40 @@ K.lesson('events', 'Events, the Canvas and animation with after()', f'''
     ['&lt;Control-s&gt;', 'Ctrl and S together', 'event.state'],
     ['&lt;Configure&gt;', 'The widget changed size', 'event.width, event.height'],
     ['&lt;FocusIn&gt;, &lt;FocusOut&gt;', 'The widget got or lost the keyboard', 'event.widget']])}
+<h3>The flip book</h3>
+<p>The ball on the canvas does not really move. It is a flip book. Draw, wait a moment, move a little, wait again. With forty pictures a second the eye sees a movement.</p>
+<p>The waiting is the interesting part. One is tempted to write <code>time.sleep(0.02)</code>. That would be the waiter who falls asleep in the middle of the room. Instead it says <code>root.after(20, move)</code>: &ldquo;Call me again in 20 milliseconds, and serve the others in the meantime.&rdquo; The function is quite short, does one single step, and at the end leaves its number again. In this way it is called for ever, and in between there is room for clicks.</p>
 {note('bind on a widget catches events in that widget. root.bind catches them anywhere in the window, and bind_all in every window of the program. For the close button use root.protocol("WM_DELETE_WINDOW", function).', 'tip')}
+<p>And think of the coordinates. The zero point is at the top left, and y grows downwards. Whoever adds something to y lets the ball fall. This is the other way round from school.</p>
+<h3>Saying no in a friendly way</h3>
+<p>People type in what they like. &ldquo;ten&rdquo; instead of 10, a blank at the end, nothing at all. A program with a window has to reckon with this at every field.</p>
+<p>Never show the person a Python error message. Say what you expect, and say it next to the field in question. &ldquo;Please enter a whole number, for example 12&rdquo; helps. &ldquo;Invalid literal for int()&rdquo; does not. Do not empty the field either, because then all the typing has been for nothing. Leave what is there and put the cursor in it. And if a button makes no sense at the moment, make it grey with <code>config(state="disabled")</code> instead of complaining after the click. The best error message is the one that nobody needs.</p>
 ''', kw=['bind', 'event', 'Button-1', 'Key', 'keysym', 'Canvas', 'create_oval', 'move', 'coords', 'after', 'animation', 'protocol', 'WM_DELETE_WINDOW'])
 
 K.lesson('app', 'A real app: classes, scrollbars and saving', f'''
+<h3>Kitchen and dining room</h3>
+<p>A guest in a restaurant sees the dining room. The cooking is done behind a door. The dining room can be repainted without anybody having to learn to cook again. And the cook can try out a dish without a guest sitting there.</p>
+<p>A program with windows should have this door too. In the front the window: fields, buttons, colours. At the back the actual work: calculating, checking, saving. The front only passes on.</p>
 {gui('todo_app', TODO, {6: 'The tasks are saved as JSON in your home folder.', 9: 'The app is a class based on ttk.Frame. Each window part is an attribute, so the methods can reach it.', 12: 'sticky="nsew" plus weight=1 on row 0 and column 0 makes the frame fill the whole window.', 20: 'Pressing Enter in the entry calls add with an event object. The button calls add without one, so add has event=None.', 23: 'Listbox is a tk widget. ttk has no list box.', 25: 'A scrollbar and a list box are linked both ways: command= scrolls the list, yscrollcommand moves the bar.', 31: 'Load the saved tasks when the app starts.', 40: 'curselection() gives a tuple with the indexes of the chosen lines, empty when nothing is chosen.', 47: 'get(0, "end") gives every line of the list box as a tuple.'}, 'todo.png', 'The to do list with three tasks, one of them chosen.')}
-<p>Keep the logic of an app (rules, calculations, saving) outside the window code. Then you can test it without opening a window, and the window code stays short. This is called <b>separating the model from the view</b>:</p>
+<p>In this to-do list everything is in one class. The parts of the window are attributes, and in this way every method can reach them, without a single <code>global</code>. The tasks are stored as JSON when something changes and read in when the program starts.</p>
+<p>Keep the logic of an app (rules, calculations, saving) outside the window code. Then you can test it without opening a window, and the window code stays short. This is called separating the model from the view:</p>
 {run('converter_logic')}
+<p>The function <code>celsius_to_fahrenheit</code> knows nothing of windows. It gets a text and returns a text. That is why six inputs can be tried out here in a fraction of a second: the usual, the negative, one with blanks and a comma, a word, nothing at all, and one below absolute zero. With a window you would have to type and click six times, after every change. The three commented lines at the end are all that the window has to do with it.</p>
 {versus('Where to put the code', ['', 'Everything in the callbacks', 'Model and view apart'], [
     ['Testing', 'Only by clicking by hand', 'Normal unit tests with pytest'],
     ['Changing the look', 'Touches the rules too', 'Only the view changes'],
     ['Moving to another toolkit or the web', 'Rewrite everything', 'Keep the model, write a new view']],
     'Callbacks should only read the widgets, call the model and show the result.')}
+<h3>A wrong belief: first the window, then the function</h3>
+<p>Beginners like to start with the window, because one can see something at once. After a week the entire calculation is inside the function of a button. Then somebody wants the same thing on the command line or on a web page, and it cannot be got out any more. Do it the other way round. First a function that can be tested, then a window that calls it. You will also have less trouble with the search for errors, because you always know on which side of the door you have to look.</p>
 ''', kw=['class', 'ttk.Frame', 'Listbox', 'Scrollbar', 'curselection', 'yscrollcommand', 'json', 'model view', 'MVC', 'testing GUI code'])
 
 K.lesson('freeze', 'Long tasks without freezing the window', f'''
+<h3>The waiter who does the washing up</h3>
+<p>In a small café there is one waiter. Somebody orders a dish that takes twenty minutes, and he goes into the kitchen and cooks it himself. In these twenty minutes the other guests raise their hands. Nobody comes. After a while they think the café has closed.</p>
+<p>This is a frozen window. Your callback downloads a large file, and as long as it is doing so, <code>mainloop</code> cannot do anything. No click, no redrawing. The operating system notices that the program does not answer and turns the window grey.</p>
 {gui('frozen_or_not', FREEZE, {7: 'A thread safe queue carries results from the worker thread to the main thread.', 17: 'bad_click runs inside mainloop. While it sleeps, no event is handled: no redraw, no clicks.', 23: 'The progress bar animates because mainloop keeps running.', 24: 'The slow work moves to another thread. daemon=True lets the program end even if it still runs.', 25: 'Start checking for the result in 100 ms.', 28: 'The worker never touches a widget. tkinter calls belong in the main thread only.', 34: 'get_nowait() returns at once, or raises queue.Empty when there is nothing yet.', 36: 'Not ready: check again later. This keeps every callback short.'}, 'freeze.png', 'The window half way through the good way: the progress bar keeps moving.')}
+<p>The remedy is to hire a cook. The long work goes to a thread. The waiter returns to the guests immediately. When the cook has finished, he puts the plate on the hatch, a <code>queue.Queue</code>. And the waiter looks at the hatch every tenth of a second, with <code>after</code>, to see whether there is something on it.</p>
 {table(['Long task', 'What to use'], [
     ['Waiting or a timer', 'root.after(ms, function)'],
     ['Many small steps (a counter, an animation)', 'Do one step, then after(ms, next_step)'],
@@ -417,9 +468,17 @@ K.lesson('freeze', 'Long tasks without freezing the window', f'''
     ['Heavy CPU work', 'A process (concurrent.futures.ProcessPoolExecutor), results checked with after()'],
     ['Never', 'time.sleep() or a long loop inside a callback']])}
 {note('Tk is not thread safe. Create and change widgets only in the thread that runs mainloop. Other threads hand their results over through a queue, and the main thread picks them up with after().', 'warn')}
+<p>Take this rule word for word. The cook never goes into the dining room. A thread must not touch any label and set any text. It may go well on your computer and crash on another one, now and then, without a recognisable reason. Everything that has to do with the window is done by the one who runs <code>mainloop</code>.</p>
+<h3>How long is too long</h3>
+<p>For the feeling of a person there are rough limits. Below a tenth of a second something seems immediate. Up to one second one notices the pause but stays with it. Over ten seconds one begins to do something else. So a callback that takes less than a tenth of a second may do its work directly. If it takes longer, it needs a thread and a sign that something is happening. And if it takes really long, a button with which one can cancel.</p>
+<h3>Giving the program to somebody else</h3>
+<p>Your mother has no Python on her computer, and she should not have to install it either. With PyInstaller you can pack the program together with Python into a single file on which one double-clicks. <code>pyinstaller --onefile --windowed app.py</code> is enough for the beginning. The file becomes large, because the whole of Python is inside, and it runs only on the operating system on which it was built. So for a Mac you have to build it on a Mac.</p>
+<p>Expect a warning when it is opened for the first time, because the operating system does not know the author. For friends an explanation is enough. For customers one buys a certificate with which the program is signed.</p>
 ''', kw=['freeze', 'not responding', 'after', 'threading', 'queue', 'Progressbar', 'thread safe', 'main thread', 'ProcessPoolExecutor'])
 
 K.lesson('maths', 'The maths: pixels, frames and how fast people click', f'''
+<h3>Why large buttons are kind</h3>
+<p>A button is 20 pixels wide and 300 pixels away. How long does a hand with a mouse need to hit it? There is a formula for this from the 1950s, and it has held up astonishingly well. It depends on the ratio of distance to width.</p>
 {fxs(fx('Screen coordinates', 'x grows to the right, y grows DOWN, (0, 0) is the top left corner', 'A point 50 pixels from the top has y = 50, not y = height &minus; 50.'),
      fx('Centre a window', 'x = (screen width &minus; window width) // 2, y = (screen height &minus; window height) // 2', 'A 300 &times; 200 window on 1920 &times; 1080: x = 810, y = 440, geometry "300x200+810+440".', key=True),
      fx('Frames and speed', 'delay = 1000 / fps ms, speed = pixels per step &times; 1000 / delay', 'after(20, ...) gives 50 frames a second. 4 pixels a step is 200 pixels a second.'),
@@ -432,15 +491,27 @@ K.lesson('maths', 'The maths: pixels, frames and how fast people click', f'''
     'log<sub>2</sub> 16 = 4, so the time is 0.1 + 0.15 &times; 4 = 0.7 s.',
     'Make the button 80 pixels wide: D / W + 1 = 4.75, log<sub>2</sub> 4.75 &asymp; 2.25, time &asymp; 0.44 s.',
     eq('A 4 times wider button saves about 0.26 s on every click')])}
+<p>Here it comes to 0.7 seconds. If you make the button three times as wide, it falls to about 0.49. A fifth of a second does not sound like much. For somebody who clicks on it two thousand times a day, it is seven minutes. From this follow two simple rules. What is needed often should be large and close by. And what is dangerous, &ldquo;Delete everything&rdquo;, should not be next to something that is used often.</p>
 ''', kw=['coordinates', 'centre window', 'fps', 'frame rate', 'weight', 'Fitts law', 'Hick law', 'usability'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first window to a program for others</h3>
 {ladder(
     '<p>Make a window with labels, buttons and entries, place them with pack or grid, and call your function with command=.</p>',
     '<p>Use control variables, bind events, draw and animate on a Canvas with after(), and build an app as a class with ttk widgets, menus and dialogs.</p>',
     '<p>Keep the model apart from the view and test it, keep the window alive with after(), threads and queues, and style the app with ttk themes.</p>',
     '<p>Understand how Tk talks to the window system, the single UI thread rule in every toolkit, accessibility, high DPI screens, and human factors such as Fitts\'s and Hick\'s laws. Move to Qt for large apps.</p>')}
 {grow('Make a window that reacts to clicks.', 'Build forms, canvases and class based apps.', 'Design responsive, tested and usable interfaces.')}
+<h3>A second example: the honey labels of Lesbos</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Greek island of Lesbos Stavros keeps bees and sells honey in jars. For the labels he has a small Python script. It asks four questions, variety, weight, date and number, and prints. If he makes a typing error at the third question, he has to start again. His mother, who does the labels in autumn, refuses to touch it.</p>
+<p>He builds a window. On the first evening there is a button, &ldquo;Print&rdquo;. It prints immediately when the program starts, and when one clicks, nothing happens. He had written <code>command=print_labels()</code>. He takes away the brackets.</p>
+<p>His mother tries it out. She types the weight &ldquo;450g&rdquo;, with the unit. The program expects a number and only reports the error in the black window behind, which she does not see. She clicks four times. Stavros moves the checking into a function of its own, tests it with everything his mother might type, and lets the window say underneath the field: &ldquo;Only the number please, for example 450&rdquo;.</p>
+<p>With 200 labels the window turns grey. She thinks it is broken and closes it. Half the labels are missing. He moves the printing into a thread, with a queue and a bar that shows the progress. &ldquo;47 of 200&rdquo;. She lets it run and in the meantime fills jars.</p>
+<p>At the end he asks her what else she would like. He expects something about colours. She says: &ldquo;The Print button is right next to Clear. Move it.&rdquo; He moves it.</p>
+<h3>What you should take with you</h3>
+<ul><li>In a window the person leads and the program waits.</li><li>Make, place, connect, <code>mainloop()</code>. If you cannot see something, it has not been placed.</li><li><code>command=function</code> without brackets. You are leaving a number, not ringing up.</li><li><code>grid</code> for forms, <code>pack</code> for rows. Never both in the same frame.</li><li>Repeated things with <code>after</code>, never with <code>sleep</code>.</li><li>Long work into a thread, the result into a queue, the window only in the main thread.</li><li>The logic behind the door, where one can test it without a window.</li></ul>
+<p>Something for today: build the converter from this chapter with one field, one button and one label. After that let somebody else use it who does not know it, and say nothing. Only watch.</p>
 ''', kw=['beginner', 'expert', 'MVC', 'themes', 'accessibility', 'high DPI', 'Qt'])
 
 lc(657, 'Robot Return to Origin', 'robot-return-to-origin', 'e', 'Count the moves in each direction', 'Like moving an item on a canvas: R adds to x, L takes away. Back at the start means x and y are both 0.', r'''
@@ -592,6 +663,7 @@ def rectangle_area(rectangles):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Window programs are full of screen geometry. These problems practise it: moving a robot like an item on a canvas, the paint bucket tool (flood fill), boxes that overlap like widgets or game objects, points on a line, squares, and the area covered by many rectangles.</p>'), kw=['LeetCode', 'geometry', 'flood fill', 'BFS', 'rectangles', 'overlap', 'simulation', 'coordinate compression'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'tkinter comes with Python. Make root = tk.Tk(), add widgets with their parent, place them, then call root.mainloop().',
     'mainloop waits for events and calls your functions. command=function, without brackets. bind(event, function) for keys and mouse.',

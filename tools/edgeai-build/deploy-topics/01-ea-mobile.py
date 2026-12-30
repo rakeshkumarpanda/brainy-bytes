@@ -60,54 +60,91 @@ print(answer.content)
 '''
 
 K.lesson('why', 'AI inside a phone app', f'''
-{talk('Your phone already runs dozens of models every day: the keyboard that guesses your next word, the camera that finds faces, the photo app that searches for dogs, live captions on videos. They run on the phone because the answer must be instant, it must work in a tunnel without signal, and your photos and messages should not leave the device. As an app developer you get the same power. You put a small model in your app, a runtime runs it on the phone’s CPU, GPU or NPU, and the phone maker’s own AI services add ready made features.')}
+<h3>The many small helpers in your pocket</h3>
+<p>Think of a normal morning. You type a message, and the keyboard suggests the next word. You take a picture of your breakfast, and there is a small frame around your face in the front camera. You search for &ldquo;dog&rdquo; in your photos, and there he is, although you never wrote it anywhere. You watch a video in the bus without sound, and subtitles appear.</p>
+<p>These were at least four neural networks, and all of them were running on your telephone. You did not notice any of them. This is the highest praise that such a feature can receive.</p>
 {wwh('On device AI in apps means the model runs in your Android or iOS app instead of on a server.',
      'Instant answers, offline use, privacy, and no server bill per request.',
      'Choose a runtime (LiteRT, ExecuTorch, ONNX Runtime, Core ML) or a system AI service (Gemini Nano, Apple Foundation Models), ship the model, and keep the whole frame or request within budget.')}
+<h3>Why these four run on the telephone</h3>
+<p>The keyboard: every letter has to come with a suggestion in a few hundredths of a second. The way to a data centre and back takes longer. And nobody wants every letter that they type to be sent away. The frame around the face: 30 times per second, there is no other way. The search for the dog: your 8,000 photos would first have to be uploaded. The subtitles: in the tunnel there is no reception.</p>
+<p>Speed, privacy, no connection. In almost every feature you will find at least one of these three reasons. If none of them applies, a server is often the simpler way. Ask yourself this first, before you begin to build.</p>
 {budget([
     ['Mid range Android phone', 'CPU cores, a GPU, often an NPU', 'Apps get a few GB at most', 'A few watts, heats up quickly', 'int8 vision models, small speech models'],
     ['Flagship Android or iPhone', 'Strong NPU (tens of TOPS)', '8 to 16 GB shared', 'Same battery, better cooling', '2B to 4B language models at 4 bits'],
     ['Older phone', 'CPU only in practice', 'Little free memory', 'Small battery', 'Tiny int8 models, or a cloud fallback']])}
+<p>The table is your reality. If you develop an app, then you have a new telephone in your pocket. Many of your users do not. In the store you can see which devices are really used. Often half are three years old or older. So choose the weakest device on which the feature is to work, buy one second hand, and put it on your desk. It will teach you more than any table.</p>
 ''', kw=['on device AI', 'mobile app', 'Android', 'iOS', 'offline', 'privacy'])
 
 K.lesson('android', 'Android: LiteRT, system models and delivery', f'''
-{talk('On Android, the most common path is LiteRT. You add the library from Maven, put the .tflite model in the app or download it, and run it with an accelerator option for the GPU or NPU. ExecuTorch and ONNX Runtime have Android packages too, with Qualcomm, MediaTek and Samsung NPU backends. NNAPI, the old Android way to reach accelerators, was deprecated in Android 15, so new apps should use the runtimes’ own GPU and NPU paths. For text features, some phones have Gemini Nano built in, reached through the ML Kit GenAI APIs, which run in a system service called AICore while your app is in the foreground.')}
+<h3>Three ways on Android</h3>
+<p>If you want to have AI in an Android app, there are three ways, and one should know them in this order.</p>
+<p>The first: use something that already exists. Google offers ready made functions under the name ML Kit: recognising text in pictures, reading barcodes, finding faces. On some newer telephones there is even a whole language model, Gemini Nano, which belongs to the system and which every app may ask while it is open. You do not have to deliver a model, and you do not have to train anything. If this is enough, stop here.</p>
+<p>The second: your own model with LiteRT. The third: another runtime such as ExecuTorch or ONNX Runtime, if you already use it elsewhere.</p>
 {show('build.gradle.kts', ANDROID, {3: 'The core runtime. The LiteRT guide writes the version as 2.X.Y.', 4: 'GPU acceleration for faster, cooler runs.', 5: 'The API to set GPU options.'}, lang='kotlin')}
-{talk('Models can be large, so Google Play has Play for On-device AI, still in beta. You put models in AI packs inside your app bundle, up to 1.5 GB each. Install time packs arrive with the app, fast follow packs download in the background right after, and on demand packs download only when a user opens the feature. You can even send a different model to different chips or memory sizes. Downloads over 200 MB outside Wi-Fi need the user’s consent.')}
+<p>These lines tell the build tool what your app needs. The first is the runtime. The other two are for the graphics card. More is not needed to begin with. The model itself, the .tflite file, you put into the folder for assets, or you download it later.</p>
+<p>If you find an instruction on the internet that talks about NNAPI, look at the date. This was the old way to the NPU. Since Android 15 it has been discontinued. New apps use the ways that the runtimes themselves bring along.</p>
+<h3>How does the model get onto the telephone</h3>
+<p>An app with 20 megabytes is downloaded without thinking. One with 900 makes people hesitate. So the question of how the model gets there is just as important as the model.</p>
+<p>Google Play has three ways of delivery. With &ldquo;install time&rdquo; the model comes along with the app. It is there from the first moment, and the download becomes larger. With &ldquo;fast follow&rdquo; the app comes first, and directly afterwards the model is loaded in the background. With &ldquo;on demand&rdquo; it only comes when somebody really opens the feature.</p>
 {run('delivery')}
+<p>The program gives a recommendation for each size. 8 megabytes: just include it, nobody notices. 300: right after installing. 900: only for those who want it. 2,400 is too large for one packet, since the limit is 1.5 gigabytes, so it has to be divided or made smaller. And for more than 200 megabytes without Wi-Fi the user has to agree.</p>
+<p>Think of the moment in between, too. Somebody opens the feature, and the model is not there yet. What do they see? A good app says, &ldquo;Downloading, 40 of 300 megabytes, you can go on using everything else.&rdquo; A bad one shows a turning wheel. Or it crashes, because nobody had thought of this case.</p>
 ''', kw=['LiteRT Android', 'Maven', 'GPU delegate', 'NPU', 'NNAPI deprecated', 'Gemini Nano', 'ML Kit GenAI', 'AICore', 'Play for On-device AI', 'AI packs', 'device targeting'])
 
 K.lesson('ios', 'iOS: Core ML and Apple Foundation Models', f'''
-{talk('On iPhone and iPad, Core ML is the built in runtime. You add a .mlpackage to Xcode, it makes a Swift class for you, and Core ML decides layer by layer whether the Neural Engine, GPU or CPU runs it. You can limit it with compute units, for example to keep the GPU free for a game. Since iOS 26, the Foundation Models framework gives every app free access to Apple’s own on device language model of about 3 billion parameters. It runs offline, and it supports guided generation, which fills a Swift type you define, and tool calling, which lets the model ask your app for facts.')}
+<h3>The same with Apple</h3>
+<p>On the iPhone it is similar, with different names. Here too you first ask: does it already exist?</p>
+<p>For pictures, text recognition and speech Apple has ready made functions. And since iOS 26 every app may use Apple&rsquo;s own language model, with about 3 billion parameters. It is on the telephone anyway, it costs nothing, and it works without internet. This is called the Foundation Models framework.</p>
 {show('Tips.swift', SWIFT, {1: 'The framework from iOS 26.', 3: 'A session keeps the conversation.', 4: 'Runs on the device, no network needed.'}, lang='swift')}
+<p>The program is so short that one hardly believes it. A session is opened and asked a question, and the answer comes from the telephone itself.</p>
+<p>Two abilities are particularly practical. The first: you can demand the answer in a fixed form. You say, &ldquo;I need a title, a date and a list of ingredients,&rdquo; and you do not get a text in which you have to search, but these three fields filled in. The second: the model may ask your app. If somebody asks, &ldquo;What have I got on tomorrow?&rdquo;, then it cannot know. But it can say, &ldquo;Give me the calendar,&rdquo; your app gives it the entries, and it formulates the answer.</p>
 {table(['Need', 'Apple tool'], [
     ['Your own vision or audio model', 'Core ML with a .mlpackage made by coremltools'],
     ['A PyTorch model through one export', 'ExecuTorch with the Core ML or MPS backend'],
     ['Text features without shipping a model', 'Foundation Models framework'],
     ['Large model files after install', 'Background Assets downloads'],
     ['Measure on device', 'Xcode Core ML performance reports and Instruments']])}
+<p>If you have a model of your own, it goes into Core ML. You drag the file into Xcode, and a class appears that you can use like any other. Core ML decides for each layer who calculates it. You can set limits, for example &ldquo;please not the graphics card&rdquo;, if a game is running at the same time that needs it.</p>
+<p>And there is a tool that you should try on the first day: the performance report in Xcode. You choose the model and a connected iPhone, and it tells you how long each layer took and on which chip. So you see at once if something is running on the slow processor by mistake.</p>
 ''', kw=['Core ML', '.mlpackage', 'compute units', 'Neural Engine', 'Foundation Models framework', 'guided generation', 'tool calling', 'iOS 26', 'Background Assets'])
 
 K.lesson('pipeline', 'The whole pipeline, not just the model', f'''
-{talk('A camera feature is a chain: grab the frame, resize and normalise it, run the model, turn the output into boxes or labels, and draw them. At 30 frames per second all of that must fit in about 33 milliseconds, and the phone also has to show the camera preview. Teams often speed up the model and forget that resizing on the CPU or copying pixels takes just as long. Keep the image on the GPU when you can, run the model on a separate thread, and drop frames rather than queue them when the model is busy.')}
+<h3>The restaurant and its slowest waiter</h3>
+<p>In a restaurant the cook is marvellous. A dish is ready in three minutes. Yet the guests wait for twenty. Somebody looks closer: the orders lie on the counter for eight minutes, and the finished plates for nine. The cook was never the problem.</p>
+<p>With a camera function it is the same. The model is only one station of several. First comes the picture from the camera. It has to be made smaller and brought into the right form. Then the model. After that the numbers have to be turned into frames and names. And then somebody has to draw it. All of this in 33 milliseconds, for then the next picture comes.</p>
 {viz('eamobile')}
+<p>Go through the stations. Camera 1, resizing 6, model 16, evaluating 2, drawing 4. Together 29 of 33.3 milliseconds. It fits, just. Now look at the resizing: 6 milliseconds, more than a third of what the model needs. If the graphics card does this instead of the processor, it is much faster. Set it in the animation. Then choose 60 pictures per second, with only 16.7 milliseconds, and try to find a combination that fits.</p>
 {run('frame')}
+<p>The program compares three versions. With float32 on the processor it is 51 milliseconds. This does not mean &ldquo;a little too slow&rdquo;. It means 20 instead of 30 pictures per second, and people see that it jerks. With int8 it is 25, and with the NPU 13.5. In this last case the model needs only 4.5 milliseconds and everything else together 9. Now it would be pointless to make the model even faster. The remaining time is elsewhere.</p>
+<p>This is an important lesson. After each improvement look again at which station is now the slowest.</p>
+<h3>If it does not fit after all</h3>
+<p>Then do not let the pictures pile up. If each picture needs 40 milliseconds and a new one comes every 33, then after 10 seconds you are more than two seconds behind. The frame is then drawn where the ball was two seconds ago. It is better to skip pictures: always take the newest and throw the others away.</p>
+<p>You also do not have to ask the model for each picture. A face does not jump. Ask every third picture, and in between move the frame along with a simple calculation. This costs almost nothing, and nobody notices.</p>
+<p>And let the model run in the background, never on the thread that draws the screen. For otherwise the entire telephone seems frozen, although it is only 20 milliseconds.</p>
 {gotcha('Testing only on the newest phone in the office. Most users have mid range or older phones. Pick a slow reference phone, set your frame budget on it, and fall back to a smaller model or a lower frame rate when needed.')}
 ''', kw=['camera pipeline', 'frame budget', 'pre processing', 'post processing', 'dropping frames', 'threads', 'reference device'])
 
 K.lesson('ship', 'Shipping and updating models safely', f'''
-{talk('Once the app is out, models still change. Keep the model version next to the app version and check it at load time. Download new models in the background, check a hash of the file before using it, and keep the old one until the new one passes. Watch battery and heat in your crash and performance reports, and log how often the slow path or the cloud fallback is used. If the model must stay secret, Core ML can encrypt it, but remember that anything on a phone can in the end be read by a determined attacker.')}
+<h3>The day after</h3>
+<p>The app is in the store. Now you believe that you are finished. In reality it is only beginning, since in three months you will have a better model.</p>
+<p>An app can only be changed by an update, and many people do not install these for weeks. A model is a file. It can be exchanged without a new version of the app. This is practical and dangerous. Imagine that a broken file reaches 200,000 telephones.</p>
 {steps('A safe model update', [
     'Ship the app with a small working model, or none if a fallback exists.',
     'Download the new model in the background on Wi-Fi.',
     'Check its hash or signature, then run a few test inputs.',
     'Switch over on the next start. Keep the old model for one version.',
     'Watch speed, crashes and accuracy signals after the switch.'])}
+<p>Each step protects you from a certain accident. Step one: if the download fails, there is still something that works. Step two: nobody pays for 300 megabytes of mobile data because of you. Step three: the hash is a fingerprint of the file. If only one bit is different, it is a different fingerprint. So you notice half downloads and manipulated files. The test inputs show that the model really runs on this telephone and gives the right answer. Step four: if something goes wrong all the same, the old one is still there, and it is possible to go back at once.</p>
+<h3>What you should observe</h3>
+<p>After the change four numbers tell you whether everything is all right. How long does it take in the median and with the slowest 5 per cent? How often does the app crash, compared with before? How often does the emergency solution step in? And a sign of quality from real life: how often do people correct the result?</p>
+<p>You do not need any pictures or texts for this from your users. Numbers are enough. Say so in your privacy notice as well. &ldquo;Your photos stay on the device. We only count how long it takes.&rdquo; This is a sentence that creates trust, provided that it is true.</p>
+<p>One word about secrecy. You can encrypt a model on the telephone. This stops the curious. It does not stop anyone who really wants to have it, since the telephone has to decrypt it in order to use it. So do not put anything into it that must never become known.</p>
 {see('edge-ai', 'ea-mlops', 'Edge MLOps', 'Production and careers 2.1 covers fleets, rollouts and monitoring for models on devices.')}
 ''', kw=['model update', 'versioning', 'hash check', 'rollback', 'model encryption', 'monitoring'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs a sample app with a ready model. A student adds their own model with LiteRT or Core ML. A professional ships to many phones with the right delivery, GPU and NPU paths, budgets and fallbacks. An expert builds the SDKs and system services that other apps use.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Run a sample app with an on device model.</p>',
     '<p>Add your own model with LiteRT, Core ML or ExecuTorch, and measure it.</p>',
@@ -115,9 +152,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>On device SDKs and system AI services for whole platforms.</p>')}
 {grow('Run a sample.', 'Ship to real users.', 'Build the platform.')}
 {deep('why the foreground rule exists', '<p>Running a model uses a lot of power. Phone makers limit heavy AI work in the background so that one app cannot drain the battery or make the phone hot while it sits in your pocket. That is why some system AI services only answer while your app is on screen.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;It runs smoothly on my telephone, so it is finished.&rdquo; You have the newest device, it is cool, it is charged, and nothing else is running. Your user has a four year old one with 15 per cent of battery in the sun on the beach. Test there.</p>
 ''', kw=['beginner', 'expert', 'background limits', 'battery'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Plan a function that recognises plants with the camera. Set down three things: does it run on every picture or only when a button is pressed? How large may the model be, and how does it get onto the telephone? What happens if the device is too weak? Then set the animation to your values and see whether it fits into the budget. If you have an answer to all three, you have planned better than many teams do.</p>
 {recap([
     '<b>Why on the phone</b>: instant, offline, private, no server cost per request.',
     '<b>Android</b>: LiteRT from Maven with GPU or NPU acceleration, ExecuTorch or ONNX Runtime, Gemini Nano via ML Kit GenAI. NNAPI is deprecated.',

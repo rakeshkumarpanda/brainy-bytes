@@ -48,7 +48,9 @@ LISTEN = J.plan('Results for reports', [
     J.view_tree(enabled=False)])
 
 K.lesson('what', 'What a listener does', f'''
-{talk('Every time a sampler finishes, JMeter makes a sample result: when it started, how long it took, its label, code, success, size, latency and connect time. A listener receives these results and shows them as a tree, a table or a graph, or writes them to a file. Listeners see the samples in their scope, so a listener under the test plan sees everything. They are your window into a test, but every window costs memory and CPU. In the GUI that is fine with a few users. For real load, JMeter writes the results file with dash l and you build reports after the test.')}
+<h3>The people at the finish</h3>
+<p>At a school race several people are standing at the finish. One shouts each time out loud. One writes everything in a table. One draws a curve for the wall newspaper. One films each runner from all sides. All four are watching the same race. But the one with the camera is standing in the way with her tripod, and since then the runners have been slower.</p>
+<p>In JMeter these people are called listeners. Each time a request is finished, there is a slip with the result: start, duration, name, number, right or wrong, size. The slip is passed on to every listener, and each makes something of it.</p>
 {table(['Listener', 'Shows', 'Use it for'], [
     ['View Results Tree', 'Every request and response in full', 'Debugging with 1 or 2 users only'],
     ['Summary Report', 'One row per label: count, average, min, max, std dev, error %, throughput, KB/sec, avg bytes', 'A quick overview'],
@@ -58,10 +60,25 @@ K.lesson('what', 'What a listener does', f'''
     ['Simple Data Writer', 'Nothing on screen, only writes a results file', 'Saving results in the GUI'],
     ['Generate Summary Results', 'Summary lines in the log and console', 'What CLI mode prints'],
     ['Backend Listener', 'Sends numbers to InfluxDB or Graphite live', 'Live dashboards (Run 4)']])}
+<h3>Which one for what</h3>
+<p>Do not learn the list by heart. Remember three questions.</p>
+<p>&ldquo;What exactly happened with this one request?&rdquo; View Results Tree, the camera.</p>
+<p>&ldquo;How was it on the whole?&rdquo; Summary Report or Aggregate Report, the table.</p>
+<p>&ldquo;How did it develop?&rdquo; Response Time Graph, the curve.</p>
+<p>And then there are two that you do not see on the screen. The Simple Data Writer only writes into a file. The Backend Listener passes the numbers on during the run to a different program that draws nice pictures. It has a chapter of its own.</p>
+<h3>Why they stand in the way</h3>
+<p>Each listener needs time and space, and it is the time and space of your measuring computer. With five users you will not notice anything. With 500, the drawing takes more than the measuring. Then you see times rising, and the server is quite innocent.</p>
+<p>So the sentence that is most important in this chapter is: listeners are for building and for reading afterwards. While the big race is running, only one person is standing at the finish, who writes the times into a file without a word. This is the option -l on the command line.</p>
+<h3>A slip and what is on it</h3>
+<p>It is worth looking at one single slip before one looks at a hundred thousand. Request &ldquo;Product list&rdquo;. Started at 14:03:22 and 118 thousandths. Took 22 ms. First letter after 21. Number 200. Right: yes. 520 bytes came, 118 were sent. User: Shoppers 1-3. Users active at this moment: 5.</p>
+<p>This is everything. A listener never knows more than this. If you wish to know something that is not on the slip, for example how busy the processor of the server was, then no listener in the world can tell you. Somebody else has to write that down, on the other side, and you compare the times afterwards.</p>
+<p>So whenever somebody asks you a question about a test, think first, &ldquo;Is this on the slip?&rdquo; How slow was the search at ten past two? Yes, name and time are on it. Why was it slow? No. The slip can tell you when and what, and hardly ever why.</p>
 ''', kw=['listener', 'sample result', 'View Results Tree', 'Summary Report', 'Aggregate Report', 'Simple Data Writer'])
 
 K.lesson('tree', 'View Results Tree: your debugger', f'''
-{talk('You met View Results Tree in the first plan. The left side lists samples, green for success, red for failure. The right side has three tabs. Sampler result has the numbers. Request shows exactly what was sent, headers and body. Response data shows what came back. The drop down at the top of the list changes how the response is shown: Text, HTML, JSON, XML, and testers for CSS selectors, JSON path, regular expressions and boundaries, which are perfect for building extractors in the next section. Untick Successes or Errors to see only failures.')}
+<h3>The recording from the shop</h3>
+<p>In a small shop something has disappeared. The owner has three possibilities. She looks at the till: 412 euros. She looks at the list: 37 sales. Or she looks at the recording from the camera, minute by minute. Only the third tells her what happened at 15:42.</p>
+<p>View Results Tree is this recording. For every single request you can see everything.</p>
 {shot('gui-run-tree.png', 'View Results Tree during the first run: green shields for passed samples.')}
 {shot('gui-run-sample.png', 'One sample: load time, connect time, latency, size and the response code.')}
 {cfg('Sampler result fields', [
@@ -70,13 +87,28 @@ K.lesson('tree', 'View Results Tree: your debugger', f'''
     ('Latency', '41', 'Time to the first byte of the response'),
     ('Size in bytes', '527', 'Headers plus body'),
     ('Response code', '200', 'And the response message')])}
+<h3>Reading a slip with numbers</h3>
+<p>Connect Time 17: it took 17 ms until the door was open. Latency 41: after 41 ms the first letter was there. And the load time a little above it, until the last one. You can see from this where the time went. Out of the 41, 17 were for the door. So the server itself only thought for about 24.</p>
+<p>If latency is large and load time hardly larger, the server took a long time to think. If latency is small and load time large, then the thinking was quick, but the answer is a fat parcel, or the line is thin. This single glance often tells you whom you have to ask.</p>
+<h3>The menu that hardly anybody finds</h3>
+<p>Above the list on the left there is a small menu, and it says &ldquo;Text&rdquo;. Click on it. There is much more. &ldquo;JSON&rdquo; makes the answer readable with indentation. &ldquo;HTML&rdquo; draws the page roughly. And then come the testers: RegExp Tester, JSON Path Tester, CSS Selector Tester, Boundary Extractor Tester.</p>
+<p>These are little workshops. You type in an expression, press Test, and it is tried out at once on the real answer. In the next section you will fetch values out of answers. If you know these testers, you will save yourself hours. Without them you change something in the plan, start it, look, change it again. With them you try out ten variants in a minute.</p>
 {gotcha('View Results Tree keeps every response in memory. Never leave it on in a load test, and disable it before you run in CLI mode.')}
 {run('mem')}
+<h3>How much the camera needs</h3>
+<p>120,000 requests, 20 KB each:</p>
+<p>120,000 × 20 KB = 2,400,000 KB, so about 2.3 GB</p>
+<p>It keeps all of this in the memory, so that you could click on it. JMeter has 1 GB if nobody has changed anything. So it falls over before half of the test is done, with the message OutOfMemoryError. And it had already become slower and slower before that, because it was desperately tidying up.</p>
+<p>Switch it off with Ctrl and T before every larger run. Do not delete it. You will need it again tomorrow.</p>
+<h3>Looking for the one among many</h3>
+<p>If you have 200 entries in the tree and only one is red, you do not have to scroll. At the top there are two boxes, &ldquo;Errors&rdquo; and &ldquo;Successes&rdquo;. Leave only the tick for the errors, and the list becomes short.</p>
+<p>And there is a search field. Type in a word, and the entries in which it occurs are marked in colour. This is the way in which you find out later in which answer a certain number appeared for the first time. You take the number, for example the first eight characters of a token, and let it look through all the answers. The first one that is marked is the place at which the server gave it to you.</p>
+<p>Take the red one and go through the three tabs from left to right. What are the numbers? What did I ask? What did I get? Whoever keeps to this order seldom needs longer than two minutes.</p>
 ''', kw=['View Results Tree', 'Sampler result', 'Request tab', 'Response data', 'load time', 'latency', 'connect time', 'renderers'])
 
 K.lesson('tables', 'Summary and Aggregate Reports: read the columns', f'''
-{talk('The Summary Report and the Aggregate Report are tables with one row per label and a TOTAL row. The Aggregate Report is the one to learn by heart, because it has the percentiles. The 90 percent line means 90 percent of samples were this fast or faster. The median is the 50 percent line. The average is pulled up by a few slow samples, which is why targets are written with percentiles. Throughput is the number of samples divided by the time from the first sample start to the last sample end. Use the animation to fill a row yourself.')}
-{viz('jmagg')}
+<h3>The school report</h3>
+<p>At the end of the year nobody gets 800 individual marks. You get one line per subject. A report like this is the Aggregate Report: one line per name, and at the bottom the total.</p>
 {shot('gui-run-summary.png', 'The Summary Report of the first run.')}
 {table(['Column', 'Meaning'], [
     ['# Samples', 'How many samples had this label'],
@@ -89,16 +121,43 @@ K.lesson('tables', 'Summary and Aggregate Reports: read the columns', f'''
     ['Throughput', 'Samples per second (or minute) from first start to last end'],
     ['Received KB/sec, Sent KB/sec', 'Network traffic'],
     ['Avg. Bytes', 'Average response size (Summary Report)']])}
+<h3>Filling in a row by hand</h3>
+<p>The best way to understand a table is to fill in a row yourself. The animation does this with ten times: 120, 95, 140, 110, 900, 130, 105, 160, 98, 115. The 900 was an error.</p>
+{viz('jmagg')}
+<p>The number: 10.</p>
+<p>The average: add all of them up, 1,973, divide by 10, so 197.</p>
+<p>The median: sort them. 95, 98, 105, 110, 115, 120, 130, 140, 160, 900. The fifth is 115.</p>
+<p>The 90% line: the ninth is 160. Nine out of ten were at most this slow.</p>
+<p>The smallest 95, the largest 900.</p>
+<p>The errors: 1 out of 10, 10%.</p>
+<p>And the throughput: 10 requests in 5 seconds, 2 per second.</p>
 {run('agg')}
+<p>The program gets the same numbers. 197.3, 115, 160.</p>
+<h3>What one learns from it</h3>
+<p>Look at the average and the median side by side. 197 and 115. Nobody waited for 197 ms. Nine waited between 95 and 160, and one waited for 900. The average describes a visitor who does not exist.</p>
+<p>Now take the second suggestion in the animation, without the 900. The average falls to 119. The median hardly changes. So: if the average is far above the median, there are a few very slow ones among them. This is worth more than any individual number. You look at two columns and know in what direction to go on asking.</p>
+<p>And one thing that is often read wrongly. &ldquo;90% line: 160&rdquo; does not mean that the slowest 10% took 160. They took longer. How much longer, this number does not say. For this you have the 95% and the 99% line and the maximum.</p>
 {see('jmeter', 'jm-metrics', 'The numbers that matter', 'Foundations 2.1 explains percentiles and throughput with pictures.')}
+<h3>A second row, for practice</h3>
+<p>Take five times: 20, 20, 20, 20, 520. No errors, 2 seconds. Before you read on, fill in the row yourself.</p>
+<p>Number 5. Sum 600, so the average is 120. Sorted, the third is 20, so the median is 20. Smallest 20, largest 520. Throughput 5 ÷ 2 = 2.5 per second.</p>
+<p>Average 120, median 20. Six times as much! If somebody shows you only the 120, you think of a somewhat slow page. In reality it is a very quick page that got stuck once. These are two different illnesses, and they need two different doctors. For the first one would make the page itself faster. For the second one would look for what happened at that one moment: a backup, a lock, a new connection.</p>
+<p>Type the five numbers into the animation and check it.</p>
 ''', kw=['Aggregate Report columns', 'median', '90% line', '95% line', '99% line', 'throughput', 'error %', 'std dev', 'percentile'])
 
 K.lesson('real', 'A real run, and the results file', f'''
-{talk('Here is a real run of 5 users for 10 loops. The search request waits a random time between 40 and 220 milliseconds and has a Duration Assertion of 200 milliseconds, so some searches fail and the percentiles spread out. The plan also has a Summary Report listener with a file name, so it writes summary dot csv while the test runs, just like dash l does. The table below is worked out from the results file in the same way as the Aggregate Report. Compare the average and the 90 percent line of Search: the 90 percent line is much higher, which is the real experience of the slower users.')}
+<h3>100 slips from one run</h3>
+<p>Here five users make ten rounds each. Two requests per round, so 5 × 10 × 2 = 100. One is quick, the product list. The other, the search, takes a random time between 40 and 220 ms. And there is a rule: more than 200 is too long.</p>
 {jplan('listen', 'Five users, ten loops, two labels', LISTEN, notes=[
     ('Search', 'Waits 40 to 220 ms at random. A Duration Assertion of 200 ms fails the slowest ones.'),
     ('Summary Report', 'With the filename summary.csv it saves every sample while the test runs.'),
     ('View Results Tree', 'Disabled for the run.')], expect_fail=True)}
+<h3>Reading the table with your new eyes</h3>
+<p>Product list: average 22, median 22, 90% 22, 95% 23, 99% 55. A boring row, in the best sense. Everybody gets the same. Only the very last one took 55, probably the first request of a user, for whom the door had to be opened.</p>
+<p>Search: average 134, median 131, 90% 198, 95% 214, maximum 241. The average and the median are close to each other. So there are no wild outliers. But the times are spread widely. One in ten waits for nearly 200 ms or longer.</p>
+<p>If you say to the boss, &ldquo;The search takes 134 ms,&rdquo; this is right, and yet it hides something. Better: &ldquo;Half are finished after 131 ms, nine out of ten after 198.&rdquo;</p>
+<p>Errors in the search: 8%. This is 4 out of 50. Below the table stand the four, with 210, 214, 219 and 241 ms. All of them only just above the limit. This is no fault of the server but a very tight rule. In the total row it says 4%, since the 4 are now set against 100.</p>
+<p>And look at the total row: average 78, median 55. There was not one request that took about 55 on a typical day. It is the middle between two completely different things, like the average of the height of parents and children. The total row is only good for the number and the errors.</p>
 {cfg('Results file (.jtl CSV) columns', [
     ('timeStamp', '1764748800000', 'Start time in epoch milliseconds'),
     ('elapsed', '46', 'Response time in ms'),
@@ -109,31 +168,62 @@ K.lesson('real', 'A real run, and the results file', f'''
     ('bytes, sentBytes', '527, 118', 'Received and sent'),
     ('grpThreads, allThreads', '5, 5', 'Active threads at that moment'),
     ('Latency, IdleTime, Connect', '41, 0, 17', 'First byte, idle time, connect time')])}
+<h3>What is in the file</h3>
+<p>Each line in results.jtl is one slip. The columns have names. Three of them are worth knowing.</p>
+<p>timeStamp is the moment of the start, as the number of milliseconds since 1 January 1970. This looks unreadable, but for computers it is practical. If you divide it by 1,000 and give it to a converter, you have the time. You need it if you want to compare your results with the log of the server: &ldquo;What happened there at 14:03:22?&rdquo;</p>
+<p>threadName is the number of the user. If all the errors come from &ldquo;Shoppers 1-3&rdquo;, then it is this one user, and the reason is probably in their data.</p>
+<p>allThreads says how many users were active at this moment. With this you can see from which number of users on the times went up.</p>
+<h3>Asking the file a question</h3>
+<p>Because every slip has a user on it and a time, you can ask the file things that are in no report. Open results.jtl from this run in a spreadsheet and sort by &ldquo;elapsed&rdquo;, the largest at the top. The first four rows are the four errors, all from the search.</p>
+<p>Now look at the times at which they started. Are they close together, or spread over the five seconds? If all four were in the same second, then something happened in this second, and you would ask the server&rsquo;s log about it. If they are spread, it is simply the luck of the draw, as it is here, where the waiting time is drawn by lot.</p>
+<p>Then sort by user. Did all four happen to the same person? Then it would have to do with their data. Such questions cost you two minutes each, and after three of them you usually know more than after an hour of looking at curves.</p>
 ''', kw=['real run', 'results file', 'jtl columns', 'summary.csv', 'timeStamp', 'elapsed', 'allThreads'])
 
 K.lesson('files', 'Listeners and files: the right way at scale', f'''
-{talk('Here is the professional habit. During a load test, run in CLI mode with no listeners in the plan, or with all of them disabled, and write samples with dash l. After the test, open JMeter, add any listener, click Browse next to Filename and pick the results file. The listener reads the file and draws the table or graph as if it had watched the run. Even better, build the HTML dashboard from the file with dash g, which you will learn in Run 2. The Configure button next to the file name chooses which fields are saved.')}
+<h3>Fetching the film from the camera in the evening</h3>
+<p>A wildlife photographer does not lie in the snow for a night in order to look at the picture. He leaves a small camera there which does nothing except save. In the morning he fetches the card and looks at everything calmly at home, on a large screen, with tea.</p>
+<p>This is the way in which professionals work with JMeter. During the test there is only the card, the option -l. Afterwards everything else.</p>
 {steps('Look at a results file after the test', [
     'Run the test: <code>jmeter -n -t plan.jmx -l results.jtl</code>.',
     'Open the JMeter GUI. Right click Test Plan, Add, Listener, <b>Aggregate Report</b>.',
     'Click <b>Browse</b> next to Filename and choose results.jtl. The table fills in.',
     'Add a <b>Response Time Graph</b> the same way to see times over the run.',
     'Click <b>Save Table Data</b> in the Aggregate Report to export it as CSV.'])}
+<h3>What surprises people</h3>
+<p>You can open a listener, any one, and give it a file from yesterday. It reads the slips and behaves as if it had been there. The table fills up. The curve appears. You can even open the same file in five different listeners.</p>
+<p>From this follows something practical. You do not have to know before the test what you will want to see afterwards. Save all the slips, and decide later. If the boss says on Friday, &ldquo;I would like to see it as a curve,&rdquo; then you do not have to run it again.</p>
+<p>One thing does not work: what was not saved cannot be shown. The normal file has no answers in it, only the numbers. If you open it in View Results Tree, you see the shields, but the tab with the answer is empty. If you want the content of the errors as well, there is a setting for this: save the response only for failed requests. This is a good compromise. There are few of them, and it is precisely these that you want to read.</p>
+<h3>A name and a place</h3>
+<p>After three weeks you have 40 files in the folder: results.jtl, results2.jtl, results-new.jtl. Get into the habit of a fixed form from the first day: date, what, how many. &ldquo;2026-12-29_search_200users.jtl&rdquo;. And beside it a text file with three lines: what was tested, which version of the server, what was special. In half a year this is the only thing that can still tell you what you are looking at.</p>
 {note('In CLI mode, listeners in the plan still receive every sample. Disabled listeners cost nothing. Use dash l for the results and keep the plan free of heavy listeners.', 'tip')}
 {see('jmeter', 'jm-report', 'The HTML dashboard', 'Run 2: one command turns a results file into a full report.')}
 ''', kw=['results file', 'Browse', 'Configure save fields', 'CLI mode listeners', 'Save Table Data', 'after the test'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner watches View Results Tree. A student reads the Aggregate Report and explains every column. A professional runs with no listeners, saves a results file, and loads it into listeners or the dashboard afterwards. An expert streams live numbers with the Backend Listener and keeps raw results for later comparison.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>View Results Tree to see each request.</p>',
     '<p>Summary and Aggregate Reports, percentiles, error percent, throughput.</p>',
     '<p>No listeners during load, -l results file, listeners and dashboards built afterwards.</p>',
     '<p>Live metrics with the Backend Listener, raw results stored for trend analysis.</p>')}
 {grow('Read every column of the Aggregate Report.', 'Load a results file into a listener.', 'Run without listeners and compare JMeter CPU use.')}
+<h3>A second example: the counting of the birds</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Once a year, on a Sunday in January, people all over the country count birds in their gardens for one hour. Samir organises it for his town. 300 gardens take part.</p>
+<p>In the first year everybody sent him what they liked. Some sent films. Some sent a sentence: &ldquo;There was a lot going on.&rdquo; One sent 400 photographs, and Samir&rsquo;s mailbox was full before noon. The other 200 reports did not arrive any more. This was the View Results Tree under load.</p>
+<p>In the second year there is one slip for each bird. Time, kind, garden, how many, seen or only heard. Nothing else. 300 gardens, and in the evening he has a table with 9,000 rows. It is tiny, 400 KB. This is the results file.</p>
+<p>While they are counting he does nothing at all. In the first year he had telephoned round after half an hour in order to know how it was going, and at every garden the birds had flown away because of the ringing.</p>
+<p>On Monday he sits down and asks the table. How many kinds? How many per garden? His first sentence for the newspaper is, &ldquo;On average there were 30 birds in each garden.&rdquo; His daughter looks at the rows. &ldquo;We had eleven.&rdquo; The neighbour had nine. She sorts them. The one in the middle has 14. And then she finds it: one garden by the lake with 2,100 geese. Without the lake the average would have been 23, and even then two gardens with a flock of starlings are pulling it upwards. He writes, &ldquo;In half of the gardens there were 14 or fewer.&rdquo;</p>
+<p>A week later somebody from the university calls. &ldquo;At what time do the tits come?&rdquo; In the first year he would have had to say, &ldquo;We did not ask about that.&rdquo; But on each slip there is a time. He sorts by it and has an answer in five minutes. Another one asks what the birds sounded like. That was not on the slip. Samir has to say, &ldquo;Next year.&rdquo;</p>
+<p>In one garden everything was &ldquo;heard&rdquo; and nothing &ldquo;seen&rdquo;. 80 birds. He looks at the number of the garden. It belongs to a man who is blind and knows every call. The numbers were right. But in the first moment they had looked like an error, and only the column with the garden had made it possible to find out.</p>
+<p>He saves the file under &ldquo;2026-01-18_birds_300gardens&rdquo; and puts a note next to it: &ldquo;Snow, minus 4 degrees, lake partly frozen.&rdquo; In the next year there are only half as many geese. He opens the note and knows why.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;The more listeners in the plan, the more I find out.&rdquo; You find out exactly the same, since all of them get the same slips. You only pay for it several times over. One file contains everything that all the listeners together can show. The number of listeners in a plan for a load test is zero, and beginners recognise a professional&rsquo;s plan by this.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write down ten times of your own, for example how long the kettle takes, how long you waited for the lift, for the traffic light. Fill in a row by hand: number, average, median, 90% line, smallest, largest. Then type them into the animation and compare.</p>
+<p>After that run the plan from this chapter from the command line, with the listeners switched off. Then open an Aggregate Report and a Response Time Graph, and give both of them the file. Which of the two shows you first that something is different about the search?</p>
 {recap([
     '<b>Listeners</b> show or save sample results in their scope.',
     '<b>View Results Tree</b> is for debugging only: it keeps everything in memory.',

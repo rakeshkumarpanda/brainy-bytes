@@ -270,8 +270,13 @@ LANES = {
 
 PARTS = [
     part('strings', '🔤', 'Working with strings', '''
-<p>A <b>string</b> is text. Strings are <b>immutable</b>: every method returns a new string and the original never changes. Indexes start at 0.</p>
+<h3>The letters on the shop front</h3>
+<p>Over a shop in Kežmarok hang wooden letters, each on a nail of its own: B, A, K, E, R, Y. You can count them, you can point to the third one, and you can photograph the first four and get BAKE. What you cannot do is persuade one letter to turn into another. If the owner wants a different word, he has a new sign made.</p>
+<p>A text in a program is such a row of letters. It is called a <b>string</b>. Every character has a place, and counting begins at 0. And a string can never be changed. Every method that seems to change it gives you a new one, and the old sign still hangs there.</p>
+<p>This last point causes the most common mistake of beginners. They write <code>title.trim()</code> and wonder why the spaces are still there. They had a new sign made and left it lying at the carpenter&rsquo;s. It has to be <code>const t = title.trim()</code>.</p>
 [[strings]]
+<p><code>trim</code> cuts away the spaces at both ends, leaving 28 characters. Then come three questions with yes or no: does it contain &ldquo;Mouse&rdquo;, does it begin with &ldquo;Wire&rdquo;, does it end with &ldquo;Click&rdquo;. <code>indexOf</code> gives the place, <code>slice(0, 8)</code> the piece from place 0 up to but not including place 8. With a negative number you count from the end, so <code>slice(-5)</code> gives &ldquo;Click&rdquo;.</p>
+<p><code>split</code> cuts a string into a list wherever a comma stands. <code>padStart</code> fills up from the left. That is how 7 becomes 007, which is useful for numbers that should stand neatly below each other.</p>
 <div class="tw"><table class="jt"><tr><th>Need</th><th>Method</th></tr>
 <tr><td>remove spaces at the ends</td><td><code>trim</code>, <code>trimStart</code>, <code>trimEnd</code></td></tr>
 <tr><td>search</td><td><code>includes</code>, <code>startsWith</code>, <code>endsWith</code>, <code>indexOf</code>, <code>search</code></td></tr>
@@ -280,18 +285,28 @@ PARTS = [
 <tr><td>split and join</td><td><code>split(separator)</code> and the array's <code>join</code></td></tr>
 <tr><td>pad and repeat</td><td><code>padStart</code>, <code>padEnd</code>, <code>repeat</code></td></tr>
 </table></div>
-<h3>Unicode</h3>
+<p class="key">A string is a row of characters that never changes. Every method returns a new string, so you have to keep the result in a variable.</p>
+<h3>What you see and what is stored</h3>
+<p>Two cards with the word &ldquo;café&rdquo; lie next to each other. They look the same. On one of them the é was written as one letter. On the other somebody first wrote an e and then put the accent above it. For your eye there is no difference. For the computer there is one.</p>
 [[unicode]]
+<p>The first word has length 4, the second 5, and the comparison says <code>false</code>. With <code>normalize("NFC")</code> both are brought into the same form, and then they match.</p>
+<p>The thumb with the skin tone has length 4, although you see one sign. It consists of a thumb and a colour, and each of them takes two storage units. This is important when a field allows only 20 characters. At the end you see that ordinary sorting puts capital letters before small ones and accents at the very end. <code>localeCompare</code> sorts the way a dictionary does.</p>
 <div class="warn"><code>length</code> counts UTF-16 code units, not visible characters. Emoji and some accents count as 2 or more. Use <code>[...str].length</code> for characters, <code>normalize("NFC")</code> before comparing and <code>localeCompare</code> for human sorting.</div>
-<h3>Comparing text from the UI</h3>
+<h3>Text from a page is never quite clean</h3>
 [[compare-text]]
+<p>On the screen you read &ldquo;Order #4521 confirmed&rdquo;. In the page there are double spaces at the front, a line break in the middle and a <b>non-breaking space</b>, a special character that looks like a space and is not one. The small function <code>clean</code> replaces every group of such gaps with a single space. Only then does it make sense to compare.</p>
 <div class="qa-box">Page text often contains non breaking spaces, line breaks from wrapped layout and extra spaces from templates. Normalise both sides before comparing, or use an assertion that already does: Playwright's <code>toHaveText</code> collapses whitespace, and <code>toContainText</code> matches a part.</div>
 ''', qa=['Playwright', 'Cypress', 'Selenium'], qa_why='Most UI assertions compare text, and whitespace or case differences cause false failures.',
         kw=['string', 'trim', 'includes', 'startsWith', 'slice', 'split', 'replace', 'replaceAll', 'padStart', 'toUpperCase', 'unicode', 'normalize', 'localeCompare', 'whitespace', 'non breaking space']),
     part('regex', '🧷', 'Regular expressions', '''
-<p>A <b>regular expression</b> describes a pattern of text. It is written between slashes, followed by optional <b>flags</b>.</p>
+<h3>Looking for a person you cannot name</h3>
+<p>At the station you are supposed to pick somebody up, and all you know is: a red hat, a suitcase, about sixty. You do not know the name. You know a <b>pattern</b>. You look at the people one by one and check whether the pattern fits.</p>
+<p>A <b>regular expression</b>, or regex for short, is such a description for text. You do not say &ldquo;find ORD-104233&rdquo;. You say &ldquo;find ORD, a hyphen and then six digits&rdquo;. It is written between two slashes: <code>/ORD-\\d{6}/</code>. Here <code>\\d</code> stands for a digit and <code>{6}</code> for six times.</p>
 <div class="viz" data-viz="regex"></div>
+<p>Type a text here and change the pattern. The matches light up at once. Begin with something simple, for example <code>\\d</code>, and see how every single digit is marked. Then add a <code>+</code>, which means &ldquo;one or more&rdquo;, and the digits join together into groups. In this way you build a pattern step by step, and that is also how experienced people do it.</p>
 [[regex]]
+<p><code>test</code> only asks whether there is a match. <code>match</code> delivers the first one, and with the letter <code>g</code> at the end all of them. Round brackets collect a part, and <code>?&lt;year&gt;</code> gives this part a name. In the output you see a small object with year, month and day.</p>
+<p>Two lines are worth a second look. The telephone number is masked, and only the last four digits remain. The pattern says: a digit that is followed by at least four more. Such a look ahead without taking anything along is called a <b>lookahead</b>. And <code>RegExp.escape</code> protects text that comes from a user. If somebody searches for &ldquo;price (₹)?&rdquo;, the brackets and the question mark should be searched for as signs and should not count as commands.</p>
 <div class="tw"><table class="jt"><tr><th>Piece</th><th>Means</th></tr>
 <tr><td><code>\\d \\w \\s</code></td><td>a digit, a word character, whitespace (capitals mean "not": <code>\\D</code>)</td></tr>
 <tr><td><code>[abc] [^abc] [a-z]</code></td><td>one of, none of, a range</td></tr>
@@ -302,23 +317,35 @@ PARTS = [
 <tr><td><code>(?=x) (?!x)</code></td><td>followed by x, not followed by x (lookahead)</td></tr>
 <tr><td>flags <code>g i m s u v y</code></td><td>all matches, ignore case, multi line, dot matches new lines, unicode, unicode sets, sticky</td></tr>
 </table></div>
-<p>Test tools accept regular expressions almost everywhere text is expected.</p>
+<p class="key">A regular expression describes what a text looks like instead of naming it. Put ^ at the start and $ at the end when the whole text has to fit the pattern.</p>
+<p>You do not have to learn the table by heart. Remember <code>\\d</code>, <code>+</code>, <code>^</code>, <code>$</code> and the square brackets. You can look up the rest.</p>
 [[regex-qa]]
 <div class="qa-box">Anchor patterns with <code>^</code> and <code>$</code> when the whole value must match. <code>/ORD-\\d{6}/</code> also passes for <code>XORD-1234567</code>, while <code>/^ORD-\\d{6}$/</code> does not.</div>
+<p>The two characters <code>^</code> and <code>$</code> in the last box are like the edges of a frame. Without them the pattern asks: does it appear somewhere in there. With them it asks: is it exactly this and nothing else.</p>
+<p>One warning from experience. If a pattern grows longer than one line, stop and think again. Two simple checks one after the other are easier to read, and next week you will still understand them.</p>
 ''', qa=['Playwright', 'Cypress', 'Jest'], qa_why='Text assertions, locator names, URL checks and API field checks all accept regular expressions.',
         kw=['regular expression', 'regex', 'RegExp', 'test', 'match', 'matchAll', 'replace', 'capture group', 'named group', 'lookahead', 'flags', 'toMatch', 'toHaveText regex', 'stringMatching', 'RegExp.escape']),
     part('math', '🧮', 'Math and number formatting', '''
-<p>The <code>Math</code> object holds rounding, min and max, powers and random numbers. <code>Intl.NumberFormat</code> turns numbers into the exact text a user in each country expects.</p>
+<h3>The change at the kiosk</h3>
+<p>A kiosk in a country without small coins rounds every sum. 2.5 becomes 3. But what about minus 2.5, when somebody brings something back. Rounding sounds simple, until you ask for the exact rule.</p>
 [[math]]
+<p><code>Math.round</code> rounds a half always upwards on the number line. 2.5 becomes 3, and minus 2.5 becomes minus 2, because minus 2 lies higher. <code>floor</code> always goes down, <code>ceil</code> always up, and <code>trunc</code> simply cuts off what stands behind the point.</p>
+<p>The third line shows a trap that you know from {{ch:js-values-types}}. 1.005 rounded to two places should give 1.01. It gives 1.00, because the stored number is a tiny bit smaller than 1.005. If you deal with money, use whole paise or cents, and this whole subject disappears.</p>
+<p>Then comes a dice. <code>Math.random()</code> gives a number from 0 up to just below 1. Multiplied by 6 and rounded down it becomes 0 to 5, and plus 1 makes 1 to 6.</p>
 <ul>
 <li><code>Math.round</code> rounds .5 up towards positive infinity, so <code>-2.5</code> becomes <code>-2</code>.</li>
 <li><code>(1.005).toFixed(2)</code> gives <code>"1.00"</code> because 1.005 is really stored as 1.00499999. For money, work in whole paise or cents.</li>
 <li><code>Math.random()</code> is fine for test data, never for passwords or tokens. Use <code>crypto.randomUUID()</code> or <code>crypto.getRandomValues()</code> for those.</li>
 </ul>
+<p>The last point is a safety rule. The numbers from <code>Math.random</code> look random, but somebody who knows a few of them can work out the next. For a dice game that does not matter. For a password it does.</p>
+<p class="key">Know the direction in which you round, keep money in whole units, and let Intl.NumberFormat write numbers for people.</p>
+<p>At the end the program writes the same amount for three countries. In India the groups are different from those in the USA, and in Germany point and comma have changed places. You never have to build this yourself.</p>
 <div class="qa-box">To check a price on screen, format the expected number with the same <code>Intl.NumberFormat</code> settings the app uses and compare text with text. This catches the wrong currency sign, the wrong grouping (₹12,34,567 in India against $1,234,567 in the US) and wrong rounding.</div>
 ''', qa=True, kw=['Math', 'Math.round', 'Math.floor', 'Math.ceil', 'Math.random', 'random integer', 'toFixed', 'Intl.NumberFormat', 'currency format', 'percent', 'compact notation']),
     part('intl', '🌐', 'Intl: one app, every language and country', '''
-<p>A shopping app used in Mumbai, Chicago and Berlin must show the same price, date and sentence in three different ways. Writing those rules by hand is how bugs like "1 items" or "$12,34,567" reach production. The built in <b>Intl</b> object knows the rules for hundreds of languages and countries, taken from the Unicode CLDR data that every major platform shares.</p>
+<h3>The interpreter who also knows the customs</h3>
+<p>A good interpreter does more than translate words. She knows that a date in one country is written with the month first and in the other with the day first. She knows that in Arabic there is a special form for exactly two things. She knows in which country a comma means what a point means elsewhere. Whoever tries to do that with a dictionary will embarrass themselves.</p>
+<p><code>Intl</code> is this interpreter, and it is built into every browser and into Node.js. Behind it stands a large collection of rules for hundreds of languages, which is maintained jointly.</p>
 <div class="tw"><table class="jt"><tr><th>Tool</th><th>What it formats</th><th>Real example</th></tr>
 <tr><td><code>Intl.NumberFormat</code></td><td>numbers, currencies, percentages, units, compact numbers</td><td>₹12,34,567.89 in India, $1,234,567.89 in the US</td></tr>
 <tr><td><code>Intl.DateTimeFormat</code></td><td>dates and times in a chosen time zone</td><td>a delivery slot shown in the customer's own zone</td></tr>
@@ -328,27 +355,45 @@ PARTS = [
 <tr><td><code>Intl.DisplayNames</code></td><td>names of countries, languages and currencies</td><td>a country dropdown in the user's language</td></tr>
 <tr><td><code>Intl.Segmenter</code></td><td>characters, words and sentences as people see them</td><td>a character counter for a Hindi or emoji message</td></tr>
 <tr><td><code>Intl.Collator</code></td><td>sorting and comparing text like a human</td><td>"résumé" next to "resume", "apple" before "Zebra"</td></tr></table></div>
+<p>You always work in two steps. First you say which language and which wishes you have. Then you hand over the value. <code>new Intl.NumberFormat("en-IN", ...)</code> hires the interpreter, <code>.format(amount)</code> lets her work.</p>
 [[intl]]
-<p>Read the last two lines closely. The text "नमस्ते 👨‍👩‍👧" has a <code>length</code> of 15, but a person sees far fewer characters, because <code>length</code> counts UTF-16 units and the family emoji is several code points joined together. Only <code>Intl.Segmenter</code> counts what the user sees, which matters for limits such as "maximum 160 characters". Plain <code>sort()</code> compares character codes, so every capital letter comes before every small letter. A <code>Collator</code> sorts the way a dictionary does.</p>
+<p>Go through the output in groups. The first four lines show one amount in three countries and a short form. 2.5 million is <code>25L</code> in India, twenty-five lakh. Then one single moment appears in five ways of writing. With Arabic even the digits are different.</p>
+<p>&ldquo;yesterday&rdquo; and &ldquo;in 3 hours&rdquo; are made from the numbers minus 1 and 3. In the line about plurals the program asks for the right form instead of simply adding an s. Otherwise you get the sentence &ldquo;1 items&rdquo;, which you have certainly seen in some app. The line below solves the English endings 1st, 2nd, 3rd, 11th.</p>
+<p class="key">Never write rules for countries and languages by hand. Intl formats numbers, dates, plurals and lists correctly when you tell it the language.</p>
+<p>Then come the names of countries and languages, and at the very end two things that deserve attention.</p>
+<p>The greeting नमस्ते with a family emoji has length 15. A person counts five signs. Only <code>Intl.Segmenter</code> counts as a person does. And the last line sorts four words twice. Without help &ldquo;Zebra&rdquo; stands at the front because of its capital letter. With a <code>Collator</code> it stands at the end, where you would look for it.</p>
 <div class="qa-box">Localisation testing is a test type of its own. Run the same check under several locales and time zones (Playwright's <code>locale</code> and <code>timezoneId</code> options, or <code>LANG</code> and <code>TZ</code> on CI), and build the expected text with the same <code>Intl</code> settings instead of hard coding it. Watch for text that is longer in German, right to left layout in Arabic, and Hindi "कल", which means both yesterday and tomorrow.</div>
+<p>The word कल in the box is a beautiful example of why this work is not a mere matter of form. It means yesterday and tomorrow, and only the verb tells you which. A shop that writes only &ldquo;Delivery: कल&rdquo; leaves its customers in the dark.</p>
 ''', qa=['Playwright', 'Cypress', 'Jest'], qa_why='Localisation bugs in prices, dates and plurals are common, and expected values should be built with the same Intl rules the app uses.',
         kw=['Intl', 'internationalisation', 'i18n', 'localisation', 'l10n', 'locale', 'NumberFormat', 'DateTimeFormat', 'RelativeTimeFormat', 'PluralRules', 'ListFormat', 'DisplayNames', 'Segmenter', 'Collator', 'grapheme', 'CLDR', 'lakh', 'timezoneId']),
     part('dates', '📅', 'Dates, time zones and Temporal', '''
-<p>The <code>Date</code> object stores one moment as milliseconds since 1 January 1970 UTC. It has well known traps, which is why the new <b>Temporal</b> API was designed. It reached stage 4 in 2026 and is listed for the ES2027 edition.</p>
+<h3>The alarm clock and the calendar</h3>
+<p>&ldquo;See you at nine on Friday.&rdquo; In one city that is a clear sentence. If one of the two is sitting in Kolkata and the other in Berlin, it becomes a riddle. Whose nine o&rsquo;clock. And if you say &ldquo;on the 31st, and then again in a month&rdquo;, there is a second riddle, because February has no 31st.</p>
+<p>The old <code>Date</code> object knows only one single thing: a moment, stored as the number of milliseconds since 1 January 1970 in <b>UTC</b>, the reference time of the world. Everything else, days, months, wall clocks, is worked out from that.</p>
 [[dates]]
+<p>The first line already contains the most famous trap: <code>Date.UTC(2026, 9, 20, ...)</code> is the 20th of <b>October</b>. The months begin at 0. The days do not. Nobody would do it like this today, but it has been so since 1995.</p>
+<p>Then a week is added, and the change of month happens by itself. The difference between two dates is given in milliseconds. Divided by 86,400,000, the milliseconds of a day, that gives 66 days.</p>
+<p>The last line shows how good-natured <code>Date</code> is. The 30th of February does not exist. Instead of complaining, it makes the 2nd of March out of it. A typing error in a form thus becomes a wrong delivery date without anybody noticing.</p>
 <div class="warn"><code>Date</code> months start at 0 (January is 0, December is 11), invalid dates such as 30 February roll over silently, and methods without "UTC" use the computer's time zone, so the same test can pass in Bengaluru and fail on a CI server in Frankfurt.</div>
-<h3>Temporal</h3>
-<p>Temporal separates the different ideas a date can mean: a calendar date (<code>PlainDate</code>), a time on a wall clock (<code>PlainTime</code>), an exact moment (<code>Instant</code>) and a moment in a place (<code>ZonedDateTime</code>). Values are immutable, months start at 1 and invalid input can be rejected.</p>
+<p class="key">Date stores one moment in milliseconds. Months start at 0, impossible dates roll over silently, and without UTC or a named time zone the result depends on the computer.</p>
+<h3>The new tool</h3>
+<p>For years people have been working on a better solution. It is called <b>Temporal</b>, and it separates what we mix up in everyday speech. A birthday is a date without a time. An alarm clock is a time without a date. The launch of a rocket is an exact moment. A meeting is a time in a place.</p>
 [[temporal]]
+<p>Here October is a 10. Adding 30 days gives 19 November, and <code>today</code> itself has not changed. The meeting at 9 in Kolkata is 5:30 in the morning in Berlin, and the output says so with the name of the city. An hour and 95 minutes are rounded to 2 hours and 35 minutes. And the 30th of February is refused with a <code>RangeError</code>, when you ask for it to be strict.</p>
 <div class="modern">Temporal ships in Node.js 26, Firefox and Chrome. Where it is missing, the <code>@js-temporal/polyfill</code> package adds it. If "Edit and run" shows a ReferenceError for Temporal, your browser does not have it yet.</div>
 <div class="qa-box">Date logic is a top source of flaky tests: "today" changes, month ends differ and time zones shift dates. Fix the clock (Jest and Vitest fake timers with <code>setSystemTime</code>, Playwright's <code>page.clock</code>, Cypress's <code>cy.clock</code>), run CI in UTC and test the edges: 31 January plus one month, leap days and daylight saving changes.</div>
+<p>Tests with dates have the unpleasant habit of failing on certain days only. On the 31st, on the 29th of February, in the night when the clocks change. So give the test a fixed clock. Then every day is the same day.</p>
 ''', qa=['Playwright', 'Cypress', 'Jest'], qa_why='Date pickers, expiry rules and "today" logic need a fixed clock and edge case dates.',
         kw=['Date', 'Date.UTC', 'toISOString', 'getTime', 'timestamp', 'time zone', 'UTC', 'Intl.DateTimeFormat', 'Temporal', 'PlainDate', 'ZonedDateTime', 'Duration', 'fake timers', 'page.clock', 'cy.clock']),
     part('json', '📄', 'JSON', '''
-<p><b>JSON</b> (JavaScript Object Notation) is the text format of almost every API. <code>JSON.stringify</code> turns a value into JSON text and <code>JSON.parse</code> turns text back into a value.</p>
+<h3>Furniture in a parcel</h3>
+<p>You want to send a wardrobe to your sister. It does not fit into a parcel as it is. So you take it apart, put the boards in a box, enclose the instructions, and she puts it together again. What does not come along is the smell of your flat, and the cat that always sat on top of it.</p>
+<p>An object lives in the memory of one program. If it is to travel to another one, over the internet or into a file, it has to become text. The usual form for this is <b>JSON</b>. <code>JSON.stringify</code> takes it apart, <code>JSON.parse</code> puts it together.</p>
 [[json]]
-<p>Watch what happens to each field of an order when it travels to a server and back. This is exactly what happens when a page saves data with <code>fetch</code> and reads it again, or when a test writes a fixture file and loads it in the next run.</p>
+<p>Compare the object with the text in the first line. <code>note</code> was <code>undefined</code> and is missing. <code>print</code> was a function and is missing. The date has become a text. When it is put together again, it remains a text, because JSON knows no dates. The receiver has to turn it into a date themselves, for example with a function as the second argument.</p>
+<p>At the end two attempts fail. In JSON every key needs double quotation marks. And a BigInt cannot be packed at all.</p>
 <div class="viz" data-viz="lanes" data-k="json-trip"></div>
+<p>In the animation you see the three stations side by side: the object, the text, the object afterwards. Follow the field <code>tags</code>. It was a <code>Set</code> and arrives as an empty object. No error, no warning, the contents are simply gone.</p>
 <div class="tw"><table class="jt"><tr><th>JavaScript value</th><th>What JSON does with it</th></tr>
 <tr><td>objects, arrays, strings, numbers, booleans, null</td><td>kept</td></tr>
 <tr><td><code>undefined</code>, functions, symbols</td><td>dropped from objects, turned into <code>null</code> in arrays</td></tr>
@@ -357,20 +402,39 @@ PARTS = [
 <tr><td><code>BigInt</code></td><td>throws a TypeError</td></tr>
 <tr><td><code>Map</code>, <code>Set</code></td><td>become <code>{}</code></td></tr>
 </table></div>
-<h3>JSON files as test data</h3>
+<p class="key">JSON turns objects into text for travelling. Functions and undefined get lost, dates come back as text, and a Set or a Map arrives empty.</p>
+<h3>The same data tomorrow</h3>
 [[fixtures-json]]
+<p>A file with prepared data for tests is called a <b>fixture</b>. The program writes two users into a file, reads them again and prints the first address. The two numbers in <code>JSON.stringify(users, null, 2)</code> mean: nothing left out, two spaces for each level. For the machine it makes no difference. For the person who reads the change later it is a blessing.</p>
 <div class="qa-box">Keep test data in <code>.json</code> fixture files: Cypress loads them with <code>cy.fixture("users")</code>, Playwright and Jest tests can <code>import</code> them. Pretty print with <code>JSON.stringify(data, null, 2)</code> when writing files so reviews show clean diffs.</div>
 ''', qa=['Cypress', 'Playwright', 'Jest'], qa_why='Every API test sends and reads JSON, and fixture files hold the test data.',
         kw=['JSON', 'JSON.stringify', 'JSON.parse', 'replacer', 'reviver', 'pretty print', 'fixtures', 'cy.fixture', 'import JSON', 'import attributes']),
     part('scenario', '🎬', 'Real world scenario: validate an order API response', '''
+<h3>The parcel is checked at the door</h3>
+<p>When a delivery arrives, the warehouse man does not only look at whether a box has come. Is the order number right. Is the quantity right. Does the invoice match the delivery note. Is the date from today. He has a short list, and only then does he sign.</p>
 <div class="scenario"><b>The situation</b>The order API returns JSON. You must check that the order id has the right format, the status is confirmed, the display amount matches the number, the timestamp is a valid ISO time from the last day and the contact details look sane.</div>
 [[scenario]]
+<p>There are four tests, and each looks at something different.</p>
+<p>The first one checks the shape. The order number must consist of ORD and six digits. The exact number is different every time, so the test asks only for the pattern. The amount must be some number. In the list there must be an item with the number A1.</p>
+<p>The second one builds the display text itself, with the same <code>Intl</code> settings, and compares it with what the server delivered. The third one compares the time. The trick stands in the middle: <code>now</code> is a fixed moment. If the real clock were used, the test would be green today and red the day after tomorrow, although nothing had broken.</p>
+<p>The fourth takes the telephone number, removes everything that is not a digit, and expects 12 of them: 91 and ten more.</p>
 <ul>
 <li><code>toMatchObject</code> checks only the keys you list, so new fields in the API do not break the test.</li>
 <li>Asymmetric matchers (<code>expect.stringMatching</code>, <code>expect.any</code>) check the <b>kind</b> of value when the exact value changes every run.</li>
 <li>The clock is fixed (<code>now</code> is a constant), so the time check passes on any day it runs.</li>
 </ul>
+<h3>A second example: the postcards from Lerwick</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Morag runs a small shop in Lerwick that sends postcards all over the world. A customer in Mumbai writes to her: &ldquo;Your page says my card will arrive on 04/03. Is that the 4th of March or the 3rd of April?&rdquo; Morag does not know either. The page was built by her nephew Ewan, and he had written the date by hand: day, slash, month.</p>
+<p>Ewan changes it. He now stores the date as <code>2027-03-04</code> and lets <code>Intl.DateTimeFormat</code> do the writing, in the language of the visitor and with the name of the month. The customer in Mumbai reads &ldquo;4 Mar 2027&rdquo;. The next complaint comes from Boston: the card was announced for the 3rd. It is the same card.</p>
+<p>This time it takes Ewan longer. The text <code>"2027-03-04"</code> means midnight in UTC. In Boston it is still the evening of the 3rd at that moment. He had not said for which time zone the date was meant. After he adds <code>timeZone: "UTC"</code>, everybody sees the 4th. He then writes two tests, one that pretends to be in Boston and one that pretends to be in Auckland. Morag pins the letter from Mumbai to the wall, next to the till.</p>
+<h3>A wrong belief: a date is a simple thing</h3>
+<p>Everybody has a calendar, so everybody thinks they understand dates. But a birthday, an appointment and a time stamp are three different things. Before you write a line, ask which of the three you have in front of you. A birthday must not shift when somebody flies to another country. A video call must.</p>
+<p class="key">Check a response in layers: shape with patterns, display with the same Intl settings, time against a fixed clock.</p>
 <div class="dev-box">{{Ch:js-api-testing}} turns this into a real API suite: starting a server, sending requests with fetch and supertest, and validating whole responses against a JSON Schema.</div>
+<h3>What you should take with you</h3>
+<p>Text never changes, so keep the result. What looks the same is not always stored in the same way, so clean both sides before you compare. Patterns describe what you cannot name. Numbers and dates for people are written by <code>Intl</code> and not by you. Dates need a place, and what travels as JSON arrives a little poorer than it left.</p>
+<p>Something for today: open the console and type <code>new Intl.DateTimeFormat("en-US").format(new Date(2027, 2, 4))</code>, and then the same with <code>"en-IN"</code>. Look at the two results and ask yourself what somebody would understand who sees only one of them.</p>
 ''', qa=['Jest', 'Vitest'], kw=['API response validation', 'toMatchObject', 'expect.stringMatching', 'expect.any', 'JSON body', 'ISO date check', 'currency check']),
 ]
 

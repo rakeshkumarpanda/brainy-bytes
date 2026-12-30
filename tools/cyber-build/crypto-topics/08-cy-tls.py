@@ -230,25 +230,36 @@ print("every traffic key comes from these three steps, so it depends on the fres
 ''', long=True)
 
 K.lesson('idea', 'Why we need PKI', f'''
-{talk('Public key cryptography has a gap that the maths alone cannot fill. When your browser receives a public key from shop dot example, how does it know the key really belongs to that shop and not to someone in the middle of the network? The answer the internet settled on is the public key infrastructure, PKI for short. A small number of certificate authorities, CAs, check who owns a domain and then sign a certificate, a document that binds a name to a public key. Browsers and operating systems ship a list of about 150 trusted root authorities. The model goes back to the X.509 standard of 1988 and to Netscape’s SSL in the mid 1990s. It has failed in public several times. In 2011 the Dutch authority DigiNotar was hacked, and a fake certificate for Google was used to spy on users in Iran. DigiNotar was removed from every browser and went bankrupt within weeks. Those failures led to the defences in this chapter: Certificate Transparency logs, shorter certificate lifetimes, and TLS 1.3, which hides certificates and removes old weak options.')}
-{src('RFC 5280 (X.509 profile), RFC 6962 and RFC 9162 (Certificate Transparency), RFC 8446 (TLS 1.3), RFC 8448 (example handshakes), RFC 8555 (ACME), RFC 6797 (HSTS), RFC 8996 (deprecating TLS 1.0 and 1.1), CA/Browser Forum Baseline Requirements and ballot SC-081 (2025).')}
+<h3>&ldquo;I am from the gas board&rdquo;</h3>
+<p>Someone is standing at the door in a blue jacket. &ldquo;I am from the gas board, I need to go into your cellar.&rdquo; The jacket proves nothing. So you ask for a pass. He shows one. You have never seen a pass from the gas board. How do you know that it is real?</p>
+<p>You know because you trust somebody else. You ring the gas board, on the number that is in your own phone book, not on the one on the pass. The trust does not come from the man. It comes from the phone book.</p>
+<p>In the browser there is this phone book. It is a list with about 150 names, and you have never looked at it.</p>
 {wwh('<b>PKI</b> (public key infrastructure) is the system of certificate authorities, certificates, root stores and revocation that ties public keys to names such as domain names.',
      'Without it, a man in the middle could hand you his own public key and read everything. Encryption without authentication protects only against passive listeners.',
      'A CA checks that you control a domain, then signs a certificate containing your name and public key. Browsers trust a set of root CAs and verify a chain of signatures from your certificate up to one of them.')}
+{src('RFC 5280 (X.509 profile), RFC 6962 and RFC 9162 (Certificate Transparency), RFC 8446 (TLS 1.3), RFC 8448 (example handshakes), RFC 8555 (ACME), RFC 6797 (HSTS), RFC 8996 (deprecating TLS 1.0 and 1.1), CA/Browser Forum Baseline Requirements and ballot SC-081 (2025).')}
+<h3>What was missing up to now</h3>
+<p>In the last three chapters you learned how two people who have never met agree on a secret. And there was the interpreter who sat in the middle and had two secrets. What was missing was an answer to the question: whose number is this? Mathematics cannot answer it. Somebody has to vouch for it.</p>
 {table(['Version', 'Year', 'Status'], [
     ['SSL 2.0 and 3.0', '1995, 1996', 'Broken (DROWN, POODLE). Forbidden'],
     ['TLS 1.0 and 1.1', '1999, 2006', 'Deprecated by RFC 8996 in 2021'],
     ['TLS 1.2', '2008', 'Still common. Safe with AEAD suites and ECDHE'],
     ['TLS 1.3', '2018', 'Current. Faster, simpler, encrypted handshake'],
     ['QUIC with TLS 1.3', '2021', 'HTTP/3 transport, joins the transport and TLS handshakes']])}
+<h3>Look at the third column</h3>
+<p>Five versions, and only the last three are still allowed. The first two were broken, the third was retired. If you see a device somewhere that can only do TLS 1.0, a till or an old printer, then it is not simply old. It speaks a language in which nobody can keep a secret any more.</p>
 ''', kw=['PKI', 'public key infrastructure', 'certificate authority', 'CA', 'root store', 'X.509', 'SSL', 'DigiNotar', 'TLS versions'])
 
 K.lesson('certs', 'X.509 certificates', f'''
-{talk('A certificate is a structured document, encoded in a format called ASN.1 DER, and usually shown as a block of base64 text between BEGIN CERTIFICATE lines. Its core fields are short. The subject is who the certificate is for. The issuer is the authority that signed it. Not Before and Not After give the validity period. The subject public key is the key being vouched for. Then come extensions, and they matter more than the old fields. Subject Alternative Name lists the domain names the certificate is valid for, and browsers ignore the old common name field. Basic Constraints says whether the certificate belongs to a CA that may sign other certificates. Key Usage and Extended Key Usage say what the key may do, such as server authentication. Finally the issuer’s signature covers all of it. Certificates are also getting shorter lived. In 2025 the CA and Browser Forum voted to cut the maximum lifetime of public TLS certificates step by step from 398 days to 47 days by 2029, which pushes everyone towards automatic renewal with the ACME protocol, as Let’s Encrypt has done since 2015.')}
+<h3>The passport</h3>
+<p>In a passport there is a name, a photo, an issuing authority, a date up to which it is valid, and a pattern that is hard to forge. In a certificate there is a name, a public key instead of the photo, an issuing authority, two dates and a signature. It says one single sentence: &ldquo;This key belongs to this name, says the authority.&rdquo;</p>
+<p>It does not say that the person is nice. A fraudster has a passport too.</p>
 {wwh('An <b>X.509 certificate</b> binds a subject (such as a domain name) to a public key, for a validity period, signed by an issuer. Extensions limit what it can be used for.',
      'It lets a browser trust a public key it has never seen, by trusting the CA that signed it. Its fields decide which names and uses are allowed.',
      'The CA fills in the fields, hashes the to be signed part with SHA-256, and signs the hash with its private key (RSA or ECDSA). Anyone can check the signature with the CA’s public key.')}
 {local('x509_real', 'It needs the cryptography package: python3 -m pip install cryptography.')}
+<h3>Four lines of output</h3>
+<p>The program is an authority itself for a moment and issues a passport for shop.example. In the output there is the name, who issued it, until when it is valid. Then it is checked for shop.example: fine. Then somebody tries to use it for bank.example. &ldquo;Rejected: the name does not match.&rdquo; The passport is genuine and still not right. It belongs to somebody else.</p>
 {table(['Field or extension', 'Meaning', 'Example'], [
     ['Subject, Issuer', 'Who it is for, who signed it', 'CN=shop.example, CN=Example Issuing CA'],
     ['Validity', 'Not Before, Not After', '90 days for Let’s Encrypt, at most 47 days from 2029'],
@@ -257,13 +268,24 @@ K.lesson('certs', 'X.509 certificates', f'''
     ['Key Usage, Extended Key Usage', 'What the key may do', 'digitalSignature, serverAuth'],
     ['Authority Information Access', 'Where to fetch the issuer and OCSP', 'URLs'],
     ['SCT list', 'Proof of Certificate Transparency logging', 'Two or more log signatures']])}
+<h3>The three fields that matter</h3>
+<p>Alternative names: here is the list of names for which it is valid. If a name is missing there, it does not help that everything else is right. CA or not: this says whether somebody may issue passports for others. Without this field everybody with a passport could print passports. And the validity.</p>
+<h3>Why they are getting shorter and shorter</h3>
+<p>A passport is valid for ten years. Such certificates used to be valid for up to five. Since March 2026 a new one may be valid for 200 days at most, from March 2027 for 100, and from March 2029 for 47. This sounds like harassment. The reason is in the lesson after next: it is very hard to call back a passport that has been stolen. It is easier if it soon expires by itself.</p>
+<p>It also means that nobody will be able to do this by hand any more. And that is intended.</p>
 {note('A wildcard *.shop.example matches a.shop.example but not shop.example itself and not a.b.shop.example. Exam questions and real bugs both come from forgetting this.', 'exam')}
 ''', kw=['X.509', 'certificate', 'ASN.1', 'DER', 'PEM', 'subject alternative name', 'basic constraints', 'key usage', 'wildcard', 'ACME', 'Let us Encrypt', 'certificate lifetime'])
 
 K.lesson('chain', 'Chains of trust and how browsers verify them', f'''
-{talk('Root CA keys are too valuable to use every day. They sit in offline hardware security modules, often in guarded rooms, and are switched on only to sign a few intermediate certificates. The intermediates sign the certificates of websites. So a website sends its own certificate and the intermediate, and the browser builds a chain up to a root that is already in its store. Then it checks, for every link, that the signature is valid, that the certificate is within its dates, and that every certificate above the leaf is really allowed to act as a CA. For the leaf, it checks that the name typed in the address bar appears in the Subject Alternative Name list. It also checks that the certificate has not been revoked. Each of these checks has failed in real software. In 2014 Apple’s goto fail bug skipped signature checks in iOS and macOS. In 2020, the CurveBall bug in Windows let attackers forge chains with a custom elliptic curve. And countless apps have disabled checking entirely to silence errors during development, then shipped that way.')}
+<h3>The letter of recommendation</h3>
+<p>You apply in a town in which nobody knows you. You bring a letter from your former boss. The people there do not know her either. But she brings a letter from a professor whom everybody there knows. So you trust the professor, he vouches for the boss, she vouches for you.</p>
 {viz('cychain')}
+<h3>Eight questions in 30 milliseconds</h3>
+<p>The animation goes through what your browser does every time. Who issued this? Do I have the one at the top in my list? Is the signature under the lower one right? Under the middle one? Was the middle one allowed to issue at all? Is it within its dates? Does the name match what was typed in? Has it been called back?</p>
+<p>If a single answer is no, then it is over. Choose &ldquo;Wrong host name&rdquo; and &ldquo;Certificate changed after signing&rdquo;, and watch at which question it stops.</p>
 {run('chain_verify')}
+<h3>Five attempts, one of which succeeds</h3>
+<p>The program plays through the same thing with small numbers. Number 1 is right. Number 2: a genuine passport, the wrong name. Number 3: expired. Number 4: somebody has added &ldquo;bank.example&rdquo; to the list afterwards. The signature no longer fits, as it covers the whole thing. Number 5: called back.</p>
 {steps('What the browser checks, in order', [
     'Build a path from the leaf through intermediates to a root in the local trust store.',
     'Verify each signature with the public key of the certificate above it.',
@@ -271,27 +293,51 @@ K.lesson('chain', 'Chains of trust and how browsers verify them', f'''
     'Check that every issuer has Basic Constraints CA = true and respects path length and name constraints.',
     'Check the host name against the leaf’s Subject Alternative Name list, and the Extended Key Usage allows serverAuth.',
     'Check revocation (stapled OCSP or CRL data) and Certificate Transparency proofs.'])}
+<h3>Why the one at the top stays in the cellar</h3>
+<p>The professor hardly ever writes letters himself. The key at the very top lies in a safe, not connected to anything. A few times a year people come together, take it out and sign for somebody in the middle. If something happens to one in the middle, it is replaced. If something happened to the one at the top, it would have to be removed from every phone in the world.</p>
 {run('ssl_context')}
+<h3>The three most dangerous words</h3>
+<p>Look at the line &ldquo;bad context verifies certificates: False&rdquo;. Somebody wanted to try something out, there was a certificate error, and on the internet it said: switch off the check. Then it worked. Then they forgot about it.</p>
+<p>Now there is encryption, there is a padlock, and the interpreter is sitting in the middle. There is nothing in the output that would point to it. Search your code for these settings. You will probably find one.</p>
 {note('Never set verify_mode = CERT_NONE or check_hostname = False, and never pass verify=False to requests, outside a throw away lab. Fix the trust store instead, or add your own CA for internal services.', 'warn')}
 ''', kw=['chain of trust', 'root CA', 'intermediate CA', 'certificate verification', 'trust store', 'goto fail', 'CurveBall', 'verify=False', 'ssl module'])
 
 K.lesson('revoke', 'Revocation and Certificate Transparency', f'''
-{talk('What happens when a private key is stolen while its certificate still has months to run? The CA can revoke the certificate, but browsers must find out. The first method was a certificate revocation list, a signed list of revoked serial numbers that grew to many megabytes. Then came OCSP, where the browser asks the CA about one certificate, which is slow and tells the CA which sites you visit. OCSP stapling lets the server fetch a fresh signed answer and send it in the handshake. In practice browsers often ignored revocation failures, so the industry is moving to short lifetimes and compressed lists that browsers download in the background, such as Firefox’s CRLite. In 2024 Let’s Encrypt announced it would end OCSP and rely on revocation lists. The second problem is that any trusted CA can issue a certificate for any name. Certificate Transparency, designed at Google by Ben Laurie and Adam Langley after the DigiNotar breach, requires every public certificate to be recorded in public append only logs built as Merkle trees. Browsers refuse certificates without proof of logging, and domain owners watch the logs for certificates they never asked for.')}
+<h3>The lost library card</h3>
+<p>You have lost your library card. You ring up, and they cross it out in their list. But the branch across town only gets the list once a week. For six days somebody can borrow books in your name.</p>
+<p>With certificates it is the same: a key was stolen, and the passport still runs for months. The authority can cross it out. But does the browser hear about it?</p>
 {wwh('<b>Revocation</b> marks a certificate as untrusted before it expires (CRL, OCSP, stapling). <b>Certificate Transparency</b> (CT) puts every public certificate in public Merkle tree logs.',
      'Revocation limits the damage of stolen keys. CT makes it impossible for a CA, hacked or dishonest, to issue a certificate in secret.',
      'The CA submits a certificate to logs and gets back signed promises (SCTs) to include it. The log publishes signed tree heads, and anyone can request inclusion and consistency proofs of a few dozen hashes.')}
+<h3>Three attempts and a way out</h3>
+<p>First there were lists that got longer and longer. Then the browser asked each time: &ldquo;Is this one still valid?&rdquo; That was slow, and the authority learned which pages you visited. Then the server was to bring the answer along itself. And if no answer came, many browsers simply opened the page.</p>
+<p>The biggest free authority switched off the individual questions in August 2025 and only publishes lists now, which the browsers fetch in compressed form in the background. And everything is getting shorter lived. A card that is only valid for six weeks does not need to be crossed out so urgently.</p>
+<h3>The second problem is bigger</h3>
+<p>Every one of the 150 in the phone book may issue a passport for any name. For yours as well. In 2011 somebody broke into one of them and had a passport made out for Google. How would you have noticed?</p>
+<p>The answer was a public noticeboard. Every passport that is issued has to be hung up on it, and nobody can take one off. If it does not hang there, the browser does not accept it.</p>
 {viz('cyctlog')}
+<p>This is the knockout tournament from the chapter on fingerprints. Eight certificates, and to prove that number 5 hangs there, three rows are enough. With a billion it is 30.</p>
 {run('ct_merkle')}
 {fxs(fx('RFC 6962 hashing', 'leaf = SHA-256(0x00 &#8214; entry), node = SHA-256(0x01 &#8214; left &#8214; right)', 'The prefixes stop an attacker presenting an inner node as a leaf (a second preimage trick).', key=True),
      fx('Proof size', 'about &lceil;log<sub>2</sub> n&rceil; hashes', '8 entries: 3 hashes. 1 million: 20. 1 billion: 30.', key=True))}
+<h3>What you can do with it</h3>
+<p>The noticeboard is public. You can look up which passports have been made out for your own name. If there is one there that nobody in your company knows, then somebody has either set up something without telling anyone, or something is wrong. Both are worth a phone call.</p>
 ''', kw=['revocation', 'CRL', 'OCSP', 'OCSP stapling', 'CRLite', 'Certificate Transparency', 'CT log', 'Merkle tree', 'SCT', 'inclusion proof'])
 
 K.lesson('tls13', 'The TLS 1.3 handshake', f'''
-{talk('TLS 1.3, published as RFC 8446 in August 2018 after four years and 28 drafts, is a deep clean of the protocol. Everything known to be fragile was removed: RSA key transport, static Diffie-Hellman, CBC mode ciphers, RC4, SHA-1 signatures, compression and renegotiation. What remains is a short list of five cipher suites, all authenticated encryption, and key exchange that is always ephemeral Diffie-Hellman, so forward secrecy is guaranteed. The handshake is also faster. The client guesses which group the server will accept and sends its key share in the very first message, so the server can answer with its own share and start encrypting at once. Data flows after one round trip instead of two. Everything after the ServerHello is encrypted, including the certificate, which used to travel in plain view. The server proves its identity by signing the whole handshake transcript with its certificate key, in a message called CertificateVerify. A returning client can even send data in its first message, called 0-RTT, but that early data can be replayed by an attacker, so servers must only accept it for requests that are safe to repeat.')}
+<h3>Ordering in the café you know</h3>
+<p>In the café you do not know you ask: &ldquo;Do you have a menu?&rdquo; It is brought. &ldquo;Do you have oat milk?&rdquo; &ldquo;Yes.&rdquo; &ldquo;Then a coffee with oat milk.&rdquo; In the one you know you say as you come in: &ldquo;One coffee with oat milk, please&rdquo;, and usually it works. If they are out of oat milk, they ask.</p>
+<p>The new handshake does this. Your browser does not ask what the server can do. It guesses and sends its half along straight away.</p>
 {viz('cytls13')}
+<h3>Nine steps</h3>
+<p>First message: &ldquo;Hello, this is what I can do, and here is my half.&rdquo; Second: &ldquo;We take this one, here is mine.&rdquo; From this moment both have a common secret, after two messages. Everything further is already encrypted, including the passport.</p>
+<p>Then the server shows its passport. But a passport can be copied, it was on the public noticeboard. So comes the most important message of all: a signature over everything that has been said up to now, made with the key that belongs to the passport. The interpreter in the middle cannot do this. He does not have the key, and in his conversation other numbers were exchanged.</p>
+<p>At the end both check whether they heard the same. And then the question goes out for which all of this was done.</p>
 {wwh('<b>TLS 1.3</b> is the current Transport Layer Security protocol. It runs an authenticated ephemeral (EC)DHE handshake and then protects records with AES-GCM or ChaCha20-Poly1305.',
      'It secures HTTPS, email transport, VPNs and APIs. Version 1.3 cut a round trip, encrypted the handshake, and removed the options behind a decade of attacks.',
      'ClientHello with key shares, ServerHello with the server share, then encrypted EncryptedExtensions, Certificate, CertificateVerify and Finished messages. Keys come from HKDF over the ECDHE secret and the transcript hash.')}
+<h3>Choose the other two</h3>
+<p>In the second flow the guess was wrong: no oat milk. It costs one more round trip. In the third they know each other from last time, and the request already goes along in the first message. That is fast and has a catch: somebody can record this first message and send it a second time. For &ldquo;Show me the page&rdquo; it does not matter. For &ldquo;Transfer 100 euros&rdquo; it does.</p>
 {table(['TLS 1.2', 'TLS 1.3'], [
     ['2 round trips before data', '1 round trip (0 with resumption)'],
     ['RSA key transport or (EC)DHE', 'Always ephemeral (EC)DHE, forward secrecy'],
@@ -299,19 +345,30 @@ K.lesson('tls13', 'The TLS 1.3 handshake', f'''
     ['Certificate sent in clear', 'Certificate encrypted'],
     ['Downgrade attacks (FREAK, Logjam)', 'Downgrade sentinel in ServerHello random, transcript signed'],
     ['Renegotiation, compression', 'Removed']])}
+<h3>The right column is mostly shorter</h3>
+<p>Read it once from this point of view. &ldquo;Always&rdquo;, &ldquo;only&rdquo;, &ldquo;removed&rdquo;. The new version is better mainly because there are fewer possibilities. Before there were dozens of combinations, and somebody could persuade both sides to take the worst. Now there are five, and none of them is bad.</p>
 {note('ServerHello.random ends with the bytes 44 4F 57 4E 47 52 44 01 ("DOWNGRD" and 01) when a TLS 1.3 server is forced to speak TLS 1.2. A TLS 1.3 client that sees this aborts, which defeats version downgrade attacks.', 'tip')}
 ''', kw=['TLS 1.3', 'handshake', 'ClientHello', 'ServerHello', 'key share', 'CertificateVerify', 'Finished', '0-RTT', 'replay', 'cipher suites', 'downgrade'])
 
 K.lesson('keys', 'The TLS 1.3 key schedule', f'''
-{talk('In TLS 1.3, every key comes from one carefully designed chain of HKDF steps, called the key schedule. It starts with an early secret, which is just zeros unless a pre shared key is used. A derived value from it becomes the salt for mixing in the fresh Diffie-Hellman result, which gives the handshake secret. From that come the keys that encrypt the rest of the handshake, separately for each direction. Another derive and extract step gives the master secret, and from it the application traffic keys. Every derivation also mixes in a hash of all handshake messages so far, called the transcript hash, so keys are bound to exactly what both sides saw. The labels, such as c hs traffic for client handshake traffic, keep each key separate. The design was checked by cryptographers with formal tools such as Tamarin and ProVerif before the standard was finished, a first for TLS. The program implements the schedule in a few lines with Python’s standard library and checks it against the example handshake published in RFC 8448.')}
+<h3>One dough, many loaves</h3>
+<p>A baker makes one big dough in the morning. From it come rolls, loaves and plaits. Each piece is kneaded once more and gets its own shape. If one roll falls on the floor, the rest is not affected by it.</p>
+<p>From the one common secret many keys are made in this way: one for each direction, one for the handshake, one for the conversation afterwards.</p>
 {run('tls_keyschedule')}
+<h3>Three kneadings</h3>
+<p>The program kneads three times. The first time there is nothing in it yet, only zeros. The second time the common secret goes in, freshly agreed upon. The third time it is kneaded for the actual conversation. After each step it compares with the example that is printed in the official document. True, True, True.</p>
 {fxs(fx('HKDF-Expand-Label', 'HKDF-Expand(secret, length &#8214; "tls13 " + label &#8214; context, length)', 'Labels such as "derived", "c hs traffic", "s ap traffic" separate every key.', key=True),
      fx('Key schedule', 'early = Extract(0, PSK), handshake = Extract(Derive(early), ECDHE), master = Extract(Derive(handshake), 0)', 'Traffic secrets = Derive-Secret(stage secret, label, transcript hash).', key=True),
      fx('Record nonce', 'nonce = write_iv XOR sequence number (12 bytes)', 'Each record gets a unique nonce without sending it, so AES-GCM nonces never repeat.'))}
+<h3>Why the whole conversation goes into it</h3>
+<p>With each key a fingerprint is mixed in of everything that both have said so far. If somebody has changed a single word on the way, then the two have different fingerprints and different keys, and nothing fits together any more. One does not have to look for the deception. It simply does not work.</p>
+<p>And because each packet is numbered and the number goes into the nonce, there is never the same one twice. You remember the counter that began at 1 again after a restart. Here that cannot happen, for after a restart there is a new dough.</p>
 ''', kw=['key schedule', 'HKDF-Expand-Label', 'early secret', 'handshake secret', 'master secret', 'transcript hash', 'RFC 8448', 'formal verification'])
 
 K.lesson('attacks', 'A history of TLS attacks', f'''
-{talk('Almost every weakness removed in TLS 1.3 was found by a real attack. In 2011 BEAST used predictable CBC initial vectors in TLS 1.0 to recover cookies. In 2012 CRIME used compression: the size of compressed data leaked whether a guess matched a secret. Lucky Thirteen in 2013 used tiny timing differences in CBC padding checks. In April 2014, Heartbleed, a missing length check in OpenSSL’s heartbeat feature, let anyone read up to 64 kilobytes of server memory per request, including private keys, and affected a large part of the web. Later in 2014, POODLE broke SSL 3.0. In 2015 FREAK and Logjam tricked servers into using deliberately weak export grade keys from 1990s US export rules. DROWN in 2016 used servers that still supported SSL 2.0 to break modern connections. ROBOT in 2017 revived Bleichenbacher’s padding oracle. Several of these were protocol design flaws, and others were implementation bugs in one library. The lessons: remove options you do not need, keep libraries updated, and test your servers with tools such as testssl.sh or the SSL Labs scanner.')}
+<h3>The logbook of the lifeboat</h3>
+<p>In the shed of a lifeboat station hangs a list. &ldquo;1954, the line was too short. 1961, the lamp was not waterproof. 1978, nobody could find the spare key.&rdquo; Behind every regulation there is a night on which something was missing.</p>
+<p>The table here is such a list.</p>
 {table(['Attack', 'Year', 'Cause', 'Fixed by'], [
     ['BEAST', '2011', 'Predictable CBC IV in TLS 1.0', 'TLS 1.1+, AEAD'],
     ['CRIME, BREACH', '2012, 2013', 'Compression length leaks', 'No TLS compression, careful HTTP compression'],
@@ -321,11 +378,18 @@ K.lesson('attacks', 'A history of TLS attacks', f'''
     ['FREAK, Logjam', '2015', 'Export grade RSA and DH', 'Remove export suites, 2048 bit groups'],
     ['DROWN', '2016', 'SSL 2.0 on the same key', 'Disable SSL 2.0 everywhere'],
     ['ROBOT', '2017', 'RSA PKCS #1 v1.5 padding oracle', 'No RSA key transport (TLS 1.3)']])}
+<h3>Three kinds of nights</h3>
+<p>If you sort it, there are only three groups. The first: something old was still switched on. SSL 2.0, SSL 3.0, the weak keys from the nineties, which nobody used any more. They were simply still there, and somebody could steer the conversation towards them. The remedy: throw out what you do not need.</p>
+<p>The second: something gave away more than it should. An error message, a few microseconds, the size of a compressed packet. The remedy: always the same behaviour.</p>
+<p>The third: a mistake in a program. Heartbleed was a missing check of whether the number in a packet is right. You know that from the form that lies. The mathematics was in order all the time.</p>
 {safe('Use testssl.sh, nmap’s ssl-enum-ciphers script or the SSL Labs test only on servers you own or are authorised to test.')}
+<h3>How such a night goes</h3>
+<p>In April 2014 it became known, and within a few days a large part of the internet had to put in a new version, make new keys and call the old certificates back. Whoever knew where they used which version was finished by the evening. Whoever did not know needed weeks, most of them for searching.</p>
 ''', kw=['BEAST', 'CRIME', 'BREACH', 'Lucky Thirteen', 'Heartbleed', 'POODLE', 'FREAK', 'Logjam', 'DROWN', 'ROBOT', 'testssl.sh', 'SSL Labs'])
 
 K.lesson('deploy', 'Deploying TLS well', f'''
-{talk('Getting TLS right on a real site is mostly configuration. Use certificates from an ACME authority such as Let’s Encrypt, renewed automatically, because outages from expired certificates are still common, even at large companies. Enable TLS 1.3 and TLS 1.2 only, with ECDHE key exchange and AEAD ciphers. Send the HTTP Strict Transport Security header, so browsers always use HTTPS for your domain and an attacker cannot strip the connection back to plain HTTP. For the strongest protection, add your domain to the browser HSTS preload list. Staple OCSP if your CA supports it. For service to service traffic inside a company, use mutual TLS, where the client also presents a certificate, often issued automatically by a service mesh. Certificate pinning, where an app accepts only specific keys, can stop rogue CAs, but browsers abandoned HTTP public key pinning around 2018, because mistakes locked sites out of their own users. Finally, plan for the quantum transition: modern browsers and servers already negotiate the hybrid group X25519MLKEM768, which combines X25519 with the post quantum ML-KEM.')}
+<h3>The tyre pressure</h3>
+<p>Nobody has an accident because they do not know that tyres need air. It happens because it was fine three months ago. With certificates it is no different. Hardly any page fails because of a clever attack. It fails since something ran out on a Sunday.</p>
 {steps('A good HTTPS setup', [
     'Automate certificates with ACME (certbot, Caddy, cert-manager) and monitor expiry.',
     'Allow TLS 1.2 and 1.3 only, ECDHE plus AES-GCM or ChaCha20-Poly1305.',
@@ -333,11 +397,19 @@ K.lesson('deploy', 'Deploying TLS well', f'''
     'Enable OCSP stapling where supported, and watch CT logs for your domains (for example with crt.sh).',
     'Use mutual TLS for internal services, and prefer the hybrid X25519MLKEM768 group where available.',
     'Scan regularly with testssl.sh or SSL Labs and fix anything below an A grade.'])}
+<h3>Two that people leave out</h3>
+<p>The third step is the one whose use one does not see. If somebody types in your address without anything in front of it, the browser first asks without encryption. In this one moment the interpreter can sit down in between. With the line from the third step the browser remembers for two years: with this name, never without.</p>
+<p>But be careful with &ldquo;includeSubDomains&rdquo; and &ldquo;preload&rdquo;. If you still have an old device somewhere that can only do it without, it will no longer be reachable, for two years. First look at what is there, then switch it on.</p>
 {fxs(fx('Latency before the first request byte', 'TCP + TLS 1.2: 3 RTT, TCP + TLS 1.3: 2 RTT, QUIC: 1 RTT, QUIC 0-RTT: 0 RTT', 'With an 80 ms round trip, TLS 1.3 over TCP waits 160 ms, QUIC 80 ms.', key=True))}
+<h3>How often there and back</h3>
+<p>With 80 milliseconds there and back the old version needed 240 before the first word of the actual question was spoken, the new one 160, and with QUIC it is 80. If somebody says that encryption makes pages slow, then this is what they remember. It was once true.</p>
+<h3>Renewing without people</h3>
+<p>If your certificates are renewed by hand, somebody needs to think of it. In 2029 they would have to do so eight times a year. Set up the automatic renewal, and then set up something that tells you if it has failed, three weeks before the end and not on the last day. The second thing is what is forgotten.</p>
 ''', kw=['deployment', 'HSTS', 'preload', 'ACME', 'certbot', 'mutual TLS', 'mTLS', 'certificate pinning', 'HPKP', 'X25519MLKEM768', 'QUIC', 'crt.sh'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('TLS is something every developer uses and few understand fully. A beginner learns that the padlock means the connection is encrypted and that the site’s certificate was checked, and that a certificate warning should never be clicked through. A college student can read a certificate, explain the chain of trust, describe the TLS 1.3 handshake and its key schedule, and configure a server with HSTS and modern ciphers. A masters student studies authenticated key exchange proofs, the formal analysis of TLS 1.3 that found and fixed problems in drafts, attacks on implementations through state machine bugs, and the economics and policy of the CA system, including root programs and distrust decisions such as Symantec’s in 2018. At the research level, people verify TLS implementations formally, as in Project Everest’s miTLS and EverCrypt, design Encrypted Client Hello to hide even the site name, measure the deployment of post quantum hybrids, and propose replacements for parts of the CA system, such as Merkle tree certificates.')}
+<h3>From the padlock to the phone book</h3>
+<p>A child learns: padlock good, no padlock bad. An adult ought to know a bit more: the padlock says that nobody is listening in, and which name is at the other end. Somebody who runs a page knows about dates and lists. And a few people decide who is in the phone book, and that is not a question of technology at all but one of trust. In 2018 one of the biggest was taken out.</p>
 {ladder(
     '<p>The padlock means the connection is encrypted and the site proved its identity with a certificate from a trusted authority. Never click through a certificate warning.</p>',
     '<p>Read certificate fields, verify a chain step by step, explain revocation and CT, trace the TLS 1.3 handshake and key schedule, and configure HTTPS with ACME, HSTS and modern suites.</p>',
@@ -349,6 +421,29 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'formal analysis', 'Project Everest', 'Encrypted Client Hello', 'ECH', 'Symantec distrust', 'Merkle tree certificates'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What a Sunday costs</h3>
+<p>One example. A shop turns over 18,000 euros on a Sunday. At 6 in the morning the certificate expires. The first customer who calls does so at 9, somebody finds the responsible person at 11, and at 1 it is running again. Seven hours, and it is the better part of the day: about 5,500 euros. Plus those who saw a red warning page and do not come back.</p>
+<p>Setting up automatic renewal: two hours. Setting up the alarm: half an hour.</p>
+<h3>A second example: the harbour office of Horta</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Horta on the island of Faial in the Azores is where the yachts call in that cross the Atlantic. The harbour office has a page on which you book a berth, by satellite, from out at sea. Lídia Garcia looked after it, next to everything else.</p>
+<p>One day in June 60 boats were on their way and the page was red. &ldquo;The connection is not private.&rdquo; Lídia had never seen that before. On the phone was a skipper with a crackling line: &ldquo;Shall I click on Continue anyway?&rdquo;</p>
+<p>She had almost said yes. She was standing in the office, could look through the window at the server cabinet, and knew that it was their page. But then she thought: he does not know that. He cannot look through my window.</p>
+<p>&ldquo;No&rdquo;, she said. &ldquo;Wait.&rdquo;</p>
+<p>The certificate had expired at midnight. The colleague who had set it up had an alarm in his calendar. He had retired in January, and with him the calendar.</p>
+<p>It took her until the afternoon to get a new one, since she had to prove that the name belonged to her, and the letter about this went to the address of the colleague. She rang him up. He was on his boat. He read her the number, letter by letter.</p>
+<p>In the meantime she wrote the bookings on paper, by radio, as they had done in the eighties. An old harbour pilot helped her, and it went amazingly well.</p>
+<p>In the evening, when everybody had a berth, she looked at the other question. She found the public noticeboard and typed in the name of the harbour. There were nine entries. Eight she could explain. The ninth was from March, for &ldquo;reservas&rdquo; with the name of the harbour behind it. Nobody knew it.</p>
+<p>It was a test page that a student had set up during his placement. It was still running. It had all of last year&rsquo;s bookings on it, with passport numbers, and no password.</p>
+<p>She has often thought about the fact that she would never have found it if the certificate had not expired.</p>
+<p>Now the renewal runs by itself. If it fails, a lamp goes on, a real one, green, on the wall next to the tide table. The student built it. He came back specially.</p>
+<h3>A wrong belief: in this case you can click on &ldquo;Continue&rdquo;</h3>
+<p>&ldquo;I know the page.&rdquo; &ldquo;It is only the certificate.&rdquo; &ldquo;It was working yesterday.&rdquo; Each of these sentences is reasonable, and mostly it really is only the date.</p>
+<p>But from the outside the two cases look exactly the same. The page with the expired certificate, and the page with the interpreter in the middle. The browser cannot tell them apart, and you cannot either. If you get used to clicking it away, then you will click away the one time as well when it matters.</p>
+<p>If it is your own page: repair it. If it is somebody else&rsquo;s: call them. If it is your bank: close it, and take a different network.</p>
+<h3>What you should take with you</h3>
+<p>The trust comes from the phone book and not from the man at the door. A passport binds a name to a key and says nothing about character. A chain of letters, eight questions, one no is enough. What is short lived does not need to be called back. The noticeboard is public, look at it. Order the coffee as you come in. And hang a lamp on the wall.</p>
+<p>Something for today: click on the padlock of a page that you use often, and look at the certificate. For whom, by whom, until when. Then follow the chain to the top, and look at a name to which you entrust your bank account and which you have never heard before.</p>
 {recap([
     '<b>PKI</b> binds names to keys: CAs sign X.509 certificates, browsers trust about 150 roots. DigiNotar (2011) showed what a hacked CA can do.',
     '<b>Certificates</b>: subject, issuer, validity, public key, SAN, Basic Constraints, Key Usage, all signed by the issuer. Lifetimes fall to 47 days by 2029.',

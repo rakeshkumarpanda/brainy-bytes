@@ -41,24 +41,50 @@ for perm in ["storage.objects.get", "storage.objects.create", "storage.objects.d
 ''')
 
 K.lesson('tree', 'The resource hierarchy and inherited policies', f'''
-{talk('Google Cloud arranges everything in a tree. At the top is the organization, tied to your company domain. Below it are folders, often for departments or environments, then projects, and inside projects the actual resources such as storage buckets and virtual machines. Each level can have an allow policy, a list of bindings that say which principals get which roles. Policies are inherited and combined: what you are allowed at a folder, you are also allowed in every project under it. You cannot take away inside a project what a folder already gave. That is what deny policies are for.')}
+<h3>What grandmother has allowed</h3>
+<p>In a large family grandmother says: &ldquo;All my grandchildren may play in my garden.&rdquo; One of the mothers thinks that her son has been cheeky and should not be allowed to. But the garden belongs to grandmother, and she has allowed it. The mother can give him additional things. She cannot take away what comes from above.</p>
 {scene('a family tree of permissions', '<p>A grandparent says “all the grandchildren may use the garden”. A parent cannot later say “except my child” with a normal rule, because the grandparent’s rule still applies. Only a special “never” rule can stop it. In Google Cloud, that special rule is a deny policy.</p>')}
+<p>Google Cloud works exactly like this. Everything hangs on a tree. At the very top is the organization, which belongs to your domain, for example school.example. Below it are folders, for departments or for &ldquo;production&rdquo; and &ldquo;test&rdquo;. In the folders there are projects, and the project is the most important unit: each belongs to a bill, and everything that you create is in one. At the bottom are the resources, such as a bucket for files.</p>
 {table(['Level', 'Example', 'Typical bindings'], [
     ['Organization', 'school.example', 'Org admins, security reviewers, org policies'],
     ['Folder', 'Production, Teaching', 'Team groups with predefined roles'],
     ['Project', 'grades-prod', 'Workload service accounts, project admins'],
     ['Resource', 'Bucket exam-papers', 'Narrow roles on one bucket']])}
+<p>At every level one can write down who has which role. This note is called an allow policy. Whoever has a role in a folder has it in all projects in it as well. And if there is another note in the project, both apply. They are added together.</p>
+<h3>The trap in it</h3>
+<p>Suppose that Ana has the role Editor on the folder &ldquo;Teaching&rdquo;, since three years ago, because it was practical. Now a new project is created in it with confidential reports. The person in charge gives access carefully to two people, looks at the list in the project and is satisfied. Ana is not on this list. But she can read everything all the same, because her role comes from further up.</p>
+<p>So whoever wants to know who has access to something must not look only at the thing itself. They have to go up the whole path. The Google Cloud console shows inherited roles too, but you have to switch this on in some places. And there is a tool, the Policy Analyzer, which you can ask directly: &ldquo;Who can read this bucket?&rdquo;</p>
+<p>From this follows a rule for giving out: as far down as possible. Further up only what really applies to everybody, for example that the security department may look everywhere.</p>
+<h3>How a tree grows from nothing</h3>
+<p>A small school begins with one project. Everything is in it: the website, the grades, the experiments of the computer club. After a year somebody from the club deletes a database by mistake, and it was the real one.</p>
+<p>So they divide it up. Under the organization there are now two folders, &ldquo;Production&rdquo; and &ldquo;Experiments&rdquo;. In the first are the projects <code>website-prod</code> and <code>grades-prod</code>, in the second everybody can do as they please. The teachers of the club receive Editor on the folder &ldquo;Experiments&rdquo;, and that is all right there. On &ldquo;Production&rdquo; two people have the right to change something, and only for a limited time.</p>
+<p>Then they add two rules right at the top: no public storage, and no keys for service accounts. These apply to everything, including the experiments, because a public storage area in an experiment is just as public as anywhere else.</p>
+<p>This took one afternoon. The best moment for it is before the second project. The second best is today, since projects can be moved into folders later without anything standing still. Only check beforehand which rights they will inherit in the new place.</p>
 ''', kw=['Google Cloud IAM', 'resource hierarchy', 'organization', 'folder', 'project', 'allow policy', 'binding', 'inheritance'])
 
 K.lesson('roles', 'Roles, conditions and deny policies', f'''
-{talk('Google Cloud has three kinds of roles. Basic roles, Owner, Editor and Viewer, are very broad and should be avoided in production. Predefined roles, such as roles/storage.objectViewer, are made by Google for one service. Custom roles let you pick exact permissions. IAM Conditions add rules such as only until a date or only for buckets whose name starts with exam. Deny policies are checked before allow policies and can block a permission whatever roles say. Principal access boundary policies limit which resources a principal can ever be allowed to reach. The animation evaluates one request through the tree.')}
-{viz('ztgcp')}
-{run('effective')}
+<h3>Three sizes of key</h3>
+<p>Google has three kinds of roles.</p>
+<p>The basic ones are called Owner, Editor and Viewer. They come from the early days and are huge. Editor contains several thousand individual permissions, for all services, even for those that you do not know. If somebody gets Editor so that they can upload a file, it is as if you gave somebody a master key so that they can fetch the post.</p>
+<p>The predefined ones are made for a task. <code>roles/storage.objectViewer</code> can read objects in the storage and nothing else. There are many hundreds of them. The right one is almost always there, and you only have to look for it.</p>
+<p>The custom ones you put together yourself from individual permissions. This is precise but makes work, because you have to maintain them when Google introduces something new. Take them only if no predefined one fits.</p>
 {note('Basic roles grant thousands of permissions. Google’s role recommendations, from Policy Intelligence, show which permissions were really used, so you can swap Editor for something smaller.', 'tip')}
+<h3>Conditions and prohibitions</h3>
+<p>You can attach a condition to a role: &ldquo;only until 31 December&rdquo;, or &ldquo;only for buckets whose name begins with exam&rdquo;. For people from outside who help with a project the date is especially useful. You do not have to remember anything. On the first of January it is over.</p>
+<p>And what if you really have to take something away? We are back with grandmother and the garden. For this there is the deny policy. It is a &ldquo;never&rdquo;, and it is checked before all permissions. If it says &ldquo;nobody may delete objects in this project except the group storage-admins&rdquo;, then it does not matter what roles somebody has from above.</p>
+{viz('ztgcp')}
+<p>In the animation Ana first has the role on the folder School. She wants to delete an object in the bucket exams. Google goes along the path: no prohibition, and a permission from the folder. Allowed.</p>
+<p>With the second suggestion there is a prohibition on the project. Now the permission from the folder no longer helps. With the third she only wants to read. The prohibition speaks only of deleting, so reading still works. Try out what happens if you put the permission directly on the bucket. A prohibition further up still wins.</p>
+{run('effective')}
+<p>The program calculates the same thing for three permissions. Look at the reasons in the output. Reading is allowed by a role on the folder. Creating is allowed by a different role on the project. Deleting is contained in this second role, but the prohibition on the project comes first. If you ever wonder in real life why something works or does not work, you do exactly what this program does: go along the path, first the prohibitions, then the permissions.</p>
+<p>Compare this with AWS. There too an explicit prohibition wins, and there too everything is forbidden in the beginning. But in AWS the SCPs from above only limit and never give. In Google Cloud a role from above gives something. If you work in both worlds, this is the difference that causes the most mistakes.</p>
 ''', kw=['basic roles', 'Editor role', 'predefined roles', 'custom roles', 'IAM Conditions', 'deny policy', 'principal access boundary', 'role recommendations', 'Policy Intelligence'])
 
 K.lesson('sa', 'Service accounts: identities for workloads', f'''
-{talk('A service account is an identity for code, such as a Cloud Run service or a VM. Attach it to the workload and the code gets short lived tokens automatically. The risky habit is downloading a JSON key for a service account, because a key never expires by itself and often ends up in a repository or a laptop. For organizations created on or after 3 May 2024, Google enforces a security baseline by default: service account key creation and upload are disabled, default service accounts no longer get the Editor role automatically, sharing is restricted to your own domain, and buckets use uniform access. People who need to act as a service account should impersonate it with the Service Account Token Creator role, which is logged, instead of holding its key.')}
+<h3>Employees without a face</h3>
+<p>A service account is an account for a program. It has an e-mail address such as web@grades.iam.gserviceaccount.com, but there is no person behind it. You attach it to a machine or a service, and the program running there automatically receives tokens that are valid for an hour.</p>
+<p>That would be the whole story, if there were not a button with the words &ldquo;Create key&rdquo;. It produces a file with a private key. Whoever has this file is the service account, from any place in the world, for years. It is so practical: you download it, copy it onto your laptop, and your script runs. And then it is on the laptop, in the backup, in the chat to a colleague and sooner or later in a public repository.</p>
+<p>Google has seen so many of these files in the wrong hands that since 3 May 2024 the button has been switched off in new organizations from the outset. Older organizations have to do this themselves. If yours is older, look it up today: the setting is called <code>iam.disableServiceAccountKeyCreation</code>.</p>
 {poly('keys', 'Find risky service account settings', py=r"""
 accounts = [
     {"email": "web@grades.iam.gserviceaccount.com", "user_keys": 0, "roles": ["roles/storage.objectViewer"]},
@@ -108,25 +134,47 @@ for (const a of accounts) {
   console.log(a.email.split("@")[0], "->", issues.length ? issues.join("; ") : "ok");
 }
 """)}
+<p>The program looks at three service accounts. The first is all right: no key, and one narrow role. The second is the default account that Google used to create by itself, and it has Editor. In many older projects every virtual machine runs with it, and each of them can change nearly everything in the project. The third has two keys that somebody has downloaded.</p>
+<h3>What to do in place of a key</h3>
+<p>There are three situations in which people reach for a key, and for each there is something better.</p>
+<p>The program runs in Google Cloud. Then attach the service account to it. No key is needed.</p>
+<p>The program runs elsewhere, for example in GitHub or with another provider. Then use federation, which the next chapter explains.</p>
+<p>A person wants to try something out with the rights of the service account. Then they borrow its identity for an hour. This is called impersonation. The person needs the right to do so, and in the log there are both names: Ana did it, in the role of the service account. With a key file it would only have said that the service account did it, and nobody would know who was sitting in front of it.</p>
+<p>Be careful with this right, though. Whoever may borrow the identity of a powerful service account is just as powerful. It is easily overlooked, since in the list of roles there is only &ldquo;Token Creator&rdquo;, which sounds harmless.</p>
+<h3>Who is borrowing whom</h3>
+<p>Impersonation sounds complicated, so here it is as a story. The service account <code>etl</code> loads the grades into the data warehouse every night. Tonight something went wrong, and Ana has to repeat it by hand.</p>
+<p>In the past she would have had the key file of <code>etl</code> on her laptop. Now she writes <code>--impersonate-service-account=etl@grades...</code> behind her command. Google asks: &ldquo;May Ana borrow the identity of etl?&rdquo; Her role says yes, but only for this one account. She receives a token that is valid for one hour. She repeats the loading. In the log it says: <code>etl</code> wrote, on behalf of Ana.</p>
+<p>The next morning there is nothing left on her laptop. If it is stolen in the train, the thief finds no key. And if somebody asks in three weeks who changed the data outside the usual time, the answer takes ten seconds.</p>
+<p>Limit this right to the individual service account and do not give it for the entire project. Otherwise Ana can borrow every identity that exists there, including the most powerful one.</p>
 ''', kw=['service account', 'service account key', 'user managed keys', 'impersonation', 'Service Account Token Creator', 'default compute service account', 'secure by default organization', 'iam.managed.disableServiceAccountKeyCreation'])
 
 K.lesson('practice', 'Putting Google Cloud IAM into practice', f'''
-{talk('Grant roles to groups, not single people, so joining and leaving a team updates access by itself. Grant at the lowest level that works, usually the project or the resource. Replace basic roles with predefined or custom ones, using role recommendations. Keep the secure by default organization policies on, and use workload identity federation, covered next, for code running outside Google Cloud. Watch the admin activity audit logs, which are always on, for new policy bindings and key creation.')}
+<h3>An afternoon with your own project</h3>
+<p>Theory helps only if you have looked at your own environment once. Take one afternoon and one project.</p>
 {setup('Look at IAM in a project, read only', [
     ('Install', 'Install the Google Cloud CLI from the official docs, then <code>gcloud version</code>.'),
     ('Sign in', '<code>gcloud auth login</code>, then <code>gcloud config set project &lt;project-id&gt;</code>.'),
     ('Allow policy', '<code>gcloud projects get-iam-policy &lt;project-id&gt; --format=json</code>'),
     ('Service account keys', '<code>gcloud iam service-accounts keys list --iam-account=&lt;sa-email&gt; --managed-by=user</code>'),
     ('Recommendations', '<code>gcloud recommender recommendations list --recommender=google.iam.policy.Recommender --project=&lt;id&gt; --location=global</code>')])}
+<p>All the commands only read. The third shows the note of the project: who has which role. Search in it for three words: <code>roles/owner</code>, <code>roles/editor</code> and <code>user:</code>. The first two show roles that are too large. The third shows people who have received something directly and not through a group.</p>
+<p>The fourth command lists keys of a service account. If something comes back, look at the date. A key from 2021 that nobody can explain is your first find.</p>
+<p>The fifth asks Google for its suggestions. Google observes which permissions were really used in the last 90 days and says, for example: &ldquo;This account has Editor and used eleven permissions out of several thousand. This smaller role would be enough.&rdquo; You do not have to accept it blindly. Something that only happens once a year, such as the annual accounts, does not appear in 90 days. But it is a far better starting point than guessing.</p>
+<h3>Three habits</h3>
+<p>Give roles to groups. If somebody joins the team, they join the group. If they leave, they leave the group. The rights in twenty projects adjust by themselves.</p>
+<p>Separate production and test with folders. Then you can say further up: &ldquo;In production nobody has write access permanently&rdquo;, and it applies to every project that will ever be created in it.</p>
+<p>And look in the log. In Google Cloud the log of administrative changes is always switched on and cannot be switched off. Every new role and every new key is in it. Set up a notification for two things: somebody has received Owner, and somebody has created a key. Both should happen so rarely that every message is worth reading.</p>
 {ladder(
     '<p>A family tree where permissions flow down.</p>',
     '<p>Roles, conditions, deny policies.</p>',
     '<p>Service accounts without keys, impersonation, secure by default constraints.</p>',
     '<p>Principal access boundaries, organisation wide guard rails, recommender driven clean up.</p>')}
+<p>A wrong belief: &ldquo;The bucket is not public, so only we can read it.&rdquo; Between &ldquo;public&rdquo; and &ldquo;only we&rdquo; there is a great deal. There is, for example, the group <code>allAuthenticatedUsers</code>. It sounds as if it meant your employees. It means everyone in the world with a Google account. More than one company has overlooked this.</p>
 {grow('Explain the family tree.', 'Work out effective access.', 'Design IAM for a Google Cloud organisation.')}
 ''', kw=['groups', 'least privilege', 'gcloud projects get-iam-policy', 'admin activity audit logs', 'recommender', 'organization policy'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>In Google Cloud everything hangs on a tree of organization, folders, projects and resources. Roles are inherited downwards and added together, so you have to check the entire path. Basic roles are far too large, and predefined ones are the rule. Only a deny policy can take away something that comes from above, and it is checked first. Service accounts are attached to programs, without a downloaded key, and people borrow their identity for a short time. Give roles to groups, as far down as possible, and let the recommendations show what is really needed.</p>
 {recap([
     '<b>Hierarchy</b>: organization, folders, projects, resources. Allow policies flow down and combine.',
     '<b>Roles</b>: avoid basic roles, use predefined or custom, add IAM Conditions.',

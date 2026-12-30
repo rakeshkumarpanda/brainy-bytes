@@ -163,6 +163,9 @@ print(index, people[index])
 ''')
 
 K.lesson('idea', 'The right container for the job', f'''
+<h3>The right bag for the shopping</h3>
+<p>One can carry everything home in one large sack. The eggs, the milk, the newspaper, the frozen peas. It works, and at home the newspaper is wet and the eggs are broken. People who go shopping often have a cool bag for the peas and a box for the eggs. It is not that they own more. They have the right thing for each purpose.</p>
+<p>A list and a dictionary are the two large sacks of Python. Everything goes in. But for a few tasks that keep coming back there are special bags: for counting, for queues, for &ldquo;always the most urgent first&rdquo;, for searching in something sorted. They come with Python. In this chapter you will get to know them, and above all you will learn to recognise when which one fits.</p>
 {src('Python 3.14 documentation of collections, heapq and bisect.')}
 {wwh('The <b>collections</b> module adds containers that do one job better than a plain list or dict: <b>Counter</b> for counting, <b>deque</b> for queues, <b>namedtuple</b> for small records, <b>OrderedDict</b> and <b>ChainMap</b> for special dicts, and <b>defaultdict</b> for missing keys. <b>heapq</b> turns a list into a priority queue and <b>bisect</b> searches and inserts in a sorted list.',
      'Chapter 4.1 showed that the wrong container makes code slow: list.pop(0) is O(n), finding the smallest of a changing list again and again is O(n) each time, and searching a sorted list item by item wastes its order. These tools make those jobs O(1) or O(log n), and the code shorter and clearer too.',
@@ -177,21 +180,44 @@ K.lesson('idea', 'The right container for the job', f'''
     ['The k largest or smallest of many', 'heapq.nlargest, heapq.nsmallest', 'O(n log k)'],
     ['Search or insert in a sorted list', 'bisect', 'O(log n) search, O(n) insert'],
     ['Look through several dicts in order', 'collections.ChainMap', 'O(number of dicts)']])}
+<p>Read this table from the left. In the left-hand column are the sentences that you say in everyday life: &ldquo;I need to count things.&rdquo; &ldquo;Whoever comes first is served first.&rdquo; &ldquo;The smallest one each time, please.&rdquo; When you hear such a sentence in a task, the bag has already been chosen.</p>
+<h3>What the last chapter has to do with it</h3>
+<p>In the previous chapter you learned to ask how the work grows. This one contains the answers. The wrong bag turns a task that takes a second into one that takes an hour, and the right one is usually a single word at the top of the file. Among experienced people the first question is therefore seldom &ldquo;how do I write the loop&rdquo; and nearly always &ldquo;in what do I keep the data&rdquo;.</p>
+<h3>How to recognise that the bag is wrong</h3>
+<p>You do not always notice at once that you have taken the wrong container. There are signs.</p>
+<ul><li>You write a loop only in order to find something in a list. Perhaps a dictionary or a set was wanted.</li><li>You call <code>sort()</code> again after every insertion. Probably you want a heap or <code>bisect.insort</code>.</li><li>You take things out at the front with <code>pop(0)</code>. That is a queue.</li><li>You write <code>if key not in d: d[key] = []</code> over and over again. That is what <code>defaultdict</code> was invented for.</li><li>You have two lists that must always be changed together, names in one and ages in the other. One day somebody will change only one of them. Make one list of small records out of it.</li></ul>
+<p>None of these signs is a mistake. The program is right. But each of them says that you are doing something by hand for which there is a tool.</p>
 ''', kw=['collections', 'Counter', 'deque', 'namedtuple', 'OrderedDict', 'ChainMap', 'defaultdict', 'heapq', 'bisect', 'choosing a container'])
 
 K.lesson('counter', 'Counter: counting made easy', f'''
+<h3>The tally on the beer mat</h3>
+<p>At the counter somebody makes a stroke for each drink. Three for tea, two for coffee, one for juice. At the end one looks at which has the most strokes. With a dictionary you have already done this by hand, with <code>get(key, 0) + 1</code>. <code>Counter</code> is the finished beer mat.</p>
 {run('counting')}
+<p>You hand it a list, and the strokes have been made. <code>votes["water"]</code> gives 0 and not an error. That is sensible: nobody ordered water, so there are zero strokes. <code>most_common(2)</code> gives the first two places.</p>
+<p>The lower part calculates with whole beer mats. Monday three apples and a pear, Tuesday one apple and two plums. Added together: four apples, a pear, two plums. Taken away from each other, whatever would be zero or less disappears. The <code>&amp;</code> takes the smaller number of each, the <code>|</code> the larger.</p>
 {note('Counter is a dict subclass, so everything a dict can do works too. Unlike a dict, a missing key gives 0 instead of KeyError. most_common(k) returns the k most common items with their counts, and items with the same count keep the order in which they were first seen.', 'tip')}
+<p>And the last line is a small surprise. Two words are made of the same letters if their beer mats look the same. <code>listen</code> and <code>silent</code>. Without Counter that would be ten lines.</p>
 {table(['Counter operation', 'Result'], [
     ['c + d', 'Adds counts, keeps only positive ones'], ['c - d', 'Subtracts counts, keeps only positive ones'],
     ['c &amp; d', 'The smaller count of each item (intersection)'], ['c | d', 'The bigger count of each item (union)'],
     ['c.update(items), c.subtract(items)', 'Change counts in place (subtract can go below 0)'],
     ['c.elements()', 'Each item repeated count times'], ['c.total()', 'Sum of all counts (3.10+)']])}
+<h3>What it is used for every day</h3>
+<ul><li>The most frequent words in a text, after a <code>split()</code>.</li><li>Which page of a website is visited most.</li><li>Which error message occurs most often in a log. This is often the very first thing one should do with an unknown log file.</li><li>Whether two lists contain the same things, no matter in which order.</li><li>What is missing: <code>needed - available</code> is a shopping list.</li></ul>
+<p>The last one is worth remembering. Take two counters, what the recipes of the week need and what is in the cupboard. A minus sign, and you can go shopping.</p>
 ''', kw=['Counter', 'most_common', 'total', 'elements', 'multiset', 'anagram', 'counting'])
 
 K.lesson('deque', 'deque: a fast queue with two ends', f'''
+<h3>The bus with two doors</h3>
+<p>On a bus with one door at the back, everybody who sits at the front has to squeeze past all the others when getting off. On a bus with two doors one gets on at the back and off at the front. Nobody has to stand up.</p>
+<p>A list has one good door, at the back. If you take something away at the front with <code>pop(0)</code>, all the others move up by one seat. With ten passengers that does not matter. With a hundred thousand it does. <code>deque</code> has a door at each end.</p>
 {run('queues')}
+<p><code>append</code> and <code>pop</code> work at the back, <code>appendleft</code> and <code>popleft</code> at the front. The name is short for &ldquo;double-ended queue&rdquo; and is pronounced &ldquo;deck&rdquo;.</p>
+<p><code>deque(maxlen=3)</code> is a small gem. It only keeps the last three things. Whoever comes in fourth pushes the oldest one out, without your having to do anything. &ldquo;Recently viewed&rdquo; in an online shop, the last ten readings of a sensor, the last lines before a crash: all of this is one single line.</p>
 {note('A deque (say "deck") is a double ended queue. Adding and removing at either end is O(1). A list does the same at the end, but list.insert(0, x) and list.pop(0) must shift every other item, which is O(n).', 'exam')}
+<h3>Finding the shortest way</h3>
+<p>The largest part of the program looks for a way from A to F. It does it like a wave in water. First all the places that are one step away. Then all those with two steps. Then three. As soon as the wave touches the goal, that must be the shortest way, because otherwise it would have been touched earlier.</p>
+<p>For the wave to spread evenly, the oldest path must always be dealt with first. Whoever comes first is served first. That is a queue, and for that a deque is needed.</p>
 {note('Breadth first search (BFS) always takes the oldest path from the front of the queue and adds new paths at the back. That is why it finds the path with the fewest steps first, and why it needs a deque, not a list.', 'tip')}
 {versus('A queue (first in, first out)', ['', 'list with pop(0)', 'collections.deque', 'queue.Queue'], [
     ['Remove from the front', 'O(n)', 'O(1)', 'O(1)'],
@@ -199,10 +225,16 @@ K.lesson('deque', 'deque: a fast queue with two ends', f'''
     ['Safe between threads', 'No', 'append and popleft are thread safe', 'Yes, with blocking get and put'],
     ['Best for', 'Stacks and arrays', 'Queues, BFS, sliding windows, last n items', 'Passing work between threads (step 5)']],
     'use deque for queues inside one program and queue.Queue to pass work between threads.')}
+<h3>A queue that nobody jumps</h3>
+<p>Queues also occur where one would not expect them. Undo in a drawing program is a pile: the last step is taken back first, so <code>append</code> and <code>pop</code>, both at the same end. The print jobs in an office are a queue: at the back in, at the front out. And if you want to go round in a circle, as with a card game in which everybody has their turn, take <code>rotate</code>. The player at the front goes to the back.</p>
+<p>These are three different orders with the same container. What you should ask yourself each time is: who leaves first? The last to come, the first to come, or the most urgent? Pile, queue, heap. Remember these three words, and you will find the right end of the thread in very many tasks.</p>
 ''', kw=['deque', 'appendleft', 'popleft', 'rotate', 'maxlen', 'queue', 'BFS', 'breadth first search', 'sliding window'])
 
 K.lesson('records', 'namedtuple, OrderedDict, ChainMap and defaultdict', f'''
+<h3>The label on each compartment</h3>
+<p>A tuple <code>(3, 4)</code> holds two numbers. Which one is the width? You have to know. A <code>namedtuple</code> is the same tuple with labels.</p>
 {run('records')}
+<p><code>p.x</code> and <code>p[0]</code> mean the same thing. It cannot be changed, just like an ordinary tuple, but <code>_replace</code> makes an altered copy. For new programs a dataclass is often the better choice. Namedtuples are nevertheless met everywhere, because they are light and work wherever a tuple is demanded.</p>
 {versus('Small records', ['', 'tuple', 'namedtuple', 'dataclass', 'dict'], [
     ['Fields by name', 'No, only p[0]', 'Yes, p.x', 'Yes, p.x', 'Yes, p["x"]'],
     ['Can change', 'No', 'No (use _replace)', 'Yes, unless frozen=True', 'Yes'],
@@ -210,34 +242,62 @@ K.lesson('records', 'namedtuple, OrderedDict, ChainMap and defaultdict', f'''
     ['Methods and defaults', 'No', 'defaults=, few methods', 'Yes, any', 'No'],
     ['Best for', 'Two or three values that go together', 'Read only rows, like CSV lines', 'Objects with behaviour', 'Data whose keys are not known in advance']],
     'namedtuple for light read only records, dataclass when you need methods, defaults or changes.')}
+<p>OrderedDict is an ordinary dictionary with two additional abilities. One can move an entry to the end, and one can remove the oldest. From these two movements a memory can be built that throws away whatever has not been used for the longest time, just like the clerk with a good memory in the chapter on decorators.</p>
 {note('Since Python 3.7 every dict keeps insertion order. OrderedDict still has extras: move_to_end(key), popitem(last=False) for the oldest item, and == compares order too. That makes it the classic tool for an LRU cache.', 'exam')}
+<p>ChainMap lays several dictionaries on top of one another like transparent sheets. On top lie the user&rsquo;s wishes, underneath the default settings. Whoever looks from above sees &ldquo;dark&rdquo; for the theme, and because there is no language on the upper sheet, the &ldquo;en&rdquo; from below shines through. If the user takes a wish back, the default is there again, without anybody having had to copy anything.</p>
 {note('ChainMap does not copy anything. It searches the dicts one after another, so a change to user is seen at once. Writes go to the first dict only. It is how Python looks up names: locals, then globals, then builtins.', 'tip')}
+<p>defaultdict you already know from the greengrocer&rsquo;s slate. Here there is a small game with it: a function that returns a dictionary, whose missing entries are again such dictionaries. In this way a tree with any number of levels grows, just by one&rsquo;s walking into it.</p>
+<h3>A dictionary that fills itself</h3>
+<p>One of the most used helpers in this module is <code>defaultdict</code>. In an ordinary dictionary you first have to ask whether the box is already there: if the town does not exist yet, create an empty list, then add the person. With <code>defaultdict(list)</code> you only say <code>people[town].append(name)</code>. If the box is missing, it appears empty at exactly this moment.</p>
+<p>It is like a cloakroom attendant who takes out a new hanger without being asked when somebody comes with a coat. There is only one thing to be aware of. The box also appears when you only look. Whoever writes <code>if people["Oslo"]:</code> has now created an entry for Oslo with an empty list. If you only want to ask, take <code>"Oslo" in people</code> or <code>.get</code>. And when the filling is finished and you hand the thing on to others, turn it into an ordinary one with <code>dict(people)</code>, so that typing errors are noticed again.</p>
 ''', kw=['namedtuple', '_replace', '_asdict', 'OrderedDict', 'move_to_end', 'LRU', 'ChainMap', 'defaultdict', 'nested defaultdict', 'dataclass vs namedtuple'])
 
 K.lesson('heap', 'heapq: a priority queue in a list', f'''
+<h3>The waiting room in the emergency department</h3>
+<p>In the emergency department it does not go by who came first. The person with the heart attack is called before the one with the sprained finger, even if the finger has been waiting for two hours. The nurse does not need a complete ranking of all forty people waiting. She only needs to know at any time: who is the most urgent?</p>
+<p>This is what a heap is for. It keeps the smallest thing at the top and takes only as much trouble over the rest as is necessary.</p>
 {viz('pyheap')}
+<p>Choose a row of numbers and watch how each new one is put in at the bottom and then rises until its parent is smaller. When the topmost one is taken out, the last one takes its place and sinks down again. Compare the picture of the tree with the list below it. They are the same thing, drawn in two ways.</p>
 {run('heaps')}
+<p>The first line of the output confuses at first: <code>[1, 3, 2, 5, 9, 8]</code>. That is not sorted! It does not have to be. Only one promise holds: everyone is smaller than the two below them. That is why the smallest is at the very front, and that is all that was ordered.</p>
 {note('A heap is a list where every item is smaller than or equal to its two children: heap[i] &le; heap[2i + 1] and heap[i] &le; heap[2i + 2]. So heap[0] is always the smallest. The rest is NOT sorted. heappush and heappop are O(log n), heapify is O(n), and looking at heap[0] is O(1).', 'exam')}
+<p>With tuples you say what is urgent: <code>(1, "fix the server")</code>. The first number decides. Although the report was put in first, the server comes out first.</p>
 {note('Put tuples like (priority, count, task) in a heap. Tuples compare item by item, so the priority decides first. The count (from itertools.count()) breaks ties, so two tasks with the same priority never have to be compared, which would fail for objects that cannot be compared.', 'tip')}
+<p>At the end you see the largest instead of the smallest. Since Python 3.14 there are functions of their own for this. Before that one stored the numbers with a minus sign. The largest becomes the smallest, and you will still find this trick in many programs.</p>
 {versus('Getting the smallest item many times', ['', 'min(list) each time', 'Keep the list sorted', 'heapq'], [
     ['Add an item', 'O(1)', 'O(n) (insort shifts items)', 'O(log n)'],
     ['Take the smallest', 'O(n)', 'O(1) from the end of a reverse sorted list', 'O(log n)'],
     ['Good when', 'You ask only once or twice', 'You rarely add, often read in order', 'You keep adding and taking, as in a scheduler or Dijkstra']],
     'a heap is the best all round choice when items keep arriving and you keep taking the most urgent one.')}
+<h3>The best ten out of a million</h3>
+<p>You do not have to sort a million scores to find the best ten. Take a small table with ten places. Each new score is compared with the worst on the table. If it is better, it takes that place. Most are sent away after a single comparison. <code>heapq.nlargest(10, scores)</code> does exactly this, and it only needs room for ten.</p>
+<h3>Following a push with a pencil</h3>
+<p>Take an empty heap and put in 5, 3, 8 and 1, one after another.</p>
+<ul><li>5 is alone and stands at the top.</li><li>3 is appended at the back. Its parent is the 5. 3 is smaller, so they change places. Now it says 3, 5.</li><li>8 is appended. Its parent is the 3. That is all right, nothing happens. 3, 5, 8.</li><li>1 is appended at the very back. Its parent is the 5, so they swap. Now its parent is the 3, and they swap again. 1, 3, 8, 5.</li></ul>
+<p>That was all. Nobody touched the 8, although it stands in the wrong place if one thinks of sorting. It is in the right place for a heap, because it is larger than its parent. This looking away is the reason for the speed. A sorted list keeps every promise to everybody. A heap keeps only a single one, and that one cheaply.</p>
 ''', kw=['heapq', 'heap', 'priority queue', 'heappush', 'heappop', 'heapify', 'nlargest', 'nsmallest', 'merge', 'max heap', 'heappush_max'])
 
 K.lesson('bisect', 'bisect: binary search in a sorted list', f'''
+<h3>Opening the dictionary in the middle</h3>
+<p>If you are looking for &ldquo;marmalade&rdquo; in a printed dictionary, you do not begin at A. You open it in the middle, see &ldquo;harbour&rdquo;, know that you have to go further back, and halve again. After about fifteen looks you are there, with a hundred thousand words.</p>
 {run('sorted_lists')}
+<p><code>bisect_left</code> says at which place the 20 would have to be inserted so that everything stays sorted, in front of the ones that are already there. <code>bisect_right</code> says the place after them. The difference, 3 minus 1, is the number of twenties. This is how you count without counting.</p>
+<p>The function <code>grade</code> is the most beautiful use. The limits are in a list, the letters in a text. 69 belongs between 60 and 70, that is place 2, and there stands a C. Without <code>bisect</code> this would be a chain of <code>elif</code>. With it a new grade is one entry in each of the two lists. Tax brackets, postage by weight and discounts by quantity work in the same way.</p>
 {table(['Function', 'Returns'], [
     ['bisect_left(a, x)', 'The first index where x could go: before any equal items'],
     ['bisect_right(a, x) (also bisect)', 'The index after the last item equal to x'],
     ['insort(a, x)', 'Puts x into a, keeping it sorted (search O(log n), insert O(n))'],
     ['key=func (3.10+)', 'Compare func(item) instead of the item, without building a new list']])}
 {note('bisect_right(a, x) &minus; bisect_left(a, x) is how many times x appears. Counting values in a range or looking up which band a number falls into (grades, tax brackets, prices) are classic uses.', 'tip')}
+<p>One condition you must never forget: the list has to be sorted. If it is not, <code>bisect</code> does not complain. It simply gives a wrong answer.</p>
 {deep('Sorted containers for big data', '<p>insort is O(n) because a list must shift items. For millions of inserts the third party package sortedcontainers (SortedList) keeps O(log n) inserts. In the standard library, a heap is the tool when you only ever need the smallest item.</p>')}
+<h3>A wrong belief: one has to know all of these by heart</h3>
+<p>You do not have to memorise a single method. What you should remember are the sentences on the left in the table at the beginning. If you know that there is something for &ldquo;always the most urgent first&rdquo;, you will find the name in ten seconds. If you do not know that it exists, you will write forty lines that are slower and contain two mistakes. Knowing what there is in the drawer is worth more than knowing how each thing is operated.</p>
 ''', kw=['bisect', 'bisect_left', 'bisect_right', 'insort', 'binary search', 'key', 'grade lookup', 'range count', 'sortedcontainers'])
 
 K.lesson('maths', 'The maths: heap indexes, heights and costs', f'''
+<h3>How high is the tree</h3>
+<p>In a heap every place has two children. At the top is one, below it two, then four, then eight. With twenty floors there is room for a million. When a new number rises, it can therefore go past at most nineteen others.</p>
 {fxs(fx('Heap indexes', 'parent(i) = (i &minus; 1) // 2, children 2i + 1 and 2i + 2', 'Index 4 has parent 1 and children 9 and 10.', key=True),
      fx('Height of a heap', 'h = &lfloor;log<sub>2</sub> n&rfloor;', '1,000,000 items: 19 levels below the top, so a push makes at most 19 swaps.', key=True),
      fx('heapify is O(n)', 'work &le; &sum; (n / 2<sup>h+1</sup>) &middot; h &lt; n', 'Most items are near the bottom and move only a little, so the total is less than n swaps.'),
@@ -249,15 +309,28 @@ K.lesson('maths', 'The maths: heap indexes, heights and costs', f'''
     'heapq.nlargest(3, scores) keeps a heap of only 3 items while it reads all the scores.',
     'Each score costs at most log<sub>2</sub> 3 &asymp; 1.6 steps: about 1.6 &times; 10<sup>6</sup> in total.',
     eq('Over 10 times less work, and only 3 items in memory')])}
+<p>This is the same logarithm that you know from halving. There you asked: how often can I halve? Here: how often must I double? It is the same question from the other side. And it explains why a queue with ten million patients is hardly slower than one with a thousand.</p>
 ''', kw=['heap index', 'heap height', 'heapify O(n)', 'top k', 'binary search', 'log n', 'deque cost'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the sack to the right bag</h3>
 {ladder(
     '<p>Count with Counter, group with defaultdict(list), and use deque for a queue.</p>',
     '<p>Use Counter arithmetic, deque(maxlen), namedtuple, OrderedDict for LRU, heapq for priority queues and top k, and bisect for sorted lookups.</p>',
     '<p>Explain heap order and its index maths, heapify in O(n), BFS with a deque, two heap medians, monotonic deques for sliding windows and patience sorting with bisect.</p>',
     '<p>Choose between heaps, balanced trees and skip lists, build indexed priority queues with lazy deletion, use heapq.merge for external sorting of data bigger than memory, and know where the C code of these modules gives its speed.</p>')}
 {grow('Count, group and queue.', 'Prioritise, search and keep records.', 'Design data structure algorithms.')}
+<h3>A second example: the mountain rescue at Triglav</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the Slovenian Alps, below the Triglav, Nejc writes a program for the control centre of a mountain rescue service. Calls come in, and teams are sent out.</p>
+<p>His first version stores the calls in a list and takes the oldest with <code>pop(0)</code>. In tests it goes well. On the first weekend in August somebody calls because they have lost their way in the fog, and two minutes later a woman whose husband has fallen. The program wants to send the team to the fog first. The dispatcher ignores it and does it by hand.</p>
+<p>Nejc takes a heap with a number for urgency. Now the fall comes first. But when two calls have the same urgency, the program crashes: &ldquo;not supported between instances of Call and Call&rdquo;. The tuples were equal in the first place, and so Python tried to compare the calls themselves. He puts in a running number as the second place. In this way with equal urgency the one who called first comes first, and that is also fair.</p>
+<p>In the control room there is a screen with the last eight messages. He had a list for that, which he shortened every time, and once he forgot it. It became a <code>deque(maxlen=8)</code>, and since then he has not had to think about it.</p>
+<p>At the end of the season somebody asks which paths were the scene of the most operations. <code>Counter(call.path for call in calls).most_common(5)</code>. One line. The first two are shown on a map at the car park the next summer.</p>
+<p>&ldquo;What did you actually program?&rdquo; asks his father. &ldquo;Mainly I threw things out,&rdquo; says Nejc. &ldquo;It got shorter every week.&rdquo;</p>
+<h3>What you should take with you</h3>
+<ul><li>Counting: <code>Counter</code>. Missing things count as zero, and one can calculate with whole counters.</li><li>Whoever comes first is served first: <code>deque</code>. With <code>maxlen</code> it forgets the oldest by itself.</li><li>Always the most urgent one: <code>heapq</code>. Only the top is certain, the rest is not sorted.</li><li>Searching in something sorted: <code>bisect</code>. But only if it really is sorted.</li><li>Labels on a tuple: <code>namedtuple</code>, or better a dataclass.</li><li>Settings in several layers: <code>ChainMap</code>.</li></ul>
+<p>Something for today: take any long text, split it into words and let <code>Counter</code> name the ten most frequent. After that remove the words with fewer than four letters. Suddenly you can see what the text is about.</p>
 ''', kw=['beginner', 'expert', 'monotonic deque', 'two heaps', 'external sort', 'lazy deletion'])
 
 PLAY = '''
@@ -401,6 +474,7 @@ class MedianFinder:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Each problem is solved by one tool of this chapter: heaps for the k largest, closest or heaviest items and for a running median, bisect for sorted lookups and the longest increasing subsequence, Counter for frequencies, and a deque for the sliding window maximum.</p>'), kw=['LeetCode', 'heap', 'top k', 'bisect', 'Counter', 'monotonic deque', 'two heaps', 'median'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Counter counts in one line, gives 0 for missing keys, and supports most_common, total and + - &amp; |.',
     'deque adds and removes at both ends in O(1). Use it for queues, BFS and (with maxlen) the last n items.',

@@ -1,7 +1,8 @@
 # Background voice talks
 
-Each chapter page's "Listen to this lesson" bar starts with a spoken background talk: the story behind the lesson,
-why it matters, where it shows up in real life, and how the parts fit together. The talk is heard, not shown.
+Many lessons start with a background story: what lies behind the lesson, why it matters, where it shows up in real
+life, and how the parts fit together. It is shown as normal paragraphs under the lesson title (since 2026-12-28, before
+that it was only heard), and the "Listen to this lesson" bar reads it aloud.
 
 The Cybersecurity builder writes its talks into the page (`div.vt-talk`). Every other subject keeps them here, one
 file per page, so a rebuild of a page never loses them:

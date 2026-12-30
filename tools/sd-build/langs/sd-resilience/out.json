@@ -1,0 +1,342 @@
+{
+"as:blast": {
+"go": {
+"sha": "5f01e6c3654c078d",
+"wants": [
+"{\"down\":[\"c\"],\"part\":[\"b\"],\"fine\":[\"d\"]}",
+"{\"down\":[\"d\"],\"part\":[],\"fine\":[\"a\",\"b\"]}",
+"{\"down\":[],\"part\":[],\"fine\":[]}"
+],
+"run": true
+},
+"java": {
+"sha": "bf5669f3faea81eb",
+"wants": [
+"{down: [c], part: [b], fine: [d]}",
+"{down: [d], part: [], fine: [a, b]}",
+"{down: [], part: [], fine: []}"
+],
+"run": true
+},
+"javascript": {
+"sha": "738d429b0b2b2922",
+"wants": [
+"{\"down\":[\"c\"],\"part\":[\"b\"],\"fine\":[\"d\"]}",
+"{\"down\":[\"d\"],\"part\":[],\"fine\":[\"a\",\"b\"]}",
+"{\"down\":[],\"part\":[],\"fine\":[]}"
+],
+"run": true
+},
+"rust": {
+"sha": "1b7677949748c464",
+"wants": [
+"{down: [\"c\"], part: [\"b\"], fine: [\"d\"]}",
+"{down: [\"d\"], part: [], fine: [\"a\", \"b\"]}",
+"{down: [], part: [], fine: []}"
+],
+"run": true
+},
+"typescript": {
+"sha": "6615174a58a22f7b",
+"wants": [
+"{\"down\":[\"c\"],\"part\":[\"b\"],\"fine\":[\"d\"]}",
+"{\"down\":[\"d\"],\"part\":[],\"fine\":[\"a\",\"b\"]}",
+"{\"down\":[],\"part\":[],\"fine\":[]}"
+],
+"run": true
+}
+},
+"as:purse": {
+"go": {
+"sha": "690eea0438535955",
+"wants": [
+"1",
+"4",
+"4",
+"1",
+"0"
+],
+"run": true
+},
+"java": {
+"sha": "f301040fa999617b",
+"wants": [
+"1",
+"4",
+"4",
+"1",
+"0"
+],
+"run": true
+},
+"javascript": {
+"sha": "767eb7c3d373f365",
+"wants": [
+"1",
+"4",
+"4",
+"1",
+"0"
+],
+"run": true
+},
+"rust": {
+"sha": "226af927d157b8ef",
+"wants": [
+"1",
+"4",
+"4",
+"1",
+"0"
+],
+"run": true
+},
+"typescript": {
+"sha": "b957ea57d84dcf8a",
+"wants": [
+"1",
+"4",
+"4",
+"1",
+"0"
+],
+"run": true
+}
+},
+"breaker": {
+"go": {
+"sha": "845194590e6fea69",
+"out": "second  0  closed    page without stars (no answer after 1 s)\nsecond  2  closed    page without stars (no answer after 1 s)\nsecond  4  open      page without stars (no answer after 1 s)\nsecond  6  open      page without stars (not even tried)\nsecond  8  open      page without stars (not even tried)\nsecond 13  open      page without stars (not even tried)\nsecond 15  open      page without stars (no answer after 1 s)\nsecond 16  open      page without stars (not even tried)\nsecond 22  open      page without stars (not even tried)\nsecond 24  open      page without stars (not even tried)\nsecond 26  closed    5 stars\ncustomers who waited for nothing: 4",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "1f6e355c125ccd74",
+"out": "second  0  closed    page without stars (no answer after 1 s)\nsecond  2  closed    page without stars (no answer after 1 s)\nsecond  4  open      page without stars (no answer after 1 s)\nsecond  6  open      page without stars (not even tried)\nsecond  8  open      page without stars (not even tried)\nsecond 13  open      page without stars (not even tried)\nsecond 15  open      page without stars (no answer after 1 s)\nsecond 16  open      page without stars (not even tried)\nsecond 22  open      page without stars (not even tried)\nsecond 24  open      page without stars (not even tried)\nsecond 26  closed    5 stars\ncustomers who waited for nothing: 4",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "9a943147d4d0eeb1",
+"out": "second  0  closed    page without stars (no answer after 1 s)\nsecond  2  closed    page without stars (no answer after 1 s)\nsecond  4  open      page without stars (no answer after 1 s)\nsecond  6  open      page without stars (not even tried)\nsecond  8  open      page without stars (not even tried)\nsecond 13  open      page without stars (not even tried)\nsecond 15  open      page without stars (no answer after 1 s)\nsecond 16  open      page without stars (not even tried)\nsecond 22  open      page without stars (not even tried)\nsecond 24  open      page without stars (not even tried)\nsecond 26  closed    5 stars\ncustomers who waited for nothing: 4",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "f573c97cedaf527f",
+"out": "second  0  closed    page without stars (no answer after 1 s)\nsecond  2  closed    page without stars (no answer after 1 s)\nsecond  4  open      page without stars (no answer after 1 s)\nsecond  6  open      page without stars (not even tried)\nsecond  8  open      page without stars (not even tried)\nsecond 13  open      page without stars (not even tried)\nsecond 15  open      page without stars (no answer after 1 s)\nsecond 16  open      page without stars (not even tried)\nsecond 22  open      page without stars (not even tried)\nsecond 24  open      page without stars (not even tried)\nsecond 26  closed    5 stars\ncustomers who waited for nothing: 4",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "c63e94efd6e3ea66",
+"out": "second  0  closed    page without stars (no answer after 1 s)\nsecond  2  closed    page without stars (no answer after 1 s)\nsecond  4  open      page without stars (no answer after 1 s)\nsecond  6  open      page without stars (not even tried)\nsecond  8  open      page without stars (not even tried)\nsecond 13  open      page without stars (not even tried)\nsecond 15  open      page without stars (no answer after 1 s)\nsecond 16  open      page without stars (not even tried)\nsecond 22  open      page without stars (not even tried)\nsecond 24  open      page without stars (not even tried)\nsecond 26  closed    5 stars\ncustomers who waited for nothing: 4",
+"run": true,
+"step": true
+}
+},
+"budget": {
+"go": {
+"sha": "c614dee58574be96",
+"out": "stock takes 100 ms, payment 400 ms\n    100 ms  stock: done, 900 ms left\n    500 ms  payment: done, 500 ms left\n    550 ms  save: done, 450 ms left\n  -> order accepted\nstock takes 700 ms, payment 400 ms\n    700 ms  stock: done, 300 ms left\n    700 ms  payment: 300 ms left, usually needs 400. Not even started\n  -> sorry, please try again (payment)\nstock takes 100 ms, payment 5000 ms\n    100 ms  stock: done, 900 ms left\n   1000 ms  payment: stopped after 900 ms, the time is up\n  -> sorry, please try again (payment)",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "139c59daa9194e9b",
+"out": "stock takes 100 ms, payment 400 ms\n    100 ms  stock: done, 900 ms left\n    500 ms  payment: done, 500 ms left\n    550 ms  save: done, 450 ms left\n  -> order accepted\nstock takes 700 ms, payment 400 ms\n    700 ms  stock: done, 300 ms left\n    700 ms  payment: 300 ms left, usually needs 400. Not even started\n  -> sorry, please try again (payment)\nstock takes 100 ms, payment 5000 ms\n    100 ms  stock: done, 900 ms left\n   1000 ms  payment: stopped after 900 ms, the time is up\n  -> sorry, please try again (payment)",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "72dc3a970a2fb2ca",
+"out": "stock takes 100 ms, payment 400 ms\n    100 ms  stock: done, 900 ms left\n    500 ms  payment: done, 500 ms left\n    550 ms  save: done, 450 ms left\n  -> order accepted\nstock takes 700 ms, payment 400 ms\n    700 ms  stock: done, 300 ms left\n    700 ms  payment: 300 ms left, usually needs 400. Not even started\n  -> sorry, please try again (payment)\nstock takes 100 ms, payment 5000 ms\n    100 ms  stock: done, 900 ms left\n   1000 ms  payment: stopped after 900 ms, the time is up\n  -> sorry, please try again (payment)",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b77a9c70379074ca",
+"out": "stock takes 100 ms, payment 400 ms\n    100 ms  stock: done, 900 ms left\n    500 ms  payment: done, 500 ms left\n    550 ms  save: done, 450 ms left\n  -> order accepted\nstock takes 700 ms, payment 400 ms\n    700 ms  stock: done, 300 ms left\n    700 ms  payment: 300 ms left, usually needs 400. Not even started\n  -> sorry, please try again (payment)\nstock takes 100 ms, payment 5000 ms\n    100 ms  stock: done, 900 ms left\n   1000 ms  payment: stopped after 900 ms, the time is up\n  -> sorry, please try again (payment)",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6459775e00dd68fb",
+"out": "stock takes 100 ms, payment 400 ms\n    100 ms  stock: done, 900 ms left\n    500 ms  payment: done, 500 ms left\n    550 ms  save: done, 450 ms left\n  -> order accepted\nstock takes 700 ms, payment 400 ms\n    700 ms  stock: done, 300 ms left\n    700 ms  payment: 300 ms left, usually needs 400. Not even started\n  -> sorry, please try again (payment)\nstock takes 100 ms, payment 5000 ms\n    100 ms  stock: done, 900 ms left\n   1000 ms  payment: stopped after 900 ms, the time is up\n  -> sorry, please try again (payment)",
+"run": true,
+"step": true
+}
+},
+"bulkheads": {
+"go": {
+"sha": "a0e6971cf58b14d5",
+"out": "one pool of 10 workers:     buyers served quickly: 9 of 20\n4 for reviews, 6 for stock: buyers served quickly: 20 of 20"
+},
+"java": {
+"sha": "8f31a1d85971cf6d",
+"out": "one pool of 10 workers:     buyers served quickly: 9 of 20\n4 for reviews, 6 for stock: buyers served quickly: 20 of 20"
+},
+"javascript": {
+"sha": "b6198e216ba6d7c5",
+"out": "one pool of 10 workers:     buyers served quickly: 9 of 20\n4 for reviews, 6 for stock: buyers served quickly: 20 of 20"
+},
+"rust": {
+"sha": "f44386f0299bcb22",
+"out": "one pool of 10 workers:     buyers served quickly: 9 of 20\n4 for reviews, 6 for stock: buyers served quickly: 20 of 20"
+},
+"typescript": {
+"sha": "3f1d8f1356de6966",
+"out": "one pool of 10 workers:     buyers served quickly: 9 of 20\n4 for reviews, 6 for stock: buyers served quickly: 20 of 20"
+}
+},
+"jitter": {
+"go": {
+"sha": "445d6bacd43c6137",
+"out": "always 1 second        largest crowd in 100 ms:  1000   last arrival after 4 s\n1, 2, 4, 8 seconds     largest crowd in 100 ms:  1000   last arrival after 15 s\nthe same with chance   largest crowd in 100 ms:   156   last arrival after 14 s",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "ac045cea13f99c9b",
+"out": "always 1 second        largest crowd in 100 ms:  1000   last arrival after 4 s\n1, 2, 4, 8 seconds     largest crowd in 100 ms:  1000   last arrival after 15 s\nthe same with chance   largest crowd in 100 ms:   152   last arrival after 14 s",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0871a0a1283af893",
+"out": "always 1 second        largest crowd in 100 ms:  1000   last arrival after 4 s\n1, 2, 4, 8 seconds     largest crowd in 100 ms:  1000   last arrival after 15 s\nthe same with chance   largest crowd in 100 ms:   143   last arrival after 14 s",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "60f0f1580f3a60ff",
+"out": "always 1 second        largest crowd in 100 ms:  1000   last arrival after 4 s\n1, 2, 4, 8 seconds     largest crowd in 100 ms:  1000   last arrival after 15 s\nthe same with chance   largest crowd in 100 ms:   151   last arrival after 14 s",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "ba27f1d636eec267",
+"out": "always 1 second        largest crowd in 100 ms:  1000   last arrival after 4 s\n1, 2, 4, 8 seconds     largest crowd in 100 ms:  1000   last arrival after 15 s\nthe same with chance   largest crowd in 100 ms:   143   last arrival after 14 s",
+"run": true,
+"step": true
+}
+},
+"meta": {
+"go": {
+"sha": "de4328da3152343b",
+"out": "140 per second, every failure repeated once: works again in second 21\n150 per second, every failure repeated once: works again in second 21\n160 per second, every failure repeated once: still down after 60 seconds\n280 per second, every failure repeated once: still down after 60 seconds\n280 per second, at most 15 retries per second: works again in second 21\n280 per second, only 100 let in from second 40 to 42: works again in second 41",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "dd504fbfa18b9502",
+"out": "140 per second, every failure repeated once: works again in second 21\n150 per second, every failure repeated once: works again in second 21\n160 per second, every failure repeated once: still down after 60 seconds\n280 per second, every failure repeated once: still down after 60 seconds\n280 per second, at most 15 retries per second: works again in second 21\n280 per second, only 100 let in from second 40 to 42: works again in second 41",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "d39970fdeb26f7c2",
+"out": "140 per second, every failure repeated once: works again in second 21\n150 per second, every failure repeated once: works again in second 21\n160 per second, every failure repeated once: still down after 60 seconds\n280 per second, every failure repeated once: still down after 60 seconds\n280 per second, at most 15 retries per second: works again in second 21\n280 per second, only 100 let in from second 40 to 42: works again in second 41",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "e3c2eb9d98c1eca3",
+"out": "140 per second, every failure repeated once: works again in second 21\n150 per second, every failure repeated once: works again in second 21\n160 per second, every failure repeated once: still down after 60 seconds\n280 per second, every failure repeated once: still down after 60 seconds\n280 per second, at most 15 retries per second: works again in second 21\n280 per second, only 100 let in from second 40 to 42: works again in second 41",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "aea034dfdb26c43d",
+"out": "140 per second, every failure repeated once: works again in second 21\n150 per second, every failure repeated once: works again in second 21\n160 per second, every failure repeated once: still down after 60 seconds\n280 per second, every failure repeated once: still down after 60 seconds\n280 per second, at most 15 retries per second: works again in second 21\n280 per second, only 100 let in from second 40 to 42: works again in second 41",
+"run": true,
+"step": true
+}
+},
+"retry_budget": {
+"go": {
+"sha": "622a7ae0fe5c2fa1",
+"out": "one failure in 20\n  no retries at all      200 clicks, 190 succeeded, the server received 200\n  up to 4 tries          200 clicks, 200 succeeded, the server received 210\n  4 tries with a budget  200 clicks, 200 succeeded, the server received 210\neverything fails\n  no retries at all      200 clicks,   0 succeeded, the server received 200\n  up to 4 tries          200 clicks,   0 succeeded, the server received 800\n  4 tries with a budget  200 clicks,   0 succeeded, the server received 203"
+},
+"java": {
+"sha": "77d43c181903282d",
+"out": "one failure in 20\n  no retries at all      200 clicks, 190 succeeded, the server received 200\n  up to 4 tries          200 clicks, 200 succeeded, the server received 210\n  4 tries with a budget  200 clicks, 200 succeeded, the server received 210\neverything fails\n  no retries at all      200 clicks,   0 succeeded, the server received 200\n  up to 4 tries          200 clicks,   0 succeeded, the server received 800\n  4 tries with a budget  200 clicks,   0 succeeded, the server received 203"
+},
+"javascript": {
+"sha": "727947f800d199c2",
+"out": "one failure in 20\n  no retries at all      200 clicks, 190 succeeded, the server received 200\n  up to 4 tries          200 clicks, 200 succeeded, the server received 210\n  4 tries with a budget  200 clicks, 200 succeeded, the server received 210\neverything fails\n  no retries at all      200 clicks,   0 succeeded, the server received 200\n  up to 4 tries          200 clicks,   0 succeeded, the server received 800\n  4 tries with a budget  200 clicks,   0 succeeded, the server received 203"
+},
+"rust": {
+"sha": "b7d1f03829c5c473",
+"out": "one failure in 20\n  no retries at all      200 clicks, 190 succeeded, the server received 200\n  up to 4 tries          200 clicks, 200 succeeded, the server received 210\n  4 tries with a budget  200 clicks, 200 succeeded, the server received 210\neverything fails\n  no retries at all      200 clicks,   0 succeeded, the server received 200\n  up to 4 tries          200 clicks,   0 succeeded, the server received 800\n  4 tries with a budget  200 clicks,   0 succeeded, the server received 203"
+},
+"typescript": {
+"sha": "5d065d632f297aab",
+"out": "one failure in 20\n  no retries at all      200 clicks, 190 succeeded, the server received 200\n  up to 4 tries          200 clicks, 200 succeeded, the server received 210\n  4 tries with a budget  200 clicks, 200 succeeded, the server received 210\neverything fails\n  no retries at all      200 clicks,   0 succeeded, the server received 200\n  up to 4 tries          200 clicks,   0 succeeded, the server received 800\n  4 tries with a budget  200 clicks,   0 succeeded, the server received 203"
+}
+},
+"shuffle": {
+"go": {
+"sha": "9eabc936236d2c55",
+"out": "8 servers, 2 for each customer: 28 hands\n   shares 0, 1, 2 ... with me: 53.57%  42.86%  3.57%  all: 1 in 28\n20 servers, 4 for each customer: 4,845 hands\n   shares 0, 1, 2 ... with me: 37.56%  46.23%  14.86%  all: 1 in 4,845\n100 servers, 5 for each customer: 75,287,520 hands\n   shares 0, 1, 2 ... with me: 76.96%  21.14%  1.84%  all: 1 in 75,287,520\n2048 servers, 4 for each customer: 730,862,190,080 hands\n   shares 0, 1, 2 ... with me: 99.22%  0.78%  0.00%  all: 1 in 730,862,190,080\none bad customer among 1000 on 8 servers takes down with him\n   everybody on all servers: 999\n   four fixed pairs        : 250\n   hands of two            : about 36",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2918a8d77d309ae5",
+"out": "8 servers, 2 for each customer: 28 hands\n   shares 0, 1, 2 ... with me: 53.57%  42.86%  3.57%  all: 1 in 28\n20 servers, 4 for each customer: 4,845 hands\n   shares 0, 1, 2 ... with me: 37.56%  46.23%  14.86%  all: 1 in 4,845\n100 servers, 5 for each customer: 75,287,520 hands\n   shares 0, 1, 2 ... with me: 76.96%  21.14%  1.84%  all: 1 in 75,287,520\n2048 servers, 4 for each customer: 730,862,190,080 hands\n   shares 0, 1, 2 ... with me: 99.22%  0.78%  0.00%  all: 1 in 730,862,190,080\none bad customer among 1000 on 8 servers takes down with him\n   everybody on all servers: 999\n   four fixed pairs        : 250\n   hands of two            : about 36",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "1c5f04136e961be2",
+"out": "8 servers, 2 for each customer: 28 hands\n   shares 0, 1, 2 ... with me: 53.57%  42.86%  3.57%  all: 1 in 28\n20 servers, 4 for each customer: 4,845 hands\n   shares 0, 1, 2 ... with me: 37.56%  46.23%  14.86%  all: 1 in 4,845\n100 servers, 5 for each customer: 75,287,520 hands\n   shares 0, 1, 2 ... with me: 76.96%  21.14%  1.84%  all: 1 in 75,287,520\n2048 servers, 4 for each customer: 730,862,190,080 hands\n   shares 0, 1, 2 ... with me: 99.22%  0.78%  0.00%  all: 1 in 730,862,190,080\none bad customer among 1000 on 8 servers takes down with him\n   everybody on all servers: 999\n   four fixed pairs        : 250\n   hands of two            : about 36",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9e76a8d056c50313",
+"out": "8 servers, 2 for each customer: 28 hands\n   shares 0, 1, 2 ... with me: 53.57%  42.86%  3.57%  all: 1 in 28\n20 servers, 4 for each customer: 4,845 hands\n   shares 0, 1, 2 ... with me: 37.56%  46.23%  14.86%  all: 1 in 4,845\n100 servers, 5 for each customer: 75,287,520 hands\n   shares 0, 1, 2 ... with me: 76.96%  21.14%  1.84%  all: 1 in 75,287,520\n2048 servers, 4 for each customer: 730,862,190,080 hands\n   shares 0, 1, 2 ... with me: 99.22%  0.78%  0.00%  all: 1 in 730,862,190,080\none bad customer among 1000 on 8 servers takes down with him\n   everybody on all servers: 999\n   four fixed pairs        : 250\n   hands of two            : about 36",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d18410266bc30fa7",
+"out": "8 servers, 2 for each customer: 28 hands\n   shares 0, 1, 2 ... with me: 53.57%  42.86%  3.57%  all: 1 in 28\n20 servers, 4 for each customer: 4,845 hands\n   shares 0, 1, 2 ... with me: 37.56%  46.23%  14.86%  all: 1 in 4,845\n100 servers, 5 for each customer: 75,287,520 hands\n   shares 0, 1, 2 ... with me: 76.96%  21.14%  1.84%  all: 1 in 75,287,520\n2048 servers, 4 for each customer: 730,862,190,080 hands\n   shares 0, 1, 2 ... with me: 99.22%  0.78%  0.00%  all: 1 in 730,862,190,080\none bad customer among 1000 on 8 servers takes down with him\n   everybody on all servers: 999\n   four fixed pairs        : 250\n   hands of two            : about 36",
+"run": true,
+"step": true
+}
+},
+"zones": {
+"go": {
+"sha": "b9d828aaaf4cbaff",
+"out": "zones   per zone   in all   extra   load on a normal busy day\n    2         60      120    100%          50%\n    3         30       90     50%          67%\n    4         20       80     33%          75%\n    6         12       72     20%          83%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "76525ffc12362f7b",
+"out": "zones   per zone   in all   extra   load on a normal busy day\n    2         60      120    100%          50%\n    3         30       90     50%          67%\n    4         20       80     33%          75%\n    6         12       72     20%          83%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "29c6b1bf902616dc",
+"out": "zones   per zone   in all   extra   load on a normal busy day\n    2         60      120    100%          50%\n    3         30       90     50%          67%\n    4         20       80     33%          75%\n    6         12       72     20%          83%",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "5be080528c3ff344",
+"out": "zones   per zone   in all   extra   load on a normal busy day\n    2         60      120    100%          50%\n    3         30       90     50%          67%\n    4         20       80     33%          75%\n    6         12       72     20%          83%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6368c4161c16e91e",
+"out": "zones   per zone   in all   extra   load on a normal busy day\n    2         60      120    100%          50%\n    3         30       90     50%          67%\n    4         20       80     33%          75%\n    6         12       72     20%          83%",
+"run": true,
+"step": true
+}
+}
+}

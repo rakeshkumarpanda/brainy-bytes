@@ -379,14 +379,14 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.shard }}/4
         env: { BASE_URL: "${{ vars.STAGING_URL }}" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: "report-${{ matrix.shard }}", path: playwright-report/ }
 ''', 'Browser tests in CI', lang='yaml', note='Reference', result='Four machines each run a quarter of the suite. The HTML report, with traces of failed tests, is kept for every run.'),
@@ -394,8 +394,11 @@ jobs:
 
 PARTS = [
     part('tools', '🧭', 'The tools and how they drive a browser', '''
-<p>A UI automation tool starts a real browser and acts like a user: it opens pages, types, clicks and reads what is shown. The four big JavaScript tools differ in how they talk to the browser, and that explains most of their strengths and limits.</p>
+<h3>The driving lesson</h3>
+<p>In a driving school car the instructor can make the learner drive in different ways. He can sit beside them and take hold of the wheel himself. He can stand at the edge of the car park and give instructions by radio, one after the other, and wait for each &ldquo;done&rdquo;. Or he can explain the entire route beforehand, and the learner drives it off from memory. The car goes round the same block in all three cases. But when something unexpected happens, each way behaves differently.</p>
+<p><b>UI automation</b> means that a program operates a real browser as a person would. It opens a page, types, clicks and looks at what is shown. There are four well-known tools for this in JavaScript, and they differ mainly in where the instructor is sitting.</p>
 <div class="viz" data-viz="flow" data-k="drivers"></div>
+<p>Follow the lines in the picture. Playwright has a direct wire into the browser and a constant connection. Selenium speaks an official language, WebDriver, with a small driver program, and that passes it on to the browser. Cypress sits inside the browser itself, right beside your page. Click on the boxes to read the details.</p>
 <div class="tw"><table class="jt"><tr><th></th><th>Playwright</th><th>Selenium WebDriver</th><th>Cypress</th><th>WebdriverIO</th></tr>
 <tr><td>Talks to the browser</td><td>its own protocol (CDP for Chromium, patched Firefox and WebKit)</td><td>W3C WebDriver through a driver program, BiDi coming</td><td>runs inside the browser next to your app</td><td>WebDriver or BiDi</td></tr>
 <tr><td>Browsers</td><td>Chromium, Firefox, WebKit</td><td>every major browser, also real Safari and mobile through Appium</td><td>Chromium family, Firefox, WebKit (experimental)</td><td>all, plus mobile through Appium</td></tr>
@@ -404,40 +407,77 @@ PARTS = [
 <tr><td>Async style</td><td><code>await</code> everything</td><td><code>await</code> everything</td><td>chained commands, no await</td><td><code>await</code> everything</td></tr>
 <tr><td>Extras</td><td>API testing, traces, network mocking, parallel by default</td><td>Grid for many machines, the longest history</td><td>time travel debugger, network stubs</td><td>huge plugin set, mobile and desktop apps</td></tr>
 </table></div>
-<p>Every example below runs against the same small shop: a login form, a product list that arrives after 600 ms, a cart and an order button.</p>
+<p>From the seat comes nearly everything else. Whoever stands outside can control several windows and several browsers. Whoever sits inside sees every movement of the page immediately but finds it hard to look into another tab. And an official language is understood by every browser, even on a real phone.</p>
+<p>If you are free to choose and starting anew, Playwright is a good first choice for web pages. If your company has two thousand Selenium tests, then Selenium is the right one, and you will find everything you need for it here.</p>
 [[shop-app]]
+<p>This is the shop on which everything in the chapter is tried out. Log in, wait for three products, fill the cart, place an order. Pay attention to two things. The list arrives only after 600 milliseconds, and this small delay is where most tests stumble. And the elements have names: labels on the fields, <code>aria-label</code> on the lists, roles for messages. Such names help people with screen readers, and they help your tests to find things.</p>
+<p class="key">All the tools operate a real browser. Where they sit, outside with a wire, outside with an official language or inside the page, explains their strengths and limits.</p>
 ''', qa=['Playwright', 'Selenium', 'Cypress', 'WebdriverIO'], qa_why='Picking a tool and understanding how it reaches the browser is the first decision in every UI automation project.',
         kw=['UI automation', 'end to end', 'Playwright', 'Selenium', 'WebDriver', 'Cypress', 'WebdriverIO', 'CDP', 'BiDi', 'Appium', 'browser driver', 'tool comparison']),
     part('playwright', '🎭', 'Playwright: locators and web first assertions', '''
-<p>A Playwright test receives a <code>page</code>, finds elements with <b>locators</b> and checks them with <b>web first assertions</b>. A locator is a recipe, not an element: it is looked up again on every use, so it never goes stale. Every action waits until the element is visible, enabled and not moving, and every <code>expect(locator)</code> retries until it passes or times out.</p>
+<h3>Meeting under the clock</h3>
+<p>&ldquo;Meet me at the station.&rdquo; With that, two people can miss each other for an hour. &ldquo;Under the big clock in the main hall&rdquo; is better. And best of all is a description that still holds if the kiosk next to it has moved. Whoever says &ldquo;at the third pillar from the left&rdquo; is standing in the wrong place after the next renovation.</p>
+<p>In a test you have to describe every element. In Playwright such a description is called a <b>locator</b>. The good ones say what a person sees: the field with the label &ldquo;Email&rdquo;, the button &ldquo;Sign in&rdquo;. The bad ones count pillars: the second button in the third box.</p>
+<p>A locator is a recipe and not a find. Nothing is searched for when you write it down. Only when you click or check does Playwright look, and it looks anew each time. So it does not matter if the page has rebuilt the button in the meantime.</p>
 [[pw-first]]
-<p>The product list arrives after 600 ms, yet there is no sleep anywhere. <code>toHaveCount(3)</code> simply keeps checking. <code>filter({ hasText })</code> narrows a list to one card, and the button is found inside that card, which is far steadier than "the second button on the page".</p>
+<p>In the configuration Playwright starts the server by itself. After that the tests read like instructions to a person. Fill in the email. Fill in the password. Click on &ldquo;Sign in&rdquo;. Then comes an expectation: the message must say &ldquo;Wrong email or password&rdquo;.</p>
+<p>The second test plays the good case from logging in to ordering. Look at <code>products.filter({ hasText: "Coffee mug" })</code>. First come all the products, then only the one with the mug, and within it the button. If somebody sorts the list differently tomorrow, this still fits. The total of 219 rupees is 199 for the mug and 20 for the pen.</p>
+<h3>At the bus stop</h3>
+<p>And now the question with which you can recognise good tests: how do they wait. Somebody goes to the bus stop. They could say: &ldquo;I will wait ten minutes, and then I will get on.&rdquo; If the bus comes after two, they stand about for eight for no reason. If it comes after eleven, they step into the void. A sensible person waits until the bus is there.</p>
 <div class="viz" data-viz="wait"></div>
-<h3>Strict mode</h3>
-<p>If a locator matches more than one element, an action or assertion fails instead of guessing. Here an <code>&lt;output&gt;</code> element also has the role <code>status</code>, which is easy to miss.</p>
+<p>In the animation you move a slider for when the button appears. The left side sleeps for a fixed 2,000 milliseconds. The right side waits for the button itself, for at most five seconds. Set it to 300, and you see how much time sleeping wastes. Set it to 2,500, and sleeping misses the button. The right side is correct in both cases.</p>
+<p>Playwright waits like this everywhere. Before a click it checks whether the element is visible, enabled and standing still. And <code>await expect(products).toHaveCount(3)</code> asks again and again until there are three, or until time is up. That is why there is no sleep anywhere in the test, although the list comes late.</p>
+<h3>If two people answer to the name</h3>
 [[pw-strict]]
+<p>You call &ldquo;Maria&rdquo; in a full room, and two women turn round. If you now simply give one of them the envelope, you have a fifty per cent chance. Playwright refuses instead. This is <b>strict mode</b>. In the example <code>getByRole("status")</code> finds two elements, because <code>&lt;output&gt;</code> counts as a status as well. The message lists both and even suggests how you could name them more exactly.</p>
+<p>It is annoying in the first moment and saves you a lot later. A tool that takes the first one it finds would carry on, green and wrong.</p>
 <div class="tip">The error lists both matches and suggests a precise locator. Fix it by narrowing: <code>getByText(/^Order \\d+ placed$/)</code>, <code>getByRole("status").filter({ hasText: "Order" })</code> or a test id.</div>
+<p class="key">Describe elements as a person sees them. Wait for the thing itself and never for a fixed time. If a description fits two elements, make it more precise.</p>
 ''', qa=['Playwright'], qa_why='Locators and auto-waiting assertions are the core of every Playwright test.',
         kw=['Playwright', 'page', 'locator', 'getByRole', 'getByLabel', 'getByText', 'getByTestId', 'filter', 'hasText', 'expect', 'toHaveText', 'toHaveCount', 'toBeVisible', 'auto-waiting', 'strict mode', 'web first assertions']),
     part('network', '🛰️', 'Controlling the network', '''
-<p>Playwright sees every request the page makes. <code>page.route</code> can answer a request with fake data or an error, so you can test states that are hard to produce for real: a broken API, an empty list, a very long name. <code>waitForRequest</code> and <code>waitForResponse</code> check what the page sends.</p>
+<h3>The power cut on order</h3>
+<p>A hotel would like to know whether its staff can cope with a power cut. Waiting until one happens is not a plan. So the technician switches off the mains at eleven in the morning, announced beforehand, and everybody looks at what happens: do the emergency lights come on, does the door open, does the receptionist know what to do.</p>
+<p>With a web page there are also states that you cannot simply order. The server is down. The list is empty. A price has seven digits. In a test you can bring them about yourself, because Playwright sits between the page and the network. With <code>page.route</code> you say: if somebody asks for this address, do not pass it on, answer with this.</p>
 [[pw-network]]
+<p>The first test gives the page a 503 for the products. Now it must show a friendly sentence and not remain empty or turn in circles for ever. Many teams have never seen this message of theirs before the first real breakdown.</p>
+<p>The second supplies a single gold watch for 1,234,567 rupees. The page has to show <code>₹12,34,567</code>, with the commas where they belong in India. No real product costs that much, but it could happen.</p>
+<p>The third goes in the other direction. It leaves the answer alone and looks at what the page sends. When &ldquo;Place order&rdquo; is clicked, exactly <code>{ items: [3] }</code> must go out. Notice that waiting and clicking begin together, in <code>Promise.all</code>. If you clicked first and then began to wait, the request might already be over. You would be standing on the platform while the train is pulling out.</p>
 <div class="qa-box">Mocked tests check how the UI behaves, not whether the backend works. Keep a few tests that use the real API end to end, and use mocks for the error and edge cases. Cypress does the same with <code>cy.intercept</code>.</div>
+<p class="key">Answer requests yourself in order to see errors, empty lists and extreme values. Keep some tests with the real server, because an invented answer only proves that the page copes with inventions.</p>
+<p>The sentence in the box about the real server is important. If the backend renames a field, all the tests with invented answers stay green. They are still playing the old piece.</p>
 ''', qa=['Playwright', 'Cypress'], qa_why='Network mocking makes error states testable and UI tests independent of backend data.',
         kw=['page.route', 'route.fulfill', 'network mocking', 'waitForRequest', 'waitForResponse', 'postDataJSON', 'error state', 'cy.intercept', 'stub API']),
     part('framework', '🏗️', 'Page objects, fixtures and retries', '''
-<p>As a suite grows, repeated steps move into <b>page objects</b> ({{ch:js-oop}}) and <b>fixtures</b>. A Playwright fixture prepares something a test needs, here a logged in shop, and passes it in as a parameter. Tests become short and read like a test case.</p>
+<h3>The recipe that says &ldquo;make a shortcrust pastry&rdquo;</h3>
+<p>In a good cookbook the shortcrust pastry is described once, on page 12. The apple tart, the quiche and the lemon tart all only say: &ldquo;Make a shortcrust pastry, see page 12.&rdquo; If the author notices that ten grams more butter are better, she changes one page and not thirty.</p>
+<p>In test suites the login is this pastry. If the eleven lines stand in two hundred tests, and one day the button is called &ldquo;Log in&rdquo; instead of &ldquo;Sign in&rdquo;, you have two hundred repairs.</p>
+<p>That is why there are <b>page objects</b>, as you know them from {{ch:js-oop}}: a class for each page that knows where things are and what you can do there. And there are <b>fixtures</b>. A fixture prepares something before the test and hands it over ready, like a kitchen in which the dough is already standing in the fridge.</p>
 [[pw-pom]]
-<h3>Flaky tests and retries</h3>
-<p>A <b>flaky</b> test passes and fails without any code change. Playwright can retry a failed test, and a test that fails and then passes is reported as <b>flaky</b>, not hidden as passed.</p>
+<p><code>ShopPage</code> knows all the locators and has three abilities: open, log in, put something in the cart. In <code>fixtures.js</code> a page is opened and logged in, then comes <code>use(shop)</code>. At this point the test runs. Whatever is written below it would be tidying up.</p>
+<p>Look at how short the tests have become. &ldquo;One item&rdquo;: put in a gel pen, the total must be ₹20. Someone who cannot program can read this. The word <code>shop</code> in the brackets is enough to get a shop with a logged in customer.</p>
+<p>At the bottom there is a loop that turns three price lines into three tests, each with its own name.</p>
+<h3>The step that creaks only sometimes</h3>
 [[pw-flaky]]
+<p>There are stairs with one step that creaks sometimes. Not always, only sometimes. You get used to it, and one day it breaks.</p>
+<p>A test that sometimes passes and sometimes does not, without anybody changing anything, is called <b>flaky</b>. Playwright can repeat a failed test. In this example, staged on purpose, it fails the first time and passes the second. The important thing is the last line: it is not counted as passed but listed as &ldquo;flaky&rdquo;. The step has creaked, and it is written down.</p>
 <div class="warn">Retries keep a pipeline green while you investigate, they are not a fix. With <code>trace: "on-first-retry"</code>, Playwright records a trace of the retry: every action, DOM snapshot, network call and console message, which usually shows the cause in minutes.</div>
+<p>The recording mentioned in the box, the <b>trace</b>, is one of the best features. You can leaf through the test like a flip book: before the click, after the click, which requests were on their way, what was in the console. With this many a riddle is solved in five minutes that you could never reproduce on your own computer.</p>
 [[pw-cli]]
+<p>Of these commands you need three every day: a single file, <code>--ui</code> for watching and rewinding, and <code>--last-failed</code> after a repair. With <code>--repeat-each=20</code> you have a suspicious test run twenty times and see whether the step creaks.</p>
+<p class="key">What many tests need stands in one place, in page objects and fixtures. Repeating is a plaster and not a cure, so write down flaky tests and find the cause.</p>
 ''', qa=['Playwright'], qa_why='Fixtures, page objects and honest flaky reporting are what keep large UI suites maintainable.',
         kw=['page object', 'fixture', 'test.extend', 'use', 'retries', 'flaky', 'trace', 'testInfo.retry', 'grep', 'headed', 'debug', 'UI mode', 'codegen', 'shard', 'repeat-each']),
     part('selenium', '🚗', 'Selenium WebDriver', '''
-<p><b>Selenium WebDriver</b> sends each command to a driver program (chromedriver, geckodriver, safaridriver), which controls the browser. Every call is a network round trip and returns a promise, so every line is awaited. Selenium does not wait for you: use <b>explicit waits</b> with <code>driver.wait(until...)</code> for anything that appears later.</p>
+<h3>Orders by radio</h3>
+<p>A crane driver up in the cabin does not see everything. A colleague on the ground gives him instructions by radio. &ldquo;Left.&rdquo; Pause. &ldquo;Stop.&rdquo; Pause. &ldquo;Down.&rdquo; Each instruction goes up, is carried out, and a confirmation comes back. The colleague must never forget the pause. If he says &ldquo;let go&rdquo; before the load is on the ground, it goes wrong.</p>
+<p><b>Selenium WebDriver</b> works like that. Each line sends a command to a small driver program, and that moves the browser. The language in between is an official standard, and that is why it works with every big browser, also with a real Safari and in many programming languages.</p>
+<p>But Selenium does not wait by itself. If you look for a button that comes in half a second, it says: not there. That is why you need <b>explicit waits</b>: <code>driver.wait(until…)</code>, wait until this has happened, for at most so long.</p>
 [[selenium]]
+<p><code>driver.js</code> is the only place that knows how Chrome is started. Today Selenium Manager fetches the right driver by itself, and this used to be the most unpopular part of the whole thing.</p>
+<p>In the page object, the places stand at the top as fixed values, by name, by CSS or by XPath. The method <code>add</code> shows the rhythm: wait until the button exists, wait until it is visible, then click. In Playwright all of this was contained in a single <code>click()</code>.</p>
+<p><code>cartCount</code> waits until the number is the expected one, instead of just reading it off. If you read immediately after clicking, you might still catch the old number.</p>
+<p>In the tests, <code>after</code> closes the browser, no matter how things have turned out. If you forget this, twenty invisible browsers are running on the build machine by the evening. The last test takes a screenshot and checks bytes 1 to 3 for the letters PNG, as you know it from {{ch:js-binary-streams}}.</p>
 <div class="tw"><table class="jt"><tr><th>Need</th><th>Selenium</th></tr>
 <tr><td>Find</td><td><code>By.id</code>, <code>By.css</code>, <code>By.xpath</code>, <code>By.name</code>, <code>By.linkText</code></td></tr>
 <tr><td>Wait</td><td><code>until.elementLocated</code>, <code>elementIsVisible</code>, <code>elementTextIs</code>, <code>titleIs</code>, <code>urlContains</code></td></tr>
@@ -446,20 +486,46 @@ PARTS = [
 <tr><td>Many machines</td><td>Selenium Grid: <code>new Builder().usingServer(gridUrl)</code></td></tr>
 </table></div>
 <div class="warn">Avoid <code>driver.manage().setTimeouts({ implicit })</code> together with explicit waits. Mixing the two makes waits add up in surprising ways. Pick explicit waits.</div>
+<p class="key">Selenium sends single commands in an official language and does not wait by itself. Before everything that comes later there must be an explicit wait.</p>
+<p>There is a common misunderstanding behind the warning. An implicit wait is a general order: &ldquo;always search for up to ten seconds.&rdquo; An explicit one is a particular one. If you give both, the two times can interfere with each other, and a check that something has gone suddenly takes ten seconds longer.</p>
 ''', qa=['Selenium'], qa_why='Many enterprise suites are Selenium, and its explicit waits and locators are the base of every WebDriver tool.',
         kw=['Selenium', 'WebDriver', 'selenium-webdriver', 'chromedriver', 'By', 'xpath', 'css', 'driver.wait', 'until', 'explicit wait', 'implicit wait', 'sendKeys', 'Grid', 'Mocha', 'screenshot']),
     part('cypress', '🌲', 'Cypress and WebdriverIO', '''
-<p><b>Cypress</b> runs inside the browser, in the same loop as your app. Commands such as <code>cy.get</code> are not promises: Cypress queues them and runs them in order, retrying each query and assertion until it passes. That is why you never write <code>await</code> in Cypress, and why plain variables do not hold element values (use <code>.then</code> or aliases).</p>
+<h3>A list on the fridge</h3>
+<p>Someone writes on a list: boil water, put in the pasta, wait ten minutes, drain. They write without boiling. Only when the list is finished does somebody begin to work through it from the top.</p>
+<p>A test in <b>Cypress</b> is such a list. <code>cy.get(…)</code> does not do anything immediately. It writes a line on the list. When your function is finished, Cypress works through it, line by line, and repeats each query until it fits or the time is up.</p>
+<p>This explains two things that confuse everybody who comes from Playwright. There is no <code>await</code>, because you are only writing. And you cannot put an element into a variable and use it in the next line, because at this moment it does not exist yet.</p>
 [[cypress]]
-<p><b>WebdriverIO</b> is a WebDriver based framework with a friendlier API than raw Selenium, built in waiting, and support for mobile apps through Appium.</p>
+<p><code>cy.intercept</code> with <code>.as("products")</code> gives a request a name, and <code>cy.wait("@products")</code> waits for precisely this one. It is a clean way: no guessing, but waiting for a certain event. In the second test the same function supplies an error 503.</p>
+<p>At the bottom is a command of its own, <code>cy.login</code>. That is the shortcrust pastry from page 12 again, in the style of Cypress.</p>
+<p><b>WebdriverIO</b> goes back to the official language but brings friendlier handles with it. <code>$</code> finds one element, <code>$$</code> finds many, and the waiting is built in. Together with Appium it can also control apps on real phones, and that is often the reason why teams choose it.</p>
 [[wdio]]
+<p>Compare the line with the button: <code>$("button=Sign in")</code> means a button with exactly this text. The expectations read nearly the same as with Playwright. The idea is the same everywhere, only the handles look different.</p>
+<p class="key">Cypress commands are lines on a list that is worked through later, so no await and no elements in variables. WebdriverIO combines the official language with built-in waiting.</p>
 ''', qa=['Cypress', 'WebdriverIO'], qa_why='Cypress is widely used by front end teams and its command queue works differently from every other tool.',
         kw=['Cypress', 'cy.get', 'cy.contains', 'cy.intercept', 'cy.wait', 'alias', 'custom command', 'should', 'command queue', 'WebdriverIO', 'wdio', '$', '$$', 'Appium']),
     part('scenario', '🎬', 'Real world scenario: a UI suite in CI', '''
+<h3>Four inspectors for one building</h3>
+<p>If one inspector has to check a building with forty floors, it takes all day. Four inspectors with ten floors each are finished in two hours. If the first finds a fault on floor 3, the others should not go home. Otherwise you learn about floor 27 only next week.</p>
 <div class="scenario"><b>The situation</b>The team wants every pull request checked by the browser suite in under ten minutes, with a report anyone can open when something fails.</div>
 [[ci]]
-<p>Sharding splits the tests across four machines. <code>fail-fast: false</code> lets every shard finish, so one failure does not hide others. The report is uploaded even when tests fail, and the traces inside it show exactly what the browser saw.</p>
+<p>The file does exactly this. <code>matrix</code> with four shards starts four machines, and each takes a quarter of the tests. This is called <b>sharding</b>. <code>fail-fast: false</code> keeps the others working if one of them has already found something. And the report is uploaded in any case, unless somebody has stopped the run.</p>
+<p>The report contains the recordings of the failed tests. Whoever sees a red cross in the morning opens it and leafs through what the browser saw.</p>
 <div class="qa-box">A healthy UI suite: tests independent of each other, data created through the API rather than the UI, stable locators, no fixed sleeps, network mocks only for edge cases, flaky tests tracked and fixed within days, and the slowest tests reviewed every sprint.</div>
+<p>In this list there is one sentence that saves more time than all the others: create the data through the interface of the server and not by clicking. If a test wants to check whether an order can be cancelled, it first needs an order. Clicking it together takes 20 seconds and can fail in ten places. With one request it is there in 50 milliseconds.</p>
+<h3>A second example: the ferry timetable of Lastovo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Petra and Dinko look after the website of a small ferry company for the island of Lastovo. You can see the timetable there and reserve a place for a car. Before each summer they click through everything by hand, for two whole days, with a list on paper.</p>
+<p>Dinko writes the first automatic tests. After a week there are thirty. After two weeks he switches them off again. Every morning four or five are red, and it is never the same ones. &ldquo;The page is all right,&rdquo; he says, &ldquo;it is the tests.&rdquo;</p>
+<p>Petra looks at them with him. In nineteen of the thirty tests there is a <code>sleep(3000)</code>. On his computer that was enough. On the build machine the timetable sometimes takes four seconds. So they throw out every sleep and instead wait for the row with the departure at 14:30. In eight tests a button is described with &ldquo;the fourth in the table&rdquo;. In May a new departure was added, and since then the fourth has been a different one. Now it says: the row with 14:30, and in it the button &ldquo;Reserve&rdquo;.</p>
+<p>A last one stays red, about once in fifty runs. They have it run a hundred times and look at the recording. The page shows the button before it has loaded how many places are left. Whoever clicks very quickly gets the message &ldquo;sold out&rdquo;, although there are eleven places. This was not a mistake of the test. Customers with a fast finger had had this as well, and three had written an angry letter. Nobody had been able to explain it.</p>
+<p>This summer they no longer click for two days. They still go through the page once by hand, for an hour. In doing so Petra notices that the yellow writing cannot be read in sunlight. No test would have told her that.</p>
+<h3>A wrong belief: then we automate everything</h3>
+<p>Browser tests are the most expensive tests there are. They are slow, they need care, and they break when somebody moves a button. Take them for the few paths that must never break: log in, search, buy, pay. The many small rules belong further down, in the tests from {{ch:js-unit-testing}} and {{ch:js-api-testing}}. And looking at it with your own eyes remains, for a program does not notice that something is ugly.</p>
+<p class="key">Split the suite over several machines, let all of them finish and always keep the report. Create data through the interface, and use the browser only for what has to be seen.</p>
+<h3>What you should take with you</h3>
+<p>The four tools sit in different places, and from that follow their peculiarities. Describe things as people see them. Wait for the bus and not for the clock. Pull the plug yourself in order to see the emergency lights. Write the pastry down once. Take a creaking step seriously. And send four inspectors through the building, but only to the floors that matter.</p>
+<p>Something for today: take a test of yours that contains a fixed pause, and replace it by waiting for something visible. If you do not have any tests yet, go through a page you like and write down for five elements how you would describe them to a person on the telephone. These are your first locators.</p>
 ''', qa=True, kw=['CI', 'GitHub Actions', 'shard', 'matrix', 'HTML report', 'trace', 'artifact', 'playwright install', 'pipeline', 'flaky tests', 'test strategy']),
 ]
 

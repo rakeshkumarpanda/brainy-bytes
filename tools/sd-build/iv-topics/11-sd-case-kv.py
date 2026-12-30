@@ -520,7 +520,7 @@ def survivors(versions):
     sets = [(frozenset(seen), value) for seen, value in versions]
     kept = {(s, v) for s, v in sets if not any(s < other for other, _ in sets)}
     return sorted(v for _, v in kept)
-''', 'In Python, a < b for sets asks whether a is contained in b and smaller.', '<p>The order of the names does not matter, as the second test shows, so compare sets. The comparison must be strict. With &lt;= every version would be old because it contains itself, and nothing would be left. The third test is a delivery that came twice.</p>')
+''', 'Compare the sets of names. In Python, a < b for sets asks whether a is contained in b and smaller.', '<p>The order of the names does not matter, as the second test shows, so compare sets. The comparison must be strict. With &lt;= every version would be old because it contains itself, and nothing would be left. The third test is a delivery that came twice.</p>')
 K.assign('trees', 'm', 'Compare two copies through a tree',
          '<p>Write <code>compare(a, b)</code>. Both are lists of check numbers for the boxes of two copies. The length is the same and a power of two. Build a tree over each list. The number above two neighbours x and y is the text <code>f"({x}{y})"</code>, so no hash is needed. Start at the top and go down only below numbers that differ. Return a pair <code>(boxes, compared)</code> with the positions of the different boxes and how many pairs of numbers were compared in all, the top included.</p>',
          '''

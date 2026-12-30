@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>📋 Test process</span><span>›</span><span>Test plan</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🗓️</span><div><h1>The Test Plan</h1><p class="lead">Everything in the earlier lessons happens because someone planned it. The test plan is that plan: what will be tested and what will not, by whom, when, on which servers, with which tools, what could go wrong, and when testing can start and stop.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 7 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 19 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 25 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 19 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#what-plan"><span>🗓️</span>What a test plan is</a><a href="#scope"><span>🎯</span>Objective, scope and approach</a><a href="#schedule"><span>📅</span>Schedule and methodology</a><a href="#roles"><span>👥</span>Roles and responsibilities</a><a href="#env"><span>📦</span>Test environment and deliverables</a><a href="#risks"><span>⚠️</span>Assumptions, risks and mitigation</a><a href="#tools"><span>🛠️</span>Tools</a><a href="#criteria"><span>🚦</span>Entry and exit criteria</a><a href="#more"><span>🧭</span>Parallel testing and the whole journey</a><!-- mt2 toc -->
 <a href="#strategy"><span>♟️</span>Test strategy and test approaches</a><a href="#risk-based"><span>🎯</span>Risk based testing in practice</a>
@@ -1143,111 +1143,203 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="what-plan" data-say="what-plan"><div class="sec-num">Part 1</div><h2><span class="sec-em">🗓️</span><span>What a test plan is</span></h2>
-<p>A <b>test plan</b> is a document written by test leads and managers that describes every testing activity the testers will carry out. It is written as soon as the requirement reaches the leads, before testing starts, and it is <b>dynamic</b>: when the requirement changes, the plan changes too.</p>
+<h3>The list on the kitchen door before Grandpa&rsquo;s eightieth birthday</h3>
+<p>Grandpa is going to be eighty and sixty people are coming. Aunt Lisbeth hangs a large sheet of paper on the kitchen door. What do we want: that he is happy and nobody goes home hungry. What are we doing: lunch, speeches, music. What are we not doing: fireworks. Who is fetching the cake? What if it rains? When do we begin, and how do we know that we can open the door?</p>
+<p>Everybody who comes into the kitchen looks at this sheet. If the number of guests changes, Lisbeth crosses something out and writes it again. It isn&rsquo;t a monument. It is a working tool.</p>
+<p>A test plan is such a sheet for testing. It is written by the people who lead the team, and as soon as the requirement has arrived, before anybody tests.</p>
 <div class="viz" data-viz="flow" data-k="planmap"></div>
+<p>Thirteen headings sound like a lot. Play the picture and you will see that they are only five questions. What and why? How and who? With what? What if? When do we begin and when do we stop? You could ask Aunt Lisbeth exactly the same five.</p>
 <div class="tip">Many companies follow the IEEE 829 structure. The notes use thirteen sections, which map closely to it.</div>
+<p>Perhaps you are thinking that this is a thing for bosses. But you will be asked about it, in the interview and in everyday work, and you will be the one who lives with it. A tester who has read the plan knows why they are not supposed to test the help pages, and doesn&rsquo;t lose two days on them. And one day you will write one yourself.</p>
+<p class="key">A test plan says what is tested, how, by whom, with what, what could go wrong and when to begin and to stop. It is written early and is changed when the requirement changes.</p>
 </section>
 
 <section class="card reveal jsec" id="scope" data-say="scope"><div class="sec-num">Part 2</div><h2><span class="sec-em">🎯</span><span>Objective, scope and approach</span></h2>
+<h3>What the painter paints and what he doesn&rsquo;t</h3>
+<p>A painter comes into a flat. &ldquo;The living room and the hall,&rdquo; says the tenant. At the end he is standing there with the bill, and she asks: &ldquo;And the ceiling in the bathroom?&rdquo; &ldquo;You said living room and hall.&rdquo; &ldquo;I thought it was obvious.&rdquo; Both are annoyed, and both are right. One more sentence on the first day would have been enough: &ldquo;The bathroom isn&rsquo;t included.&rdquo;</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>#</th><th>Section</th><th>What it says</th><th>Example</th></tr>
 <tr><td>1</td><td>Objective</td><td>The aim of the plan</td><td>"Test plan for Cheeta 2.0 of the ICICI internet banking application"</td></tr>
 <tr><td>2</td><td>Scope</td><td>Features to test, and features not to test</td><td>In: login, compose, inbox, sent items. Out: third party adverts, social sign in, help pages (checked by the technical writer)</td></tr>
 <tr><td>3</td><td>Approach</td><td>The flow of the application, often as a flow chart</td><td>URL → home page → mail → login → home → compose, inbox, sent items</td></tr></table></div></div>
+<p>The first row is one single sentence, the goal. The second is the most important one in the entire plan, and it has two halves. Everybody writes the first half gladly, what is tested. The second, what isn&rsquo;t tested, feels unpleasant, as if you were admitting to a gap. But the gap is there anyway. The only question is whether anybody knows about it.</p>
 <div class="viz" data-viz="flow" data-k="scopemap"></div>
+<p>In the picture you can see that advertisements and signing in through another company are on the same page as everything else. They look as if they belonged to it. They belong to somebody else and are tested by somebody else. You couldn&rsquo;t repair them even if you did find something.</p>
 <div class="rule">Writing down what is <b>out of scope</b> matters as much as what is in. It stops arguments later about why something was not tested.</div>
+<p>For everything that is outside, write the reason next to it and who takes care of it. &ldquo;Help pages: checked by the technical writer.&rdquo; With this the sentence is no longer a refusal but a piece of information. And if nobody takes care of it, you have just found the first risk, before a single test has been carried out.</p>
+<p>The third row, approach, is the way through the application. Home page, sign in, write, read. It is usually a simple drawing with arrows. It shows a new colleague in one minute what they would otherwise click together in one day.</p>
+<p class="key">The scope names what is tested and just as clearly what isn&rsquo;t, with the reason and with who takes care of it. That avoids quarrels at the end.</p>
 </section>
 
 <section class="card reveal jsec" id="schedule" data-say="schedule"><div class="sec-num">Part 3</div><h2><span class="sec-em">📅</span><span>Schedule and methodology</span></h2>
-<p><b>4. Schedule</b> gives each activity a duration and a date: reading the requirement, writing scenarios, writing test cases, review, execution cycles and release. <b>5. Test methodology</b> lists the types of testing to be done, such as smoke, functional, integration, system and compatibility testing.</p>
-<p>Turning the numbers in the notes into an effort estimate:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Activity</th><th>Effort</th></tr>
+<h3>How long will the move take?</h3>
+<p>Four friends are helping with a move. &ldquo;We&rsquo;ll be finished by noon,&rdquo; says one. Another does the sums. Packing boxes, eight hours for one person. Carrying them down, sixteen. Driving. Carrying them up, sixteen. Together that is 40 hours, divided by four people makes ten. So nobody will be finished by noon, and somebody should buy bread.</p>
+<p>Estimating isn&rsquo;t fortune telling. You take the big thing apart until the pieces are so small that you can imagine them, and add them up.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Activity</th><th>Effort</th></tr>
 <tr><td>Write test cases</td><td>30 person days</td></tr>
 <tr><td>Review</td><td>3 person days</td></tr>
 <tr><td>Execution cycle 1</td><td>40 person days</td></tr>
 <tr><td>Execution cycle 2</td><td>20 person days</td></tr>
-<tr><td><b>Total</b></td><td><b>93 person days</b></td></tr></table></div></div><p>With 4 testers that is <span class="eq"><span class="fr"><i>93</i><i>4</i></span> ≈ 24</span> working days.</p>
-<p>The durations laid out on working days, skipping weekends:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Activity</th><th>Days</th><th>From</th><th>To</th></tr>
+<tr><td><b>Total</b></td><td><b>93 person days</b></td></tr></table></div></div>
+<p>The unit is called a person day. It is what one person manages in one day. Add it up: 30 + 3 + 40 + 20 = 93. Divide by the four testers:</p>
+<p><code>93 ÷ 4 = 23.25</code></p>
+<p>You can&rsquo;t work a quarter of a day, so round up to 24. Notice that the second round of testing only takes half as long as the first. You know the way already, and most of it hasn&rsquo;t changed.</p>
+<p>Here two warnings are in order. The first: some things can&rsquo;t be divided. If a cake needs 60 minutes in the oven, two bakers don&rsquo;t get it done in 30. Reading the requirement is like that, everybody has to do it. The second: in the sum nobody is ill, no version arrives late and no server fails. That is why a few days are added, and it is said openly what they are for.</p>
+<p>Then the days are written into the calendar:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Activity</th><th>Days</th><th>From</th><th>To</th></tr>
 <tr><td>Read and review the requirement</td><td>3</td><td>Mon 02 Nov</td><td>Wed 04 Nov</td></tr>
 <tr><td>Write scenarios</td><td>4</td><td>Thu 05 Nov</td><td>Tue 10 Nov</td></tr>
 <tr><td>Write test cases</td><td>8</td><td>Wed 11 Nov</td><td>Fri 20 Nov</td></tr>
 <tr><td>Review and approval</td><td>2</td><td>Mon 23 Nov</td><td>Tue 24 Nov</td></tr>
 <tr><td>Test execution</td><td>15</td><td>Wed 25 Nov</td><td>Tue 15 Dec</td></tr>
-<tr><td>TER and sign off</td><td>1</td><td>Wed 16 Dec</td><td>Wed 16 Dec</td></tr></table></div></div><p>The release goes out on Thursday 17 December.</p>
+<tr><td>TER and sign off</td><td>1</td><td>Wed 16 Dec</td><td>Wed 16 Dec</td></tr></table></div></div>
+<p>Take a calendar and check one row. The test cases take eight working days from Wednesday the 11th. 11, 12, 13, then the weekend, 16, 17, 18, 19, 20. That is eight, so Friday the 20th. Most mistakes in plans of this kind happen at the weekends and on public holidays.</p>
+<p>The methodology, point five, is only a list of the kinds of testing that will be done: smoke, functional, integration, system and so on. It is in the plan so that at the end nobody asks: &ldquo;And what about the old phones?&rdquo;</p>
+<p class="key">Take the work apart into small pieces, estimate each in person days, add them up and divide by the number of people. Then put it in the calendar with weekends and some reserve.</p>
 </section>
 
 <section class="card reveal jsec" id="roles" data-say="roles"><div class="sec-num">Part 4</div><h2><span class="sec-em">👥</span><span>Roles and responsibilities</span></h2>
+<h3>Who carries what on the hike</h3>
+<p>Seven people are walking to a hut. One is carrying the map, one the first aid kit, one the food. If nobody has said who has the map, then up at the fork everybody looks at everybody else. &ldquo;I thought you had it.&rdquo;</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Role</th><th>Responsibilities</th></tr>
 <tr><td>Test manager</td><td>Writes or reviews the test plan, meets the BA and development manager, handles escalations, tracks quality</td></tr>
 <tr><td>Test lead</td><td>Writes or reviews the test plan, creates templates, assigns modules, approves test cases, runs the daily status meeting, prepares reports</td></tr>
 <tr><td>Test engineer</td><td>For the assigned modules: reads the requirement, writes and reviews test documents, executes them, prepares the RTM, tracks defects</td></tr></table></div></div>
+<p>Read it from bottom to top. The test engineer, that is you, takes care of their own modules from the first reading to the last mistake. The lead takes care of the whole team having what it needs: templates, assignments, the short talk every day. The manager takes care of the way out to the others, to the customer, to the developers, and is there when something is on fire.</p>
+<p>It is worth looking for the row in which you would otherwise expect a gap. Who approves the test cases? The lead. Who talks to the business analyst about the plan? The manager. Who keeps the list with the requirements and tests? You do. If in your project you can&rsquo;t answer one of these in three seconds, ask before you get to the fork.</p>
+<p>In small firms there is often only one person for all three rows. That is fine. But then this person should know which hat they are wearing at the moment. The one who tests likes to think about the next page. The one who leads has to think about the week after next.</p>
+<p class="key">The plan says for every task who carries it. A task that nobody has been named for is one that everybody believes somebody else is doing.</p>
 </section>
 
 <section class="card reveal jsec" id="env" data-say="env"><div class="sec-num">Part 5</div><h2><span class="sec-em">📦</span><span>Test environment and deliverables</span></h2>
+<h3>What has to be in the van</h3>
+<p>A band is driving to a concert. The drummer has a list: drum kit, two microphones, a spare one, the long cable, the extension lead. Everything that isn&rsquo;t on it stays at home, and there is no shop at ten in the evening. The spare microphone has never been used. This year it was.</p>
+<p>For testing the van is called the test environment. It is the servers, the computers, the phones, the browsers and the databases with which the testing is done.</p>
 <div class="grid2"><div class="box"><h4>7. Test environment</h4><p>Main test server (test URL, OS, web, application and database servers, RAM, disk, processor), a backup server, the staging server, and each tester's machine with its base platform and browsers.</p></div>
 <div class="box"><h4>8. Test deliverables</h4><p>What the customer receives with the application: test cases, test scripts, the RTM, the TER, open bugs in this release, bugs fixed since the last release, the user manual and installation steps, and the list of platforms tested.</p></div></div>
+<p>The left box is the list for the way there. Look at how exact it is: not &ldquo;a server&rdquo;, but how much memory, which operating system. For if the mistake later appears only with the customer, the first question is: &ldquo;What was different at our place?&rdquo; Whoever has the list can answer it. The second server is the spare microphone.</p>
+<p>The right box is the list for the way back: what will we leave behind? Not only the program but everything that somebody needs in order to go on with it. The customer who gets this needs to know which mistakes are still in it. Yes, you hand over a list with open mistakes. That isn&rsquo;t embarrassing. It is embarrassing if the customer finds them and asks whether you knew.</p>
 <div class="tip">Deliverables matter when a customer gives release 1 to one company and release 2 to another. The new team starts from the old team's test cases instead of from zero.</div>
+<p>Imagine that you are the new team in this hint. You would be glad of the folder. So put together the folder that you would like to find.</p>
+<p class="key">The environment lists exactly what testing will be done with, including a replacement. The deliverables list what is handed over at the end, including the mistakes that are still open.</p>
 </section>
 
 <section class="card reveal jsec" id="risks" data-say="risks"><div class="sec-num">Part 6</div><h2><span class="sec-em">⚠️</span><span>Assumptions, risks and mitigation</span></h2>
-<p>Sections 9 to 11 belong together: what might go wrong, what it would cost, and what the team will do about it.</p>
+<h3>The umbrella for the garden party</h3>
+<p>A couple are planning a garden party. &ldquo;We&rsquo;ll assume that the weather will be fine,&rdquo; he says. She asks: &ldquo;And if it isn&rsquo;t?&rdquo; &ldquo;Then everybody will get wet and go home.&rdquo; &ldquo;So we&rsquo;ll borrow a tent.&rdquo; In these three sentences are three headings from the plan. The assumption: the weather will be fine. The risk: everybody gets wet. The mitigation: the tent.</p>
 <div class="viz" data-viz="flow" data-k="riskflow"></div>
+<p>Every assumption that you write down is a risk in disguise. &ldquo;We assume that nobody will leave the team.&rdquo; Turn it round and ask: &ldquo;And if somebody does?&rdquo; Play the picture and see how this is done twice.</p>
+<p>But you can&rsquo;t borrow a tent for everything. You could also be afraid of an earthquake, and of the neighbour&rsquo;s dog. So you ask two things about each worry: how likely is it, and how bad would it be? You give each a number from 1 to 5 and multiply.</p>
 <div class="viz" data-viz="riskmatrix"></div>
-<p>A risk register sorted by score, where the score is likelihood × impact:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Score</th><th>Level</th><th>Risk</th><th>Mitigation</th></tr>
+<p>Tap on &ldquo;Late requirement change&rdquo;. It has 16, because it happens often and costs a lot. Then change to &ldquo;After mitigation&rdquo;. It has moved to 6. It isn&rsquo;t gone. You can&rsquo;t forbid the customer to have an idea. But there is a day now after which it costs extra, and that makes everybody think more carefully.</p>
+<p>Then tap on &ldquo;Main server down&rdquo;. It moves from 10 to 4. The backup server doesn&rsquo;t change how likely it is that the first one fails. It changes how bad that is. Remember this difference: some tents make the rain less likely, others make it less wet.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Score</th><th>Level</th><th>Risk</th><th>Mitigation</th></tr>
 <tr><td>16</td><td class="no">High</td><td>Requirement changes late</td><td>A freeze date in the plan, and change requests go through the lead</td></tr>
 <tr><td>12</td><td>Medium</td><td>A tester leaves mid release</td><td>Every module has a primary and a secondary contact</td></tr>
 <tr><td>10</td><td>Medium</td><td>Main test server goes down</td><td>Keep a backup server (QA Main2) ready</td></tr>
 <tr><td>8</td><td>Medium</td><td>Build arrives late</td><td>Prepare test data and scripts while waiting</td></tr>
 <tr><td>3</td><td class="yes">Low</td><td>Tool licences run out</td><td>Renew a month before expiry</td></tr></table></div></div>
+<p>Read the table from the top. If there is only time for two measures, take the first two. The order isn&rsquo;t a matter of taste, the numbers have decided it. And the last one, the licences, costs one entry in the calendar. Do that as well, because it is so cheap.</p>
+<p class="key">Turn every assumption round, and you have a risk. Rate it by how likely and how bad it is, multiply, and prepare something for the largest numbers first.</p>
 </section>
 
 <section class="card reveal jsec" id="tools" data-say="tools"><div class="sec-num">Part 7</div><h2><span class="sec-em">🛠️</span><span>Tools</span></h2>
+<h3>The toolbox of the bicycle mechanic</h3>
+<p>A mechanic comes to your house. He has a box with him. He doesn&rsquo;t bring everything that exists, he brings what he needs for bicycles, and he can handle every piece of it. If somebody gave him the most expensive laser in the world, he would still need the spanner.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Purpose</th><th>Tool in the notes</th><th>Common today</th><th>Plan entry</th></tr>
 <tr><td>Functional automation</td><td>QTP 11.0, 4 licences</td><td>Selenium, Playwright, UFT</td><td>Version and number of licences</td></tr>
 <tr><td>Performance</td><td>LoadRunner 11.0</td><td>JMeter, Gatling, k6, LoadRunner</td><td>Licensed virtual users (for example 1,000)</td></tr>
 <tr><td>Test management and defects</td><td>Quality Center 11.0</td><td>Jira with a test plugin, ALM, TestRail</td><td>Requirements, test cases, execution, defects and reports</td></tr></table></div></div>
+<p>There are three drawers in the box. In the first lie tools that press buttons by themselves. In the second lie those that pretend to be a thousand people. In the third is the notebook, where everything is kept that has been tested and found. The names in the second column come from the notes and are older, in the third are those that you will come across today.</p>
+<p>Why does something like this have to be in a plan? Because of the last column. Tools cost money, somebody has to order them, install them and learn them. If it says &ldquo;performance testing in week six&rdquo; and in week six it turns out that the licence is only enough for a hundred users, then the plan was a wish.</p>
+<p>As a beginner you will be asked: &ldquo;Which tools do you know?&rdquo; It is better to name two and tell what you did with them than to list ten. The mechanic would say it like this: &ldquo;The spanner. Give me the bicycle.&rdquo;</p>
+<p class="key">The plan names for every purpose the tool, its version and the number of licences, so that it is there and somebody can use it on the day on which it is needed.</p>
 </section>
 
 <section class="card reveal jsec" id="criteria" data-say="criteria"><div class="sec-num">Part 8</div><h2><span class="sec-em">🚦</span><span>Entry and exit criteria</span></h2>
-<p><b>Entry criteria</b> are the conditions to start testing: coding complete, the build installed on the test server, test documents ready, and people and tools in place. <b>Exit criteria</b> are the conditions to stop: enough cases executed and passed, and no serious bugs left open.</p>
+<h3>When is the cake allowed out of the oven?</h3>
+<p>A father is baking with his son. &ldquo;Is it ready?&rdquo; &ldquo;It looks ready,&rdquo; says the son, who is hungry. The father takes a wooden stick. &ldquo;If nothing sticks to it, it&rsquo;s ready. We agreed on that.&rdquo; The stick isn&rsquo;t hungry.</p>
+<p>At the end of a project everybody is hungry. The date is close, the customer is ringing, everybody is tired. If you only then begin to discuss what &ldquo;good enough&rdquo; means, hunger wins. That is why it is laid down at the very beginning, in numbers.</p>
+<p>There are two gates. The entry criteria say when you may begin: the code is finished, the version is installed, the sheets are written. Putting a cake into a cold oven is no use. The exit criteria say when you may stop.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Gate</th><th>Executed</th><th>Passed</th><th>Blocker</th><th>Critical</th><th>Major</th><th>Minor</th></tr>
 <tr><td>FT exit, IT entry</td><td>90%</td><td>85%</td><td>0</td><td>≤ 4</td><td>≤ 8</td><td>≤ 10</td></tr>
 <tr><td>IT exit, ST entry</td><td>95%</td><td>90%</td><td>0</td><td>≤ 2</td><td>≤ 4</td><td>≤ 6</td></tr>
 <tr><td>ST exit, release</td><td>100%</td><td>96%</td><td>0</td><td>0</td><td>0</td><td>≤ 4</td></tr></table></div></div>
+<p>Go down the columns. &ldquo;Executed&rdquo; climbs from 90 to 95 to 100. &ldquo;Passed&rdquo; climbs from 85 to 90 to 96. And the permitted mistakes become fewer and fewer. Each gate is narrower than the one before. This is sensible: at the beginning a few things may still be open, for they will be looked at again. At the last gate there is nobody behind you any more except the customer.</p>
+<p>In the column &ldquo;Blocker&rdquo; there is a zero everywhere. With a mistake because of which nobody can go on, there is nothing to discuss at any gate.</p>
 <div class="viz" data-viz="exitgate"></div>
-<p>Two builds checked against the gates in the table:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Executed</th><th>Passed</th><th>Open bugs (blocker, critical, major, minor)</th><th>Release gate</th></tr>
+<p>Load B012 and choose the IT gate. Everything is green. Now choose the Release gate with exactly the same numbers. Five of six are red. The version hasn&rsquo;t become worse. The question has become stricter. Then load B019 and see the difference. After that play with the sliders and look for the smallest change that makes B019 fail.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Executed</th><th>Passed</th><th>Open bugs (blocker, critical, major, minor)</th><th>Release gate</th></tr>
 <tr><td>B012</td><td>96%</td><td>92%</td><td>0, 1, 3, 5</td><td class="no">Not met: executed below 100%, passed below 96%, 1 critical, 3 major and 5 minor bugs open</td></tr>
-<tr><td>B019</td><td>100%</td><td>98%</td><td>0, 0, 0, 3</td><td class="yes">Met</td></tr></table></div></div><p>Both builds pass the first two gates. Only B019 can be released.</p>
+<tr><td>B019</td><td>100%</td><td>98%</td><td>0, 0, 0, 3</td><td class="yes">Met</td></tr></table></div></div>
 <div class="exam">From the notes: the test plan sets 96% as the release pass rate, the TER shows 98%, so the product can be released.</div>
+<p>What happens if a gate stays shut and the date is here? Then people talk to each other, openly. Perhaps the customer decides to take it with three known mistakes, because the date is more important. They may do that. But then it is a decision with a name under it, and not a stick that somebody has quietly put away.</p>
+<p class="key">Entry criteria say when testing may begin, exit criteria when it may stop. They are laid down in numbers at the beginning, because at the end everybody wants to be finished.</p>
 </section>
 
 <section class="card reveal jsec" id="more" data-say="more"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧭</span><span>Parallel testing and the whole journey</span></h2>
-<p><b>Parallel testing</b> feeds the same inputs to the old and the new version and reports every difference. It checks that the new version is correct, that it behaves like the old one where it should, that data integrity holds, and whether data formats changed.</p>
-<p>The same inputs given to the old and the new interest calculation:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Amount</th><th>Rate</th><th>Old</th><th>New</th><th>Result</th></tr>
+<h3>The old kitchen scales and the new ones</h3>
+<p>A confectioner has had the same scales for thirty years. Now she has bought digital ones. She doesn&rsquo;t throw the old ones away on the first day. For two weeks she puts everything on both. Flour, 500 and 500. Sugar, 250 and 250. Saffron, 2 and 1. There she stops. With flour nobody would have noticed.</p>
+<p>This is parallel testing. The old version and the new one get the same things, and every difference is looked at. You use it when something old that worked is replaced by something new and nobody is allowed to notice anything.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Amount</th><th>Rate</th><th>Old</th><th>New</th><th>Result</th></tr>
 <tr><td>1,00,00,000</td><td>5.68%</td><td>5,68,000</td><td>5,68,000</td><td class="yes">Same</td></tr>
 <tr><td>12,345</td><td>3.29%</td><td>406</td><td>406</td><td class="yes">Same</td></tr>
 <tr><td>9,99,999</td><td>1.99%</td><td>19,900</td><td>19,899</td><td class="no">Differs</td></tr>
 <tr><td>50,050</td><td>5.68%</td><td>2,843</td><td>2,842</td><td class="no">Differs</td></tr>
-<tr><td>100</td><td>5.68%</td><td>6</td><td>5</td><td class="no">Differs</td></tr></table></div></div><p>Three of five inputs differ by one unit. The new version cuts off the decimals instead of rounding them, which is exactly the kind of difference parallel testing exists to catch.</p>
+<tr><td>100</td><td>5.68%</td><td>6</td><td>5</td><td class="no">Differs</td></tr></table></div></div>
+<p>Work out the third row. 999,999 × 1.99% is 19,899.98. The old version rounds that to 19,900. The new one cuts off everything after the point and makes 19,899 out of it. One unit, that is nothing. But with a million customers every month it is a million units, and somebody will ask where they have gone.</p>
+<p>Notice also that the first row shows no difference. Large round numbers look nice in a test and seldom find anything. The crooked ones are the good ones.</p>
+<p>A difference isn&rsquo;t always a mistake in the new version, by the way. Perhaps the old one was wrong for thirty years. Then somebody has to decide which one is to be right, and that is a question for the business analyst.</p>
+<p>To finish this part, here is the whole way once more in one picture:</p>
 <div class="viz" data-viz="flow" data-k="journey"></div>
+<p>Go through it slowly and stop at each box: do you know what happens here? You have learned about each of them in its own chapter. The plan is the second box and it holds all the others together.</p>
+<p class="key">In parallel testing the old and the new version get the same input, and every difference is explained. Crooked numbers find more than round ones.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="strategy" data-say="strategy"><div class="sec-num">Part 10</div><h2><span class="sec-em">♟️</span><span>Test strategy and test approaches</span></h2>
-<p>A <b>test strategy</b> is the general way an organisation or a programme tests: which levels, which kinds of testing, which tools, and how risk is handled. A <b>test plan</b> applies that strategy to one project or release, with dates, names and scope.</p>
+<h3>The house rules and the plan for Saturday</h3>
+<p>In a youth hostel there are house rules on the wall. Quiet from ten. Everybody washes up their own things. They have been hanging there for years. Next to them is a sheet for Saturday: 40 children from Linz, breakfast at seven, Nadia is on duty. On Monday the sheet is taken down. The rules stay.</p>
+<p>The strategy is the house rules, the plan is Saturday.</p>
 <div class="tw"><table class="jt"><tr><th></th><th>Test strategy</th><th>Test plan</th></tr>
 <tr><td>Scope</td><td>The whole organisation or a large programme</td><td>One project, release or level</td></tr><tr><td>Changes</td><td>Rarely</td><td>Often, as the project changes</td></tr><tr><td>Written by</td><td>Test manager or head of QA</td><td>Test lead or test manager</td></tr><tr><td>Answers</td><td>How do we test here, in general?</td><td>What, when, who and how much for this release?</td></tr></table></div>
-<p>A strategy usually combines several <b>test approaches</b>:</p>
+<p>The two words are often mixed up, also in interviews. Remember it like this: the strategy says &ldquo;We always test payments with two people.&rdquo; The plan says &ldquo;Nadia and Goran will test the payments on Thursday.&rdquo;</p>
+<p>And how does a house arrive at its rules? There are different ways, and most use several of them at once:</p>
 <div class="tw"><table class="jt"><tr><th>Approach</th><th>Testing is driven by</th><th>Example</th></tr>
 <tr><td>Risk based (analytical)</td><td>The risks of the product</td><td>Payments get the most tests because a bug there costs the most</td></tr><tr><td>Requirements based</td><td>Every requirement in the SRS</td><td>Each requirement has test cases in the RTM</td></tr><tr><td>Model based</td><td>A model such as a state diagram or a user flow</td><td>Tests generated from the order status diagram</td></tr><tr><td>Methodical</td><td>A standard checklist or quality model</td><td>ISO 25010 used as a checklist</td></tr><tr><td>Regression averse</td><td>Protecting what already works</td><td>A large automated regression suite</td></tr><tr><td>Reactive (dynamic)</td><td>What the product shows while testing</td><td>Exploratory sessions on each new build</td></tr><tr><td>Consultative</td><td>Advice from experts or users</td><td>Users choose which devices to test</td></tr></table></div>
+<p>Try to translate them into the hostel. Risk based: we look at the stove most often, because that is where a fire could start. Requirements based: we go through the contract point by point. Methodical: we use the checklist of the fire brigade. Regression averse: we check every morning whether everything that worked yesterday still works. Reactive: we go through the house and see what catches our eye. Consultative: we ask the children.</p>
+<p>No sensible person would choose only one of them. If you only look at the stove, the lamp falls down. If you only go for a walk, you forget the contract.</p>
+<p class="key">The strategy describes how testing is done in general and changes seldom. The plan applies it to one release with names and dates. Usually several approaches are combined.</p>
 </section>
 
 <section class="card reveal jsec" id="risk-based" data-say="risk-based"><div class="sec-num">Part 11</div><h2><span class="sec-em">🎯</span><span>Risk based testing in practice</span></h2>
-<p>Time is always short. <b>Risk based testing</b> spends it where failure would hurt most. Each risk gets a <b>likelihood</b> (how probable a defect is) and an <b>impact</b> (how bad a failure would be), usually from 1 to 5. Their product is the <b>risk level</b>.</p>
+<h3>One hour before the guests arrive</h3>
+<p>The guests are coming at seven, it is six, and the flat looks terrible. You can&rsquo;t clean everything. So you think for a moment. The hall, everybody sees that. The bathroom, everybody goes there. The bedroom, the door will be closed. The inside of the oven, nobody. In this one hour you clean the hall and the bathroom thoroughly, wipe over the living room, and shut the bedroom door.</p>
+<p>You have just tested on the basis of risk. There is never enough time for everything. The only question is whether you decide what is left out or whether chance does.</p>
 <span class="eq">risk level = likelihood × impact</span>
+<p>You know this multiplication from the garden party. There it was about dangers for the project, that somebody might leave. Here it is about dangers in the product, that something might be broken. For each area you ask: how likely is a mistake here, and how much would it hurt?</p>
 <div class="viz" data-viz="flow" data-k="rbt"></div>
+<p>Look at the arrow that goes back. The numbers aren&rsquo;t fixed. If you find five mistakes on the first day in a place where you expected none, then &ldquo;how likely&rdquo; was estimated wrongly. Raise it and test more there. Mistakes like to live next to each other.</p>
 <div class="tw"><table class="jt"><tr><th>Area</th><th>Likelihood</th><th>Impact</th><th>Risk level</th><th>Test depth</th></tr>
 <tr><td>Fund transfer (new code, complex rules)</td><td>4</td><td>5</td><td>20</td><td>Deep: all techniques, exploratory sessions, regression automated</td></tr><tr><td>Loan calculator (changed formula)</td><td>4</td><td>4</td><td>16</td><td>Deep on calculations and boundaries</td></tr><tr><td>Profile photo upload</td><td>3</td><td>2</td><td>6</td><td>Main cases and a few negatives</td></tr><tr><td>Help pages</td><td>1</td><td>1</td><td>1</td><td>Quick check, links work</td></tr></table></div>
+<p>Compare the first and the last row. 4 × 5 = 20 against 1 × 1 = 1. The transfer gets everything that you can do. The help pages get a look at whether the links work. It isn&rsquo;t disrespect towards the help pages. It is respect for people&rsquo;s money.</p>
 <div class="tip">Likelihood rises with new or changed code, complex logic, many integrations, new developers and areas with past bugs (defect clustering). Impact rises with money, safety, legal duties, number of users and reputation.</div>
+<p>How do you arrive at the numbers if you are new? By asking three people. The developer knows where he had trouble while writing it. The woman on the telephone knows what people complain about. The business analyst knows what it would cost. Three conversations of ten minutes, and your numbers are better than any formula.</p>
+<h3>A second example: the folk festival of Plovdiv</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Plovdiv in Bulgaria a dance group is organising a festival with 14 groups from the surrounding villages. For the first time the tickets are to be sold over a page. Radostina leads the group and has never seen a test plan. Her nephew Lyuben works as a tester and is on holiday, at least that is what he had thought.</p>
+<p>&ldquo;What is the most important thing?&rdquo; he asks. &ldquo;That nobody is standing outside with a ticket and there is no chair for them,&rdquo; says Radostina without thinking. Lyuben writes this right at the top. It is the goal.</p>
+<p>Then he draws a line down the middle of the sheet. On the left what they will test: buying, seats, the ticket on the phone, the list at the entrance. On the right what they won&rsquo;t: the page of the bank and the photos of the last few years. &ldquo;But the photos are crooked,&rdquo; says Radostina. &ldquo;Then write that down,&rdquo; says Lyuben, &ldquo;but on the right.&rdquo;</p>
+<p>There are 12 days left and three people: Lyuben, Radostina&rsquo;s daughter Desislava and old Mr Atanas, who sells the tickets by hand every year. Lyuben counts up 27 person days of work. 12 × 3 = 36, that would do. &ldquo;Mr Atanas only has time in the mornings,&rdquo; says Desislava. So 12 + 12 + 6 = 30. It is tight. They cross out the test on tablets and write next to it why.</p>
+<p>&ldquo;What could go wrong?&rdquo; asks Lyuben. Desislava says: &ldquo;The internet at the entrance.&rdquo; It is an old amphitheatre, thick stone, and it fails there every year. They give it a 4 for likely and a 5 for bad, 20. The measure costs nothing: in the afternoon the list is printed out. On the very bottom of the sheet are two numbers. They will only open if no ticket has been sold twice in 200 attempts, and if somebody gets in within ten seconds.</p>
+<p>On the ninth day a seat is sold twice. Two people had pressed at the same moment. Radostina wants to open anyway, the posters are hanging. Mr Atanas points at the bottom of the sheet with his finger. He says nothing. They open two days later.</p>
+<p>On the evening of the festival the internet fails at twenty to eight. Desislava takes the printed list out of her bag. There is a queue of four people, then of three, then nobody. &ldquo;Who had thought of that?&rdquo; asks a woman from the village of Shiroka Polyana. &ldquo;The sheet,&rdquo; says Radostina.</p>
+<h3>A wrong belief: a plan is only paper, in the end everything turns out differently anyway</h3>
+<p>It does turn out differently. But the value isn&rsquo;t in the paper. It is in the hour in which three people sat together and asked &ldquo;And what if?&rdquo; In Plovdiv the internet didn&rsquo;t stick to any plan. But because somebody had asked about it, there was a list in a bag. A plan that has been written and never looked at again really is only paper. One that hangs on the kitchen door and is crossed out and corrected is something else.</p>
+<h3>What you should take with you</h3>
+<p>Write down what you want to achieve. Say what you are testing and just as loudly what you aren&rsquo;t. Take the work apart and do the sums honestly, with weekends and with the mornings of Mr Atanas. Give every task a name. Turn round every assumption and prepare yourself for the largest numbers. Lay down when you may begin and when you may stop as long as nobody is hungry. And when there isn&rsquo;t enough time, clean the hall and the bathroom.</p>
+<p>Something for today: think of something that you will be organising in the next few weeks. Write five lines: the goal, what isn&rsquo;t included, who does what, the greatest worry with what you will do about it, and how you will know that it is finished.</p>
+<p class="key">Risk is how likely a mistake is times how bad it would be. The areas with the largest number are tested first and most deeply, and new findings change the numbers.</p>
 </section>
 
 <!-- /mt2 parts -->

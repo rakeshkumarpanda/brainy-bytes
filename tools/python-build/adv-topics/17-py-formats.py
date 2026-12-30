@@ -160,11 +160,15 @@ pickle.loads(pickle.dumps(Evil()))             # loading runs code chosen by who
 ''')
 
 K.lesson('idea', 'Data formats: saving and sharing data', f'''
+<h3>Moving house and the boxes</h3>
+<p>When you move house, you cannot carry the kitchen out of the door as it is. You take the plates out of the cupboard, wrap them in paper, put them in boxes and write &ldquo;kitchen&rdquo; on them. In the new flat somebody unpacks them and puts them into another cupboard. The cupboard itself did not come along. What came along was its contents, packed in such a way that the other person knows what to do with it.</p>
+<p>Your program has a similar problem. In its memory there are lists, dictionaries and objects. If the program ends, they are gone. If another program is to have them, perhaps one in a different language on a different computer, it cannot simply reach into your memory. The data has to be packed first, into plain text or a row of bytes. And both sides have to agree on how one packs. Such an agreement is called a data format.</p>
 {src('Python 3.14 documentation of csv, json, xml.etree.ElementTree, configparser, tomllib and pickle.')}
 {wwh('A <b>data format</b> is an agreed way to write data as text or bytes, so that another program (or the same one tomorrow) can read it back. Python\'s standard library reads and writes the common ones: <b>CSV</b> for tables, <b>JSON</b> for nested data, <b>XML</b> for documents with tags, <b>INI</b> and <b>TOML</b> for settings, and <b>pickle</b> for Python objects.',
      'Objects live only while the program runs. To save them, send them over the network or share them with a spreadsheet, a web browser or a program in another language, they must become text or bytes in a format the other side understands.',
      'Each module turns Python objects into text (writing, also called <b>serializing</b> or dumping) and text back into objects (reading, <b>parsing</b> or loading). The conversion is not always perfect, as the animation shows: types can change on the way.')}
 {viz('pyformat')}
+<p>Choose JSON first and go through it step by step. You see how each piece is written down one after another. The last step is the most interesting one: there the text is read back in, and it is shown what has changed on the way. Then take CSV and compare. With CSV considerably more is lost.</p>
 {versus('Choosing a format', ['', 'CSV', 'JSON', 'XML', 'TOML / INI', 'pickle'], [
     ['Shape', 'Flat table', 'Nested lists and dicts', 'Nested tags with attributes', 'Settings in sections', 'Any Python object'],
     ['Types kept', 'None, all strings', 'str, numbers, bool, null, list, dict', 'All strings', 'TOML: numbers, bools, dates, lists', 'All of them'],
@@ -173,10 +177,19 @@ K.lesson('idea', 'Data formats: saving and sharing data', f'''
     ['Safe with untrusted data', 'Yes', 'Yes', 'With care (defusedxml)', 'Yes', 'NO: loading can run code'],
     ['Typical use', 'Exports, reports, data science', 'Web APIs, settings, logs', 'Documents, older APIs, office files', 'pyproject.toml, app config', 'Caches inside one trusted program']],
     'JSON for most data exchange, CSV for tables, TOML for configuration, XML when a system requires it, and pickle only for your own trusted data.')}
+<h3>What gets lost in transit</h3>
+<p>With every move something stays behind. This is the thought that runs through the whole chapter. CSV forgets what was a number and what was a text. JSON forgets the difference between a tuple and a list. Neither of them knows what a date is. That is not bad, as long as you know it and put it right again when unpacking. It only becomes bad when you believe that what comes out is the same as what went in.</p>
+<p>So when you choose a format, ask three questions. What shape does my data have, a flat table or boxes within boxes? Who is going to read it, a person, a spreadsheet, another program? And what may be lost?</p>
 ''', kw=['data format', 'serialization', 'parsing', 'CSV', 'JSON', 'XML', 'TOML', 'INI', 'pickle', 'choosing a format'])
 
 K.lesson('csv', 'CSV: tables as text', f'''
+<h3>The sheet of squared paper</h3>
+<p>CSV is the simplest thing there is. One line per record, commas in between, the names of the columns at the top. Every spreadsheet program can open it, every database can export it, and you can read it with the naked eye. It has been in use for longer than most programming languages.</p>
 {run('csv_files')}
+<p>Go through the output.</p>
+<p>The first line shows the file as it really is. Look at <code>"Smith, Bo"</code>. This name has a comma in it. If the comma were simply there, the row would suddenly have four columns instead of three. So the module puts quotation marks around it. This is the reason why you should not take CSV apart with <code>line.split(",")</code>. It goes well for months, and then Mr Smith, Bo comes along.</p>
+<p>After that, <code>int(row["age"]) + 1</code>. The 31 went in as a number and comes back as the text <code>"31"</code>. CSV knows only text. You must do the unpacking yourself.</p>
+<p>Then comes a file as it is usual in many European countries. There the comma is used for the decimals, 2,50, and so it cannot also separate the columns. They take a semicolon. With <code>delimiter=";"</code> you tell the module. If you do not know which sign it is, <code>Sniffer</code> has a sniff and makes a guess.</p>
 {note('Always open CSV files with newline="". The csv module handles line endings itself (rows end with &#92;r&#92;n by default), and quotes inside values. Without newline="" you can get blank lines between rows on Windows.', 'exam')}
 {table(['csv tool', 'Does'], [
     ['csv.reader(f), csv.writer(f)', 'Rows as lists'],
@@ -184,20 +197,39 @@ K.lesson('csv', 'CSV: tables as text', f'''
     ['<code>delimiter=";", quotechar=\'"\'</code>', 'Other separators and quote characters'],
     ['quoting=csv.QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONNUMERIC', 'When values get quotes'],
     ['csv.Sniffer().sniff(sample)', 'Guess the separator of an unknown file']])}
+<h3>Three things that go wrong with real files</h3>
+<p>The file from the program is clean. Files that people send you are not.</p>
+<ul><li>The letters are wrong. Instead of &ldquo;Zürich&rdquo; it says something with two strange signs. The file was written with a different encoding from the one you are reading it with. Try <code>encoding="utf-8-sig"</code> if it comes from Excel, which likes to put an invisible sign at the beginning.</li><li>Numbers have been damaged. Somebody has opened the file in a spreadsheet and saved it. The postcode 01067 has become 1067, because the program took it for a number. Long customer numbers have turned into 4.1E+11. Those digits are gone and cannot be recovered. Therefore always keep the original.</li><li>Rows are too short or too long. With <code>DictReader</code> missing values become None, and surplus ones end up under the key None. Check the number of columns before you calculate.</li></ul>
 ''', kw=['csv', 'DictReader', 'DictWriter', 'newline', 'delimiter', 'quoting', 'Sniffer', 'dialect'])
 
 K.lesson('json', 'JSON: nested data for the web', f'''
+<h3>The form with boxes inside boxes</h3>
+<p>A customer has an address, the address has a street and a town. An order has five items, each with a price. This does not fit into a flat table. JSON can nest: objects in objects, lists in objects, as deep as you like. That is why nearly everything on the web speaks JSON. When your weather app asks for the temperature, this is what comes back.</p>
 {run('json_data')}
+<p>Now compare what went in with what comes out.</p>
+<ul><li><code>True</code> has become <code>true</code>, <code>None</code> has become <code>null</code>. That is only the spelling, and on the way back it is put right.</li><li>The tuple <code>("tea", "cake")</code> has become a list. JSON only knows lists.</li><li>The key <code>2</code> was a number and has become the text <code>"2"</code>. In JSON all keys are texts.</li></ul>
+<p>That is why <code>back == order</code> prints False. It looks almost the same, and it is not the same. Somebody who later searches with <code>back[2]</code> gets a KeyError and does not understand the world any more.</p>
 {table(['Python', 'JSON', 'Back to Python'], [
     ['dict', 'object {...}', 'dict (keys always str)'], ['list, tuple', 'array [...]', 'list'],
     ['str', 'string "..."', 'str'], ['int, float', 'number', 'int or float'],
     ['True, False', 'true, false', 'True, False'], ['None', 'null', 'None'],
     ['set, date, Decimal, your classes', 'TypeError unless default= handles them', '']])}
+<h3>Things that JSON does not know</h3>
+<p>A date cannot be written down, there is no box for it. The same goes for sets, for your own classes and for sums of money in Decimal. The function <code>to_json</code> is asked in such cases: &ldquo;I don&rsquo;t know what to do with this, can you turn it into something I know?&rdquo; The date becomes the text &ldquo;2026-11-07&rdquo;, the set a sorted list.</p>
+<p>On the way back nobody knows that this text was once a date. That is what <code>from_json</code> is for, which looks at every object and turns it back. Remember it like this: both sides need the same agreement, and the agreement has to be written down somewhere.</p>
+<p>The last line of the output comes from the attempt to read <code>{{'single': 'quotes'}}</code>. That is Python and not JSON. JSON insists on double quotation marks. When you see this error message, somebody has probably used <code>str(d)</code> or <code>print</code> where <code>json.dumps</code> was wanted.</p>
 {note('dump and load work with files, dumps and loads (s for string) with strings. indent=2 makes it readable, sort_keys=True makes the output stable for tests and diffs, and ensure_ascii=False keeps letters like ü instead of &#92;u00fc.', 'tip')}
+<h3>The letter s that decides everything</h3>
+<p><code>dump</code> and <code>load</code> work with files. <code>dumps</code> and <code>loads</code> work with strings, the s stands for that. Everybody mixes them up at first. Say it aloud: &ldquo;dump string&rdquo;.</p>
 ''', kw=['json', 'dumps', 'loads', 'dump', 'load', 'indent', 'sort_keys', 'ensure_ascii', 'default', 'object_hook', 'JSONDecodeError'])
 
 K.lesson('xml', 'XML with ElementTree', f'''
+<h3>The filing cabinet with labels on everything</h3>
+<p>XML is older than JSON and more long-winded. Each thing has a label at the front and one at the back: <code>&lt;title&gt;Python Basics&lt;/title&gt;</code>. Your office documents are full of it, <code>.docx</code> and <code>.xlsx</code> are packed XML files. Bank transfers in Europe, invoices for the authorities, news feeds and the layouts of Android apps are XML. You will not choose it often for something new, but you will certainly have to read it.</p>
 {run('xml_data')}
+<p>Think of it as a tree. <code>root</code> is the trunk, <code>library</code>. On it hang two branches, <code>book</code>. Each has an attribute <code>id</code> that sits in the tag itself, and children, <code>title</code> and <code>price</code>.</p>
+<ul><li><code>findall("book")</code> gives all the direct children with this name.</li><li><code>find("title").text</code> is the text between the tags.</li><li><code>iter("title")</code> searches through the entire tree, no matter how deep.</li><li><code>.//book[@lang='de']/title</code> reads: anywhere, a book whose language is de, and of it the title. This is a small language of its own and saves many loops.</li></ul>
+<p>At the bottom a new book is added, &ldquo;Regex & More&rdquo;. The sign <code>&amp;</code> has a special meaning in XML, and the module writes <code>&amp;amp;</code> for it by itself. If you put your XML together with f-strings, you would have to think of this yourself, and at some point you would forget.</p>
 {table(['ElementTree', 'Does'], [
     ['ET.parse(path), ET.fromstring(text)', 'Read a file or a string into a tree'],
     ['el.tag, el.attrib, el.get(name), el.text', 'The tag name, attributes and text of an element'],
@@ -206,25 +238,52 @@ K.lesson('xml', 'XML with ElementTree', f'''
     ['.//book[@lang="de"]', 'The XPath subset: any depth, attribute tests, positions'],
     ['ET.SubElement, el.set, ET.indent, ET.tostring, tree.write', 'Build, change and write XML']])}
 {note('Never parse XML from strangers with the standard library alone: specially made files can use huge amounts of memory (the "billion laughs" attack). Use the defusedxml package for untrusted XML.', 'warn')}
+<h3>Reading an unknown XML file</h3>
+<p>Sooner or later somebody will put a large XML file on your desk with the words &ldquo;it&rsquo;s all in there&rdquo;. Do not try to read it from top to bottom. Proceed as in a strange city.</p>
+<p>First print the name of the root and the names of its direct children: <code>print(root.tag, {{child.tag for child in root}})</code>. Now you know the main streets. Take one child and print it on its own. Only then look for what you need.</p>
+<p>If <code>find</code> returns None although you can see the tag with your own eyes, it is almost always because of a namespace. The file then begins with something like <code>xmlns="..."</code>, and each tag has a long surname that you do not see. <code>{{*}}title</code> in the search means &ldquo;title, no matter with which surname&rdquo;. With this small trick many an afternoon has been saved.</p>
+<h3>Reading a file that is bigger than your memory</h3>
+<p><code>json.load</code> reads everything and only then gives you the result. With a file of 20 gigabytes your computer gives up beforehand. For large amounts of data there is therefore a simple agreement that is called JSON Lines: one complete JSON object per line, without a bracket around everything.</p>
+<p>This way you can read it with an ordinary loop, line by line, and never have more than one in your hand. You can add something at the end without touching the rest. And if the program breaks off in the middle of writing, only the last line is damaged and not the whole file. It is the difference between a book, of which one has to carry the whole weight, and a pack of cards, from which one takes the uppermost. Logs, exports and training data for AI models are very often stored like this, with the ending <code>.jsonl</code>.</p>
 ''', kw=['xml', 'ElementTree', 'fromstring', 'find', 'findall', 'iter', 'XPath', 'SubElement', 'attributes', 'defusedxml'])
 
 K.lesson('config', 'Settings: INI and TOML', f'''
+<h3>The small screws at the back of the device</h3>
+<p>On the back of many devices there are small switches. The person who builds the device does not know in which country it will be used. So he leaves something open that can be set afterwards. Programs have this too: the address of the database, the port, whether additional messages are to be printed. Things like that do not belong in the code but in a file next to it.</p>
 {run('config_files')}
+<p>The upper file is in the INI format. Sections in square brackets, underneath <code>name = value</code>. It is easy to read, and everything is text. That is why there are <code>getint</code> and <code>getboolean</code>. Pay attention to <code>debug = no</code>. If you took <code>bool("no")</code>, you would get True, because the text is not empty. <code>getboolean</code> knows that &ldquo;no&rdquo; means no.</p>
+<p><code>logs = %(base)s/logs</code> borrows a value from another line. If the folder changes, you only change one line.</p>
+<p>The lower one is TOML, the newer format, in which <code>pyproject.toml</code> is also written. There numbers are real numbers, <code>true</code> is a real truth value, and there are lists. Python can read it out of the box, but not write it, because settings are meant to be written by people.</p>
 {versus('Settings files', ['', 'INI (configparser)', 'TOML (tomllib)', 'JSON', 'Environment variables'], [
     ['Types', 'Strings, with getint, getboolean', 'Real numbers, bools, dates, lists, tables', 'Numbers, bools, lists, dicts', 'Strings'],
     ['Comments', 'Yes', 'Yes', 'No', 'No'],
     ['Write with the standard library', 'Yes', 'No, read only (tomli-w writes)', 'Yes', 'os.environ'],
     ['Typical use', 'Older tools, setup.cfg', 'pyproject.toml, new apps', 'Web app settings', 'Secrets and per server values (12 factor apps)']],
     'TOML for new configuration files, environment variables for secrets such as passwords and API keys.')}
+<h3>What does not belong in this file</h3>
+<p>Passwords and keys. A settings file ends up in Git sooner or later, and then the password is in the history for ever. Secrets come from environment variables or from a safe intended for them. In the settings file there is at most a note about where the secret can be found.</p>
+<h3>Which setting wins</h3>
+<p>Many programs look in several places for the same setting. There is a usual order, from weak to strong: the default value in the code, then the settings file, then an environment variable, then what somebody has typed on the command line. Whoever is closer to the moment wins.</p>
+<p>It is as with a dress code. The company says &ldquo;tidy&rdquo;. The department says &ldquo;no jacket needed in summer&rdquo;. Your boss says this morning &ldquo;a jacket today, visitors are coming&rdquo;. The latest and closest word counts. If you read settings, do it once at the start, in one place, and check them immediately. A missing address should be reported in the first second and not at three in the morning when it is needed for the first time.</p>
 ''', kw=['configparser', 'INI', 'sections', 'getint', 'getboolean', 'fallback', 'interpolation', 'tomllib', 'TOML', 'pyproject.toml', 'environment variables'])
 
 K.lesson('pickle', 'pickle: Python objects as bytes', f'''
+<h3>The vacuum bag</h3>
+<p>With a vacuum bag you can pack away a whole duvet without folding it properly. In it goes, press the button, and later it comes out exactly as it was. <code>pickle</code> does this with Python objects. Sets, tuples, your own classes with everything they contain, everything comes back unchanged.</p>
 {run('pickle_data')}
+<p><code>copy.scores</code> is a set again, and <code>copy</code> is a real <code>Player</code>. That is more than JSON can do. And it costs more than one sees at first sight.</p>
+<p>Look at the class <code>Evil</code>. When it is unpacked, a line appears: &ldquo;this ran while loading!&rdquo; Nobody called a function. The unpacking alone was enough. The data itself said what was to be carried out. Here it is a harmless <code>print</code>. In somebody else&rsquo;s file it could be anything.</p>
 {note('pickle can save almost any Python object, but pickle.loads can run any code the creator of the data chose, as the Evil class shows with a harmless print. Never unpickle data from the internet, uploads or anyone you do not fully trust. Use JSON for data you exchange.', 'warn')}
+<p>So picture a parcel that starts doing something by itself when it is opened. You would only accept such a parcel from yourself. This is precisely the rule: <code>pickle</code> for things that your own program has put away and picks up again itself. Never for something from the internet, from an upload or from an email.</p>
+<p>There are two further reasons for being careful. Nobody but Python can read it. And if you rename the class next month, the old file cannot be unpacked any more. For something you want to keep for years it is the wrong bag.</p>
 {deep('Other binary formats', '<p>For big tables, columnar formats such as Parquet (with pandas or pyarrow) are much smaller and faster than CSV. For messages between services, Protocol Buffers or MessagePack are compact and typed. The struct module packs numbers into exact byte layouts for files and network protocols.</p>')}
+<h3>A wrong belief: the newest format is the best one</h3>
+<p>Again and again somebody says that CSV is outdated and that everything has to be JSON, or that JSON is outdated. The formats do not compete with one another. For a table that the bookkeeper is to open in a spreadsheet, CSV is unbeatable. For the answer of a web service it would be painful. For a table with a hundred million rows both are wrong, and Parquet is right. A van is not better than a bicycle. It depends on what you want to carry and through which street.</p>
 ''', kw=['pickle', 'dumps', 'loads', 'protocol', '__reduce__', 'security', 'untrusted data', 'Parquet', 'MessagePack', 'struct'])
 
 K.lesson('maths', 'The maths: sizes and overheads', f'''
+<h3>What the packaging weighs</h3>
+<p>A row <code>1042,Paris,29.90</code> has 16 characters, with the end of the line 18. The same in JSON names each column again in each row: <code>{{"id": 1042, "city": "Paris", "total": 29.90}}</code>. That is well over twice as much, and the additional part is nothing but packaging.</p>
 {fxs(fx('CSV file size', 'bytes &asymp; rows &times; (sum of value lengths + separators + 2 for &#92;r&#92;n)', '1000 rows of 3 values of 6 characters: 1000 &times; (18 + 2 + 2) = 22,000 bytes.', key=True),
      fx('JSON overhead for a list of dicts', 'every row repeats every key with quotes, a colon and a comma', 'Keys "name", "city", "age" add about 25 bytes to each row, often more than the data itself.'),
      fx('Base64 for binary data in JSON or XML', 'size out = 4 &times; &lceil;n / 3&rceil;', 'A 300 KB image becomes 400 KB of text.', key=True),
@@ -235,15 +294,27 @@ K.lesson('maths', 'The maths: sizes and overheads', f'''
     'A JSON row like {"id": 1042, "city": "Paris", "total": 29.9}, is about 46 bytes: about 460 KB.',
     'The keys repeat in every JSON row, so JSON is about 2.5 times bigger here.',
     eq('CSV &asymp; 180 KB, JSON &asymp; 460 KB, but JSON keeps types and nesting')])}
+<p>With ten thousand orders that does not matter to anybody. With ten million it means the difference between a good hundred megabytes and half a gigabyte, for exactly the same information. When compressed, by the way, the distance shrinks a great deal, because repeated names can be compressed excellently. So if you have to send large JSON, pack it with gzip first.</p>
 ''', kw=['file size', 'overhead', 'base64', 'unicode escape', 'csv vs json size'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first file to your own agreement</h3>
 {ladder(
     '<p>Read and write CSV with DictReader and DictWriter (newline=""), and JSON with dump, load, dumps and loads.</p>',
     '<p>Handle quoting and separators, write default= and object_hook for dates and sets, read XML with find, findall and iter, and settings with configparser and tomllib.</p>',
     '<p>Choose a format by shape, types, size and safety, avoid pickle and raw XML with untrusted data, and validate JSON with a schema (jsonschema, pydantic).</p>',
     '<p>Stream huge files (csv row by row, ET.iterparse, ijson), use columnar and binary formats (Parquet, Arrow, Protocol Buffers), and design versioned formats that stay readable for years.</p>')}
 {grow('Save and load CSV and JSON.', 'Handle XML, settings and custom types.', 'Choose, validate and stream formats at scale.')}
+<h3>A second example: the seed potatoes of Texel</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Dutch island of Texel Femke looks after the accounts of a cooperative of 40 potato farmers. Every autumn each of them sends her a file with the harvest: field, variety, kilograms.</p>
+<p>Her first program takes each line apart with <code>split(";")</code>. It works for 38 files. In the 39th a field is called "Behind the dyke<code>;</code> north". From that line on all the columns are shifted by one, and the program adds up the variety instead of the kilograms and crashes. She switches to the <code>csv</code> module, and since the farmer&rsquo;s program had put quotation marks around it, the line is all right.</p>
+<p>The 40th file does not crash. That is worse. The total seems too small to her. She searches for an hour. The farmer has written &ldquo;12.500&rdquo;, and with that he means twelve thousand five hundred, as is usual in the Netherlands. Python reads twelve and a half. From then on her program knows two things about each file that used to be only in the heads of the people: which sign separates the thousands and which the decimals. If a field has less than a hundred kilograms, she is asked.</p>
+<p>In the second year she wants to pass on the collected data to the island&rsquo;s administration. They want JSON. She hands it over, and an employee calls: the field numbers are texts for some farmers and numbers for others. &ldquo;007&rdquo; was a text, 12 was a number. Femke decides that field numbers are always texts, because nobody calculates with them. She writes this into a file called README, half a page, one line for each column: what it is called, what it means, in which unit, what it looks like. This half a page is the actual format. JSON is only the paper it stands on.</p>
+<p>At Christmas a farmer asks for his data from two years ago. She still has the original, untouched, in a folder called &ldquo;received&rdquo;. &ldquo;You throw nothing away, do you?&rdquo; he asks. &ldquo;Not what others have written,&rdquo; says Femke.</p>
+<h3>What you should take with you</h3>
+<ul><li>A format is an agreement about packing. Something is lost with nearly every one.</li><li>CSV for flat tables. Everything is text, and <code>newline=""</code> belongs in the open.</li><li>Never take CSV apart with <code>split</code>. The module knows about quotation marks.</li><li>JSON for nested things. Keys become texts, tuples become lists, a date needs help.</li><li><code>dumps</code> and <code>loads</code> for strings, <code>dump</code> and <code>load</code> for files.</li><li>XML is a tree. From strangers only with <code>defusedxml</code>.</li><li>Settings in INI or TOML, secrets in neither of them.</li><li><code>pickle</code> only for what you yourself have packed.</li></ul>
+<p>Something for today: put a dictionary with a tuple, a set and a date into JSON and get it back out. Write down beforehand what will be different. After that write the two small helpers that put it right again.</p>
 ''', kw=['beginner', 'expert', 'iterparse', 'jsonschema', 'pydantic', 'Parquet', 'streaming'])
 
 lc(171, 'Excel Sheet Column Number', 'excel-sheet-column-number', 'e', 'Base 26 with letters', 'Spreadsheet columns count A to Z, then AA. Each letter is a digit from 1 to 26: result = result &times; 26 + value.', r'''
@@ -419,6 +490,7 @@ def brace_expansion_ii(expression):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>These problems read and write small formats: spreadsheet column names and ranges, dates, HTML entities, a nested list parser that works like a tiny JSON reader, masking personal data before it is logged, equations, chemical formulas and brace patterns.</p>'), kw=['LeetCode', 'parsing', 'spreadsheet', 'dates', 'HTML entities', 'nested list', 'stack', 'recursive descent'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'CSV: csv.DictReader and DictWriter, open with newline="", values come back as strings, commas inside values get quotes.',
     'JSON: dumps and loads (strings), dump and load (files). Tuples become lists, keys become strings. default= and object_hook for other types.',

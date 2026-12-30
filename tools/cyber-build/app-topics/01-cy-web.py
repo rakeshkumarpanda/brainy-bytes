@@ -186,12 +186,14 @@ print(f"score {score}/{len(WANTED)}")
 ''', long=True)
 
 K.lesson('idea', 'How the web works, and why it is attacked so often', f'''
-{talk('Tim Berners-Lee built the World Wide Web at CERN between 1989 and 1991 to share documents. A browser sends an HTTP request, such as GET /cart, and the server sends back a response with a status code, headers and a body. HTTP is stateless: each request stands alone, and the server does not remember the last one. Shopping carts and logins need memory, so in 1994 Lou Montulli at Netscape invented cookies, small values the server asks the browser to store and send back. A year later Netscape added JavaScript, and with it the same origin policy, so that a script from one site could not read pages from another. These three ideas, stateless requests, cookies and origins, explain most web attacks. Today the web is the main way people use software, so it is also the largest attack surface. Web applications take input from anyone on the internet, often talk to databases and other services, and hold valuable data. Verizon’s Data Breach Investigations Reports have found basic web application attacks behind a large share of breaches year after year. The Open Worldwide Application Security Project, OWASP, a non profit founded in 2001, publishes free guides, tools and the famous OWASP Top 10 list of the most critical web risks, first released in 2003. HTTPS, which wraps HTTP in TLS as you saw in the cryptography section, protects the traffic in transit. It does nothing about bugs in the application itself, and that is what this section is about.')}
-{src('RFC 9110 HTTP Semantics (2022), RFC 6265 HTTP State Management (2011) and the RFC 6265bis draft, RFC 6454 The Web Origin Concept (2011), WHATWG Fetch Standard (CORS), RFC 6797 HSTS (2012), RFC 7519 JSON Web Token and RFC 7518 JSON Web Algorithms (2015), RFC 8725 JWT Best Current Practices (2020), OWASP Top 10 2021 and 2025, OWASP Session Management, HTTP Headers and Authorization cheat sheets, MDN Web Docs, Tim McLean, Critical vulnerabilities in JSON Web Token libraries (2015).')}
-{safe('Test only your own applications or deliberately vulnerable practice apps such as OWASP Juice Shop or DVWA running on your own machine. Probing a real website without written permission is illegal even if you mean no harm.')}
+<h3>The bakery with the forgetful assistant</h3>
+<p>There is a bakery with a very friendly assistant who has one peculiarity. After every sentence she forgets who is standing in front of her. You say: &ldquo;Two rolls, please.&rdquo; She puts two rolls on the counter. You say: &ldquo;And a loaf of bread.&rdquo; She looks at you kindly: &ldquo;Good morning! What would you like?&rdquo;</p>
+<p>The web works like this. Your browser asks for a page, the server sends the page and forgets you. The next request is from a stranger for it. That was not an oversight. It was meant for looking up documents, and for this nobody has to be remembered.</p>
+<p>But then people wanted a shopping basket. So the assistant got a stack of slips. &ldquo;Here is slip 8f3a. Please show it to me each time.&rdquo; Behind her there is a shelf, and in compartment 8f3a there are your two rolls. She still forgets everybody. But she can read slips.</p>
 {wwh('A <b>web application</b> is a program that answers HTTP requests from browsers and other clients. <b>Web security</b> keeps its data and users safe from requests that are crafted to abuse it.',
      'Web apps face everyone on the internet, handle money and personal data, and are built quickly from many parts. Most breaches of organisations touch a web app or API somewhere.',
      'Protect the session (cookies with the right flags, short lived tokens), rely on the browser’s same origin policy, check authorisation on the server for every request, validate and encode all input and output, send security headers, and keep components updated.')}
+<p>These slips are called cookies, and they were invented in 1994. Practically everything in this chapter comes from this one small slip: who has it, who can see it, and who can write on it.</p>
 {table(['Piece', 'What it does', 'Security angle'], [
     ['HTTP request', 'Method, path, headers, optional body', 'Every part is attacker controlled input'],
     ['HTTP response', 'Status, headers, body', 'Headers can switch on browser defences'],
@@ -199,44 +201,83 @@ K.lesson('idea', 'How the web works, and why it is attacked so often', f'''
     ['Origin', 'Scheme + host + port', 'The same origin policy isolates sites from each other'],
     ['HTTPS (TLS)', 'Encrypts and authenticates the connection', 'Stops sniffing and tampering, not app bugs'],
     ['API (JSON over HTTP)', 'Machine to machine requests', 'Same bugs as pages, often less tested']])}
+<h3>Everything that comes from the customer</h3>
+<p>Look at the first row on the right. Every part of a request comes from outside: the address, the slip, the fields of the form, even the statement which browser it is. A good shop does not trust any of it. It does not have to think that everybody is a cheat. It is enough to know that somebody could be.</p>
+<p>And look at the fifth row. The encryption protects the way between the door and the counter. It does not help if somebody at the counter hands out the wrong things.</p>
+{safe('Test only your own applications or deliberately vulnerable practice apps such as OWASP Juice Shop or DVWA running on your own machine. Probing a real website without written permission is illegal even if you mean no harm.')}
+{src('RFC 9110 HTTP Semantics (2022), RFC 6265 HTTP State Management (2011) and the RFC 6265bis draft, RFC 6454 The Web Origin Concept (2011), WHATWG Fetch Standard (CORS), RFC 6797 HSTS (2012), RFC 7519 JSON Web Token and RFC 7518 JSON Web Algorithms (2015), RFC 8725 JWT Best Current Practices (2020), OWASP Top 10 2021 and 2025, OWASP Session Management, HTTP Headers and Authorization cheat sheets, MDN Web Docs, Tim McLean, Critical vulnerabilities in JSON Web Token libraries (2015).')}
 ''', kw=['web security', 'HTTP', 'stateless', 'cookie', 'same origin policy', 'HTTPS', 'OWASP', 'Tim Berners-Lee', 'Lou Montulli', 'web application', 'API'])
 
 K.lesson('sessions', 'Sessions and cookies: staying logged in safely', f'''
-{talk('After you log in, the server creates a session: a record of who you are, stored on the server and found by a long random session id. The id goes to the browser in a Set-Cookie header and comes back in every request. Anyone who learns the id is you, for as long as the session lasts, so protecting it is the core of web session security. In 2010 Eric Butler released Firesheep, a Firefox add on that let anyone on a café Wi-Fi click to take over other people’s Facebook and Twitter sessions, because those sites used HTTPS only for the login page and sent the session cookie in the clear afterwards. Within a few years the big sites moved to HTTPS everywhere. Three cookie flags block three different attacks. Secure tells the browser never to send the cookie over plain HTTP. HttpOnly hides the cookie from JavaScript, so a cross site scripting bug cannot simply read it. SameSite controls whether the cookie is sent on requests that start from another site: Strict never, Lax only on top level link clicks, and None always, which then requires Secure. Chrome made Lax the default in 2020. The cookie prefix __Host- adds a further guarantee that the cookie was set by this exact host over HTTPS. Good session handling also means making a new session id at login, to stop session fixation, expiring idle sessions, and deleting the session on the server at logout, not just in the browser.')}
+<h3>The cloakroom token</h3>
+<p>At the theatre you hand in your coat and get a small metal token with a number. After the performance you put the token on the counter, and you get the coat. Nobody asks for your name. Whoever has the token has the coat.</p>
+<p>It is just the same after you have logged in on a website. You showed your password once. From then on only the token counts, a long random number that your browser shows each time. Whoever has it is you.</p>
+<p>So there are three ways in which it can get into the wrong hands. Somebody sees it while you carry it across the foyer. Somebody reaches into your pocket. Or somebody brings you to put it on a counter that you did not mean to go to.</p>
 {viz('cycookie')}
-{run('cookie_audit')}
-{fxs(fx('Session id strength', 'bits = log<sub>2</sub>(number of possible ids)', '32 random hex characters: 32 &times; 4 = 128 bits. OWASP asks for at least 64 bits of entropy.', key=True),
-     fx('Time to guess any live session', 't = 2<sup>b</sup> / (guesses per second &times; live sessions)', '64 bits, 10<sup>9</sup> guesses per second, 10<sup>6</sup> sessions: about 5.1 hours. 128 bits: about 10<sup>10</sup> years.', key=True),
-     fx('Birthday collisions', 'P(any two ids equal) &asymp; n<sup>2</sup> / 2<sup>b+1</sup>', 'n = 2<sup>32</sup> ids of 64 bits: P &asymp; 0.5. Another reason to use 128 bits.'))}
+<h3>Three attacks, three small words</h3>
+<p>Begin with no protection and &ldquo;Sniffing&rdquo;. On open Wi-Fi the token travels past everybody in plain view. Then add <code>Secure</code>. The browser no longer sends it if the way is not encrypted. It is as if you only carried the token in a closed hand.</p>
+<p>Now keep <code>Secure</code> and choose the second attack. It does not help. Somebody has got a foreign script onto the genuine page, and it reaches into your pocket from inside. For this there is <code>HttpOnly</code>: the page itself can no longer see the token, only the browser can.</p>
+<p>At the third one a strange page sends you to the counter. <code>SameSite</code> says: the token only comes along if you set off from our own building.</p>
 {table(['Flag', 'Stops', 'Does not stop'], [
     ['Secure', 'Sniffing the cookie on plain HTTP', 'XSS, CSRF'],
     ['HttpOnly', 'Scripts reading document.cookie', 'XSS doing actions inside the page, CSRF'],
     ['SameSite=Lax or Strict', 'Most cross site request forgery', 'Attacks from the same site, XSS'],
     ['__Host- prefix', 'A subdomain or HTTP page overwriting the cookie', 'Theft once set'],
     ['Short expiry, logout on server', 'Long use of a stolen id', 'Use within the window']])}
+<h3>Read the third column</h3>
+<p>Each of the flags has one thing that it helps against and two that it does not. That is why you always see all three together. They cost nothing, three words in one line. And still they are missing on a surprising number of websites.</p>
+{run('cookie_audit')}
+<p>The program goes through four slips. The first has no protection at all, three complaints. The second and the third are fine. In the last one somebody remembered <code>Secure</code> and forgot the rest. That is the most common case in practice: it was half remembered.</p>
 {scene('Firesheep, October 2010', '<p>At the ToorCon conference in San Diego, Eric Butler showed a browser add on with a sidebar listing the people around him on the same open Wi-Fi, with their names and profile photos. Double click one, and you were logged in as them. Nothing about it was new to security experts, but it made the risk obvious to everyone. It spread quickly, and within a few years Facebook, Twitter and Google had moved to full time HTTPS.</p>')}
+<h3>How long does the number have to be</h3>
+<p>If the number on the token had only four digits, you could simply try out numbers at the counter until a coat comes. How long must it be? It depends on how fast somebody tries and on how many coats are hanging there, as each coat is a hit.</p>
+{fxs(fx('Session id strength', 'bits = log<sub>2</sub>(number of possible ids)', '32 random hex characters: 32 &times; 4 = 128 bits. OWASP asks for at least 64 bits of entropy.', key=True),
+     fx('Time to guess any live session', 't = 2<sup>b</sup> / (guesses per second &times; live sessions)', '64 bits, 10<sup>9</sup> guesses per second, 10<sup>6</sup> sessions: about 5.1 hours. 128 bits: about 10<sup>10</sup> years.', key=True),
+     fx('Birthday collisions', 'P(any two ids equal) &asymp; n<sup>2</sup> / 2<sup>b+1</sup>', 'n = 2<sup>32</sup> ids of 64 bits: P &asymp; 0.5. Another reason to use 128 bits.'))}
+<p>Look at the second formula. 64 bits sound enormous. But with a billion attempts a second and a million people logged in, one of them is hit after about 5 hours. With 128 bits it is about ten billion years. Twice the length does not mean twice the time. It means the time multiplied by itself.</p>
+<h3>Handing in the token</h3>
+<p>Whoever leaves the theatre gives the token back, and the hook is empty. On many websites &ldquo;Log out&rdquo; only means that the browser throws the token away. On the hook the coat is still hanging. If somebody had copied the number, he can still fetch it. Logging out has to happen on the server.</p>
 ''', kw=['session', 'session id', 'cookie flags', 'Secure', 'HttpOnly', 'SameSite', '__Host- prefix', 'session hijacking', 'session fixation', 'Firesheep', 'logout', 'entropy'])
 
 K.lesson('sop', 'The same origin policy and CORS', f'''
-{talk('Your browser is logged in to many sites at once: email, bank, work tools. Without a rule, any web page you visit could send a request to your bank, with your cookies, and read the answer. The same origin policy, introduced with JavaScript in Netscape Navigator 2.0 in 1995, is that rule. A script may only read responses from its own origin, where the origin is the scheme, host and port together. https://shop.example.com and http://shop.example.com are different origins, and so are shop.example.com and api.example.com. The policy restricts reading, not sending: a page can still submit a form or load an image from another site, which is why cross site request forgery is possible and why SameSite cookies were added. When a site really does want to share, for example a front end on one origin calling its own API on another, the server uses Cross Origin Resource Sharing, CORS. It replies with an Access-Control-Allow-Origin header naming the origins it trusts, and for unusual requests the browser first sends a preflight OPTIONS request to ask permission. CORS mistakes are common. Reflecting whatever Origin header arrives while also allowing credentials is the worst: it switches the protection off for every site on the internet.')}
+<h3>The cleaner with thirty keys</h3>
+<p>A cleaner looks after thirty flats and has a key to every one. The people trust him, and it works because of one rule: he never tells anybody in one flat what is in another. If the lady in number 5 asks: &ldquo;Tell me, what has the family in number 12 got lying on the kitchen table?&rdquo;, he says kindly: &ldquo;I cannot tell you that.&rdquo;</p>
+<p>Your browser is this cleaner. It is logged in to your email, your bank and your work at the same time. You open a page with a cake recipe. A small program on this page could now say to the browser: &ldquo;Fetch me the start page of the bank, please.&rdquo; The browser has the key. Without the rule it would do it.</p>
+<p>The rule is called the same origin policy. A script may only read what comes from its own flat.</p>
 {viz('cysop')}
+<h3>What counts as the same flat</h3>
+<p>Three things have to match: the way of getting there, the name, and the door. In the animation the page <code>shop.example.com</code> asks its own sister <code>api.example.com</code>. One word is different. Not the same flat.</p>
+<p>Try the last one, the address that begins with <code>shop.example.com</code> and then goes on. It is the best forgery, because we read from left to right. A browser reads the name from the right. What is written at the end counts.</p>
 {run('same_origin')}
 {fxs(fx('Origin', 'origin = (scheme, host, port)', 'Default ports: http 80, https 443. https://a.com and https://a.com:443 are the same origin.', key=True),
      fx('Same origin test', 'same(a, b) &hArr; scheme<sub>a</sub> = scheme<sub>b</sub> &and; host<sub>a</sub> = host<sub>b</sub> &and; port<sub>a</sub> = port<sub>b</sub>', 'All three, exactly. A look alike host such as shop.example.com.evil.io is a different site.', key=True))}
+<h3>Asking is allowed, only listening is not</h3>
+<p>This surprises almost everybody. The cleaner does not say: &ldquo;I am not going to number 12.&rdquo; He goes, rings the bell and passes on the message. He just does not tell you what was answered. For many things this is enough to do damage. If the message was &ldquo;Please transfer 100 euros&rdquo;, nobody needs to hear the answer. This has a chapter of its own, two chapters further on.</p>
+<h3>The slip on the fridge</h3>
+<p>Sometimes two flats want to share. Number 12 sticks a slip on the fridge: &ldquo;You may tell the lady in number 5 anything.&rdquo; The cleaner reads it and tells her. That is called CORS. Now turn on the reply header in the animation, and the same request goes through.</p>
 {table(['CORS response header', 'Meaning', 'Safe use'], [
     ['Access-Control-Allow-Origin: https://app.example.com', 'This origin may read the response', 'List exact trusted origins'],
     ['Access-Control-Allow-Origin: *', 'Anyone may read it', 'Only for truly public data, never with credentials'],
     ['Access-Control-Allow-Credentials: true', 'Cookies may be included', 'Only with an exact origin, never a reflected one'],
     ['Access-Control-Allow-Methods / -Headers', 'Answers a preflight', 'Allow only what the API needs']])}
+<p>Pay attention to who writes the slip. It is always the one whose things are being looked at. The commonest mistake is a slip that says: &ldquo;Whoever is asking just now may know everything.&rdquo; This happens if a program simply takes over the name of the one who is asking and writes it on the slip. The rule is still there, and it no longer protects anybody.</p>
 ''', kw=['same origin policy', 'origin', 'scheme host port', 'CORS', 'Access-Control-Allow-Origin', 'preflight', 'cross origin', 'CORS misconfiguration'])
 
 K.lesson('tokens', 'Tokens: JWTs, OAuth 2.0 and OpenID Connect', f'''
-{talk('Many modern apps, especially APIs and mobile apps, use tokens instead of server side sessions. The most common format is the JSON Web Token, standardised in RFC 7519 in 2015. A JWT has three parts, each base64url encoded and joined by dots: a header naming the signing algorithm, a payload of claims such as the user id, role and expiry time, and a signature. With HS256 the server signs with HMAC-SHA-256 and a secret key, the same HMAC you met in the hashing chapter. With RS256 or ES256 it signs with an RSA or elliptic curve private key, so other services can verify with only the public key. The payload is encoded, not encrypted, so anyone holding the token can read it. Never put secrets in it. The signature only stops changes. In 2015 Tim McLean showed that several JWT libraries trusted the header’s alg field: an attacker could set it to none and drop the signature, or switch RS256 to HS256 and sign with the public key as if it were an HMAC secret. The fix, now written into RFC 8725, is that the server decides which algorithm it accepts. Tokens cannot easily be revoked before they expire, so access tokens are kept short, often 5 to 15 minutes, with a refresh token to get new ones. OAuth 2.0, from 2012, is the framework behind "Sign in with Google": it lets one service get limited access to your account at another without your password. OpenID Connect, from 2014, adds a signed ID token on top of OAuth so the app learns who you are.')}
+<h3>The prescription</h3>
+<p>The doctor writes a prescription. On it there is your name, the medicine, a date and her signature. With it you can go to any pharmacy in the country. The pharmacist does not have to call the doctor. He looks at the signature and the date.</p>
+<p>Compare this with the cloakroom token. The token is worthless without the shelf behind it. Only this one cloakroom can do anything with it. The prescription carries everything on it. That is practical if there are a hundred pharmacies.</p>
+<p>And it has a disadvantage that you notice when something goes wrong. If a token is stolen, the cloakroom takes the coat off the hook. If a prescription is stolen, the doctor cannot call it back. She would have to ring every pharmacy. That is why prescriptions have a date, and why it should not be far away.</p>
 {viz('cyjwt')}
+<h3>Four prescriptions</h3>
+<p>The genuine one goes through. With the second somebody has made &ldquo;admin&rdquo; out of &ldquo;user&rdquo;. It is easy, the text is not secret. But the signature covers the text, and it does not fit any more. With the third somebody has written at the top &ldquo;No signature needed for this one&rdquo;. The pharmacist has decided for himself what he expects, and shakes his head. The fourth is genuine and a minute too old.</p>
 {run('jwt_hs256')}
+<p>Look at the last line of the output. The contents are there in plain text, without any key. The signature protects against changing, not against reading. Your illness should not be written on the envelope.</p>
 {fxs(fx('HS256 signature', 'sig = HMAC-SHA-256(key, base64url(header) + "." + base64url(payload))', 'Verify by recomputing and comparing in constant time with hmac.compare_digest.', key=True),
      fx('Base64url length', 'chars = &lceil;4n / 3&rceil; (no padding)', 'A 32 byte HMAC tag becomes 43 characters.', key=True),
      fx('Guessing a weak HS256 key', 't = (alphabet size)<sup>length</sup> / guesses per second', '6 lower case letters at 10<sup>8</sup> HMACs per second: 26<sup>6</sup>/10<sup>8</sup> &asymp; 3.1 s. RFC 7518 requires a key of at least 256 bits.'))}
+<h3>A signature needs a real pen</h3>
+<p>In the third formula there is a warning. If the secret with which it is signed is a short word of six letters, it can be found in 3 seconds. Then anybody can write prescriptions. This happens more often than you think, because <code>secret</code> was in the example that somebody copied.</p>
 {versus('Sessions or tokens', ['', 'Server session + cookie', 'JWT access token'], [
     ['Where state lives', 'Server database or cache', 'Inside the signed token'],
     ['Revoke at once', 'Easy: delete the session', 'Hard: wait for expiry or keep a deny list'],
@@ -244,12 +285,14 @@ K.lesson('tokens', 'Tokens: JWTs, OAuth 2.0 and OpenID Connect', f'''
     ['Main risks', 'Stolen cookie, CSRF', 'Stolen token, alg confusion, weak keys, long lifetimes'],
     ['Good default for', 'Classic web apps', 'APIs between services, mobile apps']],
     'For a normal website, a server session in a Secure, HttpOnly, SameSite cookie is simpler and easier to revoke. Use JWTs where many services must verify identity without a shared store.')}
+<h3>Which one should you take</h3>
+<p>For a normal website, the token from the cloakroom. It is older, it sounds less modern, and you can take the coat off the hook at any time. Take the prescription if many different counters have to understand it. A lot of people choose it because it is in every tutorial, and then build a list of prescriptions that have been called back next to it. Then they have a cloakroom again, only a more complicated one.</p>
 ''', kw=['JWT', 'JSON Web Token', 'HS256', 'RS256', 'alg none', 'algorithm confusion', 'RFC 7519', 'RFC 8725', 'refresh token', 'OAuth 2.0', 'OpenID Connect', 'bearer token', 'base64url'])
 
 K.lesson('owasp', 'The OWASP Top 10', f'''
-{talk('The OWASP Top 10 is the best known list in application security. OWASP builds it from data contributed by testing companies and from a survey of practitioners, and it is used as a training syllabus, a checklist and a requirement in standards such as PCI DSS for card payments. The 2021 edition put broken access control at number one: in tested apps, some form of it showed up more than any other weakness. Broken access control means a logged in user can do or see things they should not, such as changing the invoice number in a URL to read someone else’s invoice. This kind is called an insecure direct object reference, or IDOR. In 2019 First American Financial exposed about 885 million mortgage documents this way, and in 2022 the Australian telecom Optus lost data on about 9.8 million customers through an exposed API that took sequential ids. The fix is simple to state and easy to forget: check, on the server, for every request, that this user may access this object. The 2025 edition keeps broken access control at the top, moves security misconfiguration to second, and adds two new categories: software supply chain failures, which grew out of vulnerable and outdated components, and mishandling of exceptional conditions, such as code that fails open when an error occurs. Server side request forgery, which had its own place in 2021, is now part of broken access control. Many items on the list get their own lessons in the next two chapters: injection, cross site scripting and request forgery.')}
-{run('idor')}
-{run('headers_audit')}
+<h3>The driving instructor&rsquo;s list</h3>
+<p>A driving instructor has a list on his wall: the ten mistakes through which most people fail the test. In first place there is not &ldquo;drove through a red light&rdquo;. It is &ldquo;did not look over their shoulder&rdquo;. It is such a small thing, and everybody knows it, and still it is at the top every year.</p>
+<p>For websites there is such a list too. It has been made every few years since 2003, from the results of many thousands of tests. In first place there is something just as small: nobody looked whether this person is allowed to do this.</p>
 {table(['2025', 'Category', 'In 2021', 'Typical fix'], [
     ['A01', 'Broken Access Control (now includes SSRF)', 'A01, and A10 SSRF', 'Deny by default, check ownership on the server for every request'],
     ['A02', 'Security Misconfiguration', 'A05', 'Hardened defaults, no debug pages, security headers, automated checks'],
@@ -261,6 +304,17 @@ K.lesson('owasp', 'The OWASP Top 10', f'''
     ['A08', 'Software or Data Integrity Failures', 'A08', 'Signed updates and artifacts, safe deserialisation'],
     ['A09', 'Security Logging and Alerting Failures', 'A09', 'Log security events centrally and alert on them'],
     ['A10', 'Mishandling of Exceptional Conditions', 'new', 'Fail closed, handle errors safely, no stack traces to users']])}
+<h3>At the dry cleaner&rsquo;s</h3>
+<p>You collect your jacket and say: &ldquo;Number 1001.&rdquo; You get it. Next time you say out of curiosity: &ldquo;Number 1002.&rdquo; The assistant gives you somebody else&rsquo;s suit. She did ask whether you are a customer. She did not ask whether it is your suit.</p>
+{run('idor')}
+<p>This is the whole mistake. alice is logged in, properly. She changes one digit in the address and sees bob&rsquo;s invoice for 12,000. In the repaired version it says &ldquo;not found&rdquo;. Notice the wording. Not &ldquo;forbidden&rdquo;, as that would give away that there is an invoice 1002.</p>
+<p>In 2019 hundreds of millions of documents about house purchases were open on the internet in this way, in a big company, for years. No tool was needed. Only the plus key.</p>
+<h3>The order in the list</h3>
+<p>Between 2021 and 2025 several things have moved. Bad configuration has gone up to second place. In third place there is now everything that you get from others and build in. And the last place is new: what happens if something goes wrong? Does the door fall shut then, or does it stay open?</p>
+{run('headers_audit')}
+<h3>Things a server says too much</h3>
+<p>The program looks at what a server says about itself along with each reply. Two protections are there, three are missing. And in two lines it says exactly which version it is, just like a house that has on its nameplate which model of lock is fitted. In the box you can read that this very version had a serious gap.</p>
+{note('The banner in the sample, Apache/2.4.49, is the version hit by CVE-2021-41773, a path traversal flaw that was exploited within days of disclosure in October 2021. Hiding the banner does not fix the bug, but it stops advertising it.')}
 {attack([
     ['Change an id in the URL or API call (IDOR)', 'Server side ownership check on every object, random ids as a second layer'],
     ['Read version banners to pick exploits', 'Remove Server and X-Powered-By details, patch anyway'],
@@ -268,21 +322,23 @@ K.lesson('owasp', 'The OWASP Top 10', f'''
     ['Inject script into pages', 'Output encoding plus a Content Security Policy'],
     ['Frame the site to trick clicks (clickjacking)', 'Content-Security-Policy frame-ancestors, or X-Frame-Options'],
     ['Abuse debug pages and default accounts', 'Hardened configuration, removed samples, automated config checks']])}
-{note('The banner in the sample, Apache/2.4.49, is the version hit by CVE-2021-41773, a path traversal flaw that was exploited within days of disclosure in October 2021. Hiding the banner does not fix the bug, but it stops advertising it.')}
 ''', kw=['OWASP Top 10', 'OWASP Top 10 2021', 'OWASP Top 10 2025', 'broken access control', 'IDOR', 'insecure direct object reference', 'security misconfiguration', 'supply chain failures', 'SSRF', 'security headers', 'HSTS', 'Content-Security-Policy', 'clickjacking', 'First American', 'Optus'])
 
 K.lesson('versus', 'Web defences compared', f'''
-{talk('Web defences are often confused because they sit close together. The same origin policy stops reading across sites, CORS relaxes it on purpose, SameSite stops cookies travelling with cross site requests, and a content security policy limits what scripts may run. Each answers a different question, and a secure site uses them together.')}
+<h3>Who asks which question</h3>
+<p>These five are easily mixed up, because all of them have to do with &ldquo;foreign pages&rdquo;. Go back to the house. The cleaner does not tell what is in other flats. The slip on the fridge allows it for one person. The token only comes along if you set off from our own building. The list at the entrance says which tradesmen may work here. And the last one says: in this house we only talk in closed rooms.</p>
 {versus('Which defence answers which question', ['', 'Same origin policy', 'CORS', 'SameSite cookies', 'CSP', 'HSTS'], [
     ['Question', 'Can a script read another site’s response', 'Which other origins may read mine', 'Does my cookie go on cross site requests', 'Which scripts and sources may run on my page', 'Must the browser always use HTTPS here'],
     ['Set by', 'The browser, always on', 'The server, response headers', 'The server, cookie attribute', 'The server, response header', 'The server, response header'],
     ['Stops', 'Cross site data theft', 'Nothing, it loosens the policy safely', 'Most CSRF', 'Much of XSS', 'SSL stripping and sniffing'],
     ['Common mistake', 'Thinking it stops sending', 'Reflecting any Origin with credentials', 'SameSite=None everywhere', 'Allowing unsafe-inline', 'Short max-age']],
     'Layer them: HTTPS with HSTS, careful CORS, Secure HttpOnly SameSite cookies, a strict CSP, and server side checks behind all of it.')}
+<p>Read the row &ldquo;Common mistake&rdquo; as a checklist for your own page. Each of them has already been made by somebody very good on a Friday afternoon.</p>
 ''', kw=['comparison', 'SOP versus CORS', 'SameSite', 'CSP', 'HSTS'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner looks for the padlock, logs out on shared computers and uses a password manager. A college student can read raw HTTP, explain the same origin policy, audit cookies and headers, and find an IDOR in a practice app. A professional tests web apps and APIs with tools such as Burp Suite and OWASP ZAP and writes secure code reviews. Researchers find new browser level attack classes, such as cross site leaks and request smuggling, and design new browser defences.')}
+<h3>From looking at a town to building it</h3>
+<p>At first you walk through a town and pay attention to where the streets lead. Later you notice where the cellar windows are open. Later still you know why the town was built like this. In the end somebody asks you where the next bridge should go.</p>
 {ladder(
     '<p>Check the address and the padlock, log out on shared devices, keep the browser updated, and use a password manager so that look alike sites get nothing.</p>',
     '<p>HTTP requests and responses, cookies and their flags, the same origin policy and CORS, JWT structure and verification, the OWASP Top 10, and IDOR.</p>',
@@ -291,9 +347,24 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Explain what a cookie and a session are.',
       'Audit sessions, origins, tokens and headers in code.',
       'Test real apps with permission and design defences in depth.')}
+<p>There is a way of practising that costs nothing. Open the developer tools in the browser on a page of your own, and look at the tab with the cookies. There is a column for each of the three flags.</p>
 ''', kw=['beginner', 'expert', 'Burp Suite', 'OWASP ZAP', 'ASVS', 'request smuggling', 'XS-Leaks'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the music school in Ghent</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Belgium a music school sends its invoices to the parents by link. Femke, whose daughter is learning the cello, opens hers and by mistake types a 7 instead of a 6 at the end of the address. She sees the invoice of a family she knows, with the address, the bank account and a note: &ldquo;Reduction because of unemployment&rdquo;.</p>
+<p>She closes the page and rings up. She does not try a second number, and she does not tell anybody else whose invoice it was. At the other end of the line there is Bram, who teaches the trumpet and built the page six years ago. For a moment he says nothing.</p>
+<p>He looks at it. One is logged in, that is checked. Whose invoice it is, nobody ever asked. He does the sum of what it would have meant: 1400 invoices, numbered one after the other. A small program that asks once a second would have had all of them after 23 minutes. And he looks in the log. For six years nobody did that. Two parents had mistyped, like Femke.</p>
+<p>The same evening he adds one line: does this invoice belong to the family that is logged in? If not, &ldquo;not found&rdquo;. While he is at it he looks for other places with a number in the address. There are four: reports, photos, the instrument loans and the sick notes. Two of them have the same gap.</p>
+<p>As a second layer he gives the invoices long random numbers instead of consecutive ones. His colleague asks whether that would not have been enough on its own. &ldquo;No,&rdquo; says Bram, &ldquo;links get passed on. The number only makes it harder to guess. The question makes it right.&rdquo;</p>
+<p>They write a letter to all the parents about what happened, although nobody was harmed. Two people complain. Eleven say thank you for the honesty.</p>
+<h3>A wrong belief: &ldquo;There is a padlock at the top, so the page is safe&rdquo;</h3>
+<p>The padlock says: nobody can listen in on the way, and the address at the top is right. This is a lot. But the invoice from Ghent was delivered with a padlock too, perfectly encrypted, to the wrong person.</p>
+<p>A fraudster also gets a padlock, free of charge and in two minutes, for <code>bank-example.login.test</code>. The padlock proves that you really are talking to this address. Whether this address is an honest one it cannot know.</p>
+<h3>What you should take with you</h3>
+<ul><li>The web forgets after each sentence. The token replaces the memory, and whoever has the token is you.</li><li>Three flags, three different attacks. You need all three.</li><li>The browser fetches things from anywhere, but it only tells a script what comes from its own flat.</li><li>Token from the cloakroom: easy to take back. Prescription: understood everywhere, hard to call back.</li><li>The most common mistake in the world: nobody asked &ldquo;Is this yours?&rdquo;</li><li>A padlock protects the way, not the counter.</li></ul>
+<p>Something for today: go to the settings of your email account and look for the list of devices that are logged in. Each of them has a token in its pocket. If there is a phone among them that you sold two years ago, take the coat off the hook.</p>
 {recap([
     '<b>The web</b>: stateless HTTP, cookies (1994) for memory, the same origin policy (1995) for isolation. HTTPS protects transport, not app logic.',
     '<b>Sessions</b>: a 128 bit random id in a cookie with Secure, HttpOnly and SameSite. New id at login, server side logout, idle expiry. Firesheep showed why.',

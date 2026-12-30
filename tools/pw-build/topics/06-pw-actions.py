@@ -584,31 +584,50 @@ CHECKS = table(['Action', 'Visible', 'Stable', 'Receives events', 'Enabled', 'Ed
 ])
 
 PARTS = [
-    part('auto', '⏳', 'Auto-waiting: no more sleeps', f'''
-<p>Pages are slow in many small ways. A button is disabled until a price loads, a cover hides the page while it gets ready, a panel slides in. Before every action, Playwright checks that the element is ready and waits until it is. You do not write any waiting code for this.</p>
-{viz('pwact')}
+    part('auto', '⏳', 'Auto-waiting: no more sleeps', '''
+<h3>The lift and the person who counts to ten</h3>
+<p>You press the button for the lift. Then you wait until the door opens, and you get in. That sounds so obvious that it seems silly to write it down.</p>
+<p>Now imagine somebody who does it differently. They press the button, close their eyes, count to ten and walk forwards. If the lift was quick, they stood there for seven seconds for no reason. If it was slow, they walk into the door. Then they think: &ldquo;I should count to twenty.&rdquo; Now they stand around even longer, and on the day when somebody on the fourth floor is loading furniture, they still walk into the door.</p>
+<p>For many years tests were written precisely like this. &ldquo;Wait three seconds, then click.&rdquo; Playwright keeps its eyes open.</p>
+''' + str(viz('pwact')) + '''
+<p>Try it. Tick &ldquo;Covered by a loading overlay&rdquo; and press click(). You can see how the first four checks turn green and the last one keeps trying, until the cover is gone after 1.5 seconds. Then the click follows at once. Now push the first slider to 6,000, so that the problem lasts longer than the timeout of 5,000. Now it gives up. And read in the box what it says when giving up: it names the check that didn&rsquo;t work. We&rsquo;ll need that in the next part.</p>
+<p>What are these five checks? The same ones that you make without noticing. Is the button there at all? Can I see it? Is it standing still? Is there anything in front of it? Is it switched on? Only when you can say yes to all five does your finger move.</p>
 [[auto]]
-<p>The checks depend on the action. This table comes from the Playwright documentation. Click, check and fill also make sure the element is not inert, which means not blocked by an open modal dialog.</p>
-{CHECKS}
+<p>Here are three buttons, and each has a different whim. The first is grey for one second, and a cover lies over it. The second only fetches something 1.2 seconds after the click. The third slides in from the side and doesn&rsquo;t want to be caught. In the test there isn&rsquo;t a single word about it. No waiting, no seconds. It says &ldquo;click&rdquo;, and that is that.</p>
+<p>And that is also the reason why it runs in three seconds. If you had put in a wait of three seconds in front of each step to be on the safe side, it would be ten, and it would still not be safe.</p>
+''' + str(CHECKS) + '''
+<p>Not every action needs all the checks. When you read something, it doesn&rsquo;t matter whether anything is lying in front of it. For typing the box has to be editable but it may wobble a bit. The table shows who asks for what. You don&rsquo;t have to know it by heart. It becomes useful when you wonder why a click is waiting and typing isn&rsquo;t.</p>
+<p>Look at the last row. Pressing single keys or putting in a file checks nothing at all. If you use these, you have to make sure yourself beforehand that the field is ready.</p>
 <div class="viz" data-viz="flow" data-k="click"></div>
-{tip('Think of a lift. You press the button and wait until the doors open. You do not stand there counting to ten first. Playwright waits for the doors, not for the clock.', 'life')}
+<p>Press Play to see a single click in slow motion. First the button is found. Then it is checked. Then the page is scrolled if it is further down. Only then does the mouse move there and press. Five things, and you write one word.</p>
+''' + str(tip('Think of a lift. You press the button and wait until the doors open. You do not stand there counting to ten first. Playwright waits for the doors, not for the clock.', 'life')) + '''
+<p class="key">Before each action Playwright checks whether the element is there, visible, still, uncovered and switched on, and it waits until that is so. That is why a test needs no fixed pauses.</p>
 ''', easy=True, kw=['auto-waiting', 'actionability', 'visible', 'stable', 'enabled', 'editable', 'flaky', 'sleep']),
 
-    part('calllog', '🧾', 'When waiting is not enough', f'''
-<p>Sometimes the element never becomes ready, because of a real bug or a wrong locator. Then the action fails with a <b>TimeoutError</b> after its timeout, and the message includes a call log of every check it tried.</p>
+    part('calllog', '🧾', 'When waiting is not enough', '''
+<h3>The note on the letter box</h3>
+<p>You come home, and there is a card from the parcel service on the letter box. &ldquo;10:12 rang the bell, nobody opened. 10:14 rang again. Neighbour not at home. Parcel taken back.&rdquo; You are annoyed, but you know exactly what happened. If it only said &ldquo;Delivery failed&rdquo;, you would have to phone and wait in a queue for half an hour.</p>
+<p>When Playwright doesn&rsquo;t get anywhere, it leaves such a card. It is called the call log.</p>
 [[calllog]]
-<p>Two options change the checks, and both are worth knowing even if you rarely use them.</p>
-{table(['Option', 'What it does', 'When to use it'], [
+<p>The test tries on purpose to buy something that is sold out. After two seconds it gives up. Now read the card from top to bottom. &ldquo;Waiting for the button Out of stock.&rdquo; Fine. &ldquo;Resolved to button disabled.&rdquo; So it has found it, the description was right. &ldquo;Attempting click action.&rdquo; It tried. &ldquo;Element is not enabled.&rdquo; There it is: the button is grey.</p>
+<p>From four lines you know what it was not. The address was right. The description was right. The button could be seen. Only it was switched off. So the question for the developer isn&rsquo;t &ldquo;Your page doesn&rsquo;t work, please have a look&rdquo;, but &ldquo;Why is this button grey here?&rdquo; That saves both of you an hour.</p>
+<p>There are three cards that you will see again and again. &ldquo;Waiting for…&rdquo; and nothing after it: your description doesn&rsquo;t fit anything. &ldquo;Resolved to… not visible&rdquo;: it is there but hidden, perhaps in a menu that is closed. &ldquo;Intercepts pointer events&rdquo;: something is lying in front of it, usually a cookie notice.</p>
+''' + str(table(['Option', 'What it does', 'When to use it'], [
     [by(java='setForce(true)', py='force=True', js='force: true'), 'skips the checks that are not essential, such as receives events', 'a custom widget that hides its real input under a styled label'],
     [by(java='setTrial(true)', py='trial=True', js='trial: true'), 'runs every check but does not click', 'to wait until something could be clicked, without clicking it'],
     [by(java='setTimeout(5000)', py='timeout=5000', js='timeout: 5000'), 'a different timeout for this one action', 'one action that is known to be slow'],
-])}
-{tip('Reaching for force is often a sign the test found the wrong element, or that a real user could not click it either. Read the call log first.', 'warn')}
+])) + '''
+<p>The first option is called force, and it means what it says. &ldquo;Leave the checks, click.&rdquo; There are cases in which that is right, for example with a pretty switch that has the real small box hidden underneath. But most of the time somebody has written it because the test was red and it was Friday afternoon. Then the test clicks on a button that lies under a cookie notice. The test is green, and no customer can buy anything.</p>
+<p>The second, trial, is the opposite and very polite. It checks everything and then doesn&rsquo;t click. &ldquo;Could I?&rdquo; &ldquo;Yes, you could.&rdquo; &ldquo;Thanks, that was all.&rdquo;</p>
+''' + str(tip('Reaching for force is often a sign the test found the wrong element, or that a real user could not click it either. Read the call log first.', 'warn')) + '''
+<p class="key">If a click fails, read the call log. It says what was looked for, what was found and which check didn&rsquo;t work. Force only hides the reason.</p>
 ''', kw=['TimeoutError', 'call log', 'force', 'trial', 'timeout']),
 
-    part('mouse', '🖱️', 'Clicking, hovering and focusing', f'''
-<p>A click can be more than a plain left click. All of these are options of the same <code>click</code> method.</p>
-{table(['You want', 'Code'], [
+    part('mouse', '🖱️', 'Clicking, hovering and focusing', '''
+<h3>What a hand can do</h3>
+<p>Look at your hand while it is holding the mouse. A short press. Two short ones. The right button. Holding a key on the keyboard and clicking at the same time. Or simply resting on something without pressing at all, until a small yellow note appears.</p>
+<p>A person does all of these without thinking about it. In a test there is a word for each.</p>
+''' + str(table(['You want', 'Code'], [
     ['a double click', by(java='dblclick()', py='dblclick()', js='dblclick()')],
     ['a right click', by(java='click(new Locator.ClickOptions().setButton(MouseButton.RIGHT))', py='click(button="right")', js="click({ button: 'right' })")],
     ['Shift and click', by(java='setModifiers(Arrays.asList(KeyboardModifier.SHIFT))', py='click(modifiers=["Shift"])', js="click({ modifiers: ['Shift'] })")],
@@ -616,52 +635,100 @@ PARTS = [
     ['a click at the top left corner', by(java='setPosition(0, 0)', py='position={"x": 0, "y": 0}', js='position: { x: 0, y: 0 }')],
     ['the mouse resting on it', by(java='hover()', py='hover()', js='hover()')],
     ['a tap on a touch screen', by(java='tap() with setHasTouch(true) on the context', py='tap() with has_touch=True on the context', js='tap() with hasTouch: true in use')],
-])}
+])) + '''
+<p>Most of them explain themselves. The fourth row is a nice little thing. On Windows you mark several files with the Control key, on a Mac with Command. If half of your team works on a Mac and the test server runs on Linux, a test with Control works for some and not for others. <code>ControlOrMeta</code> takes the one that fits.</p>
+<p>The last row only works if you have told the browser beforehand that it has a touch screen. You can&rsquo;t tap on a normal monitor.</p>
 [[hover]]
+<p>Resting the mouse is more important than you would think. Many menus only unfold when you move over them. In this test the mouse lies down on &ldquo;Help&rdquo;, and a small note comes up: &ldquo;We reply within two working days&rdquo;. Then it goes away again, and the note disappears.</p>
+<p>And then comes the part that most people leave out. The test uses the Tab key to get to the same place, quite without a mouse. The note has to appear there as well. For there are people who can&rsquo;t use a mouse, because their hand trembles or because they can&rsquo;t see it. On this page it works. On surprisingly many it doesn&rsquo;t. It is one line in your test, and you would be doing something good for people who never complain because they have simply got used to it.</p>
+<p class="key">Clicks can be double, right or with a key held down, and hover lets the mouse rest. Check with focus whether everything that shows on hover also works with the keyboard.</p>
 ''', easy=True, kw=['click', 'dblclick', 'right click', 'hover', 'focus', 'modifiers', 'tap', 'ControlOrMeta']),
 
-    part('keys', '⌨️', 'Typing and keys', f'''
-<p>Most of the time you only need <code>fill</code>. It clears the box and puts the new text in, like pasting. Use the slower ways only when the page reacts to single key presses.</p>
+    part('keys', '⌨️', 'Typing and keys', '''
+<h3>Pasting in or spelling out</h3>
+<p>You are filling in a form on paper. Either you stick on a label with your address, done. Or you write it letter by letter. The result is the same. But if somebody is standing next to you and reading along, there is a difference. &ldquo;K… O… ah, you live in Kortrijk!&rdquo; With the label they don&rsquo;t get to say anything until it is finished.</p>
+<p><code>fill</code> is the label. The whole text is in at once. For nine out of ten fields that is right, and it is quick.</p>
+<p>But some fields read along. After each letter they suggest something. Or they put in the blanks for you when you type a card number. For these you have to spell it out, and this is called <code>pressSequentially</code>.</p>
 [[keys]]
-{table(['Method', 'Sends', 'Use for'], [
+<p>Three things happen here. First &ldquo;desk&rdquo; with the label, and there is one card left. Then &ldquo;mug&rdquo; letter by letter, with a short pause of 50 thousandths of a second after each. And then something that everybody does twenty times a day: mark everything with Control and A, then delete. At the end there are 0 characters in it.</p>
+<p>At the very end there is a shortcut for the whole page. No field was selected, simply Control and K, and the search opens. Shortcuts like these are often forgotten in tests, since hardly anybody knows them. But those who do know them use them all day.</p>
+''' + str(table(['Method', 'Sends', 'Use for'], [
     ['fill(text)', 'the whole value at once', 'almost every text box'],
     ['pressSequentially(text)', 'one key event per character', 'auto complete, masks that format as you type'],
     ['press(key)', 'one key or a combination', 'Enter, Tab, Escape, ArrowDown, Control+A'],
     ['keyboard.press(key)', 'a key to whatever has focus', 'page shortcuts such as Control+K'],
     ['clear()', 'an empty value', 'emptying a box'],
-])}
-{tip('Old tutorials use type(). It was renamed pressSequentially in Playwright 1.38 and the old name is deprecated. If you see it in a code base, it does the same thing.', 'new')}
+])) + '''
+<p>If you are unsure, start with <code>fill</code>. If then the list of suggestions doesn&rsquo;t appear, take the slow one. The other way round, taking the slow one everywhere &ldquo;because it is more like a real person&rdquo;, costs a lot of time and gains nothing.</p>
+''' + str(tip('Old tutorials use type(). It was renamed pressSequentially in Playwright 1.38 and the old name is deprecated. If you see it in a code base, it does the same thing.', 'new')) + '''
+<p class="key">Use fill for nearly every field, it puts the text in at once. Only if the page reacts to each key do you type letter by letter with pressSequentially.</p>
 ''', kw=['fill', 'pressSequentially', 'type', 'press', 'keyboard', 'shortcut', 'clear']),
 
-    part('forms', '📝', 'Checkboxes, radio buttons, drop downs and dates', f'''
-<p>A form is a mix of controls. Each has its own method, and they all wait and check like click does.</p>
+    part('forms', '📝', 'Checkboxes, radio buttons, drop downs and dates', '''
+<h3>The form at the registration office</h3>
+<p>Whoever has moved house knows it: a form with boxes to tick, with circles of which you may only fill in one, with a list from which you have to choose, with a date that has to be written in a particular way. Each kind of field has its own rule. If you put a cross where a number should be, you get it back.</p>
+<p>On a web page there are the same kinds, and each has a word that suits it.</p>
 [[walkform]]
+<p>Go through it once. You will notice that there is not a single place in it where it says where a field is. It says &ldquo;the field with the label Topic&rdquo;, &ldquo;the circle with Happy&rdquo;. This is how you would read it out to somebody on the phone who is filling it in for you.</p>
 [[form]]
-{table(['Control', 'Method', 'Read it back'], [
+<p>Here everything is in one. A few places are worth looking at twice.</p>
+<p>The topic is chosen twice, once by the hidden value and once by the text that you can see. The last one counts, so in the end it says &ldquo;payment&rdquo;. The hidden one is better if the page exists in several languages. The visible one is better if you want to make sure that the customer sees the right thing.</p>
+<p><code>check</code> isn&rsquo;t the same as clicking. If the box already has a tick and you click on it, the tick is gone. <code>check</code> first looks, and if it is already ticked, it leaves it alone. &ldquo;Make sure that it is ticked&rdquo; is something different from &ldquo;press on it&rdquo;.</p>
+<p>The date is always written with the year first, 2026-10-01. On your screen it may say 01.10.2026 or 10/01/2026, depending on the country. This is only decoration. Inside it is always the same. In this way your test runs in Belgium and in the USA alike.</p>
+<p>And even the slider for the volume is simply filled in, with an 8. Nobody has to drag it with the mouse for that.</p>
+''' + str(table(['Control', 'Method', 'Read it back'], [
     ['text box, text area', 'fill', 'inputValue'],
     ['checkbox, radio button', 'check, uncheck, setChecked', 'isChecked or toBeChecked'],
     ['drop down (select)', 'selectOption by value, label or index, or a list for multi select', 'inputValue or toHaveValue'],
     ['date, time, color, range', 'fill with the standard format, such as 2026-10-01', 'inputValue'],
     ['file input', 'setInputFiles', 'the files list'],
-])}
+])) + '''
+<p>Then comes the most important line, the last one. &ldquo;Thanks Asha! Topic: payment, mood: happy, files: no files, newsletter: yes&rdquo;. The page repeats what has arrived. Because it is no use if you have filled everything in beautifully and half of it gets lost on the way. Always check at the end what the page has understood and not only what you have typed.</p>
+<p class="key">Each kind of field has its own method, such as fill, check or selectOption. Dates are always written as year, month, day. At the end check what the page has received.</p>
 ''', easy=True, kw=['check', 'uncheck', 'setChecked', 'selectOption', 'radio', 'checkbox', 'select', 'date', 'range', 'form']),
 
-    part('drag', '🧲', 'Drag and drop and the mouse', f'''
-<p>Kanban boards, sliders, sortable lists and file drop zones all need dragging. <code>dragTo</code> does it in one line. The mouse object gives you every step for widgets that need more control.</p>
+    part('drag', '🧲', 'Drag and drop and the mouse', '''
+<h3>Moving a magnet on the fridge</h3>
+<p>On many fridges there are magnets with the jobs of the week. Emptying the dishwasher hangs under &ldquo;To do&rdquo;, and when you have done it, you push it over to &ldquo;Done&rdquo;. Hold on tight, push, let go. If you lift your finger too early, it stops in the middle.</p>
+<p>On the screen it is the same. Press the mouse, move, let go.</p>
 [[drag]]
+<p>The first task is pushed over in one line, with <code>dragTo</code>. &ldquo;This one over there.&rdquo; In most cases that is enough.</p>
+<p>The second does it on foot. Mouse on the task. Press. Over to the other list. Then something strange: over to the same place once more. And let go. Why twice? Many pages only notice on the second movement that something is hovering above them. With a real hand this isn&rsquo;t a problem, because it makes hundreds of tiny movements. The test makes only one large one, and the page has just been asleep. The makers of Playwright recommend this second step themselves.</p>
+<p>At the end it isn&rsquo;t checked whether the mouse went the right way but whether the magnet is hanging where it should. &ldquo;Done lane&rdquo; has two, &ldquo;To do lane&rdquo; has none. This is a good rule for everything: not how the hand moved, but what has changed.</p>
+<p class="key">dragTo moves something in one step. If the page doesn&rsquo;t react to it, do it by hand with the mouse and move over the target twice. Then check where the thing has ended up.</p>
 ''', kw=['dragTo', 'drag and drop', 'mouse', 'mouse.down', 'mouse.up', 'mouse.move', 'kanban']),
 
-    part('wait', '🚫', 'Waiting without sleeping', f'''
-<p>Fixed waits such as {by(java='<code>page.waitForTimeout(3000)</code> or <code>Thread.sleep(3000)</code>', py='<code>page.wait_for_timeout(3000)</code> or <code>time.sleep(3)</code>', js='<code>page.waitForTimeout(3000)</code>')} are the most common reason for slow and flaky tests. When an action or a check is not enough, wait for the exact thing you need.</p>
+    part('wait', '🚫', 'Waiting without sleeping', '''
+<h3>The egg timer and the kettle</h3>
+<p>You can boil an egg by the clock, because an egg always takes about the same time. With a kettle nobody uses a clock. It makes &ldquo;click&rdquo;, and then it is ready, no matter whether you put in one cup or two litres.</p>
+<p>A web page is a kettle. And yet tests are full of egg timers. <span class="only-java"><code>page.waitForTimeout(3000)</code> or <code>Thread.sleep(3000)</code></span><span class="only-py"><code>page.wait_for_timeout(3000)</code> or <code>time.sleep(3)</code></span><span class="only-js only-ts"><code>page.waitForTimeout(3000)</code></span> means: stand around for three seconds, whatever is happening. It is the most frequent reason why tests are slow. And it is the most frequent reason too why they are sometimes red and sometimes green.</p>
+<p>Usually you need neither. The clicks wait by themselves, and so do the checks. But sometimes you want to wait for something that isn&rsquo;t a button.</p>
 [[wait]]
-{table(['Wait for', 'Method'], [
+<p>Three kinds of &ldquo;click&rdquo; can be heard here. In the first one the test listens to the server: when the list of products has come, go on. And here it is again, the rule with the raised hands: first listen, then open the page. In the second it waits until the words &ldquo;Loading products&rdquo; have disappeared. In the third it asks the page itself: &ldquo;Is the cover still there?&rdquo; and goes on when it says no.</p>
+''' + str(table(['Wait for', 'Method'], [
     ['an element to appear, hide or go away', by(java='locator.waitFor(new Locator.WaitForOptions().setState(...))', py='locator.wait_for(state=...)', js='locator.waitFor({ state })')],
     ['a new URL', by(java='page.waitForURL', py='page.wait_for_url', js='page.waitForURL')],
     ['a network response', by(java='page.waitForResponse(predicate, action)', py='with page.expect_response(...)', js='page.waitForResponse(...)')],
     ['anything the page can compute', by(java='page.waitForFunction', py='page.wait_for_function', js='page.waitForFunction')],
     ['a popup, download or dialog', by(java='page.waitForPopup and friends', py='with page.expect_popup() and friends', js="page.waitForEvent('popup')")],
-])}
-{tip('Many teams add a lint rule or a code review check that rejects waitForTimeout. A suite with 200 tests and a 2 second sleep in each spends almost 7 minutes doing nothing on every run.', 'pro')}
+])) + '''
+<p>You see: for everything that you could wait for there is a word. If you feel the wish to write in a number of seconds, then stop and finish this sentence: &ldquo;I&rsquo;m waiting until…&rdquo; Whatever comes after &ldquo;until&rdquo; is what you have to write down. If you can&rsquo;t finish the sentence, you don&rsquo;t yet know what you are waiting for. Find that out first.</p>
+''' + str(tip('Many teams add a lint rule or a code review check that rejects waitForTimeout. A suite with 200 tests and a 2 second sleep in each spends almost 7 minutes doing nothing on every run.', 'pro')) + '''
+<h3>A second example: the community sauna of Nauvo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Nauvo in Finland there is a sauna by the water that belongs to the whole village. You book the hours on a small page. Aino built it, and her nephew Eetu, who is still studying, wrote eleven tests for her.</p>
+<p>In winter they are green. In June they begin to be red, always different ones, never the same twice. Eetu knows what to do. He has put in pauses, two seconds here, three there. When something is red, he makes them longer. By July the eleven tests take six minutes, and on Saturday evenings four of them are red all the same.</p>
+<p>&ldquo;What are you waiting for there?&rdquo; asks Aino. &ldquo;For the page to be ready.&rdquo; &ldquo;And how do you notice that it is ready?&rdquo; He thinks. &ldquo;When the hours turn green.&rdquo; &ldquo;Then write that down.&rdquo;</p>
+<p>It takes them one afternoon. Each time Eetu reads out a pause, and Aino asks &ldquo;until what?&rdquo; Until the hours are green. Until &ldquo;Booked&rdquo; is there. Until the small wheel has gone. In five places he says: &ldquo;Actually, I don&rsquo;t know.&rdquo; There he simply takes it out, and nothing happens.</p>
+<p>In the evening the eleven tests take 38 seconds. One of them is red, and it stays red. On the card it says: &ldquo;Resolved to button Book, element is not enabled.&rdquo; The button is grey. Eetu would like to add <code>force</code>. &ldquo;Wait,&rdquo; says Aino, &ldquo;why is it grey?&rdquo;</p>
+<p>They look. The button only becomes active when you have scrolled the rules to the very end. On a large screen the rules fit on it completely. There is nothing to scroll, so the button stays grey for ever. Aino remembers the woman from Turku who had written three times that she couldn&rsquo;t book. She had answered: &ldquo;Please try another browser.&rdquo;</p>
+<p>Eetu&rsquo;s pauses had been standing in front of this mistake the whole summer. With every red test he had thought: the page is slow again.</p>
+<h3>A wrong belief: a longer pause makes a test safer</h3>
+<p>It feels like that, because after making it longer the test is green for a while. But the pause doesn&rsquo;t know what it is waiting for. On a good day it is too long, on a bad day too short, and you never know which day it is. And something worse: it hides real mistakes, since &ldquo;the page was slow&rdquo; always sounds plausible. If a test needs a pause, then somebody hasn&rsquo;t said yet what they are really waiting for.</p>
+<h3>What you should take with you</h3>
+<p>Playwright looks before it clicks, five times, and waits until all is well. If it doesn&rsquo;t work, it leaves a card on which the reason stands. Take <code>fill</code> for text, <code>check</code> for ticks, <code>selectOption</code> for lists, and write dates with the year first. What works with the mouse must also work with the keyboard. And replace every number of seconds with the end of the sentence &ldquo;I&rsquo;m waiting until…&rdquo;.</p>
+<p>Something for today: search a test project, your own or one on the internet, for the word sleep or timeout. For the first three places that you find, write down what is really being waited for there.</p>
+<p class="key">Never wait for a number of seconds, wait for something that can be named: an answer, a text, a condition. A fixed pause is too long on good days and too short on bad ones.</p>
 ''', kw=['waitForTimeout', 'sleep', 'waitFor', 'waitForResponse', 'waitForFunction', 'flaky']),
 ]
 

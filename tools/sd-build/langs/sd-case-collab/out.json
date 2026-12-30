@@ -1,0 +1,239 @@
+{
+"as:plan": {
+"go": {
+"sha": "f5bbadd2109361ad",
+"wants": [
+"[\"a: download\"]",
+"[\"a: delete here\",\"b: delete there\"]",
+"[\"n: upload\",\"m: download\"]",
+"[\"p: keep both\"]",
+"[\"p: upload\",\"q: download\"]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "ba39e77339ee36a8",
+"wants": [
+"{a: download}",
+"{a: delete here, b: delete there}",
+"{n: upload, m: download}",
+"{p: keep both}",
+"{p: upload, q: download}",
+"{}"
+],
+"run": true
+},
+"javascript": {
+"sha": "9e76bacee2ccc19d",
+"wants": [
+"{\"a\":\"download\"}",
+"{\"a\":\"delete here\",\"b\":\"delete there\"}",
+"{\"n\":\"upload\",\"m\":\"download\"}",
+"{\"p\":\"keep both\"}",
+"{\"p\":\"upload\",\"q\":\"download\"}",
+"{}"
+],
+"run": true
+},
+"rust": {
+"sha": "1d5a8c29b19c72f7",
+"wants": [
+"[\"a: download\"]",
+"[\"a: delete here\", \"b: delete there\"]",
+"[\"n: upload\", \"m: download\"]",
+"[\"p: keep both\"]",
+"[\"p: upload\", \"q: download\"]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "c16a0b208fcbe63a",
+"wants": [
+"{\"a\":\"download\"}",
+"{\"a\":\"delete here\",\"b\":\"delete there\"}",
+"{\"n\":\"upload\",\"m\":\"download\"}",
+"{\"p\":\"keep both\"}",
+"{\"p\":\"upload\",\"q\":\"download\"}",
+"{}"
+],
+"run": true
+}
+},
+"as:rewrite": {
+"go": {
+"sha": "e327f35fdfd8b083",
+"wants": [
+"[[9,3]]",
+"[[5,3]]",
+"[[6,3]]",
+"[[5,1],[7,2]]",
+"[[0,9],[1,1]]"
+],
+"run": true
+},
+"java": {
+"sha": "e84a0ddd864887ed",
+"wants": [
+"[(9, 3)]",
+"[(5, 3)]",
+"[(6, 3)]",
+"[(5, 1), (7, 2)]",
+"[(0, 9), (1, 1)]"
+],
+"run": true
+},
+"javascript": {
+"sha": "ac86ff6b94b9f518",
+"wants": [
+"[[9,3]]",
+"[[5,3]]",
+"[[6,3]]",
+"[[5,1],[7,2]]",
+"[[0,9],[1,1]]"
+],
+"run": true
+},
+"rust": {
+"sha": "2ad47e144efe9ab1",
+"wants": [
+"[(9, 3)]",
+"[(5, 3)]",
+"[(6, 3)]",
+"[(5, 1), (7, 2)]",
+"[(0, 9), (1, 1)]"
+],
+"run": true
+},
+"typescript": {
+"sha": "f88150415dcf7177",
+"wants": [
+"[[9,3]]",
+"[[5,3]]",
+"[[6,3]]",
+"[[5,1],[7,2]]",
+"[[0,9],[1,1]]"
+],
+"run": true
+}
+},
+"crdt": {
+"go": {
+"sha": "5aa1034a71386c89",
+"out": "asha sees  Hi dear you\nben sees   Hi, all \nall 120 orders of arrival give: [\"Hi, all dear \"]\nletters kept for 13 visible ones: 16",
+"run": false,
+"step": true
+},
+"java": {
+"sha": "cf0fd03849daa18c",
+"out": "asha sees  Hi dear you\nben sees   Hi, all \nall 120 orders of arrival give: [Hi, all dear ]\nletters kept for 13 visible ones: 16",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4e3f71a116c880e6",
+"out": "asha sees  Hi dear you\nben sees   Hi, all \nall 120 orders of arrival give: [ 'Hi, all dear ' ]\nletters kept for 13 visible ones: 16",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "297cadf20ea738c6",
+"out": "asha sees  Hi dear you\nben sees   Hi, all \nall 120 orders of arrival give: {\"Hi, all dear \"}\nletters kept for 13 visible ones: 16",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "658f6a7f0b44586b",
+"out": "asha sees  Hi dear you\nben sees   Hi, all \nall 120 orders of arrival give: [ 'Hi, all dear ' ]\nletters kept for 13 visible ones: 16",
+"run": true,
+"step": true
+}
+},
+"estimate": {
+"go": {
+"sha": "9b96fbcd597fdcdd",
+"out": "changes               600,000 per second\nas whole documents         60 GB per second\nas small changes           60 MB per second, 1,000 times less\ndocument servers          100 if one takes care of 20,000 open documents\nhistory                   1.0 TB per day, with an average of a fifth of the busy hour",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "6ff49935dea648f3",
+"out": "changes               600,000 per second\nas whole documents         60 GB per second\nas small changes           60 MB per second, 1,000 times less\ndocument servers          100 if one takes care of 20,000 open documents\nhistory                   1.0 TB per day, with an average of a fifth of the busy hour",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0c1bce3142fab847",
+"out": "changes               600,000 per second\nas whole documents         60 GB per second\nas small changes           60 MB per second, 1,000 times less\ndocument servers          100 if one takes care of 20,000 open documents\nhistory                   1.0 TB per day, with an average of a fifth of the busy hour",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "779e2e69feb72732",
+"out": "changes               600,000 per second\nas whole documents         60 GB per second\nas small changes           60 MB per second, 1,000 times less\ndocument servers          100 if one takes care of 20,000 open documents\nhistory                   1.0 TB per day, with an average of a fifth of the busy hour",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "fdff924f9956ce6c",
+"out": "changes               600,000 per second\nas whole documents         60 GB per second\nas small changes           60 MB per second, 1,000 times less\ndocument servers          100 if one takes care of 20,000 open documents\nhistory                   1.0 TB per day, with an average of a fifth of the busy hour",
+"run": true,
+"step": true
+}
+},
+"ot": {
+"go": {
+"sha": "c5cdd9265fac6f3a",
+"out": "121 pairs of changes\nscreens differ without rewriting: 98\nscreens differ with rewriting:    0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "eff200bb0c901d40",
+"out": "121 pairs of changes\nscreens differ without rewriting: 98\nscreens differ with rewriting:    0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "db3edef7932b3246",
+"out": "121 pairs of changes\nscreens differ without rewriting: 98\nscreens differ with rewriting:    0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "278ee61f4389e79d",
+"out": "121 pairs of changes\nscreens differ without rewriting: 98\nscreens differ with rewriting:    0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "bd338a114705536e",
+"out": "121 pairs of changes\nscreens differ without rewriting: 98\nscreens differ with rewriting:    0",
+"run": true,
+"step": true
+}
+},
+"sync": {
+"go": {
+"sha": "e90c7372ef6ab3be",
+"out": "the phone is in a tunnel, both edit\n  laptop: got 0 changes, 23 bytes, has up to 3\nthe phone comes out, and its first answer is lost\n  phone: sent p1, saved as 4, and the answer is lost\n  phone: got 1 changes, 46 bytes, has up to 5\n  laptop: got 2 changes, 61 bytes, has up to 5\n  same document: true and p1 is \"from the phone\"\n  changes stored: 5 for 5 edits\nold changes are thrown away, then the tablet wakes up\n  tablet: got the whole document, 99,939 bytes, has up to 5\n  same document: true"
+},
+"java": {
+"sha": "9228dc2df3fb2078",
+"out": "the phone is in a tunnel, both edit\n  laptop: got 0 changes, 23 bytes, has up to 3\nthe phone comes out, and its first answer is lost\n  phone: sent p1, saved as 4, and the answer is lost\n  phone: got 1 changes, 46 bytes, has up to 5\n  laptop: got 2 changes, 61 bytes, has up to 5\n  same document: true and p1 is \"from the phone\"\n  changes stored: 5 for 5 edits\nold changes are thrown away, then the tablet wakes up\n  tablet: got the whole document, 99,939 bytes, has up to 5\n  same document: true"
+},
+"javascript": {
+"sha": "0e171c71ef4e8964",
+"out": "the phone is in a tunnel, both edit\n  laptop: got 0 changes, 23 bytes, has up to 3\nthe phone comes out, and its first answer is lost\n  phone: sent p1, saved as 4, and the answer is lost\n  phone: got 1 changes, 46 bytes, has up to 5\n  laptop: got 2 changes, 61 bytes, has up to 5\n  same document: true and p1 is \"from the phone\"\n  changes stored: 5 for 5 edits\nold changes are thrown away, then the tablet wakes up\n  tablet: got the whole document, 99,939 bytes, has up to 5\n  same document: true"
+},
+"rust": {
+"sha": "247afa08bf73230f",
+"out": "the phone is in a tunnel, both edit\n  laptop: got 0 changes, 23 bytes, has up to 3\nthe phone comes out, and its first answer is lost\n  phone: sent p1, saved as 4, and the answer is lost\n  phone: got 1 changes, 46 bytes, has up to 5\n  laptop: got 2 changes, 61 bytes, has up to 5\n  same document: true and p1 is \"from the phone\"\n  changes stored: 5 for 5 edits\nold changes are thrown away, then the tablet wakes up\n  tablet: got the whole document, 99,939 bytes, has up to 5\n  same document: true"
+},
+"typescript": {
+"sha": "fbccb292222b8d5e",
+"out": "the phone is in a tunnel, both edit\n  laptop: got 0 changes, 23 bytes, has up to 3\nthe phone comes out, and its first answer is lost\n  phone: sent p1, saved as 4, and the answer is lost\n  phone: got 1 changes, 46 bytes, has up to 5\n  laptop: got 2 changes, 61 bytes, has up to 5\n  same document: true and p1 is \"from the phone\"\n  changes stored: 5 for 5 edits\nold changes are thrown away, then the tablet wakes up\n  tablet: got the whole document, 99,939 bytes, has up to 5\n  same document: true"
+}
+}
+}

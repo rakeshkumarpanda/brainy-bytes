@@ -1,0 +1,48 @@
+//== java
+var result = new ArrayList<Row>();
+@from for (var c : customers) {
+@found     boolean found = false;
+@join     for (var o : orders)
+@on         if (o.customerId() == c.id()) {
+@sel             result.add(new Row(c.name(), o.id())); found = true;
+@on         }
+@none     if (leftJoin && !found)
+@null         result.add(new Row(c.name(), null));
+}
+//== typescript
+const result: [string, number | null][] = [];
+@from for (const c of customers) {
+@found   let found = false;
+@join   for (const o of orders)
+@on     if (o.customerId === c.id) {
+@sel       result.push([c.name, o.id]); found = true;
+@on     }
+@none   if (leftJoin && !found)
+@null     result.push([c.name, null]);
+}
+//== go
+var result []Row
+@from for _, c := range customers {
+@found 	found := false
+@join 	for _, o := range orders {
+@on 		if o.CustomerID == c.ID {
+@sel 			result = append(result, Row{c.Name, &o.ID}); found = true
+@on 		}
+@join 	}
+@none 	if leftJoin && !found {
+@null 		result = append(result, Row{c.Name, nil})
+@none 	}
+}
+//== rust
+let mut result: Vec<(&str, Option<u32>)> = vec![];
+@from for c in &customers {
+@found     let mut found = false;
+@join     for o in &orders {
+@on         if o.customer_id == c.id {
+@sel             result.push((&c.name, Some(o.id))); found = true;
+@on         }
+@join     }
+@none     if left_join && !found {
+@null         result.push((&c.name, None));
+@none     }
+}

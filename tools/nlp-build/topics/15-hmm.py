@@ -73,49 +73,66 @@ print("B:", {t + ":" + w: round(c / tagc[t], 2) for (t, w), c in sorted(emit.ite
 ''')
 
 K.lesson('fsa', 'Finite state automata', f'''
-<p>Before probabilities come in, here is the machine underneath. A finite state automaton (FSA) reads a string one symbol at a time. It sits in one state, follows the arrow labelled with the symbol it reads, and at the end it says yes or no. Lift buttons, vending machines and traffic lights all work this way: a small set of situations and fixed rules for moving between them.</p>
+<h3>The ticket barrier in the underground</h3>
+<p>You are standing in front of a barrier. It is closed. You put in your ticket. It opens. You go through. It closes. If you push without a ticket, nothing happens. If you put in a second ticket although it is open, it swallows it, and it is still open.</p>
+<p>This machine knows only two situations, open and closed. For each situation it is fixed what happens when somebody does something. It doesn&rsquo;t know who you are. It doesn&rsquo;t know how many people have been through today. It only knows what situation it is in. And that is enough.</p>
+<p>Such a thing is called a finite automaton. Lifts, drinks machines, washing machines and traffic lights are built like this. And for language it is the frame on which we will hang the chances in the next lesson.</p>
 {fxs(fx('The FSA five tuple', '(<i>Q</i>, Σ, <i>q</i>₀, δ, <i>F</i>)', '<i>Q</i> is the set of states, Σ the alphabet of symbols, <i>q</i>₀ the start state, δ the transition function (state, symbol) → state, and <i>F</i> the final states, drawn as double circles.', key=True))}
-<p>The slide machine has Q = {{q0, q1, q2, q3}}, Σ = {{c, a, t, r}}, F = {{q3}} and four arrows: q0 c q1, q1 a q2, q2 t q3 and q2 r q3. A string is accepted only if two things hold: every symbol has an arrow to follow, and the machine ends in a final state.</p>
+<p>Five things are needed. The situations, called states. The signs that it can read. The situation at the beginning. The rules for which sign leads from where to where. And the situations in which it is satisfied at the end.</p>
+<p>The machine from the lecture has four states and reads letters. With c it goes on, then with a, then with t or r.</p>
 {viz('fsa')}
+<p>Play &ldquo;cat&rdquo;. It walks along three arrows and arrives at the double circle. Double means satisfied. Then take &ldquo;ca&rdquo;. It comes to a stop in the middle. No letter was wrong, but it isn&rsquo;t finished. This counts as no. Then &ldquo;cut&rdquo;. After the c it is waiting for an a, and a u comes. There is no arrow for that. It is stuck.</p>
 {table(['Input', 'Path', 'Result', 'Reason'], [
     ['cat', 'q0 → q1 → q2 → q3', 'accept', 'ends in q3, a final state'],
     ['car', 'q0 → q1 → q2 → q3', 'accept', 'the arrow q2 r q3 exists'],
     ['ca', 'q0 → q1 → q2', 'reject', 'q2 is not final'],
     ['cut', 'q0 → q1, stuck', 'reject', 'q1 has no arrow for u'],
     ['cart', 'q0 → … → q3, stuck', 'reject', 'q3 has no arrow for t']])}
-<h3>Sheep talk</h3>
-<p>The second slide machine accepts baa!, baaa!, baaaa! and so on: b, then at least two a\'s, then !. A self loop on q3 eats any number of extra a\'s. The regular expression is /baa+!/. Kleene\'s theorem says every regular expression has an equivalent FSA and the other way round.</p>
+<p>There are two ways of failing. Either there is no arrow, or the text is over too soon. The last row is a third case that people like to forget. &ldquo;Cart&rdquo; gets to the double circle, but there is still a letter left over. So no. It must have read everything and be satisfied at the very moment when nothing more comes.</p>
+<h3>What sheep say</h3>
+<p>The second machine from the lecture understands sheep. A b, then at least two a, then an exclamation mark. Baa! Baaaa! But not ba!. One a is too few for a sheep. The trick is an arrow that leads from a state back to itself. However many a come, it goes round in a circle.</p>
 {deep('Why is the loop on q3 and not on q2?', '<p>A student asked this. Many machines accept the same language. A loop on any state reached after the first two a\'s gives /baa+!/. A loop on q1 would be wrong, since it would let "ba!" through with only one a. For every regular language there is one smallest deterministic machine, the minimal DFA.</p>')}
+<p>Somebody asked why the loop is at this particular place. Think of what the machine has to remember. It has no counter. Everything it knows is in which state it is. In the third it knows: I have had two. From there on it no longer matters how many more come. If the loop were earlier, it would no longer know whether it had already had two.</p>
+<p>Where do you find such machines around language? In every search box that allows a star. In the program that checks whether something is a valid email address. In the splitting of words from chapter 2.1. They are very fast because they never go back and never have to think about anything. For each letter they take one step, and at the end they know. If a task can be solved with such a machine, you shouldn&rsquo;t take anything bigger for it.</p>
 {code('fsa')}
+<p>In the program there is no more to it than a list of arrows. From where, which letter, where to. If there is no entry, it is out. In the last output it even says why.</p>
 {note('How does this help with language? Finite state machines run tokenisers, regular expression taggers, spelling checkers and morphology (leaves maps to leaf + N + PL). Put probabilities on the arrows and you get a Markov chain, the n-gram model of step 4. Let each state also emit a word and you get the HMM.', 'tip')}
 ''', kw=['finite state automaton', 'FSA', 'five tuple', 'states', 'transition function', 'final state', 'accept', 'reject', 'sheep talk', 'regular expression', 'Kleene'])
 
 K.lesson('hmm', 'The hidden Markov model', f'''
-<p>In tagging we see the words but not the tags. A hidden Markov model (HMM) explains the words with a hidden walk over tags. Picture a person in another room who flips between moods you cannot see, and each mood makes them shout certain words. You hear only the words and must guess the moods.</p>
+<h3>The mood behind the door</h3>
+<p>Your sister is in the next room with the door closed. You can&rsquo;t see her, but you can hear her. First she hums. Then she slams a drawer. Then she hums again. You would say: happy, annoyed, happy. You never saw the mood itself. You worked it out from the sounds.</p>
+<p>In doing so you used two things that you know about her. The first: which sounds belong to which mood. When she is happy, she hums a lot and seldom slams drawers. The second: how her moods follow each other. She doesn&rsquo;t switch every few seconds. If she was happy just now, she probably still is.</p>
+<p>This is a hidden Markov model. The moods are hidden, and they follow one another according to fixed chances. Each mood brings out something that you can hear.</p>
+<p>With labels it is just the same. The labels are hidden. After an article there often comes a thing, hardly ever a verb. And each label brings out words. A noun likes to say &ldquo;student&rdquo; or &ldquo;dog&rdquo;, never &ldquo;the&rdquo;.</p>
 {fxs(
     fx('The HMM five tuple', '(<i>Q</i>, <i>A</i>, <i>O</i>, <i>B</i>, π)', '<i>Q</i> the tag states, <i>A</i> the transition table P(tag | previous tag), <i>O</i> the vocabulary of words, <i>B</i> the emission table P(word | tag), π the start probabilities.', key=True),
     fx('Joint probability of words and tags', 'P(<i>W</i>, <i>T</i>) = π(<i>t</i>₁) <i>b</i><sub><i>t</i>₁</sub>(<i>w</i>₁) ∏<sub><i>i</i>=2</sub><sup><i>n</i></sup> <i>a</i><sub><i>t</i><sub><i>i</i>−1</sub><i>t<sub>i</sub></i></sub> <i>b</i><sub><i>t<sub>i</sub></i></sub>(<i>w<sub>i</sub></i>)', 'One start, n emissions and n − 1 transitions: 2n factors in all. "We multiply the transition probability with the emission probability" at every position.', key=True))}
+<p>Again five things. The labels. The table that says how one label leads to the next, A. The words. The table that says which label says which word, B. And the chances for the beginning, π.</p>
+<p>The second line is the formula for the whole chapter. Walk along the sentence from left to right. At each word you multiply twice: how likely is this step from the last label, and how likely is it that this label says this word. That is all.</p>
 {steps('The two assumptions that make the formula short', [
     'Markov assumption: a tag depends only on the tag before it. P(t<sub>i</sub> | t<sub>1</sub> … t<sub>i−1</sub>) ≈ P(t<sub>i</sub> | t<sub>i−1</sub>).',
     'Output independence: a word depends only on its own tag. P(w<sub>i</sub> | all tags and other words) ≈ P(w<sub>i</sub> | t<sub>i</sub>).',
     'Start from the exact chain rule P(W, T) = P(T) P(W | T).',
     'The first assumption turns P(T) into π(t₁) × a product of tag bigrams.',
     'The second turns P(W | T) into a product of emissions b<sub>t<sub>i</sub></sub>(w<sub>i</sub>). Multiply the two and regroup position by position.'])}
-<h3>British Left Waffles written out</h3>
-<p>For the reading N N V P N N the twelve factors are:</p>
-<p>{eq('P(N) P(British | N) · P(N | N) P(Left | N) · P(V | N) P(Waffles | V) · P(P | V) P(on | P) · P(N | P) P(Falkland | N) · P(N | N) P(Islands | N)')}</p>
-<p>A tag bigram alone would miss the words. A word bigram alone would miss the tags. The HMM multiplies both because it scores words and tags together.</p>
-<h3>Two kinds of machine</h3>
+<p>Why do people simplify at all? Without it you would have to know for every word how likely it is after everything that has gone before, all the labels and all the words. For this you would need a book that is thicker than all the books in the world. With the simplification two tables are enough. With 45 labels the first has 45 times 45 fields, about two thousand. A person can look at that.</p>
+<p>Two things have been simplified, and both are obviously not quite true. First: a label depends only on the one before it. As if your sister&rsquo;s mood depended only on the last minute and not on the fact that it is her birthday. Second: a word depends only on its own label. As if a noun said &ldquo;Francisco&rdquo; equally often whether the word before it was &ldquo;San&rdquo; or &ldquo;drink&rdquo;. It is astonishing how far you get with it in spite of that.</p>
+<h3>Written out once in full</h3>
+<p>The headline with the waffles has six words. So there are twelve factors, six for the steps and six for the words.</p>
+{eq('P(N) P(British | N) · P(N | N) P(Left | N) · P(V | N) P(Waffles | V) · P(P | V) P(on | P) · P(N | P) P(Falkland | N) · P(N | N) P(Islands | N)')}
+<p>Read it in pairs. Is N a good beginning, and does an N say &ldquo;British&rdquo;? Does an N come after an N, and does it say &ldquo;Left&rdquo;? And so on. If you only had the first of each pair, you would know what usual rows of labels look like, but you wouldn&rsquo;t have looked at the sentence. If you only had the second, you would know what each word usually is, but not that the neighbours have to go together. That was the address book from the last chapter.</p>
 {table(['Machine', 'Output is attached to', 'In the HMM'], [
     ['Mealy', 'each arrow (transition)', 'not used'],
     ['Moore', 'each state', 'yes: a tag state emits a word']])}
-<p>The two are equally powerful. The professor\'s summary: an HMM is essentially the finite state automaton with probabilities, a probabilistic Moore machine. It starts in state i with probability π<sub>i</sub>, moves from i to j with P(j | i) and emits word o from state j with P(o | j).</p>
+<p>With the ticket barrier nothing came out. When automata do say something, there are two ways of building them. Either it says something while it is changing from one state to another, or it says something while it is in a state. Ours is the second kind. The mood makes the sound, not the change of mood.</p>
 {note('Do not confuse an HMM with a bigram word model. In the bigram model the thing you condition on, the previous word, is visible. In the HMM it is a hidden tag, so to find tags you must search (Viterbi) or sum (forward) over them.', 'warn')}
 ''', kw=['hidden Markov model', 'HMM', 'five tuple', 'transition', 'emission', 'start probability', 'Markov assumption', 'output independence', 'joint probability', 'Mealy', 'Moore'])
 
 K.lesson('valid', 'Is this HMM valid?', f'''
-<p>Two rules, checked row by row. Every state\'s outgoing transitions sum to 1. Every state\'s emissions sum to 1. The start probabilities sum to 1 as well.</p>
-<p>The slide HMM has two tags, A (adjective) and N (noun), and four words: crazy, killer, clown and problem.</p>
+<h3>Does the cake add up</h3>
+<p>Somebody cuts a cake and tells you: half for Anna, a third for Ben, a quarter for Carla. You add it up and get more than a whole cake. Somebody has made a mistake, and you know that before anybody has got a plate.</p>
+<p>It is the same with the tables. From each state there has to be a way on, and all the chances together must make one whole cake. And whenever a label opens its mouth, some word has to come out. Those chances too must add up to 1. If this is right in every row, the model is valid.</p>
 {table(['', 'to A', 'to N', 'Sum'], [
     ['π (start)', '1/2', '1/2', '1'],
     ['from A', '1/3', '2/3', '1'],
@@ -123,23 +140,32 @@ K.lesson('valid', 'Is this HMM valid?', f'''
 {table(['Emits', 'crazy', 'killer', 'clown', 'problem', 'Sum'], [
     ['A', '1', '0', '0', '0', '1'],
     ['N', '0', '1/3', '1/3', '1/3', '1']])}
+<p>In class everybody had to check this with a small model. Two labels, adjective and noun. Four words that nobody will forget: crazy, killer, clown, problem.</p>
 {steps('The class exercise, one line at a time', [
     'From A: 1/3 + 2/3 = 1.',
     'From N: 1/10 + 9/10 = 1.',
     'A emits only crazy, with probability 1. So b<sub>A</sub>(killer) = 0, "not because killer is a noun, but because A already spends all its probability on crazy".',
     'N emits killer, clown and problem at 1/3 each, which is 1. So b<sub>N</sub>(crazy) = 0.',
     'Start: 1/2 + 1/2 = 1. Every row sums to 1, so the HMM is valid.'])}
+<p>The fourth line needs a second look. Why can&rsquo;t the A say &ldquo;killer&rdquo;? You might answer: because killer is a noun. But the model doesn&rsquo;t know that. It is only a table. The A has given the entire cake to &ldquo;crazy&rdquo;. There is nothing left for the others. That is a different reason, and in the exam it is the right one.</p>
 {code('valid')}
+<p>The program does the adding up with fractions instead of decimals. Otherwise 1/10 and 9/10 would sometimes give 0.9999999, and you would look for a mistake that isn&rsquo;t there.</p>
 {note('Exam questions often hide one cell. Fill it with 1 minus the rest of its row (problem G2). The rows are what sum to 1, never the columns: P(N | A) + P(N | N) = 2/3 + 9/10 is not 1 and does not need to be.', 'exam')}
+<p>This note says something that gives you points. If one field in the table is hidden, you can work it out: one minus the rest of the row. And always go across, never down. Each row is its own cake. If you add up two pieces from two different cakes, it doesn&rsquo;t mean anything.</p>
 ''', kw=['valid HMM', 'rows sum to one', 'killer clown', 'crazy', 'missing cell', 'stochastic matrix'])
 
 K.lesson('train', 'Training an HMM is counting', f'''
-<p>Give the model sentences with their correct tags, and it fills three look up tables using the same maximum likelihood counting as the n-grams of step 4.</p>
+<h3>The birdwatcher with three lists</h3>
+<p>Somebody has been watching the bird table every morning for a year. They keep three lists. Which bird comes first in the morning? Which comes after which? And what does each one eat? After a year they can tell you: robins usually come first. After the robin there is often a tit. Tits take sunflower seeds nine times out of ten.</p>
+<p>They didn&rsquo;t have to calculate anything complicated. Making strokes and dividing at the end was enough.</p>
+<p>An HMM is trained in the same way. Somebody gives you sentences on which the labels are already stuck, and you keep three lists.</p>
 {fxs(
     fx('Start', 'π(<i>t</i>) = ' + frac('C(sentences starting with <i>t</i>)', 'number of sentences'), ''),
     fx('Transition', '<i>a</i>(<i>t</i> → <i>u</i>) = ' + frac('C(<i>t u</i>)', 'C(<i>t</i> followed by any tag)'), 'The tag bigram MLE.', key=True),
     fx('Emission', '<i>b</i>(<i>w</i> | <i>t</i>) = ' + frac('C(<i>w</i> tagged <i>t</i>)', 'C(<i>t</i>)'), 'A unigram model of words for each tag.', key=True))}
+<p>With which label do sentences begin? Which label comes after which? And which word does each label say? This is the innkeeper&rsquo;s tip book from chapter 4.1. Only there it was words after words, and here it is labels after labels.</p>
 {viz('hmmtrain')}
+<p>In the animation there are five small sentences. Look at the counts first, then switch to the probabilities. Each row is divided by its own sum. Then add &ldquo;fish/N fish/N&rdquo; at the bottom. Up to now an N had never followed an N, and in this field there was a 0. Now something is there, and the others in the row have had to give up a little.</p>
 {steps('Problem G5 by hand', [
     'Corpus: they/N can/M fish/V · they/N fish/V · fish/N can/M swim/V · they/N can/V fish/N · swim/V.',
     'Start tags: N four times, V once. π = (N 4/5, V 1/5).',
@@ -147,26 +173,49 @@ K.lesson('train', 'Training an HMM is counting', f'''
     'Emissions: N is they 3 and fish 2 (5 in all), M is can 2, V is fish 2, swim 2 and can 1 (5 in all).',
     'b<sub>N</sub>: they 3/5, fish 2/5. b<sub>M</sub>(can) = 1. b<sub>V</sub>: fish 2/5, swim 2/5, can 1/5.',
     'Read the zeros: N never followed N, so "fish fish" as N N gets probability 0. Real taggers smooth A and B, exactly as in chapter 4.3.'])}
+<p>Do it once by hand, with three small tables on paper. A tip: with the transitions count only the labels after which something still comes. An N at the end of a sentence has nothing after it and doesn&rsquo;t count there. But it does count for the words, because it said something. This is why there is a 4 at the bottom one time and a 5 the other. Many points are lost here.</p>
 {code('train')}
+<p>Compare the output with your paper. &ldquo;N:fish 0.4, N:they 0.6&rdquo;. Two fifths and three fifths.</p>
+<p>And look for the zeros. No N ever came after an N. So the sentence &ldquo;fish fish&rdquo; is impossible for this model, with two nouns. But every child knows &ldquo;fish soup&rdquo;. You know the illness, and you know the medicine too, it is in chapter 4.3.</p>
 {deep('Training without tags', '<p>If you have only raw text, the Baum-Welch algorithm (an instance of expectation maximisation) guesses tag counts from the forward and backward probabilities, re-estimates A and B from those soft counts, and repeats. Each round cannot lower the likelihood of the text, but it can stop at a poor local optimum, and the hidden states it finds need not match linguists\' tags.</p>')}
+<p>This box answers the question of whether it works without labels. It does, a little. You start with guessed tables, see how well they fit, make them a bit better and go on in this way. But nobody tells the machine that it is supposed to find nouns. Perhaps it also discovers &ldquo;words that often stand at the beginning&rdquo;. This isn&rsquo;t wrong. It just isn&rsquo;t what you wanted.</p>
 ''', kw=['training', 'MLE', 'counting', 'start probability', 'transition count', 'emission count', 'zeros', 'smoothing', 'Baum-Welch', 'EM'])
 
 K.lesson('score', 'Scoring every tag sequence', f'''
-<p>With the tables in hand, the HMM can score any tag sequence for a sentence. For a short sentence you can simply score them all and keep the largest. The slide 27 HMM has π<sub>A</sub> = 0.25, π<sub>N</sub> = 0.75, a<sub>AA</sub> = 0, a<sub>AN</sub> = 1, a<sub>NA</sub> = a<sub>NN</sub> = 0.5, b<sub>N</sub>(killer) = 0.3, b<sub>N</sub>(clown) = 0.4 and A emits neither word.</p>
+<h3>All four ways once through</h3>
+<p>You could compare it with a detective who has four suspects. For each of them they tell the whole story from the beginning: could it have been like that, and how likely is it? With three of them they come across something impossible in the middle. One of them was in prison at the time. The story is over, however well the rest fits. So one is left.</p>
+<p>Now you have a finished model and a sentence with two words: killer clown. Is the first an adjective or a noun? And the second? There are two labels for two words, so four rows. That is so few that you simply try them all.</p>
 {table(['Tags', 'π · b(killer) · a · b(clown)', 'P(W, T)'], [
     ['A A', '0.25 × 0 × 0 × 0', '0'],
     ['A N', '0.25 × 0 × 1.0 × 0.4', '0'],
     ['N A', '0.75 × 0.3 × 0.5 × 0', '0'],
     ['N N', '0.75 × 0.3 × 0.5 × 0.4', '<b>0.045</b>']])}
-<p>The winner is killer/N clown/N. A zero emission kills a path at once, so strike those out first.</p>
+<p>Three of the four have a 0 in them. The A says neither of the two words, so every row with an A in it is dead. This is a good habit for the exam: look for the zeros first and cross them out. After that there is often only one left, and you save yourself half of the calculation.</p>
+<p>What is left is noun, noun. A clown who is a killer. 0.75 times 0.3 times 0.5 times 0.4 makes 0.045.</p>
 {code('joint')}
+<p>The function goes along the row. First the beginning and the first word. Then for each further word one step and one word. With two words that is four factors, with six it would be twelve.</p>
 {note('Two different killer clown HMMs appear in the deck. Slides 23 and 24 give P(killer clown, N N) = 1/2 × 1/3 × 9/10 × 1/3 = 0.05. Slide 27 gives 0.045. Same winner, different number. Always use the tables the question gives you (problem G4).', 'warn')}
+<p>It is annoying that there are two different models with the same clown in the slides. The answer is the same, but not the number. Whoever learned 0.05 by heart and writes it down for the other table gets no points. Don&rsquo;t learn the numbers, learn the way.</p>
 {scene('reading a shipping label', '<p>A warehouse scanner reads "ORANGE BOX 12". Is ORANGE a colour (adjective) or a fruit (noun)? A small HMM trained on past labels scores both tag paths. Adjective then noun then number is common on labels, noun noun number is rarer, so the scanner files it under colour. With two or three words, scoring every path is instant. With a 25 word sentence and 45 tags it would never finish, which is the subject of the next chapter.</p>')}
+<p>At the end of this scene there is the actual problem. With two words you can try everything. With 25 words and 45 labels it would take longer than the universe has existed. In the next chapter you will see a trick that does the same work in a fraction of a second.</p>
 {ladder(
     '<p>Hidden tags walk from one to the next, and each tag says a word. Multiply the chance of each step and each word, and pick the walk with the biggest result.</p>',
     '<p>An HMM is (Q, A, O, B, π). P(W, T) is a product of 2n factors. Train by counting. Check that each row sums to 1. For tiny inputs, enumerate all q<sup>n</sup> sequences.</p>',
     '<p>The HMM is a generative model of P(W, T) with a first order Markov chain over hidden states and conditionally independent emissions. Supervised MLE is closed form. Unsupervised training uses Baum-Welch. Inference is dynamic programming over the trellis.</p>',
     '<p>HMMs are the simplest dynamic Bayesian networks. Extensions include higher order HMMs (TnT), factorial and hierarchical HMMs, and neural HMMs where emissions come from a network. Linear chain CRFs are their discriminative counterpart.</p>')}
+<h3>A second example: the bell ringer of Banská Štiavnica</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the Slovak mining town of Banská Štiavnica, Vendelín has a room below the old lookout tower. From there he can&rsquo;t see the weather. The window looks out on a wall. But through the pipe he hears what his colleague Hedviga is doing at the top. Clattering means that she is folding up the deckchair. Silence means that she is reading. A creak: she has opened the big shutter to have a look.</p>
+<p>He has to write the weather in the book every hour. In the first weeks he climbed up each time, 144 steps. Then he had had enough of it.</p>
+<p>He began to write things down. When the sun is shining, she reads eight times out of ten. When it is raining, she never sits in the deckchair, of course. When there is a thunderstorm coming, the shutter creaks nearly every time. And on another page: after sun there usually comes sun again. After a thunderstorm rain. After rain anything.</p>
+<p>One Tuesday he hears: silence, silence, creak, clatter. The silence is easy. The creak on its own could be anything, sometimes she only opens the shutter because it is stuffy. But then the clatter. He looks at his second page. Sun, sun, thunderstorm, rain. That would fit together. Sun, sun, sun, rain would be possible too. He multiplies it out on the edge of the newspaper. The first is about four times as large.</p>
+<p>He writes &ldquo;15:00 thunderstorm&rdquo; in the book. In the evening Hedviga comes down soaked. &ldquo;Did you see it?&rdquo; she asks. &ldquo;Heard,&rdquo; says Vendelín.</p>
+<p>In winter it no longer works. There is no deckchair in winter. He makes new strokes from the beginning, a new first page. The second page he keeps. &ldquo;The weather is still doing what it always did,&rdquo; he says. &ldquo;It&rsquo;s only you who&rsquo;s doing something different.&rdquo;</p>
+<h3>A wrong belief: the hidden states are really in the sentence</h3>
+<p>You easily start to believe that the N is somewhere in the word, like a stone in a cherry. But it is an assumption that people have made because it is useful. In the model there is no idea of what a noun is. N is a row in a table. If you called it &ldquo;Tuesday&rdquo;, all the results would be the same. And for the model your sister&rsquo;s mood is likewise nothing but a name for &ldquo;the time during which humming happens more often&rdquo;. This isn&rsquo;t a fault. You only shouldn&rsquo;t read more into it than there is.</p>
+<h3>What you should take with you</h3>
+<p>A finite automaton knows only what situation it is in, and it says yes if it has read everything and ends up in a satisfied state. If you put chances on the arrows and let each state say words, you have a hidden Markov model. You train it by making strokes in three lists. Each row must add up to 1, always across. And the value of a row of labels is a product of steps and words, two factors for each word.</p>
+<p>Something for today: listen to somebody in the next room for five minutes. Write down the sounds, and next to them what you think they are doing. Then ask yourself for each of them: did I know it from the sound, or from what they were doing before.</p>
 ''', kw=['enumeration', 'score tag sequence', 'killer clown', 'slide 27', 'zero emission', 'two HMMs'])
 
 # ---------------------------------------------------------------- quiz

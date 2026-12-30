@@ -94,66 +94,115 @@ SELECT id, description, unit_file_state FROM systemd_units WHERE unit_file_state
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why hunt when you already have alerts', f'''
-{talk('Alerts only catch what someone already wrote a rule for. Threat hunting is the proactive search for intruders that slipped past every rule. A hunter starts with an idea, called a hypothesis, about what an intruder might be doing, then searches the data to prove or disprove it. Time matters: Mandiant’s M-Trends 2024 report put the global median dwell time, the time from break in to discovery, at 10 days in 2023, and some intruders stay for years. The Volt Typhoon case shows why hunting matters most when attackers avoid malware. In May 2023 Microsoft reported, and in February 2024 US agencies warned in advisory AA24-038A, that this group had hidden inside critical infrastructure networks for a long time using mostly tools already present on Windows systems. Rules looking for malware saw little. Hunters looking at how normal tools were being used, by whom and when, could find it.')}
+<h3>The mouse that nobody has seen</h3>
+<p>In the pantry everything is quiet. The trap has not snapped shut. Nobody has seen a mouse. So there is none.</p>
+<p>Or somebody takes a torch, kneels down and looks. Is there a hole in the bag of rice at the back? Are there small black crumbs behind the jars? Has the cardboard box been nibbled at the corner? They are not looking because something has happened. They are looking because they are asking themselves, &ldquo;Suppose there were a mouse here. What would I then see?&rdquo;</p>
+<p>This is threat hunting. An alert waits until something rings. A hunter gets up although nothing has rung.</p>
 {risk('Intruders who avoid known malware and use normal tools can stay hidden for weeks or years, quietly collecting credentials and data, unless someone actively looks for them.')}
 {wwh('Threat hunting is a planned, hypothesis led search for signs of intrusion that existing alerts missed.',
      'Rules only find known patterns, and careful intruders use normal tools that rarely trigger alerts.',
      'Pick hypotheses from threat intelligence and ATT&CK, search with SIEM queries, osquery and stacking, and turn every hunt into new rules, hygiene fixes or incidents.')}
+<h3>Guests who bring nothing with them</h3>
+<p>In May 2023 Microsoft reported on a group called Volt Typhoon, and in February 2024 the American authorities warned about it. It had been sitting in the networks of energy and water suppliers, in some of them for years. No malware, no strange program. They used what was already there, and they logged in with accounts that existed. For the trap in the pantry it was nothing. Nobody had bitten into the cheese.</p>
+<p>One finds such a thing only if one asks a different question. Not, &ldquo;Is there something bad here?&rdquo; but, &ldquo;Is somebody using something ordinary in an unusual way?&rdquo;</p>
+<p>On average it took ten days in 2023 until an intruder was discovered, according to a large study. This has become better, it used to be months. But ten days is a long time if somebody may open every drawer.</p>
 {viz('ehhunt')}
+<h3>Once round</h3>
+<p>In the animation choose the hypothesis about built in tools. Somebody asks, &ldquo;Is anybody using administrators&rsquo; tools outside working hours?&rdquo; They look at 30 days. Almost everything comes from the IT team during the day. And two runs at three o&rsquo;clock in the morning, by an account that belongs to the backup. It had never done anything like this.</p>
+<p>Then choose the third one, about what starts by itself. There they find nobody. And nevertheless something comes out of it, look at the last step.</p>
 ''', kw=['threat hunting', 'proactive', 'hypothesis', 'dwell time', 'M-Trends 2024', 'Volt Typhoon', 'AA24-038A', 'living off the land', 'critical infrastructure'])
 
 K.lesson('frameworks', 'How hunts are organised: PEAK and the hunting loop', f'''
-{talk('Good hunts follow a plan. The classic hunting loop has four stages: form a hypothesis, investigate with tools, find patterns, and inform and improve your defences. The PEAK framework from Splunk’s SURGe team, published in 2023, splits every hunt into Prepare, Execute and Act with Knowledge, and names three kinds of hunt. Hypothesis driven hunts test a specific idea. Baseline hunts, also called exploratory hunts, learn what normal looks like and search for what does not fit. Model assisted hunts use statistics or machine learning to point at unusual activity. Whatever framework you use, write down the hypothesis, data, queries, findings and outcome, so the next person can repeat or improve the hunt.')}
+<h3>Not simply wandering about</h3>
+<p>Whoever goes into the forest without a plan in order to look for mushrooms has a lovely day and an empty basket. Whoever goes looking for a certain kind knows which trees it grows under.</p>
 {table(['Kind of hunt', 'Starts from', 'Example'], [
     ['Hypothesis driven', 'A specific idea from threat intelligence or ATT&CK', 'Is anyone using admin tools from service accounts at night'],
     ['Baseline (exploratory)', 'Learning normal and looking for outliers', 'Which autostart entries exist on only one or two computers'],
     ['Model assisted', 'Statistics or machine learning', 'Which connections are far more regular than human browsing']])}
+<h3>Three ways of beginning</h3>
+<p>One begins with a sentence. &ldquo;Suppose somebody is using a service account by hand.&rdquo; Another begins with the normal. &ldquo;What does this pantry look like on an ordinary day?&rdquo; and then looks at what does not fit in. And the third lets a machine calculate and point at places.</p>
+<p>For beginners the second is the best. One learns one&rsquo;s own house by it. After three such rounds you know things about your network that are in no document.</p>
 {steps('A hunt, step by step', ['Prepare: choose the hypothesis, the ATT&CK techniques, the data you need and how long to spend.',
        'Check the data exists and is complete for the time range.',
        'Execute: run queries, stack and compare, follow leads, and keep notes.',
        'Act: open an incident for anything harmful, fix hygiene issues, and write new detection rules.',
        'Record the hunt: hypothesis, queries, results and lessons, so it can be repeated or automated.'])}
+<h3>The most important word is &ldquo;suppose&rdquo;</h3>
+<p>A good hypothesis is a sentence that can turn out to be wrong. &ldquo;Suppose somebody is copying data out through DNS. Then there would have to be a computer that asks for very many long names.&rdquo; One can check this. Either there is one or there is not.</p>
+<p>A bad one goes, &ldquo;Suppose somebody is in our network.&rdquo; What would you look for? Everywhere and nowhere. After four hours you are tired and know nothing.</p>
+<p>And write a time beside it. Two hours, then it is over. Without a limit each hunt goes on until the evening, and next week there is none.</p>
 ''', kw=['PEAK framework', 'SURGe', 'hypothesis driven', 'baseline hunt', 'model assisted hunt', 'hunting loop', 'Sqrrl', 'documentation', 'hunt plan'])
 
 K.lesson('techniques', 'Core hunting techniques', f'''
-{talk('A handful of simple techniques find most of what hunters find. Stacking counts how often each value appears and looks at the rare ones. First seen looks for things that appear for the very first time, such as a new domain or a new service. Time of day analysis looks for activity at hours when people are not working. Regularity analysis looks for connections that happen on a precise timer, because people are irregular and software is not. And relationship analysis follows parents, children, accounts and hosts to see how events connect.')}
+<h3>Four questions that almost always lead somewhere</h3>
+<p>Hunters have surprisingly few tricks. Four are enough for most days.</p>
 {run('pairs')}
+<h3>What is rare</h3>
+<p>144,000 times one program started another. Twice Excel started the command line. Once <code>w3wp.exe</code> did. The last one is the web server. You know from the chapter on injection what it means if a web server suddenly opens a command line. In the great pile nobody would have found this one line. One does not find it by looking for it. One finds it by counting and turning the list upside down.</p>
 {run('first_seen')}
+<h3>What is new</h3>
+<p>Two addresses that nobody in the company has ever visited before today. One is called <code>newpartner.example</code>. Sales probably has a new partner. The other is <code>q7x-cdn.example</code>. Nobody would name their company like this. Both are only one line in the list, and a person looking at them needs four seconds.</p>
 {run('regular')}
-{run('odd_hours')}
+<h3>What is too punctual</h3>
 {eq('coefficient of variation = standard deviation / mean')}
+<p>You know this number from the chapter on listening in networks. <code>LAPTOP-31</code> calls every 300 seconds precisely, variation 0.00. Closer look. <code>LAPTOP-22</code> also varies little, with an update service, but there are too few gaps to say anything. Read the last sentence of the output. The program itself says when it does not know. That is a good habit, for people as well.</p>
+{run('odd_hours')}
+<h3>What happens at the wrong time</h3>
+<p>09:15, <code>it_ravi</code>, normal. 14:40, <code>it_meena</code>, normal. 03:02 and 03:05, <code>svc_backup</code>, twice. The backup works at night, that is right. But it copies files. It does not use tools for administrators. So two things are wrong about it, and one alone would perhaps not have been noticed.</p>
+<p>Notice how these four questions fit together. Rare, new, punctual, at the wrong time. If something appears in two of the lists, then you have a lead. If it is in three, then you ring somebody up.</p>
+<h3>One line, followed to its end</h3>
+<p>What does one actually do with such a line? Take the web server that opened a command line. The hunter does not stop at &ldquo;rare&rdquo;. They ask the next question, and then the next.</p>
+<p>What was typed into this command line? It was a command that shows the name of the computer. An administrator knows the name of their own server, so they would not ask. When was it? On Sunday at 04:12. What happened at the web server a minute before? A file was uploaded, through the form for job applications. And after that? Nothing more for two days.</p>
+<p>After four questions the odd line has turned into a story with a beginning, a time and an open end. Now it is no longer a hunt. Now it is an incident, and it is handed over to the people from the next but one chapter. If on the other hand the answer to the first question had been, &ldquo;The command clears the cache, it belongs to the new version,&rdquo; then the hunter would have written this down as well, and the line would never have cost anybody any time again.</p>
 ''', kw=['stacking', 'long tail', 'first seen', 'time of day', 'beaconing', 'regularity', 'coefficient of variation', 'parent child', 'relationship analysis', 'outliers'])
 
 K.lesson('tools', 'Hunting tools and queries', f'''
-{talk('Hunters use whatever tool can search the data quickly. In a SIEM that means KQL, SPL or Elastic queries. In an EDR it usually means an advanced hunting console. osquery and Velociraptor ask questions of live computers, which helps when the SIEM does not hold the data you need. Notebooks, such as Jupyter with Python and pandas, are useful for model assisted hunts and for keeping a record of your steps.')}
+<h3>The torch</h3>
 {show('Rare parent and child pairs in Microsoft Defender XDR', KQL, {2: 'Process creation events from every onboarded device.', 3: 'Only the last 7 days.', 4: 'Count each parent and child pair, and on how many devices.', 5: 'Keep only the rare ones.'}, 'text')}
+<h3>Five lines that suffice</h3>
+<p>Line 4 counts for each pair of parent and child how often it occurs and on how many computers. Line 5 keeps the rare ones. That is all. With this you can spend a whole afternoon.</p>
+<p>It is not the tool that makes a hunter. A sieve, a list and somebody who asks, &ldquo;Why?&rdquo; have found more than the most expensive screen with moving dots.</p>
 {show('Autostart entries with osquery', OSQ, {2: 'Everything set to start automatically on this machine.', 4: 'Enabled systemd services on Linux.'}, 'sql')}
+<h3>Asking the living</h3>
+<p>In the SIEM there stands what somebody decided to write down months ago. Sometimes one needs something that is not in it. Then one asks the computers themselves, with osquery for example. &ldquo;What starts with you by itself?&rdquo; 300 answers come back. 290 are the same. With the other ten one begins.</p>
+<p>And keep a notebook. What did I ask, when, what came out of it? Not for the boss. In three weeks you will ask yourself, &ldquo;Have we not already looked at this?&rdquo; and without a notebook the answer is always, &ldquo;I think so.&rdquo;</p>
 ''', kw=['KQL', 'advanced hunting', 'Defender XDR', 'SPL', 'osquery', 'Velociraptor', 'Jupyter', 'pandas', 'notebooks', 'DeviceProcessEvents'])
 
 K.lesson('outcomes', 'Turning hunts into lasting improvements', f'''
-{talk('A hunt that finds no intruder is not wasted. It may reveal missing logs, old software, risky settings or a normal baseline worth recording. The most valuable outcome is often a new detection rule, so the same search runs automatically from now on and the hunter can move on to the next idea. Measure a hunting programme by what it improves, not only by intruders found, because a well defended network should not have many intruders to find.')}
+<h3>The walk through the pantry was worth it all the same</h3>
+<p>You were on your knees, had a good look at everything and found no mouse. A wasted hour? You have seen that a jar is leaking. That the light in the corner is broken. That behind the shelf there is a hole through which a mouse could come. And you have thrown away the rice from 2021.</p>
 {run('hunt_metrics')}
+<h3>Five of six</h3>
+<p>Six hunts, one real incident. And five that improved something. Four new rules came out of it. This means that these four questions will now be asked every night by a machine, and nobody ever has to ask them by hand again. This is the real yield. A hunter who does the same hunt three times has forgotten to turn it into a rule.</p>
 {table(['Outcome', 'Example', 'Value'], [
     ['Incident', 'Admin tool run at 03:00 from a service account', 'Stops a real intrusion'],
     ['New detection rule', 'Rare parent and child pair saved as a Sigma rule', 'Automatic from now on'],
     ['Hygiene fix', 'Old remote support tool removed', 'Smaller attack surface'],
     ['Visibility gap', 'No DNS logs from one office', 'Better data for every future hunt'],
     ['Baseline', 'Known good autostart list', 'Makes future anomalies obvious']])}
+<h3>How grown up is it</h3>
 {table(['Hunting Maturity Model level', 'What it looks like'], [
     ['HMM0 Initial', 'Relies on automated alerts only'],
     ['HMM1 Minimal', 'Searches for indicators from threat intelligence'],
     ['HMM2 Procedural', 'Follows hunting procedures written by others'],
     ['HMM3 Innovative', 'Creates new hunting procedures'],
     ['HMM4 Leading', 'Automates successful hunts into detections']])}
+<p>Most companies are at 0 or 1, and this is no disgrace. The jump from 1 to 2 costs no money. Take a procedure that somebody else has written down, follow it, and note what came out. Two hours, once a month. After a year this is twelve hunts, and nobody will understand any more why it was ever done differently.</p>
+<h3>What belongs in the notebook</h3>
+<p>A hunt that nobody wrote down did not take place. Five lines are enough. The sentence with &ldquo;suppose&rdquo;. Where I looked, and over what period of time. What I asked. What came out of it. And what follows from it, even if it is only, &ldquo;Nothing, but the logs from the branch in Pune are missing.&rdquo;</p>
+<p>After a year you leaf through it and see something that no single hunt showed you. In seven of twelve hunts there is the remark that data was missing from the same place. So the most important step for the coming year is not a thirteenth hunt. It is a cable to this one place.</p>
 ''', kw=['hunt outcomes', 'detection rules', 'hygiene', 'visibility gaps', 'baseline', 'Hunting Maturity Model', 'HMM', 'metrics'])
 
 K.lesson('detect', 'Hunting ideas mapped to ATT&CK', f'''
+<h3>Five sentences to begin with</h3>
 {detect('Starter hypotheses', [
     ['Built in admin tools run by service accounts or at night', 'Process events, EDR', 'Confirm with the account owner, open an incident if unexplained'],
     ['Connections on a precise timer to a new domain', 'Proxy and DNS logs', 'Identify the program, remove if unapproved'],
     ['Autostart entries on only one or two computers', 'osquery, Sysmon 12 and 13', 'Check each, record a baseline'],
     ['Accounts signing in at unusual times or from new places', 'Identity logs', 'Confirm with the user and their manager'],
     ['Web server processes starting shells', 'Process events on servers', 'Treat as urgent']])}
+<p>Take the fifth and think it through as an example. &ldquo;Suppose that somebody has broken into our web server. Then it would start a command line.&rdquo; Search in the last 30 days. If nothing comes, then you have learned two things. Probably nobody did. And you know that the query works, and so this evening it becomes a rule.</p>
+<p>But be careful about one thing. If nothing comes, then first check whether the web server sends its diary at all. An empty answer from a silent device is the most dangerous kind of good news.</p>
 {attck([
     ['Command and scripting interpreter (T1059)', 'Hunt: rare parent and child pairs, odd command lines.'],
     ['Application layer protocol (T1071)', 'Hunt: regular check ins, first seen domains.'],
@@ -162,6 +211,7 @@ K.lesson('detect', 'Hunting ideas mapped to ATT&CK', f'''
 ''', kw=['hunting hypotheses', 'T1059', 'T1071', 'T1547', 'T1078', 'service accounts', 'web shells'])
 
 K.lesson('setup', 'Setting it up: a first hunt in your lab', f'''
+<h3>Your first hunt with a stopwatch</h3>
 {setup('Your first documented hunt', [
     ['Data', 'Use the Wazuh or Elastic lab from chapter 1.1 with Sysmon from Identity 2.2, collecting for at least a few days of normal use.'],
     ['Write the plan', 'In a notebook or a text file: hypothesis, ATT&CK technique, data sources, time range and a time limit of two hours.'],
@@ -171,25 +221,52 @@ K.lesson('setup', 'Setting it up: a first hunt in your lab', f'''
     ['Act', 'Write one Sigma rule from what you learned, using chapter 1.2.'],
     ['Record', 'Save the plan, queries, results and the new rule together.']])}
 {lab('In your lab, add a harmless scheduled task that runs notepad.exe every five minutes. Then hunt for it without looking at the task list: find it through regular timing in process events, and through stacking of autostart and scheduled task entries. Remove it afterwards.')}
+<h3>What makes it difficult</h3>
+<p>In the laboratory you put the task there yourself, so you know that it is there. Even so it is not easy. You will find 30 other regular things, and with each of them you will ask yourself what it is. This is precisely the work. At the end of the two hours you know 30 things about your computer that you did not know before.</p>
+<p>Many people stop after the first find. Do not. Whoever comes in one way usually lays out a second one for themselves.</p>
+<h3>Why two hours and not two days</h3>
+<p>The time limit in the plan looks strange. If one is on the trail of something, then surely one should go on. If you have a trail, then yes, and then it is no longer a hunt. The limit is meant for the other case, in which there is no trail and one simply cannot stop, since somewhere there might still be something. In this state people sit until late in the evening, get tired and overlook what is lying in front of them. Set an alarm clock. When it rings, write down the five lines, and next month take a different sentence.</p>
 ''', kw=['setup', 'first hunt', 'hunt plan', 'stacking', 'osqueryi', 'scheduled task', 'lab'])
 
 K.lesson('teams', 'Red, Blue and Purple in hunting', f'''
+<h3>Easter eggs</h3>
 {teams('With written permission, leaves agreed, harmless traces in a test environment, such as a scheduled task or an unusual login time, without telling hunters where.',
        'Hunters plan and run hunts, record everything, and hand findings to incident response, detection engineering and IT.',
        'Uses red team exercises and threat reports as a source of hypotheses, checks whether hunters found the planted traces, and improves data sources where they could not.')}
+<p>Red hides three things in the test network. A task that starts at night. An account that logs in at an odd hour. A small program that is called almost like a genuine one. Then the hunters have one day.</p>
+<p>Parents know the difficulty. At Easter somebody has to have written down where the eggs are. In August one finds one behind the radiator. So Red&rsquo;s list lies in an envelope, and in the evening everything is removed, including what was not found.</p>
+<p>If they found two out of three, then the third is the most interesting. Why not? Was it hidden well, or was there no diary for this corner? With the first one the hunters have learned something. With the second the company has.</p>
 ''', kw=['red team', 'blue team', 'purple team', 'hunt exercises'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows the difference between waiting for alerts and hunting. A student stacks data and writes a hunt plan. A professional runs regular hunts and turns them into rules. An expert builds a hunting programme with models, notebooks and automation, and teaches others.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>What hunting is, dwell time, why hypotheses matter.</p>',
     '<p>Stacking, first seen, time of day, regularity, a documented hunt.</p>',
     '<p>PEAK hunts every week, KQL or SPL fluency, osquery and Velociraptor, rules from every hunt.</p>',
     '<p>Model assisted hunting, hunting programme metrics, HMM4 automation, sharing hunts with the community.</p>')}
 {grow('Explain why hunting finds what alerts miss.', 'Plan and run a hunt.', 'Lead a hunting programme.')}
+<h3>What is an hour worth</h3>
+<p>One person hunts for two hours a week. That is about 100 hours a year, let us say 6,000 dollars. In return there are perhaps 40 hunts. 30 improve something small. 15 become rules. And every two years they find somebody who was there.</p>
+<p>What does one of these save? If somebody is found after ten days instead of after a hundred, then they have seen a tenth. Studies put the difference between an early and a late discovery at far more than a million dollars for large companies. Even if with you it is only 50,000, then it is</p>
+{f"{50000/2:,.0f} dollars a year against {6000:,} dollars"}
+<p>and the 15 rules, the leaking jar and the hole behind the shelf are not yet included.</p>
+<h3>A second example: the cellars of Tokaj</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Tokaj in Hungary the wine lies in cellars that were dug into the rock 400 years ago. Low passages, kilometres long, and on the walls there grows a black, soft mould that is good for the wine. In one of these cellars Zsófia Lakatos is responsible for 1,100 barrels.</p>
+<p>There are instruments. If the temperature rises, then a lamp lights up in the office. If a barrel leaks badly, then the floor becomes wet and somebody slips. &ldquo;This is all well and good,&rdquo; says Zsófia. &ldquo;It tells me what somebody has thought of.&rdquo;</p>
+<p>Each Thursday she goes down without there being any reason to. With a lamp, a small hammer and a sentence. She thinks up the sentence in the morning over coffee. &ldquo;Suppose that somewhere a barrel is leaking so slowly that nobody notices.&rdquo; What would one then see? Not a puddle. But the mould would be lighter at that place, as it does not like alcohol dripping on it. So on this day she looks only at the mould. &ldquo;If I looked at everything, I would see nothing.&rdquo;</p>
+<p>One Thursday the sentence was, &ldquo;Suppose somebody is taking wine.&rdquo; No barrel was missing. The lists were right. What would one then see? She tapped on the barrels in the last passage. A full one sounds different from one of which a hand&rsquo;s breadth is missing. Eleven sounded wrong, all of them at the same height. And in front of these eleven the floor was a little smoother than elsewhere. She had walked past it a hundred times.</p>
+<p>It was no thief. It was the old cellar hand Béla, who had been topping up other barrels from them for years, because his master had done it like that. He had never told anybody. He was surprised that anybody was surprised. &ldquo;So I did not find what I was looking for,&rdquo; says Zsófia. &ldquo;I found out how our cellar works.&rdquo;</p>
+<p>Since then there has been a rule. Every quarter two apprentices tap on all of the barrels and write down the note. She no longer has to do this herself. She has a notebook full of such sentences. Behind each one it says what came of it. Behind most of them, &ldquo;nothing&rdquo;. Behind some of them, &ldquo;lamp in passage 4 broken&rdquo;, or, &ldquo;ask the fire brigade about the door&rdquo;.</p>
+<p>Once a young colleague from the office asked how many thieves she had caught in twelve years. &ldquo;None,&rdquo; said Zsófia. &ldquo;And how do you know that it is worth it?&rdquo; She gave him the lamp and the hammer. &ldquo;Think up a sentence,&rdquo; she said. He came back after two hours, his jacket was black with mould, and he had 14 lines in the notebook.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Hunting is for large companies with specialists.&rdquo; It begins with a sentence and a list that one sorts the other way round. The person who has been looking after the server for eight years and says, &ldquo;That&rsquo;s funny, it has never done that,&rdquo; is already a hunter. They only need two hours in the calendar that nobody may take away from them.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a torch and go to a corner of your home in which you have not looked for half a year. Think up a sentence beforehand. &ldquo;Suppose that water is getting in here.&rdquo; What would one see? Then look for precisely this, for ten minutes, and write down what you found, including what you were not looking for.</p>
+<p>Then do the same with your telephone. &ldquo;Suppose that an app is using my location without my knowing.&rdquo; Under the settings for privacy there is a list. Sort it by time. Almost everybody finds one that they had forgotten about.</p>
 {recap([
     '<b>Why</b>: rules catch only known patterns. Median dwell time 10 days in 2023 (M-Trends 2024). Volt Typhoon used built in tools.',
     '<b>Organise</b>: the hunting loop and PEAK: hypothesis driven, baseline and model assisted hunts, Prepare, Execute, Act.',

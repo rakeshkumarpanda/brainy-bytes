@@ -1,0 +1,78 @@
+//== java
+void change(int tx, int page, String value) {
+@log     log.append(new Change(tx, page, value));
+@mem     memory.put(page, value);
+}
+
+String commit(int tx) {
+@com     log.append(new Commit(tx));
+@sync     log.fsync();                    // wait for the disk
+@yes     return "yes";
+}
+
+@page // later, in the background: disk.put(page, memory.get(page))
+
+void recover() {
+@who     var done = log.commits().map(Commit::tx).collect(toSet());
+@redo     for (var c : log.changes())
+@if         if (done.contains(c.tx())) disk.put(c.page(), c.value());
+}
+//== typescript
+function change(tx: number, page: number, value: string) {
+@log   log.append({ tx, page, value });
+@mem   memory.set(page, value);
+}
+
+async function commit(tx: number): Promise<string> {
+@com   log.append({ tx, commit: true });
+@sync   await log.fsync();                // wait for the disk
+@yes   return "yes";
+}
+
+@page // later, in the background: disk.set(page, memory.get(page))
+
+function recover() {
+@who   const done = new Set(log.commits().map(r => r.tx));
+@redo   for (const { tx, page, value } of log.changes())
+@if     if (done.has(tx)) disk.set(page, value);
+}
+//== go
+func change(tx, page int, value string) {
+@log 	log.Append(Record{Tx: tx, Page: page, Value: value})
+@mem 	memory[page] = value
+}
+
+func commit(tx int) (string, error) {
+@com 	log.Append(Record{Tx: tx, Commit: true})
+@sync 	if err := log.Sync(); err != nil { return "", err } // wait for disk
+@yes 	return "yes", nil
+}
+
+@page // later, in the background: disk[page] = memory[page]
+
+func recoverPages() {
+@who 	done := committed(log.Records)  // the set of finished tx
+@redo 	for _, r := range log.Records {
+@if 		if done[r.Tx] && !r.Commit { disk[r.Page] = r.Value }
+@redo 	}
+}
+//== rust
+fn change(&mut self, tx: u32, page: u32, value: &str) {
+@log     self.log.append(Change { tx, page, value });
+@mem     self.memory.insert(page, value.into());
+}
+
+fn commit(&mut self, tx: u32) -> io::Result<&str> {
+@com     self.log.append(Commit { tx });
+@sync     self.log.sync_all()?;           // wait for the disk
+@yes     Ok("yes")
+}
+
+@page // later, in the background: disk[page] = memory[page]
+
+fn recover(&mut self) {
+@who     let done: HashSet<u32> = self.log.commits().collect();
+@redo     for c in self.log.changes() {
+@if         if done.contains(&c.tx) { self.disk.insert(c.page, c.value); }
+@redo     }
+}

@@ -1,0 +1,431 @@
+{
+"as:cardbox": {
+"go": {
+"sha": "fed22316471f9bca",
+"wants": [
+"[true,false,true,1200]",
+"[true,false,null,true,400]",
+"[false,false,false,true,true,0]"
+],
+"run": true
+},
+"java": {
+"sha": "f9642dedf759a3fb",
+"wants": [
+"[true, false, true, 1200]",
+"[true, false, null, true, 400]",
+"[false, false, false, true, true, 0]"
+],
+"run": true
+},
+"javascript": {
+"sha": "de689bd6535cbdaa",
+"wants": [
+"[true,false,true,1200]",
+"[true,false,null,true,400]",
+"[false,false,false,true,true,0]"
+],
+"run": true
+},
+"rust": {
+"sha": "76f16e3b9ae1abe4",
+"wants": [
+"[\"true\", \"false\", \"true\", \"1200\"]",
+"[\"true\", \"false\", \"null\", \"true\", \"400\"]",
+"[\"false\", \"false\", \"false\", \"true\", \"true\", \"0\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "721fa49e92bc0a95",
+"wants": [
+"[true,false,true,1200]",
+"[true,false,null,true,400]",
+"[false,false,false,true,true,0]"
+],
+"run": true
+}
+},
+"as:wrappers": {
+"go": {
+"sha": "cbcd86d0b349f5da",
+"wants": [
+"[[\"A\",\"A\",\"B\"],[\"a\",\"a\",\"b\"],4]",
+"[[\"A\",\"A\",\"B\"],[\"a\",\"a\",\"a\",\"b\"],4]",
+"[[\"error\",\"A\",\"A\"],[\"a\",\"a\"],2]",
+"[[\"error\",\"A\"],[],6]"
+],
+"run": true
+},
+"java": {
+"sha": "2d6346d39c0bc9b3",
+"wants": [
+"[[A, A, B], [a, a, b], 4]",
+"[[A, A, B], [a, a, a, b], 4]",
+"[[error, A, A], [a, a], 2]",
+"[[error, A], [], 6]"
+],
+"run": true
+},
+"javascript": {
+"sha": "9577ca7f3bc7e406",
+"wants": [
+"[[\"A\",\"A\",\"B\"],[\"a\",\"a\",\"b\"],4]",
+"[[\"A\",\"A\",\"B\"],[\"a\",\"a\",\"a\",\"b\"],4]",
+"[[\"error\",\"A\",\"A\"],[\"a\",\"a\"],2]",
+"[[\"error\",\"A\"],[],6]"
+],
+"run": true
+},
+"rust": {
+"sha": "bf2e6b3eaf99663e",
+"wants": [
+"([\"A\", \"A\", \"B\"], [\"a\", \"a\", \"b\"], 4)",
+"([\"A\", \"A\", \"B\"], [\"a\", \"a\", \"a\", \"b\"], 4)",
+"([\"error\", \"A\", \"A\"], [\"a\", \"a\"], 2)",
+"([\"error\", \"A\"], [], 6)"
+],
+"run": true
+},
+"typescript": {
+"sha": "ad0f2bf925a17b62",
+"wants": [
+"[[\"A\",\"A\",\"B\"],[\"a\",\"a\",\"b\"],4]",
+"[[\"A\",\"A\",\"B\"],[\"a\",\"a\",\"a\",\"b\"],4]",
+"[[\"error\",\"A\",\"A\"],[\"a\",\"a\"],2]",
+"[[\"error\",\"A\"],[],6]"
+],
+"run": true
+}
+},
+"card": {
+"go": {
+"sha": "be33f3bcdf61e3f7",
+"out": "first lunch:  true 550\nsecond lunch: false 550\nTom still has 500\nrefused:      load an amount above zero\nat the end:   550",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "a26ca9909ad92b63",
+"out": "first lunch:  true 550\nsecond lunch: false 550\nTom still has 500\nrefused:      IllegalArgumentException\nat the end:   550",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "57ea116f18b24cc6",
+"out": "first lunch:  true 550\nsecond lunch: false 550\nTom still has 500\nrefused:      RangeError\nrefused:      TypeError\nat the end:   550",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "fd73406269e02d6b",
+"out": "first lunch:  true 550\nsecond lunch: false 550\nTom still has 500\nrefused:      load an amount above zero\nat the end:   550",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a663481d59b35001",
+"out": "first lunch:  true 550\nsecond lunch: false 550\nTom still has 500\nrefused:      RangeError\nrefused:      TypeError\nat the end:   550",
+"run": true,
+"step": true
+}
+},
+"factory": {
+"go": {
+"sha": "3496829b75c21e6c",
+"out": "bike       2 km  1200 10 km  1600\nvan        2 km  1520 10 km  1600\ncity-van   2 km  1370 10 km  1450\nfree       2 km   900 10 km   900\nrefused: unknown delivery 'drone', known are bike, city-van, free, van",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "87b5ecc6a0ee26c4",
+"out": "bike       2 km  1200 10 km  1600\nvan        2 km  1520 10 km  1600\ncity-van   2 km  1370 10 km  1450\nfree       2 km   900 10 km   900\nrefused: unknown delivery 'drone', known are bike, city-van, free, van",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4f79698639f0b0e5",
+"out": "bike       2 km  1200 10 km  1600\nvan        2 km  1520 10 km  1600\ncity-van   2 km  1370 10 km  1450\nfree       2 km   900 10 km   900\nrefused: unknown delivery 'drone', known are bike, city-van, free, van",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "273b798d4257b65e",
+"out": "bike       2 km  1200 10 km  1600\nvan        2 km  1520 10 km  1600\ncity-van   2 km  1370 10 km  1450\nfree       2 km   900 10 km   900\nrefused: unknown delivery 'drone', known are bike, city-van, free, van",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e7ee8af6a5b4e208",
+"out": "bike       2 km  1200 10 km  1600\nvan        2 km  1520 10 km  1600\ncity-van   2 km  1370 10 km  1450\nfree       2 km   900 10 km   900\nrefused: unknown delivery 'drone', known are bike, city-van, free, van",
+"run": true,
+"step": true
+}
+},
+"loose": {
+"go": {
+"sha": "4ce9a3d6726c9733",
+"out": "after lunch:        550\nafter second lunch: -100\nafter correction:   -1000",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4893c8a95b64032f",
+"out": "after lunch:        550\nafter second lunch: -100\nafter correction:   -1000",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "7026971856dff8c2",
+"out": "after lunch:        550\nafter second lunch: -100\nafter correction:   -1000",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8132910f4b39b454",
+"out": "after lunch:        550\nafter second lunch: -100\nafter correction:   -1000",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "884027152f9581cd",
+"out": "after lunch:        550\nafter second lunch: -100\nafter correction:   -1000",
+"run": true,
+"step": true
+}
+},
+"lsp": {
+"go": {
+"sha": "a96e7b1dea32a5bf",
+"out": "Card        keeps the promise\nBonusCard   keeps the promise\nWeekdayCard stops the caller: only small amounts\nCreditCard  said no and took the money",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "7f86ee9226c5bb04",
+"out": "Card        keeps the promise\nBonusCard   keeps the promise\nWeekdayCard stops the caller: only small amounts\nCreditCard  said no and took the money",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8e1a461d3b6dd466",
+"out": "Card        keeps the promise\nBonusCard   keeps the promise\nWeekdayCard stops the caller: only small amounts\nCreditCard  said no and took the money",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "38e59d83a6b492a0",
+"out": "Card        keeps the promise\nBonusCard   keeps the promise\nWeekdayCard stops the caller: only small amounts\nCreditCard  said no and took the money",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b1cc705f70c9251d",
+"out": "Card        keeps the promise\nBonusCard   keeps the promise\nWeekdayCard stops the caller: only small amounts\nCreditCard  said no and took the money",
+"run": true,
+"step": true
+}
+},
+"observer": {
+"go": {
+"sha": "5248fcbac6ffbe88",
+"out": "sold for 900\n  stock: minus 2\n  points: plus 450\n  mail to mira\nsold for 650\n  stock: minus 1\n  mail to tom\nproblems to look at: [(points, runtime error: integer divide by zero)]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "079a0a51f75572ff",
+"out": "sold for 900\n  stock: minus 2\n  points: plus 450\n  mail to mira\nsold for 650\n  stock: minus 1\n  mail to tom\nproblems to look at: [(points, ArithmeticException)]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0ac8e721b4ba2425",
+"out": "sold for 900\n  stock: minus 2\n  points: plus 450\n  mail to mira\nsold for 650\n  stock: minus 1\n  mail to tom\nproblems to look at: [ [ 'points', 'RangeError' ] ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "c1e1127af37bba1f",
+"out": "sold for 900\n  stock: minus 2\n  points: plus 450\n  mail to mira\nsold for 650\n  stock: minus 1\n  mail to tom\nproblems to look at: [(\"points\", \"division by zero\")]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e7585a3970a19241",
+"out": "sold for 900\n  stock: minus 2\n  points: plus 450\n  mail to mira\nsold for 650\n  stock: minus 1\n  mail to tom\nproblems to look at: [ [ 'points', 'RangeError' ] ]",
+"run": true,
+"step": true
+}
+},
+"open": {
+"go": {
+"sha": "9209d80d484bbe26",
+"out": "guest     900\nstudent   630\nstaff     500\nhappy     450",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "838db087ac20f2f2",
+"out": "guest     900\nstudent   630\nstaff     500\nhappy     450",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "d7f851c7d10a7b69",
+"out": "guest     900\nstudent   630\nstaff     500\nhappy     450",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "57cf5629feedeb6f",
+"out": "guest     900\nstudent   630\nstaff     500\nhappy     450",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "60889b1d7acf2e9a",
+"out": "guest     900\nstudent   630\nstaff     500\nhappy     450",
+"run": true,
+"step": true
+}
+},
+"payment": {
+"go": {
+"sha": "86b5402a52ddbf14",
+"out": "soup: paid with Voucher\nfish: paid with LunchCard\nrice: please pay in cash"
+},
+"rust": {
+"sha": "d0f9580d7495ec02",
+"out": "soup: paid with Voucher\nfish: paid with LunchCard\nrice: please pay in cash",
+"run": true,
+"step": false
+}
+},
+"ports": {
+"go": {
+"sha": "4c410ca979c930c7",
+"out": "12:00  done, 1 sent (Tom, Your card has 1.20 left)\n23:00  too late for messages, 0 sent ",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f1180ccff434a8c5",
+"out": "12:00  done, 1 sent (Tom, Your card has 1.20 left)\n23:00  too late for messages, 0 sent ",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "215739e881797000",
+"out": "12:00  done, 1 sent [ 'Tom', 'Your card has 1.20 left' ]\n23:00  too late for messages, 0 sent",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "4c40e23519cae985",
+"out": "12:00  done, 1 sent (Tom, Your card has 1.20 left)\n23:00  too late for messages, 0 sent ",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "56fbf7a592e03ca0",
+"out": "12:00  done, 1 sent [ 'Tom', 'Your card has 1.20 left' ]\n23:00  too late for messages, 0 sent",
+"run": true,
+"step": true
+}
+},
+"props": {
+"go": {
+"sha": "ee2dda0a80aeb918",
+"out": "inheritance: holds 4 and counted 1\ncomposition: holds 4 and counted 4\ncan somebody clear it: true false",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "23dddf134e3bce96",
+"out": "inheritance: holds 4 and counted 1\ncomposition: holds 4 and counted 4\ncan somebody clear it: true false"
+},
+"javascript": {
+"sha": "8f3c688386529e18",
+"out": "inheritance: holds 4 and counted 1\ncomposition: holds 4 and counted 4\ncan somebody clear it: true false",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "122796aea802f7c1",
+"out": "inheritance: holds 4 and counted 1\ncomposition: holds 4 and counted 4\ncan somebody clear the first one: true",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8f851b84d9e78157",
+"out": "inheritance: holds 4 and counted 1\ncomposition: holds 4 and counted 4\ncan somebody clear it: true false",
+"run": true,
+"step": true
+}
+},
+"state": {
+"go": {
+"sha": "8935130e6520a3de",
+"out": "pay cook cancel serve       yes yes no yes  new > paid > cooking > served\npay cancel cook money_back  yes yes no yes  new > paid > refunding > cancelled\ncook pay pay                no yes no       new > paid\na paid order can: [cancel, cook]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f3fc474f34a78ade",
+"out": "pay cook cancel serve       yes yes no yes  new > paid > cooking > served\npay cancel cook money_back  yes yes no yes  new > paid > refunding > cancelled\ncook pay pay                no yes no       new > paid\na paid order can: [cancel, cook]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "af6c150b15b532eb",
+"out": "pay cook cancel serve       yes yes no yes  new > paid > cooking > served\npay cancel cook money_back  yes yes no yes  new > paid > refunding > cancelled\ncook pay pay                no yes no       new > paid\na paid order can: [ 'cancel', 'cook' ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "0c4bcc307f0eab60",
+"out": "pay cook cancel serve       yes yes no yes  new > paid > cooking > served\npay cancel cook money_back  yes yes no yes  new > paid > refunding > cancelled\ncook pay pay                no yes no       new > paid\na paid order can: [\"cancel\", \"cook\"]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "87691fb4f0341d4d",
+"out": "pay cook cancel serve       yes yes no yes  new > paid > cooking > served\npay cancel cook money_back  yes yes no yes  new > paid > refunding > cancelled\ncook pay pay                no yes no       new > paid\na paid order can: [ 'cancel', 'cook' ]",
+"run": true,
+"step": true
+}
+},
+"wrap": {
+"go": {
+"sha": "a4dc3239d347694a",
+"out": "menu of Monday / menu of Monday\nlog outside: 2 lines, 3 real calls\nmenu of Monday / menu of Monday\nlog inside:  3 lines, 3 real calls",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4aa0d9e8ca3fb68a",
+"out": "menu of Monday / menu of Monday\nlog outside: 2 lines, 3 real calls\nmenu of Monday / menu of Monday\nlog inside:  3 lines, 3 real calls",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "6f6c0da7e5204c05",
+"out": "menu of Monday / menu of Monday\nlog outside: 2 lines, 3 real calls\nmenu of Monday / menu of Monday\nlog inside:  3 lines, 3 real calls",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ad9b6724798cf300",
+"out": "menu of Monday / menu of Monday\nlog outside: 2 lines, 3 real calls\nmenu of Monday / menu of Monday\nlog inside:  3 lines, 3 real calls",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d5483b5f7af884ad",
+"out": "menu of Monday / menu of Monday\nlog outside: 2 lines, 3 real calls\nmenu of Monday / menu of Monday\nlog inside:  3 lines, 3 real calls",
+"run": true,
+"step": true
+}
+}
+}

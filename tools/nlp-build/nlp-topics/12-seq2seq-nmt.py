@@ -57,66 +57,115 @@ print("total".ljust(48), format(sum(parts.values()), ","))
 ''')
 
 K.lesson('mt', 'Neural machine translation', f'''
-<p>Machine translation turns a sentence x in a source language into a sentence y in a target language, for example x: "I like deep learning" and y: "我喜欢深度学习". Neural machine translation (NMT) does it with a single neural network trained end to end. The architecture is called sequence-to-sequence (seq2seq) and uses two RNNs.</p>
+<h3>The interpreter with closed eyes</h3>
+<p>At a wedding an uncle from Quebec gives a speech. Next to the bride&rsquo;s grandmother there is an interpreter. She doesn&rsquo;t translate word by word. She closes her eyes, listens to a whole sentence, nods and then says it in English. In between there is a moment in which the sentence is neither French nor English. It is only in her head.</p>
+<p>This is exactly how a machine was built in 2014. A first network with a notebook reads the French sentence from beginning to end. It doesn&rsquo;t say anything. What is in its notebook at the end is the sentence in the head. A second network gets this notebook and begins to write. In English, word by word, until it is finished.</p>
+<p>The first is called the encoder, the second the decoder, and the whole thing sequence to sequence, seq2seq for short. Sequence in, sequence out. The lovely thing about it is that the two may have different lengths. &ldquo;Il a m’ entarté&rdquo; is four pieces. &ldquo;He hit me with a pie&rdquo; is six.</p>
 {table(['Part', 'What it does'], [['Encoder RNN', 'reads the source sentence "il a m’ entarté" and produces an encoding of it'], ['Encoding', 'the last encoder state, used as the initial hidden state of the decoder'], ['Decoder RNN', 'a language model that writes the target "he hit me with a pie", conditioned on the encoding'], ['At test time', 'each decoder output (the argmax word) is fed back in as the next input until &lt;END&gt;']])}
+<p>Before that there was a completely different kind of machine translation. It had large tables with pairs of phrases, rules for the order, a language model for the smoothness, and many people who had been working on it for years. At Google about half a million lines of code were replaced by a few hundred in 2016.</p>
 {viz('seq2seq')}
+<p>Press Play and follow the orange. At first only the left side works. Then everything is handed over in one single point. And then the right side writes, and each word that it has written goes back in at the bottom as the next input. So it hears itself speak. Leave the tick for attention empty for the moment.</p>
 {code('greedy')}
+<p>A toy for the second half. After each word there is a small table with what could come next. The program always takes the largest. &ldquo;He&rdquo; 0.6, &ldquo;hit&rdquo; 0.5, &ldquo;me&rdquo; 0.8, and so on, until the sign for the end comes. Without this sign it would go on for ever. The chance of the whole sentence is 0.09. That sounds like little. But for a sentence of seven pieces it is a lot, because everything is multiplied.</p>
 {fxs(fx('Encoder', 'h<sub>i</sub><sup>enc</sup> = RNN<sub>enc</sub>(h<sub>i−1</sub><sup>enc</sup>, x<sub>i</sub>), &nbsp; i = 1 ... n', 'Reads the source word by word.'),
      fx('Decoder', 's<sub>t</sub> = RNN<sub>dec</sub>(s<sub>t−1</sub>, y<sub>t−1</sub>), &nbsp; s<sub>0</sub> = h<sub>n</sub><sup>enc</sup>', 'Starts from the encoding and reads its own previous output.', key=True),
      fx('Output', 'P(y<sub>t</sub> | y<sub>&lt;t</sub>, x) = softmax(W<sub>o</sub> s<sub>t</sub>)', 'A distribution over the target vocabulary.'))}
+<p>The three lines are old friends. The first is the network from chapter 3.1, only that nobody asks it anything. The second is the same once more, but it doesn&rsquo;t begin with an empty notebook. It begins with the full one from the first. That is the handover. The third is the softmax for the next word.</p>
 {scene('translating a hotel review', '<p>A travel site shows a French review to an English reader. The encoder reads "le petit déjeuner était excellent", the decoder starts from its final state and writes "the", then "breakfast", then "was", then "excellent", then &lt;END&gt;. Every word choice depends both on the French sentence and on the English words already written.</p>')}
+<p>Look at how the English word &ldquo;breakfast&rdquo; depends on two things. On the French sentence, because it says &ldquo;petit déjeuner&rdquo; in there. And on the English that is already on the page, because after &ldquo;the&rdquo; a noun fits. If either of these is missing, it goes wrong. Without the French you get smooth nonsense. Without the English you get a list of words.</p>
 ''', kw=['machine translation', 'NMT', 'seq2seq', 'encoder', 'decoder'])
 
 K.lesson('conditional', 'A conditional language model', f'''
-<p>The seq2seq model is a conditional language model. It is a language model because the decoder predicts the next word of the target y. It is conditional because every prediction also depends on the source x. This extra conditioning is the key difference from the RNN language model of chapter 3.1.</p>
+<h3>The storyteller with a photograph</h3>
+<p>A storyteller can tell you a story that nobody has asked for. Each sentence fits the one before. That is a language model. Now you put a photograph on the table and say: &ldquo;Tell me what is happening there.&rdquo; They are still telling a story, and each sentence still has to fit the one before. But now everything also has to go with the photograph.</p>
+<p>This is called a conditional language model. In the exam you should be able to explain both words. Language model, because it guesses the next word from the previous ones. Conditional, because with each word it also looks at the source sentence.</p>
 {fxs(fx('NMT probability', 'P(y | x) = ∏<sub>t=1</sub><sup>T</sup> P(y<sub>t</sub> | y<sub>1</sub>, ..., y<sub>t−1</sub>, x)', 'Each factor conditions on the target words so far and on the entire source sentence.', key=True),
      fx('Training loss', 'J = ' + frac('1', 'T') + ' ∑<sub>t=1</sub><sup>T</sup> −log P(y<sub>t</sub><sup>gold</sup> | y<sub>&lt;t</sub><sup>gold</sup>, x)', 'Teacher forcing: the decoder reads the gold previous word.', key=True))}
+<p>Compare the first line with the one in chapter 3.1. The only difference is the small x behind the bar. It is there in every single factor. The second line is the training. As before, the minus logarithm of the chance of the right word, averaged. And as before with the dictation in which somebody says the right word after each guess.</p>
 {code('condlm')}
+<p>Seven pieces with their chances. The product is 0.037. If you add up the logarithms, you get −3.30, and divided by seven the cost is 0.47. In practice people always add up logarithms and never multiply. With a long sentence the product would become so small that the computer would make a 0 of it.</p>
 {steps('Score a three word translation', [
     'The decoder gives the gold words probabilities 0.5, 0.4 and 0.9.',
     eq('P(y | x) = 0.5 × 0.4 × 0.9 = 0.18'),
     'Losses: −ln 0.5 = 0.6931, −ln 0.4 = 0.9163, −ln 0.9 = 0.1054.',
     eq('J = (0.6931 + 0.9163 + 0.1054) ÷ 3 = 0.5716')])}
-<p>How to train an NMT system: get a big parallel corpus, sentence pairs in both languages, and backpropagate the loss through decoder and encoder together. Real systems stack several RNN layers: the hidden states of layer i are the inputs of layer i + 1 (Sutskever et al. 2014 used 4 layers, Luong et al. 2015 stacked LSTMs as well).</p>
+<p>Three numbers for you to work through. 0.5, 0.4 and 0.9. The product 0.18. The costs 0.69, 0.92 and 0.11. The middle one hurts the most, because that is where the model was least sure. The average is 0.57.</p>
+<h3>What it learns from</h3>
+<p>It needs pairs. A sentence and its translation, a million times. Where do you get those? From places that have to say everything in two languages by law: the European Parliament, the Canadian one, the United Nations. From film subtitles. From books. That is why machines used to translate parliamentary speeches so beautifully and were helpless with a joke.</p>
+<p>The mistake is noticed on the right side, at the English word. From there the message runs back, through the decoder, through the handover and all the way to the first French word. Nobody tells the encoder what it is supposed to write in its notebook. It finds out what is helpful for the other. This is called end to end.</p>
 {note('In the exam, name both parts: "language model" because it predicts the next target word, "conditional" because it conditions on the whole source x.', 'exam')}
 ''', kw=['conditional language model', 'P(y | x)', 'parallel corpus', 'teacher forcing', 'stacked RNNs'])
 
 K.lesson('uses', 'Seq2seq is versatile', f'''
-<p>The general idea is an encoder-decoder model. One neural network takes the input and builds a neural representation. Another network produces the output from that representation. When both input and output are sequences, it is a seq2seq model.</p>
+<h3>The same machine for quite different jobs</h3>
+<p>A coffee mill can also grind pepper. It doesn&rsquo;t know what coffee is. Something coarse goes in, something fine comes out.</p>
+<p>Seq2seq doesn&rsquo;t know what a translation is either. Something in a row goes in, something in a row comes out. As soon as you can write down your problem like this, you can use it.</p>
 {table(['Task', 'Input sequence', 'Output sequence'], [['Summarisation', 'long text', 'short text'], ['Dialogue', 'previous utterances', 'next utterance'], ['Parsing', 'input text', 'the parse written as a sequence'], ['Code generation', 'natural language', 'Python code'], ['Speech recognition', 'audio frames', 'words'], ['Transliteration', 'Hindi in Devanagari letters', 'the same words in Latin letters']])}
+<p>A long text into a short one: summarising. What you said into what I answer: a conversation. A description into a program. Sound into letters. The last line is about people who write Hindi with Latin letters on their phone.</p>
 {steps('Parsing as a sequence', [
     'Input: "John has a dog".',
     'A tree can be written with brackets: (S (NP John) (VP has (NP a dog))).',
     'Treat every bracket and label as a token.',
     eq('The decoder writes the tree token by token, so a seq2seq model can parse')])}
+<p>The third line of the table is the most surprising. A tree isn&rsquo;t a row, is it? But in chapter 5.5 of the first section you wrote a tree with brackets. That is a row. So the machine can write trees, one bracket after another. It doesn&rsquo;t know that it is drawing a tree. And it has to make sure by itself that every bracket is closed again, nobody helps it with that.</p>
+<p>This trick, writing something as a row of signs, is the reason why the large models of today can do so much. A table, a chess game, a piece of music, a program: everything can be written in a row.</p>
 {note('Encoder and decoder do not need to be RNNs. The encoder can be a CNN over an image (image captioning) and both can be transformers.', 'tip')}
+<p>The two halves don&rsquo;t have to be made of the same stuff. If you put a network for pictures on the left, you have a machine that writes a caption under a photo. The decoder doesn&rsquo;t care where the notebook comes from.</p>
 ''', kw=['encoder-decoder', 'summarisation', 'dialogue', 'parsing', 'code generation'])
 
 K.lesson('bottleneck', 'The bottleneck problem', f'''
-<p>Without attention the decoder sees the source only through one vector, the last encoder state. A long sentence must be squeezed into that one vector and then reconstructed into another long sentence, so information is lost. This is the bottleneck problem, and it is why translation quality of plain seq2seq drops for long sentences.</p>
+<h3>A whole suitcase in a jacket pocket</h3>
+<p>Back to the interpreter at the wedding. &ldquo;I love my niece.&rdquo; She nods and says it. &ldquo;When she was four, she sat in the garden with a hat that belonged to her grandfather, and because it was raining, the feathers, of which there had been three, two blue and one red, stuck to&rdquo; ... now she opens her eyes. She can&rsquo;t remember that. Nobody can.</p>
+<p>The machine has the same problem, only it doesn&rsquo;t open its eyes. Everything that the encoder has read must fit into one row of numbers. If the sentence has five words, that is enough. If it has fifty, the row is still the same length.</p>
 {viz('seq2seq', attn=False, src='the protests escalated over the weekend after the police arrived in the old city centre', tgt='die Proteste waren am Wochenende eskaliert')}
+<p>There is a long sentence here. The left side reads and reads, and in the end there is one single orange point. Everything on the right has to come out of it. This place is called the bottleneck.</p>
 {steps('How tight is the bottleneck?', [
     'A 50 word sentence with 256-dimensional embeddings holds 50 × 256 = 12,800 input numbers.',
     'The encoder must summarise them in a hidden state of 256 numbers.',
     eq('256 ÷ 12,800 = 2 percent of the input size for the whole sentence'),
     'The same 256 numbers must also hold the first word for as long as the decoder needs it.'])}
-<p>Early fixes reversed the source sentence (Sutskever et al. 2014), which brings the first source words close to the first target words. The real fix is attention (chapter 4.2): let every decoder step look at all encoder states directly.</p>
+<p>Two percent. Of course a lot can be left out. Not every number in the input is equally important. But the machine has to decide what to leave out before it knows what will be needed later. As when you pack for a journey and don&rsquo;t know where you are going.</p>
+<p>And there is something else. While the decoder is writing, it uses the same notebook for its own notes. What had been in there about the French sentence is overwritten bit by bit. The later the word, the less there is left.</p>
+<p>One of the first remedies was rather funny. The French sentence was fed in backwards. That way the first French word was the last to go in, and it was still fresh when the first English word was needed. The beginning got better, and if the beginning is right, the rest often follows. Nobody would have thought of that who was thinking about language. It comes from thinking about the way.</p>
 {deep('quality against sentence length', '<p>Cho et al. (2014) and Bahdanau et al. (2015) plotted BLEU against sentence length. The plain encoder-decoder was competitive up to about 20 words and then fell steadily, while the attention model stayed nearly flat up to 50 to 60 words. That plot is the clearest evidence for the bottleneck.</p>')}
+<p>The curve described in the box convinced everybody. Up to about twenty words, all fine. Then it goes downhill, steadily. The new version stayed at the top. What was new about it was a very simple thought: why does the interpreter have to close her eyes? She could have the text lying in front of her and look at it with each word. This is attention, and it gets the next chapter.</p>
 ''', kw=['bottleneck', 'information loss', 'long sentences', 'reversing the source'])
 
 K.lesson('params', 'Low-resource NMT and the parameter question', f'''
-<p>NMT needs a big parallel corpus, which most of the world’s 7,000 languages do not have. The lecture lists six ways to cope.</p>
+<h3>Seven thousand languages and only a few with a lot of paper</h3>
+<p>For English and French there are millions of pairs of sentences. For most of the world&rsquo;s 7,000 languages there isn&rsquo;t even a newspaper. What do you do for them?</p>
 {table(['Approach', 'Idea'], [['Transfer learning', 'train on a high-resource pair first, then fine-tune on the low-resource data'], ['Multilingual NMT', 'one model for many languages, low-resource languages share representations'], ['Back translation', 'translate monolingual target text back into the source to make synthetic parallel data'], ['Data augmentation', 'paraphrasing, noise injection, word replacement'], ['Pivot translation', 'A to English to B when direct A to B data is scarce'], ['Unsupervised NMT', 'only monolingual data, no parallel corpus at all']])}
-<p>The lecture problem: a seq2seq RNN with attention from Spanish to French. Source vocabulary 35,000, target vocabulary 45,000, both with 256-dimensional embeddings. Encoder hidden size 128, decoder hidden size 256. Ignore biases. The answer depends on design choices the question does not fix, so write your assumptions. One standard set gives:</p>
+<p>Take the six ideas as advice for somebody who is learning a rare language. First learn a related one that has good textbooks. That is transfer. Learn several at the same time, they help each other. That is multilingual. Take texts by people who write in this language, translate them into yours as well as you can, and then practise with the pairs in the other direction. That is back translation, and it works astonishingly well, because the side that you want to learn to write was written by real people. The mistakes are only on the input side. Vary your sentences. Go via a third language that both know. And the last one: listen to two radio stations until you notice that the patterns are alike. You know this from the two maps in chapter 2.5.</p>
+<h3>The big count</h3>
+<p>Now an exercise that takes up a whole page. From Spanish to French, with a vocabulary of 35,000 and 45,000 words. How many knobs?</p>
 {table(['Component', 'Shape', 'Count'], [['Source embeddings', '35,000 × 256', '8,960,000'], ['Target embeddings', '45,000 × 256', '11,520,000'], ['Encoder RNN', '256 × 128 + 128 × 128', '49,152'], ['Bridge, encoder to decoder state', '128 × 256', '32,768'], ['Decoder RNN', '256 × 256 + 256 × 256', '131,072'], ['Attention projection (sizes differ)', '256 × 128', '32,768'], ['Output on [s<sub>t</sub>, c<sub>t</sub>]', '384 × 45,000', '17,280,000'], ['Total', '', '38,005,760']])}
+<p>Take it slowly, connection by connection, as with the electrician. A table of addresses for the Spanish. One for the French. The encoder: word to notebook, notebook to notebook. The decoder likewise. The two notebooks have different sizes, 128 and 256, so you need an adapter for the handover and another one for attention. And at the end the table that turns the result into one of 45,000 words.</p>
 {viz('paramcount', model='seq2seq', V=35000, V2=45000, E=256, H=128, H2=256)}
+<p>The animation shows the same list. Halve the French vocabulary and look at what happens to the total. Then double the size of the encoder. You will be surprised at which of the two makes the bigger difference.</p>
 {code('count')}
 {note('Most of the parameters sit in the embeddings and the output layer, about 37.8 million of 38 million. The RNNs themselves are tiny. Variants change the total: concatenating the context to the decoder input adds 128 × 256 = 32,768, and a decoder with the same size as the encoder needs no bridge or projection.', 'exam')}
+<p>Of 38 million, all but about a quarter of a million are in the addresses and in the last table. What actually thinks, the two networks with the notebook, is tiny. As with a library in which one single librarian works. Because of this people later began to cut the words into pieces, so that the vocabulary becomes smaller.</p>
+<p>And notice that the task doesn&rsquo;t have one single right answer. Is there an adapter for the handover or not? What does the last table read? Write down what you are assuming. Then your number is right for your assumptions, and everybody can check it.</p>
 {ladder(
     '<p>A translation model reads the whole sentence in one language, then writes it word by word in the other, each time looking at what it already wrote.</p>',
     '<p>Seq2seq models P(y | x) as a product of next word probabilities. It is trained on parallel sentences with teacher forcing and the average cross-entropy, and decodes by feeding outputs back in.</p>',
     '<p>The single context vector is a bottleneck. Parameter counts are dominated by |V| × d matrices, which is why subword vocabularies (BPE) and tying input and output embeddings matter in practice.</p>',
     '<p>Back translation (Sennrich et al. 2016) and multilingual models with a target language token (Johnson et al. 2017, zero-shot translation) are standard. Massively multilingual models such as NLLB-200 cover 200 languages with one network.</p>')}
+<h3>A second example: the pattern maker of Takayama</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Takayama in the Japanese Alps, Haruka runs a workshop for wooden drawers. Once a year a carpenter from Tyrol comes, Leopold. He would like to build the same drawers at home. They don&rsquo;t speak each other&rsquo;s language. A cousin of Haruka&rsquo;s, Sota, has learned a little German and helps.</p>
+<p>On the first day it goes well. Haruka says a sentence, Sota listens to the end and says it in German. &ldquo;Cut the board a finger wider than you need.&rdquo; Leopold nods and does it.</p>
+<p>On the second day it gets to the dovetails. Haruka talks for three minutes without stopping. Which side first, at which angle, what happens if the wood is damp, and that you mustn&rsquo;t use the small saw, for a reason that she explains. Then she looks at Sota. He begins. The first two sentences are good. Then he hesitates. &ldquo;And something with damp wood.&rdquo; He can&rsquo;t remember what about the saw. Leopold uses the small saw.</p>
+<p>&ldquo;Shorter sentences,&rdquo; Haruka says. That helps, but it isn&rsquo;t always possible. In some things the end belongs to the beginning.</p>
+<p>In the evening Sota writes down for himself what happened. He can remember the last sentence of every explanation best. So he asks Haruka the next day to begin with what Leopold has to do last and to end with the first step. She thinks it is a silly idea, but she does it. It gets better. When Leopold begins, he has exactly the first step in his ear.</p>
+<p>On the third day Leopold starts something himself. While Sota is speaking, he says each part of the sentence once more in his own words, and only then does Sota go on. If he had misunderstood something at the beginning, everything after that goes wrong as well. Once this ends with a drawer that opens from below.</p>
+<p>On the last day Haruka fetches a large sheet of paper. Before she starts to speak, she draws each step as a small picture, one next to the other. Then she talks, for five minutes. When she has finished, the sheet is lying on the table between them. Sota translates, and at each sentence he puts his finger on the picture that it is about at the moment. He doesn&rsquo;t leave anything out.</p>
+<p>&ldquo;Why didn&rsquo;t we do that on Monday?&rdquo; asks Leopold. Sota translates it. Haruka shrugs her shoulders. &ldquo;On Monday I still thought you could keep it in your head.&rdquo;</p>
+<h3>A wrong belief: the machine translates word by word</h3>
+<p>That would be easier to imagine, and that is how people did it in the 1950s. But seq2seq has no dictionary. There is nowhere in it where it says that &ldquo;pie&rdquo; is &ldquo;tarte&rdquo;. There is only the reading, the row of numbers and the writing. This is why its mistakes are different from those of a dictionary. They are smooth. A dictionary gives you a bumpy sentence in which the right words appear. This machine sometimes gives you a perfectly beautiful sentence that says something else. For somebody who doesn&rsquo;t know the source language, the second is more dangerous.</p>
+<h3>What you should take with you</h3>
+<p>One network reads, one writes, and between them there is a handover. The writer is a language model that also pays attention to the source sentence with each word. It learns from pairs, and the mistake runs back through both. Whatever can be written as a row can be handled in this way, even trees and programs. The weak point is the handover, because everything has to go through one single row of numbers, no matter how long the sentence was. And when counting the knobs you find nearly all of them where the vocabulary is.</p>
+<p>Something for today: ask somebody to read you a sentence with about forty words once, in your own language. Put it into other words without looking. Then once more, but this time the text may lie in front of you. Pay attention to which part was missing the first time.</p>
 ''', kw=['low-resource NMT', 'back translation', 'pivot', 'parameter count', '38,005,760'])
 
 # ---------------------------------------------------------------- quiz

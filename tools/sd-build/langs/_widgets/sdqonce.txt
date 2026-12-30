@@ -1,0 +1,58 @@
+//== java
+var message = queue.receive();
+
+@af queue.ack(message);              // ack first
+@w1 account.add(500);
+
+@w2 account.add(500);                // work first
+@ab queue.ack(message);
+
+@tx database.inTransaction(() -> {   // work and note together
+@nt     if (noteIsNew(message.id()))
+@w3         account.add(500);
+@tx });
+@ac queue.ack(message);
+//== typescript
+const message = await queue.receive();
+
+@af await queue.ack(message);        // ack first
+@w1 await account.add(500);
+
+@w2 await account.add(500);          // work first
+@ab await queue.ack(message);
+
+@tx await database.transaction(async tx => { // work and note together
+@nt   if (await noteIsNew(tx, message.id))
+@w3     await account.add(tx, 500);
+@tx });
+@ac await queue.ack(message);
+//== go
+message := queue.Receive()
+
+@af queue.Ack(message)               // ack first
+@w1 account.Add(500)
+
+@w2 account.Add(500)                 // work first
+@ab queue.Ack(message)
+
+@tx database.InTransaction(func(tx *Tx) { // work and note together
+@nt 	if noteIsNew(tx, message.ID) {
+@w3 		account.AddIn(tx, 500)
+@nt 	}
+@tx })
+@ac queue.Ack(message)
+//== rust
+let message = queue.receive().await?;
+
+@af queue.ack(&message).await?;      // ack first
+@w1 account.add(500).await?;
+
+@w2 account.add(500).await?;         // work first
+@ab queue.ack(&message).await?;
+
+@tx let tx = database.transaction().await?; // work and note together
+@nt if note_is_new(&tx, message.id).await? {
+@w3     account.add_in(&tx, 500).await?;
+@nt }
+@tx tx.commit().await?;
+@ac queue.ack(&message).await?;

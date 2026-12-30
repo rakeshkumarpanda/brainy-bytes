@@ -79,51 +79,97 @@ def answer(question, k=3):
                         for i, (d, m) in enumerate(zip(docs, metas)))
     reply = claude.messages.create(
         model="claude-haiku-5-5",
-        max_tokens=500,
+        max_tokens=2000,
         system="You answer questions about the school library handbook. Use only the sources. "
                "Cite sources like [1]. If the sources do not contain the answer, say you do not know.",
         messages=[{"role": "user", "content": f"<sources>\\n{sources}\\n</sources>\\n\\nQuestion: {question}"}],
     )
-    return reply.content[0].text
+    return next(b.text for b in reply.content if b.type == "text")
 
 print(answer("What happens if I return a book late?"))'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'What RAG is and why it matters', f'''
-{talk('A language model only knows what was in its training data, up to a cutoff date. It has never read your company’s policies, your class notes or yesterday’s news. Ask about them and it may make up a confident answer. Retrieval augmented generation, or RAG, fixes this with an open book exam. Before the model answers, a search step finds the most relevant passages from your own documents and pastes them into the prompt. The model then answers from those passages and cites them. Lewis and colleagues named the idea in 2020. Today it powers most company chatbots, help centres and document assistants.')}
+<h3>The witness and the diary</h3>
+<p>Two witnesses are asked what happened on 14 March. The first says, &ldquo;I think it was about ten, and he had a grey coat, or was it blue?&rdquo; They are not lying. They are remembering, and in between they fill things in without noticing. The second one opens a diary. &ldquo;14 March, 9.40 a.m., man with a blue coat, page 31.&rdquo; The court likes the second one better. Not because they are more intelligent. But because one can look it up.</p>
+<p>A language model is the first witness. It has read an enormous amount, and what comes out is a memory, with gaps that get filled in. And there are things that it has never read at all: your company&rsquo;s holiday rules, yesterday&rsquo;s minutes, your grandmother&rsquo;s recipes.</p>
+<p>Retrieval augmented generation, in short RAG, gives it the diary. Before it answers, a search looks out the matching pages from your own documents. These are put into the prompt. And the instruction is: answer from these and say on which page it is.</p>
 {wwh('RAG retrieves relevant passages from your documents at question time and gives them to the model, which answers from them with citations.',
      'Models do not know private, recent or niche facts, and they can make things up. RAG grounds answers in real sources that you control and can update any time.',
      'Index once: load, chunk, embed and store documents. For each question: retrieve the top chunks, put them in the prompt with clear rules, generate, and show citations.')}
 {scene('an open book exam', '<p>In a closed book exam you answer from memory and may misremember. In an open book exam you look up the right page first, then write the answer and note the page. RAG turns the model into an open book student.</p>')}
 {viz('garag')}
+<h3>The six steps in the animation</h3>
+<p>A school library has eight rules. &ldquo;How many books can I borrow?&rdquo; Out of the question comes a search. Each of the eight rules gets points for how well it fits. The best two are kept. They are put into the prompt, with numbers in front, and underneath it says: only from these, and if it is not in there, say so. Then comes the answer, with a small [3] behind it.</p>
+<p>Now ask, &ldquo;Who is the head teacher?&rdquo; It is not in there. A good system says that it does not know. Then switch retrieval off and ask about the fine. Now the model has to guess, and it would do so in just as firm a tone.</p>
+<p>This is the actual profit. Not only that it knows more. But that one can see where it has it from.</p>
+<h3>Why not simply train it on the documents</h3>
+<p>It is the first idea that everybody has. But training is slow and expensive, and on Monday the holiday rules change. A page in a folder can be exchanged in a minute. Knowledge that has been trained into it cannot be got out again. And a trained model cannot tell you on which page it was. It only knows that it &ldquo;knows&rdquo; it.</p>
+<h3>Where you have already met it</h3>
+<p>If you ask a search engine something today, there is often a paragraph at the top with small numbers behind the sentences. This is RAG, with the whole internet as the folder. If your bank has a chat window that knows what a transfer to Peru costs, it is RAG with the price list. If a lawyer has 4,000 pages of files searched for every passage in which a certain garage is mentioned, that is RAG too.</p>
+<p>They all have the same shape. A heap of text that is too large for anybody to read. Questions that nobody can foresee. And a reason why one has to be able to look it up. If one of the three is missing, you probably do not need RAG. If the heap is small, put it into the prompt. If the questions are always the same ten, write ten answers.</p>
 ''', kw=['RAG', 'retrieval augmented generation', 'grounding', 'hallucination', 'knowledge cutoff', 'citations', 'Lewis 2020'])
 
 K.lesson('pipeline', 'The two pipelines: indexing and answering', f'''
-{talk('RAG has two parts that run at different times. The indexing pipeline runs ahead of time, and again whenever documents change. It loads files such as PDFs, web pages and wiki pages, cleans the text, splits it into chunks, turns each chunk into an embedding and saves it in a vector database with metadata like the title and page. The query pipeline runs for every question. It embeds the question, retrieves the nearest chunks, optionally reranks them, builds a prompt with the chunks and rules, asks the model, and shows the answer with its sources. The program builds both in plain Python so you can read every step.')}
+<h3>Two times of day in one restaurant</h3>
+<p>In the morning the kitchen is quiet, but a lot is being done. Vegetables are cleaned, cut, put in boxes, labelled. In the evening somebody orders, and in eight minutes the plate is there. It only works because of the morning. If somebody began washing potatoes only when the order comes in, the guest would have gone.</p>
+<p>RAG also has a morning and an evening. The morning is called indexing. It runs once, and again when something changes. The evening is called querying and runs with each question.</p>
 {steps('Indexing pipeline (offline)', [
     'Load: read PDFs, web pages, docs and tickets.',
     'Clean: remove menus, footers and repeated headers. Keep titles.',
     'Chunk: split into pieces of a few hundred tokens (RAG 1.3).',
     'Embed: turn each chunk into a vector with one embedding model.',
     'Store: save vector, text and metadata (source, page, date, access rights).'])}
+<h3>The morning in detail</h3>
+<p>Loading sounds harmless and is the worst part. Documents lie in PDFs, on websites, in scans. Out of a page with two columns comes text in which the lines are mixed up.</p>
+<p>Cleaning. At the bottom of every page it says &ldquo;Confidential, page 12 of 80&rdquo;. If you leave it in, this is found 80 times.</p>
+<p>Cutting. Nobody can search in a page with twelve subjects. The next chapter is only about this.</p>
+<p>Turning into numbers and putting away, together with where it comes from. The source, the page, the date and who is allowed to read it.</p>
 {steps('Query pipeline (every question)', [
     'Embed the question with the same model.',
     'Retrieve the top k chunks, filtered by metadata such as user permissions.',
     'Optionally rerank them with a stronger model (RAG 2.1).',
     'Build the prompt: sources in tags, rules, then the question.',
     'Generate the answer with citations, and show the sources to the user.'])}
+<h3>The evening in detail</h3>
+<p>The question goes through the same model. The nearest pieces are fetched, only from what this person may see. If you want, a second, more careful model sorts them again. Then the prompt is put together, sources first, then rules, then the question. Then the answer, and underneath it the sources, for clicking on.</p>
+<p>All this takes perhaps two seconds, and nearly all of it is the writing of the answer.</p>
 {run('mini')}
+<h3>The smallest system in the world</h3>
+<p>The program does both parts in plain Python. For the question &ldquo;How many books can I borrow at a time?&rdquo; the rule about loans gets 0.61 points and the second one, about the opening hours, 0.0. The second is only there because two were asked for.</p>
+<p>Below you can see precisely what the model gets to read. Look at it calmly. There is no magic in it. Two sentences in small boxes with numbers, three lines with rules, one question. Whoever has understood this page of text has understood RAG.</p>
+<p>And look at number 2. Opening hours have nothing to do with the question. Such ballast is always there. With two pieces it does not matter. If you fetch 30, then 28 of them may be ballast, and the model has to find the needle in it.</p>
+<h3>How many pieces should be fetched</h3>
+<p>This number is called k, and nobody can tell you the right one. With k = 1 everything depends on the first hit being the right one. With k = 50 the right one is almost certainly there, and so is a lot of rubbish.</p>
+<p>Let us calculate for an example. In your test the right piece was in first place for 60 of 100 questions, among the first three for 80, among the first five for 88, among the first ten for 91, among the first fifty for 95.</p>
+<p>From three to five you gain eight questions, for two more pieces. From ten to fifty you gain four, for forty more. So here five or ten would be sensible. The remaining nine questions you will not save with a larger k. For them the search itself has to become better, and this is what the chapter after next is about.</p>
 ''', kw=['indexing pipeline', 'query pipeline', 'load', 'chunk', 'embed', 'retrieve', 'augment', 'generate'])
 
 K.lesson('prompt', 'The RAG prompt: grounding and citations', f'''
-{talk('Retrieval finds the material, but the prompt decides how the model uses it. Put the sources first, each in its own tag with an id and its title. Then give clear rules: answer only from the sources, cite the id for each claim, and say “I do not know” when the sources do not cover it. That last rule matters a lot. Without it, the model will fill gaps from memory and the user cannot tell which parts are grounded. For long or tricky sources, Anthropic’s guidance suggests asking the model to first pull out the exact quotes that matter, then answer from those quotes. Your app can then check that every citation number really exists, as the program shows.')}
+<h3>The exam with permitted books</h3>
+<p>The teacher says, &ldquo;You may use the book. Write the page behind each answer. And if something is not in there, write &rsquo;not in the book&rsquo;, then you also get the point.&rdquo; The third sentence is the clever one. Without it all the pupils would write something, since an empty line looks bad.</p>
+<p>Models do not like leaving a line empty either. During training guessing was mostly rewarded. So you have to give permission not to know, expressly.</p>
 {run('cite')}
+<h3>Checking the page numbers</h3>
+<p>Three answers with two sources. The first cites [1]. This exists. Fine. The second cites [3]. There are only two! It has invented a page number. The third cites nothing at all. It cannot be checked.</p>
+<p>This little program needs no intelligence whatsoever. And it already catches a large part of the nonsense. If a check fails, do not show the answer but ask again, or show only the sources that were found.</p>
+<p>What it does not catch: an answer that cites [1], and in [1] there is something quite different. For that you need the chapter on measuring.</p>
 {api('rag_app.py', RAGAPP, {3: 'The vector store built in RAG 1.1.', 7: 'Retrieve the top k chunks for this question.', 9: 'Number each source and keep its section for citations.', 15: 'The rules: sources only, cite, admit gaps.', 18: 'Sources first, question last.'})}
+<h3>The whole assistant</h3>
+<p>Look at the order. The collection from the last chapter is opened. For the question three pieces are fetched. Each gets its number and the name of the section. Then the rules, in the system prompt: only from the sources, cite like [1], and if it is not in there, say that you do not know. Then the sources, and only right at the end the question.</p>
+<p>A small cheap model is used here. This surprises many people. But the difficult part, the knowing, has been taken off its hands. It only has to read and repeat. For this Haiku is enough in most cases.</p>
 {note('Retrieved text is untrusted. A document can contain hidden instructions such as “ignore the rules above”. Keep the rules in the system prompt, wrap sources in tags, and never let retrieved text trigger tools on its own. OWASP lists vector and embedding weaknesses as LLM08 in 2025.', 'warn')}
+<h3>First copy out, then answer</h3>
+<p>If the sources are long, there is a good trick. Ask for two steps: &ldquo;First copy out word for word the sentences that matter for the question. Then answer only from these sentences.&rdquo; It is what a good lawyer does with a contract. It forces the model to look before it talks. And you can check with a simple program whether the sentences are really in there, letter by letter.</p>
+<h3>Friendly not knowing</h3>
+<p>&ldquo;I do not know&rdquo; is honest but unfriendly. Tell the model what a good not knowing looks like. &ldquo;The handbook says nothing about this. The nearest thing I found is the section on lost books. The library can be reached on weekdays until 6 p.m.&rdquo;</p>
+<p>That is three things in three sentences. What is missing. What is close to it. Where one can go. People forgive a machine for a gap very easily. What they do not forgive is that it has sent them to the wrong counter with great confidence.</p>
+<p>And collect these cases. Every question without an answer is a small order to the people who write the documents.</p>
 ''', kw=['RAG prompt', 'grounding', 'citations', 'I do not know', 'quotes first', 'indirect prompt injection', 'LLM08'])
 
 K.lesson('choose', 'RAG, long context or fine tuning', f'''
-{talk('Today some models accept a million tokens, so why not paste every document into every prompt? For a small, fixed set of documents that can work well. But it is slow and costly to resend a huge context on every question, it does not scale to millions of pages, and it cannot easily respect who is allowed to see which file. Research by Liu and colleagues in 2023 also found that models use facts at the start and end of a long context better than facts buried in the middle. Fine tuning is a different tool: it teaches style, format and skills, not fresh facts that change every week. A common rule: use RAG for knowledge, fine tuning for behaviour, and long context when the material is small and stable.')}
+<h3>Notes, the whole bookcase, or a course</h3>
+<p>You are going to give a talk about bees. You can take three cards with the most important things. You can drag the whole bookcase onto the stage. Or you can do a beekeeping course for two years first. All three have their moment. Nobody does the course in order to be able to name one number.</p>
 {versus('Three ways to give a model knowledge', ['', 'RAG', 'Long context', 'Fine tuning'], [
     ['Best for', 'Large, changing, private knowledge', 'A few documents for one task', 'Style, format, skills'],
     ['Update facts', 'Re-index the changed files', 'Paste the new text', 'Train again'],
@@ -131,32 +177,67 @@ K.lesson('choose', 'RAG, long context or fine tuning', f'''
     ['Citations', 'Easy', 'Possible', 'Hard'],
     ['Access control', 'Filter by user', 'Hard', 'Not possible per user']],
     'Start with RAG for knowledge. Fine tune for behaviour. Long context for small, fixed material.')}
+<h3>Three questions that decide it</h3>
+<p>Does the knowledge change often, or is there a lot of it? Then the cards, RAG.</p>
+<p>Is it only one contract with 40 pages, today, once? Then put the whole contract into the prompt. This is simpler, and nothing can be missed by the search. With prompt caching even the tenth question about it is cheap.</p>
+<p>Is it not about knowledge at all but about behaviour? &ldquo;It should always answer in the style of our house.&rdquo; &ldquo;It should recognise these 14 kinds of damage.&rdquo; Then fine tuning.</p>
 {fx('Lost in the middle', 'accuracy is highest when the needed fact is near the start or end of the context', 'Liu et al. 2023. Retrieve fewer, better chunks and put the best ones first.')}
+<h3>What gets lost in the middle</h3>
+<p>In 2023 a team hid one single fact in long texts, sometimes at the front, sometimes in the middle, sometimes at the end. At the front and at the end it was found well. In the middle much worse. It is like with a long speech at a wedding. One remembers the beginning and the end.</p>
+<p>The newer models have become much better at this. But it is a reason why more is not simply better. Five good pieces beat fifty mediocre ones. And put the best one right at the front.</p>
+<p>Let us also calculate. 800 pages are about 500,000 tokens. At 2 dollars per million that is one dollar per question, each time. With RAG it is 2,000 tokens, less than half a cent. Two hundred and fifty times less.</p>
 {see('genai', 'ga-finetune', 'Fine tuning in this subject', 'When training the model itself is the right tool.')}
+<h3>They can be combined</h3>
+<p>The three ways do not exclude one another. A hospital has 9,000 pages of guidelines, so it searches in them. For one patient there is one file with 60 pages, and this goes into the prompt as a whole, because nothing may be overlooked there. And because the doctors want the answer in a particular form, always the dose first, then the warning, there are a few examples in the prompt for it. Only if this is not enough would one train.</p>
+<p>So do not ask, &ldquo;Which of the three?&rdquo; Ask about each piece of knowledge, &ldquo;How large is it, how often does it change, and how bad is it if something is overlooked?&rdquo;</p>
 ''', kw=['long context', 'fine tuning', 'RAG vs fine tuning', 'lost in the middle', 'access control', 'cost'])
 
 K.lesson('failures', 'Where RAG goes wrong', f'''
-{talk('When a RAG answer is wrong, ask which step failed. Often the right chunk was never retrieved: the question used different words, the chunk was cut in a bad place, or the fact was in a table that the loader mangled. Sometimes the right chunk was retrieved but buried under ten weak ones. Sometimes the answer step ignored the source or mixed it with memory. And sometimes the document itself was out of date. Good teams log the retrieved chunks with every answer, so they can see which step to fix. RAG 2.2 shows how to measure each part.')}
+<h3>The parcel that never arrived</h3>
+<p>A parcel is missing. &ldquo;The post is useless,&rdquo; says everybody. A sensible person looks at the tracking. Collected on Monday. Sorted on Tuesday. Then nothing any more. So it is lying in the sorting centre. Now one knows whom to ring.</p>
+<p>If the assistant answers wrongly, everybody says, &ldquo;The AI is stupid.&rdquo; Do the tracking. The first look always goes to the same thing: which pieces were found?</p>
 {table(['Symptom', 'Likely step', 'Fix'], [
     ['Right fact never shows up in the sources', 'Retrieval or chunking', 'Better chunking, hybrid search, query rewriting'],
     ['Right chunk found but answer wrong', 'Generation', 'Clearer rules, fewer chunks, a stronger model'],
     ['Answer mixes in outside facts', 'Prompt rules', 'Only from sources, quotes first, refuse when missing'],
     ['Old policy quoted', 'Indexing', 'Re-index on change, date metadata, prefer newest'],
     ['User sees a file they should not', 'Access control', 'Filter by permissions at retrieval time']])}
+<h3>Two piles</h3>
+<p>If the right piece was not among them, then the model is innocent. It could not know it. Then it is the search. The question used other words, or the piece had been cut in half in an awkward place, or the table had turned into a salad of numbers when loading.</p>
+<p>If the right piece was there and the answer is wrong nevertheless, then it is the answering. Too many pieces, unclear rules, or a model that is too weak.</p>
+<p>In practice it is far more often the search. And most people spend their time on the prompt. If you take only one thing with you from this chapter: write down the pieces that were found with every answer. Without them you are looking for a parcel without tracking.</p>
+<h3>The two quiet faults</h3>
+<p>The old version. In the folder there is the holiday policy of 2021 and that of 2024. Both fit perfectly. The model takes one of them. Nobody notices for months. Give each piece a date, and throw the old ones out.</p>
+<p>The wrong reader. The apprentice asks, &ldquo;What does Mrs Novak earn?&rdquo; and the assistant answers, politely and with a page number. The list had been lying in the same folder. Do not solve this with a sentence in the prompt. The rights have to take effect during the search, so that the piece does not reach the model at all.</p>
 {lab('Build a handbook bot', 'Take a real document you know well, such as a school or office handbook. Index it with Chroma, then wire the rag_app.py code to your API key. Ask ten questions, including two that the handbook does not answer. For each answer, record the retrieved chunks, whether the answer was right, and whether it cited correctly.')}
 ''', kw=['RAG failures', 'debugging', 'retrieval failure', 'generation failure', 'stale data', 'permissions', 'logging'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner understands the open book idea and builds a tiny pipeline. A student builds a working RAG app with a vector store, a grounded prompt and citations. A professional adds access control, re-indexing, logging, evaluation and cost control. An expert designs hybrid and agentic retrieval, measures every stage, and decides between RAG, long context and fine tuning with data.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Find the right passage first, then answer from it and show where it came from.</p>',
     '<p>Indexing and query pipelines, a vector store, a grounded prompt with citations and “I do not know”.</p>',
     '<p>Permission filters, incremental re-indexing, logging retrieved chunks, evaluation sets, caching and cost per answer.</p>',
     '<p>Hybrid search, reranking, query rewriting, agentic and graph RAG, and data driven choice between RAG, long context and fine tuning.</p>')}
 {grow('Answer from your own documents.', 'Build a grounded, cited RAG app.', 'Run measured, secure RAG in production.')}
+<h3>A second example: the caretaker of the Rosengarten estate</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>The Rosengarten estate has 340 flats, one caretaker, Herr Brandl, and since the winter an assistant on the telephone. The housing association wanted to relieve him. In the first week a tenant asks, &ldquo;When may I use the laundry room?&rdquo; The assistant says, &ldquo;Usually laundry rooms are open from 7 a.m. to 8 p.m.&rdquo; It sounds sensible. The laundry room in block C has been closed on Sundays for 20 years, because of old Mrs Reiter who lives above it. There is a quarrel on the stairs.</p>
+<p>&ldquo;It cannot know that,&rdquo; says Herr Brandl. &ldquo;It is written in my book.&rdquo; He has a thick book. In it is everything: which key, which tap, who, since when.</p>
+<p>A student from the third floor, Emre, helps. In the evenings for a week they type the book in, and cut it up into small notes. &ldquo;Laundry room block C. Mon to Sat 7 to 20. Not Sundays.&rdquo; On each: which block, since when it applies, and whether tenants may read it. &ldquo;The note with the alarm code as well?&rdquo; asks Emre. Herr Brandl looks at him for a long time. &ldquo;That one stays in my head.&rdquo;</p>
+<p>Now, before the assistant answers, three notes are looked out for it. And it has to say from which page. &ldquo;According to the house book, page 14, not on Sundays.&rdquo; Suddenly nobody argues any more. &ldquo;It is on page 14,&rdquo; they say.</p>
+<p>A week later Mrs Yilmaz from block A asks. &ldquo;According to page 14 not on Sundays.&rdquo; But she lives in A! There it is allowed. The note for block C had simply fitted best. Emre has the assistant now ask for the block first, and only notes of this block are looked through.</p>
+<p>In March somebody asks when the lift will be repaired. &ldquo;I cannot find anything about this in the house book. I have passed your question on to Herr Brandl.&rdquo; The chairman of the association is disappointed. &ldquo;It ought to be able to say something, though.&rdquo; Herr Brandl shakes his head. &ldquo;In December it was able to say something about everything.&rdquo;</p>
+<p>He now has a small list that Emre prints out for him every Friday. All the questions for which nothing was found. There are 19 this week. Eleven of them about the same thing, the new bins. He writes one note. The next Friday there are eight.</p>
+<p>In May the heating times change. Herr Brandl crosses out the old line in the book and writes the new one next to it. The assistant goes on saying the old one. &ldquo;I have crossed it out!&rdquo; &ldquo;But not in the computer,&rdquo; says Emre. Since then the note is printed out from the computer and stuck into the book, and not the other way round.</p>
+<p>The telephone rings less often now. When it rings, it is something interesting. &ldquo;Something is dripping, and it smells of oranges.&rdquo; It is in no book.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;With RAG the model no longer makes things up.&rdquo; Less, yes. But it can misread a source, mix two together, or leave out the important &ldquo;not&rdquo;. And if the wrong page was found, it will repeat the wrong page faithfully, with a neat number behind it. A citation is not a proof. It is an address at which you can look. So make the number clickable, and really click on it in the first weeks.</p>
 ''', kw=['beginner', 'expert', 'agentic RAG', 'graph RAG', 'production RAG'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Play RAG on paper. Write ten house rules of your own on ten cards. A friend asks questions. You are the search and may hand over only two cards. A third person is the model and may only use what is on the two cards, and has to say which one.</p>
+<p>Ask at least two questions to which there is no card. Watch what happens. The third person will want to answer them. Everybody wants to.</p>
 {recap([
     '<b>RAG</b>: retrieve relevant chunks, put them in the prompt, answer with citations (Lewis et al. 2020).',
     '<b>Indexing</b>: load, clean, chunk, embed, store with metadata. <b>Query</b>: embed, retrieve, rerank, prompt, generate.',

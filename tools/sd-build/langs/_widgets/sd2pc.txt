@@ -1,0 +1,56 @@
+//== java
+void transfer() {
+@ask     boolean all = true;
+@ask     for (var p : List.of(delhi, london)) all &= p.prepare();
+@log     String decision = all ? "commit" : "abort";
+@log     log.writeToDisk(decision);
+@tell     for (var p : List.of(delhi, london)) p.finish(decision);
+}
+
+// after a crash
+@rec for (var t : openTransactions())
+@rec     repeat(log.getOrDefault(t, "abort"));
+//== typescript
+async function transfer(): Promise<void> {
+@ask   const votes = await Promise.all(
+@ask     [delhi, london].map(p => p.prepare()));
+@log   const decision = votes.every(v => v) ? "commit" : "abort";
+@log   await log.writeToDisk(decision);
+@tell   for (const p of [delhi, london]) await p.finish(decision);
+}
+
+// after a crash
+@rec for (const t of openTransactions()) {
+@rec   await repeat(log.get(t) ?? "abort");
+@rec }
+//== go
+func transfer() {
+	decision := "commit"
+@ask 	for _, p := range []Party{delhi, london} {
+@ask 		if !p.Prepare() { decision = "abort" }
+@ask 	}
+@log 	log.WriteToDisk(decision)
+@tell 	for _, p := range []Party{delhi, london} { p.Finish(decision) }
+}
+
+// after a crash
+func recoverAll() {
+@rec 	for _, t := range openTransactions() {
+@rec 		repeat(cmp.Or(log.Get(t), "abort"))
+@rec 	}
+}
+//== rust
+fn transfer() {
+@ask     let votes = [&delhi, &london].map(|p| p.prepare());
+@log     let yes = votes.iter().all(|&v| v);
+@log     let decision = if yes { "commit" } else { "abort" };
+@log     log.write_to_disk(decision);
+@tell     for p in [&delhi, &london] { p.finish(decision); }
+}
+
+// after a crash
+fn recover_all() {
+@rec     for t in open_transactions() {
+@rec         repeat(log.get(&t).unwrap_or("abort"));
+@rec     }
+}

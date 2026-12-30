@@ -173,13 +173,22 @@ print(sum(1 for d in days if d.weekday() < 5))
 WHY_TZ = 'It needs the time zone database (tzdata), which the Python inside this page does not have. Your own Python has it on Linux and macOS, and on Windows after pip install tzdata.'
 
 K.lesson('idea', 'Dates and times: moments, lengths and clocks', f'''
+<h3>Ringing up the aunt in Australia</h3>
+<p>It is Sunday afternoon, three o&rsquo;clock, and you want to ring up your aunt in Sydney for her birthday. You dial, and a sleepy voice answers. It is one in the morning there. And her birthday was yesterday.</p>
+<p>You both live in the same moment. If you snap your fingers, you do it at the same time for both of you. But the clocks on your walls show different numbers, and even the calendar pages are different. Time itself is simple. What people write on their walls is complicated.</p>
+<p>Nearly all the mistakes that programs make with dates come from mixing up three things. A moment: now, when the finger snaps. A clock reading: &ldquo;15:00 on Sunday&rdquo;, as it hangs on somebody&rsquo;s wall. And a length: &ldquo;three hours&rdquo;. In this chapter we will keep these three apart, and then almost everything becomes easy.</p>
 {src('Python 3.14 documentation of datetime, zoneinfo, time and calendar, PEP 495 (fold), PEP 615 (zoneinfo), and the IANA time zone database.')}
 {wwh('Python has a <b>datetime</b> module with four main types: <b>date</b> (a day on the calendar), <b>time</b> (a time of day), <b>datetime</b> (both together) and <b>timedelta</b> (a length of time, such as 3 days or 90 minutes). The <b>zoneinfo</b> module adds real time zones, and the <b>time</b> and <b>calendar</b> modules add clocks and calendar facts.',
      'Almost every program meets dates: a train ticket, a bank statement, an exam deadline, a log line, a birthday reminder. Dates look simple but hide traps. February has 28 or 29 days, India is 5 hours 30 minutes ahead of London in winter but only 4 hours 30 minutes ahead in summer, and some clock times happen twice or never in one night. Getting this wrong books people on the wrong flight or charges a customer twice.',
      'Store and calculate moments in <b>UTC</b> (the world reference clock), attach a real time zone with ZoneInfo when you read a time from a person, convert to their own zone only when you show it, and send dates between programs as ISO 8601 text such as 2026-12-15T10:30:00+05:30.')}
 {scene('A cricket match for fans everywhere', '<p>A match starts at 7:30 pm in Mumbai. A fan in London, one in New York and one in Tokyo all want to know when to switch on the TV. The match happens at <b>one moment</b>, but each fan reads a different number on their wall clock. Python models exactly that: one aware datetime, shown with astimezone() in as many zones as you like.</p>')}
 {viz('pydatetime')}
+<p>Type in a clock time and choose the city in which this clock hangs. Then go through the steps. At first it is a bare reading with no city, and nobody can say which moment it means. Only when the city is added does it become a moment. After that you see the same moment on the clocks of the other cities.</p>
 {run('dt_basics')}
+<h3>The four building blocks</h3>
+<p><code>date</code> is a page of the calendar. <code>time</code> is the position of the hands. <code>datetime</code> is both together. And <code>timedelta</code> is a length: seventeen and a half hours.</p>
+<p>With these one can calculate as in everyday life. Moment plus length gives a moment: departure 21:45 plus 17.5 hours is 15:15 the next day. Moment minus moment gives a length: from 15 December to New Year it is 17 days. Moment plus moment makes no sense, and Python refuses it. What would Tuesday plus Friday be?</p>
+<p>Look at the two lines for the day of the week. <code>weekday()</code> says 1, <code>isoweekday()</code> says 2, and both mean Tuesday. One begins to count with 0 on Monday, the other with 1. This is a source of errors that are always off by exactly one day.</p>
 {table(['Type', 'Holds', 'Example'], [
     ['date', 'year, month, day', 'date(2026, 12, 15)'],
     ['time', 'hour, minute, second, microsecond', 'time(6, 30)'],
@@ -189,7 +198,13 @@ K.lesson('idea', 'Dates and times: moments, lengths and clocks', f'''
 ''', kw=['datetime', 'date', 'time', 'timedelta', 'moment', 'duration', 'time zone', 'UTC', 'ISO 8601'])
 
 K.lesson('format', 'Text to dates and back: strftime, strptime and ISO 8601', f'''
+<h3>03/04</h3>
+<p>A friend from America writes to you: &ldquo;See you on 03/04.&rdquo; You are standing at the station on the third of April. She had been there on the fourth of March.</p>
+<p>Dates as text are ambiguous. That is why there are two translators: <code>strftime</code> makes a text out of a date, and <code>strptime</code> a date out of a text. The f stands for &ldquo;format&rdquo; and the p for &ldquo;parse&rdquo;, to take apart.</p>
 {run('dt_format')}
+<p>You describe the pattern with small abbreviations. <code>%d</code> is the day, <code>%m</code> the month, <code>%Y</code> the year with four digits. Watch out for upper and lower case: <code>%m</code> is the month, <code>%M</code> is the minute. Whoever mixes them up gets a file named after a month 47.</p>
+<p><code>isoformat()</code> gives <code>2026-03-07T14:05:09</code>. This is the spelling on which the world has agreed: from large to small, year, month, day, hour, minute, second. It has a pleasant property. If you sort such texts alphabetically, they are also sorted by time. This is why photographs and backups should be named in this way.</p>
+<p>The last line shows that <code>strptime</code> does not only look at the form. 31 February has the right form and does not exist, and so there is a ValueError.</p>
 {table(['Code', 'Means', 'Code', 'Means'], [
     ['%Y', 'Year with century, 2026', '%m', 'Month as two digits, 03'],
     ['%d', 'Day of the month, 07', '%H', 'Hour on a 24 hour clock, 14'],
@@ -198,16 +213,27 @@ K.lesson('format', 'Text to dates and back: strftime, strptime and ISO 8601', f'
     ['%j', 'Day of the year, 001 to 366', '%z, %Z', 'UTC offset (+0530), zone name']])}
 {note('Remember the pair: str<b>f</b>time <b>f</b>ormats a date into text, str<b>p</b>time <b>p</b>arses text into a date. strptime also checks the date is real, so "31/02/2026" raises ValueError.', 'exam')}
 {note('03/07/2026 is 3 July in India and the UK but March 7 in the US. For anything a program stores or sends, use ISO 8601 (2026-03-07). It cannot be misread and sorts correctly as plain text.', 'warn')}
+<h3>A simple rule for texts with dates</h3>
+<p>Let people type and see dates in the way they are used to. But inside the program, in files, in databases and between programs, only the ISO spelling should occur. Translate at the entrance and at the exit, exactly once. It is the same rule as with the decimal comma and with the encodings: be friendly at the door and strict inside.</p>
 ''', kw=['strftime', 'strptime', 'format codes', 'isoformat', 'fromisoformat', 'ISO 8601', 'date.strptime', 'parsing dates', 'ValueError'])
 
 K.lesson('aware', 'Naive and aware: time zones with zoneinfo', f'''
+<h3>A clock without a label</h3>
+<p>You find a clock in a drawer. It shows 19:30, and it is running correctly. But you do not know from which city it comes. What time is it now? You cannot say. You have a reading without a place.</p>
+<p>Such a <code>datetime</code> is called naive. It is not wrong, but it does not know where it is hanging. If one attaches a label, &ldquo;Kolkata&rdquo;, it becomes aware, and now it stands for one single exact moment.</p>
 {local('dt_aware', WHY_TZ)}
+<p>The match begins at 19:30 in Kolkata. With <code>astimezone</code> you ask: what do the clocks elsewhere show at this moment? 15:00 in London, 10:00 in New York, 23:00 in Tokyo. The moment has not changed. The comparison <code>same == match</code> therefore prints True, although one says 14:00 and the other 19:30.</p>
 {versus('Two kinds of datetime', ['', 'Naive', 'Aware'], [
     ['tzinfo', 'None', 'A timezone or a ZoneInfo'],
     ['Means', '"19:30 somewhere"', '"19:30 in Kolkata", one exact moment'],
     ['Compare or subtract with the other kind', 'TypeError', 'TypeError'],
     ['Good for', 'Alarm clocks, opening hours, birthdays', 'Logs, bookings, meetings, anything between people']],
     'store aware datetimes in UTC, convert with astimezone() at the edges.')}
+<h3>Giving a label or converting</h3>
+<p>There are two operations that look alike and do quite different things.</p>
+<p><code>replace(tzinfo=...)</code> attaches a label. The hands stay where they are. &ldquo;This clock is from Kolkata.&rdquo;</p>
+<p><code>astimezone(...)</code> converts. The hands move, the moment remains. &ldquo;What does it say in London at that same moment?&rdquo;</p>
+<p>If you use the first when the second is wanted, you shift the moment by hours, and nothing complains. Ask yourself each time: do I want to say where this clock comes from, or do I want to look at another clock?</p>
 {table(['Tool', 'Use it for'], [
     ['datetime.UTC (3.11+)', 'The UTC zone, the same object as timezone.utc'],
     ['ZoneInfo("Europe/London")', 'A real zone with its full history of offsets and daylight saving rules'],
@@ -215,10 +241,17 @@ K.lesson('aware', 'Naive and aware: time zones with zoneinfo', f'''
     ['dt.replace(tzinfo=z)', 'Say which zone a naive time was meant in (the clock numbers stay the same)'],
     ['dt.astimezone(z)', 'Show the same moment on another clock (the numbers change)']])}
 {note('datetime.utcnow() and utcfromtimestamp() return NAIVE datetimes that only look like UTC, so they were deprecated in Python 3.12. Write datetime.now(UTC) instead.', 'warn')}
+<h3>The rule that solves most problems</h3>
+<p>There is one clock on which everybody has agreed, and it has no summer time and no exceptions: UTC. Store every moment in UTC. Calculate in UTC. Convert to the local time only when a person is going to look at it. Think of a warehouse in which everything is stored in the same boxes, and only at the counter is it wrapped the way the customer likes it.</p>
 ''', kw=['naive datetime', 'aware datetime', 'tzinfo', 'zoneinfo', 'ZoneInfo', 'IANA', 'tzdata', 'astimezone', 'replace', 'UTC', 'utcnow deprecated'])
 
 K.lesson('dst', 'Daylight saving time: missing and repeated hours', f'''
+<h3>The hour that does not exist</h3>
+<p>Once a year somebody is standing in the kitchen in the morning and wondering why the cooker and the telephone do not agree. In spring the clocks in many countries jump forward by an hour. In London on 29 March 2026 it is 00:59 and a minute later 02:00. A quarter past one simply did not happen that night. In autumn it is the other way round. Then there is half past one twice.</p>
 {local('dt_dst', WHY_TZ)}
+<p>Go through the output, because it is subtle.</p>
+<p>At 00:30 an hour is added. The naive way of calculating gives 01:30, a time that did not exist that night. The right way goes via UTC: there an hour is always an hour. The result is 02:30.</p>
+<p>In autumn there are two &ldquo;01:30&rdquo;. Which one is meant? For this there is the small sign <code>fold</code>. 0 is the first time round, 1 the second. Between them there is a whole hour.</p>
 {steps('What happens to UK clocks in 2026', [
     'Winter: London uses GMT, which is UTC+00:00.',
     'Sunday 29 March 2026 at 01:00 GMT the clocks jump to 02:00 BST. Times from 01:00 to 01:59 never happen that night.',
@@ -226,11 +259,21 @@ K.lesson('dst', 'Daylight saving time: missing and repeated hours', f'''
     'Sunday 25 October 2026 at 02:00 BST the clocks go back to 01:00 GMT. Times from 01:00 to 01:59 happen twice.',
     'Python marks the second 01:30 with fold=1 (PEP 495). fold=0 is the first one.'])}
 {note('Adding timedelta(hours=1) to an aware datetime moves the <b>wall clock</b>, not the real time. For true elapsed time, convert to UTC, add, and convert back. That is why servers keep everything in UTC.', 'tip')}
+<h3>Where this costs money</h3>
+<p>A night watchman works from 22:00 to 06:00. How many hours is that? Eight, one would say. In the night in March it is seven, in October nine. Whoever calculates with the wall clock pays him wrongly twice a year.</p>
+<p>A medicine is to be given every six hours. The machine calculates with the wall clock, and in October there are seven hours in between. A backup starts every night at 01:30. In March it does not run, in October it runs twice. None of these mistakes shows itself in a test in June.</p>
+<h3>What you can learn from this for appointments</h3>
+<p>There is one important exception to the UTC rule. If you enter &ldquo;Dentist, 9 June 2028, 10 o&rsquo;clock in Lisbon&rdquo;, then you do not mean a moment but a wall clock in Lisbon. If the government abolishes summer time by then, the dentist will still open at ten by the clock on the wall. Therefore, for appointments in the future, store the clock time and the name of the city. For things that have already happened, UTC is enough.</p>
 {deep('Where the zone rules come from', '<p>Time zone rules are political: countries change them, sometimes with only weeks of warning. The <b>IANA time zone database</b> (also called tzdata or the Olson database) records every change since 1970 for zones such as Asia/Kolkata and America/New_York. It is updated several times a year. zoneinfo reads it from the operating system, or from the tzdata package on PyPI when the system has none (Windows). Keep it updated, or your program will show the wrong time after a country changes its rules.</p>')}
 ''', kw=['daylight saving time', 'DST', 'BST', 'GMT', 'fold', 'PEP 495', 'ambiguous time', 'missing time', 'wall clock', 'IANA database', 'tzdata'])
 
 K.lesson('clocks', 'Clocks and timers: time, monotonic and perf_counter', f'''
+<h3>The wall clock and the stopwatch</h3>
+<p>A sports teacher does not measure the hundred metres with the clock in the gym. Somebody could put it right just at that moment, and then a child would have run minus three seconds. He takes a stopwatch. It does not know what time it is. It only knows how much has passed.</p>
+<p>In the computer there are also both.</p>
 {run('dt_clocks')}
+<p><code>time.time()</code> is the wall clock. It counts the seconds since 1 January 1970 in UTC, and this moment is called the epoch. The computer compares it from time to time with others on the internet, and in doing so it can jump, also backwards.</p>
+<p><code>time.monotonic()</code> and <code>time.perf_counter()</code> are stopwatches. Their number alone means nothing. Only the difference counts, and it can never be negative.</p>
 {table(['Function', 'Gives', 'Use it for'], [
     ['time.time()', 'Seconds since 1 January 1970 UTC (the epoch)', 'Timestamps to store or send'],
     ['time.monotonic()', 'Seconds from an unknown start, never goes back', 'Timeouts and retry delays'],
@@ -238,25 +281,45 @@ K.lesson('clocks', 'Clocks and timers: time, monotonic and perf_counter', f'''
     ['time.sleep(s)', 'Waits s seconds', 'Pauses, polling, rate limits'],
     ['datetime.now(UTC)', 'The current moment as an aware datetime', 'Logs and records']])}
 {note('Never measure durations with datetime.now() or time.time(). The computer clock can be corrected by the network time service, or changed by hand, and then your "duration" goes negative. monotonic and perf_counter cannot go backwards.', 'warn')}
+<h3>A date in the calendar of programmers</h3>
+<p>The last line prints 19 January 2038, 03:14:07. Many old systems store the seconds in 32 bits, and at this second the number is full. A second later it jumps to 1901. In Python you do not have to worry about this, because its numbers have no upper limit. But in washing machines, lifts and old databases there are such counters, and you may still experience people having to look for them. The same thing had happened before, with two-digit years, when 1999 ended.</p>
+<h3>Storing times so that nobody suffers later</h3>
+<p>Whoever stores a point in time should decide beforehand what it is. There are three kinds, and they want different treatment.</p>
+<ul><li>Something that happened. A payment, a login, a measurement. Store it in UTC. It is a point on the world&rsquo;s time axis, and it never changes.</li><li>An appointment in the future at one place. The dentist on 12 May at 9 o&rsquo;clock in Lisbon. Store the local time and the name of the time zone. If the government abolishes the change of the clocks before then, the appointment remains at 9 o&rsquo;clock.</li><li>A day without a time. A birthday, a public holiday. Store a <code>date</code> and nothing else. If you make midnight UTC out of a birthday, the person in New York is a day younger.</li></ul>
+<p>Most of the terrible stories about dates come from treating one kind like another.</p>
 ''', kw=['time.time', 'epoch', 'Unix time', 'timestamp', 'monotonic', 'perf_counter', 'sleep', 'year 2038', 'clock'])
 
 K.lesson('calendar', 'Calendars, leap years and month maths', f'''
+<h3>Thirty days have September</h3>
+<p>Months are of unequal length, and years too. This is not the fault of the programmers but of the sun. The earth does not need a whole number of days for one orbit, but roughly 365.2422.</p>
 {run('dt_calendar')}
+<p>A leap year every four years is a little too much. So every hundredth is left out. That is a little too little. So every four hundredth is kept after all. That is why 2000 was a leap year and 2100 will not be one.</p>
 {steps('The leap year rule (Gregorian calendar)', [
     'A year divisible by 4 is a leap year: 2024, 2028.',
     'Except a year divisible by 100 is not: 1900, 2100.',
     'Except a year divisible by 400 is a leap year again: 2000, 2400.',
     'So 2100 has no 29 February, which is why calendar.isleap(2100) is False.'])}
+<h3>What is one month after 31 January</h3>
+<p>Try to answer this before you read on. 28 February? 3 March? The question has no right answer, only an agreement. That is why <code>timedelta</code> does not know any months. The function <code>add_months</code> lays down a rule: the same day, or the last one that the month has.</p>
+<p>This rule has a peculiarity. From 31 January one month forward is 28 February. One month back from there is 28 January. So you do not arrive where you started. If somebody has a contract with payment on the 31st, never calculate from month to month. Always calculate from the original date: plus one month, plus two months, plus three. Otherwise he pays on the 28th for ever after the first February.</p>
 {note('timedelta has no "months", because months have different lengths. Write a small helper like add_months, decide what 31 January plus one month should be (here 28 or 29 February), and test it. The third party package python-dateutil has relativedelta for this.', 'tip')}
 ''', kw=['calendar', 'leap year', 'isleap', 'monthrange', 'weekday', 'add months', 'relativedelta', 'Gregorian calendar'])
 
 K.lesson('project', 'Real world: ages, meetings and working days', f'''
+<h3>Three questions from real life</h3>
 {local('dt_project', WHY_TZ)}
+<p>How old is somebody? The difference of the years is not enough. If the birthday has not been yet this year, one must be taken off. The program compares the pairs (month, day), and in this way December needs no special treatment. The one was born on 16 December and is still 15 on the 15th. The other is 16.</p>
+<p>When is the meeting? It is stored once, in UTC. Each person sees their own clock. In the output New York shows 10:00 with EST and not EDT, because on 1 November the clocks there had been put back. The program did not have to know this. The database with the time zones knows it.</p>
+<p>How many working days are there? Go through all the days, count those from Monday to Friday. December 2026 has 23. Public holidays are not included, because they are different from country to country, in India even from state to state, and they belong in a list that somebody maintains.</p>
 {note('The age function compares (month, day) tuples. Tuples compare item by item, so the birthday check is one line and has no special case for December.', 'tip')}
 {deep('Dates in test automation', '<p>Tests that call datetime.now() pass today and fail at midnight, at month end or on 29 February. Pass the current time into your functions as an argument (as age does with today), or freeze time in tests with a library such as time-machine or freezegun. Run date tests with several zones, including one with half hour offsets like Asia/Kolkata and one with daylight saving like Europe/London.</p>')}
+<h3>A wrong belief: I will quickly write this myself</h3>
+<p>A day has 86,400 seconds, so three days are three times that. It sounds so simple that one does it. It is wrong twice a year. &ldquo;The offset for India is five and a half hours, I&rsquo;ll add it by hand.&rdquo; It works for India, and for London it is wrong from March to October. Everything in this chapter has been programmed by hand thousands of times, and almost every time it was wrong. Date calculations are among the few areas in which &ldquo;I would rather use the library&rdquo; is always the right answer.</p>
 ''', kw=['age calculation', 'meeting planner', 'working days', 'business days', 'testing dates', 'freezegun', 'time-machine', 'dependency injection'])
 
 K.lesson('maths', 'The maths: day numbers and offsets', f'''
+<h3>Numbering the days</h3>
+<p>The simplest way of dealing with dates is to number the days consecutively. The first of January of the year 1 is number 1. Every day has a number, and the question of how many days lie between two dates is a subtraction. Months and leap years no longer matter.</p>
 {fxs(fx('Days between dates', 'd2 &minus; d1 = (ordinal of d2) &minus; (ordinal of d1)', 'date.toordinal() counts days from 1 January of year 1, so subtracting dates is subtracting two whole numbers.', key=True),
      fx('Weekday', 'weekday = (ordinal + 6) mod 7, with Monday as 0', '1 January of year 1 was a Monday in this calendar.'),
      fx('Leap years in a range', 'L = &lfloor;n/4&rfloor; &minus; &lfloor;n/100&rfloor; + &lfloor;n/400&rfloor;', 'Leap years from year 1 to year n. 2000 to 2100: 25 leap years.', key=True),
@@ -269,15 +332,27 @@ K.lesson('maths', 'The maths: day numbers and offsets', f'''
     'In July New York uses daylight time, EDT, which is UTC&minus;04:00.',
     '14:00 &minus; 4:00 = 10:00.',
     eq('10:00 in New York, the same morning')])}
+<p>With time zones the direction is what people confuse. India is ahead with +05:30. To get to UTC you therefore subtract the offset. 19:30 minus 5:30 is 14:00. From UTC to New York you add its offset, and that is −4, so 10:00. Always go via UTC. Whoever tries to go directly from one city to another gets a sign wrong sooner or later.</p>
 ''', kw=['ordinal', 'day count', 'weekday formula', 'leap year count', 'offset', 'UTC conversion', '2038 problem', 'seconds per day'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the calendar page to world time</h3>
 {ladder(
     '<p>Make dates and datetimes, read their parts, add a timedelta, and print with strftime.</p>',
     '<p>Parse with strptime and fromisoformat, compare and subtract dates, and know naive from aware.</p>',
     '<p>Use ZoneInfo, keep data in UTC, handle daylight saving gaps and folds, and choose the right clock for timing.</p>',
     '<p>Know the IANA database, leap seconds and why UTC uses them, the 2038 problem, calendar arithmetic edge cases, and how to test code that depends on time.</p>')}
 {grow('Build and print dates.', 'Parse, compare and convert zones.', 'Design time safe systems and tests.')}
+<h3>A second example: the sleeper train from Vienna</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Vienna Liesl works for a small company that sells tickets for night trains. Departure in Vienna at 21:40, arrival in Rome at 9:05. The duration is on every ticket: 11 hours and 25 minutes. It is calculated by the program, arrival minus departure.</p>
+<p>On the last Sunday in October a customer writes. The train had taken 12 hours and 25 minutes, and he wants compensation for an hour&rsquo;s delay. It had been punctual to the minute. That night had simply been an hour longer, and at three o&rsquo;clock the train had stood still at a station and waited, so as not to be too early. In the program the times were naive, clocks without a label. Liesl attaches a label to each of them and calculates the duration via UTC. For this one night the ticket now says 12 hours and 25 minutes.</p>
+<p>In spring a new connection to Bucharest is added. Romania is an hour ahead. The duration is wrong by an hour again, this time every day. She had given all the clocks the label Vienna, including the one in Bucharest. Now each station has its own time zone in the table.</p>
+<p>In summer a woman from Texas complains. Her ticket says 7/8, and so she stands on the platform in Vienna on 8 July. Her train leaves on 7 August. From this day on &ldquo;7 August 2026&rdquo; is written on the tickets, with the name of the month.</p>
+<p>At the end there is a sheet of paper on the wall beside her desk. It has three lines. &ldquo;Which clock? Which city? In words.&rdquo; Whoever writes something with a date in it has to walk past it.</p>
+<h3>What you should take with you</h3>
+<ul><li>Keep three things apart: a moment, a clock reading, a length.</li><li>A reading without a zone is not a moment. Attach a zone with <code>ZoneInfo</code>.</li><li>Store and calculate in UTC. Convert only for people&rsquo;s eyes.</li><li>For appointments in the future store the clock time and the city.</li><li>Between programs only <code>2026-03-07</code>. For people the name of the month.</li><li>For measuring take <code>perf_counter</code> or <code>monotonic</code>, never the wall clock.</li><li>&ldquo;One month later&rdquo; is an agreement. Always calculate from the original date.</li><li><code>datetime.now(UTC)</code>, not <code>utcnow()</code>.</li></ul>
+<p>Something for today: calculate how many days old you are, and on which date you will reach the next round thousand. After that find out on which day of the week it is, and whether you should bake a cake.</p>
 ''', kw=['beginner', 'expert', 'leap seconds', 'time safe design'])
 
 lc(2651, 'Calculate Delayed Arrival Time', 'calculate-delayed-arrival-time', 'e', 'Add and wrap with mod 24', 'A 24 hour clock wraps around, so the new hour is (arrival + delay) % 24.', r'''
@@ -372,6 +447,7 @@ def numberOfRounds(loginTime, logoutTime):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Clock problems are about one idea: turn "HH:MM" into minutes after midnight, do whole number maths, and wrap with % 1440 or % 24. The medium ones add a small search over every possible time, which is cheap because a day has only 1440 minutes.</p>'), kw=['LeetCode', 'clock problems', 'minutes after midnight', 'modulo', 'intervals', 'permutations'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'date, time, datetime and timedelta model days, times, moments and lengths. Subtracting dates gives a timedelta.',
     'strftime formats, strptime parses and checks. Use ISO 8601 with isoformat and fromisoformat for data.',

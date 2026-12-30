@@ -1,0 +1,58 @@
+//== java
+void scan(List<Page> pages, int key) {
+@page     for (var page : pages)          // every page of the table
+@cmp         for (var row : page.rows())
+@hit             if (row.id() == key) found.add(row);
+}
+
+Row indexLookup(Node node, int key) {
+@down     while (!node.isLeaf())
+@child         node = node.childFor(key);  // the range that holds the key
+@leaf     int place = node.find(key);     // page number of the row
+@row     return table.read(place);
+}
+//== typescript
+function scan(pages: Page[], key: number) {
+@page   for (const page of pages)         // every page of the table
+@cmp     for (const row of page.rows)
+@hit       if (row.id === key) found.push(row);
+}
+
+function indexLookup(node: TreeNode, key: number): Row {
+@down   while (!node.leaf)
+@child     node = node.childFor(key);      // the range that holds the key
+@leaf   const place = node.find(key);     // page number of the row
+@row   return table.read(place);
+}
+//== go
+func scan(pages []Page, key int) {
+@page 	for _, page := range pages {    // every page of the table
+@cmp 		for _, row := range page.Rows {
+@hit 			if row.ID == key { found = append(found, row) }
+@cmp 		}
+@page 	}
+}
+
+func indexLookup(node *Node, key int) Row {
+@down 	for !node.Leaf {
+@child 		node = node.ChildFor(key)   // the range that holds the key
+@down 	}
+@leaf 	place := node.Find(key)         // page number of the row
+@row 	return table.Read(place)
+}
+//== rust
+fn scan<'a>(pages: &'a [Page], key: u32, found: &mut Vec<&'a Row>) {
+@page     for page in pages {             // every page of the table
+@cmp         for row in &page.rows {
+@hit             if row.id == key { found.push(row); }
+@cmp         }
+@page     }
+}
+
+fn index_lookup(mut node: &Node, key: u32, table: &Table) -> Row {
+@down     while !node.leaf {
+@child         node = node.child_for(key); // the range that holds the key
+@down     }
+@leaf     let place = node.find(key);     // page number of the row
+@row     table.read(place)
+}

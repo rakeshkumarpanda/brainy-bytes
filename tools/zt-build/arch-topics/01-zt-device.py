@@ -34,15 +34,27 @@ for name, d in devices.items():
 ''')
 
 K.lesson('why', 'Why the device matters as much as the person', f'''
-{talk('A strong passkey proves the right person is signing in. It does not prove their computer is healthy. If the laptop runs old software with a known hole, or a keylogger is hidden on it, the attacker rides along on a perfectly good sign in. In 2022, attackers broke into the home computer of a LastPass DevOps engineer through an outdated third party media program, installed a keylogger, captured the engineer’s master password after they had signed in with MFA, and reached encrypted customer vault backups. LastPass described this in its March 2023 update. Zero trust therefore checks the device, every time, as well as the person.')}
-{case('LastPass', 'Aug to Oct 2022, detailed 1 March 2023', 'A personal home computer used for work was compromised through vulnerable media software, and a keylogger took the master password.', 'Only managed, healthy devices for privileged work, separate admin workstations, and device posture checks in access policy.')}
+<h3>The right person in the wrong car</h3>
+<p>At the border the officer checks a passport. The photograph matches, the passport is genuine, the traveller is exactly who they say they are. What the traveller does not know: during the last stop somebody hid a package under their car. The check of the person was perfect. The package comes across the border.</p>
+<p>With a login the car is the device. A passkey proves that Ana is there. It does not say anything about what else is on her laptop. If there is a malicious program running, it sits quietly beside her, waits until she has logged in, and then sees everything that she sees.</p>
 {scene('the visitor sticker and the health check', '<p>At a hospital, staff badges get you through the door, but before entering the clean room you must wash your hands and put on a gown. Your badge says who you are. The wash says you are safe to enter. Device checks are the hand wash.</p>')}
+<h3>The engineer&rsquo;s home computer</h3>
+<p>This is not an invented danger. In 2022 it happened to a company whose business is guarding passwords.</p>
+{case('LastPass', 'Aug to Oct 2022, detailed 1 March 2023', 'A personal home computer used for work was compromised through vulnerable media software, and a keylogger took the master password.', 'Only managed, healthy devices for privileged work, separate admin workstations, and device posture checks in access policy.')}
+<p>Look at the way the attackers went. They did not attack the company. They looked for one of the few people who had access to the most valuable keys. Then they looked at what this person had at home. On the private computer there was an old program for playing films, with a known gap that had been closed long ago in newer versions. Through it they installed a program that recorded every key that was pressed. After that they only had to wait.</p>
+<p>The engineer used a second factor. They did nothing that would have looked careless to a colleague. The mistake lay in the arrangement: it was possible to get at the most valuable data of the company from a computer about which the company knew nothing.</p>
+<h3>The second question</h3>
+<p>So zero trust asks two questions with every access. Who are you? And: in what condition is the device that you are holding? Only if both answers are good does the door open. And because a healthy device can become ill at eleven o&rsquo;clock, the second question is asked again and again and not only in the morning.</p>
+<p>This is not mistrust of people. Hardly anyone notices when their computer is infected. The check takes over something that a person cannot do at all.</p>
+<h3>What a device check cannot do</h3>
+<p>It is honest to name the limits as well. The check sees what the device management can see. A completely new malicious program that EDR does not recognise will not change a healthy device into an ill one in the report. A person who photographs the screen is not noticed. And a device that was healthy at nine o&rsquo;clock may have something on it at five past nine that is reported only at ten.</p>
+<p>That is why the device is one signal among several and never the only one. The passkey protects against the stolen password. The device check protects against most infected computers. The narrow access limits what somebody can do who gets through both. And the detection notices when something odd is happening all the same. Each layer has holes, but the holes rarely lie one behind the other.</p>
 ''', kw=['device trust', 'device posture', 'LastPass 2022', 'keylogger', 'home computer', 'managed device', 'NIST SP 800-207 device'])
 
 K.lesson('signals', 'Device signals and compliance', f'''
-{talk('Device management tools, such as Microsoft Intune, Jamf for Apple devices, or Google endpoint management, enrol devices and report signals: is the operating system up to date, is the disk encrypted, is a screen lock set, is the endpoint detection and response agent running, is the device jailbroken. A compliance policy turns those signals into compliant or not. The identity provider reads that result in its access policy, so a sign in from a non compliant laptop can be refused or limited. Hardware helps prove the signals are honest: a TPM chip can sign a health report that malware cannot fake. The animation lets you change the signals.')}
-{viz('ztposture')}
-{run('signals')}
+<h3>The health check in five questions</h3>
+<p>How does a company find out how a laptop is doing? A small program from the company runs on it, the device management. The best known are Intune from Microsoft and Jamf for devices from Apple. When a new laptop is set up, it is registered there. This is called enrolment. From then on it reports a few facts regularly.</p>
+<p>Is the operating system up to date? Is the hard disk encrypted, so that a finder cannot read anything? Does the screen lock itself after a few minutes? Is the protection program running that notices malicious behaviour? It is called EDR, endpoint detection and response, and it is the successor of the old virus scanner. An old scanner compares files with a list of known pests. EDR watches what programs do, and raises the alarm when a word processor suddenly begins to encrypt thousands of files.</p>
 {table(['Signal', 'Why it matters'], [
     ['Managed or enrolled', 'The company can see and fix it'],
     ['OS patched', 'Known holes are closed'],
@@ -50,10 +62,31 @@ K.lesson('signals', 'Device signals and compliance', f'''
     ['EDR running', 'Malware can be seen and stopped'],
     ['Screen lock', 'An open laptop on a train is not an open door'],
     ['Hardware attestation (TPM, Secure Enclave)', 'The report itself can be trusted']])}
+<p>From these facts a rule makes one word: compliant or not compliant. The identity provider reads this word at every login.</p>
+{viz('ztposture')}
+<p>In the animation Ana begins with a healthy laptop. Five times yes, full access. Then switch off EDR. She still gets in but only in a limited way until it has been put right. With the third suggestion she comes with a private tablet that the company does not know. Then only the browser is left, without downloading.</p>
+<h3>Not only yes or no</h3>
+{run('signals')}
+<p>The program makes the same graduation. The school laptop gets everything. The one with late updates is 21 days behind and gets limited access, together with the reason. The private tablet may only look.</p>
+<p>Notice in the code the case with seven days. If the only fault is a missing update, and it is less than a week old, then full access remains, with a reminder. This is not generosity. If a company blocks everybody on the day on which an update appears, then on this morning 3,000 people cannot work, and in the afternoon the rule is switched off. A rule that people can live with protects more than a perfect one that nobody keeps.</p>
+<p>And always say what is wrong. &ldquo;Limited: fix os_patched&rdquo; can be put right by the person themselves in ten minutes. &ldquo;Access denied&rdquo; is a call to the help desk.</p>
+<h3>Can the laptop lie</h3>
+<p>A malicious program could send the message &ldquo;All in order&rdquo;. Against this there is help from the hardware. In nearly every modern computer there is a small chip, the TPM, and with Apple it is the Secure Enclave. During start-up it notes the fingerprint of every program that is loaded, and later it signs this list with a key that never leaves the chip. The malicious program can say what it likes. It cannot forge the signature. This is called attestation. It is the same idea as with the passkey, only that here it is not the person who proves something but the machine.</p>
+<h3>An afternoon with a real rule</h3>
+<p>Let us write a rule for a company with 300 people. On paper it says: everything must be fulfilled, or there is no access. Before switching it on one looks at the numbers of a week.</p>
+<p>Of 340 devices 290 are all right. For 28 an update is missing, 19 of them for less than a week. 11 have no encryption, nearly all of them old laptops from one department. 9 do not report at all. And 2 have switched off the protection program.</p>
+<p>If the rule had been active on Monday, 50 people would have stood in front of a closed door. So one proceeds in steps. The updates get a period of grace of seven days, and 19 are out. For the old laptops a date is agreed by which they will be replaced. The 9 silent ones turn out to be devices that have been lying in a drawer, and they are removed from the list. And with the 2 with the protection switched off somebody goes and has a look the same day.</p>
+<p>After three weeks 6 of 331 are left. Now the rule is switched on, and hardly anybody notices. That is the sign of a good introduction.</p>
 ''', kw=['device compliance', 'Intune', 'Jamf', 'MDM', 'UEM', 'EDR', 'disk encryption', 'TPM', 'device health attestation', 'jailbreak'])
 
 K.lesson('byod', 'Personal devices and privileged access workstations', f'''
-{talk('Many people use their own phones and tablets for work, called bring your own device. You cannot fully manage someone’s personal phone, so give it a lighter path: app protection policies that keep work data inside managed apps, browser only access, or a virtual desktop. For the most powerful accounts, go the other way: a privileged access workstation, a dedicated, locked down device used only for admin work, with no email or web browsing. The program shows a policy that combines person, device and app.')}
+<h3>Your phone belongs to you</h3>
+<p>Meera reads her work e-mails on her private phone. Now the company wants to manage this phone. &ldquo;Then you can see my photographs?&rdquo; No, but they could, for example, delete the entire phone. Meera does not want that, and she is right.</p>
+<p>For private devices, bring your own device, BYOD for short, there is therefore a softer way. The company does not manage the phone, only the few apps with its data. In the mail app from the company a separate PIN applies. Text cannot be copied from it into a private app. If Meera leaves, only this app is emptied, and her photographs remain untouched. Another way is the browser only: she can read everything, and nothing is stored on the device.</p>
+<p>Explain clearly what you can see and what you cannot. One page with two columns is enough. Without this page people will make up their own version, and it will be worse than the truth.</p>
+<h3>The clean room for administrators</h3>
+<p>At the other end of the scale are the administrators. For them the rule becomes stricter and not softer. The most powerful account in the company should never be used from the computer on which somebody also opens e-mail attachments.</p>
+<p>They get a second computer, a privileged access workstation. On it there is only what is needed for administration. No mail program, no surfing, no private USB sticks. If you think this is exaggerated, think back to the engineer from the first lesson. With such a computer the old film program would have been a problem for their film evening and not for millions of customers.</p>
 {poly('decide', 'Combine person, device and app into one decision', py=r"""
 def decide(person_mfa, device, app):
     if not person_mfa:
@@ -96,15 +129,26 @@ for (const [mfa, dev, app] of cases) {
   console.log(`${dev.padEnd(8)} ${app.padEnd(12)} -> ${decide(mfa, dev, app)}`);
 }
 """)}
+<p>The program connects three things: the person, the device and the destination. Go through the five lines. The same person with the same good login receives different answers. With the managed laptop they may read mail. With the private device they may do so in the browser. The payroll is closed to the private device. And look at the fourth line: even the good company laptop is not good enough for the administration page. Only the special workstation is.</p>
+<h3>Where to begin</h3>
+<p>First find out what is there at all. Most companies underestimate by a third how many devices access their data. Then only watch: let the rule run for a month without blocking anything, and look at whom it would affect. Then put things right, and only at the end switch it on, first for the administrators, then for the payroll, then for everyone.</p>
+<h3>The conversation at the kitchen table</h3>
+<p>Technology does not decide whether people accept such a rule. A conversation does. Here are three sentences that you will hear, and answers that are honest.</p>
+<p>&ldquo;Then you can see where I am.&rdquo; With the gentle way for private phones: no. We see the model, the version of the system and whether a screen lock is set. Here is the page on which it says so.</p>
+<p>&ldquo;What happens if I lose the phone?&rdquo; You call us, and we empty only the company&rsquo;s app. Your photographs stay as they are, and you will still have to look after those yourself.</p>
+<p>&ldquo;And if I do not want it?&rdquo; Then you will get a device from the company, or you use the browser at your desk. Nobody has to put anything on their private phone.</p>
+<p>The third answer is the most important. If there is no alternative, then all the other answers sound like an excuse.</p>
 {ladder(
     '<p>The device must be healthy, not just the person.</p>',
     '<p>Signals, compliance policies, access tiers.</p>',
     '<p>BYOD paths, privileged access workstations, hardware attestation.</p>',
     '<p>Continuous posture, CISA ZTMM devices pillar at the optimal stage.</p>')}
+<p>A wrong belief: &ldquo;Our people work with Apple devices, so we do not need this.&rdquo; An up to date, encrypted device from any manufacturer is good, and an outdated one from any manufacturer is not. The question is never the brand. The question is the condition.</p>
 {grow('Explain the hospital hand wash.', 'Turn signals into an access tier.', 'Design device trust for a company.')}
 ''', kw=['BYOD', 'app protection policy', 'privileged access workstation', 'PAW', 'virtual desktop', 'browser only access'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>A genuine person at an infected device is still a danger, as LastPass shows. Device management reports whether a device is known, up to date, encrypted, locked and watched, and a chip can prove that the report is honest. The identity provider uses this with every access and graduates between full, limited and browser only. Private phones get a gentle way in which only the company&rsquo;s apps are managed. Administrators work on a computer of their own that is used for nothing else.</p>
 {recap([
     '<b>Why</b>: a healthy person on an unhealthy device is still a risk. LastPass 2022.',
     '<b>Signals</b>: managed, patched, encrypted, EDR, screen lock, hardware attestation.',

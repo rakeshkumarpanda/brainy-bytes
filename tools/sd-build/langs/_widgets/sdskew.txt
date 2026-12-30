@@ -1,0 +1,38 @@
+//== java
+void goHome(String me) throws SQLException {
+@begin     db.setAutoCommit(false);
+@count     int n = count("on_call");      // FOR UPDATE?
+@rule     if (n >= 2) {
+@write         setOnCall(me, false);
+    }
+@commit     db.commit();
+}
+//== typescript
+async function goHome(me: string): Promise<void> {
+@begin   await db.query("BEGIN");
+@count   const n = await count("on_call");  // FOR UPDATE?
+@rule   if (n >= 2) {
+@write     await setOnCall(me, false);
+  }
+@commit   await db.query("COMMIT");
+}
+//== go
+func goHome(ctx context.Context, me string) error {
+@begin 	tx, err := db.Begin(ctx)
+	if err != nil { return err }
+	defer tx.Rollback(ctx)
+@count 	n := count(tx, "on_call") // FOR UPDATE?
+@rule 	if n >= 2 {
+@write 		setOnCall(tx, me, false)
+	}
+@commit 	return tx.Commit(ctx)
+}
+//== rust
+fn go_home(db: &mut Client, me: &str) -> Result<(), Error> {
+@begin     let mut tx = db.transaction()?;
+@count     let n = count(&mut tx, "on_call")?;   // FOR UPDATE?
+@rule     if n >= 2 {
+@write         set_on_call(&mut tx, me, false)?;
+    }
+@commit     tx.commit()
+}

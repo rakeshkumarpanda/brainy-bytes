@@ -9,18 +9,31 @@ from sqlkit import SKit, pk, value, grid
 K = SKit()
 
 K.lesson('insert', 'INSERT: adding rows', f'''
-<p>Tables start empty and grow one INSERT at a time. You name the columns you are filling, then give the values in the same order. Columns you leave out get their DEFAULT, or NULL.</p>
+<h3>Writing a new line into the visitors&rsquo; book</h3>
+<p>At the mountain hut there is a book on the table. Whoever arrives writes one line: name, where from, where to, date. Nobody changes the lines above. The book simply grows at the bottom.</p>
+<p><code>INSERT</code> is this line. It is the most harmless of the three commands of this chapter, because it only adds something. Nothing that was there before gets lost.</p>
+<p>But even in the hut there is a small art to it. The book has columns, and whoever writes &ldquo;Innsbruck&rdquo; into the column &ldquo;where to&rdquo;, although they come from there, sends the mountain rescue in the wrong direction later on. So it is not enough to supply the values. One has to say which value belongs in which column.</p>
 {fxs(fx('One or more rows', '<code>INSERT INTO t (a, b) VALUES (1, \'x\'), (2, \'y\');</code>', 'Always list the columns. The statement keeps working even if someone later adds a column.', key=True),
      fx('Copy from a query', '<code>INSERT INTO t (a, b) SELECT ... ;</code>', 'Every row the SELECT returns becomes a new row.'))}
+<p>In the first pair of brackets stand the columns, in the second the values, and the two are matched by position. First to first, second to second. If you have written down three columns and only two values, the database complains. If you have mixed up two texts, it does not complain. &ldquo;Innsbruck&rdquo; is a proper text in either column. This mistake only you can find.</p>
 {K.sql('ins', """INSERT INTO customers (name, city, email, joined)
 VALUES ('Tara', 'Mumbai', 'tara@mail.in', '2025-07-10'),
        ('Dev', NULL, NULL, '2025-07-11');
 SELECT id, name, city FROM customers WHERE id > 7;""", title='Two new customers in one statement', notes={1: 'id is left out, so SQLite gives the next numbers, 9 and 10.', 3: 'NULL for what we do not know yet.'})}
+<p>Two new customers in one command. Tara has everything. For Dev only the name and the date are known, and the two gaps are honestly filled with <code>NULL</code>. The column <code>id</code> was not mentioned at all, and the database continued counting: 9 and 10.</p>
+<p>One command with two rows is better than two commands with one row each. It is not only shorter. The database either takes both or neither. If the second row breaks a rule, the first one does not get in either. With large amounts it is also considerably faster, because the database has to finish its work only once.</p>
+<h3>Copying out of the answer of a query</h3>
 {K.sql('inssel', """CREATE TABLE restock (product_id INTEGER, name TEXT);
 INSERT INTO restock (product_id, name)
 SELECT id, name FROM products WHERE stock = 0;
 SELECT * FROM restock;""", title='INSERT ... SELECT copies query results into a table', notes={3: 'Every out of stock product becomes a row of the restock list.'})}
+<p>There is no <code>VALUES</code> here. In its place stands a whole <code>SELECT</code>, and each row that it finds becomes a new row in the other table. The shopkeeper asked which products have run out and wrote the answer straight onto the shopping list.</p>
+<p>This works because the answer to a query looks like a table. The columns have to match in number and in order, and the types should too. The names do not matter. What stands first in the <code>SELECT</code> goes to the first column in the list.</p>
+<p>Do remember that this is a copy. If tomorrow a third product runs out, it does not get onto the list by itself. The list shows the state at the moment of writing.</p>
 {note('Writing INSERT INTO t VALUES (...) without a column list depends on the exact column order. It breaks quietly the day a column is added. List the columns.', 'warn')}
+<h3>The numbers have gaps, and that is all right</h3>
+<p>Sooner or later you will see a table with the numbers 1, 2, 3, 5, 6. The 4 is missing, and the first thought is that something was lost.</p>
+<p>As a rule somebody deleted row 4, or an insertion failed after the number had already been given out. The database does not go back to fill the gap. This is right. Number 4 may be printed on an invoice or stand in an email. If a new customer got it, two people would be hidden behind one number. A key only has to be unique. It does not have to be pretty.</p>
 {K.lab('l-ins', 'e', 'A new product', "Add a product named <code>Sketch pens</code> in category <code>Stationery</code> with price 80 and stock 25. Then show <code>name</code>, <code>price</code> and <code>stock</code> of every Stationery product.",
 """INSERT INTO products (name, category, price, stock) VALUES ('Sketch pens', 'Stationery', 80, 25);
 SELECT name, price, stock FROM products WHERE category = 'Stationery';""", hint='INSERT INTO products (name, category, price, stock) VALUES (...), then a SELECT.', why='The new row joins the three existing Stationery products.')}
@@ -32,26 +45,45 @@ has run out. Always write the list of columns, because a statement without it br
 new row in a register, writing each value under the right heading.''')
 
 K.lesson('update', 'UPDATE and DELETE: changing and removing rows', f'''
-<p><code>UPDATE</code> changes values in rows that already exist. <code>DELETE</code> removes rows. Both use WHERE to pick the rows, and both change <b>every</b> row when WHERE is missing.</p>
+<h3>The painter and the wrong staircase</h3>
+<p>A painter is given an order: &ldquo;Please paint the staircase white.&rdquo; The house has four staircases. The order does not say which one. A careful painter asks. A database does not ask. It paints all four.</p>
+<p><code>UPDATE</code> without <code>WHERE</code> changes each row of the table. <code>DELETE</code> without <code>WHERE</code> empties it. There is no warning, because from the point of view of the database this is a perfectly clear order: all of them. Sometimes one really does want that.</p>
 {pk('sqdml')}
+<p>In the animation first the rows are marked that your condition hits, and only then does something happen to them. This is exactly the order in which you should think. Then delete the text in the box and look at how many are marked now. It is better to have seen this here than somewhere else.</p>
 {K.sql('upd', """UPDATE products
 SET price = price + 20, stock = stock + 10
 WHERE category = 'Kitchen';
 SELECT name, price, stock FROM products WHERE category = 'Kitchen';""", title='Change two columns in the picked rows', notes={2: 'The right side uses the old values. Several columns are separated by commas.', 3: 'Only the two Kitchen products change.'})}
+<p>Two products are in the kitchen category. The bottle goes from 250 to 270 and from 25 to 35 pieces, the lunch box from 399 to 419 and from 0 to 10.</p>
+<p><code>SET price = price + 20</code> looks wrong if you read it as an equation. Read it from right to left. Take the old price, add 20, put the result into the column. In the same command all the right sides see the old values. You can therefore swap two columns with <code>SET a = b, b = a</code>, without a third place to put something down in between.</p>
+<h3>Who has to go first</h3>
 {K.sql('del', """DELETE FROM order_items WHERE order_id = 105;
 DELETE FROM orders WHERE status = 'cancelled';
 SELECT count(*) AS orders_left FROM orders;""", title='Delete children first, then the parent', notes={1: 'Order 105 has an order line. With foreign keys on, the order cannot go while its lines still point at it.', 2: 'Now the cancelled order can be deleted.'})}
+<p>The order 105 has a line in <code>order_items</code>. If the order went first, this line would point to nothing. The foreign key prevents this. So the order is: first the lines, then the order.</p>
+<p>It is the same when moving out. First one takes the pictures down, then the wall can go. Whoever does it the other way round has pictures on the floor.</p>
+<p>In the end 9 orders remain out of 10. A look at the number afterwards is a good habit. Most programs tell you by themselves how many rows were hit. If you expected 1 and it says 9, this is the most important message of the day.</p>
+<h3>Changing with the help of another table</h3>
 {K.sql('updfrom', """UPDATE products
 SET stock = stock - s.sold
 FROM (SELECT product_id, SUM(qty) AS sold
       FROM order_items GROUP BY product_id) AS s
 WHERE s.product_id = products.id;
 SELECT name, stock FROM products ORDER BY id LIMIT 4;""", title='UPDATE ... FROM: change rows using another table', notes={3: 'A derived table with the quantity sold of each product.', 5: 'Join it to products. SQLite has supported UPDATE FROM since 3.33, PostgreSQL has it too, SQL Server writes it slightly differently.'})}
+<p>The stock is to be reduced by what was sold. But how much was sold does not stand in the product table, it has to be added up first. The inner query does this: one row for each product with the quantity sold. Then each product gets its own row from it, and the subtraction is made.</p>
+<p>The pencil box goes from 40 to 37, because 3 were sold. The notebook goes from 150 to 132, because 18 were sold. The product that was never sold has no partner and stays as it is.</p>
+<p>Be careful with one trap here. If you run this command a second time, it subtracts again. It does not know that it has already done so. With changes of the kind &ldquo;minus 3&rdquo; one has to make sure that they run exactly once. Changes of the kind &ldquo;set to 37&rdquo; can be repeated as often as one likes.</p>
+<h3>The safe way</h3>
 {steps('The safe way to change data', [
     'Write the WHERE as a SELECT first: <code>SELECT * FROM products WHERE category = \'Kitchen\';</code>',
     'Check the rows. Are these exactly the rows you mean.',
     'Change SELECT * into UPDATE ... SET or DELETE, keeping the same WHERE.',
     'On a real server, do it inside a transaction (chapter 7.3), so a mistake can be rolled back.'])}
+<p>The first step costs ten seconds and saves careers. Write the condition behind a <code>SELECT</code> and look at the rows. If the wrong ones are there, nothing has happened yet. Only when the list is right do you replace the front part and leave the back part untouched. Do not type the condition again. Whoever types it again can mistype it again.</p>
+<p>The transaction from the last step you will get to know in chapter 7.3. In short: you make the change, look at the result, and only then do you say that it is to count. Until then you can take it back.</p>
+<h3>Emptying a table on purpose</h3>
+<p>Now and then all rows should really go, for example in a table with practice data. <code>DELETE FROM t</code> does this row by row. Many servers have the command <code>TRUNCATE TABLE</code> for it, which throws away the whole content at once and is much faster. SQLite does not have it, but it recognizes a <code>DELETE</code> without a condition and takes a similar short cut by itself.</p>
+<p>The difference to <code>DROP TABLE</code> is the form. With <code>DELETE</code> the empty pad remains and one can carry on writing. With <code>DROP</code> the pad is gone too.</p>
 {K.lab('l-upd', 'm', 'A sale on electronics', 'Lower the price of every Electronics product by 100, then show <code>name</code> and <code>price</code> of the Electronics products.',
 """UPDATE products SET price = price - 100 WHERE category = 'Electronics';
 SELECT name, price FROM products WHERE category = 'Electronics';""", hint="UPDATE ... SET price = price - 100 WHERE category = 'Electronics'.", why='Each Electronics price drops by 100, the rest are untouched.')}
@@ -67,24 +99,33 @@ SELECT first, check the rows, and only then turn it into an update or delete. Wh
 children first. Think of a teacher who reads out the names on a list before striking any of them off.''')
 
 K.lesson('upsert', 'UPSERT and RETURNING', f'''
-<p>A common job: "add this row, but if it already exists, update it". That is an <b>UPSERT</b> (update or insert). It needs a UNIQUE or PRIMARY KEY column so the engine can detect the clash.</p>
+<h3>The tally sheet at the drinks fridge</h3>
+<p>In the office there is a list on the fridge. Whoever takes a drink makes a stroke next to their name. Whoever is not on the list yet writes their name at the bottom and makes the first stroke.</p>
+<p>Nobody thinks about it, but this is a decision with two branches: is the name there, then one more stroke, otherwise a new line. This decision is needed everywhere. The shopping basket on the web needs it: the item is already in there, then increase the quantity. The page counter needs it. The high score of a game needs it.</p>
+<p>The first idea is to do this in the program: look, then decide, then write. As long as one person uses the program, it works. With two at the same time both look, both see &ldquo;not there yet&rdquo;, and both write a new line. This gap between looking and writing cannot be closed from outside. So the database does both in one move.</p>
 {K.sql('upsert', """CREATE TABLE stock_count (product TEXT PRIMARY KEY, qty INTEGER NOT NULL);
 INSERT INTO stock_count VALUES ('Notebook', 150);
 INSERT INTO stock_count (product, qty) VALUES ('Notebook', 20), ('Ruler', 30)
 ON CONFLICT (product) DO UPDATE SET qty = qty + excluded.qty;
 SELECT * FROM stock_count;""", db='', title='Add new rows, top up existing ones', notes={3: 'Notebook clashes with the primary key. Ruler is new.', 4: 'excluded.qty is the value we tried to insert. Notebook becomes 150 + 20, Ruler is inserted.'})}
+<p>Read the command in two parts. The first part is an ordinary <code>INSERT</code> with two rows. The second part says what is to happen if there is a clash: <code>ON CONFLICT (product)</code>. For this there has to be a rule that notices the clash. Here it is the primary key. If the column has neither a <code>UNIQUE</code> rule nor a primary key, nothing could ever clash there, and the database refuses the whole command with an error message.</p>
+<p>The word <code>excluded</code> is the stumbling block. It stands for the row that wanted to come in and was kept out. <code>qty</code> is the old value, 150. <code>excluded.qty</code> is the new one, 20. Together this makes 170. For the ruler there was no clash, so it was simply inserted with 30.</p>
 {table(['Engine', 'How to write an upsert'], [
     ['SQLite (3.24+) and PostgreSQL (9.5+)', 'INSERT ... ON CONFLICT (key) DO UPDATE SET ... or DO NOTHING'],
     ['MySQL', 'INSERT ... ON DUPLICATE KEY UPDATE ...'],
     ['SQL Server, Oracle, PostgreSQL 15+', 'MERGE INTO target USING source ON ... WHEN MATCHED ... WHEN NOT MATCHED ...'],
     ['SQLite shortcuts', 'INSERT OR IGNORE skips a clashing row, INSERT OR REPLACE deletes the old row and inserts the new one']])}
-<p><code>RETURNING</code> hands back the rows a statement just changed, so the app gets new ids or new values without a second query. SQLite has it since 3.35, PostgreSQL for much longer. SQL Server uses OUTPUT instead.</p>
+<p>If you do not want to change anything when there is a clash, write <code>DO NOTHING</code>. This is the right choice for a list of newsletter addresses. The person is already in there, all is well.</p>
+<h3>Getting the answer straight away</h3>
 {K.sql('returning', """INSERT INTO orders (customer_id, order_date, status)
 VALUES (4, '2025-07-12', 'pending')
 RETURNING id, status;
 UPDATE products SET stock = stock - 1 WHERE id = 8
 RETURNING name, stock;""", title='Get the new values straight back', notes={3: 'The id SQLite just gave the order comes back at once.', 5: 'The football stock after the change.'})}
+<p>After inserting a new order the program needs its number, because it wants to add the lines. Without <code>RETURNING</code> it would have to ask afterwards: what is the highest number. If in the meantime somebody else has ordered, it gets that person&rsquo;s number, and the lines end up in the wrong parcel.</p>
+<p><code>RETURNING</code> gives back the row that has just been written, without any gap. In the second part you see the same with an <code>UPDATE</code>: the footballs are reduced by one and the answer says at once that 7 are left. With this one can show &ldquo;only 7 left&rdquo; on the page without asking a second time.</p>
 {note('INSERT OR REPLACE is not the same as an upsert. It deletes the old row, so columns you did not supply go back to their defaults, and ON DELETE actions on child rows can fire.', 'warn')}
+<p>The warning is worth a moment. <code>INSERT OR REPLACE</code> sounds like an upsert, but it is a demolition with a new building. The old row disappears, and with it everything that you have not mentioned. Imagine that a customer changes their telephone number and as a result their address is empty.</p>
 {K.lab('l-upsert', 'h', 'Count the visits', "The table <code>visits (page TEXT PRIMARY KEY, n INTEGER)</code> holds <code>('home', 5)</code>. In one statement, record one visit to <code>home</code> and one to <code>cart</code>, adding 1 to existing pages. Then show every row ordered by page.",
 """INSERT INTO visits (page, n) VALUES ('home', 1), ('cart', 1)
 ON CONFLICT (page) DO UPDATE SET n = n + excluded.n;
@@ -97,12 +138,15 @@ hands back the rows a statement just changed, so an app gets the new id without 
 points added to their card, and a new customer gets a fresh card.''')
 
 K.lesson('fkact', 'Foreign key actions: what happens to the children', f'''
-<p>When a parent row is deleted or its key changes, the foreign key decides what happens to the child rows. You choose with <code>ON DELETE</code> and <code>ON UPDATE</code>.</p>
+<h3>What happens to the coats when the cloakroom closes</h3>
+<p>A small theatre gives up its cloakroom. Three things can happen to the coats that are still hanging there. The management may say: as long as one coat is hanging here, we do not close. It may say: we close, and all coats go with it. Or it may say: we close, the coats remain, but the numbers on them no longer mean anything.</p>
+<p>With tables one has to answer this question each time that a row to which others point is deleted. In the technical language the row that others point to is called the parent, and the rows that point to it are the children.</p>
 {table(['Action', 'When the parent is deleted', 'Good for'], [
     ['NO ACTION (default) or RESTRICT', 'the delete is refused while children exist', 'orders that must never lose their customer'],
     ['CASCADE', 'the children are deleted too', 'order lines that mean nothing without their order'],
     ['SET NULL', 'the child column becomes NULL', 'an employee whose department is closed'],
     ['SET DEFAULT', 'the child column takes its default', 'moving items to a general bucket']])}
+<p>There is no choice that is always right. It follows from the question of what the child is worth without the parent. An order line without an order is meaningless, so it goes with it. An employee without a department is still an employee, so only the link is cleared. A customer with invoices must not disappear at all, because the invoices have to be kept for years. So the database refuses.</p>
 {K.sql('cascade', """CREATE TABLE albums (id INTEGER PRIMARY KEY, title TEXT);
 CREATE TABLE photos (
   id INTEGER PRIMARY KEY,
@@ -112,14 +156,19 @@ INSERT INTO albums VALUES (1, 'Goa trip'), (2, 'Diwali');
 INSERT INTO photos VALUES (1, 1, 'beach.jpg'), (2, 1, 'fort.jpg'), (3, 2, 'lamps.jpg');
 DELETE FROM albums WHERE id = 1;
 SELECT * FROM photos;""", db='', title='CASCADE: delete an album, its photos go too', notes={4: 'The action is written on the child column.', 8: 'Deleting album 1 also deletes its two photos.'})}
+<p>One album was deleted and two photographs went with it. The command says nothing about photographs. This is comfortable and a little eerie. <code>CASCADE</code> means waterfall, and a waterfall can have several steps. If comments are attached to the photographs, and likes to the comments, then all of this goes with one single deleted row.</p>
 {K.sql('setnull', """CREATE TABLE teams (id INTEGER PRIMARY KEY, name TEXT);
 CREATE TABLE players (name TEXT, team_id INTEGER REFERENCES teams(id) ON DELETE SET NULL);
 INSERT INTO teams VALUES (1, 'Red'), (2, 'Blue');
 INSERT INTO players VALUES ('Anu', 1), ('Bilal', 2);
 DELETE FROM teams WHERE id = 1;
 SELECT * FROM players;""", db='', title='SET NULL: the child stays, its link is cleared', notes={5: 'Anu keeps her row, but team_id becomes NULL.'})}
+<p>Here Anu stays. Only her <code>team_id</code> has become empty. She is a player without a team, and in real life there is such a thing between two seasons. For this the column has to allow <code>NULL</code>. If you write <code>NOT NULL</code> and <code>SET NULL</code> for the same column, you have given two instructions that contradict each other, and deleting will fail.</p>
 {scene('closing an account', '<p>When a user deletes their account in a photo app, the company must remove their photos, comments and likes too. Writing ON DELETE CASCADE on each child table makes the database do it in one step, and no orphan photo is left behind pointing at a user who no longer exists.</p>')}
 {note('In SQLite, foreign keys and their actions only work when PRAGMA foreign_keys = ON. Every SQL block on this site turns it on for you.', 'tip')}
+<h3>Before you write CASCADE</h3>
+<p>Ask one question: would I be startled if this data were gone. For photographs in a deleted album the answer is no, that is exactly what is expected. For the payments of a deleted customer the answer is yes.</p>
+<p>If you are unsure, leave the setting as it is by default. Then the database refuses, you get an error message, and you can think it over calmly. A refused deletion can be repeated tomorrow. A deletion that has gone too far can only be repaired from the backup.</p>
 {K.lab('l-cascade', 'h', 'Delete a playlist and its songs', 'Tables <code>playlists</code> and <code>songs</code> already exist, with <code>songs.list_id</code> declared <code>ON DELETE CASCADE</code>. Delete the playlist called <code>Old</code>, then show the <code>title</code> of every song left.',
 """DELETE FROM playlists WHERE name = 'Old';
 SELECT title FROM songs;""", db='', setup="""CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT);
@@ -134,12 +183,29 @@ SQLite these rules only work when foreign keys are switched on, and every block 
 album on your phone, and every photo inside it going with it.''')
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Three commands that change something, seen from four floors</h3>
 {ladder(
     '<p>INSERT adds rows, UPDATE changes them, DELETE removes them. WHERE says which rows, and forgetting it touches all of them.</p>',
     '<p>These statements are DML, data manipulation language. Each statement is atomic: if one row breaks a constraint, the whole statement is undone, not just that row.</p>',
     '<p>UPSERT and MERGE need a unique index to detect conflicts safely under concurrency. Foreign key actions are declarative triggers, and statement level RETURNING removes a round trip between app and database.</p>',
     '<p>Inside the engine, an UPDATE is often a delete plus an insert. PostgreSQL keeps old row versions for MVCC (chapter 7.3), which VACUUM later cleans up, while InnoDB keeps undo logs. Bulk loading tools such as PostgreSQL COPY and SQLite’s .import skip much per statement work.</p>')}
 {deep('Soft delete', '<p>Many apps never really DELETE. They add a column such as <code>deleted_at</code> and set it instead, then filter <code>WHERE deleted_at IS NULL</code> everywhere. This allows undo and audits, at the cost of every query remembering the filter. Views (chapter 4.3) can hide that filter.</p>')}
+<h3>A second example: the bicycle workshop in Odense</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Signe runs a bicycle workshop in Odense. In spring the wholesaler sends a new price list with 640 articles. Some of them she already has, some are new, and some have disappeared from the range.</p>
+<p>Last year she did it by hand, two evenings long. In doing so she missed a chain whose price had risen by a third, and she sold it all summer below cost.</p>
+<p>This time she loads the list into a table of its own, called <code>new_prices</code>. This is the delivery entrance. Nothing has happened to her real table yet.</p>
+<p>Then she looks. A <code>SELECT</code> with a join shows her the articles whose price changes by more than a quarter. There are nine of them. Eight are correct. With the ninth a brake cable costs 4900 instead of 49. The wholesaler has forgotten a comma. She calls, and the wholesaler apologises.</p>
+<p>Now comes one command: insert everything from <code>new_prices</code>, and if there is a clash with the article number, take over the new price. With this the existing articles are updated and the new ones are added. Her own notes, which stand in a column of the same table, she did not mention in the <code>DO UPDATE</code>, and so they have remained.</p>
+<p>The articles that have disappeared remain. Her colleague Rasmus wants to delete them. Signe shakes her head. Old repair invoices point to these articles, and the foreign key would refuse anyway. She adds a column <code>discontinued_on</code> and enters today&rsquo;s date. In the selection for new repairs they no longer appear, on the old invoices they do.</p>
+<p>The whole thing took forty minutes, and thirty of them were looking. The three writing commands together ran in less than a second.</p>
+<p>This ratio is a good sign. If you spend more time on changing than on looking, you should become suspicious.</p>
+<h3>A wrong belief: &ldquo;I can undo it if it goes wrong&rdquo;</h3>
+<p>In a text program there is a key for this. In a database there is not. When an <code>UPDATE</code> has overwritten 640 prices, the old prices no longer exist. They do not lie in a drawer somewhere. In their place stands the new value.</p>
+<p>What you can do has to happen beforehand. You can open a transaction and only confirm it once you have looked. You can make a copy of the table: <code>CREATE TABLE products_before AS SELECT * FROM products</code>. You can have a backup and, which is more rarely done, have tried out whether it can be restored. All three are cheap before and unaffordable afterwards.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>INSERT</code> adds, <code>UPDATE</code> changes, <code>DELETE</code> removes. The two last ones hit all rows if the <code>WHERE</code> is missing.</li><li>Always name the columns when inserting. A swapped value is not noticed by any database.</li><li>First <code>SELECT</code> with the condition, look at it, then change with the same condition.</li><li>An upsert needs a <code>UNIQUE</code> rule, and <code>excluded</code> is the row that wanted to come in.</li><li><code>RETURNING</code> gives you the new number without a second question.</li><li><code>ON DELETE</code> answers what the children are worth without the parent. If in doubt, let the database refuse.</li></ul>
+<p>Something for today: in the first example above, write an <code>UPDATE</code> for the products on a piece of paper that raises all prices under 100 by 5. Then write the <code>SELECT</code> with which you would check it beforehand. Count how many characters the two have in common. This common part is your safety net.</p>
 ''', kw=['DML', 'atomic statement', 'MVCC', 'bulk load', 'COPY', 'soft delete'])
 K.talk('levels', '''Here is the ladder for this chapter. For a beginner, insert adds, update changes and delete removes, and WHERE says which rows. At college level,
 these statements are called data manipulation language, and each statement is atomic, so if one row breaks a rule, the whole statement is undone.

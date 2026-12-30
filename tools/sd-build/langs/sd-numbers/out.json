@@ -1,0 +1,310 @@
+{
+"as:pctfn": {
+"go": {
+"sha": "2269cd9a683feabc",
+"wants": [
+"13",
+"480",
+"5",
+"7"
+],
+"run": true
+},
+"java": {
+"sha": "80df54f3bc2e53ea",
+"wants": [
+"13",
+"480",
+"5",
+"7"
+],
+"run": true
+},
+"javascript": {
+"sha": "2b82a9685b812659",
+"wants": [
+"13",
+"480",
+"5",
+"7"
+],
+"run": true
+},
+"rust": {
+"sha": "00eaff6a2e9ee54c",
+"wants": [
+"13",
+"480",
+"5",
+"7"
+],
+"run": true
+},
+"typescript": {
+"sha": "77f1711d92293634",
+"wants": [
+"13",
+"480",
+"5",
+"7"
+],
+"run": true
+}
+},
+"as:peakfn": {
+"go": {
+"sha": "104228474482ceaa",
+"wants": [
+"3472",
+"1",
+"231",
+"277778"
+],
+"run": true
+},
+"java": {
+"sha": "ec71968c94913552",
+"wants": [
+"3472",
+"1",
+"231",
+"277778"
+],
+"run": true
+},
+"javascript": {
+"sha": "68f9e580d6e6078d",
+"wants": [
+"3472",
+"1",
+"231",
+"277778"
+],
+"run": true
+},
+"rust": {
+"sha": "425092b5fc767efc",
+"wants": [
+"3472",
+"1",
+"231",
+"277778"
+],
+"run": true
+},
+"typescript": {
+"sha": "1023ebdb0d117e31",
+"wants": [
+"3472",
+"1",
+"231",
+"277778"
+],
+"run": true
+}
+},
+"estimate": {
+"go": {
+"sha": "59e8c402c822270d",
+"out": "uploads a day      100,000,000\nwrites per second  1,157 average, 3,472 at peak\nreads per second   23,148 average, 69,444 at peak\nstorage a year     21.9 PB with 3 copies\nstorage in 5 years 110 PB\npeak egress        111 Gbit/s",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "27168172dcc0891a",
+"out": "uploads a day      100,000,000\nwrites per second  1,157 average, 3,472 at peak\nreads per second   23,148 average, 69,444 at peak\nstorage a year     21.9 PB with 3 copies\nstorage in 5 years 110 PB\npeak egress        111 Gbit/s",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "1902fc41c5908fdf",
+"out": "uploads a day      100,000,000\nwrites per second  1,157 average, 3,472 at peak\nreads per second   23,148 average, 69,444 at peak\nstorage a year     21.9 PB with 3 copies\nstorage in 5 years 110 PB\npeak egress        111 Gbit/s",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "0a09f62898c59318",
+"out": "uploads a day      100,000,000\nwrites per second  1,157 average, 3,472 at peak\nreads per second   23,148 average, 69,444 at peak\nstorage a year     21.9 PB with 3 copies\nstorage in 5 years 110 PB\npeak egress        111 Gbit/s",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "fdc871e19b173493",
+"out": "uploads a day      100,000,000\nwrites per second  1,157 average, 3,472 at peak\nreads per second   23,148 average, 69,444 at peak\nstorage a year     21.9 PB with 3 copies\nstorage in 5 years 110 PB\npeak egress        111 Gbit/s",
+"run": true,
+"step": true
+}
+},
+"fanout": {
+"go": {
+"sha": "a1862b90d7a305b0",
+"out": "servers   plain   with a second try\n      1    1.0%     0.0%\n     10    9.6%     0.1%\n     50   39.5%     0.5%\n    100   63.4%     1.0%\n    500   99.3%     4.9%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "11256d2277b32d07",
+"out": "servers   plain   with a second try\n      1    1.0%     0.0%\n     10    9.6%     0.1%\n     50   39.5%     0.5%\n    100   63.4%     1.0%\n    500   99.3%     4.9%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "aa4e402c3be81510",
+"out": "servers   plain   with a second try\n      1    1.0%     0.0%\n     10    9.6%     0.1%\n     50   39.5%     0.5%\n    100   63.4%     1.0%\n    500   99.3%     4.9%",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "eea84910568eacfc",
+"out": "servers   plain   with a second try\n      1    1.0%     0.0%\n     10    9.6%     0.1%\n     50   39.5%     0.5%\n    100   63.4%     1.0%\n    500   99.3%     4.9%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "df8c940387b9915e",
+"out": "servers   plain   with a second try\n      1    1.0%     0.0%\n     10    9.6%     0.1%\n     50   39.5%     0.5%\n    100   63.4%     1.0%\n    500   99.3%     4.9%",
+"run": true,
+"step": true
+}
+},
+"latency": {
+"go": {
+"sha": "1e1eabf52201beb4",
+"out": "L1 cache read                      0.5 ns   like 0.5 seconds\nmain memory read                   100 ns   like 1.7 minutes\nsend 2 KB over 1 Gbps           20,000 ns   like 5.6 hours\nread 1 MB from memory          250,000 ns   like 2.9 days\ndisk seek                    8,000,000 ns   like 92.6 days\nread 1 MB from disk         20,000,000 ns   like 231.5 days\nUS to Europe and back      150,000,000 ns   like 4.8 years",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "518a16876a2cecff",
+"out": "L1 cache read                      0.5 ns   like 0.5 seconds\nmain memory read                   100 ns   like 1.7 minutes\nsend 2 KB over 1 Gbps           20,000 ns   like 5.6 hours\nread 1 MB from memory          250,000 ns   like 2.9 days\ndisk seek                    8,000,000 ns   like 92.6 days\nread 1 MB from disk         20,000,000 ns   like 231.5 days\nUS to Europe and back      150,000,000 ns   like 4.8 years",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "853e1bde6f1c735e",
+"out": "L1 cache read                      0.5 ns   like 0.5 seconds\nmain memory read                   100 ns   like 1.7 minutes\nsend 2 KB over 1 Gbps           20,000 ns   like 5.6 hours\nread 1 MB from memory          250,000 ns   like 2.9 days\ndisk seek                    8,000,000 ns   like 92.6 days\nread 1 MB from disk         20,000,000 ns   like 231.5 days\nUS to Europe and back      150,000,000 ns   like 4.8 years",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "c4c139f1d6c3879f",
+"out": "L1 cache read                      0.5 ns   like 0.5 seconds\nmain memory read                   100 ns   like 1.7 minutes\nsend 2 KB over 1 Gbps           20,000 ns   like 5.6 hours\nread 1 MB from memory          250,000 ns   like 2.9 days\ndisk seek                    8,000,000 ns   like 92.6 days\nread 1 MB from disk         20,000,000 ns   like 231.5 days\nUS to Europe and back      150,000,000 ns   like 4.8 years",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "16b0c5459fc69328",
+"out": "L1 cache read                      0.5 ns   like 0.5 seconds\nmain memory read                   100 ns   like 1.7 minutes\nsend 2 KB over 1 Gbps           20,000 ns   like 5.6 hours\nread 1 MB from memory          250,000 ns   like 2.9 days\ndisk seek                    8,000,000 ns   like 92.6 days\nread 1 MB from disk         20,000,000 ns   like 231.5 days\nUS to Europe and back      150,000,000 ns   like 4.8 years",
+"run": true,
+"step": true
+}
+},
+"one_machine": {
+"go": {
+"sha": "c2e08b31e59c5d6b",
+"out": "processor cores on this machine: 4\nPostgres,  1 clients    19,300 indexed reads a second, 0.05 ms each\nPostgres,  8 clients    92,100 indexed reads a second, 0.09 ms each\nPostgres, 32 clients   106,200 indexed reads a second, 0.30 ms each\nRedis,     1 clients    25,800 reads a second\nRedis,    50 clients   105,400 reads a second"
+},
+"java": {
+"sha": "c7c37210f80e29de",
+"out": "processor cores on this machine: 4\nPostgres,  1 clients    19,500 indexed reads a second, 0.05 ms each\nPostgres,  8 clients    92,100 indexed reads a second, 0.09 ms each\nPostgres, 32 clients   109,300 indexed reads a second, 0.29 ms each\nRedis,     1 clients    26,400 reads a second\nRedis,    50 clients   107,100 reads a second"
+},
+"javascript": {
+"sha": "413acee855c61096",
+"out": "processor cores on this machine: 4\nPostgres,  1 clients    33,100 indexed reads a second, 0.03 ms each\nPostgres,  8 clients    85,800 indexed reads a second, 0.09 ms each\nPostgres, 32 clients   105,400 indexed reads a second, 0.30 ms each\nRedis,     1 clients    35,900 reads a second\nRedis,    50 clients   107,600 reads a second"
+},
+"rust": {
+"sha": "804ec8aee04c7048",
+"out": "processor cores on this machine: 4\nPostgres,  1 clients    29,900 indexed reads a second, 0.03 ms each\nPostgres,  8 clients    80,000 indexed reads a second, 0.10 ms each\nPostgres, 32 clients    87,200 indexed reads a second, 0.37 ms each\nRedis,     1 clients    24,500 reads a second\nRedis,    50 clients   112,700 reads a second"
+},
+"typescript": {
+"sha": "a7535f416967e650",
+"out": "processor cores on this machine: 4\nPostgres,  1 clients    25,300 indexed reads a second, 0.04 ms each\nPostgres,  8 clients    83,300 indexed reads a second, 0.10 ms each\nPostgres, 32 clients    92,000 indexed reads a second, 0.35 ms each\nRedis,     1 clients    25,400 reads a second\nRedis,    50 clients   105,700 reads a second"
+}
+},
+"pct": {
+"go": {
+"sha": "6262b361b121e07f",
+"out": "mean 83.2 ms\np50  13 ms\np90  16 ms\np95  480 ms\np99  950 ms\n2 of 20 requests were slow, and the mean hides them: it is neither typical nor worst",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d9bb28e9ac237edd",
+"out": "mean 83.3 ms\np50  13 ms\np90  16 ms\np95  480 ms\np99  950 ms\n2 of 20 requests were slow, and the mean hides them: it is neither typical nor worst",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "83f90296990f0bd8",
+"out": "mean 83.3 ms\np50  13 ms\np90  16 ms\np95  480 ms\np99  950 ms\n2 of 20 requests were slow, and the mean hides them: it is neither typical nor worst",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8de26361cdf0f4e7",
+"out": "mean 83.2 ms\np50  13 ms\np90  16 ms\np95  480 ms\np99  950 ms\n2 of 20 requests were slow, and the mean hides them: it is neither typical nor worst",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "f045c96e99e47329",
+"out": "mean 83.3 ms\np50  13 ms\np90  16 ms\np95  480 ms\np99  950 ms\n2 of 20 requests were slow, and the mean hides them: it is neither typical nor worst",
+"run": true,
+"step": true
+}
+},
+"percentiles": {
+"go": {
+"sha": "cf6421cec112c20f",
+"out": "requests 1000, mean 2.1 ms\np50       1.4 ms\np90       1.5 ms\np99      50.7 ms\np99.9    50.8 ms\nmax      51.0 ms\nslow requests: 15"
+},
+"java": {
+"sha": "69f741e71631f317",
+"out": "requests 1000, mean 2.6 ms\np50       1.8 ms\np90       2.0 ms\np99      51.1 ms\np99.9    51.4 ms\nmax      51.4 ms\nslow requests: 15"
+},
+"javascript": {
+"sha": "2959bfa077c85aad",
+"out": "requests 1000, mean 2.6 ms\np50       1.8 ms\np90       2.0 ms\np99      51.2 ms\np99.9    51.5 ms\nmax      51.7 ms\nslow requests: 15"
+},
+"rust": {
+"sha": "a720ef17eaf6f7e2",
+"out": "requests 1000, mean 2.1 ms\np50       1.3 ms\np90       1.4 ms\np99      50.5 ms\np99.9    50.6 ms\nmax      50.6 ms\nslow requests: 15"
+},
+"typescript": {
+"sha": "6fb38a02fd10a975",
+"out": "requests 1000, mean 2.6 ms\np50       1.8 ms\np90       2.0 ms\np99      51.2 ms\np99.9    51.6 ms\nmax      51.7 ms\nslow requests: 15"
+}
+},
+"queueing": {
+"go": {
+"sha": "b3a73182e8c29b86",
+"out": " 10% busy -> a request spends     11 ms inside (   1 x the work)\n 50% busy -> a request spends     20 ms inside (   2 x the work)\n 70% busy -> a request spends     33 ms inside (   3 x the work)\n 80% busy -> a request spends     50 ms inside (   5 x the work)\n 90% busy -> a request spends    100 ms inside (  10 x the work)\n 95% busy -> a request spends    200 ms inside (  20 x the work)\n 99% busy -> a request spends   1000 ms inside ( 100 x the work)",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "18689bfeed234782",
+"out": " 10% busy -> a request spends     11 ms inside (   1 x the work)\n 50% busy -> a request spends     20 ms inside (   2 x the work)\n 70% busy -> a request spends     33 ms inside (   3 x the work)\n 80% busy -> a request spends     50 ms inside (   5 x the work)\n 90% busy -> a request spends    100 ms inside (  10 x the work)\n 95% busy -> a request spends    200 ms inside (  20 x the work)\n 99% busy -> a request spends   1000 ms inside ( 100 x the work)",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5bed67da5b1a61d0",
+"out": " 10% busy -> a request spends     11 ms inside (   1 x the work)\n 50% busy -> a request spends     20 ms inside (   2 x the work)\n 70% busy -> a request spends     33 ms inside (   3 x the work)\n 80% busy -> a request spends     50 ms inside (   5 x the work)\n 90% busy -> a request spends    100 ms inside (  10 x the work)\n 95% busy -> a request spends    200 ms inside (  20 x the work)\n 99% busy -> a request spends   1000 ms inside ( 100 x the work)",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "eaf1366caa819aa3",
+"out": " 10% busy -> a request spends     11 ms inside (   1 x the work)\n 50% busy -> a request spends     20 ms inside (   2 x the work)\n 70% busy -> a request spends     33 ms inside (   3 x the work)\n 80% busy -> a request spends     50 ms inside (   5 x the work)\n 90% busy -> a request spends    100 ms inside (  10 x the work)\n 95% busy -> a request spends    200 ms inside (  20 x the work)\n 99% busy -> a request spends   1000 ms inside ( 100 x the work)",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "5bed67da5b1a61d0",
+"out": " 10% busy -> a request spends     11 ms inside (   1 x the work)\n 50% busy -> a request spends     20 ms inside (   2 x the work)\n 70% busy -> a request spends     33 ms inside (   3 x the work)\n 80% busy -> a request spends     50 ms inside (   5 x the work)\n 90% busy -> a request spends    100 ms inside (  10 x the work)\n 95% busy -> a request spends    200 ms inside (  20 x the work)\n 99% busy -> a request spends   1000 ms inside ( 100 x the work)",
+"run": true,
+"step": true
+}
+}
+}
