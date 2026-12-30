@@ -1216,7 +1216,7 @@ h2 .vx-say{flex:none}
 <p>Follow the bug through the picture. You find it in your room. The developer doesn&rsquo;t come into your room to repair it, but does that in his own. Then the repaired thing takes the official way back to you.</p>
 <div class="rule">Why separate environments? Testers need stable data to reproduce bugs, and developers must not change data on the test server. A feature tested on a small machine can behave differently on a large one, so system testing happens on staging, which mirrors production.</div>
 <p>Why is this so strict? Imagine that you are testing with an account in which there are exactly 500. A developer quickly changes it to 0 for an attempt of his own. Now something goes wrong for you, and you spend an hour looking for a bug that doesn&rsquo;t exist. This is why nobody hammers in somebody else&rsquo;s room.</p>
-<p>And please get into the habit of looking at the address at the top of the browser before you test. It has happened to people that they &ldquo;tested&rdquo; a transfer in the fourth room.</p>
+<p>And please get into the habit of looking at the address at the top of the browser before you test. Otherwise one day you will &ldquo;test&rdquo; a transfer in the fourth room.</p>
 <p class="key">Development, test, staging and production are separate rooms with their own purpose. Staging is as similar as possible to production, and nobody changes anything in somebody else&rsquo;s room.</p>
 </section>
 
@@ -1229,14 +1229,14 @@ h2 .vx-say{flex:none}
 <tr><td>Change the date on the server</td><td>Every other tester is affected</td></tr>
 <tr><td>Ask a developer to change 30 days to 2 seconds</td><td>The code under test is no longer the real code</td></tr>
 <tr><td class="yes">Update the data in the database with SQL</td><td>Only this test record changes, and the real code runs</td></tr></table></div></div>
-<p>Go through the three bad ideas, because they come from real colleagues with good intentions. The clock on your own computer: the server doesn&rsquo;t look at it. The clock on the server: everybody else looks at it as well. Changing the rule to two seconds: then you are testing a different rule from the one that the customer will get. Only the fourth leaves everything real except for one single card.</p>
+<p>Go through the three bad ideas, because each of them is well meant and sounds sensible at first. The clock on your own computer: the server doesn&rsquo;t look at it. The clock on the server: everybody else looks at it as well. Changing the rule to two seconds: then you are testing a different rule from the one that the customer will get. Only the fourth leaves everything real except for one single card.</p>
 <pre class="cmdline">UPDATE od
 SET approved_on = '2025-12-03'
 WHERE user = 'Dinga'
 
 SELECT user, approved_on, credited
 FROM od</pre>
-<p>The language in this box is called SQL, and it can almost be read like English. UPDATE od: in the table with the advances. SET: write this date there. WHERE user = &rsquo;Dinga&rsquo;: but only for this one. The last line is the most important. If you leave out the WHERE, the date is changed for every customer in the table. Always read this line twice before you press Enter. The second command only looks: show me who, when and whether.</p>
+<p>The language in this box is called SQL, and it can almost be read like English. UPDATE od: in the table with the advances. SET: write this date there. WHERE user = &rsquo;Dinga&rsquo;: but only for this one. This third line is the most important. If you leave out the WHERE, the date is changed for every customer in the table. Always read it twice before you press Enter. The second command only looks: show me who, when and whether.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Record</th><th>Before the update</th><th>After the nightly job runs</th></tr>
 <tr><td>Dinga</td><td>Approved 2026-01-01, not credited</td><td class="yes">Approved 2025-12-03, credited</td></tr>
 <tr><td>Manga</td><td>Approved 2026-01-01, not credited</td><td>Unchanged, not credited</td></tr></table></div></div>
@@ -1322,7 +1322,7 @@ FROM od</pre>
 <p>For a long time a team had one test server, and it was the village hall. &ldquo;Who has deleted my data?&rdquo; was the most frequent sentence. Today a room of one&rsquo;s own is put up for a single change and thrown away after use.</p>
 <div class="tw"><table class="jt"><tr><th>Idea</th><th>Simple meaning</th><th>Why testers care</th></tr>
 <tr><td>Cloud</td><td>Servers rented from providers such as AWS, Azure or Google Cloud</td><td>Environments can be created and scaled quickly</td></tr><tr><td>Container (Docker)</td><td>An app packed with everything it needs, so it runs the same everywhere</td><td>"Works on my machine" problems shrink</td></tr><tr><td>Kubernetes</td><td>A system that runs and manages many containers</td><td>Explains why a service restarts or moves during a test</td></tr><tr><td>Ephemeral environment</td><td>A short lived copy of the app for one change or pull request, deleted afterwards</td><td>Each story can be tested alone, before it is merged</td></tr><tr><td>Infrastructure as code</td><td>Environments described in files and built automatically</td><td>Test and production are built the same way, so fewer config bugs</td></tr><tr><td>Service virtualisation and mocks</td><td>A fake version of an outside service, such as a payment gateway</td><td>Test even when the real service is down, slow or costs money per call</td></tr></table></div>
-<p>The word in the third row that is the hardest to say is the most important, ephemeral. It means short lived, like a mayfly. For you it means: you test one change by itself, before it has been mixed with anything else. If something is wrong, then you know what it was.</p>
+<p>The word in the fourth row, the one that is the hardest to say, is the most important, ephemeral. It means short lived, like a mayfly. For you it means: you test one change by itself, before it has been mixed with anything else. If something is wrong, then you know what it was.</p>
 <p>A container is the tent bag in which everything is included: poles, pegs, lamp. Wherever it is unpacked, it looks the same. With this one of the oldest excuses disappears, &ldquo;It works on my computer&rdquo;.</p>
 <p>And mocks are cardboard cut-outs. If you want to test how your page deals with a rejected payment, you don&rsquo;t need a real bank that rejects something. You put up a cardboard bank that always says no. But don&rsquo;t forget that cardboard isn&rsquo;t a bank. Before the release you have to test with the real one at least once.</p>
 <div class="viz" data-viz="flow" data-k="ephemeral"></div>

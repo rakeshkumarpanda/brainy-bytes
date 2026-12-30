@@ -86,7 +86,7 @@ Follow the bug through the picture. You find it in your room. The developer does
 
 Why is this so strict? Imagine that you are testing with an account in which there are exactly 500. A developer quickly changes it to 0 for an attempt of his own. Now something goes wrong for you, and you spend an hour looking for a bug that doesn't exist. This is why nobody hammers in somebody else's room.
 
-And please get into the habit of looking at the address at the top of the browser before you test. It has happened to people that they "tested" a transfer in the fourth room.
+And please get into the habit of looking at the address at the top of the browser before you test. Otherwise one day you will "test" a transfer in the fourth room.
 
 KEY: Development, test, staging and production are separate rooms with their own purpose. Staging is as similar as possible to production, and nobody changes anything in somebody else's room.
 
@@ -99,11 +99,11 @@ The third is what testers do. The advance on the salary is paid out 30 days afte
 
 [[table]]
 
-Go through the three bad ideas, because they come from real colleagues with good intentions. The clock on your own computer: the server doesn't look at it. The clock on the server: everybody else looks at it as well. Changing the rule to two seconds: then you are testing a different rule from the one that the customer will get. Only the fourth leaves everything real except for one single card.
+Go through the three bad ideas, because each of them is well meant and sounds sensible at first. The clock on your own computer: the server doesn't look at it. The clock on the server: everybody else looks at it as well. Changing the rule to two seconds: then you are testing a different rule from the one that the customer will get. Only the fourth leaves everything real except for one single card.
 
 [[cmdline]]
 
-The language in this box is called SQL, and it can almost be read like English. UPDATE od: in the table with the advances. SET: write this date there. WHERE user = 'Dinga': but only for this one. The last line is the most important. If you leave out the WHERE, the date is changed for every customer in the table. Always read this line twice before you press Enter. The second command only looks: show me who, when and whether.
+The language in this box is called SQL, and it can almost be read like English. UPDATE od: in the table with the advances. SET: write this date there. WHERE user = 'Dinga': but only for this one. This third line is the most important. If you leave out the WHERE, the date is changed for every customer in the table. Always read it twice before you press Enter. The second command only looks: show me who, when and whether.
 
 [[table2]]
 
@@ -208,7 +208,7 @@ For a long time a team had one test server, and it was the village hall. "Who ha
 
 [[table]]
 
-The word in the third row that is the hardest to say is the most important, ephemeral. It means short lived, like a mayfly. For you it means: you test one change by itself, before it has been mixed with anything else. If something is wrong, then you know what it was.
+The word in the fourth row, the one that is the hardest to say, is the most important, ephemeral. It means short lived, like a mayfly. For you it means: you test one change by itself, before it has been mixed with anything else. If something is wrong, then you know what it was.
 
 A container is the tent bag in which everything is included: poles, pegs, lamp. Wherever it is unpacked, it looks the same. With this one of the oldest excuses disappears, "It works on my computer".
 
