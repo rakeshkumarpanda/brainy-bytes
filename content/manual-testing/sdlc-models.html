@@ -1267,6 +1267,9 @@ h2 .vx-say{flex:none}
 <div class="box"><h4>🔧 Minor change</h4><p>A small change to module A is folded into the next cycle, for example while building C (R C + R CA, D C + D CA and so on).</p></div>
 <div class="box"><h4>🏗️ Major change</h4><p>A big change gets an <b>extra cycle</b> of its own ("New A"), with its own requirement, design, coding and testing, plus testing of what came before.</p></div>
 </div>
+<p>Like everything this way of working has two sides, and the box shows both:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>The customer uses part of the software early. The model is flexible for changes.</td><td>No parallel deliverables. No requirement review. The customer may still reject the look or behaviour at the end, a drawback shared with waterfall.</td></tr></table></div></div>
 <p>Now for the seam. If B is added, it isn&rsquo;t enough to test B. A is hanging on it, and it could have been pulled crooked. So A is tested again as well. With C, you test A, B and C.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Cycle</th><th>Delivered</th><th>Month</th><th>Tested in this cycle</th><th>Module tests so far</th></tr>
 <tr><td>1</td><td>Module A</td><td>6</td><td>A</td><td>1</td></tr>
@@ -1274,8 +1277,6 @@ h2 .vx-say{flex:none}
 <tr><td>3</td><td>Module C</td><td>18</td><td>A, B and C</td><td>6</td></tr>
 <tr><td>4</td><td>Module D</td><td>24</td><td>A, B, C and D</td><td>10</td></tr></table></div></div>
 <p>Add up the last column yourself: 1 + 2 + 3 + 4 = 10. Four modules, but ten rounds of testing. A alone is tested four times. This growing heap has a name that you will meet often, regression, and it is the reason why sooner or later people begin to automate.</p>
-<div class="tw"><div class="tw"><table class="jt"><tr><th>Advantages</th><th>Disadvantages</th></tr>
-<tr><td>The customer uses part of the software early. The model is flexible for changes.</td><td>No parallel deliverables. No requirement review. The customer may still reject the look or behaviour at the end, a drawback shared with waterfall.</td></tr></table></div></div>
 <p class="key">The spiral delivers one part after the other and lets the customer use something early. With each part all the earlier ones have to be tested again, so the testing grows from round to round.</p>
 </section>
 

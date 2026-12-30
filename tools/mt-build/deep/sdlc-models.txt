@@ -124,13 +124,15 @@ First choose "No changes" and press Play. Module A begins in the centre, and eve
 
 [[grid2]]
 
+Like everything this way of working has two sides, and the box shows both:
+
+[[table]]
+
 Now for the seam. If B is added, it isn't enough to test B. A is hanging on it, and it could have been pulled crooked. So A is tested again as well. With C, you test A, B and C.
 
 [[table2]]
 
 Add up the last column yourself: 1 + 2 + 3 + 4 = 10. Four modules, but ten rounds of testing. A alone is tested four times. This growing heap has a name that you will meet often, regression, and it is the reason why sooner or later people begin to automate.
-
-[[table]]
 
 KEY: The spiral delivers one part after the other and lets the customer use something early. With each part all the earlier ones have to be tested again, so the testing grows from round to round.
 
