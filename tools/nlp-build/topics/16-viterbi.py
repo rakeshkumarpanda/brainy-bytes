@@ -106,6 +106,7 @@ K.lesson('viterbi', 'The Viterbi algorithm', f'''
 <p>Take these three tables and write them on a piece of paper. Then put it next to you, because you will need it now.</p>
 {viz('viterbi')}
 <p>Press Play, and it fills in one column after the other. The words are at the top, the labels on the left. In each box you see a number and an arrow back. At the end, when all the boxes are full, the best way lights up.</p>
+<p>While it is filling in, watch one single box, the V in the last column. Three arrows could lead to it. The animation compares them and keeps only the thickest. The two others are gone for good. This is the moment when the work is saved. If the sentence had ten more words, those two ways would never be thought about again, and nor would all their continuations.</p>
 {steps('Viterbi for "they can fish"', [
     'they: v₁(N) = 0.7 × 0.3 = 0.21. v₁(M) = 0.1 × 0 = 0. v₁(V) = 0.2 × 0 = 0.',
     'can, N: 0.21 × 0.2 = 0.042, × b<sub>N</sub>(can) 0.2 = 0.0084. Back pointer N.',
@@ -146,6 +147,7 @@ K.lesson('forward', 'The forward algorithm and confidence', f'''
     eq('P(W) = 0.0126 + 0.060564 = 0.073164'),
     eq('P(N M V | W) = 0.05292 ÷ 0.073164 = 0.7233')])}
 <p>The second column looks exactly as before. The reason is that you could only come from one box. If there is only one way, the largest and the sum are the same. In the third column it changes. 0.00168 and 0.0084 and 0.01512 are added up and not compared.</p>
+<p>Such a number is useful in practice. A program that isn&rsquo;t sure can ask. If the best row has 99 percent, it goes on. If it has 40, it puts the sentence on a pile for a human. The best answer on its own never tells you whether it was a close thing.</p>
 <p>At the end you add up the last column: 0.073164. And now you can answer a question that Viterbi leaves open. How sure are you? The best row has 0.05292 of altogether 0.073164. That is 72 percent. So in three of four cases the people can fish, and in the fourth something else is going on.</p>
 {code('forward')}
 {table(['Tags', 'P(W, T)', 'P(T | W)'], [
