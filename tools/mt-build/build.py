@@ -2,6 +2,7 @@
 
     python3 build.py            build everything
     python3 build.py --check    only run the style and data checks
+    python3 build.py --texts    only put the texts of deep/ into the pages
 
 pages/<name>.py   a whole new page, written to content/manual-testing/<file>
 adds/<name>.py    new parts, quiz questions, numbers and diagrams merged into an existing page
@@ -19,6 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools' / 'depth'))
+import pages  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 OUT = ROOT / 'content' / 'manual-testing'
 TEMPLATE = OUT / 'testing-fundamentals.html'
@@ -362,7 +366,18 @@ def update_catalog(pages, adds):
     CATALOG.write_text(t)
 
 
+def put_texts():
+    # the long texts of the chapters live in deep/<page>.txt and go in last, so a rebuild keeps them
+    for txt in sorted((HERE / 'deep').glob('*.txt')):
+        page = str(OUT / f'{txt.stem}.html')
+        if not pages.check(page, str(txt)):
+            sys.exit(1)
+        pages.write(page, str(txt))
+
+
 def main():
+    if '--texts' in sys.argv:
+        return put_texts()
     only_check = '--check' in sys.argv
     outs, pmods, amods = [], [], []
     for p in sorted((HERE / 'pages').glob('*.py')):
@@ -390,6 +405,7 @@ def main():
         s = done.get(path) or path.read_text()
         path.write_text(inject_widgets(s))
         print('wrote', path.relative_to(ROOT))
+    put_texts()
 
 
 if __name__ == '__main__':
