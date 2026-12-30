@@ -93,6 +93,7 @@ K.lesson('fsa', 'Finite state automata', f'''
 <p>The second machine from the lecture understands sheep. A b, then at least two a, then an exclamation mark. Baa! Baaaa! But not ba!. One a is too few for a sheep. The trick is an arrow that leads from a state back to itself. However many a come, it goes round in a circle.</p>
 {deep('Why is the loop on q3 and not on q2?', '<p>A student asked this. Many machines accept the same language. A loop on any state reached after the first two a\'s gives /baa+!/. A loop on q1 would be wrong, since it would let "ba!" through with only one a. For every regular language there is one smallest deterministic machine, the minimal DFA.</p>')}
 <p>Somebody asked why the loop is at this particular place. Think of what the machine has to remember. It has no counter. Everything it knows is in which state it is. In the third it knows: I have had two. From there on it no longer matters how many more come. If the loop were earlier, it would no longer know whether it had already had two.</p>
+<p>Where do you find such machines around language? In every search box that allows a star. In the program that checks whether something is a valid email address. In the splitting of words from chapter 2.1. They are very fast because they never go back and never have to think about anything. For each letter they take one step, and at the end they know. If a task can be solved with such a machine, you shouldn&rsquo;t take anything bigger for it.</p>
 {code('fsa')}
 <p>In the program there is no more to it than a list of arrows. From where, which letter, where to. If there is no entry, it is out. In the last output it even says why.</p>
 {note('How does this help with language? Finite state machines run tokenisers, regular expression taggers, spelling checkers and morphology (leaves maps to leaf + N + PL). Put probabilities on the arrows and you get a Markov chain, the n-gram model of step 4. Let each state also emit a word and you get the HMM.', 'tip')}
@@ -115,6 +116,7 @@ K.lesson('hmm', 'The hidden Markov model', f'''
     'Start from the exact chain rule P(W, T) = P(T) P(W | T).',
     'The first assumption turns P(T) into π(t₁) × a product of tag bigrams.',
     'The second turns P(W | T) into a product of emissions b<sub>t<sub>i</sub></sub>(w<sub>i</sub>). Multiply the two and regroup position by position.'])}
+<p>Why do people simplify at all? Without it you would have to know for every word how likely it is after everything that has gone before, all the labels and all the words. For this you would need a book that is thicker than all the books in the world. With the simplification two tables are enough. With 45 labels the first has 45 times 45 fields, about two thousand. A person can look at that.</p>
 <p>Two things have been simplified, and both are obviously not quite true. First: a label depends only on the one before it. As if your sister&rsquo;s mood depended only on the last minute and not on the fact that it is her birthday. Second: a word depends only on its own label. As if a noun said &ldquo;Francisco&rdquo; equally often whether the word before it was &ldquo;San&rdquo; or &ldquo;drink&rdquo;. It is astonishing how far you get with it in spite of that.</p>
 <h3>Written out once in full</h3>
 <p>The headline with the waffles has six words. So there are twelve factors, six for the steps and six for the words.</p>
@@ -181,6 +183,7 @@ K.lesson('train', 'Training an HMM is counting', f'''
 
 K.lesson('score', 'Scoring every tag sequence', f'''
 <h3>All four ways once through</h3>
+<p>You could compare it with a detective who has four suspects. For each of them they tell the whole story from the beginning: could it have been like that, and how likely is it? With three of them they come across something impossible in the middle. One of them was in prison at the time. The story is over, however well the rest fits. So one is left.</p>
 <p>Now you have a finished model and a sentence with two words: killer clown. Is the first an adjective or a noun? And the second? There are two labels for two words, so four rows. That is so few that you simply try them all.</p>
 {table(['Tags', 'π · b(killer) · a · b(clown)', 'P(W, T)'], [
     ['A A', '0.25 × 0 × 0 × 0', '0'],
