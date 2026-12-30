@@ -23,7 +23,7 @@ window.LH_SEARCH_MANIFEST = {
  "k6": "0c8527552d",
  "linux": "8c964e2a77",
  "machine-learning": "36d526ac45",
- "manual-testing": "bd364651f0",
+ "manual-testing": "a2e7142aaa",
  "master-claude": "4de2d5fff6",
  "ml-maths": "8214577383",
  "mlops": "73bfffdb7a",
