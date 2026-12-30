@@ -328,7 +328,7 @@
     ],
     tips: [
       { t: 'Sigmoid at z = 5: the output is 0.993 but the slope is only 0.0066. A saturated neuron barely learns.', set: { fn: 'sigmoid', z: 5, cmp: 'none' } },
-      { t: 'Sigmoid against tanh: tanh is zero centred and twice as steep at 0 (slope 1 against 0.25), because tanh(z) = 2·sigmoid(2z) − 1.', set: { fn: 'sigmoid', cmp: 'tanh', z: 0 } },
+      { t: 'Sigmoid against tanh: tanh is zero centred and four times as steep at 0 (slope 1 against 0.25), because tanh(z) = 2·sigmoid(2z) − 1.', set: { fn: 'sigmoid', cmp: 'tanh', z: 0 } },
       { t: 'ReLU at z = −2: output 0 and slope 0. If a neuron is always negative it never updates again, a dead neuron.', set: { fn: 'relu', z: -2, cmp: 'none' } },
       { t: 'Leaky ReLU with a = 0.1 keeps a small slope for negative inputs, so the neuron can recover.', set: { fn: 'leaky', z: -2, a: 0.1, cmp: 'relu' } },
       { t: 'GELU against ReLU: GELU bends smoothly and even lets small negative values through. Transformers like BERT use it.', set: { fn: 'gelu', cmp: 'relu', z: -0.5 } },
