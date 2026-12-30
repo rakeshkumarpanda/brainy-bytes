@@ -165,7 +165,7 @@ K.lesson('porter-steps', 'Inside the Porter algorithm', f'''
 {table(['Word', 'Porter', 'Snowball', 'Lancaster'], [
     ['sportingly', 'sportingli', 'sport', 'sport'], ['fairly', 'fairli', 'fair', 'fair'], ['gaming', 'game', 'game', 'gam'],
     ['generously', 'gener', 'generous', 'gen'], ['organization', 'organ', 'organ', 'org'], ['studies', 'studi', 'studi', 'study'], ['maximum', 'maximum', 'maximum', 'maxim']])}
-<p>Take &ldquo;organization&rdquo;. All three except one make &ldquo;organ&rdquo; out of it. Then somebody who is looking for an aid organisation finds articles about kidneys. Lancaster even goes down to &ldquo;org&rdquo;. On the other hand Lancaster is the only one that turns &ldquo;studies&rdquo; into the real word &ldquo;study&rdquo;. Each trimmer has its own way of getting it wrong. There isn&rsquo;t one that is best everywhere.</p>
+<p>Take &ldquo;organization&rdquo;. Porter and Snowball make &ldquo;organ&rdquo; out of it. Then somebody who is looking for an aid organisation finds articles about kidneys. Lancaster even goes down to &ldquo;org&rdquo;. On the other hand Lancaster is the only one that turns &ldquo;studies&rdquo; into the real word &ldquo;study&rdquo;. Each trimmer has its own way of getting it wrong. There isn&rsquo;t one that is best everywhere.</p>
 ''', kw=['Porter algorithm', 'step 1a', 'step 1b', 'Snowball', 'Porter2', 'Lancaster', 'Paice Husk', 'NLTK_EXTENSIONS', 'suffix rules'])
 
 K.lesson('lemmatisation', 'Lemmatisation: look it up', f'''
